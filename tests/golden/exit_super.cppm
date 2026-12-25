@@ -112,7 +112,7 @@ struct Typed : Object {
 
     // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> None:
-    SNK_SMALL bool exit_(BaseException* b);
+    bool exit_(BaseException* b);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -124,7 +124,7 @@ struct Closing : Typed {
     static const py::Descriptor descriptor;
 
     // L86: def close(self) -> None:
-    void close();
+    SNK_SMALL void close();
 
     void trace_fields(py::Tracer& t) const;
 };

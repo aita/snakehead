@@ -1380,13 +1380,13 @@ f 106 110 16 <lambda>
 f 114 118 16 <lambda>
 121 6 def main() -> None:
 126 7 ds = [date(2024, 3, 1), date(2023, 5, 2), date(2024, 1, 9)]
-156 8 print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
-183 9 ds.sort(reverse=True)
-184 10 print(ds)
-186 11 ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5, 2, tzinfo=UTC)]
-194 12 print(sorted(ts), max(ts))
-205 13 ms = [time(4, 5), time(1, 2, 3)]
-213 14 print(sorted(ms), min(ms))
+154 8 print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
+181 9 ds.sort(reverse=True)
+182 10 print(ds)
+184 11 ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5, 2, tzinfo=UTC)]
+192 12 print(sorted(ts), max(ts))
+204 13 ms = [time(4, 5), time(1, 2, 3)]
+212 14 print(sorted(ms), min(ms))
 225 15 es = [timedelta(days=-1, seconds=4), timedelta(hours=5), timedelta(0)]
 258 16 print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
 f 122 291 6 main

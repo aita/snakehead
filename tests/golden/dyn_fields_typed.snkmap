@@ -3,21 +3,19 @@ file dyn_fields_typed.cppm dyn_fields_typed.py
 25 5 class Body:
 39 11 class Sys:
 55 21 class Base:
-70 29 class NB(Base):
-g 105
-106 29 class NB(Base):
+67 29 class NB(Base):
+g 102
+103 29 class NB(Base):
+g 133
+134 29 class NB(Base):
 g 136
 137 29 class NB(Base):
-g 139
-140 29 class NB(Base):
-g 156
-157 29 class NB(Base):
-g 159
-160 29 class NB(Base):
-g 176
-177 29 class NB(Base):
-g 180
-181 29 class NB(Base):
+g 152
+153 29 class NB(Base):
+g 169
+170 29 class NB(Base):
+g 173
+174 29 class NB(Base):
 file dyn_fields_typed.impl.cpp dyn_fields_typed.py
 24 6 def __init__(self, x, m):
 26 7 self.x = x
@@ -32,19 +30,16 @@ f 32 38 12 __init__
 65 17 a = self.bodies[i]
 66 18 a.x = a.x + dt * a.m
 f 42 70 15 adv
-73 22 def ok(self, r):
-78 23 raise NotImplementedError
-f 74 79 22 ok
-82 25 def loop(self, n):
-87 26 raise NotImplementedError
-f 83 88 25 loop
-91 30 def loop(self, n):
-98 31 s = Sys()
-101 32 for _ in range(n):
-113 33 s.adv(0.5)
-125 34 return self._ok(s.bodies[1].x, n)
-f 92 128 30 loop
-131 36 def _ok(self, r, n):
-133 37 return n != 1 and r != 0.0
-137 40 print(NB().loop(3))
-f 138 146 1 <module>
+73 25 def loop(self, n):
+78 26 raise NotImplementedError
+f 74 79 25 loop
+82 30 def loop(self, n):
+89 31 s = Sys()
+92 32 for _ in range(n):
+104 33 s.adv(0.5)
+116 34 return self._ok(s.bodies[1].x, n)
+f 83 119 30 loop
+122 36 def _ok(self, r, n):
+124 37 return n != 1 and r != 0.0
+128 40 print(NB().loop(3))
+f 129 137 1 <module>

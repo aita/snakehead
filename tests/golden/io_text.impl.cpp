@@ -32,14 +32,15 @@ using py::BaseException, py::Exception, py::Int, py::Iterator, py::LookupError, 
 constexpr const char* snk_file_ = "io_text.py";
 
 // L11: def fails(what: str, e: BaseException) -> None:
-SNK_SMALL void fails(str what, BaseException* e)
+void fails(str what, BaseException* e)
 {
-    SNK_DEF("fails", 11, void);  SNK_ROOTS(what, e, (str) snk_u, (str) tmp_1);
+    SNK_DEF("fails", 11, void);  SNK_ROOTS(what, e, (str) print_arg1, (str) print_text2);
 
     // L12: print(what, type(e).__name__, e)
-    str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(12);
-    py::print(what, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1, what); SNK_CHECK_GC(12);
+    str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+    py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1, what); SNK_CHECK_GC(12);
+    str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_DROP(e); SNK_CHECK_GC(12);
+    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(12);
 }
 
 // L15: def put(data: bytes) -> None:
@@ -113,8 +114,8 @@ void writing()
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1, (str) print_arg1,
             (str) print_arg2, (Optional<str>) print_arg3, (str) print_arg4, (str) print_text0,
-            (Int) write_1, (Int) tell_1, (Int) write_2, (Int) write_3, (str) tmp_2,
-            (py::shadow::ErasedWide) held, (str) what, (str) line,
+            (Int) write_1, (Int) tell_1, (Int) write_2, (Int) write_3, (list<double>) part_printed,
+            (str) tmp_2, (py::shadow::ErasedWide) held, (str) what, (str) line,
             (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
             (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_2, (Int) tell_3,
             (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_3, (Int) write_5,
@@ -180,7 +181,10 @@ void writing()
         Int tell_2 = f->tell();  SNK_CHECK(28);
         py::print(write_1, tell_1, write_2, write_3, tell_2);  SNK_CHECK_GC(28);
         f->writelines(py::iter_list(list<str>{"one\n", "two\n"}));  SNK_CHECK_GC(29);
-        f->write(py::format(1, " ", "a", " ", list<double>{1.5, 2.5}, "\n"));  SNK_CHECK_GC(30);
+        // L30: print(1, "a", [1.5, 2.5], file=f)
+        list<double> part_printed{1.5, 2.5};  SNK_KEEP(part_printed);
+        Int part_wrote = f->write(py::format(1, " ", "a", " ", part_printed, "\n"));
+                SNK_DROP(part_printed); SNK_CHECK_GC(30);
         f->write(py::format("x", "", "y", "|"));  SNK_CHECK_GC(31);
         f->write(py::format("\n"));  SNK_CHECK_GC(32);
         SNK_TRY {

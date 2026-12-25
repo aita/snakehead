@@ -122,7 +122,7 @@ void main()
                     (std::pair<Any, Any>) tmp_30, (std::pair<Any, Any>) tmp_31,
                     (std::pair<Any, Any>) tmp_32, (std::pair<Any, Any>) tmp_33, (Any) tmp_34,
                     (std::pair<Any, Any>) tmp_35, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (str) snk_u);
+                    (py::shadow::ErasedWide) held_3);
     held = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(held); SNK_GC();
     p = py::box(py::init_rooted(py::make<P>(), 1, list<Int>{2, 3}, held, "z"));
             SNK_KEEP(p); SNK_GC();
@@ -224,9 +224,10 @@ void main()
                 py::dyn::run(py::dyn::Op(49), "setattr", {o, n, py::box(Int(1))});  SNK_CHECK(46);
             } SNK_EXCEPT(AttributeError, err) {
                 // L48: print(type(err).__name__, err)
-                str snk_u = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u);
-                str tmp_36 = py::exception_own_str(err);  SNK_CHECK(48);
-                py::print(snk_u, tmp_36);  SNK_DROP(snk_u); SNK_CHECK(48);
+                str print_arg0 = py::type_attr_name(py::type_of(err));
+                py::print_with(" ", " ", print_arg0);  SNK_CHECK(48);
+                str print_text1 = py::exception_own_str(err);  SNK_CHECK(48);
+                py::print(print_text1);  SNK_CHECK(48);
             } SNK_END_TRY
         }
     }

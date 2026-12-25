@@ -53,24 +53,6 @@ SNK_SMALL str M::str_()
 }
 
 // L15: NamedTuple
-SNK_SMALL Any M::_make(Any iterable)
-{
-    SNK_DEF("_make", 15, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L15: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(15);
-    return tmp_3;
-}
-
-// L15: NamedTuple
 SNK_SMALL str M::repr_()
 {
     SNK_DEF("__repr__", 15, str);
@@ -105,24 +87,6 @@ SNK_SMALL Int Q::hash_()
 }
 
 // L26: NamedTuple
-SNK_SMALL Any Q::_make(Any iterable)
-{
-    SNK_DEF("_make", 26, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L26: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(26);
-    return tmp_3;
-}
-
-// L26: NamedTuple
 SNK_SMALL str Q::repr_()
 {
     SNK_DEF("__repr__", 26, str);
@@ -139,7 +103,7 @@ SNK_SMALL str Q::repr_()
 // L36: def t(f):
 void t(fn<Any()> f)
 {
-    SNK_DEF("t", 36, void);  SNK_ROOTS(f, (Any) result_1, (str) snk_u, (str) tmp_1);
+    SNK_DEF("t", 36, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_text1);
 
     SNK_TRY {
         // L38: print(f())
@@ -147,9 +111,10 @@ void t(fn<Any()> f)
         py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(38);
     } SNK_EXCEPT(Exception, e) {
         // L40: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(40);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(40);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(40);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(40);
     } SNK_END_TRY
 }
 

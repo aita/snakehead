@@ -34,9 +34,6 @@ struct P : Object {
     void init_(Int a, Any b = Any());
 
     // L8: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L8: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -165,11 +162,7 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
         static_cast<P*>(o)->a = py::stored<Int>(o, x); }, true},
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<P*>(o)->b; }),
 };
-inline const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"_make", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},
@@ -187,7 +180,7 @@ inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"b", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();

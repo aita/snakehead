@@ -82,7 +82,8 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
                     (Iterator<str>*) generator_1, (list<str>) print_arg2, (list<str>) comp_2,
                     (str) elt_2, (Iterator<str>*) generator_2,
                     (::snk::collections::odict_keys<str, Int>*) print_arg0,
-                    (::snk::collections::odict_values<str, Int>*) print_arg1_2);
+                    (::snk::collections::odict_values<str, Int>*) print_arg1_2,
+                    (::snk::collections::odict_items<str, Int>*) print_arg2_2);
     Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
@@ -114,11 +115,14 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
     // L8: print(o.keys(), o.values(), o.items())
     ::snk::collections::odict_keys<str, Int>* print_arg0 = o->keys();  SNK_KEEP(print_arg0);
     ::snk::collections::odict_values<str, Int>* print_arg1_2 = o->values();  SNK_KEEP(print_arg1_2);
-    ::snk::collections::odict_items<str, Int>* print_arg2_2 = o->items();  SNK_DROP(o);
+    ::snk::collections::odict_items<str, Int>* print_arg2_2 = o->items();
+            SNK_KEEP(print_arg2_2); SNK_DROP(o);
     str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(8);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(8);
     str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(8);
-    str print_text2 = print_arg2_2->str_();  SNK_CHECK(8);
-    py::print(print_text0_2, print_text1, print_text2);  SNK_CHECK_GC(8);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(8);
+    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(8);
+    py::print(print_text2);  SNK_CHECK_GC(8);
 }
 
 // L11: def attempt(how: int) -> None:
@@ -126,7 +130,7 @@ void attempt(Int how)
 {
     SNK_DEF("attempt", 11, void);
     SNK_ROOTS(how, (::snk::collections::OrderedDict<str, Int>*) o, (str) k,
-            (Iterator<str>*) generator_1, (str) tmp_1);
+            (Iterator<str>*) generator_1, (str) print_text1_2);
 
     ::snk::collections::OrderedDict<str, Int>* o =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(),
@@ -173,12 +177,14 @@ void attempt(Int how)
             py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_1, k); SNK_CHECK(14);
         // L28: print("done", o)
-        str _str_1 = o->str_();  SNK_CHECK(28);
-        py::print("done", _str_1);  SNK_CHECK_GC(28);
+        py::print_with(" ", " ", "done");  SNK_GC();
+        str print_text1 = o->str_();  SNK_CHECK(28);
+        py::print(print_text1);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(RuntimeError, e) {
         // L30: print("RuntimeError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-        py::print("RuntimeError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(30);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(30);
     } SNK_END_TRY
 }
 
@@ -194,11 +200,12 @@ void main()
             (std::pair<str, Int>) item73_8, (Int) v, (Iterator<std::pair<str, Int>>*) generator_1,
             (Iterator<Int>*) generator_2, (list<std::pair<str, Int>>) comp,
             (std::pair<str, Int>) elt, (Iterator<std::pair<str, Int>>*) generator_3,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg0,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg1, (dict<str, Int>) _as_dict_5,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg2, (str) tmp_4, (str) tmp_5,
-            (str) tmp_6, (str) tmp_7, (str) tmp_8, (Iterator<std::pair<str, Int>>*) it, (str) tmp_9,
-            (LRU*) lru, (py::shadow::ErasedWide) held, (Int) k2);
+            (::snk::collections::OrderedDict<str, Int>*) print_arg0_2,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg1_2, (dict<str, Int>) _as_dict_5,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg2, (str) print_text1_2,
+            (str) print_text1_3, (str) print_text1_4, (str) print_text1_5, (str) print_text1_6,
+            (Iterator<std::pair<str, Int>>*) it, (str) print_text1_7, (LRU*) lru,
+            (py::shadow::ErasedWide) held, (Int) k2);
 
     py::stack<LRU> lru_obj;  SNK_KEEP(lru_obj);
     ::snk::collections::OrderedDict<str, Int>* o =
@@ -218,10 +225,11 @@ void main()
     o->snk_u_ZuZudelitem_Zu("c");  SNK_CHECK(58);
     std_ordered_dict::show(o);  SNK_CHECK(59);
     // L60: print(o.popitem(), o.popitem(last=False), o)
-    std::pair<str, Int> popitem_1 = o->popitem(true);  SNK_CHECK(60);
-    std::pair<str, Int> popitem_2 = o->popitem(false);  SNK_CHECK(60);
-    str _str_1 = o->str_();  SNK_CHECK(60);
-    py::print(popitem_1, popitem_2, _str_1);  SNK_CHECK_GC(60);
+    std::pair<str, Int> print_arg0 = o->popitem(true);  SNK_CHECK(60);
+    std::pair<str, Int> print_arg1 = o->popitem(false);  SNK_CHECK(60);
+    py::print_with(" ", " ", print_arg0, print_arg1);  SNK_CHECK_GC(60);
+    str print_text2 = o->str_();  SNK_CHECK(60);
+    py::print(print_text2);  SNK_CHECK_GC(60);
     std_ordered_dict::show(o);  SNK_CHECK(61);
     o->update(
             py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"x", 1},
@@ -314,24 +322,26 @@ void main()
     py::print(_contains_1, _contains_2, _contains_3, comp, o->snk_u_ZuZulen_Zu() != 0,
             c->snk_u_ZuZulen_Zu() != 0);  SNK_DROP(comp); SNK_CHECK_GC(77);
     // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
-    ::snk::collections::OrderedDict<str, Int>* print_arg0 =
+    ::snk::collections::OrderedDict<str, Int>* print_arg0_2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}, {"a", 2}}});
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(78);
-    ::snk::collections::OrderedDict<str, Int>* print_arg1 =
+            SNK_KEEP(print_arg0_2); SNK_CHECK_GC(78);
+    ::snk::collections::OrderedDict<str, Int>* print_arg1_2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"q", 1}}});
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(78);
+            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(78);
     // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
     dict<str, Int> _as_dict_5 = o->_as_dict();  SNK_KEEP(_as_dict_5); SNK_CHECK(78);
     ::snk::collections::OrderedDict<str, Int>* print_arg2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, _as_dict_5});
             SNK_KEEP(print_arg2); SNK_DROP(_as_dict_5); SNK_CHECK_GC(78);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(78);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(78);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(78);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(78);
+    str print_text0 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(78);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(78);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(78);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(78);
+    str print_text2_2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(78);
+    py::print(print_text2_2);  SNK_CHECK_GC(78);
     for (std::int64_t f = 0; f < 6; ) {  SNK_GC_POLL(79);
         const std::int64_t f_end_1 = py::range_block_end(f, 6, 1);
         for (; f < f_end_1; f++) {  SNK_GC();
@@ -342,22 +352,25 @@ void main()
         c->popitem(true);  SNK_CHECK(82);
     } SNK_EXCEPT(KeyError, e) {
         // L84: print("KeyError", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(84);
-        py::print("KeyError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(84);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(84);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(84);
     } SNK_END_TRY
     SNK_TRY {
         c->move_to_end("no", true);  SNK_CHECK(86);
     } SNK_EXCEPT(KeyError, e) {
         // L88: print("KeyError", e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(88);
-        py::print("KeyError", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(88);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(88);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(88);
     } SNK_END_TRY
     SNK_TRY {
         c->pop("no", tuple_of<Int>());  SNK_CHECK_GC(90);
     } SNK_EXCEPT(KeyError, e) {
         // L92: print("KeyError", e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
-        py::print("KeyError", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(92);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(92);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(92);
     } SNK_END_TRY
     SNK_TRY {
         // L94: print(c["no"])
@@ -365,15 +378,17 @@ void main()
         py::print(_getitem_1);  SNK_CHECK_GC(94);
     } SNK_EXCEPT(KeyError, e) {
         // L96: print("KeyError", e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(96);
-        py::print("KeyError", tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(96);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(96);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(96);
     } SNK_END_TRY
     SNK_TRY {
         c->snk_u_ZuZudelitem_Zu("no");  SNK_CHECK(98);
     } SNK_EXCEPT(KeyError, e) {
         // L100: print("KeyError", e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(100);
-        py::print("KeyError", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(100);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_6 = py::exception_str(e);  SNK_KEEP(print_text1_6); SNK_CHECK_GC(100);
+        py::print(print_text1_6);  SNK_DROP(print_text1_6); SNK_CHECK_GC(100);
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     Iterator<std::pair<str, Int>>* it = o->items()->snk_u_ZuZuiter_Zu();  SNK_KEEP(it);
     o->snk_u_ZuZusetitem_Zu("late", 0);  SNK_DROP(o); SNK_CHECK(102);
@@ -381,8 +396,9 @@ void main()
         py::next_or_stop(it);  SNK_CHECK_GC(104);
     } SNK_EXCEPT(RuntimeError, e2) {
         // L106: print("RuntimeError", e2)
-        str tmp_9 = py::exception_str(e2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(106);
-        py::print("RuntimeError", tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(106);
+        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
+        str print_text1_7 = py::exception_str(e2);  SNK_KEEP(print_text1_7); SNK_CHECK_GC(106);
+        py::print(print_text1_7);  SNK_DROP(print_text1_7); SNK_CHECK_GC(106);
     } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
     LRU* lru = py::init_rooted(lru_obj.make(), 3);  SNK_KEEP(lru); SNK_CHECK_GC(107);
     {
@@ -404,8 +420,8 @@ void main()
         }
     }
     // L110: print(lru.items)
-    str _str_2 = lru->items->str_();  SNK_DROP(lru); SNK_CHECK(110);
-    py::print(_str_2);  SNK_CHECK_GC(110);
+    str _str_1 = lru->items->str_();  SNK_DROP(lru); SNK_CHECK(110);
+    py::print(_str_1);  SNK_CHECK_GC(110);
 }
 
 // std_ordered_dict.py's top, which the initialisation runs.

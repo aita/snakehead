@@ -107,16 +107,16 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> filename,
             str mode = "r", Int compresslevel = 9);
 
-    // L94: def __enter__(self) -> "BZ2File":
+    // L95: def __enter__(self) -> "BZ2File":
     SNK_SMALL BZ2File* enter_();
 
-    // L98: def _packed(self, data: bytes) -> bytes:
+    // L99: def _packed(self, data: bytes) -> bytes:
     SNK_SMALL bytes _packed(bytes data) override;
 
-    // L101: def _rest(self) -> bytes:
+    // L102: def _rest(self) -> bytes:
     SNK_SMALL bytes _rest() override;
 
-    // L104: def readline(self, size: int | None = -1) -> bytes:
+    // L105: def readline(self, size: int | None = -1) -> bytes:
     // Read a line of uncompressed bytes from the file.
     //
     // The terminating newline (if present) is retained. If size is
@@ -124,7 +124,7 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
     // case the line may be incomplete). Returns b'' if already at EOF.
     bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L115: def readlines(self, size: int | None = -1) -> list[bytes]:
+    // L116: def readlines(self, size: int | None = -1) -> list[bytes]:
     // Read a list of lines of uncompressed bytes from the file.
     //
     // size can be specified to control the number of lines read: no
@@ -135,7 +135,7 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L137: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
+// L138: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         BZ2File | io.TextIOWrapper:
 // Open a bzip2-compressed file in binary or text mode.

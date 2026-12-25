@@ -247,21 +247,21 @@ f 79 132 26 work
 187 40 log.info("x", v=v)
 l 187 197
 199 42 print("TypeError:", e)
-l 198 201
-204 43 d = {"n": 1}
-206 44 d["self"] = [d]
-207 45 log.info("a cycle", d=d)
-218 46 f = None
-219 47 for _ in range(200):
-222 48 f = {"f": f}
-225 49 log.info("deep", f=f)
-237 50 x: log.Logger = log.bind(who=P(1))
-242 51 x.warning("bound", more={"a": [P(2)]})
-258 52 log.configure(sink=keep, values={"v": P(9)})
-264 53 x.info("kept", n=1)
-275 54 x.debug("off")
-f 136 286 34 main
-289 5 from snakehead import log
-295 57 main()
-f 290 296 1 <module>
-300 5 from snakehead import log
+l 198 202
+205 43 d = {"n": 1}
+207 44 d["self"] = [d]
+208 45 log.info("a cycle", d=d)
+219 46 f = None
+220 47 for _ in range(200):
+223 48 f = {"f": f}
+226 49 log.info("deep", f=f)
+238 50 x: log.Logger = log.bind(who=P(1))
+243 51 x.warning("bound", more={"a": [P(2)]})
+259 52 log.configure(sink=keep, values={"v": P(9)})
+265 53 x.info("kept", n=1)
+276 54 x.debug("off")
+f 136 287 34 main
+290 5 from snakehead import log
+296 57 main()
+f 291 297 1 <module>
+301 5 from snakehead import log

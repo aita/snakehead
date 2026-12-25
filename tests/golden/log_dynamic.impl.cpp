@@ -196,8 +196,9 @@ void main()
                 }
             } SNK_EXCEPT(TypeError, e) {
                 // L42: print("TypeError:", e)
-                str tmp_7 = py::exception_own_str(e);  SNK_CHECK(42);
-                py::print("TypeError:", tmp_7);  SNK_CHECK(42);
+                py::print_with(" ", " ", "TypeError:");
+                str print_text1 = py::exception_own_str(e);  SNK_CHECK(42);
+                py::print(print_text1);  SNK_CHECK(42);
             } SNK_END_TRY
         }
     }

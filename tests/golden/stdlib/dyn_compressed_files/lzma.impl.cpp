@@ -225,53 +225,55 @@ void LZMAFile::init_(
                 {py::box(this), py::box(str("_reader")),
                 py::box(py::init(py::make<::snk::compression::_streams::DecompressReader>(),
                 this->_fp, decoder))});  SNK_CHECK(146);
+    } else {
+        _finish_when_dropped();  SNK_CHECK(148);
     }
 }
 
-// L148: def __enter__(self) -> "LZMAFile":
+// L150: def __enter__(self) -> "LZMAFile":
 SNK_SMALL LZMAFile* LZMAFile::enter_()
 {
     SNK_LIB_FRAME(LZMAFile*);
 
-    _check_closed();  SNK_CHECK(149);
+    _check_closed();  SNK_CHECK(151);
     return this;
 }
 
-// L152: def _packed(self, data: bytes) -> bytes:
+// L154: def _packed(self, data: bytes) -> bytes:
 SNK_SMALL bytes LZMAFile::_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L153: return b"" if self._compressor is None else self._compressor.compress(data)
+    // L155: return b"" if self._compressor is None else self._compressor.compress(data)
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 153);
-        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(153);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 155);
+        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(155);
         value_1 = compress_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L155: def _rest(self) -> bytes:
+// L157: def _rest(self) -> bytes:
 SNK_SMALL bytes LZMAFile::_rest()
 {
     SNK_LIB_FRAME(bytes);
 
-    // L156: return b"" if self._compressor is None else self._compressor.flush()
+    // L158: return b"" if self._compressor is None else self._compressor.flush()
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 156);
-        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(156);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 158);
+        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(158);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L171: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
+// L173: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
 //         None, check: int = -1, preset: int | None = None, filters: list[Any] | None = None,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         LZMAFile | io.TextIOWrapper:
@@ -283,42 +285,42 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
 
-    Any text = py::dyn::unbound();  SNK_CHECK(174);
-    Any file = py::dyn::unbound();  SNK_CHECK(174);
-    // L196: text = check_text(mode, encoding, errors, newline, "'")
+    Any text = py::dyn::unbound();  SNK_CHECK(176);
+    Any file = py::dyn::unbound();  SNK_CHECK(176);
+    // L198: text = check_text(mode, encoding, errors, newline, "'")
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
-            "'");  SNK_CHECK(196);
+            "'");  SNK_CHECK(198);
             SNK_ROOTS_IN(py::ctx(), filename, mode, format, check, preset, filters, encoding,
                     errors, newline, text, file, (LZMAFile*) lzmafile_1);
     text = py::box(check_text_1);  SNK_KEEP(text);
-    // L197: file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check,
+    // L199: file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check,
     //         preset=preset, filters=filters)
     LZMAFile* lzmafile_1 = py::init_rooted(py::make<LZMAFile>(), filename, mode.replace("t", ""),
-            format, check, preset, filters);  SNK_KEEP(lzmafile_1); SNK_CHECK(197);
+            format, check, preset, filters);  SNK_KEEP(lzmafile_1); SNK_CHECK(199);
     file = py::box(lzmafile_1);  SNK_KEEP(file);
-    // L198: if text:
+    // L200: if text:
     //           return as_text(file, encoding, errors, newline)
-    bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(198);
+    bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(200);
     if (tmp_1) {
-        // L199: return as_text(file, encoding, errors, newline)
+        // L201: return as_text(file, encoding, errors, newline)
         ::snk::compression::_streams::CompressedFile* tmp_2 =
                 py::dyn::to_object<::snk::compression::_streams::CompressedFile>(file, false);
-                SNK_CHECK(199);
+                SNK_CHECK(201);
         ::snk::io::TextIOWrapper* as_text_1 =
                 ::snk::compression::_streams::as_text(tmp_2, encoding, errors, newline);
-                SNK_CHECK(199);
+                SNK_CHECK(201);
         return std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
                 as_text_1};
     }
-    // L200: return file
+    // L202: return file
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
             {file, py::box(str("LZMAFile | TextIOWrapper")), py::box(&LZMAFile::descriptor),
             py::box(&::snk::io::TextIOWrapper::descriptor)});
             SNK_DROP(check, encoding, errors, format, lzmafile_1, mode, newline, preset);
-            SNK_CHECK(200);
+            SNK_CHECK(202);
     std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> tmp_4 =
             py::dyn::to_union<std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>>(tmp_3,
-            "LZMAFile | TextIOWrapper");  SNK_CHECK(200);
+            "LZMAFile | TextIOWrapper");  SNK_CHECK(202);
     return tmp_4;
 }
 

@@ -25,7 +25,7 @@ export namespace snk::dyn_init_calls_method {
 
 Any peek(Any o);
 
-// L5: class Store:
+// L6: class Store:
 struct Store : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -35,19 +35,19 @@ struct Store : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L6: def __init__(self, name):
+    // L7: def __init__(self, name):
     SNK_SMALL void init_(str name);
 
-    // L12: def _place(self, name):
+    // L13: def _place(self, name):
     SNK_SMALL str _place(str name);
 
-    // L15: def _scan(self):
+    // L16: def _scan(self):
     void _scan();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L19: class Sheets:
+// L21: class Sheets:
 struct Sheets : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -57,19 +57,19 @@ struct Sheets : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L20: def __init__(self, store, early=False):
+    // L22: def __init__(self, store, early=False):
     void init_(Store* store, bool early = false);
 
-    // L29: def _read(self, data):
+    // L31: def _read(self, data):
     SNK_SMALL void _read(Any data);
 
-    // L33: def get(self, k):
+    // L35: def get(self, k):
     SNK_SMALL Any get(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L53: class Reg:
+// L58: class Reg:
 struct Reg : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -87,7 +87,7 @@ struct Reg : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L71: class Sub(Reg):
+// L77: class Sub(Reg):
 struct Sub : Reg {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -95,13 +95,13 @@ struct Sub : Reg {
     Int more{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L72: def __init__(self, n):
+    // L78: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
-    // L77: def reset(self):
+    // L83: def reset(self):
     SNK_SMALL void reset() override;
 
-    // L81: def total(self):
+    // L87: def total(self):
     Any total();
 
     void trace_fields(py::Tracer& t) const;
@@ -109,7 +109,7 @@ struct Sub : Reg {
 
 struct Num;
 
-// L94: lambda:
+// L102: lambda:
 struct lambda_closure_0 {
     Num* self_;
     Any k;
@@ -117,7 +117,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L92: class Num:
+// L100: class Num:
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -126,16 +126,16 @@ struct Num : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L93: def __init__(self, k):
+    // L101: def __init__(self, k):
     void init_(Any k);
 
-    // L98: def setup(self, k):
+    // L106: def setup(self, k):
     void setup(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L106: class C:
+// L116: class C:
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -143,16 +143,16 @@ struct C : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L107: def __init__(self, f):
+    // L117: def __init__(self, f):
     void init_(bool f);
 
-    // L113: def start(self, f):
+    // L123: def start(self, f):
     SNK_SMALL void start(bool f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L122: class A:
+// L134: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -161,16 +161,16 @@ struct A : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L123: def __init__(self, n):
+    // L135: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
-    // L128: def setup(self):
+    // L140: def setup(self):
     SNK_SMALL void setup();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L131: class B:
+// L144: class B:
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -178,10 +178,10 @@ struct B : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L132: def __init__(self):
+    // L145: def __init__(self):
     SNK_SMALL void init_();
 
-    // L136: def look(self):
+    // L149: def look(self):
     SNK_SMALL void look();
 
     void trace_fields(py::Tracer& t) const;
@@ -192,7 +192,7 @@ inline Store* w{};
 inline Sheets* t{};
 inline Sub* s{};
 
-// L47: def peek(o):
+// L51: def peek(o):
 Any peek(Any o);
 
 // The module variables that hold references: roots of the collector.

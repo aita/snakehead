@@ -277,7 +277,7 @@ void main()
             (Int) x_7, (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_7,
             (Int) x_8), ((Int) y, (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12,
             (list<Int>) comp_13, (py::shadow::ErasedWide) held_8, (Int) x_9,
-            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (str) tmp_2,
+            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (str) print_text1_3,
             (list<double>) comp_14, (py::shadow::ErasedWide) held_9));
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
@@ -511,8 +511,9 @@ void main()
                         SNK_KEEP(print_arg2);
                 str print_arg3 = py::type_attr_name(py::type_of(py::exception_context(e)));
                         SNK_KEEP(print_arg3);
+                py::print_with(" ", " ", "runtime");
                 str print_text1 = py::exception_str(e);  SNK_CHECK(101);
-                py::print("runtime", print_text1, print_arg2, print_arg3);
+                py::print(print_text1, print_arg2, print_arg3);
                         SNK_DROP(print_arg2, print_arg3); SNK_CHECK(101);
             } SNK_END_TRY
         }
@@ -552,8 +553,9 @@ void main()
                 py::print("stop");
             } SNK_EXCEPT(RuntimeError, e) {
                 // L110: print("runtime", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(110);
-                py::print("runtime", tmp_1);  SNK_CHECK(110);
+                py::print_with(" ", " ", "runtime");
+                str print_text1_2 = py::exception_str(e);  SNK_CHECK(110);
+                py::print(print_text1_2);  SNK_CHECK(110);
             } SNK_END_TRY
         }
     }
@@ -617,8 +619,9 @@ void main()
         py::print(part_next_13);  SNK_CHECK_GC(113);
     } SNK_EXCEPT(RuntimeError, e) {
         // L115: print("runtime", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(115);
-        py::print("runtime", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(115);
+        py::print_with(" ", " ", "runtime");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(115);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(115);
     } SNK_END_TRY
     double f = 0.5;
     // L117: g: float = next((x for x in [f] if x > 1), 0.0)

@@ -95,7 +95,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 31, void);
     SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) snk_u, (str) tmp_4);
+            (str) print_arg0, (str) print_text1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -111,9 +111,10 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(33);
     } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-        py::print(snk_u, tmp_4);  SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(35);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(35);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(35);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -174,8 +175,10 @@ void main()
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
     Any b = py::dyn::unbound();  SNK_CHECK(47);
     Any off = py::dyn::unbound();  SNK_CHECK(47);
-            SNK_ROOTS(b, off, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _dyn_off_48_4,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
+    // L47: b = bytes(range(16))
+    list<Int> comp;
+            SNK_ROOTS(b, off, comp, (bytes) tmp_1, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_off_48_4, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
                     (::snk::struct_::Struct*) struct_1, (str) c, (Any) v,
                     (py::shadow::ErasedWide) held_2, (str) c_item_1,
                     (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_7, (Any) tmp_8,
@@ -185,10 +188,11 @@ void main()
                     (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_16,
                     (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19);
-    // L47: b = bytes(range(16))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(16))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    b = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_1});  SNK_KEEP(b); SNK_CHECK_GC(47);
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    b = py::box(tmp_1);  SNK_KEEP(b); SNK_GC();
     {
         auto&& held =
                 list<Any>{
@@ -549,8 +553,9 @@ void resized()
                                 SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(94);
                     } SNK_EXCEPT(BufferError, e) {
                         // L96: print("BufferError", e)
-                        str tmp_4 = py::exception_str(e);  SNK_CHECK(96);
-                        py::print("BufferError", tmp_4);  SNK_CHECK(96);
+                        py::print_with(" ", " ", "BufferError");
+                        str print_text1 = py::exception_str(e);  SNK_CHECK(96);
+                        py::print(print_text1);  SNK_CHECK(96);
                     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
                 }
             }

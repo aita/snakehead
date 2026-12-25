@@ -35,19 +35,19 @@ f 95 105 26 checked
 117 36 return 10 // x
 f 113 120 33 other
 127 39 def show(f: Callable[[int], int], x: int) -> None:
-131 40 try:
-133 41 print(f(x))
-l 132 135
-137 43 print(type(e).__name__, e)
-l 136 140
-f 128 141 39 show
-144 26 @guard
-149 34 @guard
-155 33 @kept
-160 46 show(root, 3)
-161 47 show(root, -1)
-162 48 show(root, 200)
-164 49 print(other(5))
-167 50 print(other(0))
-f 145 169 1 <module>
-173 26 @guard
+132 40 try:
+134 41 print(f(x))
+l 133 136
+138 43 print(type(e).__name__, e)
+l 137 142
+f 128 143 39 show
+146 26 @guard
+151 34 @guard
+157 33 @kept
+162 46 show(root, 3)
+163 47 show(root, -1)
+164 48 show(root, 200)
+166 49 print(other(5))
+169 50 print(other(0))
+f 147 171 1 <module>
+175 26 @guard

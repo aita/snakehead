@@ -259,8 +259,9 @@ void objects()
     } SNK_EXCEPT(ValueError, e) {
         // L68: print("store:", e, len(d))
         Int print_arg2 = py::dyn::len(d);  SNK_KEEP(print_arg2); SNK_CHECK(68);
+        py::print_with(" ", " ", "store:");  SNK_GC();
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
-        py::print("store:", print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
+        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
     } SNK_END_TRY
 }
 

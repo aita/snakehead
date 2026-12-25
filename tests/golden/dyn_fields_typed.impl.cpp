@@ -69,30 +69,21 @@ void Sys::adv(double dt)
     }
 }
 
-// L22: def ok(self, r):
-void Base::ok(Any r)
-{
-    SNK_DEF("ok", 22, void);
-
-    // L23: raise NotImplementedError
-    SNK_RAISE(py::exception_with<NotImplementedError>(), 23);
-}
-
 // L25: def loop(self, n):
-void Base::loop(Int n)
+Any Base::loop(Int n)
 {
-    SNK_DEF("loop", 25, void);
+    SNK_DEF("loop", 25, Any);
 
     // L26: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 26);
 }
 
 // L30: def loop(self, n):
-bool NB::loop(Int n)
+Any NB::loop(Int n)
 {
-    SNK_DEF("loop", 30, bool);
+    SNK_DEF("loop", 30, Any);
     SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj, (Sys*) s, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            (py::RangeLoop<true>) _range_1, (Int) _big_1, (Body*) item_1);
 
     py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
     Sys* s = py::init_rooted(sys_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(31);
@@ -123,8 +114,8 @@ bool NB::loop(Int n)
     }
     // L34: return self._ok(s.bodies[1].x, n)
     Body* item_1 = nullptr;
-    SNK_REQUIRE(s->bodies.item(1, item_1), 34);
-    return _ok(item_1->x, n);
+    SNK_REQUIRE(s->bodies.item(1, item_1), 34);  SNK_KEEP(item_1); SNK_DROP(s);
+    return py::box(_ok(item_1->x, n));
 }
 
 // L36: def _ok(self, r, n):
@@ -136,13 +127,13 @@ SNK_SMALL bool NB::_ok(double r, Int n)
 // dyn_fields_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj, (Any) loop_1);
 
     py::stack<NB> nb_obj;  SNK_KEEP(nb_obj);
 
     // L40: print(NB().loop(3))
-    bool loop_1 = nb_obj.make()->loop(3);  SNK_CHECK_GC(40);
-    py::print(loop_1);  SNK_GC();
+    Any loop_1 = nb_obj.make()->loop(3);  SNK_KEEP(loop_1); SNK_CHECK_GC(40);
+    py::print(loop_1);  SNK_DROP(loop_1); SNK_CHECK_GC(40);
 }
 
 // The module's initialisation (dyn_fields_typed.py's top): it runs once, at the first import of the

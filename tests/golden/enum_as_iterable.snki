@@ -6,6 +6,6 @@ enum Level(IntEnum): LOW = 1, MID = 5, HIGH = 9
 enum Perm(Flag): R = 4, W = 2, X = 1, RW = 6
 enum Word(StrEnum): PEAR = "pear", FIG = "fig"
 def pair(c: Color, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate; escapes c
-def $init() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, OverflowError, TypeError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, TypeError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, NameError, RecursionError, Exception, StopIteration, KeyError, MemoryError, TypeError; may allocate
 cpp-interface 9c005ce9298b3ee8315dd4381bbd8937

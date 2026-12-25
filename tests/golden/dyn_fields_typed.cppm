@@ -57,11 +57,8 @@ struct Base : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L22: def ok(self, r):
-    void ok(Any r);
-
     // L25: def loop(self, n):
-    void loop(Int n);
+    virtual Any loop(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +69,7 @@ struct NB : Base {
     static const py::Descriptor descriptor;
 
     // L30: def loop(self, n):
-    bool loop(Int n);
+    Any loop(Int n) override;
 
     // L36: def _ok(self, r, n):
     SNK_SMALL bool _ok(double r, Int n);
@@ -149,19 +146,15 @@ inline const py::dyn::ClassTable snk_dyn_Sys_{&Sys::descriptor, snk_dyn_Sys_fiel
 inline const bool snk_dyn_Sys_registered_ = py::dyn::register_class(&snk_dyn_Sys_);
 
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Base_params0_[] = {{"r", 0, false}};
-inline const py::dyn::Param snk_dyn_Base_params1_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Base_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_Base_methods_[] = {
-    {"ok", snk_dyn_Base_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->ok(a[0]);
-        return Any(); }},
-    {"loop", snk_dyn_Base_params1_, 1,
+    {"loop", snk_dyn_Base_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Base*>(o)->loop(a0_); return Any(); }},
+        return static_cast<Base*>(o)->loop(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
@@ -175,7 +168,7 @@ inline const py::dyn::Method snk_dyn_NB_methods_[] = {
     {"loop", snk_dyn_NB_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<NB*>(o)->loop(a0_)); }},
+        return static_cast<NB*>(o)->loop(a0_); }},
     {"_ok", snk_dyn_NB_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);

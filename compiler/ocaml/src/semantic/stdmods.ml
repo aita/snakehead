@@ -49,14 +49,16 @@ let has m =
       Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
 
 (* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
-   why that is not known: the table is Linux's (tools/module_names.py). *)
+   why that is not known: the table is Linux's, with Windows' own for the modules whose names are the
+   system's (tools/module_names.py, which reads of_the_system). *)
 let of_the_system = [ "os"; "sys"; "errno"; "mmap"; "subprocess"; "time"; "stat" ]
 let windows_only = [ ("os", "startfile"); ("os", "O_BINARY"); ("sys", "getwindowsversion"); ("sys", "winver") ]
 let defines m x =
-  match List.assoc_opt m Module_names.names with
+  let names = if Sys.win32 && List.mem m of_the_system then Module_names_windows.names else Module_names.names in
+  match List.assoc_opt m names with
   | None -> Error "its names are not known when compiling"
   | Some _ when List.mem (m, x) windows_only -> Error (x ^ " is there on Windows alone")
-  | Some _ when List.mem m of_the_system && not (Sys.file_exists "/proc/version") ->
+  | Some _ when List.mem m of_the_system && not (Sys.win32 || Sys.file_exists "/proc/version") ->
     Error "its names differ between systems, and those of this one are not known when compiling"
   | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
 

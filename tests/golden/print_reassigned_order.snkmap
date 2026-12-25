@@ -16,8 +16,8 @@ f 35 42 11 __str__
 f 46 53 19 bump
 56 26 def main() -> None:
 61 27 print(p, bump())
-72 28 print(p, bump(), sep="-")
-80 29 print(n, bump(), n)
+71 28 print(p, bump(), sep="-")
+78 29 print(n, bump(), n)
 85 30 print(n, p, end=str(bump()) + "\n")
 f 57 94 26 main
 97 15 p = P(1)

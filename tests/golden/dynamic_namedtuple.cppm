@@ -55,9 +55,6 @@ struct M : Object {
     SNK_SMALL str str_();
 
     // L15: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L15: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -78,9 +75,6 @@ struct Q : Object {
 
     // L32: def __hash__(self):
     SNK_SMALL Int hash_();
-
-    // L26: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
 
     // L26: NamedTuple
     SNK_SMALL str repr_();
@@ -219,7 +213,6 @@ inline const py::dyn::Field snk_dyn_M_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<M*>(o)->x; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<M*>(o)->y; }),
 };
-inline const py::dyn::Param snk_dyn_M_params2_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_M_methods_[] = {
     {"total", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<M*>(o)->total();
@@ -227,9 +220,6 @@ inline const py::dyn::Method snk_dyn_M_methods_[] = {
     {"__str__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<M*>(o)->str_()); }},
-    {"_make", snk_dyn_M_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<M*>(o)->_make(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<M*>(o)->repr_()); }},
@@ -246,7 +236,7 @@ inline const py::dyn::DataField snk_dyn_M_data_[] = {
     {"y", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2,
-        snk_dyn_M_methods_, 4, snk_dyn_M_attrs_, 1, nullptr, snk_dyn_M_init_, 2,
+        snk_dyn_M_methods_, 3, snk_dyn_M_attrs_, 1, nullptr, snk_dyn_M_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
@@ -259,7 +249,6 @@ inline const py::dyn::Field snk_dyn_Q_fields_[] = {
     py::dyn::any_field("k", [](Object* o) -> Any* { return &static_cast<Q*>(o)->k; }),
 };
 inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"other", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params2_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__eq__", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -267,9 +256,6 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Q*>(o)->hash_()); }},
-    {"_make", snk_dyn_Q_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Q*>(o)->_make(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Q*>(o)->repr_()); }},
@@ -285,7 +271,7 @@ inline const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"k", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 4, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1,
+        snk_dyn_Q_methods_, 3, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0]))); }, "Q.__new__",
         51, snk_dyn_Q_data_, 1, &py::dyn::clone_object<Q>};

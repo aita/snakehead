@@ -26,7 +26,7 @@ using py::BaseException, py::Int, py::str;
 export namespace snk::io_binary {
 
 // L7: def fails(what: str, e: BaseException) -> None:
-SNK_SMALL void fails(str what, BaseException* e);
+void fails(str what, BaseException* e);
 
 // L11: def writing(path: str) -> None:
 void writing(str path);

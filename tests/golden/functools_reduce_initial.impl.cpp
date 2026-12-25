@@ -40,8 +40,8 @@ void main()
     list<Int> xs{1, 2};
     list<Int> ys;
             SNK_ROOTS(xs, ys, (Int) reduce_1, (Int) reduce_2, (Int) reduce_3, (Int) reduce_4,
-                    (Int) reduce_5, (Int) reduce_6, (str) tmp_1, (list<Int>) extra, (Int) reduce_7,
-                    (str) tmp_2);
+                    (Int) reduce_5, (Int) reduce_6, (str) print_text1, (list<Int>) extra,
+                    (Int) reduce_7, (str) print_text1_2);
     // L17: print(reduce(add, xs))
     Int reduce_1 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(xs),
             tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
@@ -69,8 +69,9 @@ void main()
         py::print(reduce_6);  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L25: print("TypeError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        py::print("TypeError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+        py::print_with(" ", " ", "TypeError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(25);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(25);
     } SNK_END_GUARD  SNK_DROP(ys); SNK_PASS();
     SNK_TRY {
         list<Int> extra{0, 5};  SNK_KEEP(extra);
@@ -81,8 +82,9 @@ void main()
         py::print(reduce_7);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(TypeError, e) {
         // L30: print("TypeError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
-        py::print("TypeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(30);
+        py::print_with(" ", " ", "TypeError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(30);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(30);
     } SNK_END_TRY
 }
 

@@ -2,11 +2,11 @@ snakehead-interface 1
 module dyn_zlib_bytearray (dyn_zlib_bytearray.py)
 imports struct_ zlib
 class Png: heap
-  field buf: Any
+  field buf: bytearray
   field parts: dict[str, bytearray]
   def __init__() -> None: may raise RecursionError; may allocate
-  def chunk(tag: bytes, data: Any) -> tuple[int, int, int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError; may allocate; escapes tag, data
+  def chunk(tag: bytes, data: T) -> tuple[int, int, int, int]: may raise UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError, KeyError, RecursionError; may allocate; escapes tag, data
 def bad(x: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError; may allocate; escapes x
-def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
-cpp-interface 1e7882bce0a378f096770b04a9c85e18
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, zlib.error, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, zlib.error, KeyboardInterrupt; may allocate
+cpp-interface c89ccd8bf3518e71507f323297697210

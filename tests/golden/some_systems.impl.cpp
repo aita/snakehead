@@ -83,7 +83,8 @@ Int lazy()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
             Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
-            Optional<list<Int>>{py::nothing}, Optional<double>{py::nothing},
+            Optional<list<Int>>{py::nothing},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
             -1, Optional<Int>{py::nothing});  SNK_KEEP(call_1); SNK_CHECK_GC(28);

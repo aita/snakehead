@@ -8,7 +8,7 @@ def nested(n: int) -> list[Any]: may raise KeyboardInterrupt, RecursionError; ma
 def deep() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError, TypeError, SystemExit, RuntimeError, UnicodeEncodeError; may allocate
 def made(cause: ValueError, i: int) -> ValueError: may raise RecursionError; noalloc; escapes cause
 def own(r: Record) -> Record | None: may raise RecursionError; may allocate
-def keys() -> None: may raise TypeError, SystemExit, RuntimeError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
+def keys() -> None: may raise TypeError, SystemExit, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
 class Leaves: heap
   def __repr__() -> str: may raise SystemExit, RecursionError; noalloc
 def leaves() -> None: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate

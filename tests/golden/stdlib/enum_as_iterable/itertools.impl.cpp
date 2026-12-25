@@ -44,7 +44,7 @@ import snakehead;
 namespace snk::itertools {
 
 namespace py = snakehead;
-using py::Generator, py::Int;
+using py::Generator, py::Int, py::OverflowError, py::str;
 
 count::count(Int start, Int step) : start(start), step(step) {}
 
@@ -59,7 +59,7 @@ bool count::snk_h_step(Int& out)
     case 0:
         n = start;
         while (true) {
-            // L60: yield n
+            // L72: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -87,6 +87,30 @@ bool count::next(Int& out)
     const bool yielded_ = snk_h_next(out);
     py::unlink_running(running_);
     return yielded_;
+}
+
+}  // namespace snk::itertools
+
+namespace snk::itertools {
+
+// L46: def _fits(n: int) -> bool:
+// Whether a C integer holds n (a Py_ssize_t).
+SNK_SMALL bool _fits(Int n)
+{
+    return (-std::int64_t{9223372036854775807} - 1) <= n && n <= std::int64_t{9223372036854775807};
+}
+
+// L51: def _size(n: int) -> int:
+Int _size(Int n)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (!itertools::_fits(n)) {
+        // L53: raise OverflowError("Python int too large to convert to C ssize_t")
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C ssize_t"))), 53);
+    }
+    return n;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

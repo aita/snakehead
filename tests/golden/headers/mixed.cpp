@@ -193,18 +193,20 @@ std::pair<Int, Int> minmax(list<Int> xs)
 void main()
 {
     SNK_DEF("main", 72, void);
-    SNK_ROOTS((Item*) a, (Item*) b, (Int) tick_1, (Int) tick_2, (Int) tick_3, (Int) length_1,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x, (Int) v,
-            (mixed::evens*) evens_1, (list<Item*>) items);
+    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (Int) tick_1, (Int) tick_2, (Int) tick_3,
+            (Int) length_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
+            (Int) v, (mixed::evens*) evens_1, (list<Item*>) items, (Item*) print_arg3);
 
     Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
     Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
-    Item* c = mixed::make(5, 0.25, 7);
+    Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
     // L76: print(a, b, c)
     str print_text0 = a->str_();  SNK_DROP(a); SNK_CHECK(76);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(76);
     str print_text1 = b->str_();  SNK_DROP(b); SNK_CHECK(76);
-    str print_text2 = c->str_();  SNK_CHECK(76);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(76);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(76);
+    str print_text2 = c->str_();  SNK_DROP(c); SNK_CHECK(76);
+    py::print(print_text2);  SNK_CHECK_GC(76);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     Int tick_1 = mixed::tick("ab", 2);  SNK_KEEP(tick_1); SNK_CHECK(77);
     Int tick_2 = mixed::tick("cde", 3);  SNK_KEEP(tick_2); SNK_CHECK(77);
@@ -254,11 +256,14 @@ void main()
         s += it->weight;
     }
     // L101: print("items", len(items), s, items[-1])
-    Int snk_u = py::len(items);
+    std::int64_t print_arg1 = py::len(items).value();
+    // L101: print("items", len(items), s, items[-1])
     Item* item_1 = nullptr;
     SNK_REQUIRE(items.item(-1, item_1), 101);
-    str _str_1 = item_1->str_();  SNK_CHECK(101);
-    py::print("items", snk_u, s, _str_1);  SNK_CHECK_GC(101);
+    Item* print_arg3 = item_1;  SNK_KEEP(print_arg3);
+    py::print_with(" ", " ", "items", print_arg1, s);  SNK_GC();
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(101);
+    py::print(print_text3);  SNK_CHECK_GC(101);
     bool flag = py::len(items) > 3 && s > 1.0 || py::len(items) == 0;  SNK_DROP(items);
     py::print("flag", flag, !flag);  SNK_GC();
 }

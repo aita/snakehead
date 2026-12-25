@@ -86,6 +86,7 @@ struct gen2 final : Generator<double, py::NoneType, py::NoneType> {
     void close_dropped() override { py::close_generator(this); }
     Int n;
     OverflowError* e = nullptr;
+    str snk_h_print_text1_58_8;
     str tmp_1;
     double value_1;
     int tstate_1 = 0;

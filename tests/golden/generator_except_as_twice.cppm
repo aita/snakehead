@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::generator_except_as_twice {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::TypeError, py::ValueError;
+using py::Generator, py::Int, py::TypeError, py::ValueError, py::str;
 
 }  // namespace snk::generator_except_as_twice
 
@@ -32,7 +32,9 @@ struct g final : Generator<Int, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     ValueError* e = nullptr;
+    str snk_h_print_text1_12_8;
     TypeError* e_1 = nullptr;
+    str snk_h_print_text1_16_8;
 
     g();
 

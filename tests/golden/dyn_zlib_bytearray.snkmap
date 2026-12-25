@@ -293,43 +293,47 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 400 128 ZLIB_RUNTIME_VERSION: str = _version(True)
 405 127 ZLIB_VERSION: str = _version(False)
 file dyn_zlib_bytearray.cppm dyn_zlib_bytearray.py
-29 9 class Png:
-g 88
-89 9 class Png:
-g 91
-92 9 class Png:
+33 9 class Png:
+57 14 def chunk(self, tag, data):
+64 15 body = bytearray(tag)
+65 16 body += data
+68 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+83 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+f 58 91 14 chunk
+93 14 def chunk(self, tag, data):
+100 15 body = bytearray(tag)
+101 16 body += data
+104 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+119 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+f 94 127 14 chunk
+g 164
+165 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
 file dyn_zlib_bytearray.impl.cpp dyn_zlib_bytearray.py
-30 10 def __init__(self):
-34 11 self.buf = bytearray()
-35 12 self.parts = {"a": bytearray(b"xyz")}
-f 31 37 10 __init__
-40 14 def chunk(self, tag, data):
-44 15 body = bytearray(tag)
-50 16 body += data
-51 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
-72 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
-f 41 90 14 chunk
-93 32 def bad(x):
-97 33 try:
-99 34 print(zlib.crc32(x))
-l 98 103
-105 36 print(e)
-l 104 107
-f 94 108 32 bad
-111 3 import struct
-124 4 import zlib
-127 22 p = Png()
-130 23 print(p.chunk(b"IHDR", b"123"), p.chunk(b"IDAT", bytearray(b"123")), p.buf)
-139 24 print([zlib.crc32(v) for v in (b"a", bytearray(b"a"))])
-150 25 c = 0
-151 26 for v in [bytearray(b"a"), b"b"]:
-158 27 c = zlib.crc32(v, c)
-166 28 print(c)
-167 29 print(zlib.crc32(*[bytearray(b"a")]))
-172 39 for x in (3, "a", [1], None):
-184 40 bad(x)
-189 41 co = zlib.compressobj()
-195 42 packed = co.compress(p.buf) + co.flush()
-203 43 print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
-f 112 214 1 <module>
-218 3 import struct
+27 10 def __init__(self):
+31 11 self.buf = bytearray()
+32 12 self.parts = {"a": bytearray(b"xyz")}
+f 28 34 10 __init__
+37 32 def bad(x):
+41 33 try:
+43 34 print(zlib.crc32(x))
+l 42 47
+49 36 print(e)
+l 48 51
+f 38 52 32 bad
+55 3 import struct
+67 4 import zlib
+70 22 p = Png()
+73 23 print(p.chunk(b"IHDR", b"123"), p.chunk(b"IDAT", bytearray(b"123")), p.buf)
+81 24 print([zlib.crc32(v) for v in (b"a", bytearray(b"a"))])
+92 25 c = 0
+93 26 for v in [bytearray(b"a"), b"b"]:
+100 27 c = zlib.crc32(v, c)
+109 28 print(c)
+110 29 print(zlib.crc32(*[bytearray(b"a")]))
+115 39 for x in (3, "a", [1], None):
+127 40 bad(x)
+132 41 co = zlib.compressobj()
+138 42 packed = co.compress(p.buf) + co.flush()
+144 43 print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
+f 56 151 1 <module>
+155 3 import struct

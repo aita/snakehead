@@ -406,9 +406,9 @@ void main()
 {
     SNK_DEF("main", 140, void);
     SNK_ROOTS((::snk::threading::Barrier*) barrier_1, (Int) wait_1,
-            (::snk::threading::Barrier*) barrier_2, (str) tmp_1,
-            (::snk::threading::Barrier*) barrier_3, (str) text, (Int) tmp_2, (str) snk_u,
-            (Int) tmp_3, (::snk::threading::Barrier*) broken, (str) tmp_4);
+            (::snk::threading::Barrier*) barrier_2, (str) print_text1,
+            (::snk::threading::Barrier*) barrier_3, (str) text, (Int) tmp_1, (str) snk_u,
+            (Int) tmp_2, (::snk::threading::Barrier*) broken, (str) tmp_3);
 
     threads_barrier::check_rounds();  SNK_CHECK_GC(141);
     threads_barrier::check_abort();  SNK_CHECK(142);
@@ -436,8 +436,9 @@ void main()
                 Optional<double>{py::nothing});  SNK_CHECK_GC(152);
     } SNK_EXCEPT(ValueError, e) {
         // L154: print("ValueError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
-        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(154);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(154);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(154);
     } SNK_END_TRY
     // L155: text = repr(Barrier(2))
     ::snk::threading::Barrier* barrier_3 =
@@ -445,17 +446,17 @@ void main()
             Optional<double>{py::nothing});  SNK_KEEP(barrier_3); SNK_CHECK_GC(155);
     str text = str(repr_text(barrier_3));  SNK_KEEP(text); SNK_DROP(barrier_3); SNK_CHECK_GC(155);
     // L156: print(text[: text.index(" at ")], text[text.index(": ") :])
-    Int tmp_2 = text.index(" at ");  SNK_KEEP(tmp_2); SNK_CHECK_GC(156);
-    str snk_u = text.slice(0, tmp_2);  SNK_KEEP(snk_u); SNK_GC();
-    Int tmp_3 = text.index(": ");  SNK_KEEP(tmp_3); SNK_CHECK_GC(156);
-    py::print(snk_u, text.slice(tmp_3, py::len(text)));  SNK_DROP(snk_u, text); SNK_CHECK_GC(156);
+    Int tmp_1 = text.index(" at ");  SNK_KEEP(tmp_1); SNK_CHECK_GC(156);
+    str snk_u = text.slice(0, tmp_1);  SNK_KEEP(snk_u); SNK_GC();
+    Int tmp_2 = text.index(": ");  SNK_KEEP(tmp_2); SNK_CHECK_GC(156);
+    py::print(snk_u, text.slice(tmp_2, py::len(text)));  SNK_DROP(snk_u, text); SNK_CHECK_GC(156);
     ::snk::threading::Barrier* broken =
             py::init_rooted(py::make<::snk::threading::Barrier>(), 2, nullptr,
             Optional<double>{py::nothing});  SNK_KEEP(broken); SNK_CHECK_GC(157);
     broken->abort();  SNK_CHECK(158);
     // L159: print(repr(broken).endswith(": broken>"))
-    str tmp_4 = str(repr_text(broken));  SNK_KEEP(tmp_4); SNK_CHECK_GC(159);
-    py::print(tmp_4.endswith(": broken>"));  SNK_DROP(broken, tmp_4); SNK_GC();
+    str tmp_3 = str(repr_text(broken));  SNK_KEEP(tmp_3); SNK_CHECK_GC(159);
+    py::print(tmp_3.endswith(": broken>"));  SNK_DROP(broken, tmp_3); SNK_GC();
 }
 
 // threads_barrier.py's top, which the initialisation runs.

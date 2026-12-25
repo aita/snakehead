@@ -64,10 +64,10 @@ void empty()
             std::visit([](const auto& x) {
              return std::variant<bytes, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<bytes>{py::nothing}),
-            Optional<double>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-            SNK_KEEP(check_output_1); SNK_CHECK_GC(11);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+            Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
+            -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_1); SNK_CHECK_GC(11);
     bytes tmp_1 = py::overload_member<0>(check_output_1, "check_output", "bytes", "bytes|str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     std::variant<bytes, str> check_output_2 =
@@ -86,10 +86,10 @@ void empty()
             std::visit([](const auto& x) {
              return std::variant<bytes, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<str>{py::nothing}),
-            Optional<double>{py::nothing}, Optional<bool>{py::some, true},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
-            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-            Optional<Int>{py::nothing});  SNK_KEEP(check_output_2); SNK_CHECK_GC(11);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+            Optional<bool>{py::some, true}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
+            -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_2); SNK_CHECK_GC(11);
     str tmp_2 = py::overload_member<1>(check_output_2, "check_output", "str", "bytes|str");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     py::print(tmp_1, py::repr(tmp_2));  SNK_CHECK_GC(11);
@@ -114,10 +114,11 @@ void empty()
                     std::visit([](const auto& x) {
                      return std::variant<bytes, Int, str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, data),
-                    Optional<double>{py::nothing}, Optional<bool>{py::nothing},
-                    Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(13);
+                    std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+                    Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                    Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                    Optional<Int>{py::nothing});  SNK_CHECK(13);
             bytes tmp_3 = py::overload_member<0>(check_output_3, "check_output", "bytes",
                     "bytes|str");  SNK_CHECK(13);
             py::print(tmp_3);
@@ -144,10 +145,11 @@ void empty()
                     std::visit([](const auto& x) {
                      return std::variant<bytes, Int, str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, text),
-                    Optional<double>{py::nothing}, Optional<bool>{py::nothing},
-                    Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
-                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(15);
+                    std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+                    Optional<bool>{py::nothing}, Optional<str>{py::some, "utf-8"},
+                    Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                    Optional<Int>{py::nothing});  SNK_CHECK(15);
             str tmp_4 = py::overload_member<1>(check_output_4, "check_output", "str", "bytes|str");
                     SNK_KEEP(tmp_4); SNK_CHECK(15);
             py::print(py::repr(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(15);
@@ -170,10 +172,10 @@ void empty()
             Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
             Optional<list<Int>>{py::nothing},
             std::variant<bytes, Int, str, std::monostate>{std::in_place_index<1>, 0},
-            Optional<double>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-            SNK_KEEP(check_output_5); SNK_CHECK(16);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+            Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
+            -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_5); SNK_CHECK(16);
     bytes tmp_5 = py::overload_member<0>(check_output_5, "check_output", "bytes", "bytes|str");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     std::variant<bytes, str> check_output_6 =
@@ -192,7 +194,8 @@ void empty()
             std::visit([](const auto& x) {
              return std::variant<bytes, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            Optional<bytes>{py::some, py::bytes_literal<"x">()}), Optional<double>{py::nothing},
+            Optional<bytes>{py::some, py::bytes_literal<"x">()}),
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
             -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_6); SNK_CHECK_GC(16);
@@ -218,10 +221,10 @@ void empty()
                 std::visit([](const auto& x) {
                  return std::variant<bytes, Int, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<bytes>{py::nothing}),
-                Optional<double>{py::nothing}, Optional<bool>{py::nothing},
-                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
-                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(check_output_7); SNK_CHECK_GC(18);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+                Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                -1, -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_7); SNK_CHECK_GC(18);
         py::overload_member<0>(check_output_7, "check_output", "bytes", "bytes|str");
                 SNK_DROP(check_output_7); SNK_CHECK_GC(18);
     } SNK_EXCEPT(ValueError, e) {
@@ -278,24 +281,26 @@ void shown()
             std::int64_t print_arg2 = py::len(py::exception_args(e)).value();
             std::variant<bytes, str, std::monostate> print_arg3 = e->output;  SNK_KEEP(print_arg3);
             std::variant<bytes, str, std::monostate> print_arg4 = e->stderr_;  SNK_KEEP(print_arg4);
+            py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(25);
             str print_text1 = e->str_();  SNK_KEEP(print_text1); SNK_CHECK(25);
-            py::print(print_arg0, print_text1, print_arg2,
-                    std_subprocess_failed::union_text_(print_arg3),
+            py::print(print_text1, print_arg2, std_subprocess_failed::union_text_(print_arg3),
                     std_subprocess_failed::union_text_(print_arg4));
-                    SNK_DROP(print_arg0, print_arg3, print_arg4, print_text1); SNK_CHECK(25);
+                    SNK_DROP(print_arg3, print_arg4, print_text1); SNK_CHECK(25);
         }
     }
     // L26: for t in [TimeoutExpired(["sleep", "9"], 0.5), TimeoutExpired("sleep 9", 2)]:
     //          print(repr(t), t, len(t.args), t.output)
     ::snk::subprocess::TimeoutExpired* timeoutexpired_1 =
             py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
-            std::variant<list<str>, str>{std::in_place_index<0>, list<str>{"sleep", "9"}}, 0.5,
+            std::variant<list<str>, str>{std::in_place_index<0>, list<str>{"sleep", "9"}},
+            std::variant<double, Int>{std::in_place_index<0>, 0.5},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(timeoutexpired_1); SNK_CHECK_GC(26);
     ::snk::subprocess::TimeoutExpired* timeoutexpired_2 =
             py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
-            std::variant<list<str>, str>{std::in_place_index<1>, "sleep 9"}, 2.0,
+            std::variant<list<str>, str>{std::in_place_index<1>, "sleep 9"},
+            std::variant<double, Int>{std::in_place_index<1>, 2},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(timeoutexpired_2); SNK_CHECK_GC(26);
@@ -308,10 +313,11 @@ void shown()
             std::int64_t print_arg2_2 = py::len(py::exception_args(t)).value();
             std::variant<bytes, str, std::monostate> print_arg3_2 = t->output;
                     SNK_KEEP(print_arg3_2);
+            py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK(27);
             str print_text1_2 = t->str_();  SNK_KEEP(print_text1_2); SNK_CHECK(27);
-            py::print(print_arg0_2, print_text1_2, print_arg2_2,
+            py::print(print_text1_2, print_arg2_2,
                     std_subprocess_failed::union_text_(print_arg3_2));
-                    SNK_DROP(print_arg0_2, print_arg3_2, print_text1_2); SNK_CHECK(27);
+                    SNK_DROP(print_arg3_2, print_text1_2); SNK_CHECK(27);
         }
     }
     SNK_TRY {
@@ -332,10 +338,10 @@ void shown()
                 Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
                 Optional<list<Int>>{py::nothing},
                 std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, false,
-                Optional<double>{py::nothing}, true, Optional<bool>{py::nothing},
-                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
-                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_CHECK(29);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>}, true,
+                Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(29);
         py::overload_member<0>(run_1, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");  SNK_CHECK_GC(29);
     } SNK_EXCEPT(::snk::subprocess::CalledProcessError, e) {
@@ -361,10 +367,10 @@ void shown()
                 Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
                 Optional<list<Int>>{py::nothing},
                 std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, true,
-                Optional<double>{py::some, 0.01}, false, Optional<bool>{py::nothing},
-                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
-                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_CHECK(33);
+                std::variant<double, Int, std::monostate>{std::in_place_index<0>, 0.01}, false,
+                Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(33);
         py::overload_member<0>(run_2, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");  SNK_CHECK_GC(33);
     } SNK_EXCEPT(::snk::subprocess::TimeoutExpired, e) {
@@ -576,10 +582,10 @@ void start(Int case_)
                  return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                 Optional<bytes>{py::some, py::bytes_literal<"a">()}), false,
-                Optional<double>{py::nothing}, false, Optional<bool>{py::nothing},
-                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
-                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_CHECK_GC(52);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
+                Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                -1, -1, Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_CHECK_GC(52);
         py::overload_member<0>(run_1, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");  SNK_DROP(run_1); SNK_CHECK_GC(52);
     }

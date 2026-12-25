@@ -92,8 +92,8 @@ Int Tool::end()
     SNK_DEF("end", 18, Int);
     SNK_ROOTS(this, (::snk::subprocess::_snk_class_Popen_bytes*) tmp_1, (Int) wait_1);
 
-    this->child->communicate(Optional<str>{py::nothing}, Optional<double>{py::nothing});
-            SNK_CHECK_GC(19);
+    this->child->communicate(Optional<str>{py::nothing},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(19);
     // L20: self.raw = subprocess.Popen(["true"])
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
@@ -118,9 +118,12 @@ Int Tool::end()
             "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     this->raw = tmp_1;  SNK_DROP(tmp_1);
     // L21: return self.child.wait() + self.raw.wait()
-    Int wait_1 = this->child->wait(Optional<double>{py::nothing});  SNK_KEEP(wait_1); SNK_CHECK(21);
+    Int wait_1 =
+            this->child->wait(std::variant<double, Int, std::monostate>{std::in_place_index<2>});
+            SNK_KEEP(wait_1); SNK_CHECK(21);
     SNK_REQUIRE(py::not_none_attr_ok(this->raw, "wait"), 21);
-    Int wait_2 = py::not_none(this->raw)->wait(Optional<double>{py::nothing});  SNK_CHECK(21);
+    Int wait_2 = py::not_none(this->raw)->wait(
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(21);
     return wait_1 + wait_2;
 }
 
@@ -251,11 +254,11 @@ void main()
                     Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
                     Optional<list<Int>>{py::nothing},
                     std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, false,
-                    Optional<double>{py::nothing}, false, Optional<bool>{py::nothing},
-                    Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-                    SNK_DROP(value_1); SNK_CHECK(55);
+                    std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
+                    Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                    Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                    Optional<Int>{py::nothing});  SNK_DROP(value_1); SNK_CHECK(55);
             ::snk::subprocess::CompletedProcess<bytes>* tmp_1 =
                     py::overload_member<0>(run_1, "run", "CompletedProcess",
                     "CompletedProcess|CompletedProcess");  SNK_CHECK(55);
@@ -289,7 +292,8 @@ void main()
             "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(p); SNK_CHECK_GC(56);
     // L57: print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
     std::pair<bytes, bytes> communicate_1 =
-            p->communicate(Optional<bytes>{py::nothing}, Optional<double>{py::nothing});
+            p->communicate(Optional<bytes>{py::nothing},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(communicate_1); SNK_CHECK(57);
     bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u); SNK_GC();
     py::print(snk_u, std_subprocess_types::union_text_(p->returncode), p->returncode.index() == 0);
@@ -323,11 +327,11 @@ void main()
                          return std::variant<bytes, str, std::monostate>{
                         std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                         Optional<bytes>{py::some, py::bytes_literal<"x">()}), true,
-                        Optional<double>{py::nothing}, false, Optional<bool>{py::nothing},
-                        Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                        Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                        Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-                        SNK_CHECK(63);
+                        std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
+                        Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                        Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                        Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                        Optional<Int>{py::nothing});  SNK_CHECK(63);
                 py::overload_member<0>(run_2, "run", "CompletedProcess",
                         "CompletedProcess|CompletedProcess");  SNK_CHECK(63);
             } else if (py::mod64(i, 3) == 1) {  SNK_GC();
@@ -351,11 +355,11 @@ void main()
                             Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
                             Optional<list<Int>>{py::nothing},
                             std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, true,
-                            Optional<double>{py::nothing}, false, Optional<bool>{py::nothing},
-                            Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                            Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-                            SNK_CHECK(66);
+                            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
+                            false, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                            Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                            Optional<Int>{py::nothing});  SNK_CHECK(66);
                     py::overload_member<0>(run_3, "run", "CompletedProcess",
                             "CompletedProcess|CompletedProcess");  SNK_CHECK(66);
                 } SNK_EXCEPT(FileNotFoundError) {
@@ -382,11 +386,11 @@ void main()
                             Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
                             Optional<list<Int>>{py::nothing},
                             std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, true,
-                            Optional<double>{py::some, 0.01}, false, Optional<bool>{py::nothing},
-                            Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                            Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
-                            SNK_CHECK(71);
+                            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 0.01},
+                            false, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+                            Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                            Optional<Int>{py::nothing});  SNK_CHECK(71);
                     py::overload_member<0>(run_4, "run", "CompletedProcess",
                             "CompletedProcess|CompletedProcess");  SNK_CHECK(71);
                 } SNK_EXCEPT(::snk::subprocess::TimeoutExpired) {
@@ -413,7 +417,8 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
             Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
-            Optional<list<Int>>{py::nothing}, Optional<double>{py::nothing},
+            Optional<list<Int>>{py::nothing},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
             -1, Optional<Int>{py::nothing});  SNK_CHECK(76);

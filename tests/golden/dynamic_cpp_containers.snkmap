@@ -15,84 +15,84 @@ file dynamic_cpp_containers.impl.cpp dynamic_cpp_containers.py
 136 18 u, v = [1, 2, 3]
 l 135 142
 144 20 print("ValueError:", e)
-l 143 146
-147 21 try:
-149 22 u, v, w = (1,)
-l 148 157
-159 24 print("ValueError:", e)
-l 158 161
-f 28 162 7 pairs
-165 27 def tables():
-178 28 d = {1: "a", (2, 3): "b", 4.0: "c", None: "d", True: "e"}
-199 29 print(d, d[1], d[(2, 3)], d[4], d[None], len(d), 1.0 in d, (2, 3) in d)
-212 30 d["k"] = [1]
-213 31 del d[None]
-215 32 print(d.get((9,)), d.pop(4.0), d.setdefault("z", 26), list(d), list(d.values()))
-229 33 for k, v in d.items():
-238 34 print(k, v, end="; ")
-241 35 print()
-242 36 keys = d.keys()
-243 37 d[5] = 5
-245 38 print(keys, len(keys), 5 in keys, d.items(), sorted(["b", "a"], reverse=True))
-253 39 counts = {}
-254 40 for w in "a b a c b a".split():
-259 41 counts[w] = counts.get(w, 0) + 1
-267 42 print(counts, {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a": 3, "b": 2, "c": 1})
-294 43 try:
-296 44 print({[1]: 2})
-l 295 300
-302 46 print("TypeError:", e)
-l 301 304
-309 47 try:
-311 48 print(d[(5, 6)])
-l 310 315
-317 50 print("KeyError:", e)
-l 316 319
-f 166 320 27 tables
-323 53 def groups():
-334 54 s = {5, 1, 9, 1, 33, 17}
-347 55 s.add(2)
-348 56 s.discard(9)
-351 57 print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in range(10)})
-367 58 a = {1, 2, 3, 4}
-370 59 b = {3, 4, 5}
-374 60 print(a | b, a & b, a - b, a ^ b, a <= b, {3} < a, a.union([10, 11]), a.intersection(b, {4}))
-391 61 c = set(range(20))
-395 62 c -= {0} if False else set()
-398 63 c.difference_update(range(0, 20, 2))
-404 64 print(c, c.pop(), c, c.issubset(range(30)), hash((1, 2)) == hash((1, 2)), hash(-1), hash(None) != 0)
-422 65 try:
-423 66 {[]}
-l 423 424
-426 68 print("TypeError:", e)
-l 425 428
-f 324 429 53 groups
-432 71 def walks():
-438 72 r = range(2, 20, 3)
-462 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
-478 74 for i, ch in enumerate("abc", 1):
-488 75 print(i, ch, end=" ")
-494 76 for p, q in zip([1, 2, 3], "xy"):
-505 77 print(p, q, end=" ")
-509 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
-519 79 it = iter([10, 20])
-524 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
-539 81 n = 0
-542 82 if n:
-544 83 late = 1
-546 84 try:
-548 85 print(late)
-l 547 550
-552 87 print("UnboundLocalError:", e)
-l 551 554
-555 88 words = "to be or not".split()
-558 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
-l 563 574
-l 575 581
-f 433 600 71 walks
-603 92 pairs()
-608 93 tables()
-609 94 groups()
-610 95 walks()
-f 604 611 1 <module>
-615 92 pairs()
+l 143 147
+148 21 try:
+150 22 u, v, w = (1,)
+l 149 158
+160 24 print("ValueError:", e)
+l 159 163
+f 28 164 7 pairs
+167 27 def tables():
+180 28 d = {1: "a", (2, 3): "b", 4.0: "c", None: "d", True: "e"}
+202 29 print(d, d[1], d[(2, 3)], d[4], d[None], len(d), 1.0 in d, (2, 3) in d)
+215 30 d["k"] = [1]
+216 31 del d[None]
+218 32 print(d.get((9,)), d.pop(4.0), d.setdefault("z", 26), list(d), list(d.values()))
+232 33 for k, v in d.items():
+241 34 print(k, v, end="; ")
+244 35 print()
+245 36 keys = d.keys()
+246 37 d[5] = 5
+248 38 print(keys, len(keys), 5 in keys, d.items(), sorted(["b", "a"], reverse=True))
+256 39 counts = {}
+257 40 for w in "a b a c b a".split():
+262 41 counts[w] = counts.get(w, 0) + 1
+270 42 print(counts, {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a": 3, "b": 2, "c": 1})
+297 43 try:
+299 44 print({[1]: 2})
+l 298 303
+305 46 print("TypeError:", e)
+l 304 308
+313 47 try:
+315 48 print(d[(5, 6)])
+l 314 319
+321 50 print("KeyError:", e)
+l 320 324
+f 168 325 27 tables
+328 53 def groups():
+339 54 s = {5, 1, 9, 1, 33, 17}
+352 55 s.add(2)
+353 56 s.discard(9)
+356 57 print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in range(10)})
+372 58 a = {1, 2, 3, 4}
+375 59 b = {3, 4, 5}
+379 60 print(a | b, a & b, a - b, a ^ b, a <= b, {3} < a, a.union([10, 11]), a.intersection(b, {4}))
+396 61 c = set(range(20))
+400 62 c -= {0} if False else set()
+403 63 c.difference_update(range(0, 20, 2))
+409 64 print(c, c.pop(), c, c.issubset(range(30)), hash((1, 2)) == hash((1, 2)), hash(-1), hash(None) != 0)
+427 65 try:
+428 66 {[]}
+l 428 429
+431 68 print("TypeError:", e)
+l 430 434
+f 329 435 53 groups
+438 71 def walks():
+444 72 r = range(2, 20, 3)
+468 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
+484 74 for i, ch in enumerate("abc", 1):
+494 75 print(i, ch, end=" ")
+500 76 for p, q in zip([1, 2, 3], "xy"):
+511 77 print(p, q, end=" ")
+515 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
+525 79 it = iter([10, 20])
+530 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
+545 81 n = 0
+548 82 if n:
+550 83 late = 1
+552 84 try:
+554 85 print(late)
+l 553 556
+558 87 print("UnboundLocalError:", e)
+l 557 561
+562 88 words = "to be or not".split()
+565 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
+l 570 581
+l 582 588
+f 439 607 71 walks
+610 92 pairs()
+615 93 tables()
+616 94 groups()
+617 95 walks()
+f 611 618 1 <module>
+622 92 pairs()

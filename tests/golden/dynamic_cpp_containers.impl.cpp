@@ -50,7 +50,7 @@ void pairs()
                     (std::pair<Any, Any>) values_3, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_15, (std::pair<Any, Any>) values_4, (std::pair<Any, Any>) values_5,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (std::pair<Any, Any>) values_6,
-                    (str) tmp_19, (std::tuple<Any, Any, Any>) values_7, (str) tmp_20);
+                    (str) print_text1, (std::tuple<Any, Any, Any>) values_7, (str) print_text1_2);
     t = py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5)});
             SNK_KEEP(t); SNK_GC();
     // L9: a, b, c = t
@@ -141,8 +141,9 @@ void pairs()
         v = values_6.second;  SNK_KEEP(v); SNK_DROP(values_6);
     } SNK_EXCEPT(ValueError, e) {
         // L20: print("ValueError:", e)
-        str tmp_19 = py::exception_str(e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(20);
-        py::print("ValueError:", tmp_19);  SNK_DROP(tmp_19); SNK_CHECK_GC(20);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(20);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
     } SNK_END_TRY
     SNK_TRY {
         // L22: u, v, w = (1,)
@@ -156,8 +157,9 @@ void pairs()
         w = std::get<2>(values_7);  SNK_KEEP(w); SNK_DROP(values_7); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L24: print("ValueError:", e)
-        str tmp_20 = py::exception_str(e);  SNK_KEEP(tmp_20); SNK_CHECK_GC(24);
-        py::print("ValueError:", tmp_20);  SNK_DROP(tmp_20); SNK_CHECK_GC(24);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(24);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 
@@ -189,7 +191,8 @@ void tables()
                     (Any) tmp_20, (list<Any>) comp, (Any) item42_28, (Any) tmp_22,
                     (Iterator<Any>*) tmp_23, (Iterator<Any>*) generator_2,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Any) tmp_30, (str) tmp_31, (Any) tmp_32, (str) tmp_33);
+                    (Any) tmp_28, (Any) tmp_30, (str) print_text1, (Any) tmp_31,
+                    (str) print_text1_2);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -299,8 +302,9 @@ void tables()
         py::print(tmp_30);  SNK_DROP(tmp_30); SNK_CHECK_GC(44);
     } SNK_EXCEPT(TypeError, e) {
         // L46: print("TypeError:", e)
-        str tmp_31 = py::exception_str(e);  SNK_KEEP(tmp_31); SNK_CHECK_GC(46);
-        py::print("TypeError:", tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(46);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(46);
     } SNK_END_GUARD
             SNK_DROP(counts, generator_1, generator_2, k, keys, comp, item33_8, item42_28);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_18);
@@ -308,14 +312,15 @@ void tables()
             SNK_DROP(tmp_3, tmp_4, tmp_8, tmp_9, v, w); SNK_PASS();
     SNK_TRY {
         // L48: print(d[(5, 6)])
-        Any tmp_32 = py::dyn::getitem(d,
+        Any tmp_31 = py::dyn::getitem(d,
                 py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
-                SNK_KEEP(tmp_32); SNK_CHECK_GC(48);
-        py::print(tmp_32);  SNK_DROP(tmp_32); SNK_CHECK_GC(48);
+                SNK_KEEP(tmp_31); SNK_CHECK_GC(48);
+        py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(48);
     } SNK_EXCEPT(KeyError, e) {
         // L50: print("KeyError:", e)
-        str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(50);
-        py::print("KeyError:", tmp_33);  SNK_DROP(tmp_33); SNK_CHECK_GC(50);
+        py::print_with(" ", " ", "KeyError:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(50);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(50);
     } SNK_END_TRY
 }
 
@@ -340,7 +345,7 @@ void groups()
                     (Any) tmp_11, (Any) tmp_13, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
                     (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_27, (Any) tmp_28,
-                    (str) tmp_30);
+                    (str) print_text1);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(5)), py::box(Int(1)), py::box(Int(9)), py::box(Int(33)), py::box(Int(17)),
             py::box(Int(1))});  SNK_KEEP(s); SNK_CHECK_GC(54);
@@ -423,8 +428,9 @@ void groups()
         py::dyn::run(py::dyn::Op(49), "set_of", {py::box(list<Any>())});  SNK_CHECK_GC(66);
     } SNK_EXCEPT(TypeError, e) {
         // L68: print("TypeError:", e)
-        str tmp_30 = py::exception_str(e);  SNK_KEEP(tmp_30); SNK_CHECK_GC(68);
-        py::print("TypeError:", tmp_30);  SNK_DROP(tmp_30); SNK_CHECK_GC(68);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
     } SNK_END_TRY
 }
 
@@ -451,10 +457,10 @@ void walks()
                     (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (str) tmp_26, (str) tmp_27,
-                    (list<str>) comp, (Any) w, (Iterator<Any>*) tmp_28,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (str) print_text1, (str) tmp_26,
+                    (list<str>) comp, (Any) w, (Iterator<Any>*) tmp_27,
                     (Iterator<Any>*) generator_2, (str) snk_u, (list<Any>) comp_2, (Any) w_2,
-                    (Iterator<Any>*) tmp_31, (Iterator<Any>*) generator_3, (Any) snk_u_1);
+                    (Iterator<Any>*) tmp_30, (Iterator<Any>*) generator_3, (Any) snk_u_1);
     r = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(Int(2)), py::box(Int(20)), py::box(Int(3))});  SNK_KEEP(r); SNK_CHECK_GC(72);
     // L73: print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)),
@@ -549,26 +555,27 @@ void walks()
         py::print(tmp_25);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L87: print("UnboundLocalError:", e)
-        str tmp_26 = py::exception_str(e);  SNK_KEEP(tmp_26); SNK_CHECK_GC(87);
-        py::print("UnboundLocalError:", tmp_26);  SNK_DROP(tmp_26); SNK_CHECK_GC(87);
+        py::print_with(" ", " ", "UnboundLocalError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(87);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(87);
     } SNK_END_TRY
     words = py::dyn::box_copy(str("to be or not").split());  SNK_KEEP(words); SNK_CHECK_GC(88);
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w)
     //         == 2])
-    str tmp_27 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(" ")), {words}));
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(89);
+    str tmp_26 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(" ")), {words}));
+            SNK_KEEP(tmp_26); SNK_CHECK_GC(89);
     list<str> comp;  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any w;  SNK_KEEP(w);
-        Iterator<Any>* tmp_28 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
-                SNK_KEEP(tmp_28); SNK_CHECK_GC(89);
-        Iterator<Any>* generator_2 = tmp_28;  SNK_KEEP(generator_2); SNK_DROP(tmp_28);
+        Iterator<Any>* tmp_27 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
+                SNK_KEEP(tmp_27); SNK_CHECK_GC(89);
+        Iterator<Any>* generator_2 = tmp_27;  SNK_KEEP(generator_2); SNK_DROP(tmp_27);
         while (generator_2->next(w)) {  SNK_KEEP(w); SNK_GC_POLL(89);
             part_running = true;
-            Any tmp_29 = py::dyn::callmethod(site_upper_1, w, {});  SNK_CHECK(89);
-            str tmp_30 = py::dyn::to_str(tmp_29);  SNK_CHECK(89);
-            comp.append(tmp_30);
+            Any tmp_28 = py::dyn::callmethod(site_upper_1, w, {});  SNK_CHECK(89);
+            str tmp_29 = py::dyn::to_str(tmp_28);  SNK_CHECK(89);
+            comp.append(tmp_29);
         }
                 SNK_DROP(generator_2, w); SNK_CHECK(89);
     } SNK_EXCEPT(StopIteration, part_stop) {
@@ -582,21 +589,21 @@ void walks()
     str snk_u = str(",").join(comp);  SNK_KEEP(snk_u); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any w_2;  SNK_KEEP(w_2);
-    Iterator<Any>* tmp_31 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
-            SNK_KEEP(tmp_31); SNK_DROP(ch, generator_1, i, it, late, n, p, q);
+    Iterator<Any>* tmp_30 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
+            SNK_KEEP(tmp_30); SNK_DROP(ch, generator_1, i, it, late, n, p, q);
             SNK_DROP(r, comp, item76_8, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
             SNK_DROP(tmp_22, tmp_23, tmp_3, tmp_6, tmp_7, tmp_8, tmp_9, words); SNK_CHECK_GC(89);
-    Iterator<Any>* generator_3 = tmp_31;  SNK_KEEP(generator_3); SNK_DROP(tmp_31);
+    Iterator<Any>* generator_3 = tmp_30;  SNK_KEEP(generator_3); SNK_DROP(tmp_30);
     while (generator_3->next(w_2)) {  SNK_KEEP(w_2); SNK_GC_POLL(89);
-        Int tmp_32 = py::dyn::len(w_2);  SNK_CHECK(89);
-        if (tmp_32 == 2) {
+        Int tmp_31 = py::dyn::len(w_2);  SNK_CHECK(89);
+        if (tmp_31 == 2) {
             comp_2.append(w_2);  SNK_CHECK(89);
         }
     }
             SNK_DROP(generator_3, w_2); SNK_CHECK(89);
     Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1); SNK_DROP(comp_2); SNK_GC();
-    py::print(tmp_27, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, tmp_27); SNK_CHECK_GC(89);
+    py::print(tmp_26, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, tmp_26); SNK_CHECK_GC(89);
 }
 
 // dynamic_cpp_containers.py's top, which the initialisation runs.

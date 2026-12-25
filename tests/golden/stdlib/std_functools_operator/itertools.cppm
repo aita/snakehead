@@ -52,8 +52,8 @@ template <class T> list<T> _take(Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L91: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None
-//         = None, *, initial: T | None = None) -> Iterator[T]:
+// L103: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] |
+//         None = None, *, initial: T | None = None) -> Iterator[T]:
 // Return series of accumulated sums (or other binary function results).
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -81,7 +81,7 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
             Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
 
-    // L103: for: the body, to its next yield (false when it ends)
+    // L115: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -108,14 +108,14 @@ template <class T> accumulate<T>::accumulate(Iterator<T>* iterable, fn<T(T, T)> 
 {
 }
 
-// L103: for: the body, to its next yield (false when it ends)
+// L115: for: the body, to its next yield (false when it ends)
 template <class T> bool accumulate<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
             total = func == none ? total + element : func(total, element);
-            // L105: yield total
+            // L117: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -147,7 +147,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         if (initial != none) {
             total = *initial;
         } else {
-            // L98: first = _take(it)
+            // L110: first = _take(it)
             _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
             first = _take_1;
             if (py::len(first) == 0) {
@@ -156,12 +156,12 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             }
             total = first.unchecked(0);
         }
-        // L102: yield total
+        // L114: yield total
         out = total;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
-        // L103: for element in it:
+        // L115: for element in it:
         generator_1 = it;
     case 2:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -226,19 +226,19 @@ template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", 
 
 namespace snk::itertools {
 
-// L364: def _take[T](it: Iterator[T]) -> list[T]:
+// L376: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L365: for x in it:
+    // L377: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(365);
+            SNK_DROP(generator_1, x); SNK_CHECK(377);
     return list<T>();
 }
 

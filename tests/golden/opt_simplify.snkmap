@@ -82,17 +82,17 @@ f 241 247 70 nested
 280 98 print(scaled(0.5, n))
 l 279 282
 284 100 print("OverflowError", e)
-l 283 286
-f 251 289 94 instances
-292 103 def main() -> None:
-300 104 instances()
-302 105 print(conditions(1), "/", conditions(3))
-306 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
-311 107 print(list(nothing()), list(one()), nested()(4))
-327 108 if DEBUG:
-328 109 print("debug")
-331 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 293 342 103 main
-345 5 DEBUG = False
-366 103 def main() -> None:
-371 114 main()
+l 283 287
+f 251 290 94 instances
+293 103 def main() -> None:
+301 104 instances()
+303 105 print(conditions(1), "/", conditions(3))
+307 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+312 107 print(list(nothing()), list(one()), nested()(4))
+328 108 if DEBUG:
+329 109 print("debug")
+332 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 294 343 103 main
+346 5 DEBUG = False
+367 103 def main() -> None:
+372 114 main()

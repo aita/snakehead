@@ -21,11 +21,11 @@ f 57 64 7 __repr__
 77 22 g = A("g")
 79 23 h = H()
 82 24 print(h.k, h.u, g, h.o, len(log))
-98 25 print(g, h.u, sep="-", end="!\n")
-108 26 print([g], g, h.k[0], sep="".join([str(g), "+"]))
-126 27 print(log)
-127 28 xs: list[A | int] = [g, 1, g]
-132 29 print(xs, g)
-139 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
-f 68 147 1 <module>
-151 21 log: list[str] = []
+100 25 print(g, h.u, sep="-", end="!\n")
+110 26 print([g], g, h.k[0], sep="".join([str(g), "+"]))
+129 27 print(log)
+130 28 xs: list[A | int] = [g, 1, g]
+135 29 print(xs, g)
+143 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
+f 68 151 1 <module>
+155 21 log: list[str] = []

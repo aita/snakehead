@@ -412,11 +412,13 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Mixed>) mixed_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (py::shadow::ErasedWide) held, (Any) r_item_1, (Any) r_1, (Any) r_2,
-                    (Any) noexc_1, (Any) noexc_2, (Int) fin_1, (Any) tmp_9, (Any) tmp_10,
-                    (str) tmp_11, (str) tmp_12, (Any) tmp_13, (Any) callit_1, (Any) callit_2,
-                    (py::shadow::ErasedWide) held_2, (Int) _dyn_as_116_16,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (str) tmp_14, (Keep*) keep_1);
+                    (Any) noexc_1, (Any) noexc_2, (Int) fin_1, (list<Int>) comp, (Int) elt,
+                    (dynamic_exit::gen*) gen_1, (list<Int>) comp_2, (Int) elt_2,
+                    (dynamic_exit::gen*) gen_2, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
+                    (Any) callit_1, (Any) callit_2, (py::shadow::ErasedWide) held_2,
+                    (Int) _dyn_as_116_16, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_12,
+                    (Keep*) keep_1);
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
     dynamic_exit::w = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_exit::three = py::stored_global<Any>(Any());  SNK_GC();
@@ -453,42 +455,57 @@ void snk_h_top()
     // L69: print(noexc(W(3)))
     Any noexc_1 = dynamic_exit::noexc(py::init(py::make<W>(), py::box(Int(3))));
             SNK_KEEP(noexc_1); SNK_CHECK_GC(69);
-    py::print(noexc_1);  SNK_CHECK_GC(69);
+    py::print(noexc_1);  SNK_DROP(noexc_1); SNK_CHECK_GC(69);
     // L70: print(noexc(V(T())) is None)
     Any noexc_2 = dynamic_exit::noexc(py::init(py::make<V>(), py::box(py::make<T>())));
             SNK_KEEP(noexc_2); SNK_CHECK_GC(70);
-    py::print(noexc_2.is_none());  SNK_GC();
+    py::print(noexc_2.is_none());  SNK_DROP(noexc_2); SNK_GC();
     // L71: print(fin(W(1)))
     Int fin_1 = dynamic_exit::fin(py::init(py::make<W>(), py::box(Int(1))));
             SNK_KEEP(fin_1); SNK_CHECK_GC(71);
     py::print(fin_1);  SNK_CHECK_GC(71);
     // L72: print(list(gen(W("x"))))
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::dyn::from_iterator(py::make<dynamic_exit::gen>(
-            py::init(py::make<W>(), py::box(str("x")))))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(72);
-    py::print(tmp_9);  SNK_CHECK_GC(72);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    dynamic_exit::gen* gen_1 = py::make<dynamic_exit::gen>(
+            py::init(py::make<W>(), py::box(str("x"))));  SNK_KEEP(gen_1); SNK_GC();
+    SNK_TRY {
+        while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(72);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt); SNK_CHECK(72);
+    } SNK_FINALLY {
+        py::close_generator(gen_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(72);
     SNK_TRY {
         // L74: print(list(gen(W(T()))))
-        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list",
-                {
-                py::dyn::from_iterator(py::make<dynamic_exit::gen>(
-                py::init(py::make<W>(), py::box(py::make<T>()))))});
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(74);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(74);
+        list<Int> comp_2;  SNK_KEEP(comp_2);
+        Int elt_2;  SNK_KEEP(elt_2);
+        dynamic_exit::gen* gen_2 = py::make<dynamic_exit::gen>(
+                py::init(py::make<W>(), py::box(py::make<T>())));  SNK_KEEP(gen_2); SNK_GC();
+        SNK_TRY {
+            while (gen_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(74);
+                comp_2.append(elt_2);
+            }
+                    SNK_KEEP(elt_2); SNK_CHECK(74);
+        } SNK_FINALLY {
+            py::close_generator(gen_2);  SNK_GC();
+        } SNK_END_GUARD  SNK_DROP(gen_2); SNK_PASS();
+        py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(74);
     } SNK_EXCEPT(KeyError, e) {
         // L76: print(repr(e), repr(e.__context__))
-        str tmp_11 = py::exception_repr(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(76);
-        str tmp_12 = py::exception_repr_or_none(py::exception_context(e));
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(76);
-        py::print(tmp_11, tmp_12);  SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(76);
-    } SNK_END_GUARD  SNK_DROP(noexc_1, noexc_2, tmp_9); SNK_PASS();
+        str tmp_9 = py::exception_repr(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(76);
+        str tmp_10 = py::exception_repr_or_none(py::exception_context(e));
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(76);
+        py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(76);
+    } SNK_END_TRY
     dynamic_exit::w = py::stored_global<Any>(py::box(py::init(py::make<W>(), py::box(Int(5)))));
             SNK_GC();
     // L78: print(w.__exit__(None, None, None))
-    Any tmp_13 = py::dyn::callmethod(site_exit_1, dynamic_exit::w, {Any(), Any(), Any()});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(78);
-    py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(78);
+    Any tmp_11 = py::dyn::callmethod(site_exit_1, dynamic_exit::w, {Any(), Any(), Any()});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(78);
+    py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(78);
 
     // L85: print(callit(W(7)), callit(V("s")))
     Any callit_1 = dynamic_exit::callit(py::box(py::init(py::make<W>(), py::box(Int(7)))));
@@ -535,8 +552,8 @@ void snk_h_top()
                 SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
         // L125: print(e)
-        str tmp_14 = py::exception_str(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(125);
-        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(125);
+        str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(125);
+        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(125);
     } SNK_END_TRY
 
     // L154: keep(Keep())

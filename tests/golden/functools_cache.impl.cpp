@@ -485,7 +485,7 @@ void snk_h_top()
     SNK_ROOTS((Int) cached_fib_1, (str) cached_small_1, (str) cached_small_2, (str) cached_small_3,
             (str) cached_small_4, (str) cached_small_5, (str) cached_small_6, (str) cached_small_7,
             (py::shadow::ErasedWide) held, (Int) i_item_1, (py::shadow::ErasedWide) held_2,
-            (Int) result_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_2,
+            (Int) result_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_1,
             (Iterator<Int>*) generator_1, (list<Int>) comp_2, (Int) cached_fib_3);
 
     functools_cache::snk_h_cache_fib =
@@ -596,8 +596,9 @@ void snk_h_top()
                 py::print(cached_bad_1);
             } SNK_EXCEPT(ValueError, e) {
                 // L64: print("ValueError", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(64);
-                py::print("ValueError", tmp_1);  SNK_CHECK(64);
+                py::print_with(" ", " ", "ValueError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(64);
+                py::print(print_text1);  SNK_CHECK(64);
             } SNK_END_TRY
         }
     }
@@ -609,9 +610,9 @@ void snk_h_top()
     Int result_1 = functools_cache::g(Int(10));  SNK_KEEP(result_1); SNK_CHECK(67);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_2 = py::map_iter(functools_cache::snk_h_value_fib,
-            py::iter_list(list<Int>{5, 6}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-    Iterator<Int>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    Iterator<Int>* tmp_1 = py::map_iter(functools_cache::snk_h_value_fib,
+            py::iter_list(list<Int>{5, 6}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(67);
         comp.append(elt);
     }

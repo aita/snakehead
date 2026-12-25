@@ -97,8 +97,9 @@ void main()
                 py::print("sorted", sort_modified_empty::xs);  SNK_CHECK(47);
             } SNK_EXCEPT(ValueError, e) {
                 // L49: print("ValueError:", e, xs)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(49);
-                py::print("ValueError:", tmp_1, sort_modified_empty::xs);  SNK_CHECK(49);
+                py::print_with(" ", " ", "ValueError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(49);
+                py::print(print_text1, sort_modified_empty::xs);  SNK_CHECK(49);
             } SNK_END_TRY
         }
     }

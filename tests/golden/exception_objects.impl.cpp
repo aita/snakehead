@@ -249,6 +249,7 @@ void main()
             value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
         }
         str print_arg2 = value_1;  SNK_KEEP(print_arg2); SNK_DROP(value_1);
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(87);
         // L87: print(type(caught).__name__, caught, repr(caught))
         str value_2;  SNK_KEEP(value_2);
         if (py::is<Loud>(caught)) {
@@ -259,8 +260,7 @@ void main()
             value_2 = tmp_4;  SNK_KEEP(value_2); SNK_DROP(tmp_4);
         }
         str print_text1 = value_2;  SNK_DROP(value_2);
-        py::print(print_arg0, print_text1, print_arg2);
-                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(87);
+        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(87);
         if (py::is<Two>(caught)) {
             py::print(static_cast<Two*>(caught)->b,
                     py::len(py::exception_args(static_cast<Two*>(caught))));  SNK_CHECK_GC(89);

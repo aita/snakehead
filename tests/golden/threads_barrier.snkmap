@@ -455,19 +455,19 @@ f 364 402 130 check_action_error
 435 152 Barrier(0)
 l 435 437
 439 154 print("ValueError", e)
-l 438 441
-443 155 text = repr(Barrier(2))
-448 156 print(text[: text.index(" at ")], text[text.index(": ") :])
-452 157 broken = Barrier(2)
-455 158 broken.abort()
-457 159 print(repr(broken).endswith(": broken>"))
-f 406 459 140 main
-462 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
-468 9 lock = Lock()
-471 10 log: list[str] = []
-473 25 rounds: list[int] = []
-474 26 arrived: list[int] = [0]
-f 463 475 1 <module>
-479 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
-495 140 def main() -> None:
-500 163 main()
+l 438 442
+444 155 text = repr(Barrier(2))
+449 156 print(text[: text.index(" at ")], text[text.index(": ") :])
+453 157 broken = Barrier(2)
+456 158 broken.abort()
+458 159 print(repr(broken).endswith(": broken>"))
+f 406 460 140 main
+463 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
+469 9 lock = Lock()
+472 10 log: list[str] = []
+474 25 rounds: list[int] = []
+475 26 arrived: list[int] = [0]
+f 464 476 1 <module>
+480 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
+496 140 def main() -> None:
+501 163 main()

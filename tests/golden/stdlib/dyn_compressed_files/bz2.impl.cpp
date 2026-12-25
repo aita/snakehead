@@ -167,53 +167,54 @@ void BZ2File::init_(
                 py::init_rooted(py::make<::snk::_bz2::BZ2Compressor>(), compresslevel);
                 SNK_CHECK(92);
         this->_compressor = bz2compressor_1;
+        _finish_when_dropped();  SNK_CHECK(93);
     }
 }
 
-// L94: def __enter__(self) -> "BZ2File":
+// L95: def __enter__(self) -> "BZ2File":
 SNK_SMALL BZ2File* BZ2File::enter_()
 {
     SNK_LIB_FRAME(BZ2File*);
 
-    _check_closed();  SNK_CHECK(95);
+    _check_closed();  SNK_CHECK(96);
     return this;
 }
 
-// L98: def _packed(self, data: bytes) -> bytes:
+// L99: def _packed(self, data: bytes) -> bytes:
 SNK_SMALL bytes BZ2File::_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L99: return b"" if self._compressor is None else self._compressor.compress(data)
+    // L100: return b"" if self._compressor is None else self._compressor.compress(data)
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 99);
-        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(99);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 100);
+        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(100);
         value_1 = compress_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L101: def _rest(self) -> bytes:
+// L102: def _rest(self) -> bytes:
 SNK_SMALL bytes BZ2File::_rest()
 {
     SNK_LIB_FRAME(bytes);
 
-    // L102: return b"" if self._compressor is None else self._compressor.flush()
+    // L103: return b"" if self._compressor is None else self._compressor.flush()
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 102);
-        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(102);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 103);
+        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(103);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L104: def readline(self, size: int | None = -1) -> bytes:
+// L105: def readline(self, size: int | None = -1) -> bytes:
 // Read a line of uncompressed bytes from the file.
 //
 // The terminating newline (if present) is retained. If size is
@@ -224,16 +225,16 @@ bytes BZ2File::readline(Optional<Int> size)
     SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size);
 
     if (size == none) {
-        // L112: raise TypeError("Integer argument expected")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 112);
+        // L113: raise TypeError("Integer argument expected")
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 113);
     }
-    // L113: return super().readline(size)
+    // L114: return super().readline(size)
     bytes readline_1 = ::snk::compression::_streams::CompressedFile::readline(size);
-            SNK_CHECK(113);
+            SNK_CHECK(114);
     return readline_1;
 }
 
-// L115: def readlines(self, size: int | None = -1) -> list[bytes]:
+// L116: def readlines(self, size: int | None = -1) -> list[bytes]:
 // Read a list of lines of uncompressed bytes from the file.
 //
 // size can be specified to control the number of lines read: no
@@ -244,15 +245,15 @@ list<bytes> BZ2File::readlines(Optional<Int> size)
     SNK_LIB_FRAME(list<bytes>);  SNK_ROOTS_IN(py::ctx(), size);
 
     if (size == none) {
-        // L123: raise TypeError("Integer argument expected")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 123);
+        // L124: raise TypeError("Integer argument expected")
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("Integer argument expected"))), 124);
     }
-    // L124: return super().readlines(size)
-    list<bytes> readlines_1 = ::snk::io::BinaryBase_::readlines(size);  SNK_CHECK(124);
+    // L125: return super().readlines(size)
+    list<bytes> readlines_1 = ::snk::io::BinaryBase_::readlines(size);  SNK_CHECK(125);
     return readlines_1;
 }
 
-// L137: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
+// L138: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         BZ2File | io.TextIOWrapper:
 // Open a bzip2-compressed file in binary or text mode.
@@ -280,16 +281,16 @@ SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
     SNK_LIB_FRAME(std::variant<BZ2File*, ::snk::io::TextIOWrapper*>);
 
     bool text = ::snk::compression::_streams::check_text(mode, encoding, errors, newline, "'");
-            SNK_CHECK(157);
+            SNK_CHECK(158);
             SNK_ROOTS_IN(py::ctx(), filename, mode, compresslevel, encoding, errors, newline,
                     (BZ2File*) file);
     BZ2File* file = py::init_rooted(py::make<BZ2File>(), filename, mode.replace("t", ""),
-            compresslevel);  SNK_KEEP(file); SNK_DROP(compresslevel, mode); SNK_CHECK(158);
+            compresslevel);  SNK_KEEP(file); SNK_DROP(compresslevel, mode); SNK_CHECK(159);
     if (text) {
-        // L160: return as_text(file, encoding, errors, newline)
+        // L161: return as_text(file, encoding, errors, newline)
         ::snk::io::TextIOWrapper* as_text_1 =
                 ::snk::compression::_streams::as_text(file, encoding, errors, newline);
-                SNK_CHECK(160);
+                SNK_CHECK(161);
         return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>, as_text_1};
     }
     return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>, file};

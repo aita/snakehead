@@ -134,7 +134,8 @@ SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* other)
 // ordered_listed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) print_arg0, (D*) print_arg1, (Int) snk_u);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Int) print_arg0, (D*) print_arg1, (Int) print_arg2, (Int) snk_u);
 
     // L47: print(
     //          of_list([3, 1, 2]),
@@ -159,11 +160,13 @@ void snk_h_top()
             py::init(py::make<V>(), 3)});  SNK_CHECK(50);
 
     Int print_arg2 =
-            of_list_1->n;
+            of_list_1->n;  SNK_KEEP(print_arg2);
+
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(47);
 
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(47);
 
-    py::print(print_arg0, print_text1, print_arg2);  SNK_CHECK_GC(47);
+    py::print(print_text1, print_arg2);  SNK_CHECK_GC(47);
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
     W* of_bound_1 = ordered_listed::of_bound<W*>(
             list<W*>{py::init(py::make<W>(), 5), py::init(py::make<W>(), 1),

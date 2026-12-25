@@ -105,6 +105,6 @@ f 180 293 84 kept
 397 137 print(counts, sorted([h8, u64(1), ALL]))
 399 138 d = Drone()
 401 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
-402 140 print(d.armour, d)
-403 141 kept()
-f 297 404 113 main
+403 140 print(d.armour, d)
+407 141 kept()
+f 297 408 113 main

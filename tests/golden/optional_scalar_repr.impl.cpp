@@ -150,9 +150,11 @@ void run()
     Span* print_arg2 = py::init_rooted(py::make<Span>(), std::pair<Int, Int>{0, 1}, "x");
             SNK_KEEP(print_arg2); SNK_GC();
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(39);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(39);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(39);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(39);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(39);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(39);
+    py::print(print_text2);  SNK_CHECK_GC(39);
     // L40: print(pair(), pair((3, 4)))
     Int pair_1 = optional_scalar_repr::pair(std::pair<Int, Int>{1, 2});  SNK_CHECK(40);
     Int pair_2 = optional_scalar_repr::pair(std::pair<Int, Int>{3, 4});  SNK_CHECK(40);

@@ -2,7 +2,7 @@ snakehead-interface 1
 module html.parser (../../stdlib/html/parser.py)
 imports re html html.entities
 def _replace_attr_charref(match: Match[str]) -> str: may raise IndexError, KeyError, ValueError; may allocate
-def _unescape_attrvalue(s: str) -> str: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes s
+def _unescape_attrvalue(s: str) -> str: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, OverflowError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes s
 class HTMLParser: heap
   field convert_charrefs: bool
   field scripting: bool
@@ -26,13 +26,13 @@ class HTMLParser: heap
   def clear_cdata_mode() -> None: noalloc
   def _set_support_cdata(flag: bool) -> None: noalloc; escapes flag
   def goahead(end: bool) -> None: may raise TypeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
-  def parse_html_declaration(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
-  def parse_comment(i: int, report: bool) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
+  def parse_html_declaration(i: int) -> int: may raise AssertionError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
+  def parse_comment(i: int, report: bool) -> int: may raise AssertionError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
   def parse_bogus_comment(i: int, report: bool) -> int: may raise AssertionError, UnicodeEncodeError, RecursionError; may allocate; escapes i
-  def parse_pi(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
-  def parse_starttag(i: int) -> int: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError, AttributeError, re.PatternError, UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, LookupError, UnicodeDecodeError, OverflowError, ZeroDivisionError; may allocate; escapes i
-  def check_for_whole_start_tag(i: int) -> int: may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError; may allocate
-  def parse_endtag(i: int) -> int: may raise AssertionError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, UnicodeEncodeError, RecursionError, AttributeError; may allocate; escapes i
+  def parse_pi(i: int) -> int: may raise AssertionError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, UnicodeEncodeError, RecursionError; may allocate; escapes i
+  def parse_starttag(i: int) -> int: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError, AttributeError, re.PatternError, UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate; escapes i
+  def check_for_whole_start_tag(i: int) -> int: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, AssertionError; may allocate
+  def parse_endtag(i: int) -> int: may raise AssertionError, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, UnicodeEncodeError, RecursionError, AttributeError; may allocate; escapes i
   def handle_startendtag(tag: str, attrs: list[tuple[str, str | None]]) -> None: virtual; may raise ValueError, RecursionError, UnicodeEncodeError; may allocate; overridden in std_htmlparser.Q
   def handle_starttag(tag: str, attrs: list[tuple[str, str | None]]) -> None: virtual; noalloc; overridden in std_htmlparser.P
   def handle_endtag(tag: str) -> None: virtual; noalloc; overridden in std_htmlparser.P

@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: MIT
+"""duum, a Doom engine in Python without type hints: Snakehead beside CPython and PyPy.
+
+    python bench/duum/measure.py [--frames 600] [--runs 3] [--no-check] [--json FILE]
+                                 [--engines NAME ...] [--tree DIR]
+
+duum (https://github.com/hmofet/duum, 3,400 lines of engine and 200 of rasteriser that import only
+struct and math) at a pinned commit, and Freedoom's levels, are fetched into a cache outside the
+repository (bench/fetch.py) and checked by their hashes. Its files are built as they are, with
+--dynamic; this directory adds the platform they ask for (uno.py: a file, a clock and keys, no
+window), the input (script.py) and the program (replay.py).
+
+Every engine first gives a CRC-32 of the picture and one of the game's state for 1200 frames of the input
+and for 54 still views of nine levels; all must be what CPython 3.14 gave (REFERENCE), CPython's too.
+Then they take turns at the first --frames frames, at 320x200, and the fastest run of each counts.
+The time is the program's own, loading left out. PyPy is PYPY, or pypy3 on PATH; CPython is the
+interpreter that runs this script.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "bench"))
+import fetch  # noqa: E402
+
+OUT = ROOT / "build" / "duum"
+URL = "https://github.com/hmofet/duum"
+COMMIT = "4eac9d5a7214e9cbe3c309d8f279153c60a62cbd"
+DATA = "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip"
+DATA_SHA256 = "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59"
+WAD = "freedoom-0.13.0/freedoom1.wad"
+FRAMES = 1200   # of script.py
+# the SHA-256 of what replay.py prints under CPython 3.14
+REFERENCE = {"play": "cc179eafae6ae1cbf47e3ce31062e3fcad195ee68f5bc23b3ab4474bec1734c8", "views": "139ffd15d64af972382c33309101dd8e29204c427d227f24a030ed08d77c83a4"}
+ENGINES = ["Snakehead", "CPython", "PyPy"]
+
+
+def run(cmd: list[str], cwd: Path = ROOT) -> str:
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if r.returncode != 0:
+        sys.exit(f"failed ({r.returncode}): {' '.join(cmd)}\n{(r.stdout + r.stderr)[-3000:]}")
+    return r.stdout
+
+
+def program() -> tuple[Path, Path]:
+    """replay.py beside duum's own files, and the WAD."""
+    duum = fetch.checkout(URL, COMMIT)
+    source = OUT / "source"
+    shutil.rmtree(source, ignore_errors=True)
+    (source / "duum").mkdir(parents=True)
+    for name in ("__init__.py", "engine.py", "hostapi.py", "raster.py"):
+        shutil.copyfile(duum / "duum" / name, source / "duum" / name)
+    for name in ("replay.py", "script.py", "uno.py"):
+        shutil.copyfile(HERE / name, source / name)
+    archive = fetch.download(DATA, DATA_SHA256)
+    wad = archive.with_suffix(".wad")
+    with zipfile.ZipFile(archive) as z:
+        if not wad.exists() or wad.stat().st_size != z.getinfo(WAD).file_size:
+            wad.write_bytes(z.read(WAD))
+    return source / "replay.py", wad
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--engines", nargs="+", metavar="NAME", choices=ENGINES, default=ENGINES)
+    ap.add_argument("--frames", type=int, default=600, help=f"at most {FRAMES} (default 600)")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--no-check", action="store_true", help="only the times")
+    ap.add_argument("--json", type=Path, help="also write the figures here")
+    ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
+    a = ap.parse_args()
+    if not 1 <= a.frames <= FRAMES:
+        ap.error(f"--frames is 1 to {FRAMES}")
+    replay, wad = program()
+    commands: dict[str, list[str]] = {}
+    for e in a.engines:
+        if e == "CPython":
+            commands[e] = [sys.executable, "-B", str(replay)]
+        elif e == "PyPy":
+            if fetch.pypy() is not None:
+                commands[e] = [fetch.pypy() or "", "-B", str(replay)]
+        else:
+            run([*fetch.snakehead(a.tree), str(replay), "--dynamic", "-o", str(OUT / "snakehead")])
+            commands[e] = [str(next((OUT / "snakehead").glob("*-release/replay.exe")))]
+    wrong = False
+    if not a.no_check:
+        jobs = [(e, what) for e in commands for what in REFERENCE]
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            outputs = list(pool.map(lambda j: run([*commands[j[0]], str(wad), j[1], str(FRAMES)]), jobs))
+        for (e, what), out in zip(jobs, outputs):
+            if hashlib.sha256(out.encode()).hexdigest() != REFERENCE[what]:
+                print(f"{e}: the pictures or the state of `{what}` are not the reference's")
+                wrong = True
+    fps: dict[str, list[float]] = {e: [] for e in commands}
+    for _ in range(a.runs):
+        for e, cmd in commands.items():
+            found = re.search(r"in ([\d.]+) s", run([*cmd, str(wad), "bench", str(a.frames)]))
+            assert found
+            fps[e].append(a.frames / float(found[1]))
+    checked = "not checked" if a.no_check else "WRONG for an engine, above" if wrong else f"{FRAMES} frames and 54 views as the reference"
+    if "Snakehead" in commands:
+        print(f"Snakehead {fetch.version(a.tree)}. ", end="")
+    print(f"{fetch.machine()}. duum {COMMIT[:12]}, Freedoom 0.13.0 E1M1, 320x200, {a.frames} frames; pictures and state: {checked}.\n")
+    print("| engine | frames a second, the fastest run | all runs |\n|---|---:|---|")
+    for e, runs in fps.items():
+        print(f"| {e} | {max(runs):.1f} | {', '.join(f'{x:.1f}' for x in runs)} |")
+    if a.json:
+        a.json.write_text(json.dumps({"machine": fetch.machine(), "snakehead": fetch.version(a.tree), "commit": COMMIT, "frames": a.frames, "same": None if a.no_check else not wrong,
+                                      "fps": fps}, indent=1) + "\n")
+    return int(wrong)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

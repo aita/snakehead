@@ -80,27 +80,6 @@ Any lambda_closure_1::operator()()
     return ho_1;
 }
 
-Any lambda_closure_2::operator()()
-{
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Any) go_1);
-
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-
-    // L24: C().go(0)
-    Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_KEEP(go_1); SNK_CHECK_GC(24);
-    return go_1;
-}
-
-Any lambda_closure_3::operator()()
-{
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) ho_1);
-
-    // L24: D().ho(0)
-
-    Any ho_1 = py::make<D>()->ho(py::box(Int(0)));  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return ho_1;
-}
-
 // dynamic_top_lambdas.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -111,12 +90,12 @@ void snk_h_top()
 
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -186,9 +165,5 @@ SNK_CLASS_TABLES(D, "D", "__main__");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_2::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_top_lambdas

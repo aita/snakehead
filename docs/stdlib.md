@@ -203,8 +203,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 - **The modules** (`tests/cases/std_*.py` against CPython):
   - `math`: all of CPython 3.14's `math` but `prod` and `sumprod`. The float functions are
     libm's through the runtime (`snakehead::math`; libm's differences are accepted
-    environment differences; `gamma` and `lgamma` differ from CPython by an ulp on every
-    platform, since CPython computes them itself: SPEC.md 8.1 item 11), with mathmodule.c's errors and 3.14's messages: a ValueError for
+    environment differences; `gamma` and `lgamma` are CPython's own, over libm's `exp`, `log`, `pow` and `sin`), with mathmodule.c's errors and 3.14's messages: a ValueError for
     a domain error (`expected a nonnegative input, got -1.0`, `math domain error`), an
     OverflowError for a result too large (`math range error`); the special values as CPython
     handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at

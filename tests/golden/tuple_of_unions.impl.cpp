@@ -108,7 +108,7 @@ void main()
                     (Optional<std::pair<std::variant<A, B*>, str>>) print_arg0,
                     (Optional<std::pair<std::variant<A, B*>, str>>) print_arg1,
                     (Optional<std::pair<std::variant<A, B*>, str>>) print_arg2, (str) value_1,
-                    (str) print_text0, (str) value_2, (str) print_text1, (str) value_3,
+                    (str) value_2, (str) value_3,
                     (Optional<std::pair<std::variant<A, B*>, str>>) again,
                     (std::pair<Optional<Int>, std::pair<str, Optional<double>>>) t,
                     (std::pair<Base*, list<std::variant<A, B*>>>) o, (str) name_1,
@@ -155,17 +155,18 @@ void main()
     // L54: print(maybe(0), maybe(1), maybe(2))
     str value_1 = py::format(tuple_of_unions::union_text_(print_arg0));
             SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(54);
-    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    str print_text0 = value_1;  SNK_DROP(value_1);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(54);
     // L54: print(maybe(0), maybe(1), maybe(2))
     str value_2 = py::format(tuple_of_unions::union_text_(print_arg1));
             SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(54);
-    str print_text1 = value_2;  SNK_KEEP(print_text1); SNK_DROP(value_2);
+    str print_text1 = value_2;  SNK_DROP(value_2);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(54);
     // L54: print(maybe(0), maybe(1), maybe(2))
     str value_3 = py::format(tuple_of_unions::union_text_(print_arg2));
             SNK_KEEP(value_3); SNK_DROP(print_arg2); SNK_CHECK_GC(54);
     str print_text2 = value_3;  SNK_DROP(value_3);
-    py::print(print_text0, print_text1, print_text2);
-            SNK_DROP(print_text0, print_text1); SNK_CHECK_GC(54);
+    py::print(print_text2);  SNK_CHECK_GC(54);
     Optional<std::pair<std::variant<A, B*>, str>> again = tuple_of_unions::maybe(1);
             SNK_KEEP(again);
     py::print(tuple_of_unions::union_text_(again == none ? Optional<str>{py::nothing}

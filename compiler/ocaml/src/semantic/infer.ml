@@ -634,7 +634,10 @@ let parametric (f : A.funcdef) ~(opaque : string list) ~(elem : string list) =
    the other, both in one container. Only then do they share a type parameter. *)
 let linked (f : A.funcdef) a b =
   let found = ref false in
-  let names e = W.target_names e @ (match e.A.desc with A.Name n -> [ n ] | _ -> []) in
+  let rec names e = W.target_names e @ (match e.A.desc with
+      | A.Name n -> [ n ]
+      | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _ as xs), []) -> List.concat_map names xs   (* (one of them) *)
+      | _ -> []) in
   let both xs = List.mem a xs && List.mem b xs in
   let rec ex (e : A.expr) =
     (match e.desc with
@@ -644,6 +647,7 @@ let linked (f : A.funcdef) a b =
      | A.Call ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("append" | "add" | "insert")); _ }, args, _) ->
        if both (r :: List.concat_map names args) then found := true
      | A.NamedExpr (x, y) -> if both (names x @ names y) then found := true
+     | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _), []) -> if both (names e) then found := true
      | _ -> ());
     List.iter ex (W.children e) in
   let rec st (s : A.stmt) =
@@ -1138,6 +1142,15 @@ let retry_at (r : result) ~file (loc : A.loc) =
       let l = ff.fstmt.sloc in
       ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line) r.fns with
   | Some ff -> ff.forms <- List.tl ff.forms; true
+  | None -> false
+
+(* The same in a run of the checker that goes on (Anys): once for a function in a run, [moved] being those taken
+   already; true for one of them too *)
+let retry_later (r : result) moved ~file (loc : A.loc) =
+  let holds ff = ff.fu.display = file && loc.line >= ff.fstmt.sloc.line && loc.line <= ff.fstmt.sloc.end_line in
+  List.exists holds !moved
+  || match List.find_opt (fun ff -> holds ff && List.length ff.forms > 1) r.fns with
+  | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
   | None -> false
 
 (* -- --show-inferred ---------------------------------------------------------------------- *)

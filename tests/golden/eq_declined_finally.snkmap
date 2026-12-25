@@ -92,21 +92,21 @@ f 191 207 83 __eq__
 220 93 print(Raising(1) == Raising(1))
 l 219 228
 230 95 print("caught", e)
-l 229 232
-f 211 233 90 checked
-236 98 def main() -> None:
-247 99 a: list[K] = [L(None), L(None)]
-253 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-260 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
-268 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-278 103 u: list[K] = [Told(None), Told(None)]
-284 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
-297 105 c: list[K] = [Caught(1), Caught(2)]
-303 106 print(c[0] == c[1], c[0] != c[1])
-309 107 f: list[K] = [Late(None), Late(1)]
-315 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-332 109 b: list[K] = [Branch(None), Branch(7), K(None)]
-340 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-f 237 353 98 main
-356 113 main()
-f 357 361 1 <module>
+l 229 233
+f 211 234 90 checked
+237 98 def main() -> None:
+248 99 a: list[K] = [L(None), L(None)]
+254 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
+261 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
+269 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
+279 103 u: list[K] = [Told(None), Told(None)]
+285 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
+298 105 c: list[K] = [Caught(1), Caught(2)]
+304 106 print(c[0] == c[1], c[0] != c[1])
+310 107 f: list[K] = [Late(None), Late(1)]
+316 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+333 109 b: list[K] = [Branch(None), Branch(7), K(None)]
+341 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+f 238 354 98 main
+357 113 main()
+f 358 362 1 <module>

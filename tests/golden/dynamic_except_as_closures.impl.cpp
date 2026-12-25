@@ -55,8 +55,8 @@ void f()
             Any result_1 = rd();  SNK_KEEP(result_1); SNK_CHECK_GC(11);
             Any print_arg1 = result_1;  SNK_KEEP(print_arg1); SNK_DROP(result_1);
             str print_text0 = py::exception_str(s_2);  SNK_KEEP(print_text0); SNK_CHECK_GC(11);
-            py::print(print_text0, print_arg1);
-                    SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(11);
+            py::print_with(" ", " ", print_text0);  SNK_DROP(print_text0); SNK_CHECK_GC(11);
+            py::print(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(11);
         } SNK_FINALLY {
             // L10: except ValueError as s:
             //          print(s, rd())

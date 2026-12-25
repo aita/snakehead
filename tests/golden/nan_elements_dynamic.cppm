@@ -25,10 +25,10 @@ using py::Any;
 
 export namespace snk::nan_elements_dynamic {
 
-inline Any n{};
 inline Any x{};
 inline Any d{};
 inline Any s{};
+inline double n{};
 inline Any _dyn_x_6_0{};
 inline bool snk_h_set_Zudyn_x_6_0{};
 
@@ -38,7 +38,6 @@ void store(Any x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, n);
     py::trace(tracer, x);
     py::trace(tracer, d);
     py::trace(tracer, s);

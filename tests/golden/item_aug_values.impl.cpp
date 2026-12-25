@@ -46,8 +46,9 @@ void main()
                     (list<Int>) inner, (list<list<Int>>) ll, (list<Int>) old_1, (list<Int>) old_2,
                     (list<double>) fs, (dict<str, Int>) d, (dict<str, list<Int>>) runs,
                     (list<Int>) old_3, (dict<str, set<str>>) tags, (set<str>) alias,
-                    (set<str>) old_4, (bytearray) b, (list<str>) ss, (str) tmp_1, (str) tmp_2,
-                    (str) tmp_3, (str) tmp_4, (str) tmp_5);
+                    (set<str>) old_4, (bytearray) b, (list<str>) ss, (str) print_text1,
+                    (str) print_text1_2, (str) print_text1_3, (str) print_text1_4,
+                    (str) print_text1_5);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -115,15 +116,17 @@ void main()
         fs.set_unchecked(0, r_1);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L38: print("ZeroDivisionError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        py::print("ZeroDivisionError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        py::print_with(" ", " ", "ZeroDivisionError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(38);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(38);
     } SNK_END_GUARD  SNK_DROP(fs); SNK_PASS();
     SNK_TRY {
         SNK_REQUIRE(xs.put(5, 1), 40);
     } SNK_EXCEPT(IndexError, e) {
         // L42: print("IndexError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-        py::print("IndexError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(42);
+        py::print_with(" ", " ", "IndexError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(42);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(42);
     } SNK_END_TRY
     SNK_TRY {
         // L44: xs[-9] += 1
@@ -132,15 +135,17 @@ void main()
         SNK_REQUIRE(xs.put(-9, item_6 + 1), 44);
     } SNK_EXCEPT(IndexError, e) {
         // L46: print("IndexError", e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
-        py::print("IndexError", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(46);
+        py::print_with(" ", " ", "IndexError");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(46);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(46);
     } SNK_END_TRY
     SNK_TRY {
         SNK_REQUIRE(d.update("zz", py::aug_add{}, 1), 48);  SNK_GC();
     } SNK_EXCEPT(KeyError, e) {
         // L50: print("KeyError", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(50);
-        py::print("KeyError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(50);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(50);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(50);
     } SNK_END_TRY
     SNK_TRY {
         // L52: b[2] += 300
@@ -149,8 +154,9 @@ void main()
         SNK_REQUIRE(b.put(2, item_8 + 300), 52);
     } SNK_EXCEPT(ValueError, e) {
         // L54: print("ValueError", e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-        py::print("ValueError", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(54);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(54);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(54);
     } SNK_END_TRY
     py::print(xs, d, b);  SNK_DROP(b, d, xs); SNK_CHECK_GC(55);
 }

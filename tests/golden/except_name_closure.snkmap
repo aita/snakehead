@@ -67,8 +67,8 @@ f 136 160 33 direct
 175 46 print(g())
 l 174 177
 179 48 print("NE", ex)
-l 178 181
-183 49 print(lam())
-186 50 print(direct())
-f 164 188 1 <module>
-192 44 g = ret_closure()
+l 178 182
+184 49 print(lam())
+187 50 print(direct())
+f 164 189 1 <module>
+193 44 g = ret_closure()

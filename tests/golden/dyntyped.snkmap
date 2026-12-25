@@ -260,36 +260,36 @@ g 90
 135 81 loose.use(Guard(1), True)
 l 135 137
 139 83 print("left", e)
-l 138 141
-143 84 loose.show(loose.make(Bag))
-145 85 b = Box()
-147 86 c = copy.deepcopy(b)
-150 87 c.xs.append(5)
-151 88 print(c.xs, c.ys, b.xs, b.ys)
-153 89 s = copy.copy(b)
-155 90 s.xs.append(6)
-156 91 print(b.xs, s.ys)
-157 92 b.xs.pop()
-158 93 loose.reads(b)
-159 94 n = Node("n")
-160 95 m = Node("m")
-161 96 n.peers.append(m)
-162 97 n.peers.append(n)
-163 98 m.other = n.peers
-164 99 m.peers = n.peers
-166 100 k = copy.deepcopy(n)
-170 101 k.peers.append(Node("new"))
-176 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
-188 103 shared = [1, 2]
-189 104 ds = [D(shared, shared), D(shared, [1, 2])]
-193 105 es = copy.deepcopy(ds)
-204 106 es[0].a.append(3)
-207 107 print(es, ds)
-208 108 h = Holder(Square(2.0))
-210 109 h.swap(Square(3.0))
-212 110 print(h.shape.area(), Node("a", n).first is n)
-f 121 215 77 main
-218 6 import copy
-224 113 main()
-f 219 225 1 <module>
-229 6 import copy
+l 138 142
+144 84 loose.show(loose.make(Bag))
+146 85 b = Box()
+148 86 c = copy.deepcopy(b)
+151 87 c.xs.append(5)
+152 88 print(c.xs, c.ys, b.xs, b.ys)
+154 89 s = copy.copy(b)
+156 90 s.xs.append(6)
+157 91 print(b.xs, s.ys)
+158 92 b.xs.pop()
+159 93 loose.reads(b)
+160 94 n = Node("n")
+161 95 m = Node("m")
+162 96 n.peers.append(m)
+163 97 n.peers.append(n)
+164 98 m.other = n.peers
+165 99 m.peers = n.peers
+167 100 k = copy.deepcopy(n)
+171 101 k.peers.append(Node("new"))
+177 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
+189 103 shared = [1, 2]
+190 104 ds = [D(shared, shared), D(shared, [1, 2])]
+194 105 es = copy.deepcopy(ds)
+205 106 es[0].a.append(3)
+208 107 print(es, ds)
+209 108 h = Holder(Square(2.0))
+211 109 h.swap(Square(3.0))
+213 110 print(h.shape.area(), Node("a", n).first is n)
+f 121 216 77 main
+219 6 import copy
+225 113 main()
+f 220 226 1 <module>
+230 6 import copy

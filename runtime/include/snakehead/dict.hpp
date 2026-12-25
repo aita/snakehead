@@ -1516,6 +1516,21 @@ public:
         return Int::of_size(static_cast<std::size_t>(o_->table.used));
     }
 
+    // The first entry at i or after it, and i past it: the walk of repr(d), which a change of the dict meanwhile does not end
+    bool entry_from(std::size_t& i, std::pair<K, V>& out) const
+    {
+        const LockedRead hold(o_);
+        const auto& entries = o_->table.entries;
+        while (i < entries.size() && !entries[i].live)
+            ++i;
+        if (i >= entries.size())
+            return false;
+        out.first = entries[i].key;
+        out.second = entries[i].value;
+        ++i;
+        return true;
+    }
+
     // This dict, or, when another thread may change it, a copy as it is now (list::stable).
     dict stable() const
     {
@@ -2262,7 +2277,13 @@ std::string to_text(const dict<K, V>& given)
     const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
     bool first = true;
-    for (const std::pair<K, V> e : d.items()) {   // (no [key, value]: cl loses the names where a module's template is made within itself)
+    std::size_t at = 0;
+    std::pair<K, V> e{};
+    shadow::Roots<K, V> roots{ctx()};   // (a __repr__ may take the entry out)
+    const shadow::Unlink unlink{ctx(), roots.prev};
+    while (d.entry_from(at, e)) {   // (... or add some, which are shown too)
+        shadow::root<0>(roots, e.first);
+        shadow::root<1>(roots, e.second);
         if (!first)
             out += ", ";
         if (!detail::add_repr(out, e.first))

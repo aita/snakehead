@@ -245,9 +245,11 @@ void snk_h_top()
     // L56: print([shown, shown], shown, shown)
     str value_3 = py::format(print_arg0);  SNK_KEEP(value_3); SNK_CHECK_GC(56);
     str print_text0 = value_3;  SNK_DROP(value_3);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(56);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(56);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(56);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(56);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(56);
+    py::print(print_text2);  SNK_CHECK_GC(56);
     // L57: h = Holder()
     Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(57);
     py::store_global(threads_text_order::h, py::stored_own_global<Holder*>(holder_1));
@@ -305,7 +307,7 @@ void snk_h_top()
             py::load(py::load_own_global(threads_text_order::h)->u)));
             SNK_KEEP(value_9); SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK_GC(63);
     py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(63);
-    // L64: print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+    // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
     str value_10 = py::format(list<Shown*>{py::load_global(threads_text_order::shown)});
             SNK_KEEP(value_10); SNK_CHECK_GC(64);
     str tmp_8 =
@@ -314,7 +316,9 @@ void snk_h_top()
             SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
     str _format_13 = py::load_global(threads_text_order::shown)->format_("");
             SNK_KEEP(_format_13); SNK_CHECK(64);
-    str value_11 = py::format(dict<Int, Shown*>{{1, py::load_global(threads_text_order::shown)}});
+    str value_11 =
+            py::format(list<dict<Int, Shown*>>{
+            dict<Int, Shown*>{{1, py::load_global(threads_text_order::shown)}}});
             SNK_KEEP(value_11); SNK_CHECK_GC(64);
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             py::load_global(threads_text_order::count));
