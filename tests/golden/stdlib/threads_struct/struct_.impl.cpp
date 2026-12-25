@@ -612,7 +612,9 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
                 Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(248);
                 Int tmp_4 = py::ord("0");  SNK_CHECK(248);
                 std::int64_t digit = tmp_3.value() - tmp_4.value();
-                if (count > py::own::floordiv<1>(Int::from_i128(py::i128(MAX_) - digit), Int(10))) {
+                if (count >
+                        py::small(py::floordiv64(py::Wide(std::int64_t{9223372036854775807}) -
+                        digit, 10))) {
                     // L250: raise error("total struct size too long")
                     SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))),
                             250);

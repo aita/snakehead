@@ -214,212 +214,212 @@ file struct_.impl.cpp ../../stdlib/struct.py
 610 247 while i < n and format[i] in "0123456789":
 612 248 digit = ord(format[i]) - ord("0")
 615 249 if count > (_MAX - digit) // 10:
-617 250 raise error("total struct size too long")
-620 251 count = count * 10 + digit
-621 252 i += 1
-623 253 if i >= n:
-625 254 raise error("repeat count given without format specifier")
-628 255 c = format[i]
-629 256 i += 1
-631 257 item = _item_size(c, native)
-632 258 if item == 0:
-634 259 raise error("bad char in struct format")
-636 260 if native and item > 1:
-637 261 size = (size + item - 1) // item * item
-642 262 if count > (_MAX - size) // item:
-647 263 raise error("total struct size too long")
-649 264 groups.append((c, count, size, item))
-650 265 size += count * item
-652 266 return groups, size
-657 269 def _text(format: str | bytes) -> str:
-662 271 if isinstance(format, bytes):
-663 272 text = format.decode("latin-1")
-665 274 format.encode("ascii")
-666 275 text = format
-669 276 if "\0" in text:
-671 277 raise error("embedded null character")
-673 278 return text
-677 289 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-685 290 little = not format.startswith((">", "!"))
-686 291 out: list[Any] = []
-705 292 for code, count, offset, size in _groups(format)[0]:
-711 293 at = start + offset
-712 294 if code == "s":
-713 295 out.append(_read_bytes(buffer, at, count))
-714 296 elif code == "p":
-715 297 out.append(_read_pascal(buffer, at, count))
-716 298 elif code != "x":
-728 299 for k in range(count):
-741 300 if code == "c":
-742 301 out.append(_read_bytes(buffer, at + k, 1))
-743 302 elif code == "?":
-744 303 out.append(_read_bool(buffer, at + k))
-745 304 elif code in "efd":
-746 305 out.append(_read_float(buffer, at + k * size, size, little))
-749 306 elif code in "bhilqn":
-750 307 out.append(_read_int(buffer, at + k * size, size, little))
-754 309 out.append(_read_uint(buffer, at + k * size, size, little))
-761 300 if code == "c":
-762 301 out.append(_read_bytes(buffer, at + k, 1))
-763 302 elif code == "?":
-764 303 out.append(_read_bool(buffer, at + k))
-765 304 elif code in "efd":
-766 305 out.append(_read_float(buffer, at + k * size, size, little))
-769 306 elif code in "bhilqn":
-770 307 out.append(_read_int(buffer, at + k * size, size, little))
-774 309 out.append(_read_uint(buffer, at + k * size, size, little))
-783 310 return out
-787 313 def _as_int(value: Any) -> int:
-791 314 if isinstance(value, bool):
-793 315 return 1 if value else 0
-796 316 if isinstance(value, int):
-798 317 return value
-801 318 made = _number(value, _AS_INT)
-803 319 if isinstance(made, int):
-805 320 return made
-810 321 raise error("required argument is not an integer")
-814 324 def _as_float(value: Any) -> float:
-820 325 if isinstance(value, float):
-822 326 return value
-825 327 if isinstance(value, bool):
-827 328 return 1.0 if value else 0.0
-830 330 try:
-831 331 made = _number(value, _AS_FLOAT)
-833 332 if isinstance(made, float):
-835 333 return made
-840 334 if isinstance(made, int):
-842 335 return float(made)
-l 831 850
-l 851 852
-853 330 try:
-856 338 raise error("required argument is not a float")
-860 341 def _as_bytes(value: Any, code: str) -> bytes:
-864 342 if isinstance(value, bytes):
-866 343 return value
-869 344 if isinstance(value, bytearray) and code != "c":
-871 345 return bytes(value)
-875 346 if code == "c":
-877 347 raise error("char format requires a bytes object of length 1")
-881 348 raise error(f"argument for '{code}' must be a bytes object")
-886 351 def _truth(value: Any) -> bool:
-890 352 if isinstance(value, bool):
-892 353 return value
-895 354 if isinstance(value, int):
-897 355 return value != 0
-900 356 if isinstance(value, float):
-902 357 return value != 0.0
-905 358 if isinstance(value, str):
-907 359 return len(value) > 0
-910 360 if isinstance(value, bytes):
-912 361 return len(value) > 0
-915 362 if isinstance(value, bytearray):
-917 363 return len(value) > 0
-920 364 if isinstance(value, list):
-922 365 return len(value) > 0
-925 366 if isinstance(value, dict):
-927 367 return len(value) > 0
-930 368 if value is None:
-931 369 return False
-933 370 made = _number(value, _AS_BOOL)
-935 371 if isinstance(made, bool):
-937 372 return made
-942 373 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
-949 376 def _unchanged(out: bytearray, length: int) -> None:
-953 378 if len(out) != length:
-955 379 raise BufferError("Existing exports of data: object cannot be re-sized")
-961 382 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-970 383 little = not format.startswith((">", "!"))
-971 384 length = len(out)
-972 385 i = 0
-999 386 for code, count, offset, size in _groups(format)[0]:
-1005 387 at = start + offset
-1006 388 if code == "s":
-1008 389 _write_bytes(out, at, count, _as_bytes(values[i], code))
-1012 390 i += 1
-1013 391 elif code == "p":
-1015 392 _write_pascal(out, at, count, _as_bytes(values[i], code))
-1019 393 i += 1
-1020 394 elif code != "x":
-1038 395 for k in range(count):
-1052 396 value = values[i]
-1055 397 i += 1
-1056 398 if code == "c":
-1058 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-1061 400 elif code == "?":
-1063 401 bit = 1 if _truth(value) else 0
-1065 402 _unchanged(out, length)
-1066 403 _write_int(out, at + k, 1, little, bit)
-1067 404 elif code in "efd":
-1068 405 real = _as_float(value)
-1069 406 _unchanged(out, length)
-1070 407 _write_float(out, at + k * size, size, little, real)
-1074 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
-1077 410 _unchanged(out, length)
-1078 411 _write_int(out, at + k * size, size, little, whole)
-1086 396 value = values[i]
-1089 397 i += 1
-1090 398 if code == "c":
-1092 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-1097 400 elif code == "?":
-1099 401 bit = 1 if _truth(value) else 0
-1101 402 _unchanged(out, length)
-1102 403 _write_int(out, at + k, 1, little, bit)
-1103 404 elif code in "efd":
-1104 405 real = _as_float(value)
-1105 406 _unchanged(out, length)
-1106 407 _write_float(out, at + k * size, size, little, real)
-1110 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
-1113 410 _unchanged(out, length)
-1114 411 _write_int(out, at + k * size, size, little, whole)
-1127 414 def _expected(format: str) -> int:
-1131 416 n = 0
-1140 417 for code, count, _offset, _size in _groups(format)[0]:
-1146 418 if code in "sp":
-1147 419 n += 1
-1148 420 elif code != "x":
-1149 421 n += count
-1153 422 return n
-1157 425 def _held(buffer: bytes | bytearray) -> bytes:
-1161 426 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-1171 429 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-1175 431 text = _text(format)
-1177 432 size = _groups(text)[1]
-1180 433 b = _held(buffer)
-1182 434 return tuple(_items(text, b, _exact(len(b), size)))
-1190 437 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-1197 439 text = _text(format)
-1199 440 size = _groups(text)[1]
-1202 441 at = _index(offset)
-1203 442 if not -(1 << 63) <= at < 1 << 63:
-1209 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1213 444 b = _held(buffer)
-1215 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1223 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1229 455 text = _text(format)
-1231 456 size = _groups(text)[1]
-1234 457 b = _held(buffer)
-1236 458 return _records(text, b, _multiple(len(b), size), size)
-1242 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1248 463 text = _text(format)
-1250 464 out = bytearray(_groups(text)[1])
-1255 465 _count("pack", _expected(text), len(values))
-1257 466 _fill(text, out, 0, values)
-1258 467 return bytes(out)
-1264 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1271 472 text = _text(format)
-1273 473 size = _groups(text)[1]
-1277 474 _count("pack_into", _expected(text), len(values))
-1279 475 index = _index(offset)
-1280 476 if not -(1 << 63) <= index < 1 << 63:
-1286 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1292 478 at = _into_start(len(buffer), index, size)
-1293 479 _write_bytes(buffer, at, size, b"")
-1294 480 _fill(text, buffer, at, values)
-1298 115 _AS_INT = 0  # its __index__()
-1301 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1302 117 _AS_BOOL = 2  # bool() of it, and of any value
-1303 118 _TYPE_NAME = 3  # the name of any value's type
-1308 115 _AS_INT = 0  # its __index__()
+619 250 raise error("total struct size too long")
+622 251 count = count * 10 + digit
+623 252 i += 1
+625 253 if i >= n:
+627 254 raise error("repeat count given without format specifier")
+630 255 c = format[i]
+631 256 i += 1
+633 257 item = _item_size(c, native)
+634 258 if item == 0:
+636 259 raise error("bad char in struct format")
+638 260 if native and item > 1:
+639 261 size = (size + item - 1) // item * item
+644 262 if count > (_MAX - size) // item:
+649 263 raise error("total struct size too long")
+651 264 groups.append((c, count, size, item))
+652 265 size += count * item
+654 266 return groups, size
+659 269 def _text(format: str | bytes) -> str:
+664 271 if isinstance(format, bytes):
+665 272 text = format.decode("latin-1")
+667 274 format.encode("ascii")
+668 275 text = format
+671 276 if "\0" in text:
+673 277 raise error("embedded null character")
+675 278 return text
+679 289 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+687 290 little = not format.startswith((">", "!"))
+688 291 out: list[Any] = []
+707 292 for code, count, offset, size in _groups(format)[0]:
+713 293 at = start + offset
+714 294 if code == "s":
+715 295 out.append(_read_bytes(buffer, at, count))
+716 296 elif code == "p":
+717 297 out.append(_read_pascal(buffer, at, count))
+718 298 elif code != "x":
+730 299 for k in range(count):
+743 300 if code == "c":
+744 301 out.append(_read_bytes(buffer, at + k, 1))
+745 302 elif code == "?":
+746 303 out.append(_read_bool(buffer, at + k))
+747 304 elif code in "efd":
+748 305 out.append(_read_float(buffer, at + k * size, size, little))
+751 306 elif code in "bhilqn":
+752 307 out.append(_read_int(buffer, at + k * size, size, little))
+756 309 out.append(_read_uint(buffer, at + k * size, size, little))
+763 300 if code == "c":
+764 301 out.append(_read_bytes(buffer, at + k, 1))
+765 302 elif code == "?":
+766 303 out.append(_read_bool(buffer, at + k))
+767 304 elif code in "efd":
+768 305 out.append(_read_float(buffer, at + k * size, size, little))
+771 306 elif code in "bhilqn":
+772 307 out.append(_read_int(buffer, at + k * size, size, little))
+776 309 out.append(_read_uint(buffer, at + k * size, size, little))
+785 310 return out
+789 313 def _as_int(value: Any) -> int:
+793 314 if isinstance(value, bool):
+795 315 return 1 if value else 0
+798 316 if isinstance(value, int):
+800 317 return value
+803 318 made = _number(value, _AS_INT)
+805 319 if isinstance(made, int):
+807 320 return made
+812 321 raise error("required argument is not an integer")
+816 324 def _as_float(value: Any) -> float:
+822 325 if isinstance(value, float):
+824 326 return value
+827 327 if isinstance(value, bool):
+829 328 return 1.0 if value else 0.0
+832 330 try:
+833 331 made = _number(value, _AS_FLOAT)
+835 332 if isinstance(made, float):
+837 333 return made
+842 334 if isinstance(made, int):
+844 335 return float(made)
+l 833 852
+l 853 854
+855 330 try:
+858 338 raise error("required argument is not a float")
+862 341 def _as_bytes(value: Any, code: str) -> bytes:
+866 342 if isinstance(value, bytes):
+868 343 return value
+871 344 if isinstance(value, bytearray) and code != "c":
+873 345 return bytes(value)
+877 346 if code == "c":
+879 347 raise error("char format requires a bytes object of length 1")
+883 348 raise error(f"argument for '{code}' must be a bytes object")
+888 351 def _truth(value: Any) -> bool:
+892 352 if isinstance(value, bool):
+894 353 return value
+897 354 if isinstance(value, int):
+899 355 return value != 0
+902 356 if isinstance(value, float):
+904 357 return value != 0.0
+907 358 if isinstance(value, str):
+909 359 return len(value) > 0
+912 360 if isinstance(value, bytes):
+914 361 return len(value) > 0
+917 362 if isinstance(value, bytearray):
+919 363 return len(value) > 0
+922 364 if isinstance(value, list):
+924 365 return len(value) > 0
+927 366 if isinstance(value, dict):
+929 367 return len(value) > 0
+932 368 if value is None:
+933 369 return False
+935 370 made = _number(value, _AS_BOOL)
+937 371 if isinstance(made, bool):
+939 372 return made
+944 373 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
+951 376 def _unchanged(out: bytearray, length: int) -> None:
+955 378 if len(out) != length:
+957 379 raise BufferError("Existing exports of data: object cannot be re-sized")
+963 382 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+972 383 little = not format.startswith((">", "!"))
+973 384 length = len(out)
+974 385 i = 0
+1001 386 for code, count, offset, size in _groups(format)[0]:
+1007 387 at = start + offset
+1008 388 if code == "s":
+1010 389 _write_bytes(out, at, count, _as_bytes(values[i], code))
+1014 390 i += 1
+1015 391 elif code == "p":
+1017 392 _write_pascal(out, at, count, _as_bytes(values[i], code))
+1021 393 i += 1
+1022 394 elif code != "x":
+1040 395 for k in range(count):
+1054 396 value = values[i]
+1057 397 i += 1
+1058 398 if code == "c":
+1060 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+1063 400 elif code == "?":
+1065 401 bit = 1 if _truth(value) else 0
+1067 402 _unchanged(out, length)
+1068 403 _write_int(out, at + k, 1, little, bit)
+1069 404 elif code in "efd":
+1070 405 real = _as_float(value)
+1071 406 _unchanged(out, length)
+1072 407 _write_float(out, at + k * size, size, little, real)
+1076 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+1079 410 _unchanged(out, length)
+1080 411 _write_int(out, at + k * size, size, little, whole)
+1088 396 value = values[i]
+1091 397 i += 1
+1092 398 if code == "c":
+1094 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+1099 400 elif code == "?":
+1101 401 bit = 1 if _truth(value) else 0
+1103 402 _unchanged(out, length)
+1104 403 _write_int(out, at + k, 1, little, bit)
+1105 404 elif code in "efd":
+1106 405 real = _as_float(value)
+1107 406 _unchanged(out, length)
+1108 407 _write_float(out, at + k * size, size, little, real)
+1112 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+1115 410 _unchanged(out, length)
+1116 411 _write_int(out, at + k * size, size, little, whole)
+1129 414 def _expected(format: str) -> int:
+1133 416 n = 0
+1142 417 for code, count, _offset, _size in _groups(format)[0]:
+1148 418 if code in "sp":
+1149 419 n += 1
+1150 420 elif code != "x":
+1151 421 n += count
+1155 422 return n
+1159 425 def _held(buffer: bytes | bytearray) -> bytes:
+1163 426 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+1173 429 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+1177 431 text = _text(format)
+1179 432 size = _groups(text)[1]
+1182 433 b = _held(buffer)
+1184 434 return tuple(_items(text, b, _exact(len(b), size)))
+1192 437 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+1199 439 text = _text(format)
+1201 440 size = _groups(text)[1]
+1204 441 at = _index(offset)
+1205 442 if not -(1 << 63) <= at < 1 << 63:
+1211 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1215 444 b = _held(buffer)
+1217 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1225 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1231 455 text = _text(format)
+1233 456 size = _groups(text)[1]
+1236 457 b = _held(buffer)
+1238 458 return _records(text, b, _multiple(len(b), size), size)
+1244 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1250 463 text = _text(format)
+1252 464 out = bytearray(_groups(text)[1])
+1257 465 _count("pack", _expected(text), len(values))
+1259 466 _fill(text, out, 0, values)
+1260 467 return bytes(out)
+1266 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1273 472 text = _text(format)
+1275 473 size = _groups(text)[1]
+1279 474 _count("pack_into", _expected(text), len(values))
+1281 475 index = _index(offset)
+1282 476 if not -(1 << 63) <= index < 1 << 63:
+1288 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1294 478 at = _into_start(len(buffer), index, size)
+1295 479 _write_bytes(buffer, at, size, b"")
+1296 480 _fill(text, buffer, at, values)
+1300 115 _AS_INT = 0  # its __index__()
+1303 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1304 117 _AS_BOOL = 2  # bool() of it, and of any value
+1305 118 _TYPE_NAME = 3  # the name of any value's type
+1310 115 _AS_INT = 0  # its __index__()
 file threads_struct.cppm threads_struct.py
 file threads_struct.impl.cpp threads_struct.py
 27 11 def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:

@@ -792,8 +792,7 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
             part_range_step.value());
     for (std::int64_t part_range_at_424_45 = 0; part_range_at_424_45 < part_range_count;
             part_range_at_424_45++) {
-        Int i = py::own::add<2>(py::small(part_range_start),
-                Int::from_i128(py::i128(part_range_at_424_45) * part_range_step.value()));
+        Int i = Int(part_range_start + py::Wide(part_range_at_424_45) * part_range_step.value());
                 SNK_KEEP(i);
         comp.append(text.slice(i, i + size));
     }
