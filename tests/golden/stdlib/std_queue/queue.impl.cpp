@@ -30,7 +30,8 @@ import time;
 
 namespace snk::queue {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception;
 
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top()

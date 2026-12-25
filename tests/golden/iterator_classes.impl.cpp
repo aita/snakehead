@@ -21,7 +21,9 @@ import itertools;
 
 namespace snk::iterator_classes {
 
-using py::Optional, py::StopIteration, py::ValueError, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration, py::ValueError,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "iterator_classes.py";
 
@@ -481,7 +483,6 @@ void main()
     // L67: print([x * 10 for x in c], next(c, -1))
     list<Int> comp;  SNK_KEEP(comp);
     Int x_2;  SNK_KEEP(x_2);
-    // L67: [x * 10 for x in c], next(c, -1))
     Iterator<Int>* _snk_iterate_3 = c->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(67);
     Iterator<Int>* generator_2 = _snk_iterate_3;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -516,7 +517,6 @@ void main()
     // L74: print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
-    // L74: Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
     Iterator<Int>* _snk_iterate_6 = py::init(py::make<Count>(),
             4)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
     Iterator<Int>* generator_4 = _snk_iterate_6;  SNK_KEEP(generator_4);
@@ -531,7 +531,6 @@ void main()
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
     Int elt_2;  SNK_KEEP(elt_2);
-    // L74: Count(3)), sorted(Doubled(2)), list(Count(2)))
     Iterator<Int>* _snk_iterate_7 = py::init(py::make<Count>(),
             3)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
     Iterator<Int>* generator_5 = _snk_iterate_7;  SNK_KEEP(generator_5);
@@ -553,7 +552,6 @@ void main()
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L74: Doubled(2)), list(Count(2)))
     Iterator<Int>* _snk_iterate_8 = py::init(py::make<Doubled>(),
             2)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
     Iterator<Int>* generator_6 = _snk_iterate_8;  SNK_KEEP(generator_6);
@@ -568,7 +566,6 @@ void main()
     comp_2.sort(false);  SNK_GC();
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_4;  SNK_KEEP(elt_4);
-    // L74: Count(2)))
     Iterator<Int>* _snk_iterate_9 = py::init(py::make<Count>(),
             2)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
     Iterator<Int>* generator_7 = _snk_iterate_9;  SNK_KEEP(generator_7);
@@ -604,14 +601,12 @@ void main()
     // L80: print([(a, b) for a in bag for b in bag])
     list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
     Int a;  SNK_KEEP(a);
-    // L80: [(a, b) for a in bag for b in bag])
     Count* _iter_2 = bag->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_2); SNK_CHECK(80);
     Iterator<Int>* _snk_iterate_10 = _iter_2->_snk_iterate();  SNK_DROP(_iter_2); SNK_CHECK(80);
     Iterator<Int>* generator_9 = _snk_iterate_10;  SNK_KEEP(generator_9);
     SNK_TRY {
         while (generator_9->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(80);
             Int b;  SNK_KEEP(b);
-            // L80: [(a, b) for a in bag for b in bag])
             Count* _iter_3 = bag->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_3); SNK_CHECK(80);
             Iterator<Int>* _snk_iterate_11 = _iter_3->_snk_iterate();
                     SNK_DROP(_iter_3); SNK_CHECK(80);
@@ -653,7 +648,6 @@ void main()
     // L83: print(list(itertools.islice(Count(100), 3)))
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
-    // L83: itertools.islice(Count(100), 3)))
     Iterator<Int>* _snk_iterate_13 =
             py::init(py::make<Count>(), 100)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(83);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(_snk_iterate_13,
@@ -685,7 +679,6 @@ void main()
     // L90: print([x for x in shared])
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int x_3;  SNK_KEEP(x_3);
-    // L90: [x for x in shared])
     Iterator<Int>* _snk_iterate_14 = shared->snk_u_ZuZuiter_Zu()->_snk_iterate();
             SNK_DROP(shared); SNK_CHECK(90);
     Iterator<Int>* generator_13 = _snk_iterate_14;  SNK_KEEP(generator_13);

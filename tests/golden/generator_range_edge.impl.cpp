@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::generator_range_edge {
 
-using py::OverflowError, py::list, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::OverflowError, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_range_edge.py";
 

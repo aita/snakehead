@@ -4,26 +4,26 @@ file generator_over_enum.cppm generator_over_enum.py
 314 29 def pairs() -> Iterator[tuple[Color, int]]:
 343 35 def perms() -> Iterator[Perm]:
 file generator_over_enum.impl.cpp generator_over_enum.py
-35 23 for c in Color:
-45 24 yield c.name
-c 30 58 21 names
-73 22 try:
-81 26 print("done")
-82 22 try:
-c 62 91 21 names
-139 30 for c in Color:
-144 31 for level in Level:
-150 32 yield (c, level + c.value)
-c 130 160 29 pairs
-199 36 for p in Perm:
-205 37 yield p
-211 38 for p in Perm.R | Perm.W:
-217 39 yield ~p
-c 190 226 35 perms
-253 42 print(list(names()), list(pairs()), list(perms()))
-l 269 275
-l 276 277
-303 43 for i, (c, n) in enumerate(pairs()):
-321 44 print(i, c, n)
-f 254 327 1 <module>
-331 42 print(list(names()), list(pairs()), list(perms()))
+38 23 for c in Color:
+48 24 yield c.name
+c 33 61 21 names
+76 22 try:
+84 26 print("done")
+85 22 try:
+c 65 94 21 names
+142 30 for c in Color:
+147 31 for level in Level:
+153 32 yield (c, level + c.value)
+c 133 163 29 pairs
+202 36 for p in Perm:
+208 37 yield p
+214 38 for p in Perm.R | Perm.W:
+220 39 yield ~p
+c 193 229 35 perms
+256 42 print(list(names()), list(pairs()), list(perms()))
+l 272 278
+l 279 280
+306 43 for i, (c, n) in enumerate(pairs()):
+324 44 print(i, c, n)
+f 257 330 1 <module>
+334 42 print(list(names()), list(pairs()), list(perms()))

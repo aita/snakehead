@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::typed_dicts {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "typed_dicts.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::places_in_lists {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "places_in_lists.py";
 
@@ -145,7 +146,7 @@ void main()
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
-                    Int::from_i128(py::i128(far_) + 1),
+                    py::add64(far_, 1),
                     (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
@@ -160,7 +161,6 @@ void main()
                 str put_1 = places_in_lists::put(xs.copy(), i);  SNK_KEEP(put_1); SNK_CHECK(45);
                 list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
                 for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
-                    // L45: [(x, f"<{x}>") for x in xs], i))
                     str value_1 = py::format("<", x, ">");  SNK_CHECK(45);
                     comp.append(std::pair<Int, str>{x, value_1});
                 }
@@ -182,7 +182,6 @@ void main()
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(ys);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -196,7 +195,6 @@ void main()
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
             Int near_1 = places_in_lists::near_(ys, i_big_1,
                     dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
             comp_2.append(near_1);
@@ -206,7 +204,6 @@ void main()
         for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(50);
             const std::int64_t i_end_1 = py::range_block_end(i_2, i_b_1, 1);
             for (; i_2 < i_end_1; i_2++) {  SNK_GC();
-                // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
                 Int near_2 = places_in_lists::near_(ys, py::small(i_2),
                         dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
                 comp_2.append(near_2);

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::eq_override {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "eq_override.py";
 

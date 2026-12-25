@@ -397,7 +397,6 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
     Int attribute_value_3;  SNK_KEEP(attribute_value_3);
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
-        // L348: self._dialect.quoting
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
@@ -467,7 +466,6 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
     Int attribute_value_3;  SNK_KEEP(attribute_value_3);
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
-        // L348: self._dialect.quoting
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
@@ -537,7 +535,6 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
     Int attribute_value_3;  SNK_KEEP(attribute_value_3);
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
-        // L348: self._dialect.quoting
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
@@ -607,7 +604,6 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
     Int attribute_value_3;  SNK_KEEP(attribute_value_3);
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
-        // L348: self._dialect.quoting
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,

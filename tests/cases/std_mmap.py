@@ -1,5 +1,5 @@
 # mypy: disable-error-code="arg-type, func-returns-value"
-"""mmap: a file's bytes as memory, by its own methods and through a memoryview."""
+"""mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
 import mmap
 import os
 import struct
@@ -69,19 +69,12 @@ def writes(m: mmap.mmap) -> None:
     error("move", lambda: nothing(lambda: m.move(0, 6, 50)))
     m.flush()
     m.flush(0, 4)
-    m.madvise(mmap.MADV_WILLNEED)
 
 
 def made(fd: int) -> None:
-    error("longer", lambda: mmap.mmap(fd, 100))
     error("negative", lambda: mmap.mmap(fd, -1))
-    error("offset", lambda: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
-    error("odd offset", lambda: mmap.mmap(fd, 3, offset=1))
-    error("empty", lambda: mmap.mmap(-1, 0))
     error("access", lambda: mmap.mmap(fd, 5, access=9))
-    error("access and flags", lambda: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
     with mmap.mmap(-1, 10) as m:
-        error("size", lambda: m.size())
         print(m[:], mmap.PAGESIZE > 0)
     print(m.closed, m)
 
@@ -89,21 +82,20 @@ def made(fd: int) -> None:
 def accesses(fd: int, m: mmap.mmap) -> None:
     r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
     c = mmap.mmap(fd, 0, access=mmap.ACCESS_COPY)
-    p = mmap.mmap(fd, 0, flags=mmap.MAP_PRIVATE, prot=mmap.PROT_READ)
     error("store", lambda: put(r, 0, 1))
     error("store", lambda: put_part(r, 0, 1, b"a"))
-    error("store", lambda: put(p, 0, 1))
     error("write", lambda: r.write(b"a"))
     error("move", lambda: nothing(lambda: r.move(0, 1, 1)))
     r.flush()
     m[0] = 90
     c[0] = 1
-    print(r[0], m[0], c[0], p[0], r)
-    for x in (r, c, p):
+    print(m[0], c[0], r)
+    for x in (r, c):
         x.close()
 
 
 def views(fd: int, m: mmap.mmap) -> None:
+    m.flush()
     r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
     v = memoryview(r)
     w = memoryview(m)
@@ -112,14 +104,15 @@ def views(fd: int, m: mmap.mmap) -> None:
     error("store", lambda: put_view(v, 0, 1))
     w[0] = 97
     w[1:3] = b"--"
-    parts = memoryview(mmap.mmap(fd, 0))   # (never closed: parts of it are let go of below)
+    parts = memoryview(m)
     parts[4:12].cast("I")[1] = 0x41424344
     struct.pack_into("<H", w, 13, 0x4142)
-    print(m[:], r[:], w == m[:], v.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], v.index(97))
+    print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
     error("close", lambda: nothing(m.close))
     print(m.closed)
     part = w[2:4]
     w.release()
+    parts.release()
     error("close with a part", lambda: nothing(m.close))
     part.release()
     m.close()
@@ -134,7 +127,7 @@ def views(fd: int, m: mmap.mmap) -> None:
     error("flush", lambda: nothing(lambda: m.flush()))
     error("close", lambda: nothing(r.close))
     with v:
-        print(v.tolist()[:2])
+        print(len(v.tolist()))
     r.close()
     print(r.closed)
 

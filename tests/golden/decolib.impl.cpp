@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::decolib {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "decolib.py";
 
 Int wrapper_closure_0::operator()(Int x)

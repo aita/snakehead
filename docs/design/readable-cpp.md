@@ -122,7 +122,8 @@ the tree that leaves `Shadow`, so no pass knows of them. What the text above doe
 names in full, as before.
 
 - **Each file declares what it uses itself.** The header has the alias and the using-declarations of the types in it, the source those that
-  only its bodies use: an edit of a body changes no header. In the module form they are not exported.
+  only its bodies use: an edit of a body changes no header. In the module form they are not exported, and the implementation unit has the alias and all
+  that it uses itself: C++ lets it see the interface's, but MSVC finds neither an alias of a namespace nor a using-declaration there.
 - **A type stands alone** (`str`, `Int`, `list`, the exceptions, `none`) unless the file has any name of its own spelled so, a local or a member too, or
   a class it derives from has: then it is `py::str` in the whole file. Where the module has a type or a submodule `py` there is no alias.
 - **The module's own functions and variables** are `shop::total(...)`, not `::snk::shop::total(...)`. They are not bare for the reason that
@@ -149,6 +150,9 @@ passed by its address, and `range_bounds`, `replace`, `ipow` and `delegate`. Eve
   (dynamic_genexp_reads) with GCC: 3,957 instructions, which are 118 fewer when both are linked by the system's linker and not lld. The 25 loads of
   `bench/host_frames` run the number they ran, churn's 0.4% being the directory it is built in: the compiler of step 4 gives the old number in another.
 - **The yardstick:** windows 44.2%, lines over 100 columns 832.
+- **The ratchet counts shares**, so that a new test program does not fail it: of 100,000 lines 22.8 are over 100 columns (35.0 before the next item).
+- **Comments, after step 4.** A comprehension's element is quoted without what follows it on its line, and not at all under a comment that has its
+  text. A loop over unpacked tuples whose values are held beside the names stands under its line's comment. Only comments change.
 
 ## The steps
 

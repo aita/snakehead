@@ -22,7 +22,9 @@ import re;
 
 namespace snk::maybe_none_rewrites {
 
-using py::AttributeError, py::Exception, py::TypeError, py::list;
+namespace py = snakehead;
+using py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, py::list, py::none,
+        py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "maybe_none_rewrites.py";
@@ -123,8 +125,6 @@ void tried(Int k, Int x)
         if (k == 0) {
             // L43: print(ver(x) < Ver(3), ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x),
             //         ver(x) != Ver(1))
-            // L43: ver(x) < Ver(3), ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x), ver(x) !=
-            //         Ver(1))
             Ver* ver_1 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_1); SNK_CHECK(43);
             SNK_REQUIRE(py::not_none_or(ver_1,
                     "'<' not supported between instances of 'NoneType' and 'Ver'"), 43);
@@ -134,7 +134,6 @@ void tried(Int k, Int x)
                     SNK_KEEP(part_ordered_with); SNK_GC();
             bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
                     SNK_DROP(part_ordered, part_ordered_with);
-            // L43: ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
             Ver* ver_2 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_2); SNK_CHECK(43);
             SNK_REQUIRE(py::not_none_or(ver_2,
                     "'>' not supported between instances of 'NoneType' and 'Ver'"), 43);  SNK_GC();
@@ -143,7 +142,6 @@ void tried(Int k, Int x)
                     SNK_KEEP(part_ordered_with_2); SNK_GC();
             bool part_order_2 = part_ordered_2->snk_u_ZuZugt_Zu(part_ordered_with_2);
                     SNK_DROP(part_ordered_2, part_ordered_with_2);
-            // L43: ver(x) == Ver(3), Ver(3) == ver(x), ver(x) != Ver(1))
             Ver* ver_3 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
             Ver* part_compared_0 = ver_3;  SNK_KEEP(part_compared_0);
             Ver* part_compared_1 = py::init(ver_obj_2.make(), 3);
@@ -153,14 +151,12 @@ void tried(Int k, Int x)
                     SNK_DROP(part_compared_0, part_compared_1);
             Ver* part_compared_0_2 = py::init(ver_obj_3.make(), 3);
                     SNK_KEEP(part_compared_0_2); SNK_GC();
-            // L43: Ver(3) == ver(x), ver(x) != Ver(1))
             Ver* ver_4 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
             Ver* part_compared_1_2 = ver_4;  SNK_KEEP(part_compared_1_2);
             bool part_compared_2_2 = part_compared_1_2 == none
                     ? false == (part_compared_1_2 == none)
                     : part_compared_0_2->eq_(part_compared_1_2);
                     SNK_DROP(part_compared_0_2, part_compared_1_2);
-            // L43: ver(x) != Ver(1))
             Ver* ver_5 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
             Ver* part_compared_0_3 = ver_5;  SNK_KEEP(part_compared_0_3);
             Ver* part_compared_1_3 = py::init(ver_obj_4.make(), 1);
@@ -174,7 +170,6 @@ void tried(Int k, Int x)
             // L45: print(Ver(3) < ver(x))
             Ver* part_ordered_3 = py::init(ver_obj_5.make(), 3);
                     SNK_KEEP(part_ordered_3); SNK_GC();
-            // L45: Ver(3) < ver(x))
             Ver* ver_6 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_6); SNK_CHECK(45);
             SNK_REQUIRE(py::not_none_or(ver_6,
                     "'<' not supported between instances of 'Ver' and 'NoneType'"), 45);  SNK_GC();
@@ -194,7 +189,6 @@ void tried(Int k, Int x)
                 Int i;  SNK_KEEP(i);
                 for (; i_range_1.next(i); ) {
                             SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(47);
-                    // L47: num(i) + 0 for i in range(x, 4)]), len([num(i) for i in range(x, 4)]))
                     Optional<Int> num_1 = maybe_none_rewrites::num(i);
                             SNK_KEEP(num_1); SNK_CHECK(47);
                     SNK_REQUIRE(py::not_none_or(num_1,
@@ -231,8 +225,6 @@ void tried(Int k, Int x)
                 Int i_3;  SNK_KEEP(i_3);
                 for (; i_range_1_3.next(i_3); ) {
                             SNK_KEEP(i_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(49);
-                    // L49: num(i) * 1 for i in range(x, 4)]), min([num(i) * 1 for i in range(x,
-                    //         4)]))
                     Optional<Int> num_2 = maybe_none_rewrites::num(i_3);
                             SNK_KEEP(num_2); SNK_CHECK(49);
                     SNK_REQUIRE(py::not_none_or(num_2,
@@ -248,8 +240,6 @@ void tried(Int k, Int x)
                         SNK_GC();
             }
             if (!seen_of_comp) {
-                // L49: max([num(i) * 1 for i in range(x, 4)]), min([num(i) * 1 for i in range(x,
-                //         4)]))
                 Int tmp_1 = py::list_max(list<Int>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
                 max_of_comp = tmp_1;  SNK_KEEP(max_of_comp);
             }
@@ -263,7 +253,6 @@ void tried(Int k, Int x)
                 Int i_4;  SNK_KEEP(i_4);
                 for (; i_range_1_4.next(i_4); ) {
                             SNK_KEEP(i_4); SNK_KEEP_MOVED(i_range_1_4); SNK_GC_POLL(49);
-                    // L49: num(i) * 1 for i in range(x, 4)]))
                     Optional<Int> num_3 = maybe_none_rewrites::num(i_4);
                             SNK_KEEP(num_3); SNK_CHECK(49);
                     SNK_REQUIRE(py::not_none_or(num_3,
@@ -279,7 +268,6 @@ void tried(Int k, Int x)
                         SNK_GC();
             }
             if (!seen_of_comp_2) {
-                // L49: min([num(i) * 1 for i in range(x, 4)]))
                 Int tmp_2 = py::list_min(list<Int>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
                 min_of_comp = tmp_2;  SNK_KEEP(min_of_comp);
             }
@@ -312,7 +300,6 @@ void tried(Int k, Int x)
                 Int i_5;  SNK_KEEP(i_5);
                 for (; i_range_1_5.next(i_5); ) {
                             SNK_KEEP(i_5); SNK_KEEP_MOVED(i_range_1_5); SNK_GC_POLL(55);
-                    // L55: text(i) + '.' for i in range(x, 3)]))
                     Optional<str> text_3 = maybe_none_rewrites::text(i_5);
                             SNK_KEEP(text_3); SNK_CHECK(55);
                     SNK_REQUIRE(py::not_none_or(text_3,
@@ -353,7 +340,6 @@ void tried(Int k, Int x)
                     SNK_CHECK(63);
             bool snk_u_2 = group_1 == Optional<str>{py::some, "b"};
             list<str> comp_2;  SNK_KEEP(comp_2);
-            // L63: [g or "-" for g in m.groups()])
             list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
                     SNK_KEEP(groups_1); SNK_DROP(m); SNK_CHECK(63);
             for (Optional<str> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(63);

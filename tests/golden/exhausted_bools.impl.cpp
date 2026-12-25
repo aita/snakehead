@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::exhausted_bools {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "exhausted_bools.py";

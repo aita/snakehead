@@ -21,6 +21,7 @@ import random;
 
 namespace snk::std_method_floats {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_method_floats.py";
@@ -108,7 +109,6 @@ void snk_h_top()
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L21: Counter("aab")))
     ::snk::collections::Counter<str>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);

@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generic_classes {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the __init__ @dataclass generates)
 void Unit::init_(str name)
 {

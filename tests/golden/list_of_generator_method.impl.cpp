@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::list_of_generator_method {
 
-using py::set;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "list_of_generator_method.py";
 

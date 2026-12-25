@@ -27,6 +27,9 @@ import snakehead;
 
 namespace snk::time {
 
+namespace py = snakehead;
+using py::Int;
+
 // L59: def time() -> float:
 // time() -> floating-point number
 //

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::noraise_dict_pop {
 
-using py::OverflowError;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "noraise_dict_pop.py";
 

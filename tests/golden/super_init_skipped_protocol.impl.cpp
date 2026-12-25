@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_protocol {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)

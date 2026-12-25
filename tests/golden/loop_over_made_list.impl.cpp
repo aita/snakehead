@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::loop_over_made_list {
 
-using py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "loop_over_made_list.py";
 

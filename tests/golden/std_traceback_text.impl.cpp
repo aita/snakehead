@@ -20,8 +20,9 @@ import traceback;
 
 namespace snk::std_traceback_text {
 
-using py::AssertionError, py::KeyError, py::Optional, py::RuntimeError, py::ValueError,
-        py::ZeroDivisionError, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::AssertionError, py::Int, py::KeyError, py::Optional, py::RuntimeError, py::ValueError,
+        py::ZeroDivisionError, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_traceback_text.py";
 

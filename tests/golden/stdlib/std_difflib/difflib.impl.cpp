@@ -58,7 +58,10 @@ import snakehead;
 
 namespace snk::difflib {
 
-using py::KeyError, py::LookupError, py::RuntimeError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::KeyError, py::LookupError, py::Object,
+        py::Optional, py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::bytes,
+        py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // (object.__str__: its __repr__)
@@ -1801,7 +1804,6 @@ bool context_diff::body_1(str& out)
             snk_h_part_running_1283_11 = false;
 
             SNK_TRY {
-                // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
                 Iterator<Any>* tmp_27 = py::dyn::iterate(
                         py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised())
@@ -1811,7 +1813,6 @@ bool context_diff::body_1(str& out)
                     snk_h_part_running_1283_11 = true;
 
                     {
-                        // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
                         std::tuple<Any, Any, Any, Any, Any> values_2 =
                                 [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any>{
                                 py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2),
@@ -1827,7 +1828,6 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
                         Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_of",
                                 {py::box(str("replace")), py::box(str("delete"))});
                         if (py::raised())
@@ -1847,12 +1847,10 @@ bool context_diff::body_1(str& out)
                     return;
             } SNK_EXCEPT(StopIteration, part_stop) {
                 if (!snk_h_part_running_1283_11) {
-                    // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
                     py::raise(part_stop);
                     return;
                 }
 
-                // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
                 py::raise(
                         py::with_cause(py::exception_with<RuntimeError>(
                         py::box(str("generator raised StopIteration"))), part_stop));
@@ -1923,7 +1921,6 @@ bool context_diff::body_1(str& out)
             snk_h_part_running_1292_11 = false;
 
             SNK_TRY {
-                // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
                 Iterator<Any>* tmp_40 = py::dyn::iterate(
                         py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised())
@@ -1933,7 +1930,6 @@ bool context_diff::body_1(str& out)
                     snk_h_part_running_1292_11 = true;
 
                     {
-                        // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
                         std::tuple<Any, Any, Any, Any, Any> values_4 =
                                 [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any>{
                                 py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2),
@@ -1949,7 +1945,6 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
                         Any tmp_41 = py::dyn::run(py::dyn::Op(49), "set_of",
                                 {py::box(str("replace")), py::box(str("insert"))});
                         if (py::raised())
@@ -1969,12 +1964,10 @@ bool context_diff::body_1(str& out)
                     return;
             } SNK_EXCEPT(StopIteration, part_stop_2) {
                 if (!snk_h_part_running_1292_11) {
-                    // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
                     py::raise(part_stop_2);
                     return;
                 }
 
-                // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
                 py::raise(
                         py::with_cause(py::exception_with<RuntimeError>(
                         py::box(str("generator raised StopIteration"))), part_stop_2));
@@ -3331,12 +3324,10 @@ bool _line_iterator::snk_h_step(Any& out)
             }
             // L1464: s = ''.join([line[0] for line in lines])
             snk_h_comp_1464_20 = list<str>();
-            // L1464: [line[0] for line in lines])
             tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
                     SNK_LEAVE_PASS();
             generator_1 = tmp_10;
             while (generator_1->next(snk_h_v_line_1464_20)) {
-                // L1464: [line[0] for line in lines])
                 tmp_11 = py::dyn::getitem(snk_h_v_line_1464_20, py::box(Int(0)));  SNK_LEAVE_PASS();
                 tmp_12 = py::dyn::to_str(tmp_11);  SNK_LEAVE_PASS();
                 snk_h_comp_1464_20.append(tmp_12);
@@ -4170,7 +4161,6 @@ bool _line_pair_iterator::snk_h_step(Any& out)
             to_diff = values_4.second;
             // L1555: yield (from_line,to_line,fromDiff or to_diff)
             snk_h_boolop_1555_33 = fromDiff;
-            // L1555: fromDiff or to_diff)
             tmp_13 = py::dyn::truth(snk_h_boolop_1555_33);  SNK_LEAVE_PASS();
             if (!tmp_13) {
                 snk_h_boolop_1555_33 = to_diff;
@@ -4632,7 +4622,7 @@ bool _mdiff::snk_h_step(Any& out)
         //        """
         tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_9;
-        // L1559: IS_CHARACTER_JUNK):
+        // L1559: IS_CHARACTER_JUNK
         tmp_10 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
         tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_10}));
                 SNK_LEAVE_PASS();
@@ -8012,25 +8002,21 @@ double SequenceMatcher::ratio()
                     (Match*) triple, (Int) tmp_1, (Int) tmp_2);
 
     SNK_TRY {
-        // L662: (triple[-1] for triple in self.get_matching_blocks())
         list<Match*> get_matching_blocks_1 = get_matching_blocks();
                 SNK_KEEP(get_matching_blocks_1); SNK_CHECK(662);
         for (Match* triple : get_matching_blocks_1) {  SNK_KEEP(triple);
 
             part_running = true;
 
-            // L662: (triple[-1] for triple in self.get_matching_blocks())
             Any _getitem_1 = triple->snk_u_ZuZugetitem_Zu(py::box(Int(-1)));  SNK_CHECK(662);
             comp.append(_getitem_1);  SNK_CHECK(662);
         }
                 SNK_DROP(get_matching_blocks_1);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L662: (triple[-1] for triple in self.get_matching_blocks())
             py::raise(part_stop);  SNK_PASS();
         }
 
-        // L662: (triple[-1] for triple in self.get_matching_blocks())
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 662);
@@ -9274,10 +9260,6 @@ Any _keep_original_ws(Any s, Any tag_s)
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
         Any item760_12;  SNK_KEEP(item760_12);
-        // L758: (
-        //       c if tag_c == " " and c.isspace() else tag_c
-        //       for c, tag_c in zip(s, tag_s)
-        //       )
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "zip", {s, tag_s});
                 SNK_KEEP(tmp_1); SNK_CHECK(760);
         Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
@@ -9288,10 +9270,6 @@ Any _keep_original_ws(Any s, Any tag_s)
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item760_12, 2));  SNK_KEEP(held);
             auto& [c, tag_c] = held;  SNK_CHECK(758);
-            // L758: (
-            //       c if tag_c == " " and c.isspace() else tag_c
-            //       for c, tag_c in zip(s, tag_s)
-            //       )
             bool tmp_3 = py::dyn::eq(tag_c, py::box(str(" ")));  SNK_CHECK(759);
             bool and_1 = tmp_3;
             if (and_1) {
@@ -9306,16 +9284,8 @@ Any _keep_original_ws(Any s, Any tag_s)
                 SNK_DROP(generator_1, item760_12); SNK_CHECK(760);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L758: (
-            //       c if tag_c == " " and c.isspace() else tag_c
-            //       for c, tag_c in zip(s, tag_s)
-            //       )
             py::raise(part_stop);  SNK_PASS();
         }
-        // L758: (
-        //       c if tag_c == " " and c.isspace() else tag_c
-        //       for c, tag_c in zip(s, tag_s)
-        //       )
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 758);
@@ -9436,10 +9406,8 @@ Any _format_range_context(Any start, Any stop)
         return py::box(py::format(tmp_3));
     }
     // L1219: return '{},{}'.format(beginning, beginning + length - 1)
-    // L1219: '{},{}'.format(beginning, beginning + length - 1)
     Any tmp_4 = py::dyn::add(beginning, length);  SNK_KEEP(tmp_4); SNK_CHECK(1219);
     Any arg1 = py::dyn::sub(tmp_4, py::box(Int(1)));  SNK_KEEP(arg1); SNK_CHECK(1219);
-    // L1219: '{},{}'.format(beginning, beginning + length - 1)
     str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {beginning}));
             SNK_KEEP(tmp_5); SNK_CHECK(1219);
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {arg1}));
@@ -9862,12 +9830,10 @@ Any _charrefs(Any text, Any charset)
     // L1724: return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
     list<str> comp;  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
-    // L1724: [c if ord(c) < limit else f'&#{ord(c)};' for c in text])
     Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {text}));
             SNK_KEEP(tmp_11); SNK_CHECK(1724);
     Iterator<Any>* generator_1 = tmp_11;  SNK_KEEP(generator_1);
     while (generator_1->next(c)) {  SNK_KEEP(c);
-        // L1724: [c if ord(c) < limit else f'&#{ord(c)};' for c in text])
         Any tmp_12 = py::dyn::run(py::dyn::Op(49), "ord", {c});  SNK_KEEP(tmp_12); SNK_CHECK(1724);
         bool tmp_13 = py::dyn::lt(tmp_12, limit);  SNK_CHECK(1724);
         Any value_1;  SNK_KEEP(value_1);

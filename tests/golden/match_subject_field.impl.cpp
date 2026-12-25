@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::match_subject_field {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 constexpr const char* snk_file_ = "match_subject_field.py";
 
@@ -54,7 +55,7 @@ Int Y::go()
     SNK_DEF("go", 86, Int);
 
     std::variant<A*, B*> subject = this->x->e;
-    // L88: A() if self.x.e.n > 100:
+    // L88: A()
     bool and_1 = subject.index() == 0;  SNK_ROOTS(this, subject);
     if (and_1) {
         SNK_REQUIRE(py::holds_member<0>(this->x->e, "field 'e' of 'X'", "A", "A|B"), 88);

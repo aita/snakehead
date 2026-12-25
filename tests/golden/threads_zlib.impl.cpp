@@ -18,7 +18,9 @@ import zlib;
 
 namespace snk::threads_zlib {
 
-using py::Optional, py::RuntimeError, py::StopIteration, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RuntimeError, py::StopIteration, py::bytes, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "threads_zlib.py";
 
@@ -189,8 +191,6 @@ void snk_h_top()
         for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(44);
 
 
-            // L44: [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] +
-            //         [threading.Thread(target=churn, args=(20000,))]
             fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_zlib::pack, s);
                     SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
@@ -216,7 +216,6 @@ void snk_h_top()
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
-            // L45: [threading.Thread(target=feed, args=(n,)) for n in range(3)]
             fn<void()> _call1_3 = ::snk::threading::_call1<Int>(threads_zlib::feed, py::small(n));
                     SNK_KEEP(_call1_3);
             ::snk::threading::Thread* thread_3 =
@@ -263,7 +262,6 @@ void snk_h_top()
         {
             auto held_4 = py::load_global(threads_zlib::results);  SNK_KEEP(held_4);
             for (bytes r : held_4) {  SNK_KEEP(r); SNK_GC_POLL(50);
-                // L50: all(len(zlib.decompress(r)) == 120000 for r in results))
                 bytes decompress_1 = ::snk::zlib::decompress(r, 15, 16384);  SNK_CHECK(50);
                 if (!(py::len(decompress_1) == 120000)) {
                     comp_3 = false;
@@ -272,7 +270,6 @@ void snk_h_top()
             }
         }
     } SNK_EXCEPT(StopIteration, part_stop) {
-        // L50: all(len(zlib.decompress(r)) == 120000 for r in results))
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 50);

@@ -34,7 +34,9 @@ import re._constants;
 
 namespace snk::re::_parser {
 
-using py::IndexError, py::OverflowError, py::ValueError, py::bytes, py::none;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::OverflowError, py::ValueError, py::bytes, py::dict,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L247: def __init__(self, state: State, data: list[Item]) -> None:

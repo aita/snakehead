@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dataclass_key_no_repr {
 
-using py::KeyError, py::dict;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::dict;
 
 constexpr const char* snk_file_ = "dataclass_key_no_repr.py";
 

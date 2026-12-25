@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::value_aug_operator {
 
-using py::list;
+namespace py = snakehead;
+using py::list, py::str;
 
 constexpr const char* snk_file_ = "value_aug_operator.py";
 

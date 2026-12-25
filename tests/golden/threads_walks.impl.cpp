@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_walks {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_walks.py";
 

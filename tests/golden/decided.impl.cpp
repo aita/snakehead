@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::decided {
 
-using py::BaseException, py::none, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::dict, py::list, py::none,
+        py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "decided.py";

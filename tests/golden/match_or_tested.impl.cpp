@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::match_or_tested {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "match_or_tested.py";
 
@@ -201,7 +202,6 @@ void snk_h_top()
     {
         auto&& held = match_or_tested::nodes;  SNK_KEEP(held);
         for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_KEEP(e); SNK_GC_POLL(61);
-            // L61: [last(Holder(e)) for e in nodes])
             Int last_1 = match_or_tested::last(py::init_rooted(py::make<Holder>(), e));
                     SNK_CHECK(61);
             comp.append(last_1);
@@ -213,7 +213,6 @@ void snk_h_top()
     {
         auto&& held_2 = match_or_tested::nodes;  SNK_KEEP(held_2);
         for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {  SNK_KEEP(e_2); SNK_GC_POLL(62);
-            // L62: [first(e) for e in nodes])
             Int first_1 = match_or_tested::first(e_2);  SNK_CHECK(62);
             comp_2.append(first_1);
         }
@@ -224,7 +223,6 @@ void snk_h_top()
     {
         auto&& held_3 = match_or_tested::nodes;  SNK_KEEP(held_3);
         for (std::variant<Leaf*, Neg*, Test*> e_3 : held_3) {  SNK_KEEP(e_3); SNK_GC_POLL(63);
-            // L63: [three(e) for e in nodes], three(None))
             Int three_1 = match_or_tested::three(
                     std::visit([](const auto& x) {
                      return std::variant<Leaf*, Neg*, Test*, std::monostate>{

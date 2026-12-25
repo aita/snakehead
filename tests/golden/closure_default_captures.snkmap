@@ -18,41 +18,41 @@ f 168 178 43 get
 198 45 return [self.v] * (m + n)
 f 194 200 44 rep
 file closure_default_captures.impl.cpp closure_default_captures.py
-21 5 def __init__(self) -> None:
-23 6 self.k = 1
-24 7 self.name = "b"
-28 9 def go(self) -> int:
-32 10 def num(n: int, yellow: int = 0) -> int:
-35 13 return num(12) + num(1, 2) + num(1, yellow=3)
-f 29 38 9 go
-41 15 def texts(self, extra: str) -> str:
-45 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
-49 20 return show(1) + show(2, "-") + show(3, end="?", o=4)
-f 42 56 15 texts
-59 22 def made(self) -> int:
-63 23 def outer(a: int = 2) -> int:
-66 29 return outer() + outer(5)
-f 60 69 22 made
-72 32 def cm(cls, q: int) -> int:
-76 33 def h(z: int = 4) -> int:
-79 36 return h() + h(1)
-f 73 82 32 cm
-85 10 def num(n: int, yellow: int = 0) -> int:
-87 11 return n + yellow + self.k
-92 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
-96 17 n = n + 1
-98 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
-f 93 102 16 show
-105 24 def inner(b: int = 3) -> int:
-107 25 return a * b + self.k
-111 23 def outer(a: int = 2) -> int:
-115 24 def inner(b: int = 3) -> int:
-119 27 return inner() + inner(4)
-f 112 122 23 outer
-125 33 def h(z: int = 4) -> int:
-127 34 return z + q
-131 50 b = Base()
-138 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
-144 52 print(Box("a").get(1), Box(3).get(0))
-f 132 147 1 <module>
-151 50 b = Base()
+24 5 def __init__(self) -> None:
+26 6 self.k = 1
+27 7 self.name = "b"
+31 9 def go(self) -> int:
+35 10 def num(n: int, yellow: int = 0) -> int:
+38 13 return num(12) + num(1, 2) + num(1, yellow=3)
+f 32 41 9 go
+44 15 def texts(self, extra: str) -> str:
+48 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+52 20 return show(1) + show(2, "-") + show(3, end="?", o=4)
+f 45 59 15 texts
+62 22 def made(self) -> int:
+66 23 def outer(a: int = 2) -> int:
+69 29 return outer() + outer(5)
+f 63 72 22 made
+75 32 def cm(cls, q: int) -> int:
+79 33 def h(z: int = 4) -> int:
+82 36 return h() + h(1)
+f 76 85 32 cm
+88 10 def num(n: int, yellow: int = 0) -> int:
+90 11 return n + yellow + self.k
+95 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+99 17 n = n + 1
+101 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
+f 96 105 16 show
+108 24 def inner(b: int = 3) -> int:
+110 25 return a * b + self.k
+114 23 def outer(a: int = 2) -> int:
+118 24 def inner(b: int = 3) -> int:
+122 27 return inner() + inner(4)
+f 115 125 23 outer
+128 33 def h(z: int = 4) -> int:
+130 34 return z + q
+134 50 b = Base()
+141 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
+147 52 print(Box("a").get(1), Box(3).get(0))
+f 135 150 1 <module>
+154 50 b = Base()

@@ -69,46 +69,46 @@ file itertools.cppm ../../stdlib/itertools.py
 331 366 return [x]
 334 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
-57 58 n = start
-58 59 while True:
-60 60 yield n
-64 61 n += step
+60 58 n = start
+61 59 while True:
+63 60 yield n
+67 61 n += step
 file std_counted_args.cppm std_counted_args.py
 0 42 main()
 file std_counted_args.impl.cpp std_counted_args.py
 0 42 main()
-30 11 def add(a: int, b: int) -> int:
-32 12 return a + b
-36 15 def main() -> None:
-40 16 xs = [1, 2, 3]
-48 17 print(reduce(add, xs, initial=5))
-52 18 print(functools.reduce(add, xs, initial=7))
-55 19 empty: list[int] = []
-57 20 print(reduce(add, empty, initial=0))
-60 21 one: list[int] = [0]
-62 22 print(reduce(add, xs, *one))
-66 23 two: list[int] = [1, 2]
-67 24 try:
-69 25 print(reduce(add, xs, *two))
-l 68 72
-74 27 print("TypeError", e)
-l 73 76
-77 28 stop: list[int | None] = [2]
-81 29 for x in islice(xs, *stop):
-87 30 print(x)
-l 86 90
-l 91 92
-93 31 four: list[int | None] = [1, 2, 3, 4]
-95 32 try:
-98 33 for x in islice(xs, *four):
-104 34 print(x)
-l 103 107
-l 108 109
-l 96 110
-112 36 print("TypeError", e)
-l 111 114
-117 37 for x in itertools.islice(xs, 1, None):
-123 38 print(x)
-l 122 126
-l 127 128
-f 37 129 15 main
+31 11 def add(a: int, b: int) -> int:
+33 12 return a + b
+37 15 def main() -> None:
+41 16 xs = [1, 2, 3]
+49 17 print(reduce(add, xs, initial=5))
+53 18 print(functools.reduce(add, xs, initial=7))
+56 19 empty: list[int] = []
+58 20 print(reduce(add, empty, initial=0))
+61 21 one: list[int] = [0]
+63 22 print(reduce(add, xs, *one))
+67 23 two: list[int] = [1, 2]
+68 24 try:
+70 25 print(reduce(add, xs, *two))
+l 69 73
+75 27 print("TypeError", e)
+l 74 77
+78 28 stop: list[int | None] = [2]
+82 29 for x in islice(xs, *stop):
+88 30 print(x)
+l 87 91
+l 92 93
+94 31 four: list[int | None] = [1, 2, 3, 4]
+96 32 try:
+99 33 for x in islice(xs, *four):
+105 34 print(x)
+l 104 108
+l 109 110
+l 97 111
+113 36 print("TypeError", e)
+l 112 115
+118 37 for x in itertools.islice(xs, 1, None):
+124 38 print(x)
+l 123 127
+l 128 129
+f 38 130 15 main

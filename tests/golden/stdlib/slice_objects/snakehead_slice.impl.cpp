@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::snakehead_slice {
 
-using py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::TypeError, py::ValueError, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // (object.__str__: its __repr__)

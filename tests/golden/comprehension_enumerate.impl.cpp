@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::comprehension_enumerate {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "comprehension_enumerate.py";
 
@@ -82,7 +83,6 @@ void f()
         for (str counted8_33 : held_2) {  SNK_KEEP(counted8_33); SNK_GC_POLL(8);
             std::pair<Int, str> q_2 = std::pair<Int, str>{count8_33, counted8_33};  SNK_KEEP(q_2);
             count8_33 += 1;
-            // L8: [str(q) + "!" for q in enumerate(["a"])], q)
             str tmp_1 = str(py::repr_text(q_2));  SNK_KEEP(tmp_1); SNK_DROP(q_2); SNK_CHECK(8);
             comp_2.append(tmp_1 + "!");  SNK_DROP(tmp_1);
         }
@@ -145,13 +145,11 @@ void f()
     py::print(comp_6, p, q);  SNK_DROP(q, comp_6); SNK_CHECK_GC(10);
     // L11: print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
     list<list<std::pair<Int, Int>>> comp_7;  SNK_KEEP(comp_7);
-    // L11: [[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
     list<Int> enumerate_lens_1 = comprehension_enumerate::enumerate_lens();
             SNK_KEEP(enumerate_lens_1); SNK_CHECK(11);
     for (Int k : enumerate_lens_1) {  SNK_KEEP(k); SNK_GC_POLL(11);
         list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
         Int count11_23 = 0;  SNK_KEEP(count11_23);
-        // L11: [p for p in enumerate(range(k))] for k in enumerate_lens()], p)
         Int counted11_23_from_1 = Int(0);  SNK_KEEP(counted11_23_from_1);
         Int counted11_23_to_1 = k;  SNK_KEEP(counted11_23_to_1);
         std::int64_t counted11_23_a_1 = 0;

@@ -21,8 +21,9 @@ import _snakehead_log;
 
 namespace snk::log_values_raise {
 
-using py::Iterator, py::Optional, py::SystemExit, py::TypeError, py::ValueError, py::dict, py::fn,
-        py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::SystemExit, py::TypeError,
+        py::ValueError, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_values_raise.py";

@@ -30,8 +30,9 @@ import stat;
 
 namespace snk::os_files {
 
-using py::FileExistsError, py::FileNotFoundError, py::Int, py::KeyError, py::Optional, py::bytes,
-        py::fn, py::list, py::none, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::FileExistsError, py::FileNotFoundError, py::Int, py::KeyError, py::OSError, py::Optional,
+        py::bytes, py::fn, py::list, py::none, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "os_files.py";
 
@@ -449,7 +450,6 @@ void walking()
     list<std::tuple<str, list<str>, list<str>>> comp;  SNK_KEEP(comp);
     std::tuple<str, list<str>, list<str>> elt = py::unset<std::tuple<str, list<str>, list<str>>>();
             SNK_KEEP(elt);
-    // L96: os.walk(os.path.join(ROOT, "none"))))
     str join_1 = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             os_files::ROOT},

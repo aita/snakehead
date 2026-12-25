@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_changed_in_eq {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_changed_in_eq.py";
 

@@ -24,6 +24,9 @@ import snakehead;
 
 namespace snk::super_init_branches {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
+
 // L13: def __init__(self, code: int) -> None:
 SNK_SMALL void Bad::init_(Int code)
 {

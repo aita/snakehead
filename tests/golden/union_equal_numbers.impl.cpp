@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::union_equal_numbers {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "union_equal_numbers.py";
 

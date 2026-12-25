@@ -33,7 +33,9 @@ import snakehead;
 
 namespace snk::urllib::parse {
 
-using py::LookupError, py::TypeError, py::ValueError, py::bytearray, py::none;
+namespace py = snakehead;
+using py::Int, py::LookupError, py::Optional, py::TypeError, py::ValueError, py::bytearray,
+        py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // (the __init__ @dataclass generates)
@@ -1307,7 +1309,6 @@ str urljoin(str base, str url, bool allow_fragments)
         if (py::len(segments) > 2) {
             // L610: segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
             list<str> part_display{segments.unchecked(0)};  SNK_KEEP(part_display);
-            // L610: [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
             list<str> comp;  SNK_KEEP(comp);
             {
                 auto&& held_3 = segments.slice(1, -1);  SNK_KEEP(held_3);

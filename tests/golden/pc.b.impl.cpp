@@ -16,7 +16,8 @@ import pc;
 
 namespace snk::pc::b {
 
-using py::AttributeError, py::ImportError, py::str;
+namespace py = snakehead;
+using py::AttributeError, py::ImportError, py::Int, py::str;
 
 constexpr const char* snk_file_ = "pc/b.py";
 
@@ -55,7 +56,6 @@ Int read()
 
     // L13: return a.LIMIT
     if (::snk::pc::a::snk_h_at <= 4) {
-        // L13: a.LIMIT
         SNK_RAISE(py::exception_with<AttributeError>(
                 py::box(
                 str(

@@ -40,8 +40,9 @@ import stat;
 
 namespace snk::shutil {
 
-using py::Exception, py::FileNotFoundError, py::IsADirectoryError, py::Optional, py::bytes,
-        py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::FileNotFoundError, py::Int, py::IsADirectoryError,
+        py::OSError, py::Optional, py::bytes, py::list, py::none, py::str;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);

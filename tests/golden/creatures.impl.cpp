@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::creatures {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "creatures.py";
 
 // L8: def __init__(self, name: str) -> None:

@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::isinstance_generic {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 // L8: def name(self) -> str:
 str A::name()
@@ -148,7 +149,6 @@ void main()
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
     list<str> comp;  SNK_KEEP(comp);
     for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
-        // L95: [kind(a) for a in things], [isinstance(a, Num) for a in things])
         str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
         comp.append(kind_1);
     }

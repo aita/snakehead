@@ -37,7 +37,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_class_default_mro {
 
-using py::Any, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)
@@ -364,7 +365,7 @@ SNK_SMALL str shape(B* o)
     SNK_DEF("shape", 175, str);
 
     if (py::field_is_readable(o, &B::fields_set_, 1, 1)) {
-        // L177: yy):
+        // L177: yy
         SNK_REQUIRE(py::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         str yy = py::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
         return "y=" + yy;

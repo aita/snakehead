@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generator_fault_inside {
 
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "generator_fault_inside.py";
 
 // L9: def __init__(self, name: str) -> None:

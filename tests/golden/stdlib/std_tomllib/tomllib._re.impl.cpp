@@ -18,7 +18,8 @@ import re;
 
 namespace snk::tomllib::_re {
 
-using py::Int, py::Optional, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L54: def match_to_datetime(match: re.Match[str]) -> datetime | date:
@@ -314,7 +315,6 @@ Any match_to_number(::snk::re::Match<str>* match, Any parse_float)
 
     // L109: if match.group("floatpart"):
     //           return parse_float(match.group())
-    // L109: match.group("floatpart"):
     Optional<str> group_1 = match->group(
             std::variant<Int, str>{std::in_place_index<1>, "floatpart"});  SNK_CHECK(109);
     Optional<str> tested109_7 = group_1;  SNK_KEEP(tested109_7);

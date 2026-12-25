@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::literals {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "literals.py";
 
@@ -174,7 +175,6 @@ void main()
     // L92: print(modes, [speed(k) for k in modes])
     list<Int> comp;  SNK_KEEP(comp);
     for (str k : modes) {  SNK_KEEP(k); SNK_GC_POLL(92);
-        // L92: [speed(k) for k in modes])
         Int speed_5 = literals::speed(k);  SNK_CHECK(92);
         comp.append(speed_5);
     }

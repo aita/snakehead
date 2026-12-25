@@ -3,52 +3,52 @@ file or_and_values.cppm or_and_values.py
 26 4 class C:
 40 11 class Sized:
 file or_and_values.impl.cpp or_and_values.py
-24 5 def __init__(self, n: int, next: "C | None" = None) -> None:
-28 6 self.n = n
-29 7 self.next = next
-30 8 self.tags: list[str] = []
-f 25 31 5 __init__
-34 12 def __init__(self, n: int) -> None:
-36 13 self.n = n
-40 15 def __len__(self) -> int:
-42 16 return self.n
-46 22 def get(xs: list[int]) -> list[int]:
-48 23 calls.append("get")
-49 24 return xs
-53 27 def text(s: str | None, d: str = "dflt") -> str:
-55 28 return s or d
-59 31 def num(n: int | None) -> int:
-61 32 return n or 7
-65 35 def node(c: C | None) -> C:
-70 36 return c or C(99)
-f 66 78 35 node
-81 39 def first(a: str, b: str, c: str) -> str:
-83 40 return a or b or c
-87 43 def last(a: str, b: str, c: str) -> str:
-89 44 return a and b and c
-93 47 def both(xs: list[int], ys: list[int]) -> list[int]:
-95 48 return xs and ys
-99 51 def boolean(a: int, b: int) -> bool:
-101 52 return a > 1 or b > 1
-105 55 def name_len(c: C | None) -> int:
-109 56 r = c and c.next
-110 57 return -1 if r is None else r.n
-f 106 111 55 name_len
-114 60 def sized(a: Sized, b: Sized) -> int:
-119 61 return (a or b).n
-f 115 121 60 sized
-124 64 def main() -> None:
-142 65 print(text(None), text(""), text("x"), text(None, "q"))
-146 66 print(num(None), num(0), num(3))
-149 67 k = C(1)
-151 68 print(node(None).n, node(k) is k)
-155 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
-158 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
-160 71 print(both([], [1]), both([1], [2]), both([1], []))
-163 72 print(boolean(1, 2), boolean(0, 0))
-165 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
-172 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-178 75 print(get([]) or [8], get([4]) or get([5]), calls)
+25 5 def __init__(self, n: int, next: "C | None" = None) -> None:
+29 6 self.n = n
+30 7 self.next = next
+31 8 self.tags: list[str] = []
+f 26 32 5 __init__
+35 12 def __init__(self, n: int) -> None:
+37 13 self.n = n
+41 15 def __len__(self) -> int:
+43 16 return self.n
+47 22 def get(xs: list[int]) -> list[int]:
+49 23 calls.append("get")
+50 24 return xs
+54 27 def text(s: str | None, d: str = "dflt") -> str:
+56 28 return s or d
+60 31 def num(n: int | None) -> int:
+62 32 return n or 7
+66 35 def node(c: C | None) -> C:
+71 36 return c or C(99)
+f 67 79 35 node
+82 39 def first(a: str, b: str, c: str) -> str:
+84 40 return a or b or c
+88 43 def last(a: str, b: str, c: str) -> str:
+90 44 return a and b and c
+94 47 def both(xs: list[int], ys: list[int]) -> list[int]:
+96 48 return xs and ys
+100 51 def boolean(a: int, b: int) -> bool:
+102 52 return a > 1 or b > 1
+106 55 def name_len(c: C | None) -> int:
+110 56 r = c and c.next
+111 57 return -1 if r is None else r.n
+f 107 112 55 name_len
+115 60 def sized(a: Sized, b: Sized) -> int:
+120 61 return (a or b).n
+f 116 122 60 sized
+125 64 def main() -> None:
+143 65 print(text(None), text(""), text("x"), text(None, "q"))
+147 66 print(num(None), num(0), num(3))
+150 67 k = C(1)
+152 68 print(node(None).n, node(k) is k)
+156 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
+159 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
+161 71 print(both([], [1]), both([1], [2]), both([1], []))
+164 72 print(boolean(1, 2), boolean(0, 0))
+166 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
+173 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
+179 75 print(get([]) or [8], get([4]) or get([5]), calls)
 195 76 xs = get([]) or []
 199 77 xs.append(1)
 200 78 print(xs, calls)
@@ -65,7 +65,7 @@ f 115 121 60 sized
 238 89 print("cond")
 241 90 while (xs and xs.pop()):
 242 91 print("popped", xs)
-f 125 245 64 main
+f 126 245 64 main
 248 19 calls: list[str] = []
 254 94 main()
 f 249 255 1 <module>

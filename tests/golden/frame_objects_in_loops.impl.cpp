@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::frame_objects_in_loops {
 
-using py::Iterator, py::ZeroDivisionError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::ZeroDivisionError, py::fn,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "frame_objects_in_loops.py";
 
@@ -600,13 +602,11 @@ list<Int> f6(Int k)
     // L120: return [f() for f in fs] + [f() for f in fs]
     list<Int> comp;  SNK_KEEP(comp);
     for (fn<Int()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(120);
-        // L120: [f() for f in fs] + [f() for f in fs]
         Int result_1 = f();  SNK_CHECK(120);
         comp.append(result_1);
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (fn<Int()> f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(120);
-        // L120: [f() for f in fs]
         Int result_2 = f_2();  SNK_CHECK(120);
         comp_2.append(result_2);
     }
@@ -1195,7 +1195,6 @@ void main()
     Int tmp_6 = py::next_or_stop(h);  SNK_KEEP(tmp_6); SNK_CHECK_GC(274);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L274: g), list(h))
     Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
     while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(274);
         comp_2.append(elt_2);
@@ -1203,7 +1202,6 @@ void main()
             SNK_KEEP(elt_2); SNK_DROP(generator_1); SNK_CHECK(274);
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L274: h))
     Iterator<Int>* generator_2 = h;  SNK_KEEP(generator_2); SNK_DROP(h);
     while (generator_2->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(274);
         comp_3.append(elt_3);

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::wrap_i64_big {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "wrap_i64_big.py";
 
@@ -38,7 +39,7 @@ SNK_SMALL void g(Int n)
 
     std::int64_t a = static_cast<std::int64_t>(n.low_bits());
     std::int64_t b = py::fixed_add<std::int64_t>(a, static_cast<std::int64_t>(1));
-    py::print(a, b, py::fixed_mul<std::int64_t>(a, a), Int::from_i128(py::i128(a) + 1));
+    py::print(a, b, py::fixed_mul<std::int64_t>(a, a), py::add64(a, 1));
 }
 
 // wrap_i64_big.py's top, which the initialisation runs.

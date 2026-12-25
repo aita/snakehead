@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::fault_constrained_generic_line {
 
+namespace py = snakehead;
+using py::Int;
+
 // L11: def main() -> None:
 SNK_SMALL void main()
 {

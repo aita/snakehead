@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::reflect_containers {
 
-using py::AttributeError, py::Exception, py::TypeError;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, py::dict,
+        py::list, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "reflect_containers.py";

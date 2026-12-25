@@ -9,147 +9,147 @@ file jump_cancelled.cppm jump_cancelled.py
 183 120 def gen_with_continue() -> Iterator[int]:
 file jump_cancelled.impl.cpp jump_cancelled.py
 0 147 main()
-27 73 def __enter__(self) -> None:
-31 76 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-35 78 print("swallowed", exc is not None)
-36 79 return True
-f 32 37 76 __exit__
-50 20 try:
-57 24 fail()
-63 20 try:
-c 43 75 17 gen
-85 21 yield i
-94 22 return
-c 79 100 17 gen
-113 18 for i in range(2):
-116 19 try:
-124 26 print("caught", i)
-134 27 yield 5
-c 104 146 17 gen
-194 33 try:
-201 38 fail()
-207 33 try:
-c 187 219 30 gen_continue
-229 34 yield i
-238 35 if i < 5:
-239 36 continue
-c 223 246 30 gen_continue
-259 31 for i in range(2):
-263 32 try:
-271 40 print("continue caught", i)
-278 41 yield i * 10
-c 250 286 30 gen_continue
-334 110 try:
-341 115 fail()
-347 110 try:
-c 327 359 107 gen_with
-369 111 yield i
-378 112 if i < 5:
-379 113 return
-c 363 386 107 gen_with
-399 108 for i in range(2):
-401 109 with Swallow():
-419 116 print("gen after with", i)
-422 117 yield 8
-c 390 434 107 gen_with
-481 123 try:
-488 127 fail()
-494 123 try:
-c 474 506 120 gen_with_continue
-516 124 yield i
-525 125 continue
-c 510 531 120 gen_with_continue
-544 121 for i in range(2):
-547 122 with Swallow():
-564 128 yield i * 100
-c 535 572 120 gen_with_continue
-609 13 def fail() -> None:
-614 14 raise Stop()
-f 610 615 13 fail
-618 44 def plain() -> int:
-624 45 for i in range(2):
-627 46 try:
-628 47 try:
-629 48 if i < 5:
-630 49 return i
-l 629 634
-635 51 fail()
-l 635 636
-637 47 try:
-l 628 639
-641 53 print("plain caught", i)
-l 640 642
-643 46 try:
-647 54 return 7
-f 619 648 44 plain
-651 57 def loop_break() -> int:
-655 58 n = 0
-656 59 for i in range(3):
-658 60 try:
-659 61 try:
-660 62 n += 1
-661 63 if i < 5:
-662 64 break
-l 660 665
-666 66 fail()
-l 666 667
-668 61 try:
-l 659 670
-672 68 print("break caught", i)
-l 671 673
-674 60 try:
-677 69 return n
-f 652 678 57 loop_break
-681 82 def with_return() -> int:
-689 83 for i in range(2):
-692 84 with Swallow():
-695 85 try:
-696 86 if i < 5:
-697 87 return i
-l 696 701
-702 89 fail()
-l 702 703
-704 85 try:
-l 694 706
-710 84 with Swallow():
-713 90 print("after with", i)
-716 91 return 9
-f 682 717 82 with_return
-720 94 def with_break() -> int:
-726 95 n = 0
-727 96 for i in range(3):
-729 97 with Swallow():
-732 98 try:
-733 99 n += 1
-734 100 if i < 5:
-735 101 break
-l 733 738
-739 103 fail()
-l 739 740
-741 98 try:
-l 731 743
-747 97 with Swallow():
-751 104 return n
-f 721 752 94 with_break
-755 131 def main() -> None:
-760 132 for g in gen():
-766 133 print("gen", g)
-l 765 769
-l 770 771
-772 134 for g in gen_continue():
-776 135 print("gen_continue", g)
-l 775 779
-l 780 781
-783 136 print("plain", plain())
-786 137 print("loop_break", loop_break())
-789 138 print("with_return", with_return())
-792 139 print("with_break", with_break())
-794 140 for g in gen_with():
-798 141 print("gen_with", g)
-l 797 801
-l 802 803
-804 142 for g in gen_with_continue():
-808 143 print("gen_with_continue", g)
-l 807 811
-l 812 813
-f 756 814 131 main
+28 73 def __enter__(self) -> None:
+32 76 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+36 78 print("swallowed", exc is not None)
+37 79 return True
+f 33 38 76 __exit__
+51 20 try:
+58 24 fail()
+64 20 try:
+c 44 76 17 gen
+86 21 yield i
+95 22 return
+c 80 101 17 gen
+114 18 for i in range(2):
+117 19 try:
+125 26 print("caught", i)
+135 27 yield 5
+c 105 147 17 gen
+195 33 try:
+202 38 fail()
+208 33 try:
+c 188 220 30 gen_continue
+230 34 yield i
+239 35 if i < 5:
+240 36 continue
+c 224 247 30 gen_continue
+260 31 for i in range(2):
+264 32 try:
+272 40 print("continue caught", i)
+279 41 yield i * 10
+c 251 287 30 gen_continue
+335 110 try:
+342 115 fail()
+348 110 try:
+c 328 360 107 gen_with
+370 111 yield i
+379 112 if i < 5:
+380 113 return
+c 364 387 107 gen_with
+400 108 for i in range(2):
+402 109 with Swallow():
+420 116 print("gen after with", i)
+423 117 yield 8
+c 391 435 107 gen_with
+482 123 try:
+489 127 fail()
+495 123 try:
+c 475 507 120 gen_with_continue
+517 124 yield i
+526 125 continue
+c 511 532 120 gen_with_continue
+545 121 for i in range(2):
+548 122 with Swallow():
+565 128 yield i * 100
+c 536 573 120 gen_with_continue
+610 13 def fail() -> None:
+615 14 raise Stop()
+f 611 616 13 fail
+619 44 def plain() -> int:
+625 45 for i in range(2):
+628 46 try:
+629 47 try:
+630 48 if i < 5:
+631 49 return i
+l 630 635
+636 51 fail()
+l 636 637
+638 47 try:
+l 629 640
+642 53 print("plain caught", i)
+l 641 643
+644 46 try:
+648 54 return 7
+f 620 649 44 plain
+652 57 def loop_break() -> int:
+656 58 n = 0
+657 59 for i in range(3):
+659 60 try:
+660 61 try:
+661 62 n += 1
+662 63 if i < 5:
+663 64 break
+l 661 666
+667 66 fail()
+l 667 668
+669 61 try:
+l 660 671
+673 68 print("break caught", i)
+l 672 674
+675 60 try:
+678 69 return n
+f 653 679 57 loop_break
+682 82 def with_return() -> int:
+690 83 for i in range(2):
+693 84 with Swallow():
+696 85 try:
+697 86 if i < 5:
+698 87 return i
+l 697 702
+703 89 fail()
+l 703 704
+705 85 try:
+l 695 707
+711 84 with Swallow():
+714 90 print("after with", i)
+717 91 return 9
+f 683 718 82 with_return
+721 94 def with_break() -> int:
+727 95 n = 0
+728 96 for i in range(3):
+730 97 with Swallow():
+733 98 try:
+734 99 n += 1
+735 100 if i < 5:
+736 101 break
+l 734 739
+740 103 fail()
+l 740 741
+742 98 try:
+l 732 744
+748 97 with Swallow():
+752 104 return n
+f 722 753 94 with_break
+756 131 def main() -> None:
+761 132 for g in gen():
+767 133 print("gen", g)
+l 766 770
+l 771 772
+773 134 for g in gen_continue():
+777 135 print("gen_continue", g)
+l 776 780
+l 781 782
+784 136 print("plain", plain())
+787 137 print("loop_break", loop_break())
+790 138 print("with_return", with_return())
+793 139 print("with_break", with_break())
+795 140 for g in gen_with():
+799 141 print("gen_with", g)
+l 798 802
+l 803 804
+805 142 for g in gen_with_continue():
+809 143 print("gen_with_continue", g)
+l 808 812
+l 813 814
+f 757 815 131 main

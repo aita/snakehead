@@ -143,6 +143,9 @@ import re._parser;
 
 namespace snk::re {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+
 // L398: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<str>* Pattern<str>::_found(str string, Int pos, Int endpos,
         re::_engine::State* st)
@@ -546,6 +549,8 @@ namespace snk::re {
 str _flags_text(Int flags)
 {
     list<str> names;
+    // L193: for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16,
+    //         "re.DOTALL"),
     {
         auto&& held = [] {
             static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {

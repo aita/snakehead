@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file expandtabs_overflow.cppm expandtabs_overflow.py
 file expandtabs_overflow.impl.cpp expandtabs_overflow.py
-25 4 def main() -> None:
-29 5 try:
-31 6 print("a\tb".expandtabs(2**63 - 1))
-l 30 34
-36 8 print("OverflowError", e)
-l 35 38
-39 9 try:
-41 10 print("ab".expandtabs(-2**31 - 1))
-l 40 44
-46 12 print("OverflowError", e)
-l 45 48
-49 13 print(repr("a\tb".expandtabs(-2**31)))
-f 26 50 4 main
-53 16 main()
-f 54 58 1 <module>
+26 4 def main() -> None:
+30 5 try:
+32 6 print("a\tb".expandtabs(2**63 - 1))
+l 31 35
+37 8 print("OverflowError", e)
+l 36 39
+40 9 try:
+42 10 print("ab".expandtabs(-2**31 - 1))
+l 41 45
+47 12 print("OverflowError", e)
+l 46 49
+50 13 print(repr("a\tb".expandtabs(-2**31)))
+f 27 51 4 main
+54 16 main()
+f 55 59 1 <module>

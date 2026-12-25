@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file features_text_bytes.cppm features_text_bytes.py
 file features_text_bytes.impl.cpp features_text_bytes.py
-31 7 def str_ops() -> None:
-35 8 s = "Hello, World"
-42 9 print(s.upper(), s.lower(), s.capitalize(), s.title(), s.swapcase(), "STRASSE".casefold())
-44 10 print(s.strip(), "  x  ".lstrip(), "  x  ".rstrip(), "--x--".strip("-"))
-48 11 print(s.find("o"), s.rfind("o"), s.find("z"), s.index("World"), s.rindex("l"), s.count("l"))
-54 12 print(s.startswith("Hell"), s.endswith("ld"), s.startswith(("x", "He")), s.endswith(("xx", "ld")))
-58 13 print(s.replace("l", "L"), s.replace("l", "L", 2), s.partition(", "), s.rpartition("o"))
-66 14 print("a,b,,c".split(","), "a,b,c".rsplit(",", 1), " a  b ".split(), "a b c".split(maxsplit=1))
-70 15 print("one\ntwo\r\nthree".splitlines(), "a\nb".splitlines(True))
-74 16 print("-".join(["a", "b", "c"]), "abc".zfill(5), "ab".center(6, "*"), "ab".ljust(4, "."), "ab".rjust(4, "."))
-81 17 print("a\tb".expandtabs(4), "pre-body".removeprefix("pre-"), "file.py".removesuffix(".py"))
-83 18 print("abc".isalpha(), "123".isdigit(), "a1".isalnum(), " \t".isspace(), "abc".isascii(), "Abc".istitle())
-86 19 print(len("héllo"), "héllo"[1], "héllo"[::-1], "héllo".upper())
-92 20 table = str.maketrans("abc", "xyz")
-94 21 print("cab".translate(table), str.maketrans({"a": "1", "b": "2"}))
-99 22 print("{} {} {x}".format(1, "a", x=2.5), "{:>5}|{:.2f}|{!r}".format("r", 3.14159, "q"))
-103 23 print("{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
+32 7 def str_ops() -> None:
+36 8 s = "Hello, World"
+43 9 print(s.upper(), s.lower(), s.capitalize(), s.title(), s.swapcase(), "STRASSE".casefold())
+45 10 print(s.strip(), "  x  ".lstrip(), "  x  ".rstrip(), "--x--".strip("-"))
+49 11 print(s.find("o"), s.rfind("o"), s.find("z"), s.index("World"), s.rindex("l"), s.count("l"))
+55 12 print(s.startswith("Hell"), s.endswith("ld"), s.startswith(("x", "He")), s.endswith(("xx", "ld")))
+59 13 print(s.replace("l", "L"), s.replace("l", "L", 2), s.partition(", "), s.rpartition("o"))
+67 14 print("a,b,,c".split(","), "a,b,c".rsplit(",", 1), " a  b ".split(), "a b c".split(maxsplit=1))
+71 15 print("one\ntwo\r\nthree".splitlines(), "a\nb".splitlines(True))
+75 16 print("-".join(["a", "b", "c"]), "abc".zfill(5), "ab".center(6, "*"), "ab".ljust(4, "."), "ab".rjust(4, "."))
+82 17 print("a\tb".expandtabs(4), "pre-body".removeprefix("pre-"), "file.py".removesuffix(".py"))
+84 18 print("abc".isalpha(), "123".isdigit(), "a1".isalnum(), " \t".isspace(), "abc".isascii(), "Abc".istitle())
+87 19 print(len("héllo"), "héllo"[1], "héllo"[::-1], "héllo".upper())
+93 20 table = str.maketrans("abc", "xyz")
+95 21 print("cab".translate(table), str.maketrans({"a": "1", "b": "2"}))
+100 22 print("{} {} {x}".format(1, "a", x=2.5), "{:>5}|{:.2f}|{!r}".format("r", 3.14159, "q"))
+104 23 print("{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
 112 24 n = 42
 113 25 print(f"{n:05d} {n:x} {n:#b} {n:>8} {3.14159:.3f} {'s':^5} {True!r}")
-f 32 116 7 str_ops
+f 33 116 7 str_ops
 119 28 def bytes_ops() -> None:
 129 29 b = b"Hello"
 131 30 print(b, len(b), b[0], b[-1], b[1:3], b[::-1], b + b"!", b"ab" * 2)

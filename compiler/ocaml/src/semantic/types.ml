@@ -519,6 +519,10 @@ let cdata_class : (string -> cls option) ref = ref (fun _ -> None)
 let cdata_annotation : (string -> A.loc -> string -> ty) ref = ref (fun _ _ _ -> TAny)
 let cdata_c_type : (string -> cls -> string option) ref = ref (fun _ _ -> None)
 
+(* What the generated module's ffi.dlopen gives, Annotated[Any, ffi.dlopen]; and whether a class is it *)
+let library_type : (string -> A.loc -> ty) ref = ref (fun _ _ -> TAny)
+let is_library_of : (string -> cls -> bool) ref = ref (fun _ _ -> false)
+
 (* The generated module whose `ffi` a name of the module is *)
 let ffi_module menv r = match Hashtbl.find_opt menv.globals r with Some (GModule (MCffi (cm, false))) -> Some cm | _ -> None
 
@@ -744,6 +748,9 @@ let rec ann_ty menv (e : A.expr) : ty =
       match x.desc with
       | A.Constant (A.Str text) -> !cdata_annotation (Option.get (ffi_module menv r)) x.loc text
       | _ -> error x.loc "Annotated[%s.CData, ...] takes the C type as a literal string: Annotated[%s.CData, \"int *\"]" r r)
+    (* a library that ffi.dlopen opened *)
+    | { desc = A.Name "Any"; _ }, [ { desc = A.Attribute ({ desc = A.Name r; _ }, "dlopen"); loc } ] when ffi_module menv r <> None ->
+      !library_type (Option.get (ffi_module menv r)) loc
     | t, _ -> ann_ty menv t)
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
@@ -1251,7 +1258,7 @@ let to_any loc (e : expr) =
   match (e.e, e.ty) with
   | _, TAny -> e
   (* a method as a value: the one dynamic code reads, equal to another read of it *)
-  | BoundMethod (o, m), _ when mixed_now () && unboxable o.ty = None ->
+  | BoundMethod (o, m), _ when dynamic_now () && unboxable o.ty = None ->
     Builtin_facts.call (Dyn ("getattr:" ^ m.mname)) TAny loc [ Builtin_facts.call_ AnyBox TAny o.loc [ o ] [ 0 ] ]
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)

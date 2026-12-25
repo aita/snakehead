@@ -32,7 +32,9 @@ import zlib;
 
 namespace snk::_gzip {
 
-using py::BaseException, py::EOFError, py::Exception, py::list, py::none, py::str;
+namespace py = snakehead;
+using py::BaseException, py::EOFError, py::Exception, py::Int, py::OSError, py::Optional, py::bytes,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L32: def _past(data: bytes, start: int, n: int) -> int:

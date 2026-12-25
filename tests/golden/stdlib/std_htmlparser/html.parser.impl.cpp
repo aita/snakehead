@@ -30,7 +30,8 @@ import re;
 
 namespace snk::html::parser {
 
-using py::AssertionError, py::fn, py::none;
+namespace py = snakehead;
+using py::AssertionError, py::Int, py::Optional, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L147: def __init__(self, *, convert_charrefs: bool = True, scripting: bool = False) -> None:

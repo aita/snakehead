@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::generic_constrained_collected {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::bytes, py::list, py::none, py::str;
 
 // L6: def __init__(self, text: str, next: "Node | None") -> None:
 SNK_SMALL void Node::init_(str text, Node* next)

@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::type_name_union {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::Optional, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "type_name_union.py";
 
@@ -175,7 +176,6 @@ str first(list<std::variant<Int, str>> xs)
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
     while (true) {
-        // L66: type(xs[n]).__name__ == "int" and n + 1 < len(xs):
         std::variant<Int, str> item_1{};
         SNK_REQUIRE(xs.item(n, item_1), 66);
         std::variant<Int, str> part_typed = item_1;

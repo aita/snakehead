@@ -24,8 +24,9 @@ import lzma;
 
 namespace snk::std_compression_big_ints {
 
-using py::Any, py::Exception, py::Optional, py::OverflowError, py::ValueError, py::bytes, py::dict,
-        py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Optional, py::OverflowError, py::ValueError, py::bytes,
+        py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_compression_big_ints.py";
 

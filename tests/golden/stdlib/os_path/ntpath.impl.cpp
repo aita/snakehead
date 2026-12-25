@@ -33,7 +33,9 @@ import snakehead_osbase;
 
 namespace snk::ntpath {
 
-using py::OSError, py::ValueError, py::bytes, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::OSError, py::Optional, py::ValueError, py::bytes, py::frozenset,
+        py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -1787,14 +1789,10 @@ bool isreserved(std::variant<::snk::snakehead_files::PathLike*, str> path)
     //         "\\").split("\\"))
     bool comp = false;
     bool part_running = false;  SNK_ROOTS_IN(py::ctx(), path, (list<str>) tmp_1, (str) name);
-    // L177: any(_isreservedname(name) for name in splitroot(path)[2].replace("/",
-    //         "\\").split("\\"))
     list<str> tmp_1 = std::get<2>(ntpath::splitroot(path)).replace("/", "\\").split("\\");
             SNK_KEEP(tmp_1); SNK_CHECK(177);
     for (str name : tmp_1) {  SNK_KEEP(name);
         part_running = true;
-        // L177: any(_isreservedname(name) for name in splitroot(path)[2].replace("/",
-        //         "\\").split("\\"))
         bool _isreservedname_1 = ntpath::_isreservedname(name);  SNK_CHECK(177);
         if (_isreservedname_1) {
             comp = true;
@@ -2228,7 +2226,6 @@ str commonpath(Iterator<str>* paths)
     // L368: names = list(paths)
     list<str> comp;
     str elt;
-    // L368: paths)
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names,
                     (py::shadow::ErasedWide) held, (list<str>) comp_2, (list<str>) common,

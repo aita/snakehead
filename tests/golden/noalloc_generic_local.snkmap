@@ -23,43 +23,43 @@ c 116 145 17 both
 220 46 f = b
 222 47 return d, f, p
 file noalloc_generic_local.impl.cpp noalloc_generic_local.py
-30 51 def __init__(self, x: int) -> None:
-32 52 self.x = x
-37 27 def longer(a: list[int], b: list[int]) -> list[int]:
-40 28 if len(a) > len(b):
-41 29 r = a
-43 31 r = b
-45 32 return r
-49 55 def main() -> None:
-53 56 x = [1]
-54 57 y = [2]
-55 58 n = 0
-63 59 for i in range(1000):
-67 60 n += pick(x, y, i % 2 == 0)[0]
-73 61 print(n, x, y)
-74 62 print(
-79 67 print(
-87 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
-92 74 print(longer(x, y), longer([1, 2], y))
-98 75 print(
-99 76 swapped({"a": 1}, frozenset([4]), y, True),
-100 75 print(
-102 76 swapped({"a": 1}, frozenset([4]), y, True),
-103 75 print(
-104 77 swapped({"b": 1}, frozenset([5]), "k", False),
-105 75 print(
-106 77 swapped({"b": 1}, frozenset([5]), "k", False),
-107 79 u: list[int] | str = [3]
-109 80 v: list[int] | str = "w"
-111 81 print(pick(u, v, True), pick(u, v, False))
-119 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-120 82 print(
-121 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-129 82 print(
-130 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-137 82 print(
-138 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-145 82 print(
-f 50 146 55 main
-149 87 main()
-f 150 154 1 <module>
+31 51 def __init__(self, x: int) -> None:
+33 52 self.x = x
+38 27 def longer(a: list[int], b: list[int]) -> list[int]:
+41 28 if len(a) > len(b):
+42 29 r = a
+44 31 r = b
+46 32 return r
+50 55 def main() -> None:
+54 56 x = [1]
+55 57 y = [2]
+56 58 n = 0
+64 59 for i in range(1000):
+68 60 n += pick(x, y, i % 2 == 0)[0]
+74 61 print(n, x, y)
+75 62 print(
+80 67 print(
+88 73 print(pick(([1], "a"), ([2], "b"), False), pick(Point(1), Point(2), False).x)
+93 74 print(longer(x, y), longer([1, 2], y))
+99 75 print(
+100 76 swapped({"a": 1}, frozenset([4]), y, True),
+101 75 print(
+103 76 swapped({"a": 1}, frozenset([4]), y, True),
+104 75 print(
+105 77 swapped({"b": 1}, frozenset([5]), "k", False),
+106 75 print(
+107 77 swapped({"b": 1}, frozenset([5]), "k", False),
+108 79 u: list[int] | str = [3]
+110 80 v: list[int] | str = "w"
+112 81 print(pick(u, v, True), pick(u, v, False))
+120 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+121 82 print(
+122 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+130 82 print(
+131 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+138 82 print(
+139 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+146 82 print(
+f 51 147 55 main
+150 87 main()
+f 151 155 1 <module>

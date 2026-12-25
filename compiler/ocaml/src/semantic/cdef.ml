@@ -51,8 +51,20 @@ let char_ = scalar "char" "char" KChar
    compilers take, which the C++ compiler knows (ffi.hpp: enum_int). *)
 let enum_int = "snakehead::ffi::enum_int"
 let enum name ~signed = scalar name (if signed then "int" else enum_int) KInt
-let is_enum t = match t.d with Scalar (n, c, KInt) -> c = enum_int || (c = "int" && n <> c) | _ -> false
+(* one with a value past 32 bits, which C compilers make a long or refuse: its constants are read, and it is no type here *)
+let wide_enum = "a wide enum"
+let is_enum t = match t.d with Scalar (n, c, KInt) -> c = wide_enum || c = enum_int || ((c = "int" || c = "unsigned int") && n <> c) | _ -> false
 let void = plain Void
+
+(* [t] without the cdef's typedefs, for C that does not have them; an enum as its integer type *)
+let rec bare t =
+  let d = match t.d with
+    | Scalar _ when is_enum t -> (match t.d with Scalar (_, c, k) -> Scalar (c, c, k) | d -> d)
+    | (Void | Scalar _ | Rec _) as d -> d
+    | Ptr b -> Ptr (bare b)
+    | Arr (b, n) -> Arr (bare b, n)
+    | Fn (r, xs) -> Fn (bare r, List.map bare xs) in
+  { t with d; alias = None }
 
 (* cffi's name of a type (`int *`, `char[]`, `int( * )(int, void * )`), in two parts around where
    a declared name would stand. *)
@@ -220,6 +232,7 @@ let unsized t = match t.d with Void | Fn _ -> true | Rec r -> r.members = None |
 (* What the cdef() calls of one build file declare, which each of them and the C types the
    program names (ffi.new("point_t *")) see. *)
 type env = {
+  no_source : bool;  (** the build file's module has no C source (Ffi.cmod): an enum's type is cffi's own, not the C compiler's *)
   typedefs : (string, ctype) Hashtbl.t;
   records : (string, record) Hashtbl.t;  (** by name: `struct point` *)
   declared : (string, unit) Hashtbl.t;  (** functions, typedefs and constants, each declared once *)
@@ -245,11 +258,11 @@ let add_value env cname t cloc =
   declare env cname cloc;
   env.found_consts <- { cname; value = None; ctype = Some { t with const = false }; cloc } :: env.found_consts
 
-let new_env () =
+let new_env ?(no_source = false) () =
   let typedefs = Hashtbl.create 8 in
   (* cffi knows FILE: an opaque struct *)
   Hashtbl.replace typedefs "FILE" { (plain (Rec (new_record "FILE"))) with alias = Some "FILE" };
-  { typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
+  { no_source; typedefs; records = Hashtbl.create 8; declared = Hashtbl.create 16; values = Hashtbl.create 16;
     enumerations = Hashtbl.create 4; found_consts = []; found_enums = []; last_enumerators = []; defined = [] }
 
 let show_tok = function
@@ -354,9 +367,9 @@ and unary st =
   | t, l -> error l "%s: expected an integer constant, not %s" st.what (show_tok t)
 
 (* An enum's body after its {: each enumerator a constant. Gives whether one is negative, and
-   their names. *)
+   their names; and whether an int, or an unsigned int without a negative one, holds them. *)
 let enumerators st =
-  let negative = ref false and names = ref [] in
+  let negative = ref false and names = ref [] and most = ref 0L and least = ref 0L and past = ref false in
   let rec go next_value =
     match next st with
     | Punct "}", _ -> ()
@@ -365,7 +378,13 @@ let enumerators st =
       let value =
         if not (accept st "=") then next_value
         else if accept st "..." then None
-        else const_expr st in
+        else begin
+          let literal = match st.toks with (Num n, _) :: _ -> int_literal n = None | _ -> false in
+          let v = const_expr st in
+          if v = None && (literal || st.env.no_source) then past := true;
+          v
+        end in
+      Option.iter (fun v -> most := max !most v; least := min !least v) value;
       (match value with Some v when Int64.compare v 0L < 0 -> negative := true | _ -> ());
       add_const st.env n value l;
       names := n :: !names;
@@ -377,7 +396,11 @@ let enumerators st =
       go (Option.map Int64.succ value)
     | t, l -> error l "%s: expected an enumerator, not %s" st.what (show_tok t) in
   go (Some 0L);
-  (!negative, List.rev !names)
+  let fits = not !past && (if !negative then !least >= -0x80000000L && !most <= 0x7fffffffL else !most <= 0xffffffffL) in
+  (!negative, fits, List.rev !names)
+
+(* The type of an enum of that name: without a C source, what cffi takes on every system *)
+let enum_of env name ~signed = if env.no_source && not signed then scalar name "unsigned int" KInt else enum name ~signed
 
 (* `enum tag`, `enum tag { ... }`, `enum { ... }`, after the word enum *)
 let enum_type st =
@@ -387,8 +410,8 @@ let enum_type st =
   if accept st "{" then begin
     if st.what <> "cdef" then error start "%s: an enum is declared in the cdef" st.what;
     if Hashtbl.mem st.env.enumerations name then error start "cdef: %s is declared twice" name;
-    let signed, names = enumerators st in
-    let t = enum name ~signed in
+    let signed, fits, names = enumerators st in
+    let t = if fits then enum_of st.env name ~signed else scalar name wide_enum KInt in
     if tag <> None then begin
       Hashtbl.replace st.env.enumerations name t;
       st.env.found_enums <- { ename = name; signed; enumerators = names; eloc = start } :: st.env.found_enums
@@ -474,6 +497,11 @@ let rec base_type st =
       | [ "double"; "long" ] -> error start "%s: long double is not supported" st.what
       | [ ("_Bool" | "bool") ] when not (signed || unsigned) -> scalar "_Bool" "bool" KBool
       | _ -> error start "%s: %s is not a C type" st.what (String.concat " " words) in
+  (match t.d with
+   | Scalar (name, c, KInt) when c = wide_enum && peek st <> Some (Punct ";") ->
+     error start "%s: %s has a value past 32 bits: as a type it is not supported (its size is the C compiler's own); write the integer type, int64_t or uint64_t"
+       st.what (if name = anonymous then "this enum" else name)
+   | _ -> ());
   if !const then { t with const = true } else t
 
 (* A struct's or a union's members, after its {. *)
@@ -654,7 +682,7 @@ let parse ?env (src : source) : decls =
         if unnamed then begin
           let signed = match !base.d with Scalar (_, cpp, _) -> cpp = "int" | _ -> false in
           if (f !base).d <> !base.d then error nl "cdef: name the enum first: enum %s { ... };" n;
-          base := { (enum n ~signed) with alias = Some n };
+          base := { (enum_of env n ~signed) with alias = Some n };
           env.found_enums <- { ename = n; signed; enumerators = env.last_enumerators; eloc = nl } :: env.found_enums
         end;
         let t = f !base in

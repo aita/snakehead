@@ -1,71 +1,71 @@
 snakehead-sourcemap 1
 file number_text.cppm number_text.py
 file number_text.impl.cpp number_text.py
-22 5 def show(x: float) -> None:
-26 6 print(repr(x), f"{x:.2f}", f"{x:.0f}", f"{x:.3e}", f"{x:g}", f"{x:.17g}", f"{x:.4}", f"{x:,.1f}", f"{x:#.0f}", f"{x:.1%}")
-f 23 31 5 show
-34 9 def edges() -> None:
-38 10 for x in [0.0, 0.1, 0.5, 1.5, 2.5, 0.125, 0.375, 9.995, 99.5, 999.5, 0.05, 1e15, 1e16, 1e17, 123456789012345680.0, 1e22, 1e23,
-45 13 show(x)
-46 14 show(-x)
-f 35 49 9 edges
-52 17 def powers() -> None:
-56 18 x = 1.0
-57 19 y = 1.0
-59 20 for i in range(330):
-60 21 print(repr(x), repr(y), f"{x:.12e}", f"{y:.5g}", f"{y:.3f}")
-63 22 x *= 10.0
-64 23 y /= 10.0
-66 24 x = 1.0
-67 25 y = 1.0
-68 26 for i in range(1080):
-69 27 print(repr(x), repr(y), f"{y:.0e}")
-71 28 x *= 2.0
-72 29 y /= 2.0
-f 53 74 17 powers
-77 32 def some() -> None:
-81 33 state = 20261223
-84 34 for i in range(3000):
-85 35 high = state = (state * 1103515245 + 12345) % 2147483648
-88 36 state = (state * 1103515245 + 12345) % 2147483648
-89 37 m = float(high * 4194304 + state // 512)
-90 38 state = (state * 1103515245 + 12345) % 2147483648
-92 39 x = m * 2.0 ** (state // 1024 % 1900 - 1000)
-98 40 places = i % 23
-100 41 print(repr(x), f"{x:.{places}e}", f"{x:.{places}g}", float(repr(x)) == x)
-108 42 c = float(high % 100000000) / 1000.0
-111 43 print(repr(c), f"{c:.{places}f}", f"{c:>+24,.2f}|", repr(round(c, 2)), repr(round(c, places - 6)))
-f 78 121 32 some
-124 46 def long_ones() -> None:
-128 47 print(f"{0.1:.60f}")
-129 48 print(f"{5e-324:.1080f}")
-130 49 print(f"{5e-324:.800e}")
-131 50 print(f"{1.7976931348623157e308:.3f}")
-132 51 print(f"{1.7976931348623157e308:,.0f}")
-133 52 print(f"{1e300:.400g}")
-134 53 print(f"{0.5:020_.3f}", f"{1234.5:012,.2f}", f"{1234.5:*^20.1f}", f"{-0.0001:z.2f}", f"{12345.678:<15.1e}|")
-f 125 139 46 long_ones
-142 56 def texts() -> None:
-146 57 middle = "9007199254740993"
-150 58 for t in [middle, middle + ".0", middle + "." + "0" * 400 + "1", "9007199254740992." + "9" * 800, "9007199254740995",
-161 62 print(repr(float(t)))
-165 63 for t in ["", ".", "e5", "1e", "1e+", "_1", "1_", "1__0", "1_.5", "1._5", "1e_5", "1e5_", "--1", "1 2", "infinit", "0x10"]:
-189 64 try:
-191 65 print(float(t))
-l 190 193
-195 67 print(e)
-l 194 197
-f 143 200 56 texts
-203 70 def rounds() -> None:
-209 71 for x in [2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0]:
-214 72 print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-241 73 print(round(-x, 1), round(x, -1))
-f 204 246 70 rounds
-249 76 edges()
-254 77 powers()
-255 78 some()
-256 79 long_ones()
-257 80 texts()
-258 81 rounds()
-f 250 259 1 <module>
-263 76 edges()
+23 5 def show(x: float) -> None:
+27 6 print(repr(x), f"{x:.2f}", f"{x:.0f}", f"{x:.3e}", f"{x:g}", f"{x:.17g}", f"{x:.4}", f"{x:,.1f}", f"{x:#.0f}", f"{x:.1%}")
+f 24 32 5 show
+35 9 def edges() -> None:
+39 10 for x in [0.0, 0.1, 0.5, 1.5, 2.5, 0.125, 0.375, 9.995, 99.5, 999.5, 0.05, 1e15, 1e16, 1e17, 123456789012345680.0, 1e22, 1e23,
+46 13 show(x)
+47 14 show(-x)
+f 36 50 9 edges
+53 17 def powers() -> None:
+57 18 x = 1.0
+58 19 y = 1.0
+60 20 for i in range(330):
+61 21 print(repr(x), repr(y), f"{x:.12e}", f"{y:.5g}", f"{y:.3f}")
+64 22 x *= 10.0
+65 23 y /= 10.0
+67 24 x = 1.0
+68 25 y = 1.0
+69 26 for i in range(1080):
+70 27 print(repr(x), repr(y), f"{y:.0e}")
+72 28 x *= 2.0
+73 29 y /= 2.0
+f 54 75 17 powers
+78 32 def some() -> None:
+82 33 state = 20261223
+85 34 for i in range(3000):
+86 35 high = state = (state * 1103515245 + 12345) % 2147483648
+89 36 state = (state * 1103515245 + 12345) % 2147483648
+90 37 m = float(high * 4194304 + state // 512)
+91 38 state = (state * 1103515245 + 12345) % 2147483648
+93 39 x = m * 2.0 ** (state // 1024 % 1900 - 1000)
+99 40 places = i % 23
+101 41 print(repr(x), f"{x:.{places}e}", f"{x:.{places}g}", float(repr(x)) == x)
+109 42 c = float(high % 100000000) / 1000.0
+112 43 print(repr(c), f"{c:.{places}f}", f"{c:>+24,.2f}|", repr(round(c, 2)), repr(round(c, places - 6)))
+f 79 122 32 some
+125 46 def long_ones() -> None:
+129 47 print(f"{0.1:.60f}")
+130 48 print(f"{5e-324:.1080f}")
+131 49 print(f"{5e-324:.800e}")
+132 50 print(f"{1.7976931348623157e308:.3f}")
+133 51 print(f"{1.7976931348623157e308:,.0f}")
+134 52 print(f"{1e300:.400g}")
+135 53 print(f"{0.5:020_.3f}", f"{1234.5:012,.2f}", f"{1234.5:*^20.1f}", f"{-0.0001:z.2f}", f"{12345.678:<15.1e}|")
+f 126 140 46 long_ones
+143 56 def texts() -> None:
+147 57 middle = "9007199254740993"
+151 58 for t in [middle, middle + ".0", middle + "." + "0" * 400 + "1", "9007199254740992." + "9" * 800, "9007199254740995",
+162 62 print(repr(float(t)))
+166 63 for t in ["", ".", "e5", "1e", "1e+", "_1", "1_", "1__0", "1_.5", "1._5", "1e_5", "1e5_", "--1", "1 2", "infinit", "0x10"]:
+190 64 try:
+192 65 print(float(t))
+l 191 194
+196 67 print(e)
+l 195 198
+f 144 201 56 texts
+204 70 def rounds() -> None:
+210 71 for x in [2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0, 5e-324, 1.7976931348623157e308, 1e16 + 2.0]:
+215 72 print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
+240 73 print(round(-x, 1), round(x, -1))
+f 205 245 70 rounds
+248 76 edges()
+253 77 powers()
+254 78 some()
+255 79 long_ones()
+256 80 texts()
+257 81 rounds()
+f 249 258 1 <module>
+262 76 edges()

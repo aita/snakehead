@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::counts {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "counts.py";
 
 // counts.py's top, which the initialisation runs.

@@ -505,7 +505,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         cycles = snk_h_comp_491_13;
         // L492: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
         snk_h_comp_492_21 = list<T>();
-        // L492: [pool[indices[k]] for k in range(r)])
         snk_h_v_k_492_21_from_1 = Int(0);
         snk_h_v_k_492_21_to_1 = r;
         snk_h_v_k_492_21_a_1 = 0;
@@ -516,7 +515,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         for (snk_h_v_k_492_21 = snk_h_v_k_492_21_a_1;
                 snk_h_v_k_492_21 < snk_h_v_k_492_21_b_1 || py::range_cut(snk_h_v_k_492_21_cut_1);
                 snk_h_v_k_492_21++) {
-            // L492: [pool[indices[k]] for k in range(r)])
             item_1 = py::unfilled<T>();
             if (!pool.item(indices.unchecked(snk_h_v_k_492_21), item_1)) {
                 state = -1;
@@ -596,7 +594,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                     indices.set(n - j.value(), swapped);
                     // L508: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
                     snk_h_comp_508_33 = list<T>();
-                    // L508: [pool[indices[k]] for k in range(r)])
                     snk_h_v_k_508_33_from_1 = Int(0);
                     snk_h_v_k_508_33_to_1 = r;
                     snk_h_v_k_508_33_a_1 = 0;
@@ -608,7 +605,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                     for (snk_h_v_k_508_33 = snk_h_v_k_508_33_a_1;
                             snk_h_v_k_508_33 < snk_h_v_k_508_33_b_1 ||
                             py::range_cut(snk_h_v_k_508_33_cut_1); snk_h_v_k_508_33++) {
-                        // L508: [pool[indices[k]] for k in range(r)])
                         item_7 = Int{};
                         if (!indices.item(snk_h_v_k_508_33, item_7)) {
                             state = -1;
@@ -820,7 +816,6 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
         while (snk_h_v_i_530_21_it_1 != snk_h_v_i_530_21_seq_1.end()) {
             snk_h_v_i_530_21 = *snk_h_v_i_530_21_it_1;
             ++snk_h_v_i_530_21_it_1;
-            // L530: [pool[i] for i in indices])
             item_1 = py::unfilled<T>();
             if (!pool.item(snk_h_v_i_530_21, item_1)) {
                 state = -1;
@@ -885,7 +880,6 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             while (snk_h_v_i_542_25_it_1 != snk_h_v_i_542_25_seq_1.end()) {
                 snk_h_v_i_542_25 = *snk_h_v_i_542_25_it_1;
                 ++snk_h_v_i_542_25_it_1;
-                // L542: [pool[i] for i in indices])
                 item_4 = py::unfilled<T>();
                 if (!pool.item(snk_h_v_i_542_25, item_4)) {
                     state = -1;
@@ -1325,7 +1319,6 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L522: return _combinations([x for x in iterable], r)
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    // L522: [x for x in iterable], r)
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);

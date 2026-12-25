@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::aug_narrowed_container {
 
-using py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::bytearray, py::dict, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "aug_narrowed_container.py";

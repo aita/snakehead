@@ -7,5 +7,5 @@ compiler/ocaml/src/formal/unicode_tables.ml linguist-generated
 compiler/ocaml/src/vm/natives.def merge=union
 compiler/python/vm/vm_native_table.py merge=union linguist-generated
 tests/selfhost_vm_same.txt merge=union
-compiler/polypact/pygram.ml linguist-generated
+compiler/ocaml/src/syntax/pygram.ml linguist-generated
 compiler/python/syntax/pygram.py linguist-generated

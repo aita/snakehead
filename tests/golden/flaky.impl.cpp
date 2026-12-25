@@ -17,6 +17,9 @@ import state_;
 
 namespace snk::flaky {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "flaky.py";
 
 // L6: def check() -> int:

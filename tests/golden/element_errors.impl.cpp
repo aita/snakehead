@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::element_errors {
 
-using py::Exception, py::bytes;
+namespace py = snakehead;
+using py::Exception, py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "element_errors.py";
 

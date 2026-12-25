@@ -624,9 +624,13 @@ def give(all_: list[ModuleNames], m: ModuleNames, two: TwoFiles) -> TwoFiles:
     if lines:
         top: list[Decl] = [DNamespace(m.ns, False, [DText(t) for t in lines])]
         header.decls = joined(top + header.decls)
-    s = short_names(two.source, m, h.names.bare, hidden, alias, own)
+    # an implementation unit has them all itself: MSVC (19.44) does not find there what the interface declares without
+    # exporting it, if it is an alias of a namespace or a using-declaration
+    unit = two.source.module_name is not None
+    s = short_names(two.source, m, NO_NAMES if unit else h.names.bare, hidden, alias, own)
     source = replace(two.source, names=[s.names])
-    top_lines: list[Decl] = [DText(t) for t in s.lines]
+    alias_line = ["namespace py = snakehead;"] if unit and alias else []
+    top_lines: list[Decl] = [DText(t) for t in alias_line + s.lines]
     if without.constant != "":
         if top_lines:
             top_lines.append(DBlank())

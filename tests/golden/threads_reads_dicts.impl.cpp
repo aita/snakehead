@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_reads_dicts {
 
-using py::KeyError, py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L8: def __init__(self, v: int) -> None:
@@ -253,7 +254,6 @@ void write(Int rounds)
                 for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                     const std::int64_t i_end_2 = py::range_block_end(i_10, 60, 1);
                     for (; i_10 < i_end_2; i_10++) {  SNK_GC();
-                        // L94: [text(i) for i in range(60)]
                         str text_2 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
                         comp_13.append(text_2, py::Asked{comp_own_2});
                     }
@@ -304,7 +304,6 @@ void write(Int rounds)
                     for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                         const std::int64_t i_end_1_2 = py::range_block_end(i_10, 60, 1);
                         for (; i_10 < i_end_1_2; i_10++) {  SNK_GC();
-                            // L94: [text(i) for i in range(60)]
                             str text_3 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
                             comp_13.append(text_3, py::Asked{comp_own_1_11});
                         }

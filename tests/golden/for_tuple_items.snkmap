@@ -5,29 +5,29 @@ file for_tuple_items.cppm for_tuple_items.py
 67 10 class S(R):
 file for_tuple_items.impl.cpp for_tuple_items.py
 0 41 main()
-29 6 def __init__(self, n: int) -> None:
-31 7 self.n = n
-35 14 def total(a: int, b: int, c: int) -> int:
-39 15 t = 0
-40 16 for x in (a, b, c):
-43 17 t += x
-46 18 return t
-f 36 47 14 total
-50 21 def main() -> None:
-59 22 print(total(1, 2, 3))
-61 23 for s in ("a", "b"):
-64 24 print(s)
-67 25 r = R(1)
-68 26 for o in (r, S(2), None):
-71 27 print(o is None)
-74 28 for i in (1, None, 3):
-78 29 print(i)
-81 30 for x in (r, S(5)):
-84 31 print(x.n)
-87 32 for f in (1.5, 2.5):
-90 33 print(f)
-93 34 n = 0
-94 35 for _ in (n, n + 1):
-97 36 n += 1
-100 37 print(n)
-f 51 101 21 main
+30 6 def __init__(self, n: int) -> None:
+32 7 self.n = n
+36 14 def total(a: int, b: int, c: int) -> int:
+40 15 t = 0
+41 16 for x in (a, b, c):
+44 17 t += x
+47 18 return t
+f 37 48 14 total
+51 21 def main() -> None:
+60 22 print(total(1, 2, 3))
+62 23 for s in ("a", "b"):
+65 24 print(s)
+68 25 r = R(1)
+69 26 for o in (r, S(2), None):
+72 27 print(o is None)
+75 28 for i in (1, None, 3):
+79 29 print(i)
+82 30 for x in (r, S(5)):
+85 31 print(x.n)
+88 32 for f in (1.5, 2.5):
+91 33 print(f)
+94 34 n = 0
+95 35 for _ in (n, n + 1):
+98 36 n += 1
+101 37 print(n)
+f 52 102 21 main

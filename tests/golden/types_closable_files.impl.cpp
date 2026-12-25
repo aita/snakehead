@@ -23,7 +23,8 @@ import tempfile;
 
 namespace snk::types_closable_files {
 
-using py::Optional, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str, py::tuple_of;
 
 // L8: def shut(xs: list[Closable]) -> None:
 void shut(list<::snk::_snakehead_protocols::Closable*> xs)

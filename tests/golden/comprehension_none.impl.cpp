@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::comprehension_none {
 
-using py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "comprehension_none.py";
 
@@ -166,7 +167,6 @@ void main()
     // L52: print([0 if b is None else b.size() for b in boxes])
     list<Int> comp_5;  SNK_KEEP(comp_5);
     for (Sized* b : boxes) {  SNK_KEEP(b); SNK_GC_POLL(52);
-        // L52: [0 if b is None else b.size() for b in boxes])
         Int value_1;
         if (b == none) {
             value_1 = Int(0);

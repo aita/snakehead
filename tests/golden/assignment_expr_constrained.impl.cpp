@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::assignment_expr_constrained {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 // L30: def __init__(self, x: T) -> None:
 template <> void Box<Int>::init_(Int x)

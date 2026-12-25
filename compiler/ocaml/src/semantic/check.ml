@@ -631,7 +631,8 @@ and check_display fs ?expected (e : A.expr) : expr =
       (* a and b of dynamic code: the first operand that decides, as CPython gives it (each
          later operand evaluated only while the earlier ones have not decided) *)
       let res = new_var Hidden.boolop TAny in
-      res.cname_ <- Hidden.boolop_cpp loc;
+      let inner = match vs with { A.desc = A.BoolOp _; loc = first; _ } :: _ -> first.line = loc.line && first.col = loc.col | _ -> false in
+      res.cname_ <- Hidden.boolop_cpp ~inner loc;
       let cur = mk (Local res) TAny loc in
       let rec chain = function
         | [] -> []
@@ -4355,6 +4356,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     | TAny when dynamic_now () -> call_of_any fs loc c args kws
     | TClass k when dynamic_now () && find_method k "__call__" <> None -> call_of_any fs loc (to_any loc c) args kws   (* itemgetter(1)(xs) *)
     | TAny -> any_use loc "calling it"
+    | TClass _ when Cdata_check.is_cdata c.ty -> cdata_call fs loc c args kws
     | TClass k when find_method k "__call__" <> None -> object_method_call fs loc f c k "__call__" args kws
     | TUnion ts when List.for_all (function TFunc _ -> true | TClass k -> find_method k "__call__" <> None | _ -> false) (union_left c ts) ->
       of_each_member fs loc c ts (union_left c ts) (fun x ->
@@ -6715,6 +6717,7 @@ and subclasses_with fs loc (c : cls) a =
     ensure_fields fs.menv k ~reader:fs;
     own_attribute k a in
   let ds = attr_subclasses ~own c a in
+  if Cdata_check.is_cdata (TClass c) then error loc "hasattr() and getattr() of %s are not supported: write its .%s" (Cdata_check.describe (TClass c)) a;
   if ds = [] then begin
     (* an InitVar is no attribute of the class, but CPython's getattr/hasattr find its class
        default (review): reflection answers that by name only at run time (row 19) *)
@@ -7317,13 +7320,32 @@ and call_module_fn fs loc m attr args kws =
     | None -> cffi_unknown loc cm m attr)
   | GModule (MCffi (cm, false)), _ -> 
     let lib_module n = match Hashtbl.find_opt fs.menv.globals n with Some (GModule (MCffi (cm, true))) -> Some (Ffi.find cm) | _ -> None in
-    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module (Ffi.find cm) loc m attr args kws
+    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module ~modules:(List.map Ffi.find (Ffi.imports_of !cur_mod)) (Ffi.find cm) loc m attr args kws
   | _ -> error loc "%s.%s() is not supported" m attr
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
 and cffi_unknown loc cm m attr =
   error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s, nor a constant (global variables are not read yet)"
     m attr cm (Filename.basename (Ffi.find cm).build_file) attr
+
+(* A call of a C function by its pointer [c]: of a library that ffi.dlopen opened (Cdata_check.callee) *)
+and cdata_call fs loc (c : expr) (args : A.expr list) kws =
+  let what = Cdata_check.describe c.ty in
+  match Cdata_check.callee (List.map Ffi.find (Ffi.imports_of !cur_mod)) c with
+  | None when (match Cdata_check.data_of c.ty with Some (Data (_, { d = Cdef.Ptr { d = Cdef.Fn _; _ }; _ })) -> true | _ -> false) ->
+    error loc "%s cannot be called here: only a function of a library that ffi.dlopen opened can, in a module that imports the ffi of its cdef (or C code can: write a helper in set_source)" what
+  | None -> error loc "%s is not callable" what
+  | Some (m, f) ->
+    let fn = Hashtbl.find cffi_funcs (!cur_mod, m.mname, f.name) in
+    if kws <> [] then error loc "%s takes no keyword arguments" what;
+    if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args then
+      error loc "%s takes its arguments written out (no *args)" what;
+    let n = List.length f.args and k = List.length args in
+    if n <> k then error loc "%s expects %d argument%s, got %d" what n (if n = 1 then "" else "s") k;
+    let own = { fn with fsig = { fn.fsig with params = List.tl fn.fsig.params } } in
+    let xs = c :: Cdata_check.arguments ~by_value:Cdata_check.by_value (fun ?expected a -> check_expr fs ?expected a) m f own args
+                 (fun ps xs -> fst (bind_args fs loc ps xs [])) in
+    mk (Call (Func fn, xs, List.init (n + 1) Fun.id)) fn.fsig.ret loc
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
@@ -7333,6 +7355,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   match b.ty with
   | TClass { cmod; cname = "Struct"; _ } when List.mem attr Struct_expand.functions && struct_typed cmod ->
     struct_call fs loc cmod attr (struct_layout b.loc (struct_format b)) args kws
+  | TClass _ when Cdata_check.is_cdata b.ty -> cdata_call fs loc (Cdata_check.attribute loc b attr) args kws
   | _ ->
   let attr, args = Option.value (match_group b attr args kws) ~default:(attr, args) in
   match ordered_pop b attr args kws with
@@ -12060,6 +12083,8 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             | None when lookup_local fs n = None && Hashtbl.mem fs.local_names n ->
               error x.loc "local variable %s is used before it is assigned" n   (* CPython: UnboundLocalError *)
             | _ -> error x.loc "except needs an exception class (a class derived from BaseException)")
+          (* cffi's ffi.error, of a generated module's ffi *)
+          | A.Attribute ({ desc = A.Name r; _ }, "error") when Types.ffi_module fs.menv r <> None && lookup_local fs r = None -> Exceptions.ffi_error
           | _ -> error x.loc "except needs an exception class, or a tuple of them, by name" in
         let classes =
           match h.htype with
@@ -14723,6 +14748,8 @@ let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
    wrapper Lower.Ffi_cpp writes into this module), their signatures read as a stub's. *)
 let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
+  (* those a program calls through a library that ffi.dlopen opened: one for each type of function *)
+  let fns = if Ffi.by_dlopen m then List.map (fun f -> { (Ffi.with_callee f) with name = f.Cdef.name }) (Ffi.callers m) else m.fns in
   (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
@@ -14734,7 +14761,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
         let fsig = Cdata_check.signature m f fsig in
         let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.may_call_back () } in
         Hashtbl.replace cffi_funcs (mod_name, modname, f.name)
-          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
+          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) fns;
   List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
 

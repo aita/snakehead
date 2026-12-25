@@ -2,22 +2,22 @@ snakehead-sourcemap 1
 file dict_get_union.cppm dict_get_union.py
 53 5 class P:
 file dict_get_union.impl.cpp dict_get_union.py
-27 6 def __init__(self, n: int) -> None:
-29 7 self.n = n
-33 13 def show(v: Value | None) -> str:
-37 14 if v is None:
-38 15 return "None"
-41 16 if isinstance(v, P):
-43 17 return f"P{v.n}"
-47 18 if isinstance(v, str):
-48 19 return "str " + v
-50 20 if isinstance(v, list):
-52 21 return f"list {v}"
-57 22 return f"int {v}"
-f 34 60 13 show
-63 25 def main() -> None:
-67 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
-75 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
+28 6 def __init__(self, n: int) -> None:
+30 7 self.n = n
+34 13 def show(v: Value | None) -> str:
+38 14 if v is None:
+39 15 return "None"
+42 16 if isinstance(v, P):
+44 17 return f"P{v.n}"
+48 18 if isinstance(v, str):
+49 19 return "str " + v
+51 20 if isinstance(v, list):
+53 21 return f"list {v}"
+58 22 return f"int {v}"
+f 35 61 13 show
+64 25 def main() -> None:
+68 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
+76 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
 96 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
 105 29 v = d.get("a")
 107 30 if isinstance(v, int):
@@ -35,6 +35,6 @@ f 34 60 13 show
 176 42 h: dict[int, P | None] = {1: P(6), 2: None}
 177 43 p = h.get(1)
 178 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
-f 64 180 25 main
+f 65 180 25 main
 183 47 main()
 f 184 188 1 <module>

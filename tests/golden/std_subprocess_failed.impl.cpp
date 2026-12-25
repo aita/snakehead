@@ -29,8 +29,9 @@ import subprocess;
 
 namespace snk::std_subprocess_failed {
 
-using py::Exception, py::OSError, py::Optional, py::ValueError, py::bytes, py::dict, py::list,
-        py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::bytes, py::dict,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "std_subprocess_failed.py";
 

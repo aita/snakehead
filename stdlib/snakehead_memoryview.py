@@ -196,6 +196,8 @@ class memoryview:
                 raise ValueError(_RELEASED)
             self._export = export
             self._live = bytearray(b"\1")
+        elif v._where == _MAPPED:   # (released)
+            raise ValueError(_RELEASED)
         self._start = start
         self._stop = stop
         self._kind = v._kind
@@ -538,6 +540,8 @@ class memoryview:
         export = self._export
         if export is not None:
             export._hold()
+        elif self._where == _MAPPED:   # (released while the bytes were read)
+            raise ValueError(_RELEASED)
         there = _fill_from(self._data, self._where, start, data, i64(n))
         if export is not None:
             export._let_go()
@@ -553,6 +557,8 @@ class memoryview:
         export = self._export
         if export is not None and _last_use(self._live):
             export._count(-1)   # (after _stop: close() may come from here on)
+        # (a view made of this one and never released is counted until the export is freed: a released view does not keep it)
+        self._export = None
 
     def __enter__(self) -> memoryview:
         self._check()
@@ -566,7 +572,7 @@ class memoryview:
     @property
     def obj(self) -> bytes | bytearray | Memory:
         self._check()
-        if self._export is not None:
+        if self._where == _MAPPED:
             return self._shared().memory
         return self._data if self._where == _FOLLOWS else self._fixed
 

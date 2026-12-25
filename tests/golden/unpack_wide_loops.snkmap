@@ -4,49 +4,49 @@ file unpack_wide_loops.cppm unpack_wide_loops.py
 103 25 def gen(xs: list[T10]) -> Iterator[str]:
 151 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
 file unpack_wide_loops.impl.cpp unpack_wide_loops.py
-g 38
-57 26 for a, b, c, d, e, f, g, h, i, j in xs:
-75 27 yield a + b + s(f + j)
-c 48 85 25 gen
-112 17 def t(i: int) -> T10:
-118 18 return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
-f 113 121 17 t
-124 21 def s(x: int) -> str:
-129 22 return "<" + str(x) + ">"
-f 125 131 21 s
-134 30 def with_ctx(d: dict[str, T10]) -> list[str]:
-138 31 out: list[str] = []
-151 32 for k, v in d.items():
-162 33 out.append(k + v[1] + s(v[9]))
-168 32 for k, v in d.items():
-169 34 for k, (a, b, c, dd, e, f, g, h, i, j) in d.items():
-179 35 out.append(k + a + s(j))
-183 34 for k, (a, b, c, dd, e, f, g, h, i, j) in d.items():
-184 36 return out
-f 135 185 30 with_ctx
-187 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
-f 188 192 60 <lambda>
-195 39 xs = [t(i) for i in range(4)]
-255 40 for a, b, c, d, e, f, g, h, i, j in xs:
-274 41 print(a, b, c, d, e, s(f), g, h, i, j)
-282 42 print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-295 43 print({a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
+g 39
+58 26 for a, b, c, d, e, f, g, h, i, j in xs:
+76 27 yield a + b + s(f + j)
+c 49 86 25 gen
+113 17 def t(i: int) -> T10:
+119 18 return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
+f 114 122 17 t
+125 21 def s(x: int) -> str:
+130 22 return "<" + str(x) + ">"
+f 126 132 21 s
+135 30 def with_ctx(d: dict[str, T10]) -> list[str]:
+139 31 out: list[str] = []
+152 32 for k, v in d.items():
+163 33 out.append(k + v[1] + s(v[9]))
+169 32 for k, v in d.items():
+171 34 for k, (a, b, c, dd, e, f, g, h, i, j) in d.items():
+181 35 out.append(k + a + s(j))
+185 34 for k, (a, b, c, dd, e, f, g, h, i, j) in d.items():
+186 36 return out
+f 136 187 30 with_ctx
+189 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
+f 190 194 60 <lambda>
+197 39 xs = [t(i) for i in range(4)]
+257 40 for a, b, c, d, e, f, g, h, i, j in xs:
+276 41 print(a, b, c, d, e, s(f), g, h, i, j)
+284 42 print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
+296 43 print({a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
 307 44 for n, (a, b, c, d, e, f, g, h, i, j) in enumerate(xs):
 334 45 print(n, a, s(j))
 343 46 for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
 366 47 print(a, s(j), y)
 372 48 print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
-394 49 rows = [Row("a", "b", "c", "d", "e", "f"), Row("1", "2", "3", "4", "5", "6")]
-397 50 for p, q, r, u, v, w in rows:
-417 51 print(p + s(1), w)
-423 52 for m, row in enumerate(rows):
-435 53 print(m, row, s(2))
-444 54 for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
-462 55 print(x1 + x5, s(3))
-469 56 a, b, c, d, e, f, g, h, i, j = t(7)
-483 57 print(a, b, s(j))
-486 58 z = t(3)
-492 59 a, b, c, d, e, f, g, h, i, j = z
-506 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
-f 196 517 1 <module>
-521 39 xs = [t(i) for i in range(4)]
+393 49 rows = [Row("a", "b", "c", "d", "e", "f"), Row("1", "2", "3", "4", "5", "6")]
+396 50 for p, q, r, u, v, w in rows:
+416 51 print(p + s(1), w)
+422 52 for m, row in enumerate(rows):
+434 53 print(m, row, s(2))
+443 54 for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
+461 55 print(x1 + x5, s(3))
+468 56 a, b, c, d, e, f, g, h, i, j = t(7)
+482 57 print(a, b, s(j))
+485 58 z = t(3)
+491 59 a, b, c, d, e, f, g, h, i, j = z
+505 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
+f 198 516 1 <module>
+520 39 xs = [t(i) for i in range(4)]

@@ -1,100 +1,100 @@
 snakehead-sourcemap 1
 file html.entities.cppm ../../stdlib/html/entities.py
 file html.entities.impl.cpp ../../stdlib/html/entities.py
-27 14 name2codepoint: dict[str, int] = {
-289 275 html5: dict[str, str] = {
-2526 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
-2544 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
-2564 14 name2codepoint: dict[str, int] = {
+30 14 name2codepoint: dict[str, int] = {
+292 275 html5: dict[str, str] = {
+2529 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
+2548 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
+2569 14 name2codepoint: dict[str, int] = {
 file html.cppm ../../stdlib/html/__init__.py
 file html.impl.cpp ../../stdlib/html/__init__.py
-36 19 def escape(s: str, quote: bool = True) -> str:
-40 26 s = s.replace("&", "&amp;") # Must be done first!
-41 27 s = s.replace("<", "&lt;")
-42 28 s = s.replace(">", "&gt;")
-43 29 if quote:
-44 30 s = s.replace('"', "&quot;")
-45 31 s = s.replace('\'', "&#x27;")
-47 32 return s
-56 98 def _number(num: int) -> str:
-60 100 if num in _invalid_charrefs:
-62 101 return _invalid_charrefs[num]
-66 102 if 0xD800 <= num <= 0xDFFF or num > 0x10FFFF:
-67 103 return '\uFFFD'
-69 104 if num in _invalid_codepoints:
-70 105 return ''
-73 106 return chr(num)
-79 109 def _name(s: str) -> str:
-83 111 if s in _html5:
-85 112 return _html5[s]
-89 114 for x in range(len(s) - 1, 1, -1):
-90 115 if s[:x] in _html5:
-92 116 return _html5[s[:x]] + s[x:]
-97 117 return '&' + s
-102 123 def _digits(s: str, start: int, base: int) -> tuple[int, int]:
-106 125 num = 0
-107 126 i = start
-108 127 while i < len(s):
-110 128 digit = _HEX.find(s[i].lower())
-113 129 if digit < 0 or digit >= base:
-114 130 break
-116 131 num = min(num * base + digit, 0x110000)
-117 132 i += 1
-119 133 return num, i
-132 136 def unescape(s: str) -> str:
-138 144 if '&' not in s:
-139 145 return s
-141 146 out: list[str] = []
-142 147 done = 0
-143 148 at = s.find('&')
-144 149 while at >= 0:
-145 150 start = at + 1   # what follows the &
-146 151 end = start
-147 152 text = ''
-148 153 if s[start:start + 1] == '#':
-149 154 digits = start + 1
-150 155 base = 10
-151 156 if s[digits:digits + 1].lower() == 'x':
-152 157 digits += 1
-153 158 base = 16
-156 159 num, end = _digits(s, digits, base)
-160 160 if end == digits:
-161 161 end = start
-163 163 text = _number(num)
-164 164 if s[end:end + 1] == ';':
-165 165 end += 1
-169 167 while end < len(s) and end - start < 32 and s[end] not in '\t\n\f <&#;':
-171 168 end += 1
-173 169 if end > start:
-174 170 if s[end:end + 1] == ';':
-175 171 end += 1
-177 172 text = _name(s[start:end])
-180 173 if end > start:
-181 174 out.append(s[done:at])
-182 175 out.append(text)
-183 176 done = end
-186 177 at = s.find('&', end)
-188 178 out.append(s[done:])
-189 179 return ''.join(out)
-193 13 from html.entities import html5 as _html5
-199 37 _invalid_charrefs: dict[int, str] = {
-239 74 _invalid_codepoints: set[int] = {
-371 120 _HEX = "0123456789abcdef"
-376 13 from html.entities import html5 as _html5
+37 19 def escape(s: str, quote: bool = True) -> str:
+41 26 s = s.replace("&", "&amp;") # Must be done first!
+42 27 s = s.replace("<", "&lt;")
+43 28 s = s.replace(">", "&gt;")
+44 29 if quote:
+45 30 s = s.replace('"', "&quot;")
+46 31 s = s.replace('\'', "&#x27;")
+48 32 return s
+57 98 def _number(num: int) -> str:
+61 100 if num in _invalid_charrefs:
+63 101 return _invalid_charrefs[num]
+67 102 if 0xD800 <= num <= 0xDFFF or num > 0x10FFFF:
+68 103 return '\uFFFD'
+70 104 if num in _invalid_codepoints:
+71 105 return ''
+74 106 return chr(num)
+80 109 def _name(s: str) -> str:
+84 111 if s in _html5:
+86 112 return _html5[s]
+90 114 for x in range(len(s) - 1, 1, -1):
+91 115 if s[:x] in _html5:
+93 116 return _html5[s[:x]] + s[x:]
+98 117 return '&' + s
+103 123 def _digits(s: str, start: int, base: int) -> tuple[int, int]:
+107 125 num = 0
+108 126 i = start
+109 127 while i < len(s):
+111 128 digit = _HEX.find(s[i].lower())
+114 129 if digit < 0 or digit >= base:
+115 130 break
+117 131 num = min(num * base + digit, 0x110000)
+118 132 i += 1
+120 133 return num, i
+133 136 def unescape(s: str) -> str:
+139 144 if '&' not in s:
+140 145 return s
+142 146 out: list[str] = []
+143 147 done = 0
+144 148 at = s.find('&')
+145 149 while at >= 0:
+146 150 start = at + 1   # what follows the &
+147 151 end = start
+148 152 text = ''
+149 153 if s[start:start + 1] == '#':
+150 154 digits = start + 1
+151 155 base = 10
+152 156 if s[digits:digits + 1].lower() == 'x':
+153 157 digits += 1
+154 158 base = 16
+157 159 num, end = _digits(s, digits, base)
+161 160 if end == digits:
+162 161 end = start
+164 163 text = _number(num)
+165 164 if s[end:end + 1] == ';':
+166 165 end += 1
+170 167 while end < len(s) and end - start < 32 and s[end] not in '\t\n\f <&#;':
+172 168 end += 1
+174 169 if end > start:
+175 170 if s[end:end + 1] == ';':
+176 171 end += 1
+178 172 text = _name(s[start:end])
+181 173 if end > start:
+182 174 out.append(s[done:at])
+183 175 out.append(text)
+184 176 done = end
+187 177 at = s.find('&', end)
+189 178 out.append(s[done:])
+190 179 return ''.join(out)
+194 13 from html.entities import html5 as _html5
+200 37 _invalid_charrefs: dict[int, str] = {
+240 74 _invalid_codepoints: set[int] = {
+372 120 _HEX = "0123456789abcdef"
+377 13 from html.entities import html5 as _html5
 file std_html.cppm std_html.py
 0 24 main()
 file std_html.impl.cpp std_html.py
 0 24 main()
-26 8 def main() -> None:
-30 9 print(html.escape("<a href='x'>\"Tom & Jerry\"</a>"))
-31 10 print(html.escape("<a href='x'>", quote=False))
-32 11 for s in [
-39 19 print(repr(html.unescape(s)))
-44 20 print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
-f 27 51 8 main
-54 4 import html
-59 5 from html.entities import codepoint2name, entitydefs, html5, name2codepoint
-f 55 60 1 <module>
-64 4 import html
-78 8 def main() -> None:
-83 24 main()
+27 8 def main() -> None:
+31 9 print(html.escape("<a href='x'>\"Tom & Jerry\"</a>"))
+32 10 print(html.escape("<a href='x'>", quote=False))
+33 11 for s in [
+40 19 print(repr(html.unescape(s)))
+45 20 print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
+f 28 52 8 main
+55 4 import html
+60 5 from html.entities import codepoint2name, entitydefs, html5, name2codepoint
+f 56 61 1 <module>
+65 4 import html
+79 8 def main() -> None:
+84 24 main()

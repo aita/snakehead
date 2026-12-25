@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::maybe_none_places {
 
-using py::AttributeError, py::dict;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::Optional, py::dict, py::none, py::str;
 using py::operator*;
 
 // (the __init__ @dataclass generates)

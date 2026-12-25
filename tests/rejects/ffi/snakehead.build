@@ -1,5 +1,5 @@
 """snakehead.ffi's rejects (tests/rejects_test.py): the cffi build files their programs
 import (cffi/, where the rejects test does not look for programs), and the library their
 libraries=["mod"] names. Errors of the cdef grammar and of build files: tests/cdef."""
-cffi_modules("cffi/mod_build.py", "cffi/nokey_build.py")
+cffi_modules("cffi/mod_build.py", "cffi/nokey_build.py", "cffi/dl_build.py")
 ffi_library("mod", windows="ucrtbase.dll", linux="libm.so.6", macos="libSystem.dylib", web="libmod.a")

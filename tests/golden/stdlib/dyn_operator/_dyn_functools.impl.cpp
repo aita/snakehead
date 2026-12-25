@@ -27,7 +27,8 @@ import snakehead;
 
 namespace snk::_dyn_functools {
 
-using py::Iterator, py::TypeError, py::str;
+namespace py = snakehead;
+using py::Any, py::Iterator, py::TypeError, py::str;
 
 // L16: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial)
@@ -39,7 +40,7 @@ Any reduce(Any function, Any iterable, Any initial)
     Any element = py::dyn::unbound();  SNK_CHECK(17);
             SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element, (Any) tmp_1,
                     (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
-    // L16: _missing, /):
+    // L16: _missing
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));

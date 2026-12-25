@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_changes_container {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "eq_changes_container.py";
 

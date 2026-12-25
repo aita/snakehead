@@ -27,8 +27,9 @@ import snakehead_sys;
 
 namespace snk::std_pathlib {
 
-using py::Exception, py::Int, py::NotImplementedError, py::OSError, py::Optional, py::ValueError,
-        py::bytes, py::dict, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Iterator, py::NotImplementedError, py::OSError, py::Optional,
+        py::ValueError, py::bytes, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_pathlib.py";
 
@@ -77,7 +78,6 @@ list<str> names(Iterator<::snk::pathlib::Path*>* paths)
             SNK_ROOTS(paths, comp, (::snk::pathlib::Path*) p,
                     (Iterator<::snk::pathlib::Path*>*) generator_1);
     ::snk::pathlib::Path* p = nullptr;
-    // L28: [p.as_posix() for p in paths])
     Iterator<::snk::pathlib::Path*>* generator_1 = paths;  SNK_KEEP(generator_1);
     while (generator_1->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(28);
         comp.append(p->as_posix());
@@ -118,7 +118,6 @@ void show(::snk::pathlib::PurePath* p)
     ::snk::pathlib::PurePath* parent_1 = p->parent();  SNK_KEEP(parent_1); SNK_CHECK(33);
     str snk_u_9 = str(repr_text(parent_1));  SNK_KEEP(snk_u_9); SNK_DROP(parent_1); SNK_GC();
     list<str> comp;  SNK_KEEP(comp);
-    // L33: [str(q) for q in p.parents])
     list<::snk::pathlib::PurePath*> parents_1 = p->parents();
             SNK_KEEP(parents_1); SNK_DROP(p); SNK_CHECK(33);
     for (::snk::pathlib::PurePath* q : parents_1) {  SNK_KEEP(q); SNK_GC_POLL(33);
@@ -280,7 +279,7 @@ list<str> lambda_closure_0::operator()(::snk::pathlib::PurePosixPath* key)
     SNK_DEF("<lambda>", 53, list<str>);  SNK_ROOTS(key, (list<str>) _snk_sort_key_1);
 
     // L53: sorted([PurePosixPath("b"), PurePosixPath("a/z"), PurePosixPath("a.b"),
-    //         PurePosixPath("a")]))
+    //         PurePosixPath("a")])
     list<str> _snk_sort_key_1 = key->_snk_sort_key();
             SNK_KEEP(_snk_sort_key_1); SNK_DROP(key); SNK_CHECK_GC(53);
     return _snk_sort_key_1;
@@ -291,7 +290,7 @@ str lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 56, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) relative_to_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L56: str(q.relative_to("/x")))
+    // L56: str(q.relative_to("/x"))
     ::snk::pathlib::PurePath* relative_to_1 =
             q->relative_to(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -307,7 +306,7 @@ str lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 57, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) relative_to_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L57: str(q.relative_to("x", walk_up=True)))
+    // L57: str(q.relative_to("x", walk_up=True))
     ::snk::pathlib::PurePath* relative_to_1 =
             q->relative_to(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -323,7 +322,7 @@ str lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 58, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) relative_to_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L58: str(q.relative_to("/x/..", walk_up=True)))
+    // L58: str(q.relative_to("/x/..", walk_up=True))
     ::snk::pathlib::PurePath* relative_to_1 =
             q->relative_to(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -339,7 +338,7 @@ str lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 60, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) with_name_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L60: str(p.with_name(name)))
+    // L60: str(p.with_name(name))
     ::snk::pathlib::PurePath* with_name_1 = p->with_name(name->value);
             SNK_KEEP(with_name_1); SNK_CHECK_GC(60);
     ::snk::pathlib::PurePosixPath* tmp_1 =
@@ -356,7 +355,7 @@ str lambda_closure_5::operator()()
             (::snk::pathlib::PurePosixPath*) tmp_1);
 
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj;  SNK_KEEP(pureposixpath_obj);
-    // L61: str(PurePosixPath("/").with_name("x")))
+    // L61: str(PurePosixPath("/").with_name("x"))
     ::snk::pathlib::PurePosixPath* pureposixpath_1 =
             py::init_rooted(pureposixpath_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -375,7 +374,7 @@ str lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 62, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) with_suffix_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L62: str(p.with_suffix("txt")))
+    // L62: str(p.with_suffix("txt"))
     ::snk::pathlib::PurePath* with_suffix_1 = p->with_suffix("txt");
             SNK_KEEP(with_suffix_1); SNK_CHECK_GC(62);
     ::snk::pathlib::PurePosixPath* tmp_1 =
@@ -389,7 +388,7 @@ str lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 63, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) with_stem_1, (::snk::pathlib::PurePosixPath*) tmp_1);
 
-    // L63: str(p.with_stem("")))
+    // L63: str(p.with_stem(""))
     ::snk::pathlib::PurePath* with_stem_1 = p->with_stem("");
             SNK_KEEP(with_stem_1); SNK_CHECK_GC(63);
     ::snk::pathlib::PurePosixPath* tmp_1 =
@@ -402,7 +401,7 @@ str lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 69, str);
 
-    // L69: str(p.match("")))
+    // L69: str(p.match(""))
     bool match_1 =
             p->match(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -978,7 +977,7 @@ void lambda_closure_9::operator()()
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1,
             (::snk::pathlib::Path*) tmp_2);
 
-    // L91: (ROOT / "sub" / "x.py").touch(exist_ok=False))
+    // L91: (ROOT / "sub" / "x.py").touch(exist_ok=False)
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -999,7 +998,7 @@ str lambda_closure_10::operator()()
     SNK_DEF("<lambda>", 97, str);
     SNK_ROOTS((Iterator<::snk::pathlib::Path*>*) glob_1, (list<str>) names_1);
 
-    // L97: str(names(ROOT.glob(""))))
+    // L97: str(names(ROOT.glob("")))
     Iterator<::snk::pathlib::Path*>* glob_1 =
             std_pathlib::ROOT->glob("", Optional<bool>{py::nothing}, false);
             SNK_KEEP(glob_1); SNK_CHECK_GC(97);
@@ -1013,7 +1012,7 @@ str lambda_closure_11::operator()()
     SNK_DEF("<lambda>", 98, str);
     SNK_ROOTS((Iterator<::snk::pathlib::Path*>*) glob_1, (list<str>) names_1);
 
-    // L98: str(names(ROOT.glob("/x"))))
+    // L98: str(names(ROOT.glob("/x")))
     Iterator<::snk::pathlib::Path*>* glob_1 =
             std_pathlib::ROOT->glob("/x", Optional<bool>{py::nothing}, false);
             SNK_KEEP(glob_1); SNK_CHECK_GC(98);
@@ -1028,7 +1027,7 @@ str lambda_closure_12::operator()()
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1,
             (list<str>) names_1);
 
-    // L102: str(names((ROOT / "none").iterdir())))
+    // L102: str(names((ROOT / "none").iterdir()))
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1045,7 +1044,7 @@ str lambda_closure_13::operator()()
     SNK_DEF("<lambda>", 103, str);
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1);
 
-    // L103: (ROOT / "none").read_text())
+    // L103: (ROOT / "none").read_text()
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1070,7 +1069,7 @@ void lambda_closure_15::operator()()
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1,
             (::snk::pathlib::Path*) tmp_2);
 
-    // L106: (ROOT / "q" / "r").mkdir())
+    // L106: (ROOT / "q" / "r").mkdir()
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1098,7 +1097,7 @@ void lambda_closure_17::operator()()
     SNK_DEF("<lambda>", 108, void);
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1);
 
-    // L108: (ROOT / "none").unlink())
+    // L108: (ROOT / "none").unlink()
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1112,7 +1111,7 @@ str lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 116, str);  SNK_ROOTS((::snk::pathlib::Path*) copy_1);
 
-    // L116: str(d.copy(d)))
+    // L116: str(d.copy(d))
     ::snk::pathlib::Path* copy_1 = d->copy(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<0>,
             py::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(d)}, true, false);
@@ -1127,7 +1126,7 @@ str lambda_closure_19::operator()()
             (::snk::pathlib::Path*) self_1, (::snk::pathlib::Path*) tmp_2,
             (::snk::pathlib::Path*) tmp_3);
 
-    // L117: str((ROOT / "sub").copy(ROOT / "sub" / "in")))
+    // L117: str((ROOT / "sub").copy(ROOT / "sub" / "in"))
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1159,7 +1158,7 @@ void lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 130, void);
     SNK_ROOTS((::snk::pathlib::PurePath*) _truediv_1, (::snk::pathlib::Path*) tmp_1);
 
-    // L130: (ROOT / "none").rmdir())
+    // L130: (ROOT / "none").rmdir()
     ::snk::pathlib::PurePath* _truediv_1 =
             std_pathlib::ROOT->operator/(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
@@ -1469,7 +1468,6 @@ void files()
     list<str> names_1 = std_pathlib::names(iterdir_1);  SNK_KEEP(names_1); SNK_CHECK(92);
     list<str> comp;  SNK_KEEP(comp);
     ::snk::pathlib::Path* p = nullptr;
-    // L92: [type(p).__name__[-4:] for p in ROOT.iterdir()][:1])
     Iterator<::snk::pathlib::Path*>* iterdir_2 = std_pathlib::ROOT->iterdir();
             SNK_KEEP(iterdir_2); SNK_CHECK(92);
     Iterator<::snk::pathlib::Path*>* generator_1 = iterdir_2;  SNK_KEEP(generator_1);

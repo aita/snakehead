@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::generator_kinds {
 
-using py::Iterator, py::Optional, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "generator_kinds.py";

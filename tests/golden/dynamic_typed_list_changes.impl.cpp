@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_changes {
 
-using py::Exception, py::fn;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_changes.py";
 
@@ -58,7 +60,7 @@ bool _genexpr_47_12_gen::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            // L47: (x for x in [n])
+            // L47: extend(x for x in [n])
             out = x;
             tstate_1 = 1;
             return true;
@@ -90,7 +92,7 @@ bool _genexpr_47_12_gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L47: (x for x in [n])
+        // L47: extend(x for x in [n])
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 47);  SNK_GC();
@@ -259,7 +261,6 @@ void change(Any l, Any n)
     py::dyn::callmethod(site_extend_2, l, {py::box(std::pair<Any, Any>{n, n})});  SNK_CHECK_GC(46);
     // L47: l.extend(x for x in [n])
     fn<Iterator<Any>*(Any)> _genexpr_47_12 = _genexpr_47_12_closure_0{};  SNK_KEEP(_genexpr_47_12);
-    // L47: (x for x in [n])
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{n})});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(47);
     Iterator<Any>* result_1 = _genexpr_47_12(tmp_11);  SNK_KEEP(result_1); SNK_CHECK_GC(47);

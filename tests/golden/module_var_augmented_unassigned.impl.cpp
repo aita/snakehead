@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::module_var_augmented_unassigned {
 
-using py::NameError;
+namespace py = snakehead;
+using py::Int, py::NameError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "module_var_augmented_unassigned.py";
 

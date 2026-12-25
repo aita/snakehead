@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::tuple_of_unions {
 
-using py::dict, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "tuple_of_unions.py";
@@ -176,7 +177,6 @@ void main()
     list<std::pair<Int, Optional<str>>> comp;  SNK_KEEP(comp);
     for (auto held : ob) {  SNK_KEEP(held); SNK_GC();
         auto& [n, b] = held;  SNK_POLL(66);
-        // L66: [(n, None if b is None else b.name()) for n, b in ob])
         Optional<str> value_1;
         if (b == none) {
             value_1 = Optional<str>{py::nothing};
@@ -188,6 +188,7 @@ void main()
     }
             SNK_DROP(ob);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(66);
+    // L67: for a, c in ys:
     for (auto held_2 : ys) {  SNK_KEEP(held_2);
         auto& [a, c] = held_2;  SNK_POLL(67);
         if (c == none) {  SNK_GC();

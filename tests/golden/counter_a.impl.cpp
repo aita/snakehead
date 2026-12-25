@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::counter_a {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "counter_a.py";
 
 // counter_a.py's top, which the initialisation runs.

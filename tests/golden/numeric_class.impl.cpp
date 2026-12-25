@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::numeric_class {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 // L59: def __init__(self) -> None:
 SNK_SMALL void Grid::init_()

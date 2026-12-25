@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::str_translate_fault {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "str_translate_fault.py";
 

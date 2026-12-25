@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::int_base {
 
-using py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_base.py";
 

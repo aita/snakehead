@@ -53,82 +53,82 @@ l 182 183
 184 98 try:
 209 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-46 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-48 293 self._exceptions = exceptions
-52 295 def __enter__(self) -> None:
-56 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-58 300 if exctype is None:
-59 301 return False
-61 302 for e in self._exceptions:
-62 303 if issubclass(exctype, e):
-63 304 return True
-66 305 return False
+49 292 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 293 self._exceptions = exceptions
+55 295 def __enter__(self) -> None:
+59 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+61 300 if exctype is None:
+62 301 return False
+64 302 for e in self._exceptions:
+65 303 if issubclass(exctype, e):
+66 304 return True
+69 305 return False
 file with_reraising_manager.cppm with_reraising_manager.py
 35 32 @contextmanager
 file with_reraising_manager.impl.cpp with_reraising_manager.py
-34 34 try:
-43 37 print("value", e)
-56 38 raise RuntimeError(name) from e
-61 34 try:
-65 40 raise
-69 34 try:
-c 28 76 32 logged
-86 35 yield name
-c 80 98 32 logged
-113 34 try:
-121 42 print("end", name)
-127 34 try:
-c 102 136 32 logged
-178 5 def boom(n: int) -> int:
-182 6 if n > 1:
-184 7 raise ValueError("boom")
-186 8 return n
-f 179 187 5 boom
-190 11 def a(x: int | str, n: int) -> str:
-197 12 if isinstance(x, int):
-198 13 with suppress(ValueError):
-203 14 x = "s"
-204 15 boom(n)
-205 16 x = 3
-l 202 206
-208 13 with suppress(ValueError):
-210 17 return "?" if isinstance(x, str) else str(x + 1)
-220 18 return x
-f 191 221 11 a
-224 21 def b(x: int | None, n: int) -> int:
-231 22 if x is not None:
-232 23 with suppress(ValueError):
-238 24 x += boom(n)
-240 25 if n == 0:
-241 26 x = 100
-243 27 boom(n + 1)
-l 236 244
-246 23 with suppress(ValueError):
-247 28 return x + 1
-249 29 return 0
-f 225 250 21 b
-253 33 def logged(name: str) -> Iterator[str]:
-f 254 259 33 logged
-262 45 def c(n: int) -> int:
-271 46 with logged("c"):
-275 47 return boom(n) + 10
-l 273 278
-282 46 with logged("c"):
-f 263 285 45 c
-288 50 def d(n: int) -> int:
-298 51 with logged("d") as s:
-304 52 k = boom(n)
-l 300 306
-307 53 return k + len(s)
-f 289 308 50 d
-311 1 from collections.abc import Iterator
-320 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-335 57 print(c(1), d(1))
-338 58 for f in (c, d):
-344 59 try:
-346 60 f(2)
-l 345 348
-350 62 print(repr(e), repr(e.__cause__))
-l 349 353
-f 312 356 1 <module>
-360 1 from collections.abc import Iterator
+36 34 try:
+45 37 print("value", e)
+58 38 raise RuntimeError(name) from e
+63 34 try:
+67 40 raise
+71 34 try:
+c 30 78 32 logged
+88 35 yield name
+c 82 100 32 logged
+115 34 try:
+123 42 print("end", name)
+129 34 try:
+c 104 138 32 logged
+180 5 def boom(n: int) -> int:
+184 6 if n > 1:
+186 7 raise ValueError("boom")
+188 8 return n
+f 181 189 5 boom
+192 11 def a(x: int | str, n: int) -> str:
+199 12 if isinstance(x, int):
+200 13 with suppress(ValueError):
+205 14 x = "s"
+206 15 boom(n)
+207 16 x = 3
+l 204 208
+210 13 with suppress(ValueError):
+212 17 return "?" if isinstance(x, str) else str(x + 1)
+222 18 return x
+f 193 223 11 a
+226 21 def b(x: int | None, n: int) -> int:
+233 22 if x is not None:
+234 23 with suppress(ValueError):
+240 24 x += boom(n)
+242 25 if n == 0:
+243 26 x = 100
+245 27 boom(n + 1)
+l 238 246
+248 23 with suppress(ValueError):
+249 28 return x + 1
+251 29 return 0
+f 227 252 21 b
+255 33 def logged(name: str) -> Iterator[str]:
+f 256 261 33 logged
+264 45 def c(n: int) -> int:
+273 46 with logged("c"):
+277 47 return boom(n) + 10
+l 275 280
+284 46 with logged("c"):
+f 265 287 45 c
+290 50 def d(n: int) -> int:
+300 51 with logged("d") as s:
+306 52 k = boom(n)
+l 302 308
+309 53 return k + len(s)
+f 291 310 50 d
+313 1 from collections.abc import Iterator
+322 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+337 57 print(c(1), d(1))
+340 58 for f in (c, d):
+346 59 try:
+348 60 f(2)
+l 347 350
+352 62 print(repr(e), repr(e.__cause__))
+l 351 355
+f 314 358 1 <module>
+362 1 from collections.abc import Iterator

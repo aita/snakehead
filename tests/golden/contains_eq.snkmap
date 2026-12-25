@@ -4,27 +4,27 @@ file contains_eq.cppm contains_eq.py
 27 6 class Tag:
 file contains_eq.impl.cpp contains_eq.py
 0 37 main()
-24 7 def __init__(self, name: str, log: list[str]) -> None:
-26 8 self.name = name
-27 9 self.log = log
-31 11 def __eq__(self, other: object) -> bool:
-36 14 self.log.append(self.name + "==" + other.name)
-37 15 return self.name.lower() == other.name.lower()
-f 32 38 11 __eq__
-41 18 def main() -> None:
-45 19 log: list[str] = []
-46 20 a = Tag("a", log)
-47 21 b = Tag("b", log)
-48 22 c = Tag("c", log)
-49 23 tags = [a, b, c]
-52 24 print(Tag("B", log) in tags, log)
-54 25 log.clear()
-56 26 print(c in tags, log)
-58 27 log.clear()
-60 28 print(Tag("x", log) not in tags, log)
-62 29 log.clear()
-64 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-69 31 log.clear()
-70 32 tags.remove(Tag("B", log))
-72 33 print([t.name for t in tags], log)
-f 42 78 18 main
+25 7 def __init__(self, name: str, log: list[str]) -> None:
+27 8 self.name = name
+28 9 self.log = log
+32 11 def __eq__(self, other: object) -> bool:
+37 14 self.log.append(self.name + "==" + other.name)
+38 15 return self.name.lower() == other.name.lower()
+f 33 39 11 __eq__
+42 18 def main() -> None:
+46 19 log: list[str] = []
+47 20 a = Tag("a", log)
+48 21 b = Tag("b", log)
+49 22 c = Tag("c", log)
+50 23 tags = [a, b, c]
+53 24 print(Tag("B", log) in tags, log)
+55 25 log.clear()
+57 26 print(c in tags, log)
+59 27 log.clear()
+61 28 print(Tag("x", log) not in tags, log)
+63 29 log.clear()
+65 30 print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
+70 31 log.clear()
+71 32 tags.remove(Tag("B", log))
+73 33 print([t.name for t in tags], log)
+f 43 79 18 main

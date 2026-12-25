@@ -27,7 +27,9 @@ import snakehead;
 
 namespace snk::json::_encode {
 
-using py::BaseException, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L95: def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None,
@@ -274,6 +276,7 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
         }
         items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     }
+    // L189: for k, v in items.items():
     {
         auto&& held_2 = items.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
@@ -380,8 +383,6 @@ str encode_basestring(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held);
         for (str ch : held) {  SNK_KEEP(ch);
-            // L59: [_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) +
-            //         '"'
             str value_1;  SNK_KEEP(value_1);
             if (ch < " " || ch == "\"" || ch == "\\") {
                 Int tmp_1 = py::ord(ch);  SNK_CHECK(59);

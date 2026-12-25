@@ -40,7 +40,9 @@ import re;
 
 namespace snk::csv {
 
-using py::StopIteration, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration,
+        py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L322: def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "",
@@ -428,7 +430,6 @@ void Parser_::process(str c)
             //          self.state = _IN_FIELD
             Optional<str> attribute_value_4;  SNK_KEEP(attribute_value_4);
             if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 1)) {
-                // L89: d.quotechar and d.quoting != QUOTE_NONE:
                 SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 1, "quotechar"),
                         89);
                 attribute_value_4 = py::get_field(d, &csv::_core::Dialect::quotechar,
@@ -442,7 +443,6 @@ void Parser_::process(str c)
             if (and_1) {
                 Int attribute_value_5;
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
-                    // L89: d.quoting != QUOTE_NONE:
                     SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 6,
                             "quoting"), 89);
                     attribute_value_5 = py::get_field(d, &csv::_core::Dialect::quoting,
@@ -466,7 +466,6 @@ void Parser_::process(str c)
                 //          self.state = _IN_FIELD
                 Optional<str> attribute_value_6;  SNK_KEEP(attribute_value_6);
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 2)) {
-                    // L91: d.escapechar:
                     SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 2,
                             "escapechar"), 91);
                     attribute_value_6 = py::get_field(d, &csv::_core::Dialect::escapechar,
@@ -490,7 +489,6 @@ void Parser_::process(str c)
                     if (and_2) {
                         bool attribute_value_7;
                         if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 4)) {
-                            // L93: d.skipinitialspace:
                             SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 4,
                                     "skipinitialspace"), 93);
                             attribute_value_7 = py::get_field(d,
@@ -510,7 +508,6 @@ void Parser_::process(str c)
                         //          self.state = _IN_FIELD
                         str attribute_value_8;  SNK_KEEP(attribute_value_8);
                         if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 0)) {
-                            // L95: d.delimiter:
                             SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 0,
                                     "delimiter"), 95);
                             attribute_value_8 = py::get_field(d, &csv::_core::Dialect::delimiter,
@@ -564,7 +561,6 @@ void Parser_::process(str c)
             //           self._add(c)
             Optional<str> attribute_value_9;  SNK_KEEP(attribute_value_9);
             if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 2)) {
-                // L117: d.escapechar:
                 SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 2, "escapechar"),
                         117);
                 attribute_value_9 = py::get_field(d, &csv::_core::Dialect::escapechar,
@@ -584,7 +580,6 @@ void Parser_::process(str c)
                 //           self._add(c)
                 str attribute_value_10;  SNK_KEEP(attribute_value_10);
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 0)) {
-                    // L119: d.delimiter:
                     SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 0,
                             "delimiter"), 119);
                     attribute_value_10 = py::get_field(d, &csv::_core::Dialect::delimiter,
@@ -612,7 +607,6 @@ void Parser_::process(str c)
             //           self._add(c)
             Optional<str> attribute_value_11;  SNK_KEEP(attribute_value_11);
             if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 2)) {
-                // L127: d.escapechar:
                 SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 2, "escapechar"),
                         127);
                 attribute_value_11 = py::get_field(d, &csv::_core::Dialect::escapechar,
@@ -631,7 +625,6 @@ void Parser_::process(str c)
                 //           self._add(c)
                 Optional<str> attribute_value_12;  SNK_KEEP(attribute_value_12);
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 1)) {
-                    // L129: d.quotechar and d.quoting != QUOTE_NONE:
                     SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 1,
                             "quotechar"), 129);
                     attribute_value_12 = py::get_field(d, &csv::_core::Dialect::quotechar,
@@ -645,7 +638,6 @@ void Parser_::process(str c)
                 if (and_3) {
                     Int attribute_value_13;
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
-                        // L129: d.quoting != QUOTE_NONE:
                         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 6,
                                 "quoting"), 129);
                         attribute_value_13 = py::get_field(d, &csv::_core::Dialect::quoting,
@@ -659,7 +651,6 @@ void Parser_::process(str c)
                     // L130: self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
                     bool attribute_value_14;
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 3)) {
-                        // L130: d.doublequote else _IN_FIELD
                         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 3,
                                 "doublequote"), 130);
                         attribute_value_14 = py::get_field(d, &csv::_core::Dialect::doublequote,
@@ -694,7 +685,6 @@ void Parser_::process(str c)
         //           raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
         Int attribute_value_15;  SNK_KEEP(attribute_value_15);
         if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
-            // L137: d.quoting != QUOTE_NONE and c == d.quotechar:
             SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 6, "quoting"), 137);
             attribute_value_15 = py::get_field(d, &csv::_core::Dialect::quoting,
                     &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_15);
@@ -705,7 +695,6 @@ void Parser_::process(str c)
         if (and_4) {
             Optional<str> attribute_value_16;
             if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 1)) {
-                // L137: d.quotechar:
                 SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 1, "quotechar"),
                         137);
                 attribute_value_16 = py::get_field(d, &csv::_core::Dialect::quotechar,
@@ -732,7 +721,6 @@ void Parser_::process(str c)
             //           raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
             str attribute_value_17;  SNK_KEEP(attribute_value_17);
             if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 0)) {
-                // L140: d.delimiter:
                 SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 0, "delimiter"),
                         140);
                 attribute_value_17 = py::get_field(d, &csv::_core::Dialect::delimiter,
@@ -755,7 +743,6 @@ void Parser_::process(str c)
                 //           raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
                 bool attribute_value_18;
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 7)) {
-                    // L146: d.strict:
                     SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 7, "strict"),
                             146);
                     attribute_value_18 = py::get_field(d, &csv::_core::Dialect::strict,
@@ -770,7 +757,6 @@ void Parser_::process(str c)
                     // L150: raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
                     str attribute_value_19;  SNK_KEEP(attribute_value_19);
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 0)) {
-                        // L150: d.delimiter}' expected after '{d.quotechar}'")
                         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 0,
                                 "delimiter"), 150);
                         attribute_value_19 = py::get_field(d, &csv::_core::Dialect::delimiter,
@@ -782,7 +768,6 @@ void Parser_::process(str c)
                     }
                     Optional<str> attribute_value_20;  SNK_KEEP(attribute_value_20);
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 1)) {
-                        // L150: d.quotechar}'")
                         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 1,
                                 "quotechar"), 150);
                         attribute_value_20 = py::get_field(d, &csv::_core::Dialect::quotechar,
@@ -854,7 +839,6 @@ list<str> Reader::snk_u_ZuZunext_Zu()
                 //           raise Error("unexpected end of data")
                 bool attribute_value_3;
                 if (py::field_is_set(dialect, &csv::_core::Dialect::fields_set_, 7)) {
-                    // L230: dialect.strict:
                     SNK_REQUIRE(py::field_set_ok(dialect, &csv::_core::Dialect::fields_set_, 7,
                             "strict"), 230);
                     attribute_value_3 = py::get_field(dialect, &csv::_core::Dialect::strict,
@@ -1079,7 +1063,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     if (!or_1) {
         bool attribute_value_4;
         if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 4)) {
-            // L172: d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
             SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 4,
                     "skipinitialspace"), 172);
             attribute_value_4 = py::get_field(d, &csv::_core::Dialect::skipinitialspace,
@@ -1106,7 +1089,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     // L174: escape = d.escapechar
     Optional<str> attribute_value_5;  SNK_KEEP(attribute_value_5);
     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 2)) {
-        // L174: d.escapechar
         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 2, "escapechar"), 174);
         attribute_value_5 = py::get_field(d, &csv::_core::Dialect::escapechar,
                 &csv::_core::Dialect::fields_set_, 2, "escapechar");  SNK_KEEP(attribute_value_5);
@@ -1122,7 +1104,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     // L177: quote = d.quotechar
     Optional<str> attribute_value_7;  SNK_KEEP(attribute_value_7);
     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 1)) {
-        // L177: d.quotechar
         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 1, "quotechar"), 177);
         attribute_value_7 = py::get_field(d, &csv::_core::Dialect::quotechar,
                 &csv::_core::Dialect::fields_set_, 1, "quotechar");  SNK_KEEP(attribute_value_7);
@@ -1133,7 +1114,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     // L178: delimiter = d.delimiter
     str attribute_value_9;  SNK_KEEP(attribute_value_9);
     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 0)) {
-        // L178: d.delimiter
         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 0, "delimiter"), 178);
         attribute_value_9 = py::get_field(d, &csv::_core::Dialect::delimiter,
                 &csv::_core::Dialect::fields_set_, 0, "delimiter");  SNK_KEEP(attribute_value_9);
@@ -1147,7 +1127,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     if (!or_2) {
         Int attribute_value_11;
         if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
-            // L179: d.quoting == QUOTE_NONE or quote not in body:
             SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 6, "quoting"), 179);
             attribute_value_11 = py::get_field(d, &csv::_core::Dialect::quoting,
                     &csv::_core::Dialect::fields_set_, 6, "quoting");
@@ -1170,7 +1149,6 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
     // L184: double = d.doublequote
     bool attribute_value_15;
     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 3)) {
-        // L184: d.doublequote
         SNK_REQUIRE(py::field_set_ok(d, &csv::_core::Dialect::fields_set_, 3, "doublequote"), 184);
         attribute_value_15 = py::get_field(d, &csv::_core::Dialect::doublequote,
                 &csv::_core::Dialect::fields_set_, 3, "doublequote");
@@ -1237,7 +1215,6 @@ Reader* reader(Iterator<str>* csvfile, std::variant<csv::_core::Dialect*, str> d
     // L256: how = made.quoting
     Int attribute_value_11;  SNK_KEEP(attribute_value_11);
     if (py::field_is_set(made, &csv::_core::Dialect::fields_set_, 6)) {
-        // L256: made.quoting
         SNK_REQUIRE(py::field_set_ok(made, &csv::_core::Dialect::fields_set_, 6, "quoting"), 256);
         attribute_value_11 = py::get_field(made, &csv::_core::Dialect::quoting,
                 &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_11);

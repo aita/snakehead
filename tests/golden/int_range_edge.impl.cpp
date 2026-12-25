@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::int_range_edge {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
 constexpr const char* snk_file_ = "int_range_edge.py";
 
 gen::gen(Int a, Int b) : a(a), b(b) {}
@@ -214,8 +217,8 @@ void main()
     Int walk_3 = int_range_edge::walk(edge + 1, edge + 4);  SNK_CHECK(48);
     py::print(walk_1, walk_2, walk_3);  SNK_CHECK_GC(48);
     // L49: print(down(-edge + 3, -edge - 4), down(5, 0))
-    list<Int> down_1 = int_range_edge::down((-edge).value() + 3,
-            Int::from_i128(py::i128((-edge).value()) - 4));  SNK_KEEP(down_1); SNK_CHECK_GC(49);
+    list<Int> down_1 = int_range_edge::down((-edge).value() + 3, py::own::sub<1>(-edge, Int(4)));
+            SNK_KEEP(down_1); SNK_CHECK(49);
     list<Int> down_2 = int_range_edge::down(5, 0);  SNK_CHECK(49);
     py::print(down_1, down_2);  SNK_DROP(down_1); SNK_CHECK_GC(49);
     // L50: print(nested(3, edge + 2), nested(2, 10))

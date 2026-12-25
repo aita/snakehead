@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::fault_continuation_line {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "fault_continuation_line.py";
 
 // L6: def pick(xs: list[int], i: int) -> int:

@@ -5,22 +5,22 @@ file replace_rebinding.cppm replace_rebinding.py
 53 25 def change() -> int:
 file replace_rebinding.impl.cpp replace_rebinding.py
 0 38 main()
-g 32
-g 38
-44 16 def move() -> int:
-46 18 origin = P(50, 60)
-47 19 return 9
-50 25 def change() -> int:
-52 27 p = P(70, 80)
-53 28 return 5
-57 22 def local() -> P:
-64 23 p = P(3, 4)
-66 25 def change() -> int:
-69 30 return replace(p, x=change())
-f 58 77 22 local
+g 33
+g 39
+45 16 def move() -> int:
+47 18 origin = P(50, 60)
+48 19 return 9
+51 25 def change() -> int:
+53 27 p = P(70, 80)
+54 28 return 5
+58 22 def local() -> P:
+65 23 p = P(3, 4)
+67 25 def change() -> int:
+70 30 return replace(p, x=change())
+f 59 77 22 local
 80 33 def main() -> None:
 89 34 print(replace(origin, x=move()), origin, local())
-f 81 101 33 main
-104 13 origin = P(1, 2)
-130 33 def main() -> None:
-135 38 main()
+f 81 100 33 main
+103 13 origin = P(1, 2)
+129 33 def main() -> None:
+134 38 main()

@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::print_top_order {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "print_top_order.py";
 
 // (the __init__ @dataclass generates)
@@ -106,7 +109,6 @@ void snk_h_top()
     // L39: print(replace(d, a=q.v), d)
     // L39: print(replace(d, a=q.v), d)
     D* part_replaced = print_top_order::d;  SNK_KEEP(part_replaced);
-    // L39: replace(d, a=q.v), d)
     Int v_1 = print_top_order::q->v();  SNK_KEEP(v_1);
     D* part_replaced_result = py::init_rooted(d_obj.make(), v_1, part_replaced->b);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();

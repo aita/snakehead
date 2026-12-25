@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::totals {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "totals.py";
 
 // L6: def __init__(self, name: str) -> None:

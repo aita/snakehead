@@ -20,7 +20,8 @@ import shlex;
 
 namespace snk::std_shlex {
 
-using py::Any, py::Optional, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Optional, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "std_shlex.py";

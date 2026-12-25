@@ -42,7 +42,9 @@ import snakehead;
 
 namespace snk::math {
 
-using py::OverflowError, py::ValueError, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::OverflowError, py::ValueError, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 // L54: def sqrt(x: float, /) -> float:
@@ -557,7 +559,6 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     // L329: ps = list(p)
     list<double> comp;
     double elt;
-    // L329: p)
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
                     (Iterator<double>*) generator_2, (list<double>) qs, (list<double>) vec,
@@ -570,7 +571,6 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     // L330: qs = list(q)
     list<double> comp_2;  SNK_KEEP(comp_2);
     double elt_2;
-    // L330: q)
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
         comp_2.append(elt_2);
@@ -1207,7 +1207,7 @@ Int factorial(Int n)
     // L678: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);  SNK_KEEP(i_from_1);
-    Int i_to_1 = Int::from_i128(py::i128(n.value()) + 1);  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_to_1 = n + 1;  SNK_KEEP(i_to_1); SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;

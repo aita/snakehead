@@ -17,7 +17,8 @@ import re;
 
 namespace snk::maybe_none_locals {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "maybe_none_locals.py";
 

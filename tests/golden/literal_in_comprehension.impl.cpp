@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::literal_in_comprehension {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "literal_in_comprehension.py";
 
@@ -54,7 +55,6 @@ str repeated(str c, Int n)
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
         list<str> comp;  SNK_KEEP(comp);
-        // L20: [c for _ in range(n)])
         Int ZuZu20_23_from_1 = Int(0);  SNK_KEEP(ZuZu20_23_from_1);
         Int ZuZu20_23_to_1 = n;  SNK_KEEP(ZuZu20_23_to_1);
         std::int64_t ZuZu20_23_a_1 = 0;

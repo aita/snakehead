@@ -14,7 +14,9 @@ import snakehead;
 
 namespace snk::map_goes_on {
 
-using py::StopIteration, py::ValueError, py::ZeroDivisionError, py::fn, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::StopIteration, py::ValueError,
+        py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "map_goes_on.py";
 
@@ -372,7 +374,6 @@ void snk_h_top()
     // L40: print(list(map(f, [1, 2, 3])))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L40: map(f, [1, 2, 3])))
     Iterator<Int>* tmp_6 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
     Iterator<Int>* generator_3 = tmp_6;  SNK_KEEP(generator_3); SNK_DROP(tmp_6);
@@ -424,7 +425,6 @@ void snk_h_top()
         // L79: print(list(map(inv, held())))
         list<double> comp_2;  SNK_KEEP(comp_2);
         double elt_2;
-        // L79: map(inv, held())))
         fn<double(Int)> snk_u_4 = map_goes_on::inv;
         Iterator<Int>* snk_u_5 = py::make<map_goes_on::held>();
         Iterator<double>* tmp_11 = py::map_iter(snk_u_4, snk_u_5);
@@ -446,7 +446,6 @@ void snk_h_top()
         double sum_of_comp = 0.0;
         double low_of_comp = 0.0;
         double elt_3;
-        // L83: map(inv, map(int, held())), 0.0))
         fn<double(Int)> snk_u_6 = map_goes_on::inv;  SNK_KEEP(snk_u_6);
         fn<Int(Int)> snk_u_7 = lambda_closure_0{};
         Iterator<Int>* snk_u_8 = py::make<map_goes_on::held>();

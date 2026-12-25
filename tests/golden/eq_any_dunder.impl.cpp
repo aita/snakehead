@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::eq_any_dunder {
 
-using py::Optional, py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "eq_any_dunder.py";
 

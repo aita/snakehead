@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::dataclass_repr_own_str {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "dataclass_repr_own_str.py";
 
 // (the __init__ @dataclass generates)

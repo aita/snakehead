@@ -18,7 +18,8 @@ import threading;
 
 namespace snk::threads_barrier {
 
-using py::KeyError, py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_barrier.py";
 

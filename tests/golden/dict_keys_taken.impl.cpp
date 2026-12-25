@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dict_keys_taken {
 
-using py::fn, py::list, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dict_keys_taken.py";
 
@@ -23,7 +24,7 @@ Int lambda_closure_0::operator()(str k)
 {
     SNK_DEF("<lambda>", 6, Int);
 
-    // L6: d[k]))
+    // L6: d[k]
     Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 6);
     return item_1;

@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_first_start_hash {
 
-using py::Optional, py::fn, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_first_start_hash.py";
 

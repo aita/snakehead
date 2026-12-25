@@ -28,7 +28,9 @@ import tempfile;
 
 namespace snk::io_in_scope {
 
-using py::Optional, py::bytes, py::list, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::bytes, py::fn, py::list, py::none,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_in_scope.py";
 
@@ -455,7 +457,6 @@ void held()
     {
         auto&& held_3 = list<Int>{fd} + fds + list<Int>{third, fourth};  SNK_KEEP(held_3); SNK_GC();
         for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(80);
-            // L80: [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
             ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(n);  SNK_CHECK(80);
             comp_2.append(fstat_1->st_size);
         }
@@ -507,7 +508,6 @@ void indirect()
     {
         auto&& held = list<str>{p, q, r, s};  SNK_KEEP(held);
         for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(121);
-            // L121: [os.path.isdir(x) for x in [p, q, r, s]])
             bool isdir_1 = ::snk::posixpath::isdir(
                     std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, x});  SNK_CHECK(121);

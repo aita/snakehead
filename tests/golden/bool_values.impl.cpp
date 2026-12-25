@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::bool_values {
 
-using py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "bool_values.py";
@@ -136,13 +137,11 @@ void main()
     py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
     // L56: print(said("") or said("b") or said("c"))
     str part_operand = bool_values::said("");  SNK_KEEP(part_operand); SNK_CHECK_GC(56);
-    // L56: said("") or said("b") or said("c"))
     str value_1;  SNK_KEEP(value_1);
     if (py::len(part_operand) != 0) {
         value_1 = part_operand;  SNK_KEEP(value_1);
     } else {
         str part_operand_2 = bool_values::said("b");  SNK_KEEP(part_operand_2); SNK_CHECK(56);
-        // L56: said("") or said("b") or said("c"))
         str value_2;  SNK_KEEP(value_2);
         if (py::len(part_operand_2) != 0) {
             value_2 = part_operand_2;  SNK_KEEP(value_2);
@@ -159,7 +158,6 @@ void main()
     py::print(part_chosen);  SNK_CHECK_GC(56);
     // L57: print(said("a") or said("b"))
     str part_operand_3 = bool_values::said("a");  SNK_KEEP(part_operand_3); SNK_CHECK(57);
-    // L57: said("a") or said("b"))
     str value_3;  SNK_KEEP(value_3);
     if (py::len(part_operand_3) != 0) {
         value_3 = part_operand_3;  SNK_KEEP(value_3);
@@ -172,7 +170,6 @@ void main()
     py::print(part_chosen_2);  SNK_CHECK_GC(57);
     // L58: print(said("a") and said("b"), said("") and said("b"))
     str part_operand_4 = bool_values::said("a");  SNK_KEEP(part_operand_4); SNK_CHECK(58);
-    // L58: said("a") and said("b"), said("") and said("b"))
     str value_4;  SNK_KEEP(value_4);
     if (py::len(part_operand_4) != 0) {
         str said_3 = bool_values::said("b");  SNK_CHECK(58);
@@ -183,7 +180,6 @@ void main()
             SNK_DROP(part_operand_4);
     str part_chosen_3 = value_4;  SNK_KEEP(part_chosen_3); SNK_DROP(value_4);
     str part_operand_5 = bool_values::said("");  SNK_KEEP(part_operand_5); SNK_CHECK(58);
-    // L58: said("") and said("b"))
     str value_5;  SNK_KEEP(value_5);
     if (py::len(part_operand_5) != 0) {
         str said_4 = bool_values::said("b");  SNK_CHECK(58);

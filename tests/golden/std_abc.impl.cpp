@@ -16,7 +16,8 @@ import abc;
 
 namespace snk::std_abc {
 
-using py::NotImplementedError, py::list, py::none;
+namespace py = snakehead;
+using py::NotImplementedError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_abc.py";
 

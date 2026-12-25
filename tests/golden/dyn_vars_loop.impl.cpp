@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dyn_vars_loop {
 
-using py::Iterator, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_vars_loop.py";
 
@@ -205,7 +206,6 @@ void snk_h_top()
     Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_name_53_0)) {  SNK_GC_POLL(53);
         dyn_vars_loop::snk_h_set_Zudyn_name_53_0 = true;
-        // L53: name in vars(n):
         Any _dyn_name_53_0_1 = dyn_vars_loop::_dyn_name_53_0;
         dyn_vars_loop::name = py::stored_global<Any>(_dyn_name_53_0_1);
         py::print(dyn_vars_loop::name);  SNK_CHECK(54);
@@ -223,7 +223,6 @@ void snk_h_top()
     Iterator<Any>* generator_2 = tmp_6;  SNK_KEEP(generator_2); SNK_DROP(tmp_6);
     while (generator_2->next(_dyn_v_55_0)) {  SNK_GC_POLL(55);
         dyn_vars_loop::snk_h_set_Zudyn_v_55_0 = true;
-        // L55: v in vars(k).values():
         Any _dyn_v_55_0_1 = dyn_vars_loop::_dyn_v_55_0;
         dyn_vars_loop::v = py::stored_global<Any>(_dyn_v_55_0_1);
         py::print(dyn_vars_loop::v);  SNK_CHECK(56);
@@ -235,7 +234,7 @@ void snk_h_top()
         for (Any _dyn_bad_57_0_item_1 : held) {  SNK_KEEP(_dyn_bad_57_0_item_1); SNK_GC();
             dyn_vars_loop::_dyn_bad_57_0 = _dyn_bad_57_0_item_1;  SNK_POLL(57);
             dyn_vars_loop::snk_h_set_Zudyn_bad_57_0 = true;
-            // L57: bad in (3, "s", [1], None):
+            // L57: bad
             Any _dyn_bad_57_0_1 = dyn_vars_loop::_dyn_bad_57_0;
             dyn_vars_loop::bad = py::stored_global<Any>(_dyn_bad_57_0_1);
             SNK_TRY {

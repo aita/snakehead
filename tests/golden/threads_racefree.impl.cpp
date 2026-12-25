@@ -25,7 +25,8 @@ import time;
 
 namespace snk::threads_racefree {
 
-using py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_racefree.py";
 

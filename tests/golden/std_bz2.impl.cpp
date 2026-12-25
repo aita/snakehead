@@ -19,8 +19,9 @@ import random;
 
 namespace snk::std_bz2 {
 
+namespace py = snakehead;
 using py::EOFError, py::Exception, py::Int, py::OSError, py::Optional, py::OverflowError,
-        py::ValueError, py::list;
+        py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_bz2.py";
 
@@ -85,7 +86,6 @@ void main()
     for (std::int64_t ZuZu17_18 = 0; ZuZu17_18 < 30000; ) {  SNK_GC_POLL(17);
         const std::int64_t ZuZu17_18_end_1 = py::range_block_end(ZuZu17_18, 30000, 1);
         for (; ZuZu17_18 < ZuZu17_18_end_1; ZuZu17_18++) {  SNK_GC();
-            // L17: [rng.randrange(256) for _ in range(30000)])
             Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);  SNK_CHECK(17);
             comp.append(randrange_1);
         }
@@ -121,8 +121,6 @@ void main()
             //         7001)]) + c.flush()
             bytes snk_u_4 = py::bytes_literal<"">();  SNK_KEEP(snk_u_4);
             list<bytes> comp_2;  SNK_KEEP(comp_2);
-            // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
-            //         c.flush()
             Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
             Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
             std::int64_t at_a_1 = 0;
@@ -136,8 +134,6 @@ void main()
                 Int at_big_1;  SNK_KEEP(at_big_1);
                 for (; at_range_1_2.next(at_big_1); ) {
                             SNK_KEEP(at_big_1); SNK_KEEP_MOVED(at_range_1_2); SNK_GC_POLL(24);
-                    // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
-                    //         c.flush()
                     bytes compress_1 = c->compress(data.slice(at_big_1, at_big_1.value() + 7001));
                             SNK_CHECK(24);
                     comp_2.append(compress_1);
@@ -146,8 +142,6 @@ void main()
                 for (std::int64_t at_2 = at_a_1; at_2 < at_b_1; ) {  SNK_GC_POLL(24);
                     const std::int64_t at_end_1 = py::range_block_end(at_2, at_b_1, 7001);
                     for (; at_2 < at_end_1; at_2 += 7001) {  SNK_GC();
-                        // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data),
-                        //         7001)]) + c.flush()
                         bytes compress_2 = c->compress(data.slice(at_2, at_2 + 7001));
                                 SNK_CHECK(24);
                         comp_2.append(compress_2);

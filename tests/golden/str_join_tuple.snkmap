@@ -3,9 +3,9 @@ file str_join_tuple.cppm str_join_tuple.py
 0 18 main()
 file str_join_tuple.impl.cpp str_join_tuple.py
 0 18 main()
-23 4 def listed(first: str, *rest: str) -> str:
-31 5 return ",".join(rest) + "".join(("<", first, ">")) + "-".join((first,)) + "+".join((*rest, "z"))
-f 24 45 4 listed
+24 4 def listed(first: str, *rest: str) -> str:
+32 5 return ",".join(rest) + "".join(("<", first, ">")) + "-".join((first,)) + "+".join((*rest, "z"))
+f 25 45 4 listed
 48 8 def joined(t: tuple[str, ...]) -> str:
 53 9 return "+".join(t) or "(none)"
 f 49 57 8 joined

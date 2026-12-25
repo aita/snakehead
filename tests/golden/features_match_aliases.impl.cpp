@@ -24,6 +24,9 @@ import snakehead;
 
 namespace snk::features_match_aliases {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "features_match_aliases.py";
 
 // (the __init__ @dataclass generates)
@@ -156,7 +159,7 @@ str mapping(dict<str, Int> d)
     SNK_ROOTS(d, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2, (dict<str, Int>) rest, (str) value_1);
 
-    // L91: {"kind": 1, **rest}:
+    // L91: {"kind": 1, **rest}
     bool and_1 = d.contains("kind");  SNK_GC();
     if (and_1) {
         Int item_1{};
@@ -165,6 +168,7 @@ str mapping(dict<str, Int> d)
     }
     if (and_1) {
         dict<str, Int> comp;  SNK_KEEP(comp);
+        // L91: {"kind": 1, **rest}
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -178,7 +182,7 @@ str mapping(dict<str, Int> d)
         dict<str, Int> rest = comp;  SNK_KEEP(rest); SNK_DROP(comp);
         return py::format("kind1 ", py::len(rest));
     } else if (d.contains("kind")) {
-        // L93: k}:
+        // L93: k
         Int item_2{};
         SNK_REQUIRE(d.item("kind", item_2), 93);
         Int k = item_2;

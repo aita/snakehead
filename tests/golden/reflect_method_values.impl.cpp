@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::reflect_method_values {
 
-using py::AttributeError, py::TypeError, py::dict, py::fn;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::TypeError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "reflect_method_values.py";
 
@@ -52,17 +53,14 @@ void run(Counter* c, list<str> ops)
         if (rmeth_name == "bump") {
             rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);  SNK_KEEP(rmeth_value);
         } else if (rmeth_name == "n") {
-            // L18: reflect.method(c, op, int, int)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' is not a method"))), 18);
         } else if (rmeth_name == "name") {
-            // L18: reflect.method(c, op, int, int)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("method 'name' of '",
                     py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (int) -> int"))), 18);
         } else {
-            // L18: reflect.method(c, op, int, int)
             SNK_RAISE(py::exception_with<AttributeError>(
                     py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' object has no attribute '", rmeth_name, "'"))), 18);
@@ -94,19 +92,16 @@ void main()
     Counter* rmeth_obj = c;  SNK_KEEP(rmeth_obj);
     str rmeth_name = "name";  SNK_KEEP(rmeth_name);
     if (rmeth_name == "bump") {
-        // L29: reflect.method(c, "name", str)}
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("method 'bump' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a () -> str"))), 29);
     } else if (rmeth_name == "n") {
-        // L29: reflect.method(c, "name", str)}
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a method"))), 29);
     } else if (rmeth_name == "name") {
         rmeth_value = py::bind_method(rmeth_obj, &Counter::name);  SNK_KEEP(rmeth_value); SNK_GC();
     } else {
-        // L29: reflect.method(c, "name", str)}
         SNK_RAISE(py::exception_with<AttributeError>(
                 py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' object has no attribute '", rmeth_name, "'"))), 29);

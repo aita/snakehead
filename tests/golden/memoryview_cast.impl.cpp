@@ -22,8 +22,9 @@ import snakehead_memoryview;
 
 namespace snk::memoryview_cast {
 
-using py::Exception, py::IndexError, py::Optional, py::TypeError, py::ValueError, py::list,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Optional, py::TypeError, py::ValueError,
+        py::bytearray, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "memoryview_cast.py";
 
@@ -70,7 +71,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 30, Any);
 
-    // L30: c[i])
+    // L30: c[i]
     Int _item_1 = c->value->_item(i->value);  SNK_CHECK(30);
     return py::box(_item_1);
 }
@@ -226,7 +227,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((Int) index_1);
 
-    // L42: c.index(-5))
+    // L42: c.index(-5)
     Int index_1 = c->index(-5, 0, Optional<Int>{py::nothing});  SNK_KEEP(index_1); SNK_CHECK_GC(42);
     return py::box(index_1);
 }
@@ -235,7 +236,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
-    // L43: c.index(c[1], 2))
+    // L43: c.index(c[1], 2)
     Int _item_1 = c->_item(1);  SNK_CHECK(43);  SNK_ROOTS((Int) index_1);
     Int index_1 = c->index(_item_1, 2, Optional<Int>{py::nothing});
             SNK_KEEP(index_1); SNK_CHECK_GC(43);
@@ -378,7 +379,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 48, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) cast_1, (Any) tmp_1);
 
-    // L48: c.cast("H"))
+    // L48: c.cast("H")
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->cast("H");
             SNK_KEEP(cast_1); SNK_CHECK_GC(48);
     Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(48);
@@ -390,7 +391,7 @@ Any lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 49, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) cast_1, (Any) tmp_1);
 
-    // L49: c.cast("I"))
+    // L49: c.cast("I")
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->cast("I");
             SNK_KEEP(cast_1); SNK_CHECK_GC(49);
     Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(49);
@@ -402,7 +403,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 50, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) _part_1, (Any) tmp_1);
 
-    // L50: v[1:].cast("I"))
+    // L50: v[1:].cast("I")
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
             SNK_KEEP(_part_1); SNK_CHECK_GC(50);
@@ -417,7 +418,7 @@ Any lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 52, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) cast_1, (Any) tmp_1);
 
-    // L52: v.cast(code))
+    // L52: v.cast(code)
     ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast(code->value);
             SNK_KEEP(cast_1); SNK_CHECK_GC(52);
     Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(52);
@@ -464,7 +465,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Int) store_1);
 
-    // L64: store(c, 0, low - 1))
+    // L64: store(c, 0, low - 1)
     Int store_1 = memoryview_cast::store(c->value, 0, low->value - 1);
             SNK_KEEP(store_1); SNK_CHECK_GC(64);
     return py::box(store_1);
@@ -474,7 +475,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Int) store_1);
 
-    // L65: store(c, 0, high + 1))
+    // L65: store(c, 0, high + 1)
     Int store_1 = memoryview_cast::store(c->value, 0, high->value + 1);
             SNK_KEEP(store_1); SNK_CHECK_GC(65);
     return py::box(store_1);
@@ -484,7 +485,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 66, Any);
 
-    // L66: store(c, len(c), high + 1))
+    // L66: store(c, len(c), high + 1)
     ::snk::snakehead_memoryview::memoryview* v = c->value;
     Int _len_1 = c->value->snk_u_ZuZulen_Zu();  SNK_CHECK(66);  SNK_ROOTS((Int) store_1);
     Int store_1 = memoryview_cast::store(v, _len_1, high->value + 1);
@@ -496,7 +497,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
-    // L67: store(c, len(c), 0))
+    // L67: store(c, len(c), 0)
     ::snk::snakehead_memoryview::memoryview* v = c->value;
     Int _len_1 = c->value->snk_u_ZuZulen_Zu();  SNK_CHECK(67);  SNK_ROOTS((Int) store_1);
     Int store_1 = memoryview_cast::store(v, _len_1, 0);  SNK_KEEP(store_1); SNK_CHECK_GC(67);
@@ -507,7 +508,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 73, Any);  SNK_ROOTS((Int) put_1);
 
-    // L73: put(c, b"abcd"))
+    // L73: put(c, b"abcd")
     Int put_1 = memoryview_cast::put(c->value,
             std::variant<bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>,
             py::bytes_literal<"abcd">()});  SNK_KEEP(put_1); SNK_CHECK_GC(73);
@@ -518,7 +519,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
-    // L74: put(c, memoryview(b"abcd").cast("i")))
+    // L74: put(c, memoryview(b"abcd").cast("i"))
     ::snk::snakehead_memoryview::memoryview* v = c->value;
             SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
@@ -539,7 +540,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 75, Any);
 
-    // L75: put(c, memoryview(b"abcd")))
+    // L75: put(c, memoryview(b"abcd"))
     ::snk::snakehead_memoryview::memoryview* v = c->value;
             SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
@@ -558,7 +559,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 76, Any);
 
-    // L76: put(c, memoryview(b"abcdefgh").cast("I")))
+    // L76: put(c, memoryview(b"abcdefgh").cast("I"))
     ::snk::snakehead_memoryview::memoryview* v = c->value;
             SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
@@ -579,7 +580,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Int) store_1);
 
-    // L78: store(ro, 0, 1))
+    // L78: store(ro, 0, 1)
     Int store_1 = memoryview_cast::store(ro, 0, 1);  SNK_KEEP(store_1); SNK_CHECK_GC(78);
     return py::box(store_1);
 }
@@ -588,7 +589,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 80, Any);
 
-    // L80: c[0])
+    // L80: c[0]
     Int _item_1 = c->value->_item(0);  SNK_CHECK(80);
     return py::box(_item_1);
 }
@@ -598,7 +599,7 @@ Any lambda_closure_17::operator()()
     SNK_DEF("<lambda>", 81, Any);
     SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) cast_1, (Any) tmp_1);
 
-    // L81: c.cast("B"))
+    // L81: c.cast("B")
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->value->cast("B");
             SNK_KEEP(cast_1); SNK_CHECK_GC(81);
     Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(81);
@@ -626,6 +627,8 @@ void stores(bytearray a)
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(v); SNK_CHECK_GC(56);
+    // L57: for code, bits, signed in (("b", 8, True), ("H", 16, False), ("h", 16, True), ("I", 32,
+    //         False), ("i", 32, True), ("Q", 64, False), ("q", 64, True)):
     {
         auto&& held = list<std::tuple<str, Int, bool>>{std::tuple<str, Int, bool>{"b", 8, true},
                 std::tuple<str, Int, bool>{"H", 16, false},
@@ -726,7 +729,7 @@ Any lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Int) _hash_1);
 
-    // L92: hash(one))
+    // L92: hash(one)
     Int _hash_1 = one->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(92);
     return py::box(py::hash_result(_hash_1));
 }

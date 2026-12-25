@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::sort_key_fault {
 
-using py::BaseException, py::IndexError, py::ZeroDivisionError, py::fn, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::IndexError, py::Int, py::ZeroDivisionError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "sort_key_fault.py";
 
@@ -49,7 +51,7 @@ Int lambda_closure_0::operator()(Int v)
 {
     SNK_DEF("<lambda>", 32, Int);
 
-    // L32: [1, 2][v], reverse=True)
+    // L32: [1, 2][v]
     Int item_1{};
     SNK_REQUIRE((list<Int>{1, 2}.item(v, item_1)), 32);
     return item_1;
@@ -59,7 +61,7 @@ str lambda_closure_1::operator()(str v)
 {
     SNK_DEF("<lambda>", 37, str);
 
-    // L37: v + str(10 // (len(v) - 2)))
+    // L37: v + str(10 // (len(v) - 2))
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(py::floordiv64(10, py::len(v).value() - 2, floordiv64_1), 37);
     return py::format(v, floordiv64_1);

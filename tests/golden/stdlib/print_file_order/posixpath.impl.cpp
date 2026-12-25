@@ -29,7 +29,8 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-using py::Exception, py::OSError, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::str;
 
 // L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is

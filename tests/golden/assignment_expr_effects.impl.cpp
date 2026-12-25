@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::assignment_expr_effects {
 
-using py::NameError, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::NameError, py::fn, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_effects.py";
 

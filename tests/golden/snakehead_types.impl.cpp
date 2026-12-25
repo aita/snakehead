@@ -16,7 +16,8 @@ import heapq;
 
 namespace snk::snakehead_types {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::ValueError, py::list, py::none, py::str;
 
 // L13: def __enter__(self) -> i32:
 SNK_SMALL std::int32_t Quiet::enter_()

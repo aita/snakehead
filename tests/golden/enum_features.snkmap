@@ -3,58 +3,58 @@ file enum_features.cppm enum_features.py
 0 98 main()
 file enum_features.impl.cpp enum_features.py
 0 98 main()
-32 61 def describe(p: Perm) -> str:
-37 62 out = ""
-39 63 for m in Perm:
-42 64 n = m.name
-43 65 if m in p:
-44 66 out += n if n is not None else "?"
-49 67 return out
-f 33 50 61 describe
-53 70 def main() -> None:
-57 71 rw = Perm.R | Perm.W
-68 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
-70 73 rx = Perm.X | Perm.R
-71 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
-73 75 none = rw & Perm.X
-74 76 print(none, repr(none), none.name, bool(none), bool(rw))
-76 77 if not none:
-77 78 print("empty")
-80 79 perms = [p for p in Perm]
-89 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
-98 81 names = [m.name for m in Perm]
-107 82 print(describe(rx), describe(Perm.RW), names)
-111 83 flags = {Perm.R: "read", rw: "read-write"}
-114 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
-118 85 m = Mode.A | Mode.C
-121 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
-145 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
-147 88 colors = [c for c in Color]
-155 89 crimson = Color.CRIMSON
-158 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-168 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-175 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-181 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-193 94 print(Perm(8))
-f 54 198 70 main
-201 29 def parse(s: str) -> "Color":
-206 30 return Color[s.upper()]
-f 202 212 29 Color_parse
-215 33 def first(cls) -> "Color":
-219 34 for c in cls:
-220 35 return c
-222 36 return cls.RED
-f 216 223 33 Color_first
-226 39 def count(cls) -> int:
-228 40 return len(cls)
-232 43 def warm(self) -> bool:
-234 44 return self is Color.RED
-238 46 def mix(self, other: "Color") -> str:
-242 47 return self.name + "+" + other.name
-f 239 243 46 Color_mix
-246 54 def __str__(self) -> str:
-250 55 return self.name.lower()
-f 247 251 54 Suit_str_
-254 57 def __repr__(self) -> str:
-258 58 return "Suit(" + self.value + ")"
-f 255 259 57 Suit_repr_
+33 61 def describe(p: Perm) -> str:
+38 62 out = ""
+40 63 for m in Perm:
+43 64 n = m.name
+44 65 if m in p:
+45 66 out += n if n is not None else "?"
+50 67 return out
+f 34 51 61 describe
+54 70 def main() -> None:
+58 71 rw = Perm.R | Perm.W
+69 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
+71 73 rx = Perm.X | Perm.R
+72 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
+74 75 none = rw & Perm.X
+75 76 print(none, repr(none), none.name, bool(none), bool(rw))
+77 77 if not none:
+78 78 print("empty")
+81 79 perms = [p for p in Perm]
+90 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
+99 81 names = [m.name for m in Perm]
+108 82 print(describe(rx), describe(Perm.RW), names)
+112 83 flags = {Perm.R: "read", rw: "read-write"}
+115 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
+119 85 m = Mode.A | Mode.C
+122 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
+146 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
+148 88 colors = [c for c in Color]
+156 89 crimson = Color.CRIMSON
+159 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
+169 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+176 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+182 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+194 94 print(Perm(8))
+f 55 199 70 main
+202 29 def parse(s: str) -> "Color":
+207 30 return Color[s.upper()]
+f 203 213 29 Color_parse
+216 33 def first(cls) -> "Color":
+220 34 for c in cls:
+221 35 return c
+223 36 return cls.RED
+f 217 224 33 Color_first
+227 39 def count(cls) -> int:
+229 40 return len(cls)
+233 43 def warm(self) -> bool:
+235 44 return self is Color.RED
+239 46 def mix(self, other: "Color") -> str:
+243 47 return self.name + "+" + other.name
+f 240 244 46 Color_mix
+247 54 def __str__(self) -> str:
+251 55 return self.name.lower()
+f 248 252 54 Suit_str_
+255 57 def __repr__(self) -> str:
+259 58 return "Suit(" + self.value + ")"
+f 256 260 57 Suit_repr_

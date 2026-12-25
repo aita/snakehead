@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::names_of_classes {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "names_of_classes.py";
 

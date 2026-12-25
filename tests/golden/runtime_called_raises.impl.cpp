@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::runtime_called_raises {
 
-using py::BaseException, py::dict, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "runtime_called_raises.py";
 
@@ -183,7 +184,7 @@ bool lambda_closure_0::operator()(K* left, K* right)
 {
     SNK_DEF("<lambda>", 136, bool);
 
-    // L136: s.sort()
+    // L136: ks.sort()
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(136);
     return _lt_1;
 }
@@ -192,7 +193,7 @@ bool lambda_closure_1::operator()(K* left, K* right)
 {
     SNK_DEF("<lambda>", 140, bool);
 
-    // L140: in(ks))
+    // L140: min(ks)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(140);
     return _lt_1;
 }

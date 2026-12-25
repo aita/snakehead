@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::expandtabs_overflow {
 
+namespace py = snakehead;
 using py::OverflowError, py::str;
 
 constexpr const char* snk_file_ = "expandtabs_overflow.py";

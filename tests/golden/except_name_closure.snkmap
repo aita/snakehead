@@ -4,71 +4,71 @@ file except_name_closure.cppm except_name_closure.py
 42 23 fs.append(lambda: str(e))
 54 38 def g() -> str:
 file except_name_closure.impl.cpp except_name_closure.py
-25 10 def g() -> str:
-30 11 return repr(e)
-f 26 34 10 g
-37 6 def ret_closure() -> Callable[[], str]:
-45 7 try:
-47 8 raise KeyError("k")
-l 46 48
-49 9 except KeyError as e:
-52 10 def g() -> str:
-54 12 print(g())
-56 13 return g
-l 52 58
-59 9 except KeyError as e:
-l 59 60
-l 49 63
-64 7 try:
-f 38 65 6 ret_closure
-67 23 fs.append(lambda: str(e))
-f 68 76 23 <lambda>
-79 16 def lam() -> list[str]:
-85 17 out: list[str] = []
-86 18 fs: list[Callable[[], str]] = []
-87 19 for i in range(2):
-90 20 try:
-92 21 raise ValueError(str(i))
-l 91 93
-94 22 except ValueError as e:
-97 23 fs.append(lambda: str(e))
-99 24 out.append(fs[-1]())
-l 97 101
-102 22 except ValueError as e:
-l 102 103
-l 94 104
-108 25 for f in fs:
-109 26 try:
-111 27 out.append(f())
-l 110 113
-115 29 out.append(str(ex))
-l 114 117
-119 30 return out
-f 80 120 16 lam
-122 38 def g() -> str:
-127 39 return str(e) + s
-f 123 131 38 g
-134 33 def direct() -> str:
-141 34 try:
-143 35 raise ValueError("d")
-l 142 144
-145 36 except ValueError as e:
-148 37 s = str(e)
-149 38 def g() -> str:
-151 40 t = g() + str(e)
-l 148 154
-155 36 except ValueError as e:
-l 155 156
-l 145 157
-158 41 return t
-f 135 159 33 direct
-162 44 g = ret_closure()
-172 45 try:
-174 46 print(g())
-l 173 176
-178 48 print("NE", ex)
-l 177 180
-182 49 print(lam())
-185 50 print(direct())
-f 163 187 1 <module>
-191 44 g = ret_closure()
+26 10 def g() -> str:
+31 11 return repr(e)
+f 27 35 10 g
+38 6 def ret_closure() -> Callable[[], str]:
+46 7 try:
+48 8 raise KeyError("k")
+l 47 49
+50 9 except KeyError as e:
+53 10 def g() -> str:
+55 12 print(g())
+57 13 return g
+l 53 59
+60 9 except KeyError as e:
+l 60 61
+l 50 64
+65 7 try:
+f 39 66 6 ret_closure
+68 23 fs.append(lambda: str(e))
+f 69 77 23 <lambda>
+80 16 def lam() -> list[str]:
+86 17 out: list[str] = []
+87 18 fs: list[Callable[[], str]] = []
+88 19 for i in range(2):
+91 20 try:
+93 21 raise ValueError(str(i))
+l 92 94
+95 22 except ValueError as e:
+98 23 fs.append(lambda: str(e))
+100 24 out.append(fs[-1]())
+l 98 102
+103 22 except ValueError as e:
+l 103 104
+l 95 105
+109 25 for f in fs:
+110 26 try:
+112 27 out.append(f())
+l 111 114
+116 29 out.append(str(ex))
+l 115 118
+120 30 return out
+f 81 121 16 lam
+123 38 def g() -> str:
+128 39 return str(e) + s
+f 124 132 38 g
+135 33 def direct() -> str:
+142 34 try:
+144 35 raise ValueError("d")
+l 143 145
+146 36 except ValueError as e:
+149 37 s = str(e)
+150 38 def g() -> str:
+152 40 t = g() + str(e)
+l 149 155
+156 36 except ValueError as e:
+l 156 157
+l 146 158
+159 41 return t
+f 136 160 33 direct
+163 44 g = ret_closure()
+173 45 try:
+175 46 print(g())
+l 174 177
+179 48 print("NE", ex)
+l 178 181
+183 49 print(lam())
+186 50 print(direct())
+f 164 188 1 <module>
+192 44 g = ret_closure()

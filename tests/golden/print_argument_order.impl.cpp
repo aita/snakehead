@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::print_argument_order {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "print_argument_order.py";
 
 // L7: def __init__(self, n: int) -> None:

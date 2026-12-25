@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_vars {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 
 // L10: def __init__(self, text: str) -> None:
 SNK_SMALL void Note::init_(str text)
@@ -391,7 +392,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 198, void);
 
-    // L198: say(BY_LAMBDA[0].text)),
+    // L198: say(BY_LAMBDA[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_LAMBDA).item(0, item_1), 198);  SNK_ROOTS(item_1);
     threads_vars::say(py::load(item_1->text));  SNK_DROP(item_1); SNK_CHECK_GC(198);

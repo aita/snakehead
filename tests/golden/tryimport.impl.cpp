@@ -21,7 +21,8 @@ import pkg.slow;
 
 namespace snk::tryimport {
 
-using py::Any, py::dict, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "tryimport.py";
 

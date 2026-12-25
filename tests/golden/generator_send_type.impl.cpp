@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::generator_send_type {
 
-using py::TypeError, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::TypeError, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "generator_send_type.py";

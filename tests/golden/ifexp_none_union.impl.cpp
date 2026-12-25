@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::ifexp_none_union {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "ifexp_none_union.py";

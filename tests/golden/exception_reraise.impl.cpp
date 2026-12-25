@@ -18,8 +18,9 @@ import snakehead;
 
 namespace snk::exception_reraise {
 
-using py::AttributeError, py::BaseException, py::IndexError, py::KeyError, py::LookupError,
-        py::RuntimeError, py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Exception, py::IndexError, py::KeyError,
+        py::LookupError, py::RuntimeError, py::ValueError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "exception_reraise.py";
 

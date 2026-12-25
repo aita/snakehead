@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::optional_equals_none {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "optional_equals_none.py";
 

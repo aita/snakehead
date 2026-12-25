@@ -17,6 +17,8 @@ import math;
 
 namespace snk::std_math_fma {
 
+namespace py = snakehead;
+
 constexpr const char* snk_file_ = "std_math_fma.py";
 
 // L8: def main() -> None:

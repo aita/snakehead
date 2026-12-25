@@ -33,6 +33,9 @@ import traceback;
 
 namespace snk::concurrent::futures::_base {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::str;
+
 // ../../stdlib/concurrent/futures/_base.py's top, which the initialisation runs.
 void snk_h_top()
 {

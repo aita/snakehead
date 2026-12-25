@@ -489,6 +489,10 @@ and runtime_raises_ (call : bcpp) =
      or an array of another item; a change of length while ffi.from_buffer lends it *)
   | _ when prefix "snakehead::array_" ->
     [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
+  (* a library opened while the program runs (ffi.dlopen): ffi.error is an Exception of cffi's own *)
+  | _ when prefix "snakehead::ffi::dlopen" -> [ find "OSError"; type_error; unicode_encode; find "MemoryError" ]
+  | "snakehead::ffi::dlclose" -> [ exc ]
+  | _ when prefix "snakehead::ffi::library_function" -> [ exc; find "MemoryError" ]
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
@@ -1159,9 +1163,10 @@ let note_held_texts (bodies : stmt list list) =
     | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
     | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
     | _ -> () in
-  let rec block b = List.iter (iter_stmt (fun s ->
+  (* (iter_stmt visits the comprehensions' statements too) *)
+  let block b = List.iter (iter_stmt (fun s ->
       (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
-      List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
+      List.iter (iter_expr made) (stmt_exprs s))) b in
   List.iter block bodies;
   if !logs then List.iter arg !boxed;
   (* (a held class's bases too: it may have its text from one of them) *)

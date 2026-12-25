@@ -3,45 +3,45 @@ file unpack_other_types.cppm unpack_other_types.py
 56 15 class A:
 64 19 class B(A):
 file unpack_other_types.impl.cpp unpack_other_types.py
-30 6 def f(a: int | None, b: int | None) -> None:
-36 7 if a is not None:
-38 8 a, b = b, a
-44 9 print(a, b)
-46 10 if a is not None and b is not None:
-47 11 (a, b), c = (b, a), a
-55 12 print(a, b, c)
-f 31 57 6 f
-60 23 def g(p: A) -> A:
-64 24 if isinstance(p, B):
-66 25 p, q = A(), p
-69 26 print(type(q).__name__)
-71 27 return p
-f 61 72 23 g
-75 36 def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
-79 37 n = 5
-80 38 if isinstance(s, int):
-82 39 n, s = s, "was int"
-87 40 print(n, s)
-89 41 x, n = n, 7
-96 42 print(x > 1, n)
-98 43 s, t = xs[0]
-102 44 print(s, t)
-103 45 s, (n, x) = "k", (n + 1, 2)
-114 46 print(s, n, x == 2.0)
-115 47 if isinstance(s, str):
-117 48 s, n = len(s), n
-121 49 print(s, n)
-f 76 123 36 h
-126 30 f(1, None)
-134 31 f(None, 2)
-135 32 f(1, 2)
-137 33 print(type(g(A())).__name__, type(g(B())).__name__)
-143 52 h(3, 1.5, [(8, "e")])
-145 53 h("z", 1.5, [(8, "e")])
-147 54 o: int | None = None
-148 55 w: int | None = 3
-149 56 if w is not None:
-151 57 o, w = w, o
-160 58 print(o, w)
-f 127 162 1 <module>
-166 30 f(1, None)
+31 6 def f(a: int | None, b: int | None) -> None:
+37 7 if a is not None:
+39 8 a, b = b, a
+45 9 print(a, b)
+47 10 if a is not None and b is not None:
+48 11 (a, b), c = (b, a), a
+56 12 print(a, b, c)
+f 32 58 6 f
+61 23 def g(p: A) -> A:
+65 24 if isinstance(p, B):
+67 25 p, q = A(), p
+70 26 print(type(q).__name__)
+72 27 return p
+f 62 73 23 g
+76 36 def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
+80 37 n = 5
+81 38 if isinstance(s, int):
+83 39 n, s = s, "was int"
+88 40 print(n, s)
+90 41 x, n = n, 7
+97 42 print(x > 1, n)
+99 43 s, t = xs[0]
+103 44 print(s, t)
+104 45 s, (n, x) = "k", (n + 1, 2)
+115 46 print(s, n, x == 2.0)
+116 47 if isinstance(s, str):
+118 48 s, n = len(s), n
+122 49 print(s, n)
+f 77 124 36 h
+127 30 f(1, None)
+135 31 f(None, 2)
+136 32 f(1, 2)
+138 33 print(type(g(A())).__name__, type(g(B())).__name__)
+144 52 h(3, 1.5, [(8, "e")])
+146 53 h("z", 1.5, [(8, "e")])
+148 54 o: int | None = None
+149 55 w: int | None = 3
+150 56 if w is not None:
+152 57 o, w = w, o
+161 58 print(o, w)
+f 128 163 1 <module>
+167 30 f(1, None)

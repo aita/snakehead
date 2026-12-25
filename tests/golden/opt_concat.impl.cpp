@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::opt_concat {
 
-using py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::ValueError, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void Name::init_(str first, str last)

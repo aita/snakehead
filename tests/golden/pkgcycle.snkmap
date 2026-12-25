@@ -2,13 +2,13 @@ snakehead-sourcemap 1
 file pc.cppm pc/__init__.py
 file pc.impl.cpp pc/__init__.py
 file pc.b.impl.cpp pc/b.py
-24 7 def load() -> int:
-28 8 from pc.a import LIMIT
-48 9 return LIMIT
-f 25 49 7 load
-52 12 def read() -> int:
-57 13 return a.LIMIT
-f 53 67 12 read
+25 7 def load() -> int:
+29 8 from pc.a import LIMIT
+49 9 return LIMIT
+f 26 50 7 load
+53 12 def read() -> int:
+58 13 return a.LIMIT
+f 54 67 12 read
 70 2 from pc import a
 76 4 print("b: start")
 78 16 try:
@@ -25,23 +25,23 @@ l 90 91
 f 71 93 1 <module>
 97 2 from pc import a
 file pc.a.impl.cpp pc/a.py
-23 2 from pc import b
-30 4 LIMIT: int = 7
-33 5 print("a: end", b.load(), b.read())
-f 24 39 1 <module>
-43 2 from pc import b
+26 2 from pc import b
+33 4 LIMIT: int = 7
+36 5 print("a: end", b.load(), b.read())
+f 27 42 1 <module>
+46 2 from pc import b
 file pkgcycle.cppm pkgcycle.py
 0 14 main()
 file pkgcycle.impl.cpp pkgcycle.py
 0 14 main()
-29 9 def main() -> None:
-34 10 print("main", pc.a.LIMIT, b.load(), b.read())
-f 30 37 9 main
-40 5 import pc.a
-45 6 from pc import b
-f 41 46 1 <module>
-50 5 import pc.a
-64 9 def main() -> None:
-69 14 main()
+30 9 def main() -> None:
+35 10 print("main", pc.a.LIMIT, b.load(), b.read())
+f 31 38 9 main
+41 5 import pc.a
+46 6 from pc import b
+f 42 47 1 <module>
+51 5 import pc.a
+65 9 def main() -> None:
+70 14 main()
 file pc.b.cycle_.cppm pc/b.py
 file pc.b.cycle_.cppm pc/a.py

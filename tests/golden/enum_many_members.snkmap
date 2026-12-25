@@ -5,43 +5,43 @@ file enum_many_members.cppm enum_many_members.py
 224 103 def texts() -> Iterator[str]:
 253 117 def wide() -> Iterator[int]:
 file enum_many_members.impl.cpp enum_many_members.py
-30 94 def __init__(self, n: int) -> None:
-32 95 self.n = n
-48 99 for e in E:
-54 100 yield e
-c 39 63 98 walk
-102 104 for s in S:
-108 105 yield s.value
-114 106 for t in ("t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16", "t17", "t18", "t19", "t20", "t21", "t22", "t23", "t24", "t25", "t26", "t27", "t28", "t29", "t30", "t31", "t32", "t33", "t34", "t35", "t36", "t37", "t38", "t39"):
-164 107 yield t
-c 93 173 103 texts
-212 118 ps = (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39))
-235 119 yield ps[0].n
-244 120 a = ps
-246 121 yield a[39].n
-255 122 print(len(ps), ps[3].n)
-c 203 264 117 wide
-291 110 def objs() -> int:
-295 111 k = 0
-296 112 for p in (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39)):
-317 113 k += p.n
-320 114 return k
-f 292 321 110 objs
-326 125 def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]:
-330 126 q = (str("t0"), str("t1"), str("t2"), str("t3"), str("t4"), str("t5"), str("t6"), str("t7"), str("t8"), str("t9"), str("t10"), str("t11"), str("t12"), str("t13"), str("t14"), str("t15"), str("t16"), str("t17"), str("t18"), str("t19"), str("t20"), str("t21"), str("t22"), str("t23"), str("t24"), str("t25"), str("t26"), str("t27"), str("t28"), str("t29"), str("t30"), str("t31"), str("t32"), str("t33"), str("t34"), str("t35"), str("t36"), str("t37"), str("t38"), str("t39"))
-340 127 return q
-344 130 for e in E:
-370 131 print(e.value, end=" ")
-374 132 print()
-375 133 for i, s in enumerate(S):
-387 134 print(i, s.name, s, end=" ")
-396 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
-423 136 print(len(E), len(S))
-425 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
-449 138 m = many()
-453 139 print(m[0], m[-1], len(m), "t3" in m)
-457 140 for x in reversed([e for e in E]):
-469 141 print(int(x), end=",")
-475 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
-f 345 513 1 <module>
+31 94 def __init__(self, n: int) -> None:
+33 95 self.n = n
+49 99 for e in E:
+55 100 yield e
+c 40 64 98 walk
+103 104 for s in S:
+109 105 yield s.value
+115 106 for t in ("t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16", "t17", "t18", "t19", "t20", "t21", "t22", "t23", "t24", "t25", "t26", "t27", "t28", "t29", "t30", "t31", "t32", "t33", "t34", "t35", "t36", "t37", "t38", "t39"):
+165 107 yield t
+c 94 174 103 texts
+213 118 ps = (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39))
+236 119 yield ps[0].n
+245 120 a = ps
+247 121 yield a[39].n
+256 122 print(len(ps), ps[3].n)
+c 204 265 117 wide
+292 110 def objs() -> int:
+296 111 k = 0
+297 112 for p in (P(0), P(1), P(2), P(3), P(4), P(5), P(6), P(7), P(8), P(9), P(10), P(11), P(12), P(13), P(14), P(15), P(16), P(17), P(18), P(19), P(20), P(21), P(22), P(23), P(24), P(25), P(26), P(27), P(28), P(29), P(30), P(31), P(32), P(33), P(34), P(35), P(36), P(37), P(38), P(39)):
+318 113 k += p.n
+321 114 return k
+f 293 322 110 objs
+327 125 def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str, str]:
+331 126 q = (str("t0"), str("t1"), str("t2"), str("t3"), str("t4"), str("t5"), str("t6"), str("t7"), str("t8"), str("t9"), str("t10"), str("t11"), str("t12"), str("t13"), str("t14"), str("t15"), str("t16"), str("t17"), str("t18"), str("t19"), str("t20"), str("t21"), str("t22"), str("t23"), str("t24"), str("t25"), str("t26"), str("t27"), str("t28"), str("t29"), str("t30"), str("t31"), str("t32"), str("t33"), str("t34"), str("t35"), str("t36"), str("t37"), str("t38"), str("t39"))
+341 127 return q
+345 130 for e in E:
+371 131 print(e.value, end=" ")
+375 132 print()
+376 133 for i, s in enumerate(S):
+388 134 print(i, s.name, s, end=" ")
+397 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
+424 136 print(len(E), len(S))
+426 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
+450 138 m = many()
+454 139 print(m[0], m[-1], len(m), "t3" in m)
+458 140 for x in reversed([e for e in E]):
+470 141 print(int(x), end=",")
+476 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
+f 346 513 1 <module>
 517 130 for e in E:

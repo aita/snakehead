@@ -23,7 +23,9 @@ import itertools;
 
 namespace snk::enum_as_iterable {
 
-using py::dict, py::fn, py::frozenset, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::frozenset, py::list, py::set,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "enum_as_iterable.py";
 
@@ -260,7 +262,6 @@ void snk_h_top()
     // L37: print(list(zip(Color, "abc")), list(zip(Level, Color)))
     list<std::pair<Color, str>> comp_3;  SNK_KEEP(comp_3);
     std::pair<Color, str> elt_3;  SNK_KEEP(elt_3);
-    // L37: zip(Color, "abc")), list(zip(Level, Color)))
     list<Color> comp_4;  SNK_KEEP(comp_4);
     {
         auto&& held_3 = enum_members_(Color{});  SNK_KEEP(held_3); SNK_GC();
@@ -279,7 +280,6 @@ void snk_h_top()
             SNK_DROP(generator_1, elt_3); SNK_CHECK(37);
     list<std::pair<Level, Color>> comp_5;  SNK_KEEP(comp_5);
     std::pair<Level, Color> elt_5;  SNK_KEEP(elt_5);
-    // L37: zip(Level, Color)))
     list<Level> comp_6;  SNK_KEEP(comp_6);
     {
         auto&& held_4 = enum_members_(Level{});  SNK_KEEP(held_4); SNK_GC();
@@ -390,7 +390,6 @@ void snk_h_top()
     // L45: print(list(reversed(Color)), list(enumerate(Level)))
     list<Color> comp_12;  SNK_KEEP(comp_12);
     Color elt_12 = py::unset<Color>();  SNK_KEEP(elt_12);
-    // L45: reversed(Color)), list(enumerate(Level)))
     list<Color> comp_13;  SNK_KEEP(comp_13);
     {
         auto&& held_11 = enum_members_(Color{});  SNK_KEEP(held_11); SNK_GC();
@@ -419,7 +418,6 @@ void snk_h_top()
     //         Color)))
     list<str> comp_15;  SNK_KEEP(comp_15);
     str elt_15;  SNK_KEEP(elt_15);
-    // L46: map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
     fn<str(Color)> snk_u_7 = lambda_closure_2{};  SNK_KEEP(snk_u_7);
     list<Color> comp_16;  SNK_KEEP(comp_16);
     {
@@ -439,7 +437,6 @@ void snk_h_top()
             SNK_DROP(generator_6, elt_15); SNK_CHECK(46);
     list<Color> comp_17;  SNK_KEEP(comp_17);
     Color elt_17 = py::unset<Color>();  SNK_KEEP(elt_17);
-    // L46: filter(lambda c: c.value > 1, Color)))
     fn<bool(Color)> snk_u_9 = lambda_closure_3{};  SNK_KEEP(snk_u_9);
     list<Color> comp_18;  SNK_KEEP(comp_18);
     {
@@ -511,7 +508,6 @@ void snk_h_top()
     py::print(snk_u_11, snk_u_13, snk_u_14);  SNK_GC();
     // L49: print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
     list<Color> part_display;  SNK_KEEP(part_display);
-    // L49: [*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
     list<Color> comp_24;  SNK_KEEP(comp_24);
     {
         auto&& held_20 = enum_members_(Color{});  SNK_KEEP(held_20); SNK_GC();
@@ -521,7 +517,6 @@ void snk_h_top()
     }
     part_display.extend(comp_24);  SNK_DROP(comp_24); SNK_GC();
     list<Color> part_display_2{Color::RED};  SNK_KEEP(part_display_2);
-    // L49: [Color.RED, *Color][1:], [*Level, Level.LOW])
     list<Color> comp_25;  SNK_KEEP(comp_25);
     {
         auto&& held_21 = enum_members_(Color{});  SNK_KEEP(held_21); SNK_GC();
@@ -534,7 +529,6 @@ void snk_h_top()
             py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(snk_u_15); SNK_DROP(part_display_2); SNK_GC();
     list<Level> part_display_3;  SNK_KEEP(part_display_3);
-    // L49: [*Level, Level.LOW])
     list<Level> comp_26;  SNK_KEEP(comp_26);
     {
         auto&& held_22 = enum_members_(Level{});  SNK_KEEP(held_22); SNK_GC();
@@ -672,7 +666,6 @@ void snk_h_top()
     list<Perm> snk_u_20 = comp_37.copy();  SNK_KEEP(snk_u_20); SNK_DROP(comp_37); SNK_GC();
     list<std::pair<Perm, str>> comp_38;  SNK_KEEP(comp_38);
     std::pair<Perm, str> elt_38;  SNK_KEEP(elt_38);
-    // L59: zip(Perm, "xyz")))
     list<Perm> comp_39;  SNK_KEEP(comp_39);
     {
         auto&& held_34 = enum_members_(Perm{});  SNK_KEEP(held_34); SNK_GC();
@@ -693,7 +686,6 @@ void snk_h_top()
     // L60: print(list(map(pair, Color, [1, 2, 3])))
     list<str> comp_40;  SNK_KEEP(comp_40);
     str elt_40;  SNK_KEEP(elt_40);
-    // L60: map(pair, Color, [1, 2, 3])))
     fn<str(Color, Int)> snk_u_22 = enum_as_iterable::pair;  SNK_KEEP(snk_u_22);
     list<Color> comp_41;  SNK_KEEP(comp_41);
     {
@@ -726,7 +718,6 @@ void snk_h_top()
     }
     dict<Color, Int> comp_43;  SNK_KEEP(comp_43);
     std::pair<Color, Int> item61_48;  SNK_KEEP(item61_48);
-    // L61: dict(zip(Color, [7, 8, 9])))
     list<Color> comp_44;  SNK_KEEP(comp_44);
     {
         auto&& held_38 = enum_members_(Color{});  SNK_KEEP(held_38); SNK_GC();
@@ -750,7 +741,6 @@ void snk_h_top()
     //         2))))
     Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
     tuple_of<Color> elt_43 = py::unset<tuple_of<Color>>();  SNK_KEEP(elt_43);
-    // L62: itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
     list<Color> comp_45;  SNK_KEEP(comp_45);
     {
         auto&& held_40 = enum_members_(Color{});  SNK_KEEP(held_40); SNK_GC();
@@ -783,7 +773,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_11, elt_43); SNK_CHECK(62);
     Int len_of_comp_2 = 0;  SNK_KEEP(len_of_comp_2);
     tuple_of<Color> elt_46 = py::unset<tuple_of<Color>>();  SNK_KEEP(elt_46);
-    // L62: itertools.combinations(Color, 2))))
     list<Color> comp_47;  SNK_KEEP(comp_47);
     {
         auto&& held_42 = enum_members_(Color{});  SNK_KEEP(held_42); SNK_GC();
@@ -808,7 +797,6 @@ void snk_h_top()
     // L63: print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     list<Color> comp_48;  SNK_KEEP(comp_48);
     Color elt_48 = py::unset<Color>();  SNK_KEEP(elt_48);
-    // L63: itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     list<Color> comp_49;  SNK_KEEP(comp_49);
     {
         auto&& held_43 = enum_members_(Color{});  SNK_KEEP(held_43); SNK_GC();
@@ -832,7 +820,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(chain_1, elt_48); SNK_PASS();
     list<Level> comp_50;  SNK_KEEP(comp_50);
     Level elt_50 = py::unset<Level>();  SNK_KEEP(elt_50);
-    // L63: itertools.islice(Level, 2)))
     list<Level> comp_51;  SNK_KEEP(comp_51);
     {
         auto&& held_44 = enum_members_(Level{});  SNK_KEEP(held_44); SNK_GC();

@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::field_aug_stores {
 
-using py::fn, py::set;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::fn, py::frozenset, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "field_aug_stores.py";
 

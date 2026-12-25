@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::unpack_other_types {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "unpack_other_types.py";

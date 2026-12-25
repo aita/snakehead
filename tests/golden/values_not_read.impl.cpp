@@ -17,8 +17,9 @@ import snakehead;
 
 namespace snk::values_not_read {
 
-using py::Exception, py::IndexError, py::KeyError, py::ValueError, py::ZeroDivisionError,
-        py::bytearray, py::none, py::set;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::KeyError, py::ValueError, py::ZeroDivisionError,
+        py::bytearray, py::dict, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "values_not_read.py";
 
@@ -194,6 +195,7 @@ void main()
             } SNK_END_TRY
         }
     }
+    // L92: for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{300, 0},
                 std::pair<Int, Int>{300, 9}, std::pair<Int, Int>{3, 9},

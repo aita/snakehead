@@ -25,6 +25,9 @@ import snakehead;
 
 namespace snk::snakehead_sys {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 // (object.__str__: its __repr__)
 str float_info::str_()
 {

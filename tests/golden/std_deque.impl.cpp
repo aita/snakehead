@@ -21,8 +21,9 @@ import collections;
 
 namespace snk::std_deque {
 
-using py::IndexError, py::Iterator, py::Optional, py::RuntimeError, py::ValueError, py::fn,
-        py::list;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Iterator, py::Optional, py::RuntimeError, py::ValueError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "std_deque.py";
 
@@ -498,7 +499,6 @@ void main()
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
     double elt_2;
-    // L179: fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     Iterator<double>* _iter_1 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -522,7 +522,6 @@ void main()
     double max_of_comp = 0.0;
     bool seen_of_comp = false;
     double elt_3;
-    // L179: fs), sorted(fs, reverse=True), list(map(str, fs)))
     Iterator<double>* _iter_2 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -544,7 +543,6 @@ void main()
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<double> comp_2;  SNK_KEEP(comp_2);
     double elt_4;
-    // L179: fs, reverse=True), list(map(str, fs)))
     Iterator<double>* _iter_3 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {
@@ -559,7 +557,6 @@ void main()
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_5;  SNK_KEEP(elt_5);
-    // L179: map(str, fs)))
     fn<str(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* _iter_4 = fs->snk_u_ZuZuiter_Zu();
     Iterator<str>* tmp_3 = py::map_iter(snk_u, _iter_4);

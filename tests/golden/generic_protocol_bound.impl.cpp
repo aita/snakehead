@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generic_protocol_bound {
 
+namespace py = snakehead;
+using py::str;
+
 // L15: def __init__(self, name: str) -> None:
 SNK_SMALL void Resource_::init_(str name)
 {

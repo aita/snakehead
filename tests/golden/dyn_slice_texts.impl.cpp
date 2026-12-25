@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dyn_slice_texts {
 
-using py::Int, py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_slice_texts.py";
 

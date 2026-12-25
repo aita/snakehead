@@ -313,6 +313,39 @@ let low_step (x : expr) =
   | Neg a -> a.ty = TInt
   | _ -> false
 
+(* An operation on machine integers whose result may leave 64 bits: + - *, and // and % by a positive constant.
+   An expression with several of them is computed in 64 bits, each with its overflow test, and in ints of any
+   size from where one fails (snakehead::Wide, docs/design/integers.md section 3). Its other operands are read
+   where they stand: a call among them could run a collection while the C++ expression alone holds a big int. *)
+let rec wide_step (place : Analysis.placement) (x : expr) =
+  let operand y = wide_step place y || constant64 y <> None || (machine64 place y && read_only y) in
+  !Syntax.Int_mode.bigint && (not !Syntax.Int_mode.assert_ranges) && x.ty = TInt && (not (Semantic.Types.int_folded x)) && (not (machine64 place x))
+  && match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult), a, b) -> operand a && operand b
+  | Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> positive_constant b && operand a
+  | _ -> false
+(* a constant of 64 bits *)
+and constant64 (y : expr) =
+  if y.ty = TInt && Semantic.Types.int_folded y then Option.bind (Semantic.Types.const_big y) Syntax.Bigint.to_int64 else None
+and positive_constant (b : expr) = match constant64 b with Some k -> Int64.compare k 0L > 0 | None -> false
+and read_only (y : expr) =
+  match y.e with
+  | Int _ | Local _ | Const _ | Self -> not (Semantic.Effects.expr_fails y)
+  | Field (o, _, _) | Widen o | Neg o -> (not (Semantic.Effects.expr_fails y)) && (not (Semantic.Effects.has_checked_read y)) && read_only o
+  | Call (Builtin { bk = Len; _ }, [ o ], _) -> (match o.ty with TList _ | TStr | TBytes | TDict _ | TSet _ -> read_only o | _ -> false)
+  | Arith (Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor), a, b) -> a.ty = TInt && b.ty = TInt && read_only a && read_only b
+  | Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> a.ty = TInt && positive_constant b && read_only a
+  | _ -> false
+
+(* ... whose value is an int, where more than one operation gains by it *)
+let wide_tree place (x : expr) =
+  wide_step place x && match x.e with Arith (_, a, b) -> wide_step place a || wide_step place b | _ -> false
+
+(* ... // or % of one, whose result is a machine integer *)
+let wide_rest place (x : expr) =
+  x.ty = TInt && (not !Syntax.Int_mode.assert_ranges) && (not (Semantic.Types.int_folded x)) && machine64 place x
+  && match x.e with Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> positive_constant b && wide_step place a | _ -> false
+
 let low_literal (b : Syntax.Bigint.t) =
   need "cstdint";
   Printf.sprintf "%LuULL" (Syntax.Bigint.to_int64_wrapped b)
@@ -552,9 +585,11 @@ let callee_name = function
   | Ctor (c, _) -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
 
-(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators. Keep
-   in sync with Names.member_stems, which escapes a program's names spelled as these. *)
+(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators (a C++ operator takes one
+   operand, with no default: a method that takes more has an ordinary name). Keep in sync with Names.member_stems, which
+   escapes a program's names spelled as these. *)
 let method_cpp_name (m : meth) =
+  let binary = match m.msig.params with [ { pdefault = None; _ } ] -> true | _ -> false in
   match m.mname with
   | "__enter__" -> "enter_"
   | "__exit__" -> "exit_"
@@ -566,10 +601,10 @@ let method_cpp_name (m : meth) =
   | "__hash__" -> "hash_"
   | "__post_init__" -> "post_init_"
   | "__init__" -> "init_"   (* two-phase construction's second phase *)
-  | "__add__" -> "operator+"
-  | "__sub__" -> "operator-"
-  | "__mul__" -> "operator*"
-  | "__truediv__" -> "operator/"
+  | "__add__" when binary -> "operator+"
+  | "__sub__" when binary -> "operator-"
+  | "__mul__" when binary -> "operator*"
+  | "__truediv__" when binary -> "operator/"
   | n -> Semantic.Names.cpp n
 
 (* -- calls ------------------------------------------------------------------------ *)
@@ -1509,6 +1544,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let c = if B.equal m (B.pred (B.pow2 64)) then c else C.Bin ("&", c, C.Id (low_literal m)) in
     if B.fits_int64 m then (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
     else (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)
+  | Arith _ when wide_tree fx.place e -> ([], C.Call (C.Id "snakehead::Int", [ lwide fx sx e ]), KInt)
+  | Arith (op, a, b) when wide_rest fx.place e ->
+    ([], C.Call (C.Id (if op = Syntax.Ast.Mod then "snakehead::mod64" else "snakehead::floordiv64"), [ lwide fx sx a; lwide_constant b ]), KRaw)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
@@ -1559,11 +1597,13 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
               | _ -> C.Call (C.Id "snakehead::rshift", [ as_int_k ca ka; as_int_k cb kb ]) in
             let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e in
             (pre, proven ~line:e.loc.line r call exact, KRaw)
-        | Syntax.Ast.(Add | Sub | Mult) when machine128 fx.place e && machine64 fx.place a && machine64 fx.place b ->
-          (* proven to fit 128 bits, its operands 64: on snakehead::i128, made an int once (a
-             product of two 64-bit values always fits) *)
-          (pre, C.Call (C.Id "snakehead::Int::from_i128",
-                        [ C.Bin (binop_text op, C.Call (C.Id "snakehead::i128", [ to64 ca ka ]), to64 cb kb) ]), KInt)
+        | Syntax.Ast.(Add | Sub | Mult)
+          when machine128 fx.place e && machine64 fx.place a && machine64 fx.place b && (ika = KRaw || ikb = KRaw) ->
+          (* proven to fit 128 bits, its operands 64: done in 64 bits with an overflow test, and in 128
+             only where that fails (snakehead::add64 and the others). Operands that are small ints take
+             the operation on snakehead::Int below, whose one test is of the small word *)
+          let f = match op with Add -> "add64" | Sub -> "sub64" | _ -> "mul64" in
+          (pre, C.Call (C.Id ("snakehead::" ^ f), [ to64 ca ka; to64 cb kb ]), KInt)
         | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor)
           when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
           (* an operand that is a new integer nothing else holds: given back once the result is
@@ -1936,6 +1976,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       (* the u64 itself, rounded once: above 2**63 - 1 too *)
       let pre, c = lexpr fx sx y in
       (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
+    | _ when wide_step fx.place x -> ([], C.Call (C.Id "snakehead::to_float", [ lwide fx sx x ]), KNone)
     | _ ->
       let pre, c, k = lexpr_k fx sx x in
       if k = KInt then (pre, C.Call (C.Id "snakehead::to_float", [ c ]), KNone)
@@ -2030,6 +2071,25 @@ and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
       let pre, c = llow fx sx a in
       (pre, C.Bin ("-", C.Id "0ULL", c), KLow)
     | _ -> assert false)
+
+(* The value of an expression of [wide_step]'s operations as a snakehead::Wide: C++'s operators do them, once one operand
+   of each is a Wide. Nothing in it needs a statement before it (read_only). *)
+and lwide fx sx (x : expr) : C.expr =
+  let operand (y : expr) =
+    if wide_step fx.place y then (lwide fx sx y, true)
+    else match constant64 y, lexpr_k fx sx y with
+      | Some _, _ -> (lwide_constant y, false)
+      | None, ([], c, k) -> (to64 c k, false)
+      | _ -> internal "line %d: an operand of a wide operation that needs a statement" y.loc.line in
+  let wide (c, is_wide) = if is_wide then c else C.Call (C.Id "snakehead::Wide", [ c ]) in
+  match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult) as op, a, b) ->
+    let a = operand a and b = operand b in
+    C.Bin (binop_text op, (if snd b then fst a else wide a), fst b)
+  | Arith (op, a, b) ->
+    C.Call (C.Id (if op = Syntax.Ast.Mod then "snakehead::mod" else "snakehead::floordiv"), [ wide (operand a); lwide_constant b ])
+  | _ -> internal "line %d: no wide operation" x.loc.line
+and lwide_constant (b : expr) = C.Id (int_literal (Option.get (constant64 b)))
 
 (* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
@@ -2160,7 +2220,7 @@ and tested_result fx sx ~text (e : expr) : C.stmt list * C.expr * ik =
   let t = fresh_temp fx "value" in
   match e.e with
   | ToFloat x -> (
-    let pre, c, k = lexpr_k fx sx x in
+    let pre, c, k = if wide_step fx.place x then ([], lwide fx sx x, KInt) else lexpr_k fx sx x in
     if k = KInt then
       (pre @ [ C.s (C.Decl ("double", t, C.Brace [])); require_stmt fx sx (C.Call (C.Id "snakehead::to_float", [ c; C.Id t ])) ], C.Id t, KNone)
     else (pre @ [ C.s (C.Decl ("double", t, C.Eq (C.Call (C.Id "static_cast<double>", [ c ])))) ], C.Id t, KNone))

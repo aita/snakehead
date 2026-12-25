@@ -12,47 +12,47 @@ file format_conversions.cppm format_conversions.py
 f 155 165 54 g
 file format_conversions.impl.cpp format_conversions.py
 0 84 main()
-30 8 def __format__(self, spec: str) -> str:
-35 9 return f"<F{spec}>"
-f 31 36 8 __format__
-39 11 def __str__(self) -> str:
-41 12 return "S"
-45 14 def __repr__(self) -> str:
-47 15 return "R"
-g 51
-57 23 def __repr__(self) -> str:
-59 24 return "Cr"
-63 26 def __format__(self, spec: str) -> str:
-65 27 return "CF"
-g 75
-g 81
-87 34 def __format__(self, spec: str) -> str:
-90 35 return "DF" + spec
-94 43 def __str__(self) -> str:
-96 44 return "Es"
-100 46 def __format__(self, spec: str) -> str:
-102 47 return "EF"
-106 58 def main() -> None:
-131 59 a, b, c = A(), B(), C()
-134 60 w = 5
-136 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
-148 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
-157 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
-161 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
-174 65 print(g(a), g(b))
-177 66 y: A = b
-179 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
-186 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
-192 69 o: A | None = a if w > 2 else None
-193 70 n: A | None = None if w > 2 else a
-194 71 s: str | None = "q" if w > 2 else None
-196 72 u: A | int = a if w > 2 else 3
-199 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
-218 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
-228 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
-235 76 one = {1: a}
-237 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
-244 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-251 79 x = 3
-253 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 107 259 58 main
+31 8 def __format__(self, spec: str) -> str:
+36 9 return f"<F{spec}>"
+f 32 37 8 __format__
+40 11 def __str__(self) -> str:
+42 12 return "S"
+46 14 def __repr__(self) -> str:
+48 15 return "R"
+g 52
+58 23 def __repr__(self) -> str:
+60 24 return "Cr"
+64 26 def __format__(self, spec: str) -> str:
+66 27 return "CF"
+g 76
+g 82
+88 34 def __format__(self, spec: str) -> str:
+91 35 return "DF" + spec
+95 43 def __str__(self) -> str:
+97 44 return "Es"
+101 46 def __format__(self, spec: str) -> str:
+103 47 return "EF"
+107 58 def main() -> None:
+132 59 a, b, c = A(), B(), C()
+135 60 w = 5
+137 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
+149 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
+158 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
+162 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
+175 65 print(g(a), g(b))
+178 66 y: A = b
+180 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
+187 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
+193 69 o: A | None = a if w > 2 else None
+194 70 n: A | None = None if w > 2 else a
+195 71 s: str | None = "q" if w > 2 else None
+197 72 u: A | int = a if w > 2 else 3
+200 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
+219 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
+229 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
+236 76 one = {1: a}
+238 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
+245 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
+252 79 x = 3
+254 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 108 260 58 main

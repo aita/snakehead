@@ -18,7 +18,9 @@ import csv._writer;
 
 namespace snk::std_csv {
 
-using py::Exception, py::Iterator, py::Optional, py::TypeError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError,
+        py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_csv.py";
 
@@ -121,7 +123,6 @@ void read()
     // L29: print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     list<list<str>> comp;  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
-    // L29: csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_4 = ::snk::csv::reader(py::iter_list(list<str>{"a,\"b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -137,7 +138,6 @@ void read()
             SNK_DROP(Reader_snk_iterate_5, elt); SNK_CHECK(29);
     list<list<str>> comp_2;  SNK_KEEP(comp_2);
     list<str> elt_2 = py::unset<list<str>>();  SNK_KEEP(elt_2);
-    // L29: csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_5 = ::snk::csv::reader(py::iter_list(list<str>{"a,b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -159,7 +159,6 @@ void read()
                 // L32: print(list(csv.reader(bad, strict=True)))
                 list<list<str>> comp_3;  SNK_KEEP(comp_3);
                 list<str> elt_3 = py::unset<list<str>>();  SNK_KEEP(elt_3);
-                // L32: csv.reader(bad, strict=True)))
                 ::snk::csv::Reader* reader_6 =
                         ::snk::csv::reader(py::iter_list(bad),
                         std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
@@ -414,7 +413,6 @@ void snk_h_top()
             SNK_KEEP(snk_u); SNK_GC();
     list<list<str>> comp;  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
-    // L86: csv.reader(['|a|'], "pipes")))
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(list<str>{"|a|"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "pipes"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},

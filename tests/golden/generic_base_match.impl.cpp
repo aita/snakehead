@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::generic_base_match {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "generic_base_match.py";
 

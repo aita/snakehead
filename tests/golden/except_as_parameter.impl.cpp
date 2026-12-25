@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::except_as_parameter {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "except_as_parameter.py";
 

@@ -34,6 +34,9 @@ import snakehead;
 
 namespace snk::range_proofs {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "range_proofs.py";
 
 // L110: def __init__(self, items: list[int]) -> None:

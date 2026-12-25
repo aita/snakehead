@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::visibility {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "visibility.py";
 
 // L10: def __init__(self, base: int) -> None:

@@ -19,7 +19,9 @@ import _snakehead_log;
 
 namespace snk::log_claims {
 
-using py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_claims.py";
@@ -324,7 +326,6 @@ void main()
     // L52: print([f.result() for f in futures])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (py::Future<Int>* f : futures) {  SNK_KEEP(f); SNK_GC_POLL(52);
-        // L52: [f.result() for f in futures])
         Int tmp_2 = f->result();  SNK_CHECK(52);
         comp_2.append(tmp_2);
     }

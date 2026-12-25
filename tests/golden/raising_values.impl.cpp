@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::raising_values {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::fn, py::list, py::str;
 
 // L9: def __init__(self, why: str) -> None:
 SNK_SMALL void Stop::init_(str why)

@@ -49,14 +49,14 @@ f 143 154 34 countdown
 f 157 168 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
-23 40 def main() -> None:
-28 41 print(double(21), double(1.25))
-31 42 print(halve(7), halve(7.0))
-35 43 print(shout("hi"), shout(3))
-39 44 print(total([1, 2, 3]), total([0.5, 0.25]))
-45 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-51 46 print(countdown(3), countdown(2.5))
-55 47 print(rem3(10), rem3(-7.5))
-57 48 g: Callable[[int], int] = double
-58 49 print(g(4))
-f 24 59 40 main
+24 40 def main() -> None:
+29 41 print(double(21), double(1.25))
+32 42 print(halve(7), halve(7.0))
+36 43 print(shout("hi"), shout(3))
+40 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+46 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+52 46 print(countdown(3), countdown(2.5))
+56 47 print(rem3(10), rem3(-7.5))
+58 48 g: Callable[[int], int] = double
+59 49 print(g(4))
+f 25 60 40 main

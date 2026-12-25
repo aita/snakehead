@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::parts {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "parts.py";
 
 // L6: def __init__(self, n: int) -> None:

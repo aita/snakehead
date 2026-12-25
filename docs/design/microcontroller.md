@@ -609,7 +609,8 @@ block, of the C heap or of the collector's arenas, or past the end of a C heap b
   variable's register, or a `MOV` between two variables' registers, must agree with the
   register's type, or the image is refused (`verify_registers`). The collector reads those
   registers by their types and checks them again; it marks the temporaries conservatively, so no
-  stack maps are needed yet.
+  stack maps are needed yet. An image that a program loads from outside while it runs has the types of all its instructions'
+  operands checked first (`runtime/vm/verify.cpp`; [loading.md](loading.md), section 3).
 - **Lists** keep their elements at their own width (section 9.3). **Dicts** still hold 8-byte
   words as values.
 - **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on

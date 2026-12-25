@@ -4,23 +4,23 @@ file set_constants_shared.cppm set_constants_shared.py
 48 9 def h() -> None:
 58 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
 file set_constants_shared.impl.cpp set_constants_shared.py
-28 27 def m(self) -> str:
-33 28 return str({135, 71, 7})
-f 29 36 27 m
-39 4 def f() -> None:
-43 5 print({17, 9, 1}, {9, 1, 17})
-f 40 45 4 f
-47 9 def h() -> None:
-51 10 print({33, 1, 65})
-f 48 52 9 h
-55 8 def g() -> None:
-59 9 def h() -> None:
-61 12 print({1, 33, 65})
-62 13 h()
-64 14 print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
-f 56 71 8 g
-73 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-f 74 79 17 <lambda>
+29 27 def m(self) -> str:
+34 28 return str({135, 71, 7})
+f 30 37 27 m
+40 4 def f() -> None:
+44 5 print({17, 9, 1}, {9, 1, 17})
+f 41 46 4 f
+48 9 def h() -> None:
+52 10 print({33, 1, 65})
+f 49 53 9 h
+56 8 def g() -> None:
+60 9 def h() -> None:
+62 12 print({1, 33, 65})
+63 13 h()
+65 14 print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
+f 57 72 8 g
+74 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
+f 75 80 17 <lambda>
 117 18 print(k, {4, 68, 100})
 118 19 print({1, 9, 17})
 119 20 f()
@@ -97,5 +97,5 @@ f 74 79 17 <lambda>
 349 121 print(
 359 127 print(
 376 133 print({(2**63) ** 2, 16, 8}, {16, 8, 85070591730234615865843651857942052864})
-f 83 387 1 <module>
+f 84 387 1 <module>
 391 17 k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))

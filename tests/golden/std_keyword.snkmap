@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file keyword.cppm ../../stdlib/keyword.py
 file keyword.impl.cpp ../../stdlib/keyword.py
-28 65 def iskeyword(s: str, /) -> bool:
-30 67 return s in _KEYWORDS
-35 70 def issoftkeyword(s: str, /) -> bool:
-37 72 return s in _SOFT
-41 16 kwlist: list[str] = [
-86 54 softkwlist: list[str] = [
-89 61 _KEYWORDS: Final = frozenset(kwlist)
-92 62 _SOFT: Final = frozenset(softkwlist)
-98 16 kwlist: list[str] = [
+31 65 def iskeyword(s: str, /) -> bool:
+33 67 return s in _KEYWORDS
+38 70 def issoftkeyword(s: str, /) -> bool:
+40 72 return s in _SOFT
+44 16 kwlist: list[str] = [
+89 54 softkwlist: list[str] = [
+92 61 _KEYWORDS: Final = frozenset(kwlist)
+95 62 _SOFT: Final = frozenset(softkwlist)
+101 16 kwlist: list[str] = [
 file std_keyword.cppm std_keyword.py
 file std_keyword.impl.cpp std_keyword.py
-22 2 import keyword
-29 4 print(keyword.kwlist)
-30 5 print(keyword.softkwlist)
-31 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
-49 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
-f 23 57 1 <module>
-61 2 import keyword
+23 2 import keyword
+30 4 print(keyword.kwlist)
+31 5 print(keyword.softkwlist)
+32 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
+50 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
+f 24 58 1 <module>
+62 2 import keyword

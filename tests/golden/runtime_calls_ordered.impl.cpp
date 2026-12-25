@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::runtime_calls_ordered {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "runtime_calls_ordered.py";
 

@@ -27,7 +27,8 @@ import threading;
 
 namespace snk::threads_children {
 
-using py::Optional, py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_children.py";
 

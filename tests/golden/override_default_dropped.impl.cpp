@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::override_default_dropped {
 
-using py::TypeError, py::str;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::str;
 
 constexpr const char* snk_file_ = "override_default_dropped.py";
 

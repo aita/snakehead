@@ -19,7 +19,8 @@ import time;
 
 namespace snk::set_of_objects_hashes {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_of_objects_hashes.py";
 

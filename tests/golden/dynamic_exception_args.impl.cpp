@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dynamic_exception_args {
 
-using py::Iterator, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_args.py";
 
@@ -123,7 +124,6 @@ void snk_h_top()
                 str tmp_7 = py::exception_repr(e);  SNK_KEEP(tmp_7); SNK_CHECK(25);
                 list<Any> comp;  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
-                // L25: [x for x in e.args])
                 Any tmp_8 = py::dyn::getattr(site_args_5, py::box(e));
                         SNK_KEEP(tmp_8); SNK_CHECK(25);
                 Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));

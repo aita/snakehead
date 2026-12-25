@@ -42,7 +42,8 @@ import snakehead;
 
 namespace snk::contextlib {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::none, py::tuple_of;
 
 // L268: def __enter__(self) -> None:
 SNK_SMALL void NullContext_::enter_() {}

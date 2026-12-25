@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file int_wide.cppm int_wide.py
+33 11 class Box:
+file int_wide.impl.cpp int_wide.py
+28 12 def __init__(self, n: int) -> None:
+30 13 self.n = n
+34 16 def one(x: int, y: int) -> None:
+38 17 a = (x & M63) - (y & 1) * 5
+40 18 b = y & M63
+41 19 print(a + b, a - b, b - a, a * b, a + 1, -5 - b)
+f 35 43 16 one
+46 22 def several(x: int, y: int) -> None:
+50 23 a = x & M63
+51 24 b = -(y & M63)
+52 25 print(a * b + 1, a * a * a, a + b + a, a - b - b, b * b - a * a, (a + a) - (a + a), b - 1 - 1 - a)
+55 26 print(a * b // 7, a * b % 7, a * a // 8 + b, (a * b % M63) * a, a * b // 9223372036854775807, a * b // 1)
+60 27 print((a * 3 + b) * 2 // 6 - a, (a - b) % 1000, (b - a) % 1000, (a * b) % 4, (b - a) // 4)
+65 28 print(float(a * b + 1), (a * b + a) / 2, 1.0 / (a * a + b * b + 1))
+f 47 68 22 several
+72 31 def back(x: int) -> None:
+76 33 a = x & M63
+77 34 print(a * 4 // 8 + a, a * a // (1 << 40) % 1000003, a + a - a - a + 7, (a + 1) * 2 - (a + 1) * 2)
+f 73 80 31 back
+84 37 def constants(x: int) -> None:
+88 39 a = x & M63
+89 40 print((1 << 64) * a + 1, a * a - (1 << 63), a * a + ((1 << 63) - 1), a * -(1 << 63) - 1, (a - (1 << 64)) * a, a * a // (1 << 64),
+108 41 a * a % ((1 << 63) + 1), -(1 << 64) * (a + 1) + a)
+118 40 print((1 << 64) * a + 1, a * a - (1 << 63), a * a + ((1 << 63) - 1), a * -(1 << 63) - 1, (a - (1 << 64)) * a, a * a // (1 << 64),
+f 85 119 37 constants
+122 44 def small(x: int, y: int) -> None:
+126 45 a = x & M40
+127 46 b = y & M40
+128 47 print(a * b, a * b + a, a * b * 2 - b, (a * b + 1) % 97, a * b * a // 3)
+f 123 130 44 small
+134 50 def held(x: int, box: Box) -> int:
+138 52 a = x & M63
+139 53 total = 0
+140 54 kept: list[int] = []
+141 55 for i in range(300):
+142 56 kept.append(a * a + i)
+143 57 box.n = a * i - a * a - i
+144 58 total += a * a * i + 1 if i % 3 else a * i * 2 // 5
+147 59 print(len(kept), kept[0], kept[299], box.n, sum(kept) % 1000000007)
+149 60 return total
+f 135 150 50 held
+153 63 def triangle(xs: list[float]) -> float:
+157 64 s = 0.0
+161 65 for i in range(len(xs)):
+174 66 for j in range(len(xs)):
+186 67 s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
+204 66 for j in range(len(xs)):
+216 67 s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
+240 68 return s
+f 154 241 63 triangle
+244 71 def huge(x: int) -> None:
+248 72 a = x & M63
+250 73 try:
+252 74 print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
+l 251 256
+258 76 print("OverflowError", e)
+l 257 260
+f 245 261 71 huge
+264 79 def main() -> None:
+270 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
+281 82 for x in values:
+282 83 for y in values:
+283 84 one(x, y)
+284 85 several(x, y)
+285 86 small(x, y)
+287 87 back(x)
+288 88 constants(x)
+290 89 print(held(x, Box(x)))
+292 90 huge(x)
+296 91 print(triangle([1.0] * 40))
+f 265 298 79 main
+301 94 main()
+f 302 306 1 <module>

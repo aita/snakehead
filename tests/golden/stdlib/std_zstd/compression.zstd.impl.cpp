@@ -33,7 +33,9 @@ import snakehead_files;
 
 namespace snk::compression::zstd {
 
-using py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::bytes, py::dict, py::none, py::str;
 
 // L35: def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 SNK_SMALL void ZstdDecoder_::init_(Any zstd_dict, Optional<dict<Int, Int>> options)

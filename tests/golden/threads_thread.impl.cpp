@@ -19,8 +19,9 @@ import threading;
 
 namespace snk::threads_thread {
 
-using py::Exception, py::Int, py::Optional, py::OverflowError, py::RuntimeError, py::ValueError,
-        py::fn, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::OverflowError, py::RuntimeError,
+        py::ValueError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_thread.py";
 

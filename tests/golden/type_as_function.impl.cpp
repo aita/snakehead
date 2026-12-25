@@ -18,7 +18,8 @@ import collections;
 
 namespace snk::type_as_function {
 
-using py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void Name::init_(str text)
@@ -42,7 +43,7 @@ Int lambda_closure_0::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 48, Int);
 
-    // L48: int, "1 2 3"),
+    // L48: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(48);
     return tmp_1;
 }
@@ -51,7 +52,7 @@ double lambda_closure_1::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 49, double);
 
-    // L49: float, "1 2.5"),
+    // L49: float
     double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(49);
     return tmp_1;
 }
@@ -77,7 +78,7 @@ Int lambda_closure_5::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 55, Int);
 
-    // L55: int),
+    // L55: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(55);
     return tmp_1;
 }
@@ -91,7 +92,7 @@ double lambda_closure_7::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 57, double);
 
-    // L57: float),
+    // L57: float
     double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(57);
     return tmp_1;
 }
@@ -100,7 +101,7 @@ Int lambda_closure_8::operator()(double shorter_arg0)
 {
     SNK_DEF("<lambda>", 60, Int);
 
-    // L60: int),
+    // L60: int
     Int tmp_1 = py::to_int(shorter_arg0);  SNK_CHECK(60);
     return tmp_1;
 }
@@ -109,7 +110,7 @@ double lambda_closure_9::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 61, double);
 
-    // L61: float),
+    // L61: float
     double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(61);
     return tmp_1;
 }
@@ -123,7 +124,7 @@ str lambda_closure_11::operator()(Int shorter_arg0)
 {
     SNK_DEF("<lambda>", 63, str);  SNK_ROOTS((str) tmp_1);
 
-    // L63: str),
+    // L63: str
     str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
     return tmp_1;
 }
@@ -132,7 +133,7 @@ Int lambda_closure_12::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 66, Int);
 
-    // L66: int, ["7"]),
+    // L66: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(66);
     return tmp_1;
 }
@@ -141,7 +142,7 @@ double lambda_closure_13::operator()(Int shorter_arg0)
 {
     SNK_DEF_LEAF("<lambda>", 67, double);
 
-    // L67: float, [3]),
+    // L67: float
     double value_1{};
     SNK_REQUIRE(py::to_float(shorter_arg0, value_1), 67);
     return value_1;
@@ -173,7 +174,7 @@ Int lambda_closure_18::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 73, Int);
 
-    // L73: int).of("12"), Box(float).of("1e3"), maybe("4", int))
+    // L73: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
@@ -182,7 +183,7 @@ double lambda_closure_19::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 73, double);
 
-    // L73: float).of("1e3"), maybe("4", int))
+    // L73: float
     double tmp_1 = py::parse_float(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
@@ -191,7 +192,7 @@ Int lambda_closure_20::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 73, Int);
 
-    // L73: int))
+    // L73: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(73);
     return tmp_1;
 }
@@ -205,7 +206,7 @@ Int lambda_closure_22::operator()(str shorter_arg0)
 {
     SNK_DEF("<lambda>", 78, Int);
 
-    // L78: int, "1 x")
+    // L78: int
     Int tmp_1 = py::parse_int(shorter_arg0);  SNK_CHECK(78);
     return tmp_1;
 }

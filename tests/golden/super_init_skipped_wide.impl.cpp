@@ -25,7 +25,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_wide {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)
@@ -414,7 +415,7 @@ SNK_SMALL str describe(Wide* w)
 {
     SNK_DEF("describe", 248, str);
 
-    // L250: Wide(f129=0):
+    // L250: Wide(f129=0)
     bool and_1 = py::field_is_set(w, &Wide::fields_set_, 129);
     if (and_1) {
         SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
@@ -424,7 +425,7 @@ SNK_SMALL str describe(Wide* w)
     if (and_1) {
         return "zero";
     } else if (py::field_is_set(w, &Wide::fields_set_, 129)) {
-        // L252: n):
+        // L252: n
         SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
         Int n = py::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
         // L253: return f"f129={n}"

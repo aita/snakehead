@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::object_annotation {
 
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "object_annotation.py";
 
 // L7: def __enter__(self) -> int:

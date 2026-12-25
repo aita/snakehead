@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_eq_declined {
 
-using py::Int, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_eq_declined.py";
 

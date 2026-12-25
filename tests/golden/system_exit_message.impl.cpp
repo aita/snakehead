@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::system_exit_message {
 
+namespace py = snakehead;
 using py::str;
 
 constexpr const char* snk_file_ = "system_exit_message.py";

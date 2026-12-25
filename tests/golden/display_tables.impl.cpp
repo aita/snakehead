@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::display_tables {
 
-using py::Any, py::IndexError, py::ValueError, py::set;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::ValueError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "display_tables.py";
 
@@ -343,6 +344,7 @@ void main()
         };
         return py::constant_of_rows<set<double>>(snk_rows_);
     }());  SNK_CHECK_GC(111);
+    // L114: for n, name in [
     {
         auto&& held_4 = [] {
             static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {

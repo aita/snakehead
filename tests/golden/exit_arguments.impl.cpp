@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::exit_arguments {
 
-using py::KeyError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::KeyError, py::ValueError, py::none, py::str;
 
 constexpr const char* snk_file_ = "exit_arguments.py";
 

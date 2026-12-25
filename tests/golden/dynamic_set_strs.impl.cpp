@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::dynamic_set_strs {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "dynamic_set_strs.py";
 
 // dynamic_set_strs.py's top, which the initialisation runs.

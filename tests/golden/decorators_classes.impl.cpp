@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::decorators_classes {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::dict, py::fn, py::list, py::str;
 
 // L9: def hi(self) -> str:
 str Base::hi()
@@ -140,9 +141,6 @@ void snk_h_top()
 
             Base* tcall_value;
 
-
-            // L66: [registry[k]().hi() for k in sorted(registry)], order)
-            // L66: registry[k]().hi() for k in sorted(registry)], order)
             const py::Descriptor* item_1 = nullptr;
             SNK_REQUIRE(decorators_classes::registry.item(k, item_1), 66);  SNK_KEEP(item_1);
             const py::Descriptor* tcall_type = item_1;  SNK_KEEP(tcall_type);
@@ -156,7 +154,6 @@ void snk_h_top()
             } else if (tcall_type == &Base::descriptor) {
                 tcall_value = base_obj.make();  SNK_KEEP(tcall_value);
             } else {
-                // L66: registry[k]().hi() for k in sorted(registry)], order)
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(
@@ -164,6 +161,7 @@ void snk_h_top()
                         66);
             }
                     SNK_DROP(item_1, tcall_type);
+
             str hi_1 = tcall_value->hi();  SNK_DROP(tcall_value);
             comp.append(hi_1);
         }

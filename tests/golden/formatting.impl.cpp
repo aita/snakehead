@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::formatting {
 
-using py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "formatting.py";
 
@@ -258,7 +259,6 @@ void main()
     str snk_u_9 = py::format(py::format_int(255, "#x"), " ", py::format_int(255, "08b"));
             SNK_KEEP(snk_u_9); SNK_GC();
     list<Int> arg0{1, 2};
-    // L51: "{}".format([1, 2]))
     str value_1 = py::format(arg0);  SNK_KEEP(value_1); SNK_CHECK_GC(51);
     str formatted = value_1;  SNK_DROP(value_1);
     py::print(snk_u_8, snk_u_9, formatted);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(51);
@@ -267,18 +267,14 @@ void main()
     Int arg0_2 = formatting::noisy(1);  SNK_CHECK(52);
     Int arg1 = formatting::noisy(2);  SNK_CHECK(52);
     Int arg2 = formatting::noisy(3);  SNK_CHECK(52);
-    // L52: "{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)),
-    //         "{a}{b}".format(b=noisy(6), a=noisy(7)))
     str value_2 = py::format(arg0_2, " ", arg1, " ", arg2);  SNK_KEEP(value_2); SNK_CHECK_GC(52);
     str formatted_2 = value_2;  SNK_KEEP(formatted_2); SNK_DROP(value_2);
     Int arg0_3 = formatting::noisy(4);  SNK_CHECK(52);
     Int arg1_2 = formatting::noisy(5);  SNK_CHECK(52);
-    // L52: "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
     str value_3 = py::format(arg1_2, " ", arg0_3);  SNK_KEEP(value_3); SNK_CHECK_GC(52);
     str formatted_3 = value_3;  SNK_KEEP(formatted_3); SNK_DROP(value_3);
     Int arg0_4 = formatting::noisy(6);  SNK_CHECK(52);
     Int arg1_3 = formatting::noisy(7);  SNK_CHECK(52);
-    // L52: "{a}{b}".format(b=noisy(6), a=noisy(7)))
     str value_4 = py::format(arg1_3, arg0_4);  SNK_KEEP(value_4); SNK_CHECK_GC(52);
     str formatted_4 = value_4;  SNK_DROP(value_4);
     py::print(formatted_2, formatted_3, formatted_4);
@@ -286,7 +282,6 @@ void main()
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     str snk_u_10 = py::format("k", "=", py::format_int(7, "d"));  SNK_KEEP(snk_u_10); SNK_GC();
     Int arg0_5 = formatting::noisy(8);  SNK_CHECK(53);
-    // L53: "{0}{0}".format(noisy(8)))
     str value_5 = py::format(arg0_5, arg0_5);  SNK_KEEP(value_5); SNK_CHECK_GC(53);
     str formatted_5 = value_5;  SNK_DROP(value_5);
     py::print(snk_u_10, formatted_5);  SNK_DROP(snk_u_10); SNK_CHECK_GC(53);

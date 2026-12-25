@@ -17,6 +17,9 @@ import arcade;
 
 namespace snk::arcade::board {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "arcade/board.py";
 
 // L6: def __init__(self) -> None:

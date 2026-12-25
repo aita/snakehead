@@ -27,6 +27,9 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L161: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 SNK_SMALL void Segment::init_(str part, bool fold, bool recursive)
 {
@@ -376,10 +379,8 @@ bool match_parts(str path, str pattern, str sep, bool fold, bool recursive)
     //         pattern.split(sep)], 0)
     list<str> tmp_1 = path.split(sep);  SNK_KEEP(tmp_1); SNK_DROP(path); SNK_CHECK(187);
     list<Segment*> comp;  SNK_KEEP(comp);
-    // L187: [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
     list<str> tmp_2 = pattern.split(sep);  SNK_KEEP(tmp_2); SNK_DROP(pattern, sep); SNK_CHECK(187);
     for (str p : tmp_2) {  SNK_KEEP(p);
-        // L187: [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
         Segment* segment_1 = py::init_rooted(py::make<Segment>(), p, fold, recursive);
                 SNK_CHECK(187);
         comp.append(segment_1);

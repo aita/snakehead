@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::inherited_field_top {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "inherited_field_top.py";
 
 // L4: def __init__(self, n: int) -> None:

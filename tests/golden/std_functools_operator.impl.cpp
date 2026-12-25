@@ -24,7 +24,8 @@ import string;
 
 namespace snk::std_functools_operator {
 
-using py::Optional, py::fn, py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_functools_operator.py";
 

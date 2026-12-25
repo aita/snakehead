@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::methods_collect {
 
-using py::fn;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set,
+        py::str;
 
 // L20: def __init__(self, n: int) -> None:
 SNK_SMALL void Num::init_(Int n)
@@ -1210,7 +1212,7 @@ bool lambda_closure_0::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 500, bool);
 
-    // L500: ax([a, b]).n, min(a, b).n, [x.n for x in sorted([b, a])])
+    // L500: max([a, b])
     bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK(500);
     return _gt_1;
 }
@@ -1219,7 +1221,7 @@ bool lambda_closure_1::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 500, bool);
 
-    // L500: in(a, b).n, [x.n for x in sorted([b, a])])
+    // L500: min(a, b)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(500);
     return _lt_1;
 }
@@ -1228,7 +1230,7 @@ bool lambda_closure_2::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 500, bool);
 
-    // L500: orted([b, a])])
+    // L500: sorted([b, a])
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(500);
     return _lt_1;
 }
@@ -1317,7 +1319,6 @@ void loud()
     Loud* tmp_4 = py::list_min_less(snk_u_6, snk_u_7);  SNK_KEEP(tmp_4); SNK_CHECK_GC(500);
     Int snk_u_8 = tmp_4->n;  SNK_KEEP(snk_u_8); SNK_DROP(tmp_4);
     list<Int> comp;  SNK_KEEP(comp);
-    // L500: [x.n for x in sorted([b, a])])
     list<Loud*> snk_u_9 = list<Loud*>{b, a};
     fn<bool(Loud*, Loud*)> snk_u_10 = lambda_closure_2{};
     list<Loud*> tmp_5 = py::sorted_less(snk_u_9, snk_u_10, false);
@@ -1334,8 +1335,7 @@ bool lambda_closure_3::operator()(Num* left, Num* right)
 {
     SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
 
-    // L511: orted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs,
-    //         xs.count(Num(1)))
+    // L511: sorted(xs)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
     return _lt_1;
 }
@@ -1344,7 +1344,7 @@ bool lambda_closure_4::operator()(Num* left, Num* right)
 {
     SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
 
-    // L511: ax(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
+    // L511: max(xs)
     bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
     return _gt_1;
 }
@@ -1353,7 +1353,7 @@ bool lambda_closure_5::operator()(Num* left, Num* right)
 {
     SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
 
-    // L511: in(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
+    // L511: min(xs)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
     return _lt_1;
 }
@@ -1623,7 +1623,6 @@ void main()
     // L516: print(len(box), box[0], Num(2) in box, [x.n for x in box], bool(box))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Num* x = nullptr;
-    // L516: [x.n for x in box], bool(box))
     Iterator<Num*>* _iter_1 = box->snk_u_ZuZuiter_Zu();  SNK_CHECK(516);
     Iterator<Num*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -1655,7 +1654,6 @@ void main()
             // L518: print(inner[0], sum(x.n for x in inner))
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             Num* x_2 = nullptr;
-            // L518: (x.n for x in inner))
             Iterator<Num*>* _iter_2 = inner->snk_u_ZuZuiter_Zu();  SNK_CHECK(518);
             Iterator<Num*>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
             SNK_TRY {

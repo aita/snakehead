@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::recursion_values {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "recursion_values.py";
 
 // L29: def area(self) -> int:

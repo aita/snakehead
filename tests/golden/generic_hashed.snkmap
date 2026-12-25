@@ -38,17 +38,17 @@ f 256 261 37 inner
 269 43 return inner(a, b)
 f 265 271 42 outer
 file generic_hashed.impl.cpp generic_hashed.py
-g 22
-g 28
-g 41
-g 50
-56 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
-74 77 rows = Rows()
-76 78 q = Q()
-78 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
-83 80 keys = Keys()
-87 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
-95 82 bag: Bag[P] = Bag()
-98 83 print(bag.add(P()), bag.add(P()))
-f 57 101 1 <module>
-105 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+g 25
+g 31
+g 44
+g 53
+59 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+77 77 rows = Rows()
+79 78 q = Q()
+81 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
+86 80 keys = Keys()
+90 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
+98 82 bag: Bag[P] = Bag()
+101 83 print(bag.add(P()), bag.add(P()))
+f 60 104 1 <module>
+108 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))

@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::eq_declined_finally {
 
-using py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_declined_finally.py";

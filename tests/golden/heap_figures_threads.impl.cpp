@@ -24,7 +24,8 @@ import time;
 
 namespace snk::heap_figures_threads {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "heap_figures_threads.py";
 
@@ -99,8 +100,6 @@ void work(Int n)
     bool comp_2 = true;
     const bool mine_own_1 = mine.unshared();
     for (Node* m : mine.each_asked(mine_own_1)) {  SNK_KEEP(m); SNK_GC_POLL(32);
-        // L32: all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <=
-        //         h.longest_pause_us)
         Int item_1{};
         SNK_REQUIRE(py::load(m->xs).item(1, item_1), 32);
         Int item_2{};
@@ -135,7 +134,7 @@ void lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 45, void);  SNK_ROOTS((str) late_1);
 
-    // L45: texts.append(late(4))) for _ in range(3)]
+    // L45: texts.append(late(4))
     str late_1 = heap_figures_threads::late(4);  SNK_KEEP(late_1); SNK_CHECK_GC(45);
     texts.append(late_1);
 }
@@ -168,8 +167,6 @@ void main()
     for (std::int64_t ZuZu45_9 = 0; ZuZu45_9 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_9_end_1 = py::range_block_end(ZuZu45_9, 3, 1);
         for (; ZuZu45_9 < ZuZu45_9_end_1; ZuZu45_9++) {  SNK_GC();
-            // L45: [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda:
-            //         texts.append(late(4))) for _ in range(3)]
             fn<void()> _call1_1 = ::snk::threading::_call1<Int>(heap_figures_threads::work, 40);
                     SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
@@ -182,7 +179,6 @@ void main()
     for (std::int64_t ZuZu45_63 = 0; ZuZu45_63 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_63_end_1 = py::range_block_end(ZuZu45_63, 3, 1);
         for (; ZuZu45_63 < ZuZu45_63_end_1; ZuZu45_63++) {  SNK_GC();
-            // L45: [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
             fn<void()> _call0_1 = ::snk::threading::_call0<bool>(lambda_closure_0{texts}, false);
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_2 =
@@ -212,7 +208,6 @@ void main()
     {
         auto held = py::load_global(heap_figures_threads::SHARED);  SNK_KEEP(held);
         for (Node* n : held) {  SNK_KEEP(n); SNK_GC_POLL(52);
-            // L52: all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
             Int item_1{};
             SNK_REQUIRE(py::load(n->xs).item(1, item_1), 52);
             Int item_2{};

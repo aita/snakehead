@@ -20,8 +20,9 @@ import collections;
 
 namespace snk::dict_pop_none {
 
-using py::Iterator, py::Optional, py::ValueError, py::dict, py::list, py::none, py::set,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::list, py::none, py::set,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dict_pop_none.py";
@@ -333,7 +334,6 @@ void collections()
     Int pop_1 = od->pop("y", tuple_of<Int>{7});  SNK_KEEP(pop_1); SNK_CHECK(103);
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L103: od), od.get("q", None))
     Iterator<str>* _iter_1 = od->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {

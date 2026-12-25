@@ -17,6 +17,8 @@ import geometry.vec;
 
 namespace snk::geometry {
 
+namespace py = snakehead;
+
 // L7: def unit_x() -> Vec:
 SNK_SMALL geometry::vec::Vec unit_x()
 {

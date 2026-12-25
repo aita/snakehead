@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::global_narrowed_others {
 
-using py::AttributeError, py::BaseException, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::Optional, py::TypeError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "global_narrowed_others.py";
@@ -156,7 +158,6 @@ str go(Int k)
         if (k == 2) {
             E* tcall_value;
             // L51: return type(ty()).__name__
-            // L51: ty()).__name__
             SNK_REQUIRE(py::not_none_ok(global_narrowed_others::ty, nullptr, "type[E]"), 51);
                     SNK_GC();
             const py::Descriptor* tcall_type = py::not_none(global_narrowed_others::ty);
@@ -164,7 +165,6 @@ str go(Int k)
             if (tcall_type == &E::descriptor) {
                 tcall_value = py::make<E>();  SNK_KEEP(tcall_value);
             } else {
-                // L51: ty()).__name__
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(

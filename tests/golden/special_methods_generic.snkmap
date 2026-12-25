@@ -66,33 +66,33 @@ f 395 421 74 first
 452 98 make: Callable[[], str] = str
 459 99 convert: Callable[[int], str] = str
 file special_methods_generic.impl.cpp special_methods_generic.py
-22 9 def __init__(self, n: int) -> None:
-24 10 self.n = n
-28 12 def __eq__(self, other: object) -> bool:
-30 15 return self.n == other.n
-g 41
-g 47
-52 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-f 58 62 89 <lambda>
-64 91 counts: Table[str, int] = Table(int)
-69 93 lists: Table[str, list[int]] = Table(list)
-f 70 74 93 <lambda>
-76 98 make: Callable[[], str] = str
-81 99 convert: Callable[[int], str] = str
-f 82 88 99 <lambda>
-91 80 def main() -> None:
-117 81 ps = Box([P(1), P(2), P(2)])
-122 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
-132 83 ds = Box([D(1, "a"), D(2, "b")])
-137 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
-l 153 157
-l 158 159
-164 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
-177 86 ns = Box([1, 2])
-178 87 ns[0] += 10
-183 88 print(ns, sum(ns), list(ns))
-l 189 193
-l 194 195
+25 9 def __init__(self, n: int) -> None:
+27 10 self.n = n
+31 12 def __eq__(self, other: object) -> bool:
+33 15 return self.n == other.n
+g 44
+g 50
+55 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+f 61 65 89 <lambda>
+67 91 counts: Table[str, int] = Table(int)
+72 93 lists: Table[str, list[int]] = Table(list)
+f 73 77 93 <lambda>
+79 98 make: Callable[[], str] = str
+84 99 convert: Callable[[int], str] = str
+f 85 91 99 <lambda>
+94 80 def main() -> None:
+120 81 ps = Box([P(1), P(2), P(2)])
+125 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
+135 83 ds = Box([D(1, "a"), D(2, "b")])
+140 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
+l 155 159
+l 160 161
+166 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
+179 86 ns = Box([1, 2])
+180 87 ns[0] += 10
+185 88 print(ns, sum(ns), list(ns))
+l 190 194
+l 195 196
 l 204 208
 l 209 210
 214 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
@@ -107,6 +107,6 @@ l 209 210
 239 98 make: Callable[[], str] = str
 240 99 convert: Callable[[int], str] = str
 242 100 print(repr(make()), convert(5))
-f 92 245 80 main
+f 95 245 80 main
 248 103 main()
 f 249 253 1 <module>

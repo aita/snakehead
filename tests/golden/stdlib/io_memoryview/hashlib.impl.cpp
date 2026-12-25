@@ -59,7 +59,9 @@ import snakehead;
 
 namespace snk::hashlib {
 
-using py::OverflowError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::none, py::set, py::str;
 using py::operator*;
 
 // L94: def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:

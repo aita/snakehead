@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::format_conversions {
 
-using py::Optional, py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::str;
 
 // L8: def __format__(self, spec: str) -> str:
 SNK_SMALL str A::format_(str spec)

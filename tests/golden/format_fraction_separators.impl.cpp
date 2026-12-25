@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::format_fraction_separators {
 
-using py::list;
+namespace py = snakehead;
+using py::list, py::str;
 
 constexpr const char* snk_file_ = "format_fraction_separators.py";
 

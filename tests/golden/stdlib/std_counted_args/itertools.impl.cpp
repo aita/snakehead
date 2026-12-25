@@ -43,6 +43,9 @@ import snakehead;
 
 namespace snk::itertools {
 
+namespace py = snakehead;
+using py::Generator, py::Int;
+
 count::count(Int start, Int step) : start(start), step(step) {}
 
 // The machine: runs to the next yield (true) or to the end (false).

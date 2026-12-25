@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::set_constants_shared {
 
-using py::Iterator, py::fn;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_constants_shared.py";
 
@@ -102,7 +103,6 @@ void snk_h_top()
 
     Int elt;  SNK_KEEP(elt);
 
-    // L17: map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
     fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, py::iter_list(list<Int>{1}));
             SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(17);

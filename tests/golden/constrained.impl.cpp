@@ -19,6 +19,7 @@ import boxes;
 
 namespace snk::constrained {
 
+namespace py = snakehead;
 using py::Int, py::list;
 
 constexpr const char* snk_file_ = "constrained.py";

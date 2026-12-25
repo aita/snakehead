@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 70 26 class CacheInfo(NamedTuple):
 file functools.impl.cpp ../../stdlib/functools.py
-g 48
+g 51
 file identity_keys.cppm identity_keys.py
 38 7 class Repo:
 69 29 class Sub(Repo):
@@ -11,40 +11,40 @@ file identity_keys.cppm identity_keys.py
 101 38 def __init__(self, x: T) -> None:
 103 39 self.x = x
 file identity_keys.impl.cpp identity_keys.py
-29 8 def __init__(self, name: str) -> None:
-31 9 self.name = name
-32 10 self.loads = 0
-36 12 @cache
-40 14 self.loads += 1
-42 15 return self.name + str(k)
-f 37 44 12 load
-47 12 @cache
-f 48 56 12 load
-59 17 @cache
-63 19 print("note", self.name)
-f 60 64 17 note
-67 17 @cache
-f 68 72 17 note
-75 21 def forget(self) -> int:
-79 22 self.note()
-80 23 self.note()
-81 24 self.note.cache_clear()
-82 25 self.note()
-83 26 return self.note.cache_info().misses
-f 76 84 21 forget
-87 12 @cache
-146 17 @cache
-199 42 def main() -> None:
-214 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
-220 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-222 44 print(
-232 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-237 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
-242 48 seen: dict[Node, int] = {}
-243 49 nodes = [Node() for _ in range(1000)]
-251 50 for i, n in enumerate(nodes):
-256 51 seen[n] = i
-259 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+30 8 def __init__(self, name: str) -> None:
+32 9 self.name = name
+33 10 self.loads = 0
+37 12 @cache
+41 14 self.loads += 1
+43 15 return self.name + str(k)
+f 38 45 12 load
+48 12 @cache
+f 49 57 12 load
+60 17 @cache
+64 19 print("note", self.name)
+f 61 65 17 note
+68 17 @cache
+f 69 73 17 note
+76 21 def forget(self) -> int:
+80 22 self.note()
+81 23 self.note()
+82 24 self.note.cache_clear()
+83 25 self.note()
+84 26 return self.note.cache_info().misses
+f 77 85 21 forget
+88 12 @cache
+147 17 @cache
+200 42 def main() -> None:
+215 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+221 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+223 44 print(
+233 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+238 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+243 48 seen: dict[Node, int] = {}
+244 49 nodes = [Node() for _ in range(1000)]
+252 50 for i, n in enumerate(nodes):
+257 51 seen[n] = i
+260 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
 275 53 s = {nodes[0], nodes[1], nodes[0]}
 281 54 s.discard(nodes[1])
 285 55 print(len(s), nodes[0] in s, nodes[1] in s)
@@ -60,7 +60,7 @@ f 76 84 21 forget
 l 310 311
 312 66 print("KeyError")
 l 312 313
-f 200 314 42 main
+f 201 314 42 main
 317 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
 321 12 @cache
 329 17 @cache

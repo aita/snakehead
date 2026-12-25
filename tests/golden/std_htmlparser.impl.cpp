@@ -22,7 +22,8 @@ import html.parser;
 
 namespace snk::std_htmlparser {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_htmlparser.py";
 

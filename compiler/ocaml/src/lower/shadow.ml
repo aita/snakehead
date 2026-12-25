@@ -194,7 +194,7 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
-      "init"; "Int"; "Int::from_u64"; "Int::from_i128"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
+      "init"; "Int"; "Int::from_u64"; "add64"; "sub64"; "mul64"; "Wide"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
 (* Those of them, and of the methods, that allocate nothing, whatever their arguments; an exception one raises
    (div, mod64) ends the loop, or a try in the step has it, which counts as allocating. A dict's [set], which may
    run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
@@ -384,6 +384,8 @@ let rec stmt_allocates (x : C.stmt) = own_allocates x || List.exists stmt_alloca
 let rec stmt_collects (x : C.stmt) =
   List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
   || (match x.st with C.Test (C.TSafepoint _) -> !Syntax.Threads.on | _ -> false)
+(* A loop over tuples unpacked, whose body is [a]: does it hold each tuple in a local of its own beside the names? *)
+let holds_value (a : C.stmt list) = List.exists (fun x -> stmt_collects x || stmt_allocates x) a
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -527,7 +529,7 @@ let hoist (x : C.stmt) : C.stmt list =
   (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
      collection may run in the body, which may have let go of it (d[k] = ...) *)
   let parts (x : C.stmt) = match x.st with
-    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && List.exists (fun x -> stmt_collects x || stmt_allocates x) a ->
+    | C.ForEach (_, n, r, a) when n <> "" && n.[0] = '[' && holds_value a ->
       let v = fresh_held () in
       { x with st = C.ForEach ("auto", v, r, C.s (C.Decl ("auto&", n, C.Eq (C.Id v))) :: a) }
     | _ -> x in
@@ -693,7 +695,7 @@ type scope = { mutable names : string list; mutable rest : C.stmt list; around :
 
 (* Functions of the runtime that may take any room but run no code of the program's or a host's (read one by one:
    any.hpp, builtins.hpp, int.hpp, str.hpp), so that no collection runs in them *)
-let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "snakehead::i128"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
+let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
                      "snakehead::exception_with"; "snakehead::box"; "snakehead::unreachable"; "snakehead::parse_int"; "snakehead::ipow" ]
 
 let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : C.stmt list option =

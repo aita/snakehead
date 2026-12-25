@@ -22,6 +22,9 @@ import snakehead;
 
 namespace snk::generic_union_none_param {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
+
 constexpr const char* snk_file_ = "generic_union_none_param.py";
 
 // L51: def __init__(self, v: int) -> None:

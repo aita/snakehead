@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::keys {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "keys.py";
 
@@ -67,6 +68,7 @@ void main()
     str item_2{};
     SNK_REQUIRE(grid.item(std::pair<Int, Int>{2, 1}, item_2), 24);
     py::print(grid, snk_u_1, snk_u_2, item_2);  SNK_CHECK_GC(24);
+    // L25: for key, name in grid.items():
     {
         auto&& held = grid.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

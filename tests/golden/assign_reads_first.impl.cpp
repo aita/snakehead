@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::assign_reads_first {
 
-using py::Optional, py::ValueError, py::ZeroDivisionError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::ZeroDivisionError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "assign_reads_first.py";

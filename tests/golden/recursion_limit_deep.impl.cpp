@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::recursion_limit_deep {
 
-using py::RecursionError, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::RecursionError, py::dict, py::str;
 
 constexpr const char* snk_file_ = "recursion_limit_deep.py";
 

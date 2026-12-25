@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_hash_once {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_hash_once.py";
 

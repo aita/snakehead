@@ -27,6 +27,9 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L25: def __init__(self, kind: int, chars: str, ranges: list[tuple[str, str]]) -> None:
 void Piece::init_(Int kind, str chars, list<std::pair<str, str>> ranges)
 {

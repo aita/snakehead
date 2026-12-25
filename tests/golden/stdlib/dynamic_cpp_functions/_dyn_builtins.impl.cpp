@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::_dyn_builtins {
 
-using py::Int;
+namespace py = snakehead;
+using py::Any, py::Int;
 
 // L9: def abs_(x, /):
 SNK_SMALL Any abs_(Any x)

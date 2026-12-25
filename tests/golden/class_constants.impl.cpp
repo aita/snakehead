@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::class_constants {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::dict, py::list, py::str,
+        py::tuple_of;
 
 // (the __init__ @dataclass generates)
 void Item::init_(str kind, Int n)
@@ -337,7 +339,6 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(132);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L132: [st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
             bool push_1 = st->push(py::small(k));
             comp.append(push_1);
         }
@@ -404,13 +405,11 @@ void snk_h_top()
     Right* right_1 = py::init(right_obj.make());  SNK_KEEP(right_1); SNK_CHECK_GC(139);
     str describe_1 = right_1->describe();  SNK_KEEP(describe_1); SNK_DROP(right_1); SNK_CHECK(139);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L139: [t.sides for t in [Shape(), Triangle()]])
     Shape* shape_1 = py::init(py::make<Shape>());  SNK_KEEP(shape_1); SNK_CHECK(139);
     Triangle* triangle_1 = py::init(py::make<Triangle>());  SNK_KEEP(triangle_1); SNK_CHECK(139);
     {
         auto&& held = list<Shape*>{shape_1, triangle_1};  SNK_KEEP(held);
         for (Shape* t : held) {  SNK_KEEP(t); SNK_GC_POLL(139);
-            // L139: [t.sides for t in [Shape(), Triangle()]])
             Int get0_sides_1 = t->snk_h_get0_sides();
             comp_2.append(get0_sides_1);
         }

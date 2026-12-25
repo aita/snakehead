@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_word_offset {
 
-using py::Optional, py::bytes, py::fn, py::list, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_word_offset.py";
 
@@ -116,7 +117,6 @@ void main()
                         part_struct_offset) {
                     part_struct_at = part_struct_offset;  SNK_KEEP(part_struct_at);
                 } else {
-                    // L33: struct.unpack_from("<I", b, o)[0])
                     Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer),
                             part_struct_offset, 4);  SNK_CHECK(33);
                     part_struct_at = py::small(
@@ -135,7 +135,6 @@ void main()
                         part_struct_offset_2) {
                     part_struct_at_2 = part_struct_offset_2;  SNK_KEEP(part_struct_at_2);
                 } else {
-                    // L34: struct.unpack_from("<I", b, at_top)[0])
                     Int _start_2 = ::snk::struct_::_start(py::len(part_struct_buffer_2),
                             part_struct_offset_2, 4);  SNK_CHECK(34);
                     part_struct_at_2 = py::small(

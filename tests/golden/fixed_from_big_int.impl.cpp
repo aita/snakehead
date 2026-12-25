@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::fixed_from_big_int {
 
-using py::Exception, py::OverflowError, py::ValueError, py::dict, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "fixed_from_big_int.py";
 

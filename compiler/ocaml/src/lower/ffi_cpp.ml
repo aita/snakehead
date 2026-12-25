@@ -31,7 +31,11 @@ module D = Semantic.Cdef
 (* The C++ spelling of a function pointer type to [f]. *)
 let fptr (f : D.fn) = F.fn_type ~cpp:true f ""
 
-let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
+(* [by_type]: the wrapper of the functions of [f]'s type in a library that ffi.dlopen opened (F.callers),
+   whose first parameter is the function *)
+let wrapper ?(by_type = false) cname (m : F.cmod) (f : D.fn) : C.decl =
+  let plain = f in
+  let f = if by_type then F.with_callee f else f in
   let waits = !Syntax.Threads.on && not !Syntax.Threads.alone && F.waits (F.wrapper_cpp m f) in
   let param i (t : D.ctype) = match t.d with
     | D.Scalar (_, _, D.KInt) -> Printf.sprintf "snakehead::Int a%d" i
@@ -62,8 +66,9 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   let looked_up = F.looked_up m in
   (* looked up: the library's function, or else the slot (Ffi.c_unit), which is null when
      nothing in the program defines the function *)
-  let target = if looked_up then "fn" else F.slot_c m f in
+  let target = if by_type then Printf.sprintf "reinterpret_cast<%s>(a0->data)" (fptr plain) else if looked_up then "fn" else F.slot_c m f in
   let args = List.mapi conv f.args in
+  let args = if by_type then List.tl args else args in
   (* a struct passed or returned by value: through the C translation unit, which knows it; a
      result is written into the memory of a new cdata *)
   let calls_back = F.may_call_back () in
@@ -79,7 +84,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
       | _ -> []) f.args) in
   let result_record = match f.ret.d with D.Rec _ -> true | _ -> false in
   let call =
-    if not (F.by_value f) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
+    if not (F.by_value plain) then Printf.sprintf "%s(%s)" target (String.concat ", " args)
     else Printf.sprintf "%s(%s)" (F.by_value_c m f) (String.concat ", " (target :: (if result_record then [ "result->data" ] else []) @ args)) in
   let call = if waits then Printf.sprintf "[&] { const snakehead::threading::Blocked waiting; return %s; }()" call else call in
   (* each int argument that does not fit its C type: cffi's OverflowError; a char that is not
@@ -88,10 +93,12 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
       match t.d with
       | D.Scalar (n, cpp, D.KInt) ->
         (* (an enum's error has its name) *)
-        let name = if D.is_enum t then ", " ^ Cnames.c_string n else "" in
+        (* (as every C type's in the ABI mode) *)
+        let name = if by_type || D.is_enum t then ", " ^ Cnames.c_string n else "" in
         [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::fits<%s>(a%d%s)" cpp i name), [ fail ], [])) ]
       | D.Scalar (_, _, D.KChar) -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::one_byte(a%d)" i), [ fail ], [])) ]
       | D.Scalar _ | D.Void -> []
+      | _ when by_type && i = 0 -> [ C.s (C.If (id "!snakehead::ffi::callable(a0)", [ fail ], [])) ]
       (* an address into a buffer given back (ffi.release) *)
       | _ -> [ C.s (C.If (id (Printf.sprintf "!snakehead::ffi::in_use(a%d)" i), [ fail ], [])) ]) f.args) in
   let missing =
@@ -100,9 +107,10 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
                                                          (F.sym_cpp m f) (fptr f) (F.sym_cpp m f) (F.slot_c m f)))));
            C.s (C.If (id "fn == nullptr",
                       [ C.s (C.ExprS (C.Call (id "snakehead::ffi::missing", [ id (Cnames.c_string m.mname); id (Cnames.c_string f.name) ]))); fail ], [])) ] in
-  let sig_text = Printf.sprintf "%s(%s) -> %s" f.name (String.concat ", " (List.map D.c_name f.args)) (D.c_name f.ret) in
+  let sig_text = Printf.sprintf "%s(%s) -> %s" f.name (String.concat ", " (List.map D.c_name plain.args)) (D.c_name f.ret) in
   C.DFunc {
-    comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
+    comment = [ if by_type then Printf.sprintf "%s: a call of a C function by its pointer, %s" m.mname (D.show (F.fn_ptr plain))
+                else Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fields = []; fsrc = None; prefix = "";
     body = (if calls_back then [ C.s (C.ExprS (C.Call (id "snakehead::ffi::before_call", []))) ] else [])
            @ missing @ checks @ chars @ kept
@@ -166,8 +174,22 @@ let types cname : C.decl list =
                     | _ -> "")) ])
     (Option.value (Hashtbl.find_opt F.types_made cname) ~default:[])
 
+(* The pieces of a module without C source, whose library ffi.dlopen opens: the cdef's functions by name,
+   each looked up when the program first reads it, and a wrapper for each type of function *)
+let library_decls cname (m : F.cmod) : C.decl list =
+  let table = F.library_cpp m ^ "functions_" in
+  List.iter (fun f -> F.note_type cname (F.fn_ptr f)) m.fns;
+  let callers = F.callers m in
+  [ C.DComment [ Printf.sprintf "snakehead.ffi: the C functions of %s (%s), of a library that ffi.dlopen opens" m.mname (Filename.basename m.build_file) ] ]
+  @ List.filter_map (fun f -> if F.by_value f then Some (C.DText (Printf.sprintf "extern \"C\" %s;" (F.by_value_decl ~cpp:true m f))) else None) callers
+  @ [ C.DText (Printf.sprintf "constexpr snakehead::ffi::LibraryFunction %s[] = {%s{nullptr, nullptr}};" table
+                 (String.concat "" (List.map (fun (f : D.fn) -> Printf.sprintf "{%s, &%s}, " (Cnames.c_string f.name) (F.type_cpp (F.fn_ptr f))) m.fns)));
+      C.DText (Printf.sprintf "constexpr snakehead::ffi::LibraryType %s{%s, %d};" (F.library_cpp m) table (List.length m.fns)) ]
+  @ List.concat_map (fun f -> [ C.DBlank; wrapper ~by_type:true cname m f ]) callers
+
 (* The pieces of one generated module [m]. *)
 let module_decls cname (m : F.cmod) : C.decl list =
+  if F.by_dlopen m then library_decls cname m else
   let slots = List.concat_map (fun (f : D.fn) ->
       if F.by_value f then [ C.DText (Printf.sprintf "extern \"C\" %s;" (F.by_value_decl ~cpp:true m f)) ] else []) m.fns
     @ List.map (fun (f : D.fn) ->

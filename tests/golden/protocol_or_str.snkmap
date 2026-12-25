@@ -3,28 +3,28 @@ file protocol_or_str.cppm protocol_or_str.py
 75 10 class Here:
 90 18 class There(Here):
 file protocol_or_str.impl.cpp protocol_or_str.py
-24 11 def __init__(self, name: str) -> None:
-26 12 self.name = name
-30 14 def __fspath__(self) -> str:
-32 15 return "/" + self.name
-36 19 def __fspath__(self) -> str:
-40 20 return super().__fspath__() + "/there"
-f 37 41 19 __fspath__
-44 23 def path_of(p: str | PathLike) -> str:
-48 24 if isinstance(p, str):
-49 25 return p
-52 26 return p.__fspath__()
-f 45 55 23 path_of
-58 29 def second(a: str, p: str | PathLike | None = None) -> str:
-63 30 return a if p is None else a + path_of(p)
-f 59 72 29 second
-75 33 def main() -> None:
-79 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-89 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-108 36 for p in kept:
-110 37 print(path_of(p))
-114 38 like: PathLike = Here("direct")
-117 39 print(like.__fspath__(), path_of(like))
-f 76 122 33 main
-125 42 main()
-f 126 130 1 <module>
+25 11 def __init__(self, name: str) -> None:
+27 12 self.name = name
+31 14 def __fspath__(self) -> str:
+33 15 return "/" + self.name
+37 19 def __fspath__(self) -> str:
+41 20 return super().__fspath__() + "/there"
+f 38 42 19 __fspath__
+45 23 def path_of(p: str | PathLike) -> str:
+49 24 if isinstance(p, str):
+50 25 return p
+53 26 return p.__fspath__()
+f 46 56 23 path_of
+59 29 def second(a: str, p: str | PathLike | None = None) -> str:
+64 30 return a if p is None else a + path_of(p)
+f 60 73 29 second
+76 33 def main() -> None:
+80 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
+90 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
+109 36 for p in kept:
+111 37 print(path_of(p))
+115 38 like: PathLike = Here("direct")
+118 39 print(like.__fspath__(), path_of(like))
+f 77 123 33 main
+126 42 main()
+f 127 131 1 <module>

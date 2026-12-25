@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::int_text_pieces {
 
-using py::Exception, py::KeyError, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_text_pieces.py";
 

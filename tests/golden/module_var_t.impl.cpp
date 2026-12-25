@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::module_var_t {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "module_var_t.py";
 
 // module_var_t.py's top, which the initialisation runs.

@@ -5,76 +5,76 @@ file default_text_raises.cppm default_text_raises.py
 62 25 class P:
 85 31 class Q(P):
 file default_text_raises.impl.cpp default_text_raises.py
-g 27
-g 33
-39 8 def __init__(self, n: int) -> None:
-41 9 self.n = n
-45 11 def __repr__(self) -> str:
-50 12 if self.n > 2:
-52 13 raise ValueError(f"n {self.n}")
-56 14 return f"A{self.n}"
-f 46 58 11 __repr__
-61 18 def __str__(self) -> str:
-66 19 t = repr(self)
-67 20 print("after", self.n)
-68 21 return "B:" + t
-f 62 69 18 __str__
-g 79
-g 95
-g 101
-g 114
-130 32 def __str__(self) -> str:
-135 33 t = repr(self)
-136 34 print("after q")
-137 35 return "Q:" + t
-f 131 138 32 __str__
-141 38 def show(b: A) -> None:
-145 39 try:
-147 40 t = f"{b}"
-149 41 print("made", t)
-151 42 t = str(b)
-153 43 print("made", t)
-l 146 154
-156 45 print("error", e)
-l 155 158
-f 142 159 38 show
-162 48 def showp(b: P) -> None:
-167 49 try:
-169 50 t = f"{b}"
-171 51 print("made", t)
-l 168 172
-173 53 print("error", type(e).__name__)
-l 173 174
-175 54 try:
-177 55 t = str(b)
-179 56 print("made", t)
-l 176 180
-181 58 print("error", type(e).__name__)
-l 181 182
-183 59 try:
-185 60 t = repr(b)
-187 61 print("made", t)
-l 184 188
-189 63 print("error", type(e).__name__)
-l 189 190
-f 163 191 48 showp
-194 66 show(A(1))
-213 67 show(A(3))
-214 68 show(B(1))
-215 69 show(B(3))
-216 70 showp(P(1))
-217 71 showp(P(10**5000))
-284 72 showp(P(1, P(10**5000)))
-352 73 showp(Q(1))
-353 74 showp(Q(10**5000))
-420 75 deep = P(0)
-422 76 for i in range(20000):
-428 77 deep = P(i, deep)
-433 78 try:
-435 79 s = f"{deep}"
-439 80 print("made")
-l 434 440
-441 82 print("deep")
-l 441 442
-f 195 443 1 <module>
-447 66 show(A(1))
+g 28
+g 34
+40 8 def __init__(self, n: int) -> None:
+42 9 self.n = n
+46 11 def __repr__(self) -> str:
+51 12 if self.n > 2:
+53 13 raise ValueError(f"n {self.n}")
+57 14 return f"A{self.n}"
+f 47 59 11 __repr__
+62 18 def __str__(self) -> str:
+67 19 t = repr(self)
+68 20 print("after", self.n)
+69 21 return "B:" + t
+f 63 70 18 __str__
+g 80
+g 96
+g 102
+g 115
+131 32 def __str__(self) -> str:
+136 33 t = repr(self)
+137 34 print("after q")
+138 35 return "Q:" + t
+f 132 139 32 __str__
+142 38 def show(b: A) -> None:
+146 39 try:
+148 40 t = f"{b}"
+150 41 print("made", t)
+152 42 t = str(b)
+154 43 print("made", t)
+l 147 155
+157 45 print("error", e)
+l 156 159
+f 143 160 38 show
+163 48 def showp(b: P) -> None:
+168 49 try:
+170 50 t = f"{b}"
+172 51 print("made", t)
+l 169 173
+174 53 print("error", type(e).__name__)
+l 174 175
+176 54 try:
+178 55 t = str(b)
+180 56 print("made", t)
+l 177 181
+182 58 print("error", type(e).__name__)
+l 182 183
+184 59 try:
+186 60 t = repr(b)
+188 61 print("made", t)
+l 185 189
+190 63 print("error", type(e).__name__)
+l 190 191
+f 164 192 48 showp
+195 66 show(A(1))
+214 67 show(A(3))
+215 68 show(B(1))
+216 69 show(B(3))
+217 70 showp(P(1))
+218 71 showp(P(10**5000))
+285 72 showp(P(1, P(10**5000)))
+353 73 showp(Q(1))
+354 74 showp(Q(10**5000))
+421 75 deep = P(0)
+423 76 for i in range(20000):
+429 77 deep = P(i, deep)
+434 78 try:
+436 79 s = f"{deep}"
+440 80 print("made")
+l 435 441
+442 82 print("deep")
+l 442 443
+f 196 444 1 <module>
+448 66 show(A(1))

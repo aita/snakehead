@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::bound_method_of_field {
 
-using py::Iterator, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "bound_method_of_field.py";
 
@@ -63,7 +64,6 @@ Int Outer::count(list<Int> xs)
     // L31: return len([x for x in xs if ask(x)])
     std::int64_t len_of_comp = 0;
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(31);
-        // L31: [x for x in xs if ask(x)])
         bool result_1 = ask(x);  SNK_CHECK(31);
         if (result_1) {
             len_of_comp += 1;
@@ -149,7 +149,6 @@ void main()
     bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
     list<bool> comp;  SNK_KEEP(comp);
     bool elt;
-    // L53: map(inners[0].ask, [0, 1, 1])))
     Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
             py::iter_list(list<Int>{0, 1, 1}));
             SNK_KEEP(tmp_2); SNK_DROP(inners); SNK_CHECK_GC(53);

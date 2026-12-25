@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::isinstance_value_call {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "isinstance_value_call.py";
 
 // L10: def f() -> F:

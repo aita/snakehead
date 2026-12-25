@@ -4,45 +4,45 @@ file map_function_stops.cppm map_function_stops.py
 55 25 print(list(map(lambda _: next(g), xs)))
 63 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
 file map_function_stops.impl.cpp map_function_stops.py
-37 7 yield 1
-c 27 49 6 one
-76 10 def stop(x: int) -> int:
-80 11 if x == 3:
-82 12 raise StopIteration
-84 13 return x * 10
-f 77 85 10 stop
-88 16 def keep(x: int) -> bool:
-92 17 if x == 3:
-94 18 raise StopIteration
-96 19 return True
-f 89 97 16 keep
-99 25 print(list(map(lambda _: next(g), xs)))
-f 100 106 25 <lambda>
-108 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-f 109 115 43 <lambda>
-118 22 def main() -> None:
-122 23 xs = [1, 2, 3, 4]
-123 24 g = one()
-125 25 print(list(map(lambda _: next(g), xs)))
-163 26 print(list(map(stop, xs)))
+39 7 yield 1
+c 29 51 6 one
+78 10 def stop(x: int) -> int:
+82 11 if x == 3:
+84 12 raise StopIteration
+86 13 return x * 10
+f 79 87 10 stop
+90 16 def keep(x: int) -> bool:
+94 17 if x == 3:
+96 18 raise StopIteration
+98 19 return True
+f 91 99 16 keep
+101 25 print(list(map(lambda _: next(g), xs)))
+f 102 108 25 <lambda>
+110 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+f 111 117 43 <lambda>
+120 22 def main() -> None:
+124 23 xs = [1, 2, 3, 4]
+125 24 g = one()
+127 25 print(list(map(lambda _: next(g), xs)))
+164 26 print(list(map(stop, xs)))
 175 27 print(list(filter(keep, xs)))
-187 28 print(dict(zip(map(stop, xs), xs)))
-202 29 print(list(zip(xs, map(stop, xs))))
-216 30 print(list(enumerate(map(stop, xs))))
-231 31 print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
-273 32 print([x for x in map(stop, xs)])
-287 33 for x in map(stop, xs):
-291 34 print(x)
-294 35 it = map(stop, xs)
-297 36 print(next(it), next(it), next(it, -1))
-301 37 a, *b = map(stop, xs)
-328 38 print(a, b)
-329 39 try:
-331 40 print([stop(x) for x in xs])
-l 330 338
-340 42 print("stop", repr(e))
-l 339 342
-344 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-f 119 370 22 main
-373 46 main()
-f 374 378 1 <module>
+186 28 print(dict(zip(map(stop, xs), xs)))
+200 29 print(list(zip(xs, map(stop, xs))))
+213 30 print(list(enumerate(map(stop, xs))))
+227 31 print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
+266 32 print([x for x in map(stop, xs)])
+279 33 for x in map(stop, xs):
+283 34 print(x)
+286 35 it = map(stop, xs)
+289 36 print(next(it), next(it), next(it, -1))
+293 37 a, *b = map(stop, xs)
+319 38 print(a, b)
+320 39 try:
+322 40 print([stop(x) for x in xs])
+l 321 328
+330 42 print("stop", repr(e))
+l 329 332
+334 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+f 121 358 22 main
+361 46 main()
+f 362 366 1 <module>

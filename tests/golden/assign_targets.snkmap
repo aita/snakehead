@@ -4,28 +4,28 @@ file assign_targets.cppm assign_targets.py
 29 6 class Body:
 file assign_targets.impl.cpp assign_targets.py
 0 76 main()
-27 7 def __init__(self, x: float, y: float) -> None:
-31 8 self.x, self.y = x, y
-34 9 self.vx = self.vy = 0.0
-36 10 self.hits = 0
-f 28 37 7 __init__
-40 12 def push(self, d: tuple[float, float]) -> None:
-44 13 self.vx, self.vy = d
-47 14 self.x, self.y = self.x + self.vx, self.y + self.vy
-f 41 51 12 push
-54 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
-58 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
-f 55 61 17 pairs
-64 21 def noted(calls: list[str], s: str, v: int) -> int:
-66 22 calls.append(s)
-67 23 return v
-71 26 def scoped() -> None:
-75 28 n = 100
-76 29 out = [n * f for n, (s, f) in pairs()]
-96 30 print("outer", out, n)
-97 31 label = "outer"
-99 32 print([s for label, (s, _) in pairs()], label)
-f 72 112 26 scoped
+28 7 def __init__(self, x: float, y: float) -> None:
+32 8 self.x, self.y = x, y
+35 9 self.vx = self.vy = 0.0
+37 10 self.hits = 0
+f 29 38 7 __init__
+41 12 def push(self, d: tuple[float, float]) -> None:
+45 13 self.vx, self.vy = d
+48 14 self.x, self.y = self.x + self.vx, self.y + self.vy
+f 42 52 12 push
+55 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
+59 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
+f 56 62 17 pairs
+65 21 def noted(calls: list[str], s: str, v: int) -> int:
+67 22 calls.append(s)
+68 23 return v
+72 26 def scoped() -> None:
+76 28 n = 100
+77 29 out = [n * f for n, (s, f) in pairs()]
+97 30 print("outer", out, n)
+98 31 label = "outer"
+100 32 print([s for label, (s, _) in pairs()], label)
+f 73 112 26 scoped
 115 35 def main() -> None:
 134 36 b = Body(1.0, 2.0)
 135 37 b.push((0.5, -0.5))
@@ -50,15 +50,15 @@ f 72 112 26 scoped
 200 58 for [n, (s, f)] in pairs():
 209 59 print(n + 1, s)
 213 60 print([n * f for n, (s, f) in pairs()])
-230 61 print({s: n for n, (s, _) in pairs()})
-243 63 calls: list[str] = []
-244 64 q = r = "same"
-246 65 print(q, r)
-247 66 m = k = noted(calls, "once", len(xs))
-250 67 print(m, k, calls)
-251 68 b.hits = xs[1] = noted(calls, "again", 7)
-254 69 print(b.hits, xs, calls)
-255 70 t1 = t2 = (1, 2)
-258 71 print(t1, t2)
-259 72 scoped()
-f 116 260 35 main
+228 61 print({s: n for n, (s, _) in pairs()})
+240 63 calls: list[str] = []
+241 64 q = r = "same"
+243 65 print(q, r)
+244 66 m = k = noted(calls, "once", len(xs))
+247 67 print(m, k, calls)
+248 68 b.hits = xs[1] = noted(calls, "again", 7)
+251 69 print(b.hits, xs, calls)
+252 70 t1 = t2 = (1, 2)
+255 71 print(t1, t2)
+256 72 scoped()
+f 116 257 35 main

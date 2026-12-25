@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::dynamic_typed_place_keeps {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
+
 constexpr const char* snk_file_ = "dynamic_typed_place_keeps.py";
 
 // L9: def __init__(self, n):

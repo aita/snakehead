@@ -23,8 +23,9 @@ import snakehead;
 
 namespace snk::generator_errors {
 
-using py::Exception, py::GeneratorExit, py::KeyError, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::none;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::GeneratorExit, py::Int, py::KeyError, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::ValueError, py::none, py::str;
 
 constexpr const char* snk_file_ = "generator_errors.py";
 

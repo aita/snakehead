@@ -41,8 +41,10 @@ import snakehead_slice;
 
 namespace snk::mmap {
 
-using py::BufferError, py::IndexError, py::NotImplementedError, py::OSError, py::OverflowError,
-        py::TypeError, py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::BufferError, py::Generator, py::IndexError, py::Int, py::Iterator,
+        py::NotImplementedError, py::OSError, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
