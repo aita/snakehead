@@ -2,6 +2,7 @@
 # snakehead: dynamic
 # An __init__ that calls a method before it has assigned each field: only a read of one that is not there raises
 
+
 class Store:
     def __init__(self, name):
         self.root = self._place(name)
