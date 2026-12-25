@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """A game's loop beside a scene that stays: what the collector costs a frame (docs/design/mini-steps.md)."""
 from console import collect, collections, cycles, live_bytes
 

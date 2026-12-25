@@ -10,36 +10,36 @@ frames with a scene of some hundred objects. With this option it marks and sweep
 
 ## 1. What it gives
 
-`runtime/mcu/bench/frames.py` on the GBA (mGBA's core, `--arena 131072`): a scene of linked objects stays, and each of 1,500 frames makes a list and 6 small
-objects and stores one into the scene. A frame's own work is about 1 ms.
+`runtime/mcu/bench/frames.py` on the GBA (mGBA's core): a scene of linked objects stays, and each of 1,500 frames makes a list and 6 small
+objects and stores one into the scene. A frame's own work is about 1 ms. "Live" is the scene's share of the arena, about a tenth of which is the collector's own
+bitmaps and its mark stack.
 
-| objects live | longest frame before | by steps | mean before | by steps |
-|---|---|---|---|---|
-| 50 | 6.5 ms | 3.4 ms | 0.99 ms | 1.36 ms |
-| 200 | 17.2 ms | 3.7 ms | 1.05 ms | 1.38 ms |
-| 800 | 100 ms | 2.9 ms | 1.46 ms | 1.47 ms |
-| 1,500 | 151 ms | 3.6 ms | 1.49 ms | 1.88 ms |
+| arena | objects | live | longest frame before | by steps | mean before | by steps |
+|---|---|---|---|---|---|---|
+| 128 KiB | 50 | 2% | 6.5 ms | 4.1 ms | 0.99 ms | 1.37 ms |
+| 128 KiB | 200 | 8% | 17 ms | 4.4 ms | 1.05 ms | 1.43 ms |
+| 128 KiB | 800 | 33% | 100 ms | 3.0 ms | 1.46 ms | 1.48 ms |
+| 128 KiB | 1,500 | 60% | 151 ms | 3.9 ms | 1.49 ms | 2.27 ms |
+| 64 KiB | 500 | 40% | 32 ms | 3.6 ms | 1.17 ms | 1.71 ms |
+| 64 KiB | 800 | 65% | 85 ms | 5.3 ms | 1.88 ms | 3.11 ms |
+| 64 KiB | 900 | 73% | 88 ms | 6.7 ms | 2.32 ms | 3.84 ms |
+| 64 KiB | 1,000 | 80% | 91 ms | 25 ms | 3.37 ms | 5.47 ms |
+| 96 KiB | 1,500 | 82% | 129 ms | 21 ms | 2.33 ms | 4.09 ms |
 
 One step takes at most 1.4 ms: a part of the mark 1.1, of the sweep 1.4, the roots at the mark's start 0.2, and its end 0.7. None of them grew with the number of
-objects live. A frame has as many steps as it allocates enough for, two or three here.
+objects live. A frame has as many steps as it allocates enough for, two or three where there is room; where there is little, a safe point takes up to four at once.
 
-**What it costs.** 4.1 KB of code. The mean frame of this program, which allocates all the time, takes up to a third longer. And room: the program goes on
-while the mark is under way, and what dies meanwhile stays until the next one.
+**What it costs.** 5.2 KB of code. The mean frame of this program, which allocates all the time, takes a third longer with room, and two thirds longer past 60% live,
+where one mark follows the other. And room: the program goes on while the mark is under way, and what dies meanwhile stays until the next one.
 
-**Where there is no room it is as before.** An allocation that finds nothing ends the mark at once, and collects whole if that is not enough:
-
-| arena | objects live | of the arena | longest frame before | by steps |
-|---|---|---|---|---|
-| 64 KiB | 800 | 65% | 86 ms | 29 ms |
-| 96 KiB | 800 | 44% | 97 ms | 3.2 ms |
-| 96 KiB | 1,500 | 82% | 129 ms | 133 ms |
-| 128 KiB | 1,500 | 60% | 151 ms | 3.6 ms |
+**Where there is no room left it is as before.** An allocation that finds nothing ends the mark at once, and collects whole if that is not enough. In this program that
+begins between 73% and 80% live.
 
 **And holes lie elsewhere.** Three programs of the corpus that just fitted in 256 KiB (`dyn_dict_items`, `io_mixed_text`, `std_tempfile`) end for want of memory with the
 steps: 58 to 171 KB are free, but no block of the 24 to 64 KB asked for, as what the C stack may refer to stays where it is when the arena is compacted. Ending the sweep before a
 large block is taken did not change that.
 
-So this is no bound that holds always: a compaction, too, is done whole. It is for a program that keeps two fifths of its arena free.
+So this is no bound that holds always: a compaction, too, is done whole. It is for a program that keeps a quarter of its arena free.
 
 ## 2. How it works
 
@@ -49,13 +49,19 @@ object is given to the mark as it is adopted. So a store that hides an object be
 
 | | when | whole or in parts |
 |---|---|---|
-| the mark begins: roots, tracers | a safe point, once a quarter of the arena, as much as is live, or half of what was free was allocated: the least | whole; the roots are precise there |
+| the mark begins: roots, tracers | a safe point, once a quarter of the arena or as much as is live was allocated, whichever is more; or before that, when the room left is twice what the program takes beside a mark at 64 bytes a step | whole; the roots are precise there |
 | the mark | each step 48 units: a reference traced, or an object taken from the stack | parts; a long list 16 elements at a time |
 | the mark ends: roots again, generators' frames again, finalizers, identities | when nothing is left to trace | whole |
 | the sweep | each step 12 free runs, and more where an allocation finds nothing in what is swept | parts |
 
-**The pace.** The work left is taken to be the last mark's and a quarter, or what the bytes in use suggest, if that is more. The steps are laid so that it is done
-when half of the free room is taken. A host that has time to spare gives it: `collect_within(ns)` goes on until it is used up.
+**The pace.** The work left is the last mark's, an eighth more, and something for what was allocated since; a whole collection says it as well. The steps are laid so that the mark ends
+before the room does, of which a twenty-fourth of the arena and an eighth of the rest are kept back: the last free bytes lie in pieces too small for most of what is
+asked for. A step that comes late, as more was allocated since the last than it is for, does the parts of up to four.
+
+*The sweep has a pace too*, as no mark can begin before it ends: it is laid to take a sixteenth of what the last one left free. At 256 bytes a step, whatever the room, it took all of it at
+73% live, and every third mark or so was ended by an allocation.
+
+A host that has time to spare gives it: `collect_within(ns)` goes on until it is used up.
 
 **A long list** is traced in pieces, as the incremental collector does (`Type::trace_range`), with what it holds in between. That also keeps the mark stack, 512 entries,
 from overflowing, after which all marked blocks from the first that had no room are traced again: this was most of the 100 ms at 800 objects.
@@ -79,10 +85,11 @@ from overflowing, after which all marked blocks from the first that had no room 
 
 ## 5. What is left
 
-1. The pace where room is short: a mark that begins earlier, so that 65% live is within the steps as well.
+1. Past three quarters live: smaller pieces of what is free would have to serve, or a frame to wait for the collector.
 2. The steps' size by the board: 48 units are 1 ms on the GBA, and about an eighth of that on an RP2040 (an estimate by the clocks, not measured).
 3. FreeRTOS, where other tasks' stacks are scanned at the mark's end, whole: not measured.
-4. The mean time: which part the third is of.
+4. The mean time: which part the third is of. A mark that begins later costs less of it (at 32 bytes a step instead of 64, 1.48 for 1.69 ms at 700 objects in 64 KiB) and has the longer frames
+   (7.6 for 3.4 ms).
 
 ## 6. The register VM
 
