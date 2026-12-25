@@ -2242,6 +2242,7 @@ bool dyn_compare(DOp op, Word a, Word b)
 
 Word dyn_getitem(Word v, Word key);
 bool is_gen(Word w);
+Word gen_send(GenObj* g, Word v);
 Word dyn_iter(Word v, bool stepped);
 bool enum_members(Word v, Word* out);
 bool enum_find(Word members, Word x, Word* out);
@@ -4141,8 +4142,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
         no_method(v, name);
     }
-    if (v.p->type == &fn_class_gctype())
-        no_method(v, name);
+    if (is_gen(v) && (name == "send" || name == "throw" || name == "close")) {
+        if (name == "send" && n == 2)
+            return gen_send(static_cast<GenObj*>(static_cast<Object*>(v.p)), args[1]);
+        throw_text<TypeError>(std::string(name) + "() of a generator by dynamic code is not supported yet");
+    }
     no_method(v, name);
 }
 
@@ -4150,7 +4154,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
 // nested dispatch loop, as call_function runs a function.
 Word execute(int stop);
 // g's next value; false at its end, *out then what it returned, an Any (None once it had ended before)
-bool gen_next(GenObj* g, Word* out)
+// (`sent`: what g.send() passes)
+bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr)
 {
     if (g->state == G_FINISHED) {
         out->u = 0;
@@ -4167,7 +4172,8 @@ bool gen_next(GenObj* g, Word* out)
     }
     std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
     if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
-        base[g->send_reg].u = 0;   // x = yield v: None, as next() sends
+        base[g->send_reg].u = sent != nullptr ? sent->u : 0;   // x = yield v: None, as next() sends
+    g->resumed_none = sent == nullptr;
     if (base + g->nregs > regs_used)
         regs_used = base + g->nregs;
     g->state = G_RUNNING;
@@ -4190,6 +4196,38 @@ bool gen_next(GenObj* g, Word* out)
 }
 
 bool is_gen(Word w) { return any_kind(w) == A_OBJ && w.p->type == &gen_class_gctype(); }
+
+// The StopIteration of a generator that ended, with what it returned (gen_next)
+[[noreturn]] void gen_ended(Word returned)
+{
+    auto* const stop = make<StopIteration>();
+    if (any_kind(returned) != A_NONE) {
+        tuple_of<snakehead::Any> args;
+        args.append(to_any(returned));
+        stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
+    }
+    snakehead::raise(stop);
+    snakehead::raise_onward();
+}
+
+// g.send(v): v becomes what the yield gives, a value of the variable's type
+Word gen_send(GenObj* g, Word v)
+{
+    if (g->state == G_CREATED && any_kind(v) != A_NONE)
+        throw_text<TypeError>("can't send non-None value to a just-started generator");
+    if (g->state == G_SUSPENDED && g->send_reg != 0xffff) {
+        std::size_t k = 0;
+        while (k < g->fn->rtypes.size() && g->fn->rtypes[k].reg != g->send_reg)
+            k++;
+        if (k == g->fn->rtypes.size())
+            throw_text<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)");
+        v = dyn_convert(v, g->fn->image, g->fn->rtypes[k].type(), "send()", Given::Keep);
+    }
+    Word out;
+    if (gen_next(g, &out, &v))
+        return out;
+    gen_ended(out);
+}
 
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
 // as it is now (as CPython walks it), a snapshot of a str's characters or a dict's keys, or a
@@ -5443,16 +5481,11 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
             return out;
         if (n > 1)
             return x[1];
+        if (is_gen(x[0]))
+            gen_ended(out);
         auto* stop = make<StopIteration>();
-        if (is_gen(x[0])) {
-            if (any_kind(out) != A_NONE) {   // (what it returned)
-                tuple_of<snakehead::Any> args;
-                args.append(to_any(out));
-                stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
-            }
-        } else
-            if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
-                stop->args_ = snakehead::stored(stop, it->count.p);
+        if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
+            stop->args_ = snakehead::stored(stop, it->count.p);
         snakehead::raise(stop);
         snakehead::raise_onward();
     }
