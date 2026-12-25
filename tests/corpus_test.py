@@ -114,6 +114,9 @@ from oracle import require_oracle
 from reports import first_difference, has_report, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
+# an ordinary class chosen to be held by value with which the program then does not check is the compiler's
+# fault (docs/design/value-classes.md); a build falls back to objects
+os.environ.setdefault("SNAKEHEAD_VALUE_CLASSES", "check")
 BUILD = ROOT / "build" / "corpus"
 
 # (name, the file CPython runs, the file Snakehead builds, arguments). A file under a
@@ -339,6 +342,7 @@ PROGRAMS += [
     # module variables, and each module initialised once in CPython's order (a diamond, a
     # module imported only inside a function)
     ("tables", "tests/modules/tables/tables.py", "tests/modules/tables/tables.py", []),
+    ("valueplaces", "tests/modules/valueplaces/valueplaces.py", "tests/modules/valueplaces/valueplaces.py", []),
     # module variables in CPython's order: names a class's members hide, a top that raised
     # imported again, a Final of a variable, a variable holding a function, the main guard's
     # call before the statements after it

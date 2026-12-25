@@ -301,6 +301,16 @@ let rec refers_to_nothing (c : cls) =
 let runtime_called (me : meth) =
   List.mem me.mname [ "__eq__"; "__hash__"; "__lt__"; "__repr__"; "__str__"; "__format__"; "__add__"; "__sub__"; "__mul__"; "__truediv__" ]
 
+(* A method of a value class runs on the place its object is read from. One that may store, to that place too (a module
+   variable, a field), or in which a collection may run while the object has ints that only it holds, takes a copy first:
+   in Python self stays the object the method was called on. *)
+let owns_self (c : cls) (me : meth) =
+  let rec names (x : expr) = (match x.e with Self | Closure _ -> true | _ -> false) || List.exists names (children x) in
+  let rec uses (s : stmt) = List.exists names (stmt_exprs s) || List.exists (List.exists uses) (sub_blocks s) in
+  c.value && not (static_member me)
+  && (Semantic.Levels.callee_level (Method me) = Heap || (holds_references (TClass c) && Semantic.Effects.meth_steps me))
+  && List.exists uses me.mbody
+
 let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
 
@@ -780,8 +790,11 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   (* what it returns, as any method does: the with tests its truth (errors.hpp's call_exit) *)
   let exit_value = if me.msig.ret = TNone then "bool" else cty me.msig.ret in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
+  let own = if owns_self c me then Some (fresh_plain fx "self") else None in
+  let fx = { fx with self_via = own } in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
+  let body = match own with Some n -> C.s (C.Decl ("const " ^ cls_cpp c, n, C.Eq (C.Un ("*", C.Id "this")))) :: body | None -> body in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
   (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the

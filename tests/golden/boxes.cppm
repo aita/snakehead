@@ -214,20 +214,22 @@ template <> double Point<double>::scaled(double x) const;
 template <class T> template <class V> inline Int Point<T>::snk_h_tagged_mono(py::type_args<Int>,
         V v, Int x) const
 {
-    SNK_DEF("tagged", 44, Int);  SNK_ROOTS(v, x);
+    SNK_DEF("tagged", 44, Int);
 
+    const Point<T> self = *this;  SNK_ROOTS(v, x, self);
     py::print(py::len(list<V>{v, v, v}));  SNK_DROP(v); SNK_GC();
-    return py::own::add<1>(x * 3, this->n);
+    return py::own::add<1>(x * 3, self.n);
 }
 template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(
         py::type_args<double>, V v, double x) const
 {
-    SNK_DEF("tagged", 44, double);  SNK_ROOTS(v);
+    SNK_DEF("tagged", 44, double);
 
+    const Point<T> self = *this;  SNK_ROOTS(v, self);
     py::print(py::len(list<V>{v, v, v}));  SNK_DROP(v); SNK_GC();
     // L46: return x * 3 + self.n
     double value_1{};
-    SNK_REQUIRE(py::to_float(this->n, value_1), 46);
+    SNK_REQUIRE(py::to_float(self.n, value_1), 46);
     return x * 3.0 + value_1;
 }
 

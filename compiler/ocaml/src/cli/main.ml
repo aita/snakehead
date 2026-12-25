@@ -136,6 +136,9 @@ options:
   --ranges           check: print each int local's range and each int expression's, or why it has
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
+  --values           check: print each ordinary class that `build` holds by value, as a frozen dataclass, and why
+                     each other one is an object (docs/design/value-classes.md)
+                     cpp: write such classes as build compiles them
   --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
                      bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why; of a program
                      with threads, which module variables a started thread may come to
@@ -206,6 +209,7 @@ type opts = {
   mutable relations : bool;
   mutable ranges : bool;
   mutable opts : bool;
+  mutable values : bool;
   mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
   mutable project : string option;
@@ -259,7 +263,7 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let cpp_only x =
@@ -324,6 +328,7 @@ let parse_opts args =
     | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
     | "--opts" :: rest -> o.opts <- true; go rest
+    | "--values" :: rest -> o.values <- true; go rest
     | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
     | x :: rest when String.starts_with ~prefix:"--no-opt=" x ->
       let names = String.sub x 9 (String.length x - 9) in
@@ -598,6 +603,7 @@ let () =
         Syntax.Threads.whole := not (Semantic.Project.has_host project);
         Syntax.Threads.host_keeps := Semantic.Project.host_keeps project
       end;
+      Semantic.Value_classes.enabled := o.values;
       let p = Semantic.Front.load_program ~project file in
       let several = List.length p.modules > 1 in
       (match !Semantic.Infer.last with
@@ -613,6 +619,7 @@ let () =
       if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p);
       if o.emit_annotated then exit 0;
       (* a program of several modules: each module's lines under its name *)
+      if o.values then List.iter print_endline (Semantic.Value_classes.lines ());
       if o.effects then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
@@ -688,6 +695,7 @@ let () =
        | None -> set_binary_mode_out stdout true; print_string json)
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
+      Semantic.Value_classes.enabled := o.values;
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
