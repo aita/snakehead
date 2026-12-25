@@ -308,12 +308,13 @@ JH(h_attr)
     return 0;
 }
 
+std::vector<Cell*> call_cells;   // the method calls', as long as the code (hides)
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* cell)
 {
     const Image* const im = frames[nframes - 1].fn->image;
     const Word o = R[opB(ins)];
     const VClass* c = script_class(o);
-    if (c == nullptr)
+    if (c == nullptr || snakehead::load(c->hides))
         return 0;
     std::uint32_t skip;
     bool fn_value;
@@ -621,7 +622,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         if (name.find('/') != std::string_view::npos)
             return false;
         Piece& p = emit(ST_DCALL, pc);
-        p.v[H_CELL] = reinterpret_cast<std::uint64_t>(new_cell());
+        p.v[H_CELL] = reinterpret_cast<std::uint64_t>(call_cells.emplace_back(new_cell()));
         p.v[H_N] = a;
         p.v[H_IPN] = reinterpret_cast<std::uint64_t>(fn->code + pc + 2);
         p.slow = ST_FILL;
@@ -1088,6 +1089,13 @@ SNAKEHEAD_COLD bool compile(const Func* f)
     f->jit = code.release();
     f->jit_code = f->jit->entries[0].at != 0 ? cache.base + f->jit->entries[0].at : nullptr;
     return true;
+}
+
+void hides(const VClass* c)
+{
+    for (Cell* const cell : call_cells)
+        if (cell->cls == &c->gctype)
+            cell->cls = nullptr;
 }
 
 // Counted where a function is entered or goes round a loop: whether it has compiled code

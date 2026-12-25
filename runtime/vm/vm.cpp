@@ -646,7 +646,10 @@ struct TypeDesc {
 struct VClass;
 struct Func;
 #if SNAKEHEAD_VM_JIT
-namespace jit { struct FnCode; }
+namespace jit {
+struct FnCode;
+void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
+}
 #endif
 
 // A handler of a try statement: pc in [start, end) and the exception an instance of the class
@@ -860,6 +863,8 @@ struct VClass {
     int keys_slot = -1;
     // "<attrs>": the attributes an object of dynamic code was given after __init__ (extra_attr)
     int attrs_slot = -1;
+    // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
+    mutable bool hides = false;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;

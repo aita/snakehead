@@ -3172,6 +3172,12 @@ const Func* called_method(const VClass* c, std::string_view name)
     return f != nullptr && is_property(c, name) ? nullptr : f;
 }
 
+// The object's own attribute that a call of its method `name` finds first, or null
+Word* own_attr(const VClass* c, Object* o, std::string_view name)
+{
+    return snakehead::load(c->hides) ? extra_attr(c, o, name) : nullptr;
+}
+
 // the hidden class method that gives the class attribute `name` for objects of c (Check.const_getter:
 // "$get", a depth, "_" and the name): the nearest class's that binds it, or null
 const Func* class_value(const VClass* c, std::string_view name)
@@ -3535,6 +3541,12 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                 fields_of(v.p)[a] = wp(d.object());
             }
             dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
+            if (!snakehead::load(c->hides) && called_method(c, name) != nullptr) {
+                snakehead::store(c->hides, true);
+#if SNAKEHEAD_VM_JIT
+                jit::hides(c);
+#endif
+            }
             return;
         }
     }
@@ -3799,6 +3811,8 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
             return nullptr;
         *skip = 1;
         *fn_value = false;
+        if (snakehead::load(c->hides) && extra_attr(c, x[0].p, const_name(im, w >> 8)) != nullptr) [[unlikely]]
+            return nullptr;
         if (e != nullptr && e->c == c) {
             *flags = e->flags;
             return e->f;
@@ -3949,7 +3963,7 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     *fn = nullptr;
     if (op == DOp::CallMethod) {
         const VClass* c = script_class(x[0]);
-        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr)
+        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr || own_attr(c, x[0].p, spec.substr(0, slash)) != nullptr)
             return nullptr;
         *base = x;
     } else {
@@ -4368,7 +4382,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
     }
     if (const VClass* c = script_class(v)) {
-        if (const Func* f = called_method(c, name))
+        if (const Func* f = called_method(c, name); f != nullptr && own_attr(c, v.p, name) == nullptr)
             return dyn_call(f, args, n, 1, kws);
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
