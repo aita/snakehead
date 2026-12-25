@@ -29,7 +29,7 @@ stores one into the scene: into the same 20 objects in turn, or into all of them
 | 1,500 | 52 ms | 7.0 ms | 78 ms | 69 ms |
 
 - **What the pause depends on** is no longer the scene, but the arena's size (the sweep) and what is not frozen: the frame's garbage and the objects changed since.
-- **A scene all of whose objects change** gains nothing. It loses little.
+- **When to use it:** once a large scene is made of which a frame changes little. One all of whose objects change again and again gains nothing or loses: 66 ms for 55 at 800 objects.
 - **The mean frame** is 10% longer at 50 objects (1.09 ms for 0.99), as each store asks whether its holder is frozen, and shorter where a scene is large and little of it changes (1,500: 1.07 ms for 1.21).
 - **Code:** up to 4.8 KB, only in a program that calls `freeze()`. Another's is as it was.
 - **With the collector's steps** ([mini-steps.md](mini-steps.md)) both can be built. The steps alone keep that program under 4 ms and cost more of the mean time where much is alive (1.9 ms at
@@ -58,8 +58,9 @@ If an object is frozen by mistake, memory is lost until `unfreeze()`. Nothing da
 
 `tests/corpus_test.py --gc-mini --gc-freeze` with `SNAKEHEAD_GC_MINI_FREEZE_TEST=N` in the environment collects at every Nth safe point, ever fewer in a long loop, and freezes what is left; at every eighth time
 it gives all back. **Each mark is checked by a whole one** that knows nothing of the freeze: an object that it reaches and the first did not ends the program. `tests/cases/gc_freeze.py` changes frozen
-objects in each way there is. With the call for a new block taken out, or the one for a store, that program fails. A third of the corpus ran so (2026-12-25): no
-mark missed an object. Two programs differ, as something dropped and then frozen is let go of late: a generator's `finally` (`generator_dropped`), a cursor's lock (`std_sqlite3`).
+objects in each way there is. With the call for a new block taken out, or the one for a store, that program fails. The whole
+corpus ran so (2026-12-25). It found one store that named the wrong holder, a field assigned through a Protocol, which was a fault of programs with threads too. Five programs differ, as something
+dropped and then frozen is let go of late: a generator's `finally`, a cursor's lock, a file that was never closed, a mapping's view.
 
 ## 4. What it does to `with arena(n)`
 
