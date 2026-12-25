@@ -6248,6 +6248,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
+    if (name == "module_attribute")   // (m, name): a name that module m does not have
+        return throw_text<AttributeError>("module '" + std::string(as_str(x[0]).view()) + "' has no attribute '" + std::string(as_str(x[1]).view()) + "'"), Word();
     if (name == "bytes_like") {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &BytesObject::gc_type)
             return x[0];

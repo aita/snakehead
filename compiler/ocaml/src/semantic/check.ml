@@ -4678,6 +4678,9 @@ and call_builtin_fn_ fs loc n args kws =
     (match Stdmods.defines m x with
      | Ok b -> mk (Bool b) TBool loc
      | Error why -> error loc "hasattr() of module %s: %s" m why)
+  (* (Front's, no name that a program can write) *)
+  | _, [ m; x ] when n = Names.module_attribute ->
+    dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
   | _ -> call_builtin_values fs loc n args kws
 
 and call_builtin_values fs loc n args kws =

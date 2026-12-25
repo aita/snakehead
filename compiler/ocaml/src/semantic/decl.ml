@@ -222,6 +222,8 @@ let init_shape (c : cls) (body : A.stmt list) =
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
       when (match find_method c f with Some m -> is_class_level m | None -> false)
         || const_owner c f <> None -> ()   (* (the class's, where the object has none) *)
+    | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) when Hashtbl.mem Types.dynamic_mods c.cmod && c.ckind = CKPlain && not c.dataclass ->
+      (generic_of c).init_skipped <- true
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
