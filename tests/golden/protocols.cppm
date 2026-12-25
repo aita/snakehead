@@ -256,7 +256,7 @@ template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
     SNK_CHECK(85);
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    s->name = snakehead::stored<snakehead::str>(s, s->name.upper());
+    s->name = snakehead::stored<snakehead::str>(&s->name, s->name.upper());
     snakehead::shadow::safe_point();
     return snakehead::make<Shape_of<Shape_s>>(s);
 }

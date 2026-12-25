@@ -11,13 +11,13 @@ file super_init_skipped_protocol.cppm super_init_skipped_protocol.py
 f 244 251 57 show
 254 61 def rename(n: Named, to: str) -> None:
 259 62 n.name = to
-f 255 260 61 rename
-263 65 def both(x: Labelled) -> str:
-271 66 return x.name + " " + str(x.size)
-f 264 291 65 both
-294 69 def keep(x: Labelled) -> Named:
-299 70 return x
-f 295 300 69 keep
+f 255 261 61 rename
+264 65 def both(x: Labelled) -> str:
+272 66 return x.name + " " + str(x.size)
+f 265 292 65 both
+295 69 def keep(x: Labelled) -> Named:
+300 70 return x
+f 296 301 69 keep
 file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 0 91 main()
 40 21 def __init__(self, name: str) -> None:
@@ -57,5 +57,5 @@ f 146 151 53 show
 276 84 print(both(h), keep(h).name, show(h))
 296 85 b: Named = Lazy(False)
 301 86 b.name = "via the protocol"
-305 87 print(b.name, hasattr(late, "size"))
-f 169 315 73 main
+306 87 print(b.name, hasattr(late, "size"))
+f 169 316 73 main
