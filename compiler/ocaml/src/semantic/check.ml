@@ -624,6 +624,17 @@ and check_display fs ?expected (e : A.expr) : expr =
          && builtin_name fs "next" && not (dynamic_now ()) ->
     builtin_next fs ~float:true loc [ g; d ] []
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
+  (* dynamic code's "%s: %r" % (a, b), an f-string for CPython (of typed values: percent_format; %a is the
+     runtime's, which reads every value first) *)
+  | A.BinOp ({ desc = A.Constant (A.Str s); _ } as f, A.Mod, { desc = A.Tuple xs; _ })
+    when dynamic_now () && Format_parse.as_fstring ~ascii:false s = Some (List.length xs)
+         && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) ->
+    let rest = ref xs and text t = A.mk (A.Constant (A.Str t)) f.loc in
+    let conversion (cv : Format_parse.conversion) =
+      let x = List.hd !rest in
+      rest := List.tl !rest;
+      A.mk (A.FormattedValue (x, Char.code cv.conv, if cv.spec = "" then None else Some (A.mk (A.JoinedStr [ text cv.spec ]) f.loc))) x.loc in
+    fstring fs loc (Format_parse.percent loc s ~lit:text ~conversion)
   | A.BinOp (a, op, b) -> check_binop_expr fs ?expected loc a op b
   | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) when least_literal s -> mk (Int (Syntax.Int_mode.min_value ())) TInt loc
   | A.UnaryOp (op, a) -> check_unary fs loc op a
@@ -9189,8 +9200,10 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
   let stars = ref false in
   ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
       if c.star_width || c.star_precision then stars := true));
-  (* so are they where the text of one that is not the last may run the program's code *)
-  (match List.rev args with _ :: before when List.exists (fun (x : expr) -> Runtime_calls.runs_text x.ty) before -> stars := true | _ -> ());
+  (* so are they where the text of one that is not the last may run the program's code, but for a format that CPython
+     compiles as an f-string *)
+  let in_turn = match b.e with TupleLit xs -> Format_parse.as_fstring fmt = Some (List.length xs) | _ -> false in
+  (match List.rev args with _ :: before when not in_turn && List.exists (fun (x : expr) -> Runtime_calls.runs_text x.ty) before -> stars := true | _ -> ());
   let args =
     if not !stars then args
     else List.mapi (fun k x -> let p, x = bind_once fs loc (k + 1) x in pre := !pre @ p; x) args in

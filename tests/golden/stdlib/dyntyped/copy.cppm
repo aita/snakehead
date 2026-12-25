@@ -65,7 +65,6 @@
 // copyreg and no weak references.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 

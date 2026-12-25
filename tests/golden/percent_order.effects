@@ -1,0 +1,5 @@
+A.__init__: noraise; noalloc
+A.__str__: noraise; may allocate: line 14 makes an int that has no range (`g` is a module variable), which may be a big int, which allocates
+A.__repr__: noraise; may allocate: line 21 makes an int that has no range (`g` is a module variable), which may be a big int, which allocates
+$init: may raise ValueError, OverflowError; may allocate: line 26 allocates a A object (it escapes: stored in a module variable at line 26)
+$start: may raise ValueError, OverflowError; may allocate: line 4 calls $init, which allocates a A object (it escapes: stored in a module variable at line 26) (line 26)
