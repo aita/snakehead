@@ -1,0 +1,73 @@
+snakehead-interface 1
+module threads_unshared (threads_unshared.py)
+imports threading
+class Own: heap
+  field x: float
+  field y: float
+  field n: int
+  field name: str
+  field next: Own | None
+  def __init__(x: float, n: int) -> None: noalloc; escapes x, n
+class OwnBelow(Own): heap
+  field more: list[int]
+  def __init__(x: float, n: int, more: list[int]) -> None: may raise RecursionError; noalloc; escapes x, n, more
+class OwnData: heap dataclass
+  field a: int
+  field b: str
+  dataclass eq repr; init(a: int, b: str)
+class Given: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class InField: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Holds: heap
+  field field: InField
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+class InGlobal: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Base: heap
+  field b: int
+  def __init__() -> None: noalloc
+class Below(Base): heap
+  field inner: InBelow
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+class InBelow: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Captured: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Bound: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def go() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+class InBox: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Box: heap
+  field item: T
+  def __init__(item: T) -> None: noalloc; escapes item
+class CapturedLater: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Later: heap
+  field then: Callable[[], int] | None
+  def __init__() -> None: noalloc
+class MadeThere: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class RunsArgument: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Runs(threading.Thread): heap
+  field arg: RunsArgument
+  def __init__(arg: RunsArgument) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes arg
+  def run() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def own_work(n: int) -> int: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate; escapes n
+def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[int]) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError, RuntimeError, IndexError, KeyError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
+cpp-interface dc50bc02afe2f3163f5625593c79b481

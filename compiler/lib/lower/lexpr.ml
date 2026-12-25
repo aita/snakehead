@@ -125,6 +125,10 @@ let stores ?holder ?(refs = false) (target : C.expr) (cv : C.expr) =
     | C.Call (C.Id "snakehead::set_field", args), _ -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
     | _, Some h -> C.ExprS (C.Call (C.Id "snakehead::store", [ h; target; cv ]))
     | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
+(* A store into a field of an object that no other thread reaches (Semantic.Thread_types): the barrier of the thread's own
+   mark, and a plain store *)
+let stores_own (ty : ty) (target : C.expr) (cv : C.expr) =
+  if holds_references ty then C.ExprS (C.Call (C.Id "snakehead::store_own", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
 let stores_global (target : C.expr) (cv : C.expr) =
   if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
 
@@ -132,7 +136,7 @@ let stores_global (target : C.expr) (cv : C.expr) =
    thread's copy, the member. *)
 let field_read fx (obj : C.expr) (objh : expr) (f : field) =
   let c = field_cpp fx obj objh f in
-  match objh.ty with TClass c' when c'.value -> c | _ -> loaded c
+  match objh.ty with TClass c' when c'.value -> c | _ when Semantic.Thread_types.own_field objh.ty f -> c | _ -> loaded c
 
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
