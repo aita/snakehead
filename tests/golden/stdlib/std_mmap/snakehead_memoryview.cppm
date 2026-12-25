@@ -255,7 +255,7 @@ inline std::int64_t MAPPED_{};
 inline str INTS_{};
 inline bytearray NOTHING_ = bytearray::of_object(nullptr);
 
-// L336: def __iter__(self) -> Iterator[int]:
+// L338: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -284,7 +284,7 @@ struct memoryview_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType>
     void trace_fields(py::Tracer& t) const;
 };
 
-// L346: def __reversed__(self) -> Iterator[int]:
+// L348: def __reversed__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZureversed_Zu final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
