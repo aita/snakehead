@@ -1440,6 +1440,7 @@ bool in_block(std::uintptr_t p) noexcept
 }
 
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
+std::uint64_t work_done = 0, work_last = 0;   /* of this mark so far, and of the last whole one */
 void begin_sweep() noexcept;
 void verify_mark(Tracer &t) noexcept;
 /* A step's part of the work: the references traced and the objects popped, and the free runs made. Together with
@@ -1494,7 +1495,9 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
     walked = Walked{};
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
     detail::current->state.marking = false;
-    if (!fresh && test_mode)
+    if (fresh)
+        work_last = t.marks() + live_objects;   /* (what the next one by steps has to expect) */
+    else if (test_mode)
         verify_mark(t);
 #endif
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
@@ -1573,19 +1576,15 @@ std::uint64_t step_at() noexcept
 {
     const std::uint64_t quarter = fig.arena_bytes / 4;
     const std::uint64_t at = fig.live_bytes > quarter ? fig.live_bytes : quarter;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    /* (while there is room for the program to go on beside the mark) */
-    return fig.free_bytes / 2 < at ? fig.free_bytes / 2 : at;
-#else
     return at;
-#endif
 }
 
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
 /* -- by steps (docs/design/mini-steps.md) ------------------------------------------------------------------ */
 
-std::uint64_t work_done = 0, work_last = 0;   /* of this mark so far, and of the last whole one */
+std::uint64_t step_bytes = 256;               /* what is allocated between two steps (pace) */
 std::uint64_t next_step_at = 0;               /* since_mark's value at which the next step is due */
+std::uint32_t runs_done = 0, runs_last = 256;     /* the free runs that this sweep has made, and the last whole one */
 std::uint32_t sweep_arena_at = 0, sweep_at = 0;   /* the arena and the granule the sweep has come to */
 
 /* `most` units of the mark's work; true: nothing is left to trace */
@@ -1685,6 +1684,7 @@ void begin_sweep() noexcept
 {
     detail::current->state.sweeping = true;
     sweep_arena_at = sweep_at = 0;
+    runs_done = 0;
     for (std::uint32_t i = 0; i < narenas; i++) {
         Arena &a = arenas[i];
         for (auto &l : a.small_free)
@@ -1713,6 +1713,7 @@ void sweep_some(std::uint32_t most) noexcept
             std::memset(gptr(first), 0xdb, std::size_t{end - first} * gran);
 #endif
             free_push(first, end - first);
+            runs_done += 1;
             A->free_bytes += std::size_t{end - first} * gran;
             sweep_at = end;
             if (end != A->ngran)
@@ -1723,6 +1724,7 @@ void sweep_some(std::uint32_t most) noexcept
         if (++sweep_arena_at < narenas)
             continue;
         detail::current->state.sweeping = false;
+        runs_last = runs_done;
         std::size_t live = 0, free_b = 0;
         for (std::uint32_t i = 0; i < narenas; i++) {
             free_b += arenas[i].free_bytes;
@@ -1750,21 +1752,55 @@ void drop_mark() noexcept
     }
 }
 
-/* How much may be allocated before the next step: so much that the mark ends when half of the room is taken */
+/* How many steps' parts this one is: more than one where more was allocated since the last than a step is for, up to four */
+std::uint32_t steps_due() noexcept
+{
+    const std::uint64_t behind = since_mark > next_step_at ? (since_mark - next_step_at) / step_bytes : 0;
+    return behind < 3 ? static_cast<std::uint32_t>(behind) + 1 : 4;
+}
+
+/* The units of work that a mark has before it, if it began now or is under way: the last one's, and what may be live of all that
+   was allocated since */
+std::uint64_t work_ahead() noexcept
+{
+    const std::uint64_t all = work_last == 0 ? (fig.arena_bytes - total_free()) / 10 : work_last + work_last / 8 + since_mark / 16;
+    const std::uint64_t done = detail::current->state.marking ? work_done : 0;
+    return all > done + all / 8 ? all - done : all / 8 + 1;
+}
+
+/* The free bytes that the program may take before the mark has to be done: not the last of them, which lie in pieces too small for
+   most of what is asked for */
+std::uint64_t usable_room() noexcept
+{
+    const std::uint64_t room = total_free(), kept_back = fig.arena_bytes / 24;
+    return room > kept_back ? (room - kept_back) / 8 * 7 : 0;
+}
+
+/* since_mark's value at which a mark is to begin: the usual one (step_at), or before that, while twice the room is left that the
+   program takes beside the mark at an easy pace */
+#ifndef SNAKEHEAD_GC_MINI_STEP_BYTES
+#define SNAKEHEAD_GC_MINI_STEP_BYTES 64
+#endif
+std::uint64_t begin_at() noexcept
+{
+    const std::uint64_t room = usable_room(), wanted = 2 * SNAKEHEAD_GC_MINI_STEP_BYTES * (work_ahead() / SNAKEHEAD_GC_MINI_STEP_WORK + 1);
+    const std::uint64_t early = since_mark + (room > wanted ? room - wanted : 0), usual = step_at();
+    return early < usual ? early : usual;
+}
+
+/* How much may be allocated before the next step: so much that the mark ends before the room does */
 void pace() noexcept
 {
-    std::uint64_t each = 256;
-    if (detail::current->state.marking) {
-        /* (a quarter more than the last mark's, or as if all that is taken were objects of 32 bytes with two references: the more) */
-        const std::uint64_t taken = (fig.arena_bytes - total_free()) / 12, last = work_last + work_last / 4, all = taken > last ? taken : last;
-        const std::uint64_t left = all > work_done + all / 8 ? all - work_done : all / 8 + 1;
-        std::size_t room = 0;
-        for (std::uint32_t i = 0; i < narenas; i++)
-            room += arenas[i].free_bytes;
-        each = room / 2 * SNAKEHEAD_GC_MINI_STEP_WORK / left;
-        each = each < 64 ? 64 : each > 4096 ? 4096 : each;
+    step_bytes = 256;
+    if (detail::current->state.sweeping) {
+        /* (no mark can begin before the sweep ends: it takes a sixteenth of what the last one left free) */
+        const std::uint64_t each = (fig.arena_bytes - fig.live_bytes) / 16 * SNAKEHEAD_GC_MINI_STEP_RUNS / (runs_last + 1);
+        step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
+    } else if (detail::current->state.marking) {
+        const std::uint64_t each = usable_room() * SNAKEHEAD_GC_MINI_STEP_WORK / work_ahead();
+        step_bytes = each < 16 ? 16 : each > 4096 ? 4096 : each;
     }
-    next_step_at = since_mark + each;
+    next_step_at = since_mark + step_bytes;
 }
 #endif
 
@@ -1777,7 +1813,7 @@ void plan_step() noexcept
 #if defined(SNAKEHEAD_MCU)
     detail::State &s = detail::current->state;
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
-    s.due_at = s.marking || detail::current->state.sweeping ? next_step_at : step_at();
+    s.due_at = s.marking || s.sweeping ? next_step_at : begin_at();
 #else
     s.due_at = step_at();
 #endif
@@ -2369,7 +2405,7 @@ Status collect_step() noexcept
     detail::State &s = detail::current->state;
     if (collecting || s.in_finalizer)
         return Status::ok;
-    if (!test_mode && !due_now && (s.marking || detail::current->state.sweeping ? since_mark < next_step_at : since_mark < step_at() && !s.mark_asked)) {
+    if (!test_mode && !due_now && (s.marking || detail::current->state.sweeping ? since_mark < next_step_at : since_mark < begin_at() && !s.mark_asked)) {
         plan_step();
         return Status::ok;
     }
@@ -2379,7 +2415,7 @@ Status collect_step() noexcept
     if (port.stop_world)
         port.stop_world();
     if (detail::current->state.sweeping) {
-        sweep_some(test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_RUNS);
+        sweep_some(test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_RUNS * steps_due());
     } else if (!s.marking) {
         /* the mark begins: from the roots, which its end reads again */
         live_objects = 0;
@@ -2396,7 +2432,7 @@ Status collect_step() noexcept
             tracers[i].fn(t, tracers[i].data);
     } else {
         Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
-        if (mark_some(t, test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_WORK)) {
+        if (mark_some(t, test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_WORK * steps_due())) {
             collect_spilled(false, true);
             work_last = work_done;
             fig.collections += 1;
