@@ -217,6 +217,41 @@ struct C : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
+// L62: class Clock:
+// A field, a parameter and a constant with the name of a module.
+struct Clock : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int t{};
+
+    // L67: def __init__(self, t: int) -> None:
+    SNK_SMALL void init_(snakehead::Int t);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L71: class Noted:
+struct Noted : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int note{};
+
+    // L74: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L78: class Named:
+struct Named : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr std::int64_t enum_ = 5;
+    static constexpr std::int64_t double_ = 5 * 2;
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
 // L49: def first(xs: t.Sequence[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
 {
@@ -254,38 +289,38 @@ snakehead::list<snakehead::Int> snk_h_ov2_apply(snakehead::fn<snakehead::Int(sna
 // L57: def shadow(t: list[int], field: int) -> int:
 SNK_SMALL snakehead::Int shadow(snakehead::list<snakehead::Int> t, snakehead::Int field);
 
-// L62: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
+// L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
 template <R_protocol R_r> snakehead::str go(R_r r, snakehead::Int u, snakehead::str m)
 {
-    static constexpr snakehead::Function fn_{"go", "module_forms.py", 62};
+    static constexpr snakehead::Function fn_{"go", "module_forms.py", 83};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L63: return f"{r.run()} {u} {m} {u + 1}"
+    // L84: return f"{r.run()} {u} {m} {u + 1}"
     snakehead::Int run_1 = r->run();
-    SNK_CHECK(63);
+    SNK_CHECK(84);
     SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str value_1 = snakehead::format(run_1, " ", u, " ", m, " ", u + 1);
     snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(63);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     return value_1;
 }
 
-// L71: lambda x:
+// L92: lambda x:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L71: lambda x:
+// L92: lambda x:
 struct lambda_closure_1 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L66: def main() -> None:
+// L87: def main() -> None:
 void main();
 
 }  // namespace snk::module_forms

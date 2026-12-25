@@ -266,22 +266,25 @@ l 836 838
 1362 61 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 file module_forms.cppm module_forms.py
-0 77 main()
+0 100 main()
 119 23 class P:
 136 29 class Q(t.NamedTuple):
 204 38 class C:
-221 49 def first(xs: t.Sequence[T]) -> T:
-226 50 return xs[0]
-f 222 229 49 first
-232 49 def first(xs: t.Sequence[T]) -> T:
-237 50 return xs[0]
-f 233 240 49 first
-258 62 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-264 63 return f"{r.run()} {u} {m} {u + 1}"
-f 259 272 62 go
-275 71 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+222 62 class Clock:
+234 71 class Noted:
+246 78 class Named:
+256 49 def first(xs: t.Sequence[T]) -> T:
+261 50 return xs[0]
+f 257 264 49 first
+267 49 def first(xs: t.Sequence[T]) -> T:
+272 50 return xs[0]
+f 268 275 49 first
+293 83 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
+299 84 return f"{r.run()} {u} {m} {u + 1}"
+f 294 307 83 go
+310 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
 file module_forms.impl.cpp module_forms.py
-0 77 main()
+0 100 main()
 g 34
 g 60
 83 39 def __enter__(self) -> C:
@@ -291,28 +294,34 @@ g 60
 f 90 96 42 __exit__
 99 45 def run(self) -> int:
 101 46 return 7
-113 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-119 54 return [f(t) for t in xs]
-f 115 133 53 apply
-136 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-142 54 return [f(t) for t in xs]
-f 138 156 53 apply
-159 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-165 54 return [f(t) for t in xs]
-f 161 188 53 apply
-191 57 def shadow(t: list[int], field: int) -> int:
-196 58 enum = t[0] + field
-199 59 return enum
-f 192 200 57 shadow
-202 71 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-217 66 def main() -> None:
-236 67 d = collections.deque([1, 2])
-243 68 e: deque[int] = d
-245 69 p = P([1, 2])
-249 70 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-274 71 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-305 72 with C() as c:
-311 73 print(c.run())
-l 308 314
-316 72 with C() as c:
-f 218 317 66 main
+113 67 def __init__(self, t: int) -> None:
+115 68 self.t = t
+131 74 def __init__(self) -> None:
+133 75 self.note = 5
+158 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
+164 54 return [f(t) for t in xs]
+f 160 178 53 apply
+181 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
+187 54 return [f(t) for t in xs]
+f 183 201 53 apply
+204 53 def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
+210 54 return [f(t) for t in xs]
+f 206 233 53 apply
+236 57 def shadow(t: list[int], field: int) -> int:
+241 58 enum = t[0] + field
+244 59 return enum
+f 237 245 57 shadow
+247 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+262 87 def main() -> None:
+286 88 d = collections.deque([1, 2])
+293 89 e: deque[int] = d
+295 90 p = P([1, 2])
+299 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
+324 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+355 93 k = Clock(4)
+358 94 print(k.t, Noted().note, Named.enum, Named.double)
+362 95 with C() as c:
+368 96 print(c.run())
+l 365 371
+373 95 with C() as c:
+f 263 374 87 main

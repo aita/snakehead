@@ -23,6 +23,15 @@ def apply(f: Callable[[int], int], xs: list[int]) -> list[int]: may raise Keyboa
 def $ov1_apply(f: Callable[[int], int], xs: tuple[int, ...]) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def $ov2_apply(f: Callable[[int], int], xs: Iterator[int]) -> list[int]: may raise RuntimeError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def shadow(t: list[int], field: int) -> int: may raise IndexError; may allocate
+class Clock: heap
+  field t: int
+  def __init__(t: int) -> None: noalloc; escapes t
+class Noted: heap
+  field note: int
+  def __init__() -> None: noalloc
+class Named: heap
+  classvar enum: int = 5
+  classvar double: int = (5 op 2)
 def go[R_r](r: R, u: UserId, m: Literal['b', 't.a']) -> str: may raise ValueError, RecursionError; may allocate
 def main() -> None: may raise ValueError, RuntimeError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 15e278a520b6abca9e34c279a62d0174
+cpp-interface 1dbe7f80cc7500d15fe62d7a15a911e9

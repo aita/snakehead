@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::class_declared_fields {
 
 // reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "loc\000value\000left\000right\000name\000x\000y\000total\000extra\000count\000code\000";
+inline constexpr char reflect_pool_[] = "loc\000value\000left\000right\000name\000x\000y\000total\000extra\000count\000code\000sides\000label\000shown\000";
 
 }  // namespace snk::class_declared_fields
 
@@ -354,16 +354,91 @@ inline constexpr snakehead::TypeTable Failure_table_{reflect_pool_, Failure_memb
 #pragma GCC diagnostic pop
 #endif
 
-// L81: def where(e: Expr) -> int:
+// L81: class Shape:
+// A declaration with its value after it is the class's constant, which a subclass may give another.
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr std::int64_t sides = 0;
+
+    SNK_SMALL snakehead::str shown();
+
+    virtual snakehead::Int snk_h_get0_sides();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+// Shape's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::FieldType Shape_types_[] = {{snakehead::Kind::Fixed, 3, false, 0, nullptr, nullptr},
+                                                        {snakehead::Kind::Function, 0, false, 4, nullptr, nullptr}};
+inline constexpr snakehead::Member Shape_members_[] = {{53, snakehead::MemberKind::ClassVar, 0, &Shape_types_[0], 0, 0, 0, 0, 0, &Shape::sides},
+                                                       {59, snakehead::MemberKind::ClassVar, 0, &Shape_types_[1], 0, 0, 0, 0, 0, nullptr},
+                                                       {65, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Shape_by_name_[] = {1, 2, 0};
+inline constexpr snakehead::TypeTable Shape_table_{reflect_pool_, Shape_members_, Shape_by_name_, 3,
+                                                   nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L93: class Square(Shape):
+struct Square : Shape {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr std::int64_t sides = 4;
+
+    // L93: class Square(Shape):
+    SNK_SMALL snakehead::Int snk_h_get0_sides() override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+// Square's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::FieldType Square_types_[] = {{snakehead::Kind::Fixed, 3, false, 0,
+                                                          nullptr, nullptr}};
+inline constexpr snakehead::Member Square_members_[] = {{53, snakehead::MemberKind::ClassVar, 0,
+                                                         &Square_types_[0], 0, 0, 0, 0, 0,
+                                                         &Square::sides}};
+inline constexpr std::uint16_t Square_by_name_[] = {0};
+inline constexpr snakehead::TypeTable Square_table_{reflect_pool_, Square_members_, Square_by_name_,
+                                                    1, nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+inline snakehead::str snk_h_class_ShapeZd_label{};
+
+// L97: def where(e: Expr) -> int:
 SNK_SMALL snakehead::Int where(Expr* e);
 
-// L85: def try_where(e: Expr) -> str:
+// L101: def try_where(e: Expr) -> str:
 snakehead::str try_where(Expr* e);
 
-// L92: def listed(p: Point) -> str:
+// L108: def listed(p: Point) -> str:
 snakehead::str listed(Point* p);
 
-// L99: def main() -> None:
+// L115: def main() -> None:
 void main();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_label);
+}
+
+// class_declared_fields.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (class_declared_fields.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
+
+// L115: def main() -> None:
+void snk_h_start();
 
 }  // namespace snk::class_declared_fields

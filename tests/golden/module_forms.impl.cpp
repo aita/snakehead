@@ -109,6 +109,51 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<C>};
 
+// L67: def __init__(self, t: int) -> None:
+SNK_SMALL void Clock::init_(snakehead::Int t)
+{
+    this->t = snakehead::stored<snakehead::Int>(this, t);
+}
+
+void Clock::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->t);
+}
+
+const snakehead::GcType Clock::gc_type{sizeof(Clock), &snakehead::trace_object<Clock>, nullptr,
+                                       false, 0, &Clock::descriptor};
+const snakehead::Descriptor Clock::descriptor{"Clock", nullptr, &Clock::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Clock"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Clock>};
+
+// L74: def __init__(self) -> None:
+SNK_SMALL void Noted::init_()
+{
+    note = 5;
+}
+
+void Noted::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->note);
+}
+
+const snakehead::GcType Noted::gc_type{sizeof(Noted), &snakehead::trace_object<Noted>, nullptr,
+                                       false, 0, &Noted::descriptor};
+const snakehead::Descriptor Noted::descriptor{"Noted", nullptr, &Noted::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Noted"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Noted>};
+
+void Named::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0,
+                                       &Named::descriptor};
+const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Named"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Named>};
+
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
 snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
                                       snakehead::list<snakehead::Int> xs)
@@ -213,17 +258,18 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-// L66: def main() -> None:
+// L87: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "module_forms.py", 66};
+    static constexpr snakehead::Function fn_{"main", "module_forms.py", 87};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::collections::deque<snakehead::Int>>,
               snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<C>,
+              snakehead::stack<Clock>, snakehead::stack<Noted>,
               ::snk::collections::deque<snakehead::Int>*,
               ::snk::collections::deque<snakehead::Int>*, P*, P*, Color, Q*, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str, Clock*,
               snakehead::shadow::ErasedWide, C*);
     snakehead::stack<::snk::collections::deque<snakehead::Int>> deque_obj;
     snakehead::shadow::root<0>(snk_roots_, deque_obj);
@@ -233,83 +279,94 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, p_obj_1);
     snakehead::stack<C> c_obj;
     snakehead::shadow::root<3>(snk_roots_, c_obj);
+    snakehead::stack<Clock> clock_obj;
+    snakehead::shadow::root<4>(snk_roots_, clock_obj);
+    snakehead::stack<Noted> noted_obj;
+    snakehead::shadow::root<5>(snk_roots_, noted_obj);
     ::snk::collections::deque<snakehead::Int>* d = snakehead::init_rooted(deque_obj.make(),
                                                                           snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}),
                                                                           std::variant<snakehead::Int,
                                                                           std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<4>(snk_roots_, d);
-    SNK_CHECK(67);
+    snakehead::shadow::root<6>(snk_roots_, d);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     ::snk::collections::deque<snakehead::Int>* e = d;
-    snakehead::shadow::root<5>(snk_roots_, e);
+    snakehead::shadow::root<7>(snk_roots_, e);
     P* p = snakehead::init_rooted(p_obj.make(), snakehead::list<snakehead::Int>{1, 2}, 3);
-    snakehead::shadow::root<6>(snk_roots_, p);
+    snakehead::shadow::root<8>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    // L70: print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-    P* snk_h_print_arg3_70_4 = snakehead::init_rooted(p_obj_1.make(),
+    // L91: print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
+    P* snk_h_print_arg3_91_4 = snakehead::init_rooted(p_obj_1.make(),
                                                       snakehead::list<snakehead::Int>{5}, p->y);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg3_70_4);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg3_91_4);
     snakehead::shadow::safe_point();
-    Color snk_h_print_arg4_70_4 = Color::RED;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg4_70_4);
-    std::int64_t snk_h_print_arg5_70_4 = enum_value_(Color::BLUE).value();
+    Color snk_h_print_arg4_91_4 = Color::RED;
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg4_91_4);
+    std::int64_t snk_h_print_arg5_91_4 = enum_value_(Color::BLUE).value();
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text0_70_4 = d->str_();
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(70);
-    snakehead::str snk_h_print_text1_70_4 = e->str_();
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(70);
-    snakehead::print(snk_h_print_text0_70_4, snk_h_print_text1_70_4, p, snk_h_print_arg3_70_4,
-                     snk_h_print_arg4_70_4, snk_h_print_arg5_70_4);
-    snakehead::shadow::root<6>(snk_roots_, p);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg3_70_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg4_70_4);
+    snakehead::str snk_h_print_text0_91_4 = d->str_();
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(91);
+    snakehead::str snk_h_print_text1_91_4 = e->str_();
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(91);
+    snakehead::print(snk_h_print_text0_91_4, snk_h_print_text1_91_4, p, snk_h_print_arg3_91_4,
+                     snk_h_print_arg4_91_4, snk_h_print_arg5_91_4);
+    snakehead::shadow::root<8>(snk_roots_, p);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_print_arg3_91_4);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg4_91_4);
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(70);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
-    // L71: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+    // L92: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
     Q* snk_u = snakehead::init_rooted(snakehead::make<Q>(), 1, std::variant<snakehead::Int,
                                       std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Int first_1 = ::snk::module_forms::first<snakehead::Int>(snakehead::list<snakehead::Int>{3,
                                                                                                         4});
-    snakehead::shadow::root<10>(snk_roots_, first_1);
-    SNK_CHECK(71);
+    snakehead::shadow::root<12>(snk_roots_, first_1);
+    SNK_CHECK(92);
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_1{};
     snakehead::list<snakehead::Int> apply_1 = ::snk::module_forms::apply(f,
                                                                          snakehead::list<snakehead::Int>{1, 2});
-    snakehead::shadow::root<11>(snk_roots_, apply_1);
-    SNK_CHECK(71);
+    snakehead::shadow::root<13>(snk_roots_, apply_1);
+    SNK_CHECK(92);
     snakehead::Int shadow_1 = ::snk::module_forms::shadow(snakehead::list<snakehead::Int>{4}, 5);
-    snakehead::shadow::root<12>(snk_roots_, shadow_1);
-    SNK_CHECK(71);
+    snakehead::shadow::root<14>(snk_roots_, shadow_1);
+    SNK_CHECK(92);
     snakehead::str go_1 = ::snk::module_forms::go<C*>(c_obj.make(), 3, "t.a");
-    snakehead::shadow::root<13>(snk_roots_, go_1);
-    SNK_CHECK(71);
+    snakehead::shadow::root<15>(snk_roots_, go_1);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, first_1, apply_1, shadow_1, go_1);
-    snakehead::shadow::root<11>(snk_roots_, apply_1);
-    snakehead::shadow::root<10>(snk_roots_, first_1);
-    snakehead::shadow::root<13>(snk_roots_, go_1);
-    snakehead::shadow::root<12>(snk_roots_, shadow_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, apply_1);
+    snakehead::shadow::root<12>(snk_roots_, first_1);
+    snakehead::shadow::root<15>(snk_roots_, go_1);
+    snakehead::shadow::root<14>(snk_roots_, shadow_1);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(71);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    Clock* k = snakehead::init(clock_obj.make(), 4);
+    snakehead::shadow::root<16>(snk_roots_, k);
+    snakehead::shadow::safe_point();
+    snakehead::print(k->t, snakehead::init(noted_obj.make())->note, Named::enum_, Named::double_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::make<C>();
-        snakehead::shadow::root<14>(snk_roots_, snk_held_1);
-        snakehead::with_(snk_fn_, 72, snk_held_1, [&](C* c) {
+        snakehead::shadow::root<17>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 95, snk_held_1, [&](C* c) {
             SNK_FRAME(void);
-            snakehead::shadow::root<15>(snk_roots_, c);
+            snakehead::shadow::root<18>(snk_roots_, c);
             snakehead::print(c->run());
-            SNK_CHECK(73);
+            SNK_CHECK(96);
             snakehead::shadow::safe_point();
         });
     }

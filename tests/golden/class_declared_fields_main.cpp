@@ -9,5 +9,6 @@ static constexpr snakehead::Function snk_module_{"<module>", "class_declared_fie
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::class_declared_fields::main, argc, argv, &snk_module_, 137);
+    return snakehead::run_main(snk::class_declared_fields::snk_h_start, argc, argv, &snk_module_,
+                               154);
 }

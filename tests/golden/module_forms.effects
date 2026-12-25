@@ -47,7 +47,9 @@ apply: noraise; may allocate: line 54 allocates a list
 $ov1_apply: noraise; may allocate: line 54 allocates a list
 $ov2_apply: may raise RuntimeError, IndexError, ValueError; may allocate: line 54 allocates a list
 shadow: may raise IndexError; may allocate: line 58 makes an int that has no range (`t[0]` is an element of plain int), which may be a big int, which allocates
-go: noraise; may allocate: line 63 makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates
-main: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 67 allocates a list
-lambda (line 71): noraise; may allocate: line 71 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-lambda (line 71): noraise; may allocate: line 71 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+Clock.__init__: noraise; noalloc
+Noted.__init__: noraise; noalloc
+go: noraise; may allocate: line 84 makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 88 allocates a list
+lambda (line 92): noraise; may allocate: line 92 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 92): noraise; may allocate: line 92 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
