@@ -6,11 +6,11 @@ from waits import finish, setup
 
 
 def main() -> None:
-    for name in ("no call", "HostWaits"):
+    for name in ("no call", "HostWaits", "steps"):
         w = setup()
         time.sleep(0.05)
         print(name + ":", finish(w))
-        if name == "HostWaits":
+        if name != "no call":
             print("collected meanwhile")
 
 

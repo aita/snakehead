@@ -859,6 +859,21 @@ void finish_sweep()
     }
 }
 
+// Whether to ask for a stop now. A host's step always: nothing of its own withdraws it, and it comes once a frame, while a worker's
+// attempts in the frame's entry each put off the next one.
+bool may_ask() noexcept { return outside || snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed); }
+
+// Whether a host's thread is outside its entries, whose own steps are then the ones that get a stop.
+bool host_is_outside()
+{
+    World& w = world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    for (const Record* r = w.first; r != nullptr; r = r->next)
+        if (r->state.load(std::memory_order_seq_cst) == State::unrooted)
+            return true;
+    return false;
+}
+
 // Every thread stopped, fn(regions), the threads let go. False when the stop was not had: the next
 // is asked for after a further part of the live size was promoted.
 template <class F>
@@ -871,6 +886,9 @@ bool while_stopped(Record& me, Stop why, F&& fn)
 #endif
     if (!stop_world(me)) {
         SNK_TIMED_ENDS(whole, drop);
+        // (the host's own next step may have it: a worker that could not says nothing of that)
+        if (host_is_outside())
+            return false;
         const std::uint64_t live = snakehead::gc::shared_live();
         retry_at.store(snakehead::gc::shared_allocated() + (live / 4 > (1u << 18) ? live / 4 : (1u << 18)), std::memory_order_relaxed);
         return false;
@@ -987,7 +1005,7 @@ void shared_step([[maybe_unused]] std::int64_t until)
         }
         snakehead::gc::step_within(step_every);
     }
-    if (snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed))
+    if (snakehead::gc::shared_cycle_due() && may_ask())
         (void)collect_shared();
 #endif
 }
@@ -1155,7 +1173,7 @@ void shared_step([[maybe_unused]] std::int64_t until)
         snakehead::gc::step_within(step_every);
     }
     // (the next cycle begins once the last one's sweep is over: it is given its time above)
-    if (stress || (!snakehead::gc::shared_sweep_pending() && snakehead::gc::shared_cycle_due() && snakehead::gc::shared_allocated() >= retry_at.load(std::memory_order_relaxed)))
+    if (stress || (!snakehead::gc::shared_sweep_pending() && snakehead::gc::shared_cycle_due() && may_ask()))
         begin_marking(*self);
 }
 
