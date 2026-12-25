@@ -120,6 +120,9 @@ def program(dynamic: bool) -> str:
 
 
 CONTROL = '''# exceptions, handlers, generators, recursion, callbacks and the collector around compiled code
+from collections.abc import Generator, Iterator
+
+
 class Node:
     def __init__(self, v: int, nxt: "Node | None") -> None:
         self.v = v
@@ -169,6 +172,91 @@ def squares(n: int):
         yield i * i
 
 
+def pairs(k: int) -> Iterator[int]:
+    yield k
+    if k % 3 == 0:
+        return
+    yield k + 1
+
+
+def chained(n: int) -> Generator[int, None, None]:
+    for i in range(n):
+        yield from pairs(i)
+
+
+def echo(n: int) -> Generator[int, int, str]:
+    t = 0
+    for i in range(n):
+        t += yield t + i
+    return "sum " + str(t)
+
+
+def guarded(n: int) -> Iterator[int]:
+    try:
+        for i in range(n):
+            if i == 7:
+                raise ValueError("seven")
+            yield i
+    finally:
+        print("let go", n)
+
+
+def generators(n: int) -> int:
+    t = 0
+    for i in range(n):
+        for x in pairs(i):
+            t += x
+        for x in guarded(4):
+            if x == i % 6:
+                break
+            t += x
+        try:
+            for x in guarded(i % 10 + 1):
+                t += x
+        except ValueError as e:
+            t += len(str(e))
+        g = echo(3)
+        t += next(g)
+        try:
+            while True:
+                t += g.send(i)
+        except StopIteration as e:
+            t += len(repr(e))
+        c = chained(i)
+        t += next(c, -1)
+        c.close()
+        t += next(c, -1)
+    return t + sum(chained(n))
+
+
+def big_ints(n: int) -> int:
+    a = 1
+    t = 0
+    for i in range(1, n):
+        a = a * i + (a >> 3) - (a & i)
+        if a > 1 << 200:
+            a = a // (1 << 150) ^ 5
+        if a % 7 == 3 or a <= t or -a >= t:
+            t += a % 1000
+        t += (a == t) + (a != i) + (a | 1) % 5
+        try:
+            t += a // (i % 11) + a % (i % 13)
+        except ZeroDivisionError as e:
+            t = t // 2 + len(str(e))
+    return t
+
+
+def texts(n: int) -> str:
+    out = ""
+    for i in range(n):
+        s = f"{i}:{i * 0.5:.2f}" + str([i, i + 1])
+        if "9" in s or s[1:3] < "5:":
+            out = (out + s * 2)[-60:]
+        if not s:
+            print("never")
+    return out
+
+
 def build(n: int) -> int:
     t = 0
     for i in range(n):
@@ -203,6 +291,9 @@ def main() -> None:
         if i % 7 == 0:
             big -= 1
     print(big)
+    print(generators(60))
+    print(big_ints(300))
+    print(texts(80))
 
 
 main()
@@ -219,7 +310,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
     for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL),
-                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL)):
+                       # (close() of a generator is not in dynamic code yet)
+                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text)
         c = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)

@@ -23,7 +23,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 LANGS = ROOT / "tools" / "bench_drafts" / "langs" / "snakehead"
-PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "excs.py", ["1"]), (HERE / "dyn.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
+PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "excs.py", ["1"]), (HERE / "mixed.py", ["1"]), (HERE / "dyn.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
             (LANGS / "bintrees.py", ["13"]), (ROOT / "tests" / "corpus" / "aobench.py", ["48", "1"])]
 TIME = re.compile(r"^(?:part (\w+)|render|step|time): ([\d.]+) s$", re.M)
 

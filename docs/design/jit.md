@@ -39,13 +39,19 @@ browsers, and jit.inc refuses to compile for them.
 | `runtime/vm/jit/abi.hpp` | the layouts and the answer code that stencils and VM share |
 | `runtime/vm/jit/build_stencils.py` | clang to assembly, hot and cold parts, the object's relocations: a header of bytes and holes |
 | `runtime/vm/jit/jit.inc` | part of vm.cpp: the code cache, the compiler, the helpers |
-| `runtime/vm/vm.cpp` | 70 lines under `#if SNAKEHEAD_VM_JIT` |
+| `runtime/vm/vm.cpp` | 100 lines under `#if SNAKEHEAD_VM_JIT` |
 
 - **A stencil does the fast path only.** What it does not handle (a big integer, an overflow, an
   index out of range, a zero divisor, an unknown type) it leaves before changing anything: it
   returns the instruction's own pc. The dispatch loop runs that one instruction, its slow path and
   its error included, and enters the compiled code again at the next. So an instruction without a
   stencil needs no code at all, and slow paths are the interpreter's by construction.
+- **What would leave at every round of a loop** has a second stencil instead, put with the cold code: the
+  int operations and comparisons call the runtime there for a big int (`ARITH`, `COMPARE_JUMP`).
+- **The way in** is a second jump table of the dispatch loop's: while the frame's function has compiled
+  code, every entry leads to it. Which table is in use is settled at a call, a return and a loop's back
+  edge, where `Func::countdown` counts down to the compile. With the JIT off another copy of the loop
+  runs (`dispatch<false>`), the very one of a VM without the JIT.
 - **One frame for both.** Compiled code uses the interpreter's frames and registers. Every result is
   written to its VM register, so leaving needs no reconstruction, and a function can be entered at
   any instruction. A loop that gets hot is entered in the middle.
@@ -62,6 +68,9 @@ browsers, and jit.inc refuses to compile for them.
 - **Calls** push the VM's frame and jump. The callee's RET jumps to an address in its frame's
   record, which only compiled code sets: a frame the interpreter pushed returns through it. No C
   stack is used, and the recursion limit is the VM's.
+- **Generators.** `RESUME`, `YIELD`, `GEN` and a generator's end go from compiled code to compiled code
+  as calls and returns do, their work done by two helpers (`h_resume`, `h_suspend`). Closing one,
+  throwing into one and `StopIteration` are the interpreter's.
 - **Heavier instructions** (dicts, natives, strs, `NEW`, function values) call a helper, which does
   what the interpreter's case does with the same runtime functions, and says whether an exception is
   pending; the frame's `ip` is written before each helper.
@@ -118,8 +127,8 @@ ratios use the fastest. `nbody`, `bintrees` and `aobench` are bench/'s programs 
   dynamic operations were calls of the runtime then. They are faster since: that path now takes less
   time than the interpreting VM in all five programs of [dynamic-speed.md](dynamic-speed.md),
   section 9 (in four of them where every name is an `Any`). The JIT has not been measured against it again.
-- `generators`, `strings` and `big` are 7 to 9% slower than interpreted: they leave the compiled code
-  every iteration. That is the worst case of this design in these programs.
+- `generators`, `strings` and `big` were 7 to 9% slower than interpreted: they left the compiled code
+  every iteration. They do not any more: "Nothing slower" below.
 - `exceptions` took 46 ms on the VM then, with or without the JIT, against CPython's 7. Raising was a
   `longjmp` and an entry of the runtime for each; since exceptions are pending values
   ([exceptions.md](exceptions.md)) it is a return from the dispatch loop: "Exceptions" below.
@@ -143,9 +152,33 @@ where it copied it, and the line of a traceback's entry is found by halving.
 | cleanup: past a `finally` | 12.4 (14.8) | 10.1 (13.2) | 26.0 (32.3) |
 | untyped: `item` in dynamic code | 7.5 (9.2) | 5.8 (6.5) | 6.0 (9.1) |
 
-**The interpreter pays too.** A `--jit` build with `SNAKEHEAD_VM_JIT=off` is 6.5% slower than one
-without (geometric mean, 11 runs): the loop tests a flag at each instruction. A plain build has
-none of this code.
+**Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
+milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`
+has the programs from `factorials` on: loops whose work is the runtime's.
+
+| ms | before | off, before | JIT, before | without | off | JIT |
+|---|---|---|---|---|---|---|
+| generators | 9.0 (9.1) | 9.9 (11.0) | 9.8 (11.1) | 9.3 (9.8) | 9.6 (11.1) | 7.6 (8.2) |
+| strings | 15.8 (16.0) | 16.0 (16.3) | 14.7 (15.0) | 11.2 (11.6) | 11.2 (12.6) | 10.8 (11.5) |
+| exceptions | 5.4 (5.6) | 5.6 (6.1) | 4.5 (4.6) | 4.0 (4.1) | 4.0 (4.0) | 3.3 (3.5) |
+| big | 18.2 (18.8) | 18.0 (18.5) | 17.5 (18.2) | 12.9 (13.3) | 13.0 (13.4) | 13.0 (14.4) |
+| factorials | 2.4 (2.6) | 2.4 (2.6) | 2.2 (2.3) | 1.9 (2.4) | 1.7 (1.8) | 1.8 (2.5) |
+| fibonacci (big) | 13.4 (15.9) | 13.4 (14.7) | 13.7 (14.1) | 10.1 (12.5) | 9.9 (10.0) | 10.0 (14.3) |
+| texts | 12.3 (13.1) | 12.4 (14.8) | 12.0 (12.5) | 8.4 (9.1) | 8.6 (9.0) | 8.6 (9.6) |
+| small_generators | 6.6 (7.5) | 6.8 (7.4) | 7.5 (7.9) | 5.8 (6.1) | 6.0 (6.3) | 5.6 (6.8) |
+| comprehensions | 7.5 (10.0) | 8.0 (9.7) | 8.3 (9.0) | 6.7 (6.9) | 6.8 (7.2) | 6.6 (8.4) |
+| walks | 19.0 (23.4) | 21.4 (21.8) | 11.8 (15.6) | 14.7 (15.0) | 14.4 (16.0) | 10.1 (13.8) |
+| scopes | 4.1 (4.5) | 4.9 (5.1) | 1.0 (1.3) | 3.3 (3.4) | 3.2 (3.3) | 1.0 (1.2) |
+| sorts | 4.1 (4.4) | 4.2 (4.3) | 3.7 (4.1) | 3.8 (4.2) | 3.9 (4.2) | 3.7 (3.9) |
+
+- *The interpreter of a VM with the JIT.* It tested a flag at each instruction: 15% slower in `typed.py`
+  than one without, and 23% more instructions (valgrind). Switched off, it is now as fast as one without,
+  and runs no more instructions (3,030 million without, 2,963 off).
+- *The interpreter itself* jumps from the end of each common instruction to the next one's code, no more
+  from one place: 1.2 times as fast in `typed.py` and `dyn.py` by the same number of instructions, as each
+  of the jumps is predicted by itself. It is more code (9 KB), so a board's VM keeps the one jump.
+- The programs of the tests that run longer than 10 ms take at most 1 ms more with the JIT than without:
+  the compiles of a program that ends before they pay.
 
 ## 4. Size and compile time
 
@@ -181,8 +214,8 @@ Each against the JIT without it, the fastest of 21 runs or more.
   programs that call through a vtable; and clang gives a stencil's hot path the saves of registers that
   only its slow call needs, so a slow call goes in a stencil of its own, reached by a tail call.
 
-Not tried: joining a comparison with the jump after it for dynamic code, resuming generators in
-compiled code, inlining allocation, inlining small callees.
+Not tried: joining a comparison with the jump after it for dynamic code, inlining allocation, inlining
+small callees.
 
 ## 6. Tests
 
@@ -190,7 +223,7 @@ compiled code, inlining allocation, inlining small callees.
 |---|---|
 | `tests/vm_test.py --corpus` with the JIT, each function compiled at its first call | all OK; 419 of 419 corpus programs as CPython |
 | the same without `--corpus`, compiled after 30 | all OK |
-| `tests/vm_jit_test.py`: each operation with its operands in each place, on values at the limits; exceptions, recursion, generators, callbacks | all OK, compiled at once, after 20 calls, and while collecting and moving |
+| `tests/vm_jit_test.py`: each operation with its operands in each place, on values at the limits; exceptions, recursion, generators (ended, left, closed, sent to), big ints, texts, callbacks | all OK, compiled at once, after 20 calls, and while collecting and moving |
 | the VM's 447 test images, a collection every 41 allocations with moving, against the interpreter so | 438 the same; the other 9 ran out of the time limit there and are the same at every 2,003 |
 
 The first two ran the host programs with shvms built with the JIT, module-form hosts included.
@@ -213,9 +246,8 @@ freed code (3), then arm64 and macOS (section 8). 4 and 5 are open.
 
 Before it can be on by default:
 
-1. Generators and exceptions in compiled code, or a rule that stops compiling functions that keep
-   leaving theirs, so that nothing gets slower.
-2. The interpreter's 6.5%: a second jump table in place of the flag.
+1. Done (section 3, "Nothing slower"): generators in compiled code, big ints and texts by helpers.
+2. Done (the same): a second jump table, and a copy of the loop for a JIT switched off.
 3. Room for more than one thread, and freeing code (the REPL's redefined functions keep theirs).
 4. Unwind information, for debuggers and profilers.
 5. One source for the fast paths. The stencils repeat what vm.cpp's cases say; the tests above are
