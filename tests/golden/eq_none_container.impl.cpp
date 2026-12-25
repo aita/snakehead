@@ -58,7 +58,7 @@ void H::init_(K* k)
 // (the __eq__ @dataclass generates)
 bool H::eq_(const H* other) const
 {
-    return this == other || py::py_eq(k, other->k);
+    return this == other || py::objects_eq(k, other->k);
 }
 
 // L23: def main() -> None:

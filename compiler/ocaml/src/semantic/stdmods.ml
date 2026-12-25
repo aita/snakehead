@@ -48,6 +48,18 @@ let has m =
       let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
       Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
 
+(* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
+   why that is not known: the table is Linux's (tools/module_names.py). *)
+let of_the_system = [ "os"; "sys"; "errno"; "mmap"; "subprocess"; "time"; "stat" ]
+let windows_only = [ ("os", "startfile"); ("os", "O_BINARY"); ("sys", "getwindowsversion"); ("sys", "winver") ]
+let defines m x =
+  match List.assoc_opt m Module_names.names with
+  | None -> Error "its names are not known when compiling"
+  | Some _ when List.mem (m, x) windows_only -> Error (x ^ " is there on Windows alone")
+  | Some _ when List.mem m of_the_system && not (Sys.file_exists "/proc/version") ->
+    Error "its names differ between systems, and those of this one are not known when compiling"
+  | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
+
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 

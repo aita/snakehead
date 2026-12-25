@@ -59,8 +59,8 @@ void main()
         for (; k < k_end_1; k++) {  SNK_GC();
             A* o = eq_with_none::get(py::small(k));  SNK_KEEP(o);
             P* q = eq_with_none::getp(py::small(k));  SNK_KEEP(q);
-            py::print(py::py_eq(a, o), py::py_eq(o, a), o == none, o != none, o == none,
-                    !py::py_eq(a, o), py::py_eq(o, o));
+            py::print(py::objects_eq(a, o), py::py_eq(o, a), o == none, o != none, o == none,
+                    !py::objects_eq(a, o), py::py_eq(o, o));
             py::print(p == q, py::py_eq(q, p), q == none, q != none);  SNK_DROP(q);
             list<A*> xs{o, nullptr};  SNK_KEEP(xs); SNK_DROP(o);
             // L30: print(None in xs, xs.count(None), a in xs, xs.index(None))

@@ -1,0 +1,3 @@
+"""The program of tests/loading/across_app.py."""
+
+build(register=["across"])

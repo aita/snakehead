@@ -75,7 +75,7 @@ void Bag::init_(list<Item*> items, dict<str, Int> counts, Item* owner)
 bool Bag::eq_(const Bag* other) const
 {
     return this == other || py::py_eq(items, other->items) && py::py_eq(counts, other->counts) &&
-            py::py_eq(owner, other->owner);
+            py::objects_eq(owner, other->owner);
 }
 
 // L28: def __init__(self, a: int, b: str) -> None:

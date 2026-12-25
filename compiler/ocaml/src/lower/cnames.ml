@@ -7,7 +7,10 @@ module C = Cppgen.Cpp
 
 (* A restriction the lowering met although Restrictions rejects it first: the compiler's bug,
    not the program's. *)
-let internal fmt = Printf.ksprintf (fun msg -> failwith ("internal error: " ^ msg)) fmt
+let internal fmt =
+  Printf.ksprintf (fun msg ->
+      let file = Option.fold ~none:"" ~some:(fun f -> f ^ ": ") (Hashtbl.find_opt mod_files !cur_mod) in
+      failwith ("internal error: " ^ file ^ msg)) fmt
 
 (* The other operand [o] of a call of the eq_ of class [k]'s objects: boxed where its __eq__
    takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). (eq_ is a

@@ -414,6 +414,11 @@ let resumed_raises (g : expr) =
    type (a generic function calls whatever it is passed). *)
 let fn_raises : (ty * cls list) list ref = ref []
 
+(* Whether the program loads modules while it runs (importlib.import_module): a function value may then be a module's,
+   and an operation on an Any may run a module's code, which raises whatever it likes (docs/design/vm-in-programs.md, 3).
+   Set by Front. Lifetime: one program. *)
+let loads = ref false
+
 (* The whole-program raise tables a lowering reads through a value's type or a generator's
    resumption: recorded as one digest each, since a record re-derived later reads the same
    tables (B6). *)
@@ -426,7 +431,8 @@ let note_raise_tables () =
 
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+  let r = if !loads then [ Exceptions.base_exc ] else [] in
+  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
   Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
@@ -605,7 +611,7 @@ let rec builtin_raises (b : builtin) =
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
-              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] own
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads then base_exc :: own else own)
     | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)

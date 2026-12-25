@@ -9,7 +9,7 @@ def main() -> None:
     for name in ("no call", "HostWaits", "steps"):
         w = setup()
         time.sleep(0.05)
-        print(name + ":", finish(w))
+        print(name + ":", finish(w, True))
         if name != "no call":
             print("collected meanwhile")
 
