@@ -56,6 +56,12 @@ class Way(Rule):
     def output(self):
         return self.out
 
+    def name(self):
+        return "way"
+
+    def title(self):
+        return self.name().title()
+
 
 class A(Base):
     def __enter__(self):
@@ -123,7 +129,7 @@ class W(Task):
 
 for s in [Shape(), One(), Middle(), Two(), Again(), Three(), Four()]:
     print(type(s).__name__, s.loop(), s.test(), s.passed(), s.facts())
-print(One().loop(), Shape().loop(), Way().run(4))
+print(One().loop(), Shape().loop(), Way().run(4), Way().names())
 
 Base().use()
 A().use()

@@ -61,6 +61,15 @@ class Rule(ABC):
     def output(self):
         pass
 
+    @abstractmethod
+    def name(self): ...
+
+    def title(self):
+        """What it is called."""
+
+    def names(self):
+        return self.name(), self.title()
+
     def run(self, mark):
         self.choose(mark)
         out = self.output()
