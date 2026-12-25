@@ -489,7 +489,7 @@ implemented and tested.
   it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
   tracer or a traced field (below; in a program with threads a Handle is read on the thread that made
   it, or on any after its `share()`: SPEC.md 5.3 T6; a host whose own second thread is to run script code
-  calls `snakehead::begin_sharing()` first, on the thread that ran it until then), and calls a function it kept later inside a host entry
+  calls `snakehead::begin_sharing()` first, on the thread that ran it until then; both take `build(host_shares=True)`, below), and calls a function it kept later inside a host entry
   (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
   or grows one, is `@allocates` (B7). After any host call a container may have changed
   (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
@@ -879,6 +879,13 @@ implemented and tested.
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
+
+  `build(host_shares=True)` (`--host-shares`) says that the host shares objects of a program with threads with
+  threads of its own: it calls `snakehead::Handle::share()` or `snakehead::begin_sharing()` (SPEC.md 9.3 rule 1). Without it the
+  compiler keeps the objects that the program itself gives to no thread out of what sharing costs, and refuses
+  the two: `share()` of such an object does not compile, and `begin_sharing()` is a fatal error, each with a text that names
+  this option. `host_threads=True` includes it. A program that starts threads itself needs neither: the compiler sees what it gives them.
+  tests/hosts/shares is an example.
 
   `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
   a host finds by name ("A host that finds its script classes by name").

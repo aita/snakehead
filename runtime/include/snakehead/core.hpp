@@ -806,6 +806,11 @@ public:
     // What it holds, with all that reaches, becomes a shared object (T7), and the handle any thread's.
     void share()
     {
+#if defined(SNAKEHEAD_HOST_KEEPS)
+        if constexpr (std::is_pointer_v<T>)
+            static_assert(!requires { typename std::remove_pointer_t<T>::never_shared_; },
+                          "Handle::share() of an object that the program was built to keep on one thread: say build(host_shares=True) in its snakehead.build");
+#endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
             detail::publish(c_->value);
@@ -878,7 +883,14 @@ void add_root_tracer(RootTracerFn fn, void* data);
 void add_module_roots(RootTracerFn fn, void* data);
 // For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
 // that the program's module variables reach becomes any thread's (threading's first start() does the same).
+#if defined(SNAKEHEAD_HOST_KEEPS)
+namespace detail {
+[[noreturn]] void sharing_not_declared();   // core.cpp
+}
+inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
+#else
 inline void begin_sharing() { detail::begin_sharing(true); }
+#endif
 // The module variables that no code of a started thread touches (the compiler's Thread_vars): the main thread's
 // region's roots for as long as no host asks for begin_sharing().
 void add_own_roots(RootTracerFn fn, void* data);

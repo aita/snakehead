@@ -1062,6 +1062,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
              [ "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
+               "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "libs " ^ Native.mode_name libs;
                "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
@@ -1099,6 +1100,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     Syntax.Threads.whole := not (Semantic.Project.has_host project);
+    Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
     let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     if !Syntax.Threads.on then begin
       (match t.kind with

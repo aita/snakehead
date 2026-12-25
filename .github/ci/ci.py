@@ -208,6 +208,7 @@ JOBS = [
     Job("threads-clang", FULL, FFI, [
         py("tests/stop_model_test.py"),
         py("tests/threads_alone_test.py"),
+        py("tests/host_shares_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),

@@ -208,6 +208,13 @@ void detail::begin_sharing(bool all)
     threads_met.store(true, std::memory_order_seq_cst);
 }
 
+#if defined(SNAKEHEAD_HOST_KEEPS)
+void detail::sharing_not_declared()
+{
+    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say build(host_shares=True) in its snakehead.build");
+}
+#endif
+
 void detail::not_the_main_thread()
 {
     fatal(Fatal::host_contract, "a started thread touches a module variable that was left to the main thread (the compiler's Thread_vars)");
@@ -235,7 +242,11 @@ void detail::other_thread_entered(const Context* c)
         return;
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
-    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+          ", and say build(host_shares=True) in the program's snakehead.build"
+#endif
+    );
 }
 #endif
 
@@ -291,8 +302,12 @@ void shared_boundary(bool force)
 void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
 {
     const auto* const d = static_cast<const Descriptor*>(o->type->extension);
-    char text[200];
-    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)", d != nullptr ? d->name : "?");
+    char text[320];
+    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)"
+#if defined(SNAKEHEAD_HOST_KEEPS)
+                  ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+#endif
+                  , d != nullptr ? d->name : "?");
     fatal(Fatal::host_contract, text);
 }
 void detail::new_holder_shared()

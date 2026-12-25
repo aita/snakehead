@@ -148,6 +148,9 @@ options:
                      imports threading is compiled so by itself); the project file's
                      build(host_threads=True) is the same. For the proofs only: it does not make
                      the runtime safe for threads
+  --host-shares      check, build, run: the host makes objects of a program with threads any thread's, by
+                     snakehead::Handle::share() or begin_sharing(), so the compiler proves none one
+                     thread's own; the project file's build(host_shares=True) is the same
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -305,6 +308,7 @@ let parse_opts args =
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--no-relations" :: rest -> Semantic.Relations.off := true; go rest
+    | "--host-shares" :: rest -> Semantic.Project.host_shares := true; go rest
     | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
     | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
     | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
@@ -560,7 +564,10 @@ let () =
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
          not lower *)
       (* (what `snakehead build` would know: Thread_vars.find_alone, Thread_types) *)
-      if o.opts then Syntax.Threads.whole := not (Semantic.Project.has_host project);
+      if o.opts then begin
+        Syntax.Threads.whole := not (Semantic.Project.has_host project);
+        Syntax.Threads.host_keeps := Semantic.Project.host_keeps project
+      end;
       let p = Semantic.Front.load_program ~project file in
       let several = List.length p.modules > 1 in
       (match !Semantic.Infer.last with

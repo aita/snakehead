@@ -571,7 +571,7 @@ values asks the list's header at its end before it takes the lock to see whether
 the program's one generator, and takes a lock word. aobench, time against no threads: 1.37 to 1.31, and 1.22 to 1.16 with a generator of its own for each row (what
 is left of the first is two atomic operations a number, as every thread draws from one generator, whose numbers are in order as CPython's are).
 
-**Classes that no other thread reaches. Built** (`Semantic.Thread_types`), for stand-alone programs. An object is shared when it is
+**Classes that no other thread reaches. Built** (`Semantic.Thread_types`). An object is shared when it is
 promoted, and that begins at three places: a module variable that a started thread may touch (`Thread_vars`), what a Thread is given,
 and what a C++ function keeps. The types of these lead to every class of which an object may be promoted: by the elements of
 containers, the fields of a class, its bases and every class below it, and what the program's function values hold.
@@ -582,7 +582,8 @@ The fields of every other class are plain ones, and a store into one asks nothin
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
-- **Under a host** nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+- **Under a host** that says `build(host_shares=True)` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+  One that does not say it is refused both where they could (`tests/host_shares_test.py`), and the walk decides as in a stand-alone program.
 
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
 walk left out the program ends with the fatal error (each of eight was tried).

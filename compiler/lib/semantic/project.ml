@@ -230,6 +230,9 @@ type t = {
   host_threads : bool;
       (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
+  host_shares : bool;
+      (** build(host_shares=True) (--host-shares): the host makes objects of the program any thread's
+          (Handle::share, begin_sharing), so none is proven to be one thread's own (Thread_types) *)
   register : register;
       (** build(register=True), or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
@@ -259,7 +262,7 @@ type t = {
 }
 
 let empty = { pfile = None; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; host_shares = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -283,7 +286,13 @@ let takes_as_dynamic d ~name ~path =
 let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
 
 (* Whether C++ that is not Snakehead's is part of the program: it may have threads that run the program's code. *)
+(* --host-shares *)
+let host_shares = ref false
+
 let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
+
+(* Whether the program has a host that says it shares no object of it *)
+let host_keeps p = has_host p && not (p.host_shares || !host_shares || p.host_threads || !Relations.host_threads)
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -343,6 +352,7 @@ let read path : t =
               p := { !p with libs = Some m }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
+            | "host_shares" -> p := { !p with host_shares = bool_ loc "host_shares" v }
             | "register" ->
               p := { !p with register = (match v with
                   | VBool true -> Reg_all
