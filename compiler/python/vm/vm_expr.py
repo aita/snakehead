@@ -658,7 +658,16 @@ def test(g: Gen, code: Code, x: Expr, t: Test, d: int) -> None:
         case "to_union":
             if not union_ok(g, x.ty):
                 raise Unsupported("a union's member in the VM", line)
+            # (a list of tuples or of enums' members, and one in a tuple, as typed code keeps it, whose union it
+            # may be: dynamic code that reads it has it boxed there, vm_builtin.box)
+            if typed_items(g, a.ty):
+                into(g, code, a, d)
+                return
             r = expr(g, code, a)
+            if lists_in_tuple(a.ty):
+                code.abc(BOX, d, r, 1)
+                code.word(type_index(g, a.ty, line))
+                return
             box_reg(g, code, line, a.ty, r, d)
         case "is_instance":
             match a.ty:
@@ -1003,6 +1012,44 @@ def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
 
 def in_dynamic(g: Gen) -> bool:
     return g.program.modules[-1].dynamic
+
+
+def typed_items(g: Gen, t: Ty) -> bool:
+    """A list whose items typed code does not keep as Anys do, and the list does not say so: tuples and enums'
+    members."""
+    match base_ty(t):
+        case TList(e):
+            if enum_of(g, e) is not None:
+                return True
+            match base_ty(e):
+                case TTuple() | TTupleOf():
+                    return True
+                case _:
+                    return typed_items(g, e)
+        case _:
+            return False
+
+
+def lists_in_tuple(t: Ty) -> bool:
+    """A tuple with a list in it, in a tuple of its own too."""
+    match base_ty(t):
+        case TTuple(ts):
+            for u in ts:
+                if is_list_or_tuple_with(u):
+                    return True
+            return False
+        case TTupleOf(e):
+            return is_list_or_tuple_with(e)
+        case _:
+            return False
+
+
+def is_list_or_tuple_with(t: Ty) -> bool:
+    match base_ty(t):
+        case TList():
+            return True
+        case _:
+            return lists_in_tuple(t)
 
 
 def is_tuple_list(t: Ty) -> bool:

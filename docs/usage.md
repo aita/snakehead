@@ -371,7 +371,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
   `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
-  [build.md](build.md), "The register VM's options".
+  [build.md](build.md), "The register VM's options". On x86-64 Linux shvm compiles hot functions to machine
+  code as it runs (`SNAKEHEAD_VM_JIT=off`: it interprets); that needs a clang when shvm is built.
 - On QEMU's Cortex-M3 under FreeRTOS:
 
   ```bash
