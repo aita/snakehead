@@ -37,7 +37,7 @@ struct L {
     std::size_t capacity;
 };
 
-// A method a call of dynamic code goes to, for objects of one class. Never changed once made, and one for
+// A method a call of dynamic code goes to, for objects of one class. Never changed once made but for `cls` (hides), and one for
 // a class and a function (jit.inc: target_of): a cell takes another in one store.
 struct Target {
     const void* cls;       // the objects' type
