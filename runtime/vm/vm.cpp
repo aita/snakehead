@@ -2876,6 +2876,16 @@ constexpr NativeEntry native_table[] = {
         close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
+    {"heap.freeze", NV(x)
+        {
+            const snakehead::detail::PauseTimer pause;
+            collect_now();
+        }
+        snakehead::detail::run_cleanups(false);
+        snakehead::heap::keep_frozen();
+        *r = wp(nullptr); NE},
+    {"heap.unfreeze", NV(x) snakehead::heap::unfreeze(); *r = wp(nullptr); NE},
+    {"heap.frozen", NV(x) *r = wI(snakehead::heap::frozen()); NE},
     {"heap.collect_for", NV(x)
         const Int us = iv(a[0]);
         if (us > Int(0)) {

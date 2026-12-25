@@ -1037,6 +1037,8 @@ def main() -> int:
                          "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text; with --all-threads, those of one thread as well")
+    ap.add_argument("--gc-freeze", action="store_true", help="with --gc-mini: what is live is frozen again and again, and each mark "
+                    "checked by a whole one (docs/design/freeze.md)")
     ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
                     "(docs/design/mini-steps.md)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -1105,6 +1107,7 @@ def main() -> int:
                      + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"
                      + (f" -DSNAKEHEAD_GC_MINI_LARGE_ARENA={args.gc_mini_large}u" if args.gc_mini_large else "")
                      + (" -DSNAKEHEAD_GC_MINI_STEPS" if args.gc_steps else "")
+                     + (" -DSNAKEHEAD_GC_FREEZE" if args.gc_freeze else "")
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
@@ -1175,6 +1178,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
+                         + ("-freeze" if args.gc_freeze else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)

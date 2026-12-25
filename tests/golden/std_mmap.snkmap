@@ -2149,10 +2149,10 @@ l 6641 6644
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
-45 45 def collect(generation: int = 2) -> None:
-49 47 if generation < 0 or generation > 2:
-51 48 raise ValueError("invalid generation")
-54 49 _collect()
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
 file mmap.cppm ../../stdlib/mmap.py
 470 65 class _Views(Export):
 492 84 class mmap(Memory):
