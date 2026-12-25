@@ -1,39 +1,39 @@
-# functions accepted: 49245
-# of them with opaque parts: 32354
+# functions accepted: 49257
+# of them with opaque parts: 32359
 # outside the slice: 3878
 # of them rejected for what the checker cannot see: 515
-# raise sets verified: 12499
-# raise sets given the compiler's: 36746
+# raise sets verified: 12504
+# raise sets given the compiler's: 36753
 # raise sets not verified: 0
-# frame placements verified: 41273
+# frame placements verified: 41285
 # frame placements given the compiler's: 7972
 # frame placements not verified: 0
-# reuses in a loop verified: 43
+# reuses in a loop verified: 44
 # reuses in a loop not verified: 0
-# side-effect levels verified: 6539
-# side-effect levels given the compiler's: 10696
+# side-effect levels verified: 6544
+# side-effect levels given the compiler's: 10698
 # side-effect levels not verified: 0
 # allocating nothing verified: 6443
 # allocating nothing given the compiler's: 6170
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 3932
-# functions giving integers back early: 1393
+# classes whose fields are set before they are read: 3933
+# functions giving integers back early: 1400
 # generic functions checked once: 2190
 # generic functions checked per instance: 307
-# functions with their int ranges verified: 29144
+# functions with their int ranges verified: 29154
 # of them given bounds by relations between values that are not proven: 669
 # such bounds: 1960
 # functions with an assignment expression, their int ranges not checked: 296
-# int expressions with a range: 325604
-# functions with their int ranges verified, --int 64: 26270
+# int expressions with a range: 326090
+# functions with their int ranges verified, --int 64: 26280
 # functions with their int ranges verified, --int 32: 15048
-# programs run by the interpreter: 926
+# programs run by the interpreter: 927
 # of them held to their expect line: 33
-# functions inferred the same: 52041
-# of them with something to infer: 17516
+# functions inferred the same: 52053
+# of them with something to infer: 17525
 # definitions left to the compiler's inference: 7
-# programs of tests/cases: 1066
-# of them with every function in the slice and every claim verified: 454
+# programs of tests/cases: 1067
+# of them with every function in the slice and every claim verified: 455
 # of these with none given the compiler's word: 19
 # of these with no opaque part: 17
 tests/cases/abstract_class_methods.py: accepted 11, outside 2, raise sets 7/4, frames 11/0, levels 3/2, no allocation 5/0, ranges 5/0, generics once 1/0, run
@@ -531,6 +531,7 @@ tests/cases/int_text_order.py: accepted 5, outside 0, raise sets 0/5, frames 5/0
 tests/cases/int_text_pieces.py: accepted 5, outside 1, raise sets 1/4, frames 3/2, no allocation 1/0, ranges 4/0, run
 tests/cases/int_to_bytes.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, ranges 2/0
 tests/cases/int_to_float.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, levels 0/4, no allocation 0/4, ranges 5/0, run
+tests/cases/int_wide.py: accepted 12, outside 0, raise sets 5/7, frames 12/0, levels 5/2, ranges 10/0, run
 tests/cases/int_wide_products.py: accepted 2, outside 0, raise sets 2/0, frames 2/0, levels 2/0, ranges 2/0, run
 tests/cases/ints.py: accepted 7, outside 0, raise sets 5/2, frames 7/0, levels 5/2, no allocation 1/0, ranges 7/0, run
 tests/cases/io_binary.py: accepted 289, outside 26, raise sets 89/200, frames 222/67, levels 27/44, no allocation 61/15, ranges 174/0
