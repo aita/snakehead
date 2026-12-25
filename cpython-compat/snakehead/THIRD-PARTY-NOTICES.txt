@@ -37,6 +37,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/colorsys.py: Lib/colorsys.py. Changes: type annotations.
 - snakehead/stdlib/keyword.py: Lib/keyword.py (the lists). Changes: type annotations; iskeyword() and issoftkeyword() as functions.
 - snakehead/stdlib/binascii.py: the behaviour and messages of Modules/binascii.c. Changes: written in the Snakehead subset; hex, base64, quoted-printable and crc32 of bytes only.
+- snakehead/stdlib/mmap.py: the behaviour and messages of Modules/mmapmodule.c. Changes: written in the Snakehead subset over functions of the system layer; no resize(), no slice with a step, no tagname or trackfd.
 - snakehead/stdlib/base64.py: Lib/base64.py. Changes: type annotations; bytes only; no a85 or z85 and no command line.
 - snakehead/stdlib/nofiles/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; the functions that read the string alone, of str.
 - snakehead/stdlib/getopt.py: Lib/getopt.py. Changes: type annotations; no gettext, no environment, no return in order.

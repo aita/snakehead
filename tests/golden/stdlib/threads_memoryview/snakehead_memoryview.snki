@@ -1,0 +1,101 @@
+snakehead-interface 1
+module snakehead_memoryview (../../stdlib/snakehead_memoryview.py)
+imports snakehead_slice
+def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int) -> int: may allocate
+def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int) -> bool: noalloc
+def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int) -> int: may allocate
+def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int) -> int: may raise Exception; may allocate
+def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int) -> bool: noalloc
+def _native_long() -> int: may allocate
+def _native_pointer() -> int: may allocate
+def _size(code: str) -> int: may allocate
+class Export: heap
+  field memory: Memory
+  field start: i64
+  field stop: i64
+  field readonly: bool
+  def __init__(memory: Memory, start: i64, stop: i64, readonly: bool) -> None: noalloc; escapes memory, start, stop, readonly
+  def _count(more: int) -> bool: noalloc
+  def _hold() -> None: noalloc
+  def _let_go() -> None: noalloc
+class Memory: heap
+  def _exported() -> Export: may raise TypeError; noalloc
+  def __repr__() -> str: noalloc
+def _copied(at: i64, n: i64) -> bytes: may allocate
+def _put(at: i64, data: bytes) -> None: noalloc
+def _put_into(data: bytearray, start: i64, new: bytes) -> bool: noalloc
+def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64) -> bool: noalloc
+def _last_use(live: bytearray) -> bool: noalloc
+class memoryview: heap
+  field _fixed: bytes
+  field _data: bytearray
+  field _where: i64
+  field _export: Export | None
+  field _live: bytearray
+  field _start: i64
+  field _stop: i64
+  field _kind: i64
+  field _format: str
+  field _readonly: bool
+  field _released: bool
+  field _hash: int | None
+  def __init__(object: Memory | bytearray | bytes | memoryview) -> None: may raise TypeError, ValueError; may allocate; escapes object
+  def _take(v: memoryview, start: i64, stop: i64) -> None: may raise ValueError; may allocate; escapes start, stop
+  def _check() -> None: may raise ValueError; noalloc
+  def _shared() -> Export: may raise ValueError; noalloc
+  def _length() -> int: may raise ZeroDivisionError; may allocate
+  def _width() -> int: may allocate
+  def _outside(i: int) -> None: may raise ValueError, IndexError; may allocate; escapes i
+  def _item(i: int) -> int: may raise ValueError, IndexError, ZeroDivisionError, Exception; may allocate; escapes i
+  def _part(a: int | None, b: int | None) -> memoryview: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes a, b
+  def _put(i: int, value: int) -> None: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate; escapes i, value
+  def _put_part(a: int | None, b: int | None, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate; escapes a, b, value
+  def _fill(start: i64, new: bytes) -> None: may raise ValueError; may allocate
+  def __getitem__(key: slice) -> memoryview: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate
+  def __setitem__(key: slice, value: bytearray | bytes | memoryview) -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError; may allocate; escapes value
+  def _bounds(key: slice) -> tuple[int, int]: may raise ValueError, ZeroDivisionError, TypeError, NotImplementedError; may allocate
+  def __len__() -> int: may raise ValueError, ZeroDivisionError; may allocate
+  def __iter__() -> Iterator[int]: may allocate; escapes self
+  def __reversed__() -> Iterator[int]: may allocate; escapes self
+  def __contains__(value: int) -> bool: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes value
+  def tobytes(order: str | None) -> bytes: may raise ValueError, ZeroDivisionError; may allocate
+  def _mapped(at: int, n: int) -> bytes: may raise ValueError; may allocate; escapes at, n
+  def _bytes() -> bytes: may raise ValueError, ZeroDivisionError; may allocate
+  def tolist() -> list[int]: may raise ValueError, ZeroDivisionError; may allocate
+  def _code() -> str: may raise IndexError; may allocate
+  def cast(format: str) -> memoryview: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError; may allocate; escapes format
+  def hex(sep: str | None, bytes_per_sep: int) -> str: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes sep, bytes_per_sep
+  def index(value: int, start: int, stop: int | None) -> int: may raise ValueError, ZeroDivisionError, IndexError, TypeError; may allocate; escapes value, start, stop
+  def count(value: int) -> int: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes value
+  def toreadonly() -> memoryview: may raise ValueError, ZeroDivisionError, TypeError; may allocate
+  def __eq__(other: memoryview) -> bool: may raise IndexError, ValueError, ZeroDivisionError, RecursionError, KeyboardInterrupt, TypeError; may allocate
+  def _same_bytes(other: bytearray | bytes) -> bool: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def _same_as_left(other: bytearray | bytes) -> bool: may raise ValueError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __hash__() -> int: may raise ValueError, TypeError, ZeroDivisionError; may allocate
+  def _byte_count() -> int: may raise ValueError, ZeroDivisionError; may allocate
+  def _window(at: int, size: int) -> bytes: may raise ValueError, IndexError; may allocate; escapes at, size
+  def _window_from(at: int) -> int: may allocate
+  def _place(at: int) -> int: may allocate
+  def _packed(at: int, data: bytearray) -> None: may raise ValueError, ZeroDivisionError; may allocate; escapes at
+  def _writable(size: int) -> bytearray: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate; escapes size
+  def _filled_by(readinto: Callable[[bytearray], int]) -> int: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate
+  def _fill_from(start: i64, data: bytearray, n: int) -> None: may raise ValueError; noalloc; escapes n
+  def release() -> None: noalloc
+  def __enter__() -> memoryview: may raise ValueError; noalloc; escapes self
+  def __exit__($args_type: type[BaseException] | None, $args_value: BaseException | None, $args_tb: TracebackType | None) -> None: noalloc
+  def obj() -> Memory | bytearray | bytes: may raise ValueError; may allocate
+  def nbytes() -> int: may raise ValueError, ZeroDivisionError; may allocate
+  def readonly() -> bool: may raise ValueError; noalloc
+  def format() -> str: may raise ValueError; noalloc
+  def itemsize() -> int: may raise ValueError; may allocate
+  def ndim() -> int: may raise ValueError; noalloc
+  def shape() -> tuple[int, ...]: may raise ValueError, ZeroDivisionError; may allocate
+  def strides() -> tuple[int, ...]: may raise ValueError; may allocate
+  def suboffsets() -> tuple[int, ...]: may raise ValueError; may allocate
+  def c_contiguous() -> bool: may raise ValueError; noalloc
+  def f_contiguous() -> bool: may raise ValueError; noalloc
+  def contiguous() -> bool: may raise ValueError; noalloc
+def memoryview___iter__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
+def memoryview___reversed__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
+def $init() -> None: may allocate
+cpp-interface 4e3d7b3bbd0aa56d15273bd8c9a0d217

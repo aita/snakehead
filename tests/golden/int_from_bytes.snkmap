@@ -30,8 +30,8 @@ l 143 148
 150 31 print(e)
 l 149 152
 153 32 header = b"\x00\x00\x01\x02rest"
-154 33 size = int.from_bytes(header[:4], "big")
-157 34 print(size, size + 1, list(range(size))[-1])
-f 42 186 16 main
-189 37 main()
-f 190 194 1 <module>
+155 33 size = int.from_bytes(header[:4], "big")
+166 34 print(size, size + 1, list(range(size))[-1])
+f 42 195 16 main
+198 37 main()
+f 199 203 1 <module>

@@ -738,22 +738,18 @@ list<Any> _items(str format, bytes buffer, Int start)
                                     SNK_KEEP(buffer);
                         } else if (code == "?") {
                             out_.append(py::box(py::structs::read_bool(buffer, at + k_big_1)));
-                                    SNK_KEEP(buffer);
                         } else if (py::text_has("efd", code)) {
                             out_.append(
                                     py::box(py::structs::read_float(buffer,
                                     py::own::add<2>(at, k_big_1 * size), size, little)));
-                                    SNK_KEEP(buffer);
                         } else if (py::text_has("bhilqn", code)) {
                             out_.append(
                                     py::box(py::structs::read_int(buffer,
                                     py::own::add<2>(at, k_big_1 * size), size, little)));
-                                    SNK_KEEP(buffer);
                         } else {
                             out_.append(
                                     py::box(py::structs::read_uint(buffer,
                                     py::own::add<2>(at, k_big_1 * size), size, little)));
-                                    SNK_KEEP(buffer);
                         }
                     }
                 } else {
@@ -763,22 +759,18 @@ list<Any> _items(str format, bytes buffer, Int start)
                                     SNK_KEEP(buffer);
                         } else if (code == "?") {
                             out_.append(py::box(py::structs::read_bool(buffer, at + k)));
-                                    SNK_KEEP(buffer);
                         } else if (py::text_has("efd", code)) {
                             out_.append(
                                     py::box(py::structs::read_float(buffer,
                                     py::own::add<2>(at, Int(k) * size), size, little)));
-                                    SNK_KEEP(buffer);
                         } else if (py::text_has("bhilqn", code)) {
                             out_.append(
                                     py::box(py::structs::read_int(buffer,
                                     py::own::add<2>(at, Int(k) * size), size, little)));
-                                    SNK_KEEP(buffer);
                         } else {
                             out_.append(
                                     py::box(py::structs::read_uint(buffer,
                                     py::own::add<2>(at, Int(k) * size), size, little)));
-                                    SNK_KEEP(buffer);
                         }
                     }
                 }
@@ -988,7 +980,7 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
-            (Any) value, (Int) whole, (bytes) _char_2);
+            (Any) value, (bytes) _char_2);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     std::int64_t length = py::len(out_).value();
@@ -1088,7 +1080,6 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             std::int64_t bit = (_truth_1 ? Int(1) : Int(0)).value();
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(402);
                             py::structs::write_int(out_, at + k_big_1, 1, little, bit);
-                                    SNK_KEEP(out_);
                         } else if (py::text_has("efd", code)) {
                             double real = struct_::_as_float(value);  SNK_CHECK(405);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(406);
@@ -1098,10 +1089,10 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
                             Int _as_int_1 = struct_::_as_int(value);  SNK_CHECK(409);
                             Int whole = struct_::_int(_as_int_1, code, size,
-                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                                    py::text_has("bhilqn", code));  SNK_CHECK(409);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
                             py::structs::write_int(out_, py::own::add<2>(at, k_big_1 * size), size,
-                                    little, whole);  SNK_KEEP(out_, whole);
+                                    little, whole);
                         }
                                 SNK_DROP(value);
                     }
@@ -1125,7 +1116,6 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             std::int64_t bit = (_truth_2 ? Int(1) : Int(0)).value();
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(402);
                             py::structs::write_int(out_, at + py::small(k), 1, little, bit);
-                                    SNK_KEEP(out_);
                         } else if (py::text_has("efd", code)) {
                             double real = struct_::_as_float(value);  SNK_CHECK(405);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(406);
@@ -1135,10 +1125,10 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             // L409: whole = _int(_as_int(value), code, size, code in "bhilqn")
                             Int _as_int_2 = struct_::_as_int(value);  SNK_CHECK(409);
                             Int whole = struct_::_int(_as_int_2, code, size,
-                                    py::text_has("bhilqn", code));  SNK_KEEP(whole); SNK_CHECK(409);
+                                    py::text_has("bhilqn", code));  SNK_CHECK(409);
                             struct_::_unchanged(out_, py::small(length));  SNK_CHECK(410);
                             py::structs::write_int(out_, py::own::add<2>(at, py::small(k) * size),
-                                    size, little, whole);  SNK_KEEP(out_, whole);
+                                    size, little, whole);
                         }
                                 SNK_DROP(value);
                     }

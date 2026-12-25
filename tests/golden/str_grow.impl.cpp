@@ -452,7 +452,7 @@ void wide()
     Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(179);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 7);
-        for (; i < i_end_1; i = py::range_step(i, 7, i_end_1)) {  SNK_GC();
+        for (; i < i_end_1; i += 7) {  SNK_GC();
             // L180: total += ord(t[i]) + ord(t[n - 1 - i])
             Int tmp_1 = py::ord(t.unchecked(i));  SNK_CHECK(180);
             Int tmp_2 = py::ord(t.unchecked(n - 1 - i));  SNK_CHECK(180);

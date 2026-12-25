@@ -559,7 +559,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         std::int64_t m = py::len(xs).value() - 1;
         for (std::int64_t i_i_7 = 0; i_i_7 < m; ) {  SNK_GC_POLL(156);
             const std::int64_t i_i_7_end_1 = py::range_block_end(i_i_7, m, 2);
-            for (; i_i_7 < i_i_7_end_1; i_i_7 = py::range_step(i_i_7, 2, i_i_7_end_1)) {  SNK_GC();
+            for (; i_i_7 < i_i_7_end_1; i_i_7 += 2) {  SNK_GC();
                 i = i_i_7;  SNK_KEEP(i);
                 // L157: t += xs[i] + xs[i + 1]
                 Int item_22{};
