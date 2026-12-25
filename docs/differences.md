@@ -229,9 +229,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
-- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
-  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
-  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
+  a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), and `hash()` of one is made of its bits. One nan gives
+  CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
+  `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
+  another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
+- A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
+  have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
@@ -288,9 +292,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
 - The TypeError of an unhashable object as a dict's key or a set's element says `unhashable type: 'E'`, as PyPy's; CPython 3.14
   puts `cannot use 'E' as a dict key` before it.
-- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
-  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
-  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+- A function under `functools.cache` or `lru_cache`: an argument's own
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 
@@ -525,9 +527,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `__post_init__` in a frozen
-  dataclass. A float field that is nan makes two dataclasses unequal
-  even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  dataclass. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
   property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and

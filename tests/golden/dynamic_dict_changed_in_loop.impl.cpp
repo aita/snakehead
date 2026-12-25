@@ -245,7 +245,7 @@ void main()
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
         py::print(tmp_1, o);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
-    dict<double, Int> f = dict<double, Int>{{1.5, 1}};  SNK_KEEP(f); SNK_CHECK(76);
+    dict<double, Int> f = dict<double, Int>{{1.5, 1}};  SNK_KEEP(f);
     SNK_TRY {
         {
             auto&& held_10 = f.keys();  SNK_KEEP(held_10); SNK_GC();

@@ -4,14 +4,14 @@ file hashable_listed.cppm hashable_listed.py
 49 3 def __init__(self, x: T) -> None:
 51 4 self.x = x
 55 6 def __hash__(self) -> int:
-60 7 return hash(self.x)
-f 56 62 6 __hash__
-65 9 def code(self) -> int:
-70 10 return hash(self.x)
-f 66 72 9 code
-88 13 class Two[A: (str, bytes)]:
-105 14 def __init__(self, x: A) -> None:
-107 15 self.x: A = x
+59 7 return hash(self.x)
+f 56 60 6 __hash__
+63 9 def code(self) -> int:
+67 10 return hash(self.x)
+f 64 68 9 code
+84 13 class Two[A: (str, bytes)]:
+101 14 def __init__(self, x: A) -> None:
+103 15 self.x: A = x
 file hashable_listed.impl.cpp hashable_listed.py
 24 17 def __hash__(self) -> int:
 28 18 return hash(self.x) ^ 1

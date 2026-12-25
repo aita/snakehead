@@ -1200,6 +1200,9 @@ let field_eq (c : cls) (f : field) =
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c f ])
   (* (a NamedTuple is a tuple, which asks whether each two are the same object first, as py_eq does) *)
   | TClass _ when is_namedtuple c -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
+  (* (one nan is itself in it, as in any tuple; and in a dataclass held by value, which is the same object, for
+     what a program can see, where its fields have the same bits) *)
+  | TFloat | TOptional TFloat | TMaybe TFloat | TUnion _ when is_namedtuple c || c.value -> C.Call (C.Id "snakehead::item_eq", [ C.Id n; other_field c f ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::objects_eq", [ C.Id n; other_field c f ])
   | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c f) ])
@@ -1264,6 +1267,7 @@ let order_methods (c : cls) : C.member list =
         let differs, decides = match f.fty with
           | TClass k when k.value -> (C.Un ("!", C.Call (C.Dot (C.Id n, "eq_"), [ o ])), C.Call (C.Dot (C.Id n, name), [ o ]))
           | TClass k -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
+          | TFloat -> (C.Un ("!", C.Call (C.Id "snakehead::item_eq", [ C.Id n; o ])), C.Bin (op, C.Id n, o))   (* (the same nan first) *)
           | _ -> (C.Bin ("!=", C.Id n, o), C.Bin (op, C.Id n, o)) in
         C.s (C.If (differs, [ C.s (C.Return (Some decides)) ], [])) in
       let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id other), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in
@@ -1475,7 +1479,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       (* no class of its family has a __hash__ or an __eq__: by its identity (Types.identity_root) *)
       need "cstdint";
       [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }" head t);
-        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t) ]
+        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t);
+        C.DText (Printf.sprintf "%sinline void hashes_by_identity(%s) {}" head t) ]
     | None when c.hashed && c.dhash ->
       (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
          compares, which hash as CPython's tuple of them would agree *)

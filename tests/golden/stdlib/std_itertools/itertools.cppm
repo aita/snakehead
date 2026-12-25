@@ -3397,7 +3397,7 @@ template <class T> bool GroupBy_<T>::same_key()
         SNK_REQUIRE(this->tgtkey.item(0, item_1), 251);
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(this->currkey.item(0, item_2), 251);
-        or_1 = item_1 == item_2;
+        or_1 = py::py_eq<T>(item_1, item_2);
     }
     return or_1;
 }

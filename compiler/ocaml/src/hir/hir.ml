@@ -1126,8 +1126,7 @@ let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (
 let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
 (* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, floats, strs and
-   bools, or Literals of them. A float compares by value (SPEC.md 4.3 row 8: a nan equals
-   nothing, where CPython takes the same nan object as equal to itself). *)
+   bools, or Literals of them. A nan is the same as one of its bits (SPEC.md 4.3 row 8). *)
 let nt_ordered c =
   is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TFloat | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
 

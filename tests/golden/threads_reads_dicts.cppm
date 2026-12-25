@@ -98,30 +98,28 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
         // L43: d[key] = more[key]
         V item_2 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_2), 43);  SNK_KEEP(item_2); SNK_GC();
-        d.set(key, item_2);  SNK_CHECK(43);
+        d.set(key, item_2);
     } else if (k == 4) {
-        // L45: if key in d:
-        //          del d[key]
-        bool tmp_1 = d.contains(key);  SNK_CHECK_GC(45);
-        if (tmp_1) {
+        if (d.contains(key)) {
             d.erase(key);  SNK_CHECK_GC(46);
         }
+                SNK_GC();
     } else if (k == 5) {
         // L48: d.pop(key, more[key])
         V item_3 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_3), 48);  SNK_KEEP(item_3); SNK_GC();
-        d.pop(key, item_3);  SNK_DROP(item_3); SNK_CHECK_GC(48);
+        d.pop(key, item_3);  SNK_DROP(item_3); SNK_GC();
     } else if (k == 6) {
         if (py::len(d) > 0) {
             d.popitem();  SNK_CHECK_GC(51);
         }
     } else if (k == 7) {
-        d.update(more);  SNK_CHECK_GC(53);
+        d.update(more);  SNK_GC();
     } else if (k == 8) {
         // L55: d.setdefault(key, more[key])
         V item_4 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_4), 55);  SNK_KEEP(item_4); SNK_GC();
-        d.setdefault(key, item_4);  SNK_DROP(item_4); SNK_CHECK_GC(55);
+        d.setdefault(key, item_4);  SNK_DROP(item_4); SNK_GC();
     } else {
         // L56: elif k == 9 and r.below(4) == 0:
         //          d.clear()
@@ -144,10 +142,7 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
             {
                 auto held = keys.slice(0, 20);  SNK_KEEP(held); SNK_GC();
                 for (K other : held) {  SNK_KEEP(other); SNK_GC_POLL(61);
-                    // L62: if other in d:
-                    //          d.pop(other)
-                    bool tmp_2 = d.contains(other);  SNK_CHECK(62);
-                    if (tmp_2) {
+                    if (d.contains(other)) {
                         d.pop(other);  SNK_CHECK(63);
                     }
                 }

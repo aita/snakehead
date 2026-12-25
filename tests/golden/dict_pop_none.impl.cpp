@@ -84,10 +84,11 @@ void values()
                     (dict<Int, list<Int>>) lists, (Optional<list<Int>>) xs,
                     (Optional<list<Int>>) snk_u_10, (Optional<list<Int>>) snk_u_11,
                     (dict<double, std::pair<Int, str>>) pairs,
-                    (Optional<std::pair<Int, str>>) tmp_1, (Optional<std::pair<Int, str>>) tmp_2,
-                    (dict<str, Colour>) colours, (Optional<Colour>) snk_u_12,
-                    (Optional<Colour>) snk_u_13, (dict<str, set<Int>>) sets,
-                    (Optional<set<Int>>) snk_u_14, (Optional<set<Int>>) snk_u_15);
+                    (Optional<std::pair<Int, str>>) snk_u_12,
+                    (Optional<std::pair<Int, str>>) snk_u_13, (dict<str, Colour>) colours,
+                    (Optional<Colour>) snk_u_14, (Optional<Colour>) snk_u_15,
+                    (dict<str, set<Int>>) sets, (Optional<set<Int>>) snk_u_16,
+                    (Optional<set<Int>>) snk_u_17);
     Optional<Int> n = ints.pop_or_none("a");  SNK_KEEP(n); SNK_GC();
     if (n != none) {
         py::print(*n + 1);  SNK_CHECK_GC(39);
@@ -141,29 +142,27 @@ void values()
             dict_pop_none::union_text_(snk_u_11), lists);
             SNK_DROP(lists, snk_u_10, snk_u_11, xs); SNK_CHECK_GC(52);
     dict<double, std::pair<Int, str>> pairs =
-            dict<double, std::pair<Int, str>>{{1.5, std::pair<Int, str>{1, "a"}}};
-            SNK_KEEP(pairs); SNK_CHECK(53);
+            dict<double, std::pair<Int, str>>{{1.5, std::pair<Int, str>{1, "a"}}};  SNK_KEEP(pairs);
     // L54: print(pairs.pop(1.5, None), pairs.pop(1.5, None))
-    Optional<std::pair<Int, str>> tmp_1 = pairs.pop_or_none(1.5);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-    Optional<std::pair<Int, str>> tmp_2 = pairs.pop_or_none(1.5);
-            SNK_KEEP(tmp_2); SNK_DROP(pairs); SNK_CHECK_GC(54);
-    py::print(dict_pop_none::union_text_(tmp_1), dict_pop_none::union_text_(tmp_2));
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(54);
+    Optional<std::pair<Int, str>> snk_u_12 = pairs.pop_or_none(1.5);  SNK_KEEP(snk_u_12); SNK_GC();
+    Optional<std::pair<Int, str>> snk_u_13 = pairs.pop_or_none(1.5);
+            SNK_KEEP(snk_u_13); SNK_DROP(pairs); SNK_GC();
+    py::print(dict_pop_none::union_text_(snk_u_12), dict_pop_none::union_text_(snk_u_13));
+            SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(54);
     dict<str, Colour> colours = dict<str, Colour>{{"r", Colour::RED}};  SNK_KEEP(colours);
     // L56: print(colours.pop("r", None), colours.pop("r", None))
-    Optional<Colour> snk_u_12 = colours.pop_or_none("r");  SNK_KEEP(snk_u_12); SNK_GC();
-    Optional<Colour> snk_u_13 = colours.pop_or_none("r");
-            SNK_KEEP(snk_u_13); SNK_DROP(colours); SNK_GC();
-    py::print(dict_pop_none::union_text_(snk_u_12), dict_pop_none::union_text_(snk_u_13));
-            SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(56);
+    Optional<Colour> snk_u_14 = colours.pop_or_none("r");  SNK_KEEP(snk_u_14); SNK_GC();
+    Optional<Colour> snk_u_15 = colours.pop_or_none("r");
+            SNK_KEEP(snk_u_15); SNK_DROP(colours); SNK_GC();
+    py::print(dict_pop_none::union_text_(snk_u_14), dict_pop_none::union_text_(snk_u_15));
+            SNK_DROP(snk_u_14, snk_u_15); SNK_CHECK_GC(56);
     dict<str, set<Int>> sets = dict<str, set<Int>>{{"s", set<Int>{1}}};  SNK_KEEP(sets);
     // L58: print(sets.pop("s", None), sets.pop("s", None))
-    Optional<set<Int>> snk_u_14 = sets.pop_or_none("s");  SNK_KEEP(snk_u_14); SNK_GC();
-    Optional<set<Int>> snk_u_15 = sets.pop_or_none("s");
-            SNK_KEEP(snk_u_15); SNK_DROP(sets); SNK_GC();
-    py::print(dict_pop_none::union_text_(snk_u_14), dict_pop_none::union_text_(snk_u_15));
-            SNK_DROP(snk_u_14, snk_u_15); SNK_CHECK_GC(58);
+    Optional<set<Int>> snk_u_16 = sets.pop_or_none("s");  SNK_KEEP(snk_u_16); SNK_GC();
+    Optional<set<Int>> snk_u_17 = sets.pop_or_none("s");
+            SNK_KEEP(snk_u_17); SNK_DROP(sets); SNK_GC();
+    py::print(dict_pop_none::union_text_(snk_u_16), dict_pop_none::union_text_(snk_u_17));
+            SNK_DROP(snk_u_16, snk_u_17); SNK_CHECK_GC(58);
 }
 
 // L61: def objects() -> None:
@@ -304,7 +303,7 @@ void collections()
             SNK_KEEP(dd); SNK_CHECK_GC(94);
     Int aug_item95_4 = dd->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(95);
     aug_item95_4 += 1;
-    dd->snk_u_ZuZusetitem_Zu("a", aug_item95_4);  SNK_CHECK(95);
+    dd->snk_u_ZuZusetitem_Zu("a", aug_item95_4);
     // L96: print(dd.pop("a", None), dd.pop("a", None), dd.get("a", None), len(dd))
     Optional<Int> snk_u = dd->_dict().pop_or_none("a");  SNK_KEEP(snk_u); SNK_GC();
     Optional<Int> snk_u_1 = dd->_dict().pop_or_none("a");  SNK_KEEP(snk_u_1); SNK_GC();
@@ -325,9 +324,9 @@ void collections()
     ::snk::collections::OrderedDict<str, Int>* od =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(od); SNK_CHECK_GC(99);
-    od->snk_u_ZuZusetitem_Zu("x", 1);  SNK_CHECK(100);
-    od->snk_u_ZuZusetitem_Zu("y", 2);  SNK_CHECK(101);
-    od->snk_u_ZuZusetitem_Zu("z", 3);  SNK_CHECK(102);
+    od->snk_u_ZuZusetitem_Zu("x", 1);
+    od->snk_u_ZuZusetitem_Zu("y", 2);
+    od->snk_u_ZuZusetitem_Zu("z", 3);
     // L103: print(od.pop("y", None), od.pop("y", None), od.pop("y", 7), list(od), od.get("q",
     //         None))
     dict<Int, Int> _taken_1 = od->_taken("y");  SNK_KEEP(_taken_1); SNK_CHECK(103);
@@ -355,7 +354,7 @@ void collections()
     ::snk::collections::OrderedDict<str, Optional<Int>>* on =
             py::init_rooted(ordereddict_obj.make(), nullptr,
             Optional<dict<str, Optional<Int>>>{py::nothing});  SNK_KEEP(on); SNK_CHECK_GC(104);
-    on->snk_u_ZuZusetitem_Zu("x", Optional<Int>{py::nothing});  SNK_CHECK(105);
+    on->snk_u_ZuZusetitem_Zu("x", Optional<Int>{py::nothing});
     // L106: print(on.pop("x", None), on.pop("x", None), len(on))
     Optional<Int> pop_2 = on->pop("x", tuple_of<Optional<Int>>{Optional<Int>{py::nothing}});
             SNK_KEEP(pop_2); SNK_CHECK(106);
@@ -366,7 +365,7 @@ void collections()
     ::snk::collections::OrderedDict<str, Box*>* ob =
             py::init_rooted(ordereddict_obj_1.make(), nullptr,
             Optional<dict<str, Box*>>{py::nothing});  SNK_KEEP(ob); SNK_CHECK_GC(107);
-    ob->snk_u_ZuZusetitem_Zu("x", py::init(py::make<Box>(), 3));  SNK_CHECK(108);
+    ob->snk_u_ZuZusetitem_Zu("x", py::init(py::make<Box>(), 3));
     // L109: b = ob.pop("x", None)
     dict<Int, Box*> _taken_3 = ob->_taken("x");  SNK_KEEP(_taken_3); SNK_CHECK(109);
     Box* b = _taken_3.get_or_none(0);  SNK_KEEP(b); SNK_DROP(_taken_3); SNK_GC();

@@ -78,6 +78,9 @@ every heap class
   gives its address: even, where a number is odd. The mini collector's table is an array, with a
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
+  A dict's table alone places an object by its address, mixed (`detail::place_hash`): its order is that of its insertions,
+  so no program sees it, and a lookup asks no table of numbers. A set's order comes of the hash, and `hash()` prints it:
+  they keep the number, which is the same in each run. The mini collector moves objects, and has the number in dicts too.
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
@@ -169,7 +172,8 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
+  character and a program's literals are made once and lie outside the heap (with the mini collector a literal is
+  made in the heap each time), as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are

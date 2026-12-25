@@ -5,10 +5,10 @@ Counter._as_dict: noraise; noalloc
 Counter.__len__: noraise; noalloc
 Counter.__iter__: noraise; may allocate: line 796 allocates an iterator
 Counter.__reversed__: noraise; may allocate: line 799 allocates an iterator
-Counter.__contains__: may raise ValueError; noalloc
-Counter.__getitem__: may raise ValueError; noalloc
-Counter.__setitem__: may raise ValueError; may allocate: line 809 stores into a dict, which can allocate
-Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+Counter.__contains__: noraise; noalloc
+Counter.__getitem__: noraise; noalloc
+Counter.__setitem__: noraise; may allocate: line 809 stores into a dict, which can allocate
+Counter.__delitem__: may raise IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 818 allocates a list
 Counter.most_common: may raise ValueError; may allocate: line 824 allocates a list
 Counter.elements: noraise; may allocate: line 829 creates a generator, which allocates its frame
@@ -18,22 +18,22 @@ Counter.popitem: may raise KeyError; noalloc
 Counter.copy: may raise ValueError, RuntimeError; may allocate: line 871 allocates a Counter object (it escapes: returned at line 871)
 Counter.__copy__: may raise ValueError, RuntimeError; may allocate: line 875 calls Counter.copy, which allocates a Counter object (it escapes: returned at line 871) (line 871)
 Counter.__repr__: may raise ValueError; may allocate: line 880 allocates a dict
-Counter.__eq__: may raise RuntimeError, ValueError; noalloc
-Counter.__le__: may raise RuntimeError, ValueError; noalloc
-Counter.__lt__: may raise RuntimeError, ValueError; noalloc
-Counter.__ge__: may raise RuntimeError, ValueError; noalloc
-Counter.__gt__: may raise RuntimeError, ValueError; noalloc
-Counter.__add__: may raise RuntimeError, ValueError; may allocate: line 913 allocates a Counter object (it escapes: returned at line 921)
-Counter.__sub__: may raise RuntimeError, ValueError; may allocate: line 925 allocates a Counter object (it escapes: returned at line 933)
-Counter.__or__: may raise RuntimeError, ValueError; may allocate: line 937 allocates a Counter object (it escapes: returned at line 945)
-Counter.__and__: may raise RuntimeError, ValueError; may allocate: line 949 allocates a Counter object (it escapes: returned at line 954)
-Counter.__pos__: may raise RuntimeError, ValueError; may allocate: line 958 allocates a Counter object (it escapes: returned at line 962)
-Counter.__neg__: may raise RuntimeError, ValueError; may allocate: line 968 allocates a Counter object (it escapes: returned at line 972)
-Counter._keep_positive: may raise ValueError, IndexError, KeyError; may allocate: line 976 allocates a list
-Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 983 makes an int that has no range (`$aug_item983_12` has no range), which may be a big int, which allocates
-Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 989 makes an int that has no range (`$aug_item989_12` has no range), which may be a big int, which allocates
-Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 996 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
-Counter.__iand__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 1003 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
+Counter.__eq__: may raise RuntimeError; noalloc
+Counter.__le__: may raise RuntimeError; noalloc
+Counter.__lt__: may raise RuntimeError; noalloc
+Counter.__ge__: may raise RuntimeError; noalloc
+Counter.__gt__: may raise RuntimeError; noalloc
+Counter.__add__: may raise ValueError, RuntimeError; may allocate: line 913 allocates a Counter object (it escapes: returned at line 921)
+Counter.__sub__: may raise ValueError, RuntimeError; may allocate: line 925 allocates a Counter object (it escapes: returned at line 933)
+Counter.__or__: may raise ValueError, RuntimeError; may allocate: line 937 allocates a Counter object (it escapes: returned at line 945)
+Counter.__and__: may raise ValueError, RuntimeError; may allocate: line 949 allocates a Counter object (it escapes: returned at line 954)
+Counter.__pos__: may raise ValueError, RuntimeError; may allocate: line 958 allocates a Counter object (it escapes: returned at line 962)
+Counter.__neg__: may raise ValueError, RuntimeError; may allocate: line 968 allocates a Counter object (it escapes: returned at line 972)
+Counter._keep_positive: may raise IndexError, KeyError; may allocate: line 976 allocates a list
+Counter.__iadd__: may raise RuntimeError, IndexError, KeyError; may allocate: line 983 makes an int that has no range (`$aug_item983_12` has no range), which may be a big int, which allocates
+Counter.__isub__: may raise RuntimeError, IndexError, KeyError; may allocate: line 989 makes an int that has no range (`$aug_item989_12` has no range), which may be a big int, which allocates
+Counter.__ior__: may raise RuntimeError, IndexError, KeyError; may allocate: line 996 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
+Counter.__iand__: may raise RuntimeError, IndexError, KeyError; may allocate: line 1003 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
 Counter_elements: noraise; may allocate: line 829 is a generator, whose call allocates its frame
 lambda (line 824): noraise; noalloc
 [std_counter.py]

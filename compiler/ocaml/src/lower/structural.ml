@@ -29,7 +29,8 @@ let nt_order_methods (c : cls) : C.member list =
         if not (Hashtbl.mem nt_order_used (c.cmod, c.cname, name)) then None else
         let body = List.map (fun f ->
             let n = fname f in
-            C.s (C.If (C.Bin ("!=", C.Id n, C.Id (nt_read c other n)), [ C.s (C.Return (Some (C.Bin (op, C.Id n, C.Id (nt_read c other n))))) ], [])))
+            let differs = if f.fty = TFloat then C.Un ("!", C.Call (C.Id "snakehead::item_eq", [ C.Id n; C.Id (nt_read c other n) ])) else C.Bin ("!=", C.Id n, C.Id (nt_read c other n)) in
+            C.s (C.If (differs, [ C.s (C.Return (Some (C.Bin (op, C.Id n, C.Id (nt_read c other n))))) ], [])))
             c.fields
           @ [ C.s (C.Return (Some (C.Id all_equal))) ] in
         Some (C.MFunc { comment = [ "(tuple order: the first field that differs decides)" ]; ret = "bool"; name;
@@ -110,6 +111,7 @@ let td_eq (c : cls) : C.member =
     let eq = match base_ty f.fty with
       | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other ])
       (* (a dict's ==: py_eq, the same object first) *)
+      | TOptional TFloat | TFloat | TUnion _ -> C.Call (C.Id "snakehead::item_eq", [ C.Id n; other ])
       | TList _ | TDict _ | TTuple _ | TOptional _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other ])
       | _ -> C.Bin ("==", C.Id n, other) in
     if td_required c f.fname then eq else C.Bin ("||", C.Un ("!", C.Call (C.Id "keys_.has", [ C.Id (string_of_int i) ])), eq) in

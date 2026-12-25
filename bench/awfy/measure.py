@@ -2,7 +2,7 @@
 """are-we-fast-yet on code without type hints: Snakehead beside PyPy, CPython and other languages.
 
     python bench/awfy/measure.py [--only NAME ...] [--runs 1] [--seconds 1.5] [--json FILE]
-                                 [--engines NAME ...] [--tree DIR]
+                                 [--engines NAME ...] [--tree DIR] [--before DIR]
 
 The 14 programs are https://github.com/smarr/are-we-fast-yet at a pinned commit, fetched into a cache
 outside the repository (bench/fetch.py). Snakehead builds copies of the Python files with two
@@ -17,7 +17,12 @@ and one with a JIT 10 times at least, since it warms up there. --runs does the s
 engines taking turns. The inner counts make an iteration 50 to 300 ms under PyPy (CD and Havlak take
 longer: they check no smaller count but tiny ones), and are ones whose result the programs check. A
 program that does not build, fails or gives a wrong result has a word in the table and the reason
-below it.
+below it. --before measures a second checkout of Snakehead in the same turns.
+
+Snakehead runs in more ways, each an engine of its own: `typed`, the program with type hints (typed.py),
+where there is one; `no-bigint`, without hints and with --no-bigint, whose ints are 64 bits and wrap, so a
+program that computes with larger ones "needs big ints"; `VM with JIT` and `VM`, the register VM with and
+without its JIT. The slow ones run a program once where an iteration is longer than --seconds.
 """
 from __future__ import annotations
 
@@ -35,6 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench"))
 import fetch  # noqa: E402
+import typed  # noqa: E402
 
 OUT = ROOT / "build" / "awfy"
 URL = "https://github.com/smarr/are-we-fast-yet"
@@ -44,8 +50,9 @@ PROGRAMS = {
     "Richards": 50, "DeltaBlue": 6000, "Json": 60, "CD": 100, "Havlak": 15, "Bounce": 3000, "List": 300, "Permute": 300,
     "Queens": 600, "Sieve": 2000, "Storage": 200, "Towers": 150, "Mandelbrot": 500, "NBody": 250000,
 }
-JITS = ("PyPy", "node", "java")
-ENGINES = ["Snakehead", "PyPy", "CPython", "node", "java", "C++", "ruby"]
+JITS = ("PyPy", "node", "java", "VM with JIT")
+ENGINES = ["Snakehead", "before", "typed", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython", "node", "java", "C++", "ruby"]
+RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"), ("Snakehead", "before")]
 RUNTIME = re.compile(r"^\w+: iterations=1 runtime: (\d+)us$", re.M)
 LOAD = '    module = __import__(name.lower())\n    return getattr(module, name)\n'
 TIMEOUT = 300
@@ -60,9 +67,9 @@ class Failed(Exception):
         self.why = why
 
 
-def run(cmd: list[str], word: str, cwd: Path | None = None) -> str:
+def run(cmd: list[str], word: str, cwd: Path | None = None, engine: str = "") -> str:
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=cwd, timeout=TIMEOUT)
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=cwd, timeout=TIMEOUT, env=fetch.environment(engine))
     except subprocess.TimeoutExpired:
         raise Failed("too slow", f"more than {TIMEOUT} s") from None
     except FileNotFoundError:
@@ -71,25 +78,34 @@ def run(cmd: list[str], word: str, cwd: Path | None = None) -> str:
         lines = [x for x in (r.stdout + r.stderr).splitlines() if x.strip()]
         why = next((x for x in lines if "error:" in x), lines[-1] if lines else f"exit status {r.returncode}")
         if any("Benchmark failed with incorrect result" in x for x in lines):
-            word = "wrong result"
+            word = "needs big ints" if engine == "no-bigint" else "wrong result"
         raise Failed(word, why.strip().replace(str(ROOT) + os.sep, ""))
     return r.stdout
 
 
+def python_files() -> Path:
+    return fetch.checkout(URL, COMMIT) / "benchmarks" / "Python"
+
+
 class Suite:
-    def __init__(self, snakehead: list[str]) -> None:
-        self.at = fetch.checkout(URL, COMMIT) / "benchmarks"
+    def __init__(self, snakehead: dict[str, fetch.Snakehead]) -> None:
+        self.at = python_files().parent
         self.snakehead = snakehead
 
     def have(self, engine: str) -> bool:
+        if engine in fetch.WAYS:
+            return engine in self.snakehead
         tools = {"node": ["node"], "java": ["java", "javac"], "C++": ["clang++"], "ruby": ["ruby"]}
         return fetch.pypy() is not None if engine == "PyPy" else all(shutil.which(t) for t in tools.get(engine, []))
 
-    def dynamic_copy(self, name: str) -> Path:
+    def dynamic_copy(self, name: str, engine: str) -> Path:
         """The Python files as Snakehead builds them, for one program."""
         source = self.at / "Python"
-        copy = OUT / "source" / name
+        copy = OUT / "source" / engine / name
         shutil.rmtree(copy, ignore_errors=True)
+        if engine == "typed":
+            typed.write(name, source, copy)
+            return copy / "harness.py"
         for path in source.rglob("*.py"):
             text = path.read_text(encoding="utf-8")
             if path == source / "run.py":
@@ -103,11 +119,12 @@ class Suite:
 
     def build(self, engine: str, name: str) -> list[str]:
         """The command that runs the program on the engine: its iterations and inner count come after it."""
-        if engine == "Snakehead":
-            out = OUT / "snakehead" / name
-            run([*self.snakehead, str(self.dynamic_copy(name)), "-o", str(out)],
-                "does not build", ROOT)
-            return [str(next(out.glob("*-release/harness.exe"))), name]
+        if engine in self.snakehead:
+            if engine == "typed" and name not in typed.programs():
+                raise Failed("", "")
+            out, source = OUT / engine.lower().replace(" ", "-") / name, self.dynamic_copy(name, engine)
+            run(self.snakehead[engine].build(source, out), "does not build", ROOT)
+            return [*self.snakehead[engine].command(source, out), name]
         if engine in ("PyPy", "CPython"):
             return [(fetch.pypy() or "") if engine == "PyPy" else sys.executable, "-B", str(self.at / "Python" / "harness.py"), name]
         if engine == "node":
@@ -131,9 +148,9 @@ class Suite:
         return [str(exe)]
 
 
-def times(command: list[str], name: str, iterations: int) -> list[float]:
+def times(command: list[str], name: str, iterations: int, engine: str) -> list[float]:
     """The milliseconds of each iteration, in a process of their own."""
-    out = run([*command, str(iterations), str(PROGRAMS[name])], "fails")
+    out = run([*command, str(iterations), str(PROGRAMS[name])], "fails", engine=engine)
     found = [int(us) / 1000 for us in RUNTIME.findall(out)]
     if len(found) != iterations:
         raise Failed("fails", "it printed no times")
@@ -148,8 +165,10 @@ def main() -> int:
     ap.add_argument("--seconds", type=float, default=1.5, help="of a run's iterations, after the first (default 1.5)")
     ap.add_argument("--json", type=Path, help="also write the figures here")
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
+    ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    snakehead = fetch.snakehead(a.tree) if "Snakehead" in a.engines else []
+    trees = {e: a.before if e == "before" else a.tree for e in a.engines if e in fetch.WAYS and (e != "before" or a.before)}
+    snakehead = {e: fetch.Snakehead(t, e) for e, t in trees.items()}
     suite = Suite(snakehead)
     engines = [e for e in a.engines if suite.have(e)]
     cells = [(n, e) for n in a.only for e in engines]
@@ -177,33 +196,33 @@ def main() -> int:
             if turn == 1 and fits == 0 and count == 1:
                 continue   # (slow enough that once is the figure)
             try:
-                best[c] = min([best.get(c, math.inf), *times(commands[c], c[0], count)])
+                best[c] = min([best.get(c, math.inf), *times(commands[c], c[0], count, c[1])])
             except Failed as problem:
                 failed[c] = problem
                 best.pop(c, None)
 
-    if snakehead:
-        print(f"Snakehead {fetch.version(a.tree)}. ", end="")
+    for e in ("Snakehead", "before"):
+        if e in trees:
+            print(f"{e}: {fetch.version(trees[e])}. ", end="")
     print(f"{fetch.machine()}. are-we-fast-yet {COMMIT[:12]}. Milliseconds an iteration, the fastest.\n")
     head = ["program", "inner", *engines]
-    both = {"Snakehead", "PyPy"} <= set(engines)
-    if both:
-        head.append("Snakehead / PyPy")
+    ratios = [(x, y) for x, y in RATIOS if {x, y} <= set(engines)]
+    head += [f"{x} / {y}" for x, y in ratios]
     print("| " + " | ".join(head) + " |\n|---" + "|---:" * (len(head) - 1) + "|")
     for n in a.only:
         row = [n, str(PROGRAMS[n]), *(f"{best[n, e]:.1f}" if (n, e) in best else failed[n, e].word for e in engines)]
-        if both:
-            row.append(f"{best[n, 'Snakehead'] / best[n, 'PyPy']:.2f}" if (n, "Snakehead") in best and (n, "PyPy") in best else "")
+        row += [f"{best[n, x] / best[n, y]:.2f}" if (n, x) in best and (n, y) in best else "" for x, y in ratios]
         print("| " + " | ".join(row) + " |")
-    if both:
-        logs = [math.log(best[n, "Snakehead"] / best[n, "PyPy"]) for n in a.only if (n, "Snakehead") in best and (n, "PyPy") in best]
+    for x, y in ratios:
+        logs = [math.log(best[n, x] / best[n, y]) for n in a.only if (n, x) in best and (n, y) in best]
         if logs:
-            print(f"\nSnakehead / PyPy, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
+            print(f"\n{x} / {y}, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
     for (n, e), f in failed.items():
-        print(f"\n{n}, {e}: {f.word}: {f.why}")
+        if f.word:
+            print(f"\n{n}, {e}: {f.word}: {f.why}")
     if a.json:
         a.json.write_text(json.dumps({
-            "machine": fetch.machine(), "snakehead": fetch.version(a.tree) if snakehead else None, "commit": COMMIT,
+            "machine": fetch.machine(), "versions": {e: fetch.version(t) for e, t in trees.items()}, "commit": COMMIT,
             "ms": {n: {e: best[n, e] for e in engines if (n, e) in best} for n in a.only},
             "failed": {n: {e: failed[n, e].why for e in engines if (n, e) in failed} for n in a.only},
         }, indent=1) + "\n")

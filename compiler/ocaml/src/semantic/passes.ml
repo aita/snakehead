@@ -246,8 +246,8 @@ let compared_functions (p : program) =
   done
 
 (* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
-   of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
-   themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
+   of them would, which the runtime can do for ints, floats, strs, bools, Enums and objects hashed so
+   themselves. *)
 let check_hashed (p : program) =
   let seen = ref [] in
   let rec hashed (cls : cls) =
@@ -259,14 +259,14 @@ let check_hashed (p : program) =
       cls.hashed <- true;
       List.iter (fun (f : field) ->
           let ok = match (match f.fty with TMaybe t -> or_none t | t -> t) with
-            | TInt | TStr | TBool | TEnum _ -> true
+            | TInt | TFloat | TStr | TBool | TEnum _ -> true
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
             | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
             | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
             | _ -> false in
           if not ok then
-            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
+            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, float, str, bool, Enum and hashable objects are)"
               cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)
@@ -349,10 +349,10 @@ let cpython_diffs (p : program) =
     | _ -> false in
   let row8 loc =
     may loc ~hint:"compare the floats themselves, testing math.isnan() first"
-      "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8)" in
+      "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 row 8)" in
   let row8a loc =
     may loc ~hint:"compare the floats themselves, testing math.isnan() first"
-      "comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)" in
+      "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)" in
   (* a float base [base] (its value when constant) to the power [b]: maybe negative and fractional *)
   let frac_pow base (b : expr) =
     b.ty = TFloat
@@ -389,7 +389,7 @@ let cpython_diffs (p : program) =
       may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
         "hash() of a str is not CPython's value"
     | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
-      may x.loc ~hint:"test math.isnan(x) first" "hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7)"
+      may x.loc ~hint:"test math.isnan(x) first" "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->
       (* math.sin, math.cos: @cpp functions of stdlib/math.py *)
       (* 8.1 item 11: once per module *)
@@ -398,10 +398,10 @@ let cpython_diffs (p : program) =
     | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
     | Compare (_, a, _) when float_container a.ty ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+        "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
     | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+        "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
     | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, args, _)
       when List.mem n [ "snakehead::sorted"; "snakehead::sorted_by"; "sort"; "sort_by"; "snakehead::list_min"; "snakehead::list_max";
                         "snakehead::list_min_or"; "snakehead::list_max_or"; "snakehead::list_min_by"; "snakehead::list_max_by";
@@ -422,13 +422,13 @@ let cpython_diffs (p : program) =
         "the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4)"
     | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+        "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
       when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
       (* x in t of a fixed tuple is a runtime call (Check.check_in), where a list's or a
          tuple[T, ...]'s is the Contains built-in *)
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+        "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
     | _ -> () in
   let stmt (st : stmt) =
     (match st.s with

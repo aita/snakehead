@@ -254,12 +254,11 @@ void once()
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(109);
     ::snk::collections::Counter<str>* old = h->c;  SNK_KEEP(old);
     ::snk::collections::Counter<str>* object111_4 = h->c;  SNK_KEEP(object111_4);
-    Int aug_item111_4 = object111_4->snk_u_ZuZugetitem_Zu("a");
-            SNK_KEEP(aug_item111_4); SNK_CHECK(111);
+    Int aug_item111_4 = object111_4->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(aug_item111_4);
     // L111: h.c["a"] += swap(h)
     Int swap_1 = special_methods_aug::swap(h);  SNK_CHECK(111);
     aug_item111_4 += swap_1;  SNK_KEEP(aug_item111_4);
-    object111_4->snk_u_ZuZusetitem_Zu("a", aug_item111_4);  SNK_DROP(object111_4); SNK_CHECK(111);
+    object111_4->snk_u_ZuZusetitem_Zu("a", aug_item111_4);  SNK_DROP(object111_4);
     // L112: print(old, h.c)
     ::snk::collections::Counter<str>* print_arg1 = h->c;  SNK_KEEP(print_arg1);
     str print_text0 = old->str_();  SNK_DROP(old); SNK_CHECK(112);
@@ -275,9 +274,9 @@ void once()
     b->snk_u_ZuZusetitem_Zu(key114_6, aug_item114_4);  SNK_CHECK(114);
     py::print(b->xs, special_methods_aug::i);  SNK_DROP(b); SNK_CHECK_GC(115);
     ::snk::collections::Counter<str>* object116_4 = h->p();  SNK_KEEP(object116_4); SNK_CHECK(116);
-    Int aug_item116_4 = object116_4->snk_u_ZuZugetitem_Zu("z");  SNK_CHECK(116);
+    Int aug_item116_4 = object116_4->snk_u_ZuZugetitem_Zu("z");
     aug_item116_4 += 1;
-    object116_4->snk_u_ZuZusetitem_Zu("z", aug_item116_4);  SNK_DROP(object116_4); SNK_CHECK(116);
+    object116_4->snk_u_ZuZusetitem_Zu("z", aug_item116_4);  SNK_DROP(object116_4);
     // L117: print(h.c)
     str _str_1 = h->c->str_();  SNK_CHECK(117);
     py::print(_str_1);  SNK_CHECK_GC(117);
