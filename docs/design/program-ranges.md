@@ -1,6 +1,10 @@
 # Ranges over the whole program
 
-A design note for 0.4; nothing here is built. The range rules ([integers.md](integers.md) section 2)
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: proposed** (checked 2026-12-25). For 0.4; nothing here is built, and the points at the end are open.
+
+The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
 have no range, however few places write them. [performance-budget.md](performance-budget.md) ranks a
 range found from every place that writes one as the largest change left for programs that count.
