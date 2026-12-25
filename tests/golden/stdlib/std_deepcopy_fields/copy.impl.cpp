@@ -64,7 +64,6 @@
 // copyreg and no weak references.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -234,8 +233,8 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
     snakehead::Any name = snakehead::dyn::unbound();
     SNK_CHECK(100);
     SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(how), snakehead::Any, snakehead::Any,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, how);
     snakehead::shadow::root<2>(snk_roots_, reductor);
@@ -277,18 +276,23 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
             SNK_CHECK(108);
             if (tmp_4) {
                 // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-                snakehead::Any snk_u = snakehead::box(snakehead::str("un(%s)copyable object of type %s: it defines %s()"));
-                snakehead::shadow::root<7>(snk_roots_, snk_u);
-                snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
-                snakehead::shadow::root<8>(snk_roots_, tmp_5);
+                snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                                  "", {how}));
+                snakehead::shadow::root<7>(snk_roots_, tmp_5);
                 SNK_CHECK(109);
-                snakehead::Any snk_u_1 = snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
-                                                        snakehead::Any>{how, tmp_5, name});
-                snakehead::shadow::unroot<8>(snk_roots_);
-                snakehead::Any tmp_6 = snakehead::dyn::mod(snk_u, snk_u_1);
-                snakehead::shadow::unroot<7>(snk_roots_);
+                snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
+                snakehead::shadow::root<8>(snk_roots_, tmp_6);
                 SNK_CHECK(109);
-                SNK_RAISE(snakehead::exception_with<Error>(tmp_6), 109);
+                snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                                  "", {tmp_6}));
+                snakehead::shadow::root<9>(snk_roots_, tmp_7);
+                SNK_CHECK(109);
+                snakehead::str tmp_8 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                                  "", {name}));
+                snakehead::shadow::root<10>(snk_roots_, tmp_8);
+                SNK_CHECK(109);
+                SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::format("un(", tmp_5, ")copyable object of type ", tmp_7, ": it defines ", tmp_8, "()"))),
+                          109);
             }
             snakehead::shadow::unroot<6>(snk_roots_);
         }

@@ -613,36 +613,46 @@ void Handler::handleError(snakehead::Any record, snakehead::Exception* error)
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_msg_1{"msg"};
     static constinit const snakehead::dyn::Site site_args_1{"args"};
-    SNK_ROOTS(snakehead::ctx(), decltype(record), decltype(error), snakehead::Any, snakehead::Any,
-              snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, record);
-    snakehead::shadow::root<1>(snk_roots_, error);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(record), decltype(error), snakehead::str,
+              snakehead::str, snakehead::Any, snakehead::str, snakehead::Any, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, record);
+    snakehead::shadow::root<2>(snk_roots_, error);
     snakehead::print_stderr("--- Logging error ---");
     // L168: print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-    snakehead::Any tmp_1 = snakehead::dyn::mod(snakehead::box(snakehead::str("%s: %s")),
-                                               snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::type_attr_name(snakehead::type_of(error))), snakehead::box(error)}));
-    snakehead::shadow::root<1>(snk_roots_, error);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(error));
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::str tmp_2 = snakehead::exception_own_str(error);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, error);
     SNK_CHECK(168);
-    snakehead::print_stderr(tmp_1);
+    snakehead::print_stderr(snakehead::format(tmp_1, ": ", tmp_2));
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     // L169: print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-    snakehead::Any snk_u = snakehead::box(snakehead::str("Message: %r\nArguments: %s"));
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_msg_1, record);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    snakehead::Any tmp_3 = snakehead::dyn::getattr(site_msg_1, record);
+    snakehead::shadow::root<5>(snk_roots_, tmp_3);
     SNK_CHECK(169);
-    snakehead::Any tmp_3 = snakehead::dyn::getattr(site_args_1, record);
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30), "",
+                                                                      {tmp_3}));
+    snakehead::shadow::root<6>(snk_roots_, tmp_4);
     SNK_CHECK(169);
-    snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any,
-                                            snakehead::Any>{tmp_2, tmp_3});
+    snakehead::Any tmp_5 = snakehead::dyn::getattr(site_args_1, record);
+    snakehead::shadow::root<7>(snk_roots_, tmp_5);
+    SNK_CHECK(169);
+    snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
+                                                                      {tmp_5}));
+    snakehead::shadow::root<8>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::Any tmp_4 = snakehead::dyn::mod(snk_u, snk_u_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(169);
-    snakehead::print_stderr(tmp_4);
+    snakehead::print_stderr(snakehead::format("Message: ", tmp_4, "\nArguments: ", tmp_6));
+    snakehead::shadow::root<6>(snk_roots_, tmp_4);
+    snakehead::shadow::root<8>(snk_roots_, tmp_6);
 }
 
 // L175: def __init__(self, stream: Any = None) -> None:
@@ -1496,7 +1506,7 @@ namespace snk::logging {
 snakehead::Int _checkLevel(snakehead::Any level)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(level));
+    SNK_ROOTS(snakehead::ctx(), decltype(level), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, level);
     if (snakehead::any_is_int(level)) {
         snakehead::shadow::root<0>(snk_roots_, level);
@@ -1532,11 +1542,13 @@ snakehead::Int _checkLevel(snakehead::Any level)
         snakehead::shadow::root<0>(snk_roots_, level);
     }
     // L68: raise TypeError("Level not an integer or a valid string: %r" % (level,))
-    snakehead::Any tmp_6 = snakehead::dyn::mod(snakehead::box(snakehead::str("Level not an integer or a valid string: %r")),
-                                               snakehead::box(std::tuple<snakehead::Any>{level}));
+    snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30), "",
+                                                                      {level}));
+    snakehead::shadow::root<1>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(68);
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_6), 68);
+    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("Level not an integer or a valid string: ", tmp_6))),
+              68);
 }
 
 }  // namespace snk::logging

@@ -1282,17 +1282,16 @@ struct Differ_Zudump final : snakehead::Generator<snakehead::Any, snakehead::Non
     snakehead::Any i;
     snakehead::Int _dyn_i_917_8;
     snakehead::Any tmp_1;
-    snakehead::Any tmp_4;
-    snakehead::Int tmp_5;
+    snakehead::Any tmp_5;
+    snakehead::Int tmp_6;
     snakehead::Int _dyn_i_917_8_from_1;
-    snakehead::Any tmp_6;
-    snakehead::Int tmp_7;
+    snakehead::Any tmp_7;
+    snakehead::Int tmp_8;
     snakehead::Int _dyn_i_917_8_to_1;
     snakehead::RangeLoop<true> _dyn_i_917_8_range_1;
-    snakehead::Any snk_u;
-    snakehead::Any tmp_2;
-    snakehead::Any snk_u_1;
+    snakehead::str tmp_2;
     snakehead::Any tmp_3;
+    snakehead::str tmp_4;
 
     Differ_Zudump(Differ* self, snakehead::Any tag, snakehead::Any x, snakehead::Any lo,
                   snakehead::Any hi);
@@ -1605,7 +1604,7 @@ struct Differ_Zufancy_replace final : snakehead::Generator<snakehead::Any, snake
     bool tmp_65;
     bool tmp_68;
     bool tmp_71;
-    snakehead::Any tmp_76;
+    snakehead::str tmp_76;
     snakehead::Any tmp_72;
     snakehead::Any tmp_73;
     snakehead::Any tmp_74;
@@ -1681,7 +1680,7 @@ struct Differ_compare final : snakehead::Generator<snakehead::str, snakehead::No
     bool tmp_11;
     bool tmp_12;
     bool tmp_13;
-    snakehead::Any tmp_14;
+    snakehead::str tmp_14;
     snakehead::Iterator<snakehead::Any>* _dump_3 = nullptr;
     snakehead::Iterator<snakehead::Any>* _dump_2 = nullptr;
     snakehead::Iterator<snakehead::Any>* _dump_1 = nullptr;

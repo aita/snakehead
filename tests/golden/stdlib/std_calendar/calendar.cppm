@@ -393,7 +393,7 @@ struct HTMLCalendar : Calendar {
 
     snakehead::str formatweek(snakehead::Any theweek);
 
-    snakehead::str formatweekday(snakehead::Int day);
+    SNK_SMALL snakehead::str formatweekday(snakehead::Int day);
 
     snakehead::str formatweekheader();
 

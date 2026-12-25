@@ -1,0 +1,52 @@
+snakehead-sourcemap 1
+file dyn_percent_order.cppm dyn_percent_order.py
+20 8 class A:
+g 71
+g 72
+g 73
+74 8 class A:
+file dyn_percent_order.impl.cpp dyn_percent_order.py
+33 9 def __init__(self, n):
+35 10 self.n = n
+39 12 def __str__(self):
+45 14 g += 1
+47 15 shown += 1
+49 16 self.n += 1
+53 17 return f"P{self.n}"
+f 40 58 12 __str__
+61 19 def __repr__(self):
+67 21 g += 10
+69 22 self.n += 10
+73 23 return f"R{self.n}"
+f 62 78 19 __repr__
+81 47 def f(x, y):
+92 48 print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
+f 82 154 47 f
+157 0 
+172 4 g = 65
+173 5 shown = 0
+174 26 a = A(0)
+176 27 b = A(1)
+179 28 print("%s %s %s" % (a, g, [b]))
+203 29 print("%s %s %d" % (a, g, g))
+213 30 print("%s %d" % (a, a.n))
+223 31 print("%s %s" % (a, a.n))
+236 32 print("%s%% %r %s" % (a, b, g))
+255 33 print("%5s|%-5.2s|%s" % (a, b, g + 1))
+281 34 print("%100s %s" % (a, g))
+291 35 print("%.100s %s" % (a, g))
+301 36 print("%+s %05s %s" % (a, b, g))
+323 37 print("%s %s %s" % (a, b, a))
+339 38 print("%s %x %s" % (g, g, a))
+348 39 t = (a, g, b)
+353 40 print("%s %s %s" % t, g)
+366 41 print("%s %*d %s" % (a, 5, g, g))
+375 42 fmt = "%s %s"
+378 43 print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
+403 44 print("%s: %s" % ([a, b], g), shown)
+417 51 f("é", 2)
+422 52 f(2.5, {"a": (1, "b")})
+466 53 f(b"x", True)
+471 54 f((1, 2), "z")
+f 158 475 1 <module>
+478 0 
