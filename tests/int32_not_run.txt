@@ -169,6 +169,7 @@ unionalias: datetime computes past 32 bits
 value_aug_operator: a literal past 32 bits
 vm_dynamic_basics: ints past 32 bits
 vm_dynamic_bigint: ints past 32 bits
+vm_dynamic_common_first: ints past 32 bits
 vm_dynamic_compare: ints past 32 bits
 vm_dynamic_compat_builtins: ints past 32 bits
 vm_dynamic_compat_compare: ints past 32 bits
