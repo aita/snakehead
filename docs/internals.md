@@ -290,6 +290,8 @@ python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # compiler/python/syntax/lexer.py: its tokens and errors against lexer.ml's
+python tests/parser_port_test.py [--compiled] [--stdlib]  # compiler/python/syntax/parse.py: its trees and errors against parse.ml's
+python compiler/polypact/generate.py --check       # the parsers made by polypact are of their spec as it is
 python tests/syntax_passes_test.py [--compiled]     # compiler/python/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/checker_parts_test.py [--compiled]     # compiler/python/: constant folding and the ranges' operations against the checker's
 python tests/checker_replay_test.py [--compiled]    # compiler/python/: parts of the checker of bodies, each with the others' answers from the compiler

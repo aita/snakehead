@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file local_declared.cppm local_declared.py
+59 46 def add(k: int) -> None:
+file local_declared.impl.cpp local_declared.py
+23 4 def pick(n: int) -> str:
+29 6 if n > 2:
+30 7 out = "big"
+31 8 elif n < 0:
+33 9 raise ValueError(n)
+35 11 out = "small"
+37 12 return out
+f 24 38 4 pick
+41 15 def first(xs: list[int]) -> int | None:
+46 17 found = None
+47 18 for x in xs:
+51 20 if x % 2 == 0:
+52 21 y = x // 2
+54 23 y = x * 3
+56 24 if y > 10:
+57 25 found = y
+58 26 break
+61 27 return found
+f 42 62 15 first
+65 30 def words() -> list[str]:
+70 32 got = []
+71 33 seen: dict[str, int] = {}
+76 34 for w in ["a", "b", "a"]:
+83 36 n = seen.get(w, 0)
+85 37 seen[w] = n + 1
+87 38 got.append(f"{w}{n}")
+93 39 return got
+f 66 94 30 words
+96 46 def add(k: int) -> None:
+98 48 total += k
+107 42 def closure() -> int:
+113 44 total = 1
+114 46 def add(k: int) -> None:
+119 50 add(4)
+122 51 return total
+f 108 123 42 closure
+126 54 print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
+f 127 169 1 <module>

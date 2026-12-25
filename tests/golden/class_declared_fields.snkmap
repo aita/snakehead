@@ -1,0 +1,104 @@
+snakehead-sourcemap 1
+file class_declared_fields.cppm class_declared_fields.py
+0 154 main()
+30 8 class Expr:
+62 15 class Num(Expr):
+93 21 class Add(Expr):
+127 28 class Bare(Expr):
+164 32 class Own(Expr):
+187 37 class Point:
+226 50 class Named(Point):
+258 59 class Box[T]:
+274 63 def __init__(self, item: T) -> None:
+276 64 self.item = item
+296 67 class Counted(Point):
+327 73 class Failure(Exception):
+359 81 class Shape:
+388 93 class Square(Shape):
+file class_declared_fields.impl.cpp class_declared_fields.py
+0 154 main()
+g 90
+g 96
+116 33 def __init__(self, loc: int) -> None:
+118 34 self.loc = loc
+136 42 def __init__(self, x: int, y: int) -> None:
+138 43 self.x = x
+140 44 self.y = y
+145 46 def total(self) -> int:
+147 47 return self.x + self.y
+166 54 def __init__(self) -> None:
+173 55 super().__init__(1, 2)
+175 56 self.extra = ["a"]
+f 167 177 54 __init__
+210 76 def __init__(self, code: int) -> None:
+219 77 super().__init__(f"code {code}")
+228 78 self.code = code
+f 211 229 76 __init__
+259 93 class Square(Shape):
+279 89 def shown(self) -> str:
+285 90 return f"{self.label} {self.sides}"
+f 280 293 89 shown
+296 81 class Shape:
+302 97 def where(e: Expr) -> int:
+307 98 return e.loc
+f 303 309 97 where
+312 101 def try_where(e: Expr) -> str:
+321 102 try:
+325 103 return str(where(e))
+l 322 332
+336 105 return str(x)
+l 333 341
+342 102 try:
+f 313 344 101 try_where
+347 108 def listed(p: Point) -> str:
+353 109 out = ""
+360 110 for k, v in vars(p).items():
+373 111 out += k.upper() if isinstance(v, str) else k
+378 112 return out
+f 348 379 108 listed
+382 115 def main() -> None:
+407 116 a = Add(Num(1, 10), Num(2, 20), 30)
+413 117 print(where(a), where(a.left))
+420 118 for e in [Bare("b"), Own(5), Expr(), a]:
+431 119 print(try_where(e))
+438 120 print(Shape().shown(), Square().shown(), Square.sides)
+453 121 b = Bare("c")
+456 122 d = Bare("d")
+459 123 b.loc = 7
+461 124 print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
+471 125 p = Point(3, 4)
+473 126 print(p.total())
+476 127 try:
+480 128 print(p.name)
+l 477 484
+488 130 print(x)
+l 485 497
+498 127 try:
+500 131 print(listed(p))
+505 132 p.name = "p"
+508 133 print(p.name, listed(p))
+519 134 b2 = Box("s")
+522 135 print(b2.item, hasattr(b2, "size"))
+525 136 b2.size = len(b2.item)
+529 137 print(b2.size)
+535 138 c = Counted(5, 6)
+538 139 try:
+542 140 c.count += 1
+l 539 544
+548 142 print(x)
+l 545 557
+558 139 try:
+559 143 c.count = c.total()
+562 144 print(c.count)
+567 145 n = Named()
+571 146 print(n.total(), n.extra)
+575 147 try:
+579 148 raise Failure(4)
+l 576 584
+588 150 print(f, f.code)
+l 585 600
+601 147 try:
+f 383 602 115 main
+605 87 label = "shape"
+630 115 def main() -> None:
+634 154 main()
