@@ -115,72 +115,72 @@ file heapq.cppm ../../stdlib/heapq.py
 738 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
 768 161 def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
 775 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-788 168 rank = [float("nan") for _ in values]
-797 169 for r in range(len(ranked)):
-810 170 rank[ranked[r]] = float(r)
-820 171 entries = [e for e in h]
-826 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
-827 173 return [values[e] for e in entries]
-838 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-843 290 newitem = heap[pos]
-846 291 while pos > startpos:
-847 292 parentpos = (pos - 1) >> 1
-849 293 parent = heap[parentpos]
-852 294 if newitem < parent:
-853 295 heap[pos] = parent
-854 296 pos = parentpos
-855 297 continue
-857 298 break
-859 299 heap[pos] = newitem
-863 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-867 303 endpos = len(heap)
-868 304 startpos = pos
-870 305 newitem = heap[pos]
-873 306 childpos = 2 * pos + 1
-874 307 while childpos < endpos:
-875 308 rightpos = childpos + 1
-878 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-884 310 childpos = rightpos
-888 311 heap[pos] = heap[childpos]
-891 312 pos = childpos
-892 313 childpos = 2 * pos + 1
-894 314 heap[pos] = newitem
-895 315 _siftdown(heap, startpos, pos)
-900 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
-904 353 x = b if reverse else a
-905 354 y = a if reverse else b
-908 355 if values[x] == values[y]:
-914 356 return orders[x] < orders[y]
-921 357 return values[x] < values[y]
-930 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
-936 362 newitem = h[pos]
-939 363 while pos > startpos:
-940 364 parentpos = (pos - 1) >> 1
-942 365 parent = h[parentpos]
-949 366 if _merge_before(values, orders, newitem, parent, reverse):
-952 367 h[pos] = parent
-953 368 pos = parentpos
-954 369 continue
-956 370 break
-958 371 h[pos] = newitem
-963 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
-968 375 endpos = len(h)
-969 376 startpos = pos
-971 377 newitem = h[pos]
-974 378 childpos = 2 * pos + 1
-975 379 while childpos < endpos:
-976 380 rightpos = childpos + 1
-980 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
-988 382 childpos = rightpos
-992 383 h[pos] = h[childpos]
-995 384 pos = childpos
-996 385 childpos = 2 * pos + 1
-998 386 h[pos] = newitem
-999 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
-1003 390 def _take[T](it: Iterator[T]) -> list[T]:
-1010 391 for x in it:
-1012 392 return [x]
-1015 393 return []
+790 168 rank = [float("nan") for _ in values]
+799 169 for r in range(len(ranked)):
+812 170 rank[ranked[r]] = float(r)
+822 171 entries = [e for e in h]
+828 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
+829 173 return [values[e] for e in entries]
+840 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+845 290 newitem = heap[pos]
+848 291 while pos > startpos:
+849 292 parentpos = (pos - 1) >> 1
+851 293 parent = heap[parentpos]
+854 294 if newitem < parent:
+855 295 heap[pos] = parent
+856 296 pos = parentpos
+857 297 continue
+859 298 break
+861 299 heap[pos] = newitem
+865 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+869 303 endpos = len(heap)
+870 304 startpos = pos
+872 305 newitem = heap[pos]
+875 306 childpos = 2 * pos + 1
+876 307 while childpos < endpos:
+877 308 rightpos = childpos + 1
+880 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+886 310 childpos = rightpos
+890 311 heap[pos] = heap[childpos]
+893 312 pos = childpos
+894 313 childpos = 2 * pos + 1
+896 314 heap[pos] = newitem
+897 315 _siftdown(heap, startpos, pos)
+902 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+906 353 x = b if reverse else a
+907 354 y = a if reverse else b
+910 355 if values[x] == values[y]:
+916 356 return orders[x] < orders[y]
+923 357 return values[x] < values[y]
+932 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
+938 362 newitem = h[pos]
+941 363 while pos > startpos:
+942 364 parentpos = (pos - 1) >> 1
+944 365 parent = h[parentpos]
+951 366 if _merge_before(values, orders, newitem, parent, reverse):
+954 367 h[pos] = parent
+955 368 pos = parentpos
+956 369 continue
+958 370 break
+960 371 h[pos] = newitem
+965 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+970 375 endpos = len(h)
+971 376 startpos = pos
+973 377 newitem = h[pos]
+976 378 childpos = 2 * pos + 1
+977 379 while childpos < endpos:
+978 380 rightpos = childpos + 1
+982 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
+990 382 childpos = rightpos
+994 383 h[pos] = h[childpos]
+997 384 pos = childpos
+998 385 childpos = 2 * pos + 1
+1000 386 h[pos] = newitem
+1001 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+1005 390 def _take[T](it: Iterator[T]) -> list[T]:
+1012 391 for x in it:
+1014 392 return [x]
+1017 393 return []
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq.cppm std_heapq.py
 0 62 main()

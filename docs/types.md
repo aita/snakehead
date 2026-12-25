@@ -1107,8 +1107,8 @@ when every field is a value, an immutable heap object otherwise. It adds a tuple
   `std::tuple`; `len(p)` is its number of fields.
 - `==` is the dataclass `eq_`; `<`, `<=`, `>`, `>=` are the methods `lt_`, `le_`, `gt_`,
   `ge_` (generated only where used): the first field that differs decides, as in tuple
-  comparison. For fields of ints, floats, strs and bools: a float compares by value (SPEC.md 4.3
-  row 8; CPython takes the same nan object as equal to itself first).
+  comparison. For fields of ints, floats, strs and bools: a nan is the same as one of its bits (SPEC.md 4.3
+  row 8).
 - It is a dict key and a set element when its fields are ints, strs, bools or Enums:
   `hash_key` and `key_equal` of its `as_tuple_`.
 - Its repr is the dataclass's, `Point(x=1, y=2)`, which is CPython's; `p._replace(y=3)` makes

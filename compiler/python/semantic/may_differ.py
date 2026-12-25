@@ -179,7 +179,7 @@ class MayDiffer:
                 return False
 
     def tuples(self, line: int, col: int) -> None:
-        what = "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal"
+        what = "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only"
         self.warn(line, col, f"{what} (SPEC.md 4.3 row 8)", COMPARE_THEMSELVES)
 
     def floats(self, x: Expr) -> None:

@@ -232,10 +232,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
-- A nan is found by its bits, as in PyPy, in a dict, a set, a list and a tuple (`in`, `d[x]`, `index()`, `count()`, `==` of two
-  containers): one nan stored twice is one key, as in CPython, and `float("nan")` made twice is one key too, where CPython has two objects
-  and two keys. `hash()` of a nan is made of its bits. The order of tuples, NamedTuples and dataclasses (`<`, `sort()`, `min()`)
-  in typed code takes a nan as equal to nothing: `(x, 1) < (x, 2)` is False of a nan `x`, and True in CPython and PyPy. SPEC.md 4.3 rows 7 to 8a.
+- A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
+  a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), and `hash()` of one is made of its bits. One nan gives
+  CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
+  `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
+  another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).

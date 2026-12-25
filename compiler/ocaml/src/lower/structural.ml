@@ -29,7 +29,8 @@ let nt_order_methods (c : cls) : C.member list =
         if not (Hashtbl.mem nt_order_used (c.cmod, c.cname, name)) then None else
         let body = List.map (fun f ->
             let n = fname f in
-            C.s (C.If (C.Bin ("!=", C.Id n, C.Id (nt_read c other n)), [ C.s (C.Return (Some (C.Bin (op, C.Id n, C.Id (nt_read c other n))))) ], [])))
+            let differs = if f.fty = TFloat then C.Un ("!", C.Call (C.Id "snakehead::item_eq", [ C.Id n; C.Id (nt_read c other n) ])) else C.Bin ("!=", C.Id n, C.Id (nt_read c other n)) in
+            C.s (C.If (differs, [ C.s (C.Return (Some (C.Bin (op, C.Id n, C.Id (nt_read c other n))))) ], [])))
             c.fields
           @ [ C.s (C.Return (Some (C.Id all_equal))) ] in
         Some (C.MFunc { comment = [ "(tuple order: the first field that differs decides)" ]; ret = "bool"; name;

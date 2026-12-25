@@ -264,7 +264,7 @@ template <class T> T largest(T a, T b)
 {
     SNK_DEF("largest", 38, T);
 
-    return a > b ? a : b;
+    return py::py_gt<T>(a, b) ? a : b;
 }
 
 // The module variables that hold references: roots of the collector.

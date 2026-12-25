@@ -1266,6 +1266,7 @@ let order_methods (c : cls) : C.member list =
         let differs, decides = match f.fty with
           | TClass k when k.value -> (C.Un ("!", C.Call (C.Dot (C.Id n, "eq_"), [ o ])), C.Call (C.Dot (C.Id n, name), [ o ]))
           | TClass k -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
+          | TFloat -> (C.Un ("!", C.Call (C.Id "snakehead::item_eq", [ C.Id n; o ])), C.Bin (op, C.Id n, o))   (* (the same nan first) *)
           | _ -> (C.Bin ("!=", C.Id n, o), C.Bin (op, C.Id n, o)) in
         C.s (C.If (differs, [ C.s (C.Return (Some decides)) ], [])) in
       let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id other), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in

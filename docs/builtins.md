@@ -200,7 +200,7 @@ their fields ([classes.md](classes.md), "Classes").
   (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
   `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
   nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
-  compares by value (below). This settles SPEC.md 4.3 row 9 (the nan sort).
+  is below. This settles SPEC.md 4.3 row 9 (the nan sort).
 - `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
   each and in order, while the list is empty (CPython empties it during a sort: a key that looks
   at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
@@ -208,12 +208,9 @@ their fields ([classes.md](classes.md), "Classes").
   or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
   struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
   float key sorts in CPython's order (above). A tuple holding a nan, as an element or a key, for
-  `min()` and `max()` too, compares by value with no error (SPEC.md 4.3 row 8, V1): under
-  C++20, `std::pair` and `std::tuple` compare through `<=>`, which stops at the first item that
-  is not equal, an unordered nan included, so their `<` compares by value (`(nan, 1) <
-  (nan, 2)` is False, as CPython answers for two nan objects; `tests/runtime/nan_by_value.cpp`).
-  Only CPython's identity shortcut (the same nan object equal to itself) is left out of it, which is
-  8.1 item 13; `==` of tuples has it, and so have the order of lists and dynamic code's order of tuples.
+  `min()` and `max()` too, is compared as CPython compares it, the first items that are not the same deciding, and a nan is the
+  same as one of its bits (SPEC.md 4.3 row 8; `snakehead::detail::ordered`, `py_lt`; `tests/cases/nan_order.py`,
+  `tests/runtime/nan_by_value.cpp`). Tuples with no float compare through `std::pair`'s and `std::tuple`'s own operators.
 - `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and

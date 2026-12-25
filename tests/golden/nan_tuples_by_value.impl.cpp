@@ -5,11 +5,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// SPEC.md 4.3 rows 8 and 8a: the order of tuples takes a nan by value, with no error. Each
+// SPEC.md 4.3 rows 8 and 8a: tuples and lists with nans made apart. Each
 // nan here is its own float object (float("nan") makes a new one), so CPython, which takes the same
-// object as equal to itself first, gives the same order (a nan equals nothing). The last two lines
-//         differ
-// (KNOWN_STDOUT): in ==, `in` and count() nans of the same bits are one, as in PyPy.
+// object as equal to itself first, takes no two as equal. Three lines differ (KNOWN_STDOUT): nans
+//         of the
+// same bits are one here, as in PyPy.
 module;
 
 #include <utility>
@@ -30,10 +30,10 @@ constexpr const char* snk_file_ = "nan_tuples_by_value.py";
 // (tuple order: the first field that differs decides)
 bool Vec::lt_(const Vec& other) const
 {
-    if (x != other.x) {
+    if (!py::item_eq(x, other.x)) {
         return x < other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y < other.y;
     }
     return false;
@@ -42,10 +42,10 @@ bool Vec::lt_(const Vec& other) const
 // (tuple order: the first field that differs decides)
 bool Vec::le_(const Vec& other) const
 {
-    if (x != other.x) {
+    if (!py::item_eq(x, other.x)) {
         return x <= other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y <= other.y;
     }
     return true;
@@ -54,10 +54,10 @@ bool Vec::le_(const Vec& other) const
 // (tuple order: the first field that differs decides)
 bool Vec::gt_(const Vec& other) const
 {
-    if (x != other.x) {
+    if (!py::item_eq(x, other.x)) {
         return x > other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y > other.y;
     }
     return false;
@@ -66,10 +66,10 @@ bool Vec::gt_(const Vec& other) const
 // (tuple order: the first field that differs decides)
 bool Vec::ge_(const Vec& other) const
 {
-    if (x != other.x) {
+    if (!py::item_eq(x, other.x)) {
         return x >= other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y >= other.y;
     }
     return true;

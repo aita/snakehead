@@ -349,7 +349,7 @@ let cpython_diffs (p : program) =
     | _ -> false in
   let row8 loc =
     may loc ~hint:"compare the floats themselves, testing math.isnan() first"
-      "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8)" in
+      "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 row 8)" in
   let row8a loc =
     may loc ~hint:"compare the floats themselves, testing math.isnan() first"
       "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)" in

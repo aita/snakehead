@@ -807,7 +807,7 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "(nan, 0) (0.5, 3)\n"
         "(nan, 2) (1.0, 1)\n"
         "True False True True False\n"
-        "False False False False False\n"
+        "False False True True False\n"
         "True True True True 1\n"
         "True True\n",
         "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"

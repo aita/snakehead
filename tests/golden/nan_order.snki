@@ -1,0 +1,14 @@
+snakehead-interface 1
+module nan_order (nan_order.py)
+imports heapq
+class Vec: value dataclass frozen
+  field x: float
+  field y: int
+  dataclass eq repr; init(x: float, y: int)
+class Box: heap dataclass
+  field w: float
+  field n: int
+  dataclass eq order repr; init(w: float, n: int)
+def less[T](a: T, b: T) -> bool: may raise RecursionError; noalloc
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
+cpp-interface f97de9c6a5997c204dafa5c8e698b997

@@ -2578,7 +2578,7 @@ public:
     {
         std::vector<T> items;
         each_([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
+        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
@@ -3234,10 +3234,10 @@ bool list_order(const list<T>& given_a, const list<T>& given_b, ListOrder op)
     const T &x = *at_a, &y = *at_b;
     const KeptItem<T> kept_x(x), kept_y(y);
     switch (op) {
-    case ListOrder::Lt: return x < y;
-    case ListOrder::Le: return x <= y;
-    case ListOrder::Gt: return x > y;
-    case ListOrder::Ge: return x >= y;
+    case ListOrder::Lt: return py_lt(x, y);
+    case ListOrder::Le: return py_le(x, y);
+    case ListOrder::Gt: return py_gt(x, y);
+    case ListOrder::Ge: return py_ge(x, y);
     }
     return false;
 }
@@ -3386,6 +3386,12 @@ bool py_eq(const T& a, const T& b)
         return a.eq_(b);   // a frozen value dataclass
     else
         return a == b;
+}
+
+template <class T>
+bool param_same(const T& a, const T& b)
+{
+    return py_eq(a, b);
 }
 
 template <class T>

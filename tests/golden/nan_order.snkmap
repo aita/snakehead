@@ -1,0 +1,118 @@
+snakehead-sourcemap 1
+file heapq.cppm ../../stdlib/heapq.py
+55 32 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+59 34 heap.append(item)
+60 35 _siftdown(heap, 0, len(heap) - 1)
+65 38 def heappop[T: Ordered](heap: list[T], /) -> T:
+69 40 if len(heap) == 0:
+71 41 raise IndexError("index out of range")  # CPython's _heapq message
+73 42 lastelt = heap.pop()
+74 43 if heap:
+75 44 returnitem = heap[0]
+76 45 heap[0] = lastelt
+77 46 _siftup(heap, 0)
+78 47 return returnitem
+80 48 return lastelt
+88 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+93 290 newitem = heap[pos]
+96 291 while pos > startpos:
+97 292 parentpos = (pos - 1) >> 1
+99 293 parent = heap[parentpos]
+102 294 if newitem < parent:
+103 295 heap[pos] = parent
+104 296 pos = parentpos
+105 297 continue
+107 298 break
+109 299 heap[pos] = newitem
+113 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+117 303 endpos = len(heap)
+118 304 startpos = pos
+120 305 newitem = heap[pos]
+123 306 childpos = 2 * pos + 1
+124 307 while childpos < endpos:
+125 308 rightpos = childpos + 1
+128 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+134 310 childpos = rightpos
+138 311 heap[pos] = heap[childpos]
+141 312 pos = childpos
+142 313 childpos = 2 * pos + 1
+144 314 heap[pos] = newitem
+145 315 _siftdown(heap, startpos, pos)
+153 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+157 397 heap.append(item)
+158 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+163 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+167 402 if len(heap) == 0:
+169 403 raise IndexError("index out of range")  # CPython's _heapq message
+171 404 lastelt = heap.pop()
+172 405 if heap:
+173 406 returnitem = heap[0]
+174 407 heap[0] = lastelt
+175 408 _siftup_objects(heap, 0, less)
+176 409 return returnitem
+178 410 return lastelt
+183 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+187 444 size = len(heap)
+189 445 if pos >= size:
+191 446 raise IndexError("index out of range")
+193 447 while pos > startpos:
+194 448 parentpos = (pos - 1) >> 1
+196 449 before = less(heap[pos], heap[parentpos])
+199 450 if len(heap) != size:
+201 451 raise RuntimeError("list changed size during iteration")
+204 452 if not before:
+205 453 break
+207 454 parent = heap[parentpos]
+208 455 heap[parentpos] = heap[pos]
+209 456 heap[pos] = parent
+210 457 pos = parentpos
+215 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+219 461 endpos = len(heap)
+220 462 startpos = pos
+222 463 if pos >= endpos:
+224 464 raise IndexError("index out of range")
+226 465 while pos < endpos >> 1:
+227 466 childpos = 2 * pos + 1
+228 467 if childpos + 1 < endpos:
+231 468 if not less(heap[childpos], heap[childpos + 1]):
+234 469 childpos += 1
+237 470 if len(heap) != endpos:
+239 471 raise RuntimeError("list changed size during iteration")
+244 472 child = heap[childpos]
+247 473 heap[childpos] = heap[pos]
+248 474 heap[pos] = child
+249 475 pos = childpos
+251 476 _siftdown_objects(heap, startpos, pos, less)
+file heapq.impl.cpp ../../stdlib/heapq.py
+file nan_order.cppm nan_order.py
+0 41 main()
+33 8 class Vec(NamedTuple):
+50 14 class Box:
+78 19 def less[T: (int, float, str)](a: T, b: T) -> bool:
+82 20 return a < b
+f 79 83 19 less
+86 28 print(sorted(ps), min(ps), max(ps), sorted([3, 1, 2], key=lambda i: (n, i)), max([3, 5, 2], key=lambda i: (n, i)))
+file nan_order.impl.cpp nan_order.py
+0 41 main()
+g 60
+g 66
+g 81
+g 96
+g 111
+125 28 print(sorted(ps), min(ps), max(ps), sorted([3, 1, 2], key=lambda i: (n, i)), max([3, 5, 2], key=lambda i: (n, i)))
+136 23 def main() -> None:
+151 24 n = float("nan")
+152 25 print((n, 1) < (n, 2), (n, 2) < (n, 1), (n, 1) <= (n, 1), (n, 2) > (n, 1), (n, 1) >= (n, 2), (n, 1) < (1.0, 2))
+164 26 print(((n, "a"), 1) < ((n, "b"), 0), (1, (n, 2.0)) < (1, (n, 1.0)), (1, 2, n, 4) < (1, 2, n, 5), (n, 1.5, "c") > (n, 1.5, "b"))
+175 27 ps = [(n, 3), (n, 1), (n, 2)]
+179 28 print(sorted(ps), min(ps), max(ps), sorted([3, 1, 2], key=lambda i: (n, i)), max([3, 5, 2], key=lambda i: (n, i)))
+192 29 print(sorted([(n, 2, "x"), (n, 1, "y")]), sorted({(n, 2), (n, 1)}))
+199 30 print(Vec(n, 1) < Vec(n, 2), Vec(n, 1) >= Vec(n, 1), Box(n, 1) < Box(n, 2), Box(n, 3) <= Box(n, 2))
+205 31 print([(n, 1)] < [(n, 2)], [[n, 1.0], [n, 0.5]] > [[n, 0.5]], less(n, n), less(1.0, 2.0))
+212 32 h: list[tuple[float, int]] = []
+213 33 for i in (5, 2, 9, 1):
+216 34 heappush(h, (n, i))
+221 35 print([heappop(h) for _ in range(4)])
+232 36 d = {n: 2}
+233 37 print(sorted(d.items()), (2, 1.0) < (2, 1.0))
+f 137 236 23 main

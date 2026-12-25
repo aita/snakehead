@@ -807,7 +807,13 @@ inline std::uint64_t hash_key(double v)
     std::memcpy(&bits, &v, sizeof bits);
     return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(bits)));
 }
-inline bool key_equal(double a, double b) { return detail::same_float(a, b); }
+inline bool key_equal(double a, double b)
+{
+    std::uint64_t x, y;   // (what is found mostly has the same bits: detail::same_float, but for the order of its tests)
+    std::memcpy(&x, &a, sizeof x);
+    std::memcpy(&y, &b, sizeof y);
+    return x == y || (x | y) << 1 == 0;   // (the two zeros)
+}
 
 // A fixed-width number (snakehead.i8 ... u64, f32): as the int or float it reads as.
 template <class T>

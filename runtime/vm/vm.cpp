@@ -4061,22 +4061,6 @@ bool truth(Word w, const Image* im, std::uint32_t t)
     }
 }
 
-// Two items of a tuple that is put in order: by value, a nan equal to none, as std::pair's and std::tuple's < take them
-// (SPEC.md 4.3 row 8)
-bool ordered_equal(Word a, Word b, const Image* im, std::uint32_t t)
-{
-    const TypeDesc& d = im->types[t];
-    if (d.tag == T_FLOAT)
-        return a.f == b.f;
-    if (d.tag == T_TUPLE) {
-        for (std::size_t i = 0; i < d.items.size(); i++)
-            if (!ordered_equal(fields_of(a.p)[i], fields_of(b.p)[i], im, d.items[i]))
-                return false;
-        return true;
-    }
-    return equal(a, b, im, t);
-}
-
 // a and b of type t (an int, a float, a bool, a str, or a tuple or a list of those) in order: -1,
 // 0 or 1, item by item and then by length, as CPython orders them (ORD); 2 where the first items
 // that differ are unordered (a NaN), which no comparison holds for
@@ -4100,7 +4084,7 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
         Word* y = fields_of(b.p);
         for (std::size_t i = 0; i < d.items.size(); i++) {
             // (items equal but unordered, as NaN: equal compares them first, as CPython does)
-            if (ordered_equal(x[i], y[i], im, d.items[i]))
+            if (equal(x[i], y[i], im, d.items[i]))
                 continue;
             return compare3(x[i], y[i], im, d.items[i]);
         }
@@ -4114,7 +4098,7 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
             if (!c->dataclass_eq && c->fields[i][0] == '<')
                 continue;
             const Word x = field_value(a.p, i), y = field_value(b.p, i);
-            if (ordered_equal(x, y, c->image, c->field_types[i]))
+            if (equal(x, y, c->image, c->field_types[i]))
                 continue;
             return compare3(x, y, c->image, c->field_types[i]);
         }
