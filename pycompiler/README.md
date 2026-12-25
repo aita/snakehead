@@ -7,6 +7,9 @@ and gives the same output as the OCaml one, byte for byte.
 Each part here is a port of a part of `compiler/lib/`, and is held to it by tests: both are given the same input, and
 their output must be the same. So a change of a ported part of the OCaml needs the same change here.
 
+The OCaml compiler stays as the reference. Its lowering to C++ stays too, at least until this one compiles itself whole
+([SPEC.md](../SPEC.md), section 10). The structure of the code here is free, as long as the output is the same.
+
 ## What is ported
 
 | Part | Main files | In OCaml |
