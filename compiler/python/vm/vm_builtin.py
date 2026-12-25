@@ -76,10 +76,12 @@ from vm.vm_expr import (
     is_tuple_list,
     key_there,
     lappend,
+    lists_in_tuple,
     narrowed_tuple,
     native,
     read_place,
     to_str,
+    typed_items,
     union_member,
     window,
 )
@@ -794,6 +796,11 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                     pass  # (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed)
                 case TUnion() if not union_ok(g, x.ty):
                     raise Unsupported("this boxed as an Any in the VM", line)
+                case TUnion(ts) if in_dynamic(g) and typed_member(g, ts):
+                    r = expr(g, code, x)
+                    code.abc(BOX, d, r, 2)
+                    code.word(type_index(g, x.ty, line))
+                    return
                 case TOptional(e) if kind_of(e) != KR:
                     raise Unsupported("this boxed as an Any in the VM", line)
                 case _:
@@ -803,6 +810,14 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
     # (a tuple's lists by reference: BOX's third form)
     code.abc(BOX, d, r, 2 if in_dynamic(g) and shares_lists(x.ty) else 0)
     code.word(type_index(g, x.ty, line))
+
+
+def typed_member(g: Gen, ts: tuple[Ty, ...]) -> bool:
+    """Whether a union of these holds a list as typed code keeps it, which dynamic code reads by its type."""
+    for t in ts:
+        if typed_items(g, t) or lists_in_tuple(t):
+            return True
+    return False
 
 
 def shares_lists(t: Ty) -> bool:
