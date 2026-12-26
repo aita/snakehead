@@ -268,7 +268,15 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
           | Some x ->
             match p.pdefault with
             | None -> Some x
-            | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
+            | Some _ ->
+              let d = match default_of (ctor_default p) with
+                | Some d -> Some d
+                (* (a factory whose value has no text here: replace() and a call that gives the field make the object) *)
+                | None when Semantic.Decl.is_factory_default p.pdefault ->
+                  Some (Printf.sprintf "(snakehead::dyn::not_supported(%s), snakehead::unfilled<%s>())"
+                          (c_string (Printf.sprintf "making a '%s' without '%s' from its type object" c.cname p.pname)) (cty p.pty))
+                | None -> None in
+              Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) d) cparams in
     let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
                 && not (purpose = Registered && (List.length cparams > max_params || Semantic.Stdmods.missing_abstract c <> None)) in
     let make =

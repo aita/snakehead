@@ -237,24 +237,24 @@ g 304
 305 105 class Stored:
 g 334
 335 105 class Stored:
-g 356
-357 105 class Stored:
-g 359
-360 105 class Stored:
-g 389
-390 105 class Stored:
-g 392
-393 105 class Stored:
-g 412
-413 105 class Stored:
-g 429
-430 105 class Stored:
-g 458
-459 105 class Stored:
-g 461
-462 105 class Stored:
+g 362
+363 105 class Stored:
+g 365
+366 105 class Stored:
+g 395
+396 105 class Stored:
+g 398
+399 105 class Stored:
+g 418
+419 105 class Stored:
+g 435
+436 105 class Stored:
 g 464
 465 105 class Stored:
+g 467
+468 105 class Stored:
+g 470
+471 105 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 33 33 def __init__(self, x):
 38 34 if x is not None:

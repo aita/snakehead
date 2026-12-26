@@ -342,7 +342,13 @@ inline const py::dyn::DataField snk_dyn_Data_data_[] = {
 inline const py::dyn::ClassTable snk_dyn_Data_{&Data::descriptor, snk_dyn_Data_fields_, 2,
         snk_dyn_Data_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Data*>(o)->dyn_attrs_; }, snk_dyn_Data_init_, 2,
-        nullptr, "Data.__init__", 131, snk_dyn_Data_data_, 2, &py::dyn::clone_object<Data>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(
+        (py::dyn::not_supported("making a 'Data' without 'b' from its type object"),
+        py::unfilled<Any>())) : a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Data>(), a[0], a1_))); },
+        "Data.__init__", 131, snk_dyn_Data_data_, 2, &py::dyn::clone_object<Data>};
 inline const bool snk_dyn_Data_registered_ = py::dyn::register_class(&snk_dyn_Data_);
 
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
