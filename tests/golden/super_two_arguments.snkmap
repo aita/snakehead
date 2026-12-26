@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file super_two_arguments.cppm super_two_arguments.py
+25 4 class A:
+40 12 class B(A):
+54 20 class C(B):
+file super_two_arguments.impl.cpp super_two_arguments.py
+23 5 def __init__(self, n: int) -> None:
+25 6 self.n = n
+29 8 def m(self) -> str:
+34 9 return "A" + str(self.n)
+f 30 36 8 m
+39 13 def __init__(self, n: int) -> None:
+43 14 super(B, self).__init__(n + 1)
+f 40 44 13 __init__
+47 16 def m(self) -> str:
+52 17 return "B" + super(B, self).m()
+f 48 54 16 m
+57 21 def __init__(self, n: int) -> None:
+61 22 super(C, self).__init__(n * 2)
+f 58 62 21 __init__
+65 24 def m(self) -> str:
+70 25 return "C" + super(C, self).m()
+f 66 72 24 m
+75 28 print(A(1).m(), B(1).m(), C(1).m())
+f 76 92 1 <module>
