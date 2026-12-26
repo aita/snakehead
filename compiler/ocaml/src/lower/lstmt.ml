@@ -571,7 +571,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     lstmt_ fx sx { s with s = ExprStmt { x with e = Call (Builtin { b with info = { i with bcall = CMethod "set_part" } }, args, List.init 7 Fun.id) } }
   | ExprStmt x -> (
     match x.e with
-    | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
+    (* (a read alone does nothing, but where it raises UnboundLocalError) *)
+    | Local { vglobal = None; vforward = None; vid; _ } when not (Hashtbl.mem Semantic.Defassign.maybe_unbound (vid, x.loc)) -> [ comment () ]
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
       (* true: the script code it ran failed; the exception that left it is pending again
          (snakehead::reentry_failed) unless the host handed one on (snakehead_host_raise, SPEC.md
