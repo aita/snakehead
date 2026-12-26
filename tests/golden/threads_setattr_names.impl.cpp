@@ -101,6 +101,7 @@ void read(Any c, Any names, Any n, Any out_)
 {
     SNK_DEF("read", 19, void);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
     Any seen = py::dyn::unbound();  SNK_CHECK(20);
     Any i = py::dyn::unbound();  SNK_CHECK(20);
     Any v = py::dyn::unbound();  SNK_CHECK(20);
@@ -153,10 +154,10 @@ void read(Any c, Any names, Any n, Any out_)
         }
                 SNK_GC();
     }
+            SNK_DROP(c, i, n, names, tmp_1, v);
     // L27: out.append(seen >= 0)
-    Any attribute_of_8 = py::dyn::run(py::dyn::Op(49), "method_held",
-            {out_, py::box(str("append"))});
-            SNK_KEEP(attribute_of_8); SNK_DROP(c, i, n, names, out_, tmp_1, v); SNK_CHECK_GC(27);
+    Any attribute_of_8 = py::dyn::method_held(site_append_1, out_);
+            SNK_KEEP(attribute_of_8); SNK_DROP(out_); SNK_CHECK(27);
     // L27: out.append(seen >= 0)
     bool tmp_8 = py::dyn::ge(seen, py::box(Int(0)));  SNK_DROP(seen); SNK_CHECK_GC(27);
     Any attribute_value_8 = py::dyn::call(attribute_of_8, {py::box(tmp_8)});

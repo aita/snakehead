@@ -535,8 +535,9 @@ bytes _packed(Any spec)
 {
     SNK_LIB_FRAME(bytes);
 
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_1{"join"};
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_join_2{"join"};
     Any filter_id = py::dyn::unbound();  SNK_CHECK(181);
     Any names = py::dyn::unbound();  SNK_CHECK(181);
     Any given = py::dyn::unbound();  SNK_CHECK(181);
@@ -549,7 +550,7 @@ bytes _packed(Any spec)
                     (Any) tmp_3, (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19,
                     (Any) counted191_19, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
                     (py::shadow::ErasedWide) held, (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11,
-                    (Any) snk_u, (list<Any>) comp, (Any) n, (Any) tmp_13,
+                    (Any) tmp_13, (list<Any>) comp, (Any) n, (Any) tmp_14,
                     (Iterator<Any>*) generator_2);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
@@ -676,25 +677,25 @@ bytes _packed(Any spec)
                 SNK_KEEP(given); SNK_CHECK(203);
     }
     // L204: return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-    Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
+    Any tmp_13 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_13); SNK_CHECK(204);
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
-            SNK_KEEP(tmp_13); SNK_CHECK(204);
-    Iterator<Any>* tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
-            SNK_DROP(generator_1, counted191_19, tmp_13, tmp_3, tmp_5); SNK_CHECK(204);
-    Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
+            SNK_KEEP(tmp_14); SNK_CHECK(204);
+    Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_14}));
+            SNK_DROP(generator_1, counted191_19, tmp_14, tmp_3, tmp_5); SNK_CHECK(204);
+    Iterator<Any>* generator_2 = tmp_15;  SNK_KEEP(generator_2);
     while (generator_2->next(n)) {  SNK_KEEP(n);
-        Any tmp_15 = py::dyn::callmethod(site_to_bytes_1, n,
+        Any tmp_16 = py::dyn::callmethod(site_to_bytes_1, n,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(204);
-        comp.append(tmp_15);  SNK_CHECK(204);
+        comp.append(tmp_16);  SNK_CHECK(204);
     }
             SNK_DROP(generator_2, n); SNK_CHECK(204);
-    Any snk_u_1 = py::box(comp);  SNK_DROP(comp);
-    Any tmp_16 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
-            SNK_DROP(snk_u); SNK_CHECK(204);
-    bytes tmp_17 = py::dyn::to_bytes(tmp_16);  SNK_CHECK(204);
-    return tmp_17;
+    Any tmp_17 = py::dyn::callmethod(site_join_2, tmp_13, {py::box(comp)});
+            SNK_DROP(comp, tmp_13); SNK_CHECK(204);
+    bytes tmp_18 = py::dyn::to_bytes(tmp_17);  SNK_CHECK(204);
+    return tmp_18;
 }
 
 // L207: def _packed_chain(filters: list[Any]) -> bytes:
@@ -703,7 +704,8 @@ bytes _packed_chain(list<Any> filters)
     SNK_LIB_FRAME(bytes);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-            SNK_ROOTS_IN(py::ctx(), filters, (Any) snk_u, (list<Any>) comp, (Any) spec,
+    static constinit const py::dyn::Site site_join_2{"join"};
+            SNK_ROOTS_IN(py::ctx(), filters, (Any) tmp_1, (list<Any>) comp, (Any) spec,
                     (bytes) _packed_1);
     if (py::len(filters) > 4) {
         // L209: raise ValueError("Too many filters - liblzma supports a maximum of 4")
@@ -711,17 +713,17 @@ bytes _packed_chain(list<Any> filters)
                 py::box(str("Too many filters - liblzma supports a maximum of 4"))), 209);
     }
     // L210: return b"".join([_packed(spec) for spec in filters])
-    Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
+    Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_1); SNK_CHECK(210);
     list<Any> comp;  SNK_KEEP(comp);
     for (Any spec : filters) {  SNK_KEEP(spec);
         bytes _packed_1 = _lzma::_packed(spec);  SNK_KEEP(_packed_1); SNK_CHECK(210);
         comp.append(py::box(_packed_1));  SNK_DROP(_packed_1); SNK_CHECK(210);
     }
-    Any snk_u_1 = py::box(comp);  SNK_DROP(comp);
-    Any tmp_1 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
-            SNK_DROP(snk_u); SNK_CHECK(210);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(210);
-    return tmp_2;
+    Any tmp_2 = py::dyn::callmethod(site_join_2, tmp_1, {py::box(comp)});
+            SNK_DROP(comp, tmp_1); SNK_CHECK(210);
+    bytes tmp_3 = py::dyn::to_bytes(tmp_2);  SNK_CHECK(210);
+    return tmp_3;
 }
 
 }  // namespace snk::_lzma

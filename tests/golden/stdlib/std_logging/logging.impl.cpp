@@ -420,8 +420,9 @@ void StreamHandler::emit(Any record)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
     Any msg = py::dyn::unbound();  SNK_CHECK(180);
-            SNK_ROOTS_IN(py::ctx(), this, record, msg, (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), this, record, msg, (Any) tmp_1);
     SNK_TRY {
         // L181: msg = self.format(record)
         str format_1 = format(record);  SNK_CHECK(181);
@@ -430,9 +431,10 @@ void StreamHandler::emit(Any record)
             py::print_stderr(msg);
         } else {
             // L185: self.stream.write(msg + "\n")
-            Any snk_u = this->stream;  SNK_KEEP(snk_u);
-            Any tmp_1 = py::dyn::add(msg, py::box(str("\n")));  SNK_CHECK(185);
-            py::dyn::callmethod(site_write_1, snk_u, {tmp_1});  SNK_CHECK(185);
+            Any tmp_1 = py::dyn::method_there(site_write_1, this->stream);
+                    SNK_KEEP(tmp_1); SNK_CHECK(185);
+            Any tmp_2 = py::dyn::add(msg, py::box(str("\n")));  SNK_CHECK(185);
+            py::dyn::callmethod(site_write_2, tmp_1, {tmp_2});  SNK_CHECK(185);
         }
     } SNK_EXCEPT(Exception, e) {
         handleError(record, e);  SNK_CHECK(187);
@@ -868,15 +870,17 @@ void Logger::warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 void Logger::warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_warning_1{"warning"};
+            SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L299: self.warning(msg, *args, **kwargs)
-    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
+    Any tmp_1 = py::dyn::method_there(site_warning_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(299);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(299);
-    py::dyn::run(py::dyn::Op(36), "warning/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(299);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(299);
+    py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(299);
 }
 
 // L301: def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
@@ -898,18 +902,20 @@ void Logger::error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 void Logger::exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_error_1{"error"};
+            SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     if (!kwargs.contains("exc_info")) {
         kwargs.set("exc_info", py::box(true));
     }
     // L310: self.error(msg, *args, **kwargs)
-    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
+    Any tmp_1 = py::dyn::method_there(site_error_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(310);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(310);
-    py::dyn::run(py::dyn::Op(36), "error/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(310);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(310);
+    py::dyn::run(py::dyn::Op(36), "error/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(310);
 }
 
 // L312: def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
@@ -930,15 +936,17 @@ void Logger::critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 void Logger::fatal(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_critical_1{"critical"};
+            SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L318: self.critical(msg, *args, **kwargs)
-    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
+    Any tmp_1 = py::dyn::method_there(site_critical_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(318);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(318);
-    py::dyn::run(py::dyn::Op(36), "critical/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(318);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(318);
+    py::dyn::run(py::dyn::Op(36), "critical/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(318);
 }
 
 // L320: def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
@@ -1231,6 +1239,7 @@ void basicConfig(dict<str, Any> kwargs)
     static constinit const py::dyn::Site site_setFormatter_1{"setFormatter"};
     static constinit const py::dyn::Site site_addHandler_1{"addHandler"};
     static constinit const py::dyn::Site site_setLevel_1{"setLevel"};
+    static constinit const py::dyn::Site site_setLevel_2{"setLevel"};
     Any key = py::dyn::unbound();  SNK_CHECK(362);
     Any handlers = py::dyn::unbound();  SNK_CHECK(362);
     Any fmt = py::dyn::unbound();  SNK_CHECK(362);
@@ -1240,7 +1249,7 @@ void basicConfig(dict<str, Any> kwargs)
                     (StreamHandler*) streamhandler_1, (Any) tmp_19, (Optional<str>) tmp_20,
                     (Any) tmp_21, (Optional<str>) tmp_22, (str) tmp_23, (Formatter*) formatter_1,
                     (Any) _dyn_h_377_4, (Iterator<Any>*) tmp_24, (Iterator<Any>*) generator_1,
-                    (Any) tmp_25, (Any) item_4);
+                    (Any) tmp_25, (Any) tmp_26, (Any) item_4);
     // L364: if "force" in kwargs and kwargs["force"]:
     //           root.handlers.clear()
     if (kwargs.contains("force")) {
@@ -1400,13 +1409,15 @@ void basicConfig(dict<str, Any> kwargs)
             SNK_KEEP(_dyn_h_377_4); SNK_CHECK(377);
     if (kwargs.contains("level")) {
         // L382: root.setLevel(kwargs["level"])
+        Any tmp_26 = py::dyn::method_there(site_setLevel_1, logging::root);
+                SNK_KEEP(tmp_26); SNK_CHECK(382);
         Any item_4{};
         SNK_REQUIRE(kwargs.item("level", item_4), 382);  SNK_KEEP(item_4);
-        static_cast<void>(py::dyn::is_exactly_plainly<Logger>(logging::root)
-                ? (py::dyn::as_a<Logger>(logging::root)->setLevel(item_4) , Any())
-                : py::dyn::is_a_plainly<Handler>(logging::root)
-                ? (py::dyn::as_a<Handler>(logging::root)->setLevel(item_4) , Any())
-                : py::dyn::callmethod(site_setLevel_1, logging::root, {item_4}));
+        static_cast<void>(py::dyn::is_exactly_plainly<Logger>(tmp_26)
+                ? (py::dyn::as_a<Logger>(tmp_26)->setLevel(item_4) , Any())
+                : py::dyn::is_a_plainly<Handler>(tmp_26)
+                ? (py::dyn::as_a<Handler>(tmp_26)->setLevel(item_4) , Any())
+                : py::dyn::callmethod(site_setLevel_2, tmp_26, {item_4}));
                 SNK_KEEP(item_4); SNK_CHECK(382);
     }
 }
@@ -1441,120 +1452,144 @@ namespace snk::logging {
 void debug(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_debug_1{"debug"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L393: _ready().debug(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(393);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(393);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_debug_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(393);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(393);
-    py::dyn::run(py::dyn::Op(36), "debug/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(393);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(393);
+    py::dyn::run(py::dyn::Op(36), "debug/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(393);
 }
 
 // L396: def info(msg: Any, *args: Any, **kwargs: Any) -> None:
 void info(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_info_1{"info"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L397: _ready().info(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(397);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(397);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_info_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(397);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(397);
-    py::dyn::run(py::dyn::Op(36), "info/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(397);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(397);
+    py::dyn::run(py::dyn::Op(36), "info/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(397);
 }
 
 // L400: def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
 void warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_warning_1{"warning"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L401: _ready().warning(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(401);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(401);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_warning_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(401);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(401);
-    py::dyn::run(py::dyn::Op(36), "warning/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(401);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(401);
+    py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(401);
 }
 
 // L404: def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
 void warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_warning_1{"warning"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L405: _ready().warning(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(405);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(405);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_warning_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(405);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(405);
-    py::dyn::run(py::dyn::Op(36), "warning/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(405);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(405);
+    py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(405);
 }
 
 // L408: def error(msg: Any, *args: Any, **kwargs: Any) -> None:
 void error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_error_1{"error"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L409: _ready().error(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(409);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(409);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_error_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(409);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(409);
-    py::dyn::run(py::dyn::Op(36), "error/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(409);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(409);
+    py::dyn::run(py::dyn::Op(36), "error/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(409);
 }
 
 // L412: def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
 void exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_exception_1{"exception"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L413: _ready().exception(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(413);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(413);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_exception_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(413);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(413);
-    py::dyn::run(py::dyn::Op(36), "exception/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(413);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(413);
+    py::dyn::run(py::dyn::Op(36), "exception/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(413);
 }
 
 // L416: def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
 void critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_critical_1{"critical"};
+            SNK_ROOTS_IN(py::ctx(), msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L417: _ready().critical(msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(417);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(417);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_critical_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(417);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(417);
-    py::dyn::run(py::dyn::Op(36), "critical/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(417);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(417);
+    py::dyn::run(py::dyn::Op(36), "critical/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(417);
 }
 
 // L420: def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
 void log(Int level, Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), level, msg, args, kwargs, (Any) _ready_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_log_1{"log"};
+            SNK_ROOTS_IN(py::ctx(), level, msg, args, kwargs, (Any) _ready_1, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3);
     // L421: _ready().log(level, msg, *args, **kwargs)
     Any _ready_1 = logging::_ready();  SNK_KEEP(_ready_1); SNK_CHECK(421);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*001", {py::box(level), msg, py::box(args)});
-            SNK_KEEP(tmp_1); SNK_CHECK(421);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+    Any tmp_1 = py::dyn::method_there(site_log_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(421);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*001", {py::box(level), msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(421);
-    py::dyn::run(py::dyn::Op(36), "log/*", {_ready_1, tmp_1, tmp_2});  SNK_CHECK(421);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
+            SNK_KEEP(tmp_3); SNK_CHECK(421);
+    py::dyn::run(py::dyn::Op(36), "log/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(421);
 }
 
 // ../../stdlib/logging/__init__.py's top, which the initialisation runs.

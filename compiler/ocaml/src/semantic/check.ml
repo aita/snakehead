@@ -4288,6 +4288,7 @@ and dyn_spread_call fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword li
     dyn "call:/*" TAny loc [ c; p; named () ]
   | A.Attribute (base, attr) ->
     let b = as_bound (check_any fs base) in
+    let b = having_method loc b attr args kws in
     let p = pos () in
     dyn ("callmethod:" ^ attr ^ "/*") TAny loc [ b; p; named () ]
   | _ ->
@@ -7785,7 +7786,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
          let xs = List.map (fun a -> as_bound (check_expr fs a)) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
          if not (dyn_boxable xs) then raise typed_error;
          let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
-         dyn ("callmethod:" ^ attr ^ (if names = [] then "" else "/" ^ String.concat "," names)) TAny loc (b :: xs))
+         dyn ("callmethod:" ^ attr ^ (if names = [] then "" else "/" ^ String.concat "," names)) TAny loc (having_method loc b attr args kws :: xs))
   | TArray t -> Array_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr (List.map (array_source fs) args) kws
   | (TDict _ | TSet _ | TStr | TList _) as t -> container_method_call fs loc b t attr args kws
   | TFrozenSet t -> frozenset_method fs loc b t attr args kws
@@ -7809,7 +7810,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny | TType _ when dynamic_now () ->
-    if b.ty = TAny && Dynamic.is_stored attr then stored_call fs loc b attr args kws else method_by_name fs loc b attr args kws
+    if b.ty = TAny && (Dynamic.is_stored attr || Hashtbl.mem Dynamic.getters attr) then stored_call fs loc b attr args kws else method_by_name fs loc b attr args kws
   | TAny -> any_use loc ("calling its method " ^ attr)
   | TUnion ts when not (List.mem TNone (union_left given ts)) -> union_method fs loc f given b ts attr args kws
   | t -> error loc "%s has no method %s" (ty_name t) attr
@@ -7855,14 +7856,22 @@ and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
     error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called with such arguments, or for such a result, from typed code yet" c.cname attr
   | _ -> own
 
-(* The call of such a method: CPython has looked it up before the arguments run, which may store another *)
-and stored_call fs loc (b : expr) attr args kws =
+(* Whether nothing that the arguments of a call do can be seen, nor what they raise *)
+and quiet_args args kws =
   let rec quiet (a : A.expr) = match a.desc with
     | A.Name _ | A.Constant _ | A.Lambda _ -> true
     | A.Tuple xs | A.List xs -> List.for_all quiet xs
     | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true
     | _ -> false in
-  if List.for_all quiet args && List.for_all (fun (k : A.keyword) -> quiet k.value) kws then method_by_name fs loc b attr args kws
+  List.for_all quiet args && List.for_all (fun (k : A.keyword) -> quiet k.value) kws
+
+(* The receiver of a call of an Any's method: CPython's AttributeError where it has none of the name comes before the arguments run *)
+and having_method loc (b : expr) attr args kws =
+  if quiet_args args kws then b else dyn "builtin:method_there" TAny loc [ to_any loc b; mk (Str attr) TStr loc ]
+
+(* The call of such a method: CPython has looked it up before the arguments run, which may store another *)
+and stored_call fs loc (b : expr) attr args kws =
+  if quiet_args args kws then method_by_name fs loc b attr args kws
   else
     let k = Hashtbl.length fs.vars in
     let f = new_var (Hidden.attribute_of k) TAny in
@@ -7887,7 +7896,7 @@ and method_by_name fs loc (b : expr) attr args kws =
     let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
     dyn ("callmethod:" ^ spec) TAny loc
-      ((b :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
+      ((having_method loc b attr args kws :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
 
 (* b.attr(...) found by the object's class when it runs *)
 and dyn_method_call fs loc (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
@@ -7895,7 +7904,7 @@ and dyn_method_call fs loc (b : expr) attr (args : A.expr list) (kws : A.keyword
   let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
   let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
   dyn ("callmethod:" ^ spec) TAny loc
-    ((b :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
+    ((having_method loc b attr args kws :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
 
 (* super().m(...) in a method: the method m the base classes give, called on self as itself
    (no override of it is called, as CPython's super() looks past the class) *)
@@ -8497,7 +8506,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = "callmethod:" ^ attr ^ (if names = [] then "" else "/" ^ String.concat "," names) in
     let xs = List.map (fun a -> as_bound (check_any fs a)) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
-    dyn spec (if attr = "join" then TStr else TAny) loc (b :: xs)
+    dyn spec (if attr = "join" then TStr else TAny) loc ((if attr = "join" then b else having_method loc b attr args kws) :: xs)
   else
   let args = if t = TStr && kws <> [] then str_kw_args loc attr args kws else args in
   let kws = if t = TStr then [] else kws in

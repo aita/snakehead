@@ -403,47 +403,59 @@ Any sends(Any g)
 
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_send_3{"send"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_send_4{"send"};
+    static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_send_5{"send"};
-    static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_append_5{"append"};
+    static constinit const py::dyn::Site site_send_3{"send"};
+    static constinit const py::dyn::Site site_append_6{"append"};
+    static constinit const py::dyn::Site site_append_7{"append"};
+    static constinit const py::dyn::Site site_send_4{"send"};
+    static constinit const py::dyn::Site site_append_8{"append"};
+    static constinit const py::dyn::Site site_send_5{"send"};
+    static constinit const py::dyn::Site site_append_9{"append"};
+    static constinit const py::dyn::Site site_args_1{"args"};
+    static constinit const py::dyn::Site site_append_10{"append"};
     Any out_ = py::dyn::unbound();  SNK_CHECK(15);
-            SNK_ROOTS(g, out_, (str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+            SNK_ROOTS(g, out_, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         py::dyn::callmethod(site_send_1, g, {py::box(Int(1))});  SNK_CHECK_GC(17);
     } SNK_EXCEPT(TypeError, e) {
         // L19: out.append(str(e))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::dyn::callmethod(site_append_1, out_, {py::box(tmp_1)});
-                SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(19);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+        py::dyn::callmethod(site_append_2, tmp_1, {py::box(tmp_2)});
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(19);
     } SNK_END_TRY
     // L20: out.append(g.send(None))
-    Any tmp_2 = py::dyn::callmethod(site_send_2, g, {Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    py::dyn::callmethod(site_append_2, out_, {tmp_2});  SNK_DROP(tmp_2); SNK_CHECK(20);
+    Any tmp_3 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_3); SNK_CHECK(20);
+    Any tmp_4 = py::dyn::callmethod(site_send_2, g, {Any()});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    py::dyn::callmethod(site_append_4, tmp_3, {tmp_4});  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(20);
     // L21: out.append(g.send(5))
-    Any tmp_3 = py::dyn::callmethod(site_send_3, g, {py::box(Int(5))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    py::dyn::callmethod(site_append_3, out_, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(21);
+    Any tmp_5 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_5); SNK_CHECK(21);
+    Any tmp_6 = py::dyn::callmethod(site_send_3, g, {py::box(Int(5))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(21);
+    py::dyn::callmethod(site_append_6, tmp_5, {tmp_6});  SNK_DROP(tmp_5, tmp_6); SNK_CHECK(21);
     // L22: out.append(g.send("x"))
-    Any tmp_4 = py::dyn::callmethod(site_send_4, g, {py::box(str("x"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-    py::dyn::callmethod(site_append_4, out_, {tmp_4});  SNK_DROP(tmp_4); SNK_CHECK(22);
+    Any tmp_7 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_7); SNK_CHECK(22);
+    Any tmp_8 = py::dyn::callmethod(site_send_4, g, {py::box(str("x"))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
+    py::dyn::callmethod(site_append_8, tmp_7, {tmp_8});  SNK_DROP(tmp_7, tmp_8); SNK_CHECK(22);
     for (std::int64_t _ = 0; _ < 2; _++) {  SNK_GC();
         SNK_TRY {
             py::dyn::callmethod(site_send_5, g, {py::box(Int(3))});  SNK_CHECK(25);
         } SNK_EXCEPT(StopIteration, e) {
             // L27: out.append((e.value, e.args))
-            Any tmp_5 = py::exception_value(e);  SNK_KEEP(tmp_5);
-            Any tmp_6 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(tmp_6); SNK_CHECK(27);
-            py::dyn::callmethod(site_append_5, out_, {py::box(std::pair<Any, Any>{tmp_5, tmp_6})});
-                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(27);
+            Any tmp_9 = py::dyn::method_there(site_append_9, out_);  SNK_KEEP(tmp_9); SNK_CHECK(27);
+            Any tmp_10 = py::exception_value(e);  SNK_KEEP(tmp_10);
+            Any tmp_11 = py::dyn::getattr(site_args_1, py::box(e));
+                    SNK_KEEP(tmp_11); SNK_CHECK(27);
+            py::dyn::callmethod(site_append_10, tmp_9,
+                    {py::box(std::pair<Any, Any>{tmp_10, tmp_11})});
+                    SNK_DROP(tmp_10, tmp_11, tmp_9); SNK_CHECK(27);
         } SNK_END_TRY
     }
     return out_;

@@ -3686,6 +3686,25 @@ std::vector<std::string> attribute_names(Word v, bool methods)
     return out;
 }
 
+Word dyn_getattr(Word v, std::string_view name);
+// v itself, for a call v.m(...) whose arguments do something: CPython's AttributeError where v has no m, raised before they run
+Word method_there(Word v, std::string_view name)
+{
+    if (const VClass* const c = script_class(v)) {
+        if (seen_method(c, name) != nullptr)
+            return v;
+    } else if (!is_typebox(v)) {
+#if SNAKEHEAD_VM_LOADING
+        const bool module = is_module(v);
+#else
+        constexpr bool module = false;
+#endif
+        if (!module && (name.starts_with("__") || snakehead::dyn::has_builtin_method(any_type_name(v), name) || snakehead::dyn::builtin_attribute(to_any(v), name)))
+            return v;
+    }
+    (void)dyn_getattr(v, name);
+    return raised() ? Word() : v;
+}
 Word dyn_getattr(Word v, std::string_view name)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetAttr, name, {v}))
@@ -5888,8 +5907,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
 #if SNAKEHEAD_VM_LOADING
         has_attributes = has_attributes || is_module(x[0]);
 #endif
-        return has_attributes ? dyn_getattr(x[0], m) : new_native_bound(x[0], m);
+        if (has_attributes)
+            return dyn_getattr(x[0], m);
+        return method_there(x[0], m), raised() ? Word() : new_native_bound(x[0], m);
     }
+    if (name == "method_there")
+        return method_there(x[0], as_str(x[1]).view());
     if (name == "tuple_of")   // a list that nothing else has, made a tuple
         name = "tuple";
     if (name == "list" || name == "tuple") {

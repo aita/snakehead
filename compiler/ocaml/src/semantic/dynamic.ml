@@ -904,6 +904,8 @@ let any_own : (string, unit) Hashtbl.t = Hashtbl.create 8         (* the classes
 let loose : (string, unit) Hashtbl.t = Hashtbl.create 64          (* the attributes *)
 let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, each of its bases; an imported name, what it was *)
 let dynamic_classes : (string, unit) Hashtbl.t = Hashtbl.create 64
+(* The names of the program's properties: o.m(f()) of an Any runs the getter before f *)
+let getters : (string, unit) Hashtbl.t = Hashtbl.create 64
 let note_bases ~dynamic (body : A.stmt list) =
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->
@@ -915,6 +917,10 @@ let note_bases ~dynamic (body : A.stmt list) =
         | _ -> () in
       List.iter base c.bases;
       List.iter stmt c.cbody
+    | A.FunctionDef f ->
+      let getter (d : A.expr) = match d.desc with A.Name n | A.Attribute (_, n) -> String.ends_with ~suffix:"property" n | _ -> false in
+      if List.exists getter f.decorators then Hashtbl.replace getters f.fname ();
+      List.iter stmt f.body
     | A.ImportFrom (_, names, _) ->
       List.iter (fun (a : A.alias) -> Option.iter (fun n -> if n <> a.aname then Hashtbl.add bases n a.aname) a.asname) names
     | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s) in
@@ -940,7 +946,7 @@ let given ~first ~known cname n =
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes ]; Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
 (* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
    under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)

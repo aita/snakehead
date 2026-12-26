@@ -20,17 +20,17 @@ f 33 40 13 ho
 47 17 return ("D", n)
 f 44 48 16 last
 51 20 def call(o, n):
-57 21 return o.last(n + 1)
-f 52 61 20 call
-63 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-f 64 72 24 <lambda>
-f 75 82 24 <lambda>
-85 0 
-94 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 97
-98 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 102
-103 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-116 25 print(t())
-f 86 120 1 <module>
-124 0 
+59 21 return o.last(n + 1)
+f 52 64 20 call
+66 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+f 67 75 24 <lambda>
+f 78 85 24 <lambda>
+88 0 
+97 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 100
+101 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 105
+106 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+119 25 print(t())
+f 89 123 1 <module>
+127 0 

@@ -1207,6 +1207,9 @@ constexpr struct {
      " __bool__ __contains__ __getitem__ __iter__ __len__ __reversed__ count index start step stop "},
     {"NoneType",
      " __bool__ "},
+    {"generator",
+     " __class_getitem__ __del__ __iter__ __name__ __next__ __qualname__ close gi_code gi_frame gi_running gi_suspended "
+     "gi_yieldfrom send throw "},
     {"dict_keys",
      " __and__ __contains__ __iter__ __len__ __or__ __rand__ __reversed__ __ror__ __rsub__ __rxor__ __sub__ "
      "__xor__ isdisjoint mapping "},
@@ -1225,6 +1228,8 @@ bool builtin_attribute(const Any& a, std::string_view name)
     for (const auto& t : type_names)
         if (type == t.type)
             return object_names.find(word) != std::string_view::npos || t.names.find(word) != std::string_view::npos;
+    if (name == "with_traceback" && a.object() != nullptr && !known(a) && is_instance(a.object(), &BaseException::descriptor))
+        return true;
     return a.is_none() && object_names.find(word) != std::string_view::npos;
 }
 
@@ -1803,6 +1808,7 @@ const Descriptor NativeBound::descriptor = detail::runtime_descriptor<NativeBoun
 
 bool is_native_bound(const Any& a) { return a.type() == &NativeBound::descriptor; }
 NativeBound* native_bound(const Any& a) { return static_cast<NativeBound*>(a.object()); }
+Any there(const Any& o, std::string_view name);
 Any native_bound_to(const Any& self, const Any& name)
 {
     NativeBound* const b = make<NativeBound>();
@@ -5933,7 +5939,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_int(h);
     }
     if (is("method_held"))   // (dynamic.hpp's, where the place has no Site)
-        return has_table(x[0]) || x[0].kind() == Kind::Type ? run(Op::GetAttr, str_of(x[1]).view(), {x[0]}) : native_bound_to(x[0], x[1]);
+        return has_table(x[0]) || x[0].kind() == Kind::Type ? run(Op::GetAttr, str_of(x[1]).view(), {x[0]})
+               : (there(x[0], str_of(x[1]).view()), raised()) ? Any() : native_bound_to(x[0], x[1]);
+    if (is("method_there"))
+        return there(x[0], str_of(x[1]).view());
     if (is("tuple_of"))   // a list that nothing else has, made a tuple
         return is_list(x[0]) ? tuple_any(list_of(x[0])) : tuple_any(values_of(x[0]));
     if (is("list") || is("tuple")) {
@@ -7597,6 +7606,7 @@ bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 
 }  // namespace
 
+constinit const Descriptor no_type{"<none>", nullptr, nullptr, nullptr, 0, Kind::Class, 0, 0};
 constinit const Answer no_answer{&missing_desc, &missing_desc, &missing_desc, &missing_desc, 0, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, "", nullptr};
 
 namespace {
@@ -7786,7 +7796,37 @@ Any method_held_of(const Site& s, Any o)
 {
     if (has_table(o) || o.kind() == Kind::Type)
         return getattr_of(s, o);
+    if (method_there(s, o); raised())
+        return Any();
     return native_bound_to(o, of_str(str::of_literal(s.name, s.size)));
+}
+
+namespace {
+// (a value of the runtime's own whose method CPython has and Snakehead has not: the call says so)
+Any there(const Any& o, std::string_view name)
+{
+    if (!has_table(o) && (name.starts_with("__") || builtin_attribute(o, name)))
+        return o;
+    if (Any found; has_table(o) || o.kind() == Kind::Type)
+        (void)run(Op::GetAttr, name, {o});
+    else if (!object_getattr(o, name, found))
+        attribute_error(o, name);
+    return raised() ? Any() : o;
+}
+}  // namespace
+
+Any method_there_of(const Site& s, Any o)
+{
+    if (has_table(o)) {
+        if (const Answer::What w = answer_of(s, o)->what; w != Answer::Nothing && w != Answer::Asked) {
+            s.found.store(o.type(), std::memory_order_relaxed);
+            return o;
+        }
+    } else if (o.kind() != Kind::Type && has_builtin_method(type_name(o), std::string_view(s.name, s.size))) {
+        s.found.store(o.type(), std::memory_order_relaxed);
+        return o;
+    }
+    return there(o, std::string_view(s.name, s.size));
 }
 
 void setattr_of(const Site& s, Any o, Any v)

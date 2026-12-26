@@ -321,8 +321,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a compile-time error says so.
 - An object of a dynamic class below a typed exception class, or of a dynamic `@dataclass(slots=True)` below a typed dataclass, takes no attribute
   that its classes do not set: `o.run = f` raises AttributeError. One of a dynamic class below a typed class has no `__dict__` either.
-- In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
-  (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
   where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its

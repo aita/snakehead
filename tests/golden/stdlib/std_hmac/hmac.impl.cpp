@@ -141,21 +141,24 @@ bytes HMAC::digest()
     SNK_LIB_FRAME(bytes);
 
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
     Any h = py::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(py::ctx(), this, h, (bytes) digest_1);
+            SNK_ROOTS_IN(py::ctx(), this, h, (Any) tmp_1, (bytes) digest_1);
     // L124: h = self._outer.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
     h = py::box(copy_1);  SNK_KEEP(h);
     // L125: h.update(self._inner.digest())
+    Any tmp_1 = py::dyn::method_there(site_update_1, h);  SNK_KEEP(tmp_1); SNK_CHECK(125);
     bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});  SNK_DROP(digest_1); SNK_CHECK(125);
+    py::dyn::callmethod(site_update_2, tmp_1, {py::box(digest_1)});
+            SNK_DROP(digest_1, tmp_1); SNK_CHECK(125);
     // L126: return h.digest()
-    Any tmp_1 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
+    Any tmp_2 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
             : py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
-    return tmp_2;
+    bytes tmp_3 = py::dyn::to_bytes(tmp_2);  SNK_CHECK(126);
+    return tmp_3;
 }
 
 // L128: def hexdigest(self) -> str:

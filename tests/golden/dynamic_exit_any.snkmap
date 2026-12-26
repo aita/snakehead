@@ -34,45 +34,45 @@ f 69 78 18 __exit__
 93 28 print("T", repr(v))
 f 88 96 27 __exit__
 99 31 def go(m):
-106 32 with m as x:
-116 33 print(x is m)
-120 34 raise ValueError(1)
-l 114 121
-122 32 with m as x:
-l 122 136
-l 113 137
-l 138 142
-f 100 143 31 go
-146 37 def quiet(m):
-155 38 with m:
-160 39 return 5
-l 160 162
-164 38 with m:
-l 163 176
-l 159 179
-l 180 184
-f 147 188 37 quiet
-191 42 go(V())
-204 43 with V() as v:
-213 44 raise KeyError("k")
-l 210 214
-215 43 with V() as v:
-l 215 227
-l 209 228
-l 229 233
-235 45 print(quiet(V()), quiet(M()), quiet(T()))
-243 46 go(M())
-244 47 with M():
-248 48 raise OSError("o")
-l 246 249
-251 47 with M():
-253 50 o = [M(), T(), V()]
-256 51 for m in o:
-262 52 print(m.__exit__(None, None, None))
-268 53 try:
-269 54 go(T())
-l 269 270
-272 56 print("out", repr(e))
-l 271 274
-f 192 275 1 <module>
-279 42 go(V())
+107 32 with m as x:
+117 33 print(x is m)
+121 34 raise ValueError(1)
+l 115 122
+123 32 with m as x:
+l 123 139
+l 114 140
+l 141 145
+f 100 146 31 go
+149 37 def quiet(m):
+159 38 with m:
+164 39 return 5
+l 164 166
+168 38 with m:
+l 167 182
+l 163 185
+l 186 190
+f 150 194 37 quiet
+197 42 go(V())
+211 43 with V() as v:
+220 44 raise KeyError("k")
+l 217 221
+222 43 with V() as v:
+l 222 236
+l 216 237
+l 238 242
+244 45 print(quiet(V()), quiet(M()), quiet(T()))
+252 46 go(M())
+253 47 with M():
+257 48 raise OSError("o")
+l 255 258
+260 47 with M():
+262 50 o = [M(), T(), V()]
+265 51 for m in o:
+271 52 print(m.__exit__(None, None, None))
+277 53 try:
+278 54 go(T())
+l 278 279
+281 56 print("out", repr(e))
+l 280 283
+f 198 284 1 <module>
+288 42 go(V())

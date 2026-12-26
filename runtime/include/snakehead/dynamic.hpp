@@ -1544,6 +1544,7 @@ struct Answer {
     bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
+extern const Descriptor no_type;   // such a type (None's is null)
 
 // Where the compiler knows which few classes have a name (lower/known_classes.ml): whether o is an object of C itself, or of C or a
 // class below it; `plainly`: one without attributes of its own, which would go before a method; and that object
@@ -1590,6 +1591,7 @@ struct Site {
     std::uint32_t size;
     std::uint32_t hash;
     mutable std::atomic<const Answer*> last{&no_answer};
+    mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
 };
@@ -1609,6 +1611,14 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return method_held_of(s, o);
+}
+// o itself, for a call o.m(...) whose arguments do something: CPython's AttributeError where o has no m, raised before they run
+Any method_there_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)
+{
+    if (o.type() == s.found.load(std::memory_order_relaxed)) [[likely]]
+        return o;
+    return method_there_of(s, o);
 }
 void setattr_of(const Site& s, Any o, Any v);
 SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)

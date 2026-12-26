@@ -217,47 +217,47 @@ f 448 452 99 names
 476 103 return None
 f 473 477 102 off
 480 6 import bases
-523 0 
-530 47 bases.run(A())
-531 48 a = A()
-542 50 a.count(2),
-544 51 a.count(2, 3, 4),
-547 52 a.count(2, more=9),
-550 53 a.ident(bases.Item(3)),
-553 54 a.name(1),
-555 55 a.note("x"),
-557 56 a.maybe(0.5),
-559 57 a.size,
-560 49 print(
-562 59 b = B()
-564 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
-576 61 for o in [a, b]:
-585 62 print(o.count(3), o.count(3, more=1))
-594 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-602 64 f = b.count
-605 65 print(f(2, more=1))
-609 66 print(bases.Base().count(2))
-612 67 print(C().ident(bases.Item(1)) is None, C().name(3))
-620 106 u = bases.U()
-623 107 print(u.off(), u.off(8), u.off(k=9))
-635 108 bases.show(u)
-638 109 bases.show(V(4))
-639 110 bases.same(V(1), V(2))
-641 111 bases.same(V(13), V(2))
-644 112 bases.same(u, bases.U())
-649 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-670 114 try:
-671 115 [u][0].off(1, 2)
-l 671 673
-675 117 print(e)
-l 674 677
-678 118 try:
-680 119 [V(1)][0].off(1, 2, 3)
-l 679 685
-687 121 print(e)
-l 686 689
-690 122 x = X()
-692 123 print(x.pair(1), x.names(), x.off())
-701 124 bases.show(x)
-f 481 704 1 <module>
-708 6 import bases
+524 0 
+531 47 bases.run(A())
+532 48 a = A()
+543 50 a.count(2),
+545 51 a.count(2, 3, 4),
+548 52 a.count(2, more=9),
+551 53 a.ident(bases.Item(3)),
+556 54 a.name(1),
+558 55 a.note("x"),
+560 56 a.maybe(0.5),
+562 57 a.size,
+563 49 print(
+565 59 b = B()
+567 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
+579 61 for o in [a, b]:
+588 62 print(o.count(3), o.count(3, more=1))
+597 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
+605 64 f = b.count
+608 65 print(f(2, more=1))
+612 66 print(bases.Base().count(2))
+615 67 print(C().ident(bases.Item(1)) is None, C().name(3))
+623 106 u = bases.U()
+626 107 print(u.off(), u.off(8), u.off(k=9))
+639 108 bases.show(u)
+642 109 bases.show(V(4))
+643 110 bases.same(V(1), V(2))
+645 111 bases.same(V(13), V(2))
+648 112 bases.same(u, bases.U())
+653 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
+674 114 try:
+675 115 [u][0].off(1, 2)
+l 675 677
+679 117 print(e)
+l 678 681
+682 118 try:
+684 119 [V(1)][0].off(1, 2, 3)
+l 683 689
+691 121 print(e)
+l 690 693
+694 122 x = X()
+696 123 print(x.pair(1), x.names(), x.off())
+705 124 bases.show(x)
+f 481 708 1 <module>
+712 6 import bases

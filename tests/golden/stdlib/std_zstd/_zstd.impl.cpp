@@ -743,8 +743,9 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     SNK_LIB_FRAME(std::pair<bytes, bytes>);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_2{"join"};
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_join_3{"join"};
     Any each = py::dyn::unbound();  SNK_CHECK(290);
     Any chunks = py::dyn::unbound();  SNK_CHECK(290);
     list<Any> comp;
@@ -752,7 +753,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
             SNK_ROOTS_IN(py::ctx(), samples, empty, each, chunks, comp, sample, generator_1,
-                    (bytes) tmp_2, (Any) snk_u_1, (list<Any>) comp_2, (Any) sample_2,
+                    (bytes) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Any) sample_2,
                     (Iterator<Any>*) generator_2, (Any) snk_u);
     while (generator_1->next(sample)) {  SNK_KEEP(sample);
         comp.append(py::box(sample));  SNK_CHECK(291);
@@ -770,25 +771,25 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     }
     // L295: return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
-    Any snk_u_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_1);
+    Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_3); SNK_CHECK(295);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {each}));
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {each}));
             SNK_DROP(empty, generator_1, comp, sample); SNK_CHECK(295);
-    Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2);
+    Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
     while (generator_2->next(sample_2)) {  SNK_KEEP(sample_2);
-        Int tmp_4 = py::dyn::len(sample_2);  SNK_CHECK(295);
-        Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u);
-        Any tmp_5 = py::dyn::callmethod(site_to_bytes_1, snk_u,
+        Int tmp_5 = py::dyn::len(sample_2);  SNK_CHECK(295);
+        Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u);
+        Any tmp_6 = py::dyn::callmethod(site_to_bytes_1, snk_u,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_DROP(snk_u); SNK_CHECK(295);
-        comp_2.append(tmp_5);  SNK_CHECK(295);
+        comp_2.append(tmp_6);  SNK_CHECK(295);
     }
             SNK_DROP(generator_2, sample_2); SNK_CHECK(295);
-    Any snk_u_2 = py::box(comp_2);  SNK_DROP(comp_2);
-    Any tmp_6 = py::dyn::callmethod(site_join_2, snk_u_1, {snk_u_2});
-            SNK_DROP(snk_u_1); SNK_CHECK(295);
-    bytes tmp_7 = py::dyn::to_bytes(tmp_6);  SNK_CHECK(295);
-    return {tmp_2, tmp_7};
+    Any tmp_7 = py::dyn::callmethod(site_join_3, tmp_3, {py::box(comp_2)});
+            SNK_DROP(comp_2, tmp_3); SNK_CHECK(295);
+    bytes tmp_8 = py::dyn::to_bytes(tmp_7);  SNK_CHECK(295);
+    return {tmp_2, tmp_8};
 }
 
 }  // namespace snk::_zstd

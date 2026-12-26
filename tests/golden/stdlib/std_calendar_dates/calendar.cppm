@@ -782,14 +782,16 @@ struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_formatmonthname_1{"formatmonthname"};
+    static inline constinit const py::dyn::Site site_formatmonthname_2{"formatmonthname"};
     Any _gen_iter;
     fn<Any()> _gen_read_colwidth;
     Any _gen_self;
     Any theyear;
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
-    Any snk_u;
     Any tmp_2;
+    Any snk_u;
+    Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

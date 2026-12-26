@@ -275,7 +275,8 @@ the name another value, so the names it stores are collected before anything is 
   attributes set later (`Dynamic.fields`). Where the field is a base's, a read asks as it runs which of the two the object has.
 - **Errors, not guesses**: `super().run()` where a class between has `run` as a class attribute; `cls.make()` where a class below has one;
   a name that a class body binds to a value after its `def`; such a field of an exception's class.
-- **Known difference**: of a name that the object has nowhere, `o.nothing(f())` runs `f` before the AttributeError; CPython raises it first.
+- **A method that the object lacks**: `o.nothing(f())` of any name raises the AttributeError before `f` runs. Where the arguments do something, the
+  receiver goes through `method_there(o)`, which gives it back; its place keeps the type that it found to have the method.
 
 `tests/stored_methods_random_test.py` compares random classes with CPython.
 

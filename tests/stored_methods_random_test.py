@@ -161,11 +161,7 @@ def program(seed: int) -> str:
             f'    print("{n}", hasattr(o, "{n}"), {", ".join(f"tries(lambda: {c})" for c in calls)})'
         ]
     if r.random() < 0.5:
-        # (of a name that the object lacks, the AttributeError comes after the arguments here)
-        n = r.choice(NAMES)
-        out += [
-            f'    print(tries(lambda: o.{n}(touch(o))) if hasattr(o, "{n}") else None)'
-        ]
+        out += [f"    print(tries(lambda: o.{r.choice(NAMES)}(touch(o))))"]
     out += ["", ""]
     for c in classes:
         out += [f"def known_{c}():", f"    o = {c}()"]

@@ -123,6 +123,7 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_done_1{"done"};
     TopologicalSorter* self = nullptr;
     Any node_group;
     Any _dyn_from_265_12;
@@ -130,9 +131,9 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
     bool is_active_1;
     tuple_of<Any> get_ready_1;
     Iterator<Any>* tmp_2 = nullptr;
-    Any snk_u;
     Any tmp_3;
     Any tmp_4;
+    Any tmp_5;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

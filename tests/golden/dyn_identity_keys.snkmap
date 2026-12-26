@@ -48,13 +48,13 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 170 51 members[member._name_] = member
 173 52 return member
 177 55 def _auto_(members):
-186 56 """auto(): one more than the largest value so far."""
-191 57 values = []
-197 58 for m in members.values():
-205 59 if not isinstance(m._value_, (int, float)):
-215 60 raise TypeError("unable to sort non-numeric values")
-219 61 values.append(m._value_)
-225 62 return max(values) + 1 if values else 1
+187 56 """auto(): one more than the largest value so far."""
+192 57 values = []
+198 58 for m in members.values():
+206 59 if not isinstance(m._value_, (int, float)):
+216 60 raise TypeError("unable to sort non-numeric values")
+220 61 values.append(m._value_)
+227 62 return max(values) + 1 if values else 1
 file dyn_identity_keys.cppm dyn_identity_keys.py
 29 10 class Node:
 42 15 class Leaf(Node):
@@ -124,25 +124,25 @@ l 293 306
 l 307 313
 f 174 337 81 churn
 340 0 
-369 37 class Pair(NamedTuple):
-373 42 Loose = namedtuple("Loose", "a b")
-379 55 class Color(Enum):
-383 56 RED = 1
-391 69 a, b, c = Node(1), Node(1), Leaf(1)
-406 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-g 440
-441 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-442 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-444 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-450 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-451 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-454 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
-476 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
-494 74 del d[c]
-497 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-514 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-527 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-555 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-588 94 print(churn())
-f 341 590 1 <module>
-594 0 
+370 37 class Pair(NamedTuple):
+374 42 Loose = namedtuple("Loose", "a b")
+380 55 class Color(Enum):
+384 56 RED = 1
+392 69 a, b, c = Node(1), Node(1), Leaf(1)
+407 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+g 441
+442 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+443 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+445 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+451 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+452 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+455 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
+477 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+497 74 del d[c]
+500 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
+517 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+530 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+558 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+591 94 print(churn())
+f 341 593 1 <module>
+597 0 

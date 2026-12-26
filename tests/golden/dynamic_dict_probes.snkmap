@@ -20,19 +20,19 @@ file dynamic_dict_probes.impl.cpp dynamic_dict_probes.py
 56 15 return False
 f 39 57 11 __eq__
 60 21 def main():
-65 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
-104 23 print(LOG)
-105 24 LOG.clear()
-107 25 d[(K(11, 1), 1)] = 3
-112 26 print(LOG)
-113 27 LOG.clear()
-115 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-125 29 print(LOG)
-126 30 LOG.clear()
-127 31 d2 = {(K(i, 1), 1): i for i in range(9)}
-145 32 print(LOG)
-f 61 146 21 main
-149 18 LOG = []
-155 35 main()
-f 150 156 1 <module>
-160 18 LOG = []
+66 22 d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
+105 23 print(LOG)
+106 24 LOG.clear()
+108 25 d[(K(11, 1), 1)] = 3
+113 26 print(LOG)
+114 27 LOG.clear()
+116 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
+127 29 print(LOG)
+128 30 LOG.clear()
+129 31 d2 = {(K(i, 1), 1): i for i in range(9)}
+147 32 print(LOG)
+f 61 148 21 main
+151 18 LOG = []
+157 35 main()
+f 152 158 1 <module>
+162 18 LOG = []

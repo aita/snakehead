@@ -30,10 +30,11 @@ void use(Any cm, Any fail)
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Any c = py::dyn::unbound();  SNK_CHECK(8);
     Any _dyn_with_mgr_8_9 = cm;
-            SNK_ROOTS(fail, c, _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) held9,
-                    (Any) tmp_2);
+            SNK_ROOTS(fail, c, _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) held9, (Any) tmp_2,
+                    (Any) tmp_3);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
             SNK_KEEP(_dyn_with_got_8_9); SNK_CHECK_GC(8);
     bool _dyn_with_left_8_9 = false;
@@ -56,11 +57,13 @@ void use(Any cm, Any fail)
             //         print("in", c.n)
             //         if fail:
             //             raise ValueError("no")
-            Any tmp_2 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_8_9,
+            Any tmp_2 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_8_9);
+                    SNK_KEEP(tmp_2); SNK_CHECK(8);
+            Any tmp_3 = py::dyn::callmethod(site_exit_2, tmp_2,
                     {py::box(py::type_of(_dyn_with_e_8_9)), py::box(_dyn_with_e_8_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(8);
-            if (!tmp_3) {
+                    SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(8);
+            if (!tmp_4) {
                 // L8: with cm as c:
                 //         print("in", c.n)
                 //         if fail:
@@ -70,7 +73,7 @@ void use(Any cm, Any fail)
         } SNK_END_TRY
     } SNK_FINALLY {
         if (!_dyn_with_left_8_9) {
-            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_8_9, {Any(), Any(), Any()});
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_8_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(8);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_got_8_9, _dyn_with_mgr_8_9, c, fail); SNK_PASS();
