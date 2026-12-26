@@ -133,11 +133,10 @@ Any lambda_closure_1::operator()()
 Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
+    SNK_ROOTS((Any) comp, (Any) x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS((Any) comp, (Any) x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
     // L22: set(stop(x) for x in xs)
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(22);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(22);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -150,7 +149,7 @@ Any lambda_closure_2::operator()()
             part_running = true;
             Any part_element = dynamic_genexp_stop::stop(x);  SNK_CHECK(22);
             part_running = false;
-            py::dyn::callmethod(site_add_1, comp, {part_element});  SNK_CHECK(22);
+            py::dyn::include(comp, part_element);  SNK_CHECK(22);
             part_running = true;
         }
                 SNK_KEEP(x); SNK_CHECK(22);

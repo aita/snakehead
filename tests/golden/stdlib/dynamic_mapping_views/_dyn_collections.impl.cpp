@@ -799,11 +799,10 @@ bool SetView_::eq_(Any other)
 Any SetView_::snk_u_ZuZuand_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
     // L211: return {x for x in other if x in self}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(211);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(211);
     Any x;  SNK_KEEP(x);
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {other}));
             SNK_DROP(other); SNK_CHECK(211);
@@ -811,7 +810,7 @@ Any SetView_::snk_u_ZuZuand_Zu(Any other)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         bool _contains_1 = snk_u_ZuZucontains_Zu(x);  SNK_CHECK(211);
         if (_contains_1) {
-            py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(211);
+            py::dyn::include(comp, x);  SNK_CHECK(211);
         }
     }
             SNK_KEEP(x); SNK_CHECK(211);
@@ -822,11 +821,10 @@ Any SetView_::snk_u_ZuZuand_Zu(Any other)
 Any SetView_::snk_u_ZuZurand_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
     // L214: return {x for x in other if x in self}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(214);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(214);
     Any x;  SNK_KEEP(x);
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {other}));
             SNK_DROP(other); SNK_CHECK(214);
@@ -834,7 +832,7 @@ Any SetView_::snk_u_ZuZurand_Zu(Any other)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         bool _contains_1 = snk_u_ZuZucontains_Zu(x);  SNK_CHECK(214);
         if (_contains_1) {
-            py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(214);
+            py::dyn::include(comp, x);  SNK_CHECK(214);
         }
     }
             SNK_KEEP(x); SNK_CHECK(214);
@@ -845,12 +843,11 @@ Any SetView_::snk_u_ZuZurand_Zu(Any other)
 Any SetView_::snk_u_ZuZuor_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1, (py::shadow::ErasedWide) held,
+            (Any) xs, (Any) x, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1,
-                    (py::shadow::ErasedWide) held, (Any) xs, (Any) x, (Iterator<Any>*) generator_1);
     // L217: return {x for xs in (self, other) for x in xs}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(217);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(217);
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(217);
     {
         auto&& held = list<Any>{tmp_1, other};  SNK_KEEP(held);
@@ -860,7 +857,7 @@ Any SetView_::snk_u_ZuZuor_Zu(Any other)
                     SNK_CHECK(217);
             Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
             while (generator_1->next(x)) {  SNK_KEEP(x);
-                py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(217);
+                py::dyn::include(comp, x);  SNK_CHECK(217);
             }
                     SNK_DROP(generator_1, x); SNK_CHECK(217);
         }
@@ -872,12 +869,11 @@ Any SetView_::snk_u_ZuZuor_Zu(Any other)
 Any SetView_::snk_u_ZuZuror_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1, (py::shadow::ErasedWide) held,
+            (Any) xs, (Any) x, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1,
-                    (py::shadow::ErasedWide) held, (Any) xs, (Any) x, (Iterator<Any>*) generator_1);
     // L220: return {x for xs in (self, other) for x in xs}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(220);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(220);
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(220);
     {
         auto&& held = list<Any>{tmp_1, other};  SNK_KEEP(held);
@@ -887,7 +883,7 @@ Any SetView_::snk_u_ZuZuror_Zu(Any other)
                     SNK_CHECK(220);
             Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
             while (generator_1->next(x)) {  SNK_KEEP(x);
-                py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(220);
+                py::dyn::include(comp, x);  SNK_CHECK(220);
             }
                     SNK_DROP(generator_1, x); SNK_CHECK(220);
         }
@@ -901,13 +897,12 @@ Any SetView_::operator-(Any other)
     SNK_LIB_FRAME(Any);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_add_1{"add"};
     Any theirs = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, other, theirs, (Any) comp, (Any) x, (Any) tmp_1,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
     theirs = py::dyn::run(py::dyn::Op(49), "set", {other});  SNK_KEEP(theirs); SNK_CHECK(223);
     // L224: return {x for x in self if x not in theirs}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(224);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(224);
     Any x;  SNK_KEEP(x);
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(224);
     Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
@@ -917,7 +912,7 @@ Any SetView_::operator-(Any other)
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {x, theirs}));
                 SNK_CHECK(224);
         if (tmp_3) {
-            py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(224);
+            py::dyn::include(comp, x);  SNK_CHECK(224);
         }
     }
             SNK_KEEP(x); SNK_CHECK(224);
@@ -928,11 +923,10 @@ Any SetView_::operator-(Any other)
 Any SetView_::snk_u_ZuZursub_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) x, (Iterator<Any>*) generator_1);
     // L227: return {x for x in other if x not in self}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK(227);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(227);
     Any x;  SNK_KEEP(x);
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {other}));
             SNK_DROP(other); SNK_CHECK(227);
@@ -940,7 +934,7 @@ Any SetView_::snk_u_ZuZursub_Zu(Any other)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         bool _contains_1 = snk_u_ZuZucontains_Zu(x);  SNK_CHECK(227);
         if (!_contains_1) {
-            py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(227);
+            py::dyn::include(comp, x);  SNK_CHECK(227);
         }
     }
             SNK_KEEP(x); SNK_CHECK(227);

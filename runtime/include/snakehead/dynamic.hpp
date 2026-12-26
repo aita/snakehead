@@ -1705,6 +1705,9 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 #endif
     setattr_of(s, o, v);
 }
+// The set that a set comprehension, or set() of a generator expression, makes: a new one, and an element put into it
+Any empty_set();
+SNAKEHEAD_RAISES void include(const Any& set, const Any& element);
 // o.name(args...), all of them by position
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
 SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)

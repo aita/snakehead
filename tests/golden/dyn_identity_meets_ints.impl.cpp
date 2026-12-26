@@ -58,7 +58,6 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_get_1{"get"};
-    static constinit const py::dyn::Site site_add_2{"add"};
     dyn_identity_meets_ints::nodes = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
@@ -232,7 +231,7 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_4), 25);
     } SNK_END_TRY
-    Any comp_4 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp_4); SNK_CHECK_GC(25);
+    Any comp_4 = py::dyn::empty_set();  SNK_KEEP(comp_4); SNK_CHECK_GC(25);
     Any x_6;  SNK_KEEP(x_6);
     Iterator<Any>* tmp_19 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {dyn_identity_meets_ints::nodes}));
@@ -240,7 +239,7 @@ void snk_h_top()
     Iterator<Any>* generator_5 = tmp_19;  SNK_KEEP(generator_5);
     while (generator_5->next(x_6)) {  SNK_KEEP(x_6); SNK_GC_POLL(25);
         Any tmp_20 = py::dyn::run(py::dyn::Op(49), "hash", {x_6});  SNK_CHECK(25);
-        py::dyn::callmethod(site_add_2, comp_4, {tmp_20});  SNK_CHECK(25);
+        py::dyn::include(comp_4, tmp_20);  SNK_CHECK(25);
     }
             SNK_KEEP(x_6); SNK_CHECK(25);
     Int tmp_21 = py::dyn::len(comp_4);  SNK_KEEP(tmp_21); SNK_CHECK(25);

@@ -4493,8 +4493,7 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     }
             SNK_KEEP(counted319_22); SNK_CHECK(319);
 
-    Any chained324_8 = py::dyn::run(py::dyn::Op(49), "set", {});
-            SNK_KEEP(chained324_8); SNK_CHECK(324);
+    Any chained324_8 = py::dyn::empty_set();  SNK_KEEP(chained324_8); SNK_CHECK(324);
 
     py::dyn::setattr(site_bjunk_1, py::box(this), chained324_8);  SNK_CHECK(324);
 
@@ -4541,8 +4540,7 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
                 SNK_DROP(tmp_7); SNK_CHECK(330);
     }
 
-    Any chained334_8 = py::dyn::run(py::dyn::Op(49), "set", {});
-            SNK_KEEP(chained334_8); SNK_CHECK(334);
+    Any chained334_8 = py::dyn::empty_set();  SNK_KEEP(chained334_8); SNK_CHECK(334);
 
     py::dyn::setattr(site_bpopular_1, py::box(this), chained334_8);  SNK_CHECK(334);
 

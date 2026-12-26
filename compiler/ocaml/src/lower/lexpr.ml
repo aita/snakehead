@@ -395,6 +395,9 @@ let temp_ty (e : expr) k = match k with KLow -> need "cstdint"; "std::uint64_t" 
 let as_str_object (h : expr) (c : C.expr) =
   match h.e with Str s when not (String.contains s '\000') -> C.Call (C.Id "snakehead::str", [ c ]) | _ -> c
 
+(* How the C++ names of the comprehensions' results begin *)
+let made_here = Semantic.Names.cpp (Semantic.Names.hidden "comp_")
+
 (* A dynamic operation (Hir.Dyn's text: its name, and after a colon an attribute's or a built-in's,
    with the keywords of a call) on operands boxed already: the runtime's function for it
    (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
@@ -432,6 +435,9 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "getattr", _, _ -> at_site "getattr" xs
   | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store ~of_ ?typed:(List.nth typed 1) o rest v c, TNone)
   | "setattr", _, _ -> let c, _ = at_site "setattr" xs in (c, TNone)
+  (* (the set of a comprehension, which nothing but its loop has yet) *)
+  | "callmethod", "add", [ C.Id s; x ] when String.starts_with ~prefix:made_here s -> (f "include" [ C.Id s; x ], TNone)
+  | "builtin", "set", [] -> (f "empty_set" [], TAny)
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
