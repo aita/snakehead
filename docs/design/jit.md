@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built, on by default on x86-64 Linux** (checked 2026-12-25). Everywhere else the VM
+**Status: built, on by default on x86-64 Linux** (checked 2026-12-26). Everywhere else the VM
 interprets; arm64 and macOS are planned for 0.5 (section 8).
 
 The register VM ([microcontroller.md](microcontroller.md)) has a baseline JIT on x86-64 Linux: one
@@ -81,6 +81,15 @@ browsers, and jit.inc refuses to compile for them.
   pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
   attribute or a method call has an inline cache of the last class, in a cell of data.
+- **Calls of dynamic code** stay in compiled code both ways. `DCALL` compares the class with its cell's and
+  pushes the method's frame. What it does not take is `FILL`'s, in the cold code: `h_fill` fills the cell,
+  or pushes the frame itself where a parameter has a type (its argument is converted into the window), a default or a
+  keyword, and says where to go on: the callee's code, the instruction again, the next one, or out with an exception. A
+  callee whose result has a type returns to `BOXED`, which makes an Any of it (`Func::boxes` says
+  how; `M_BOXRET` in the frame's mode is the interpreter's word for the same).
+- **What a dynamic stencil does not take** is not left to the interpreter but called: `KEEP`, in the cold code, calls
+  `h_dyn`, which does the interpreter's case, and goes on with the next instruction. An operation without a stencil
+  calls it at once. ("Dynamic calls" in section 3 has what that costs.)
 - **What each cache and each fast path of dynamic code tests** ("Guards" below).
 - **The collector**, the mini one, needs nothing new (on the desktop's, stores and loops test it: [vm-in-programs.md](vm-in-programs.md), 4). VM registers are always written, and what a stencil holds
   across a helper is on the C stack, which is scanned conservatively and pins what it finds.
@@ -112,12 +121,14 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 | stencil | learnt from | it tests | on another value |
 |---|---|---|---|
 | `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field with an `at`, one read (an Any that is no union's, a str) or written (an Any that is no union's, of a class neither frozen nor a named tuple, which does not record its fields' writes) as it is | the object's class | `h_attr`: the interpreter's functions, and the cell again |
-| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any, the result one | the object's class; the callee has code; room for a frame | `h_fill`, or the interpreter makes the call |
-| `CALLF`, `DYN` of a call (`h_callf`, `h_dyncall`), `CALLM`, `CALLV` | nothing: the function is looked up at each call | | |
+| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any; the result one, or a type `BOXED` knows | the object's class; the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
+| `CALLF`, `DYN` of a call (`h_callf`, `h_fill`), `CALLM`, `CALLV` | nothing: the function is looked up at each call | | |
 | `CALL` | the callee is in the code | the callee has code: none once it is defined anew | the interpreter, by the image's table |
-| `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have; an int of 48 bits, in range; room | the interpreter |
+| `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have; an int of 48 bits, in range; room | `h_dyn` (bytes and bytearrays first); `h_fill` for `DAPPEND` |
 | `LSETW`, `LAPPENDW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
-| `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats; the result fits | the interpreter |
+| `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats (`DAND` to `DSHR`: ints alone); the result fits | `h_dyn` |
+| `DIS`, `DISNOT` | nothing | one side is None, a bool or missing, or both are the same such word | `h_dyn` |
+| `BOUND` | nothing | the local has a value | `h_dyn`, which raises |
 | `GETFK`, `SETFK` | the class's layout when the code is made | nothing: typed code | |
 
 `tests/vm_jit_test.py` runs these operations on objects of eleven kinds, a run of one and then of another, compiled
@@ -203,6 +214,42 @@ where it copied it, and the line of a traceback's entry is found by halving.
 | cleanup: past a `finally` | 12.4 (14.8) | 10.1 (13.2) | 26.0 (32.3) |
 | untyped: `item` in dynamic code | 7.5 (9.2) | 5.8 (6.5) | 6.0 (9.1) |
 
+**Dynamic calls** (2026-12-26, the machine of "Exceptions"). In whole programs without type hints
+([bench/README.md](../../bench/README.md)) the JIT gained little at first: a method call with a typed parameter or
+result left compiled code twice, and each `==`, `is`, `&` or item of a bytearray once. Milliseconds of an iteration, the fastest
+(`Permute` and `List` move by a third between runs):
+
+| ms | off | JIT, before | JIT | times compiled code was left, before | now |
+|---|---|---|---|---|---|
+| Richards | 1,669 | 1,371 | 400 | 97.4 million | 1.2 million |
+| Bounce | 879 | 851 | 199 | 30.0 million | 0.26 million |
+| DeltaBlue | 168 | 169 | 94 | 13.1 million | 0.20 million |
+| CD | 505 | 336 | 135 | 19.4 million | 0.38 million |
+| NBody | 713 | 257 | 244 | 1.3 million | 4 thousand |
+| Permute | 323 | 164 | 65 | | |
+| List | 118 | 48 | 25 | | |
+| Storage, Towers, Queens | 117, 164, 383 | 77, 53, 69 | 77, 53, 68 | | |
+| duum, 200 frames, loading included | 8,250 | 6,701 | 1,928 | 238 million | 0.23 million |
+
+(The leaves are those of 3 iterations of Richards, DeltaBlue and CD and of one of Bounce and NBody. duum with the JIT
+off took 11,864 before: its items of bytes and bytearrays are faster for the interpreter too.) Leaving less was not
+what made duum faster: with nearly all leaves turned into calls of `h_dyn` it took as long as before. It
+gained when `h_dyn` found the common cases first.
+
+What still leaves is the collector's step (every 64th `RET`), calls of functions that are not compiled yet and lists that
+grow. What stays a helper, and how often in the same runs:
+
+| operation | how often | its cost |
+|---|---|---|
+| `x[i]`, `x[i] = v` of bytes, bytearrays, tuples and dicts | duum 75 and 51 million | `h_dyn` and what it calls are 40% of duum's instructions, these two most of it |
+| `int(x)`, `-x` | duum 19 and 6 million | the same, then `dyn_exec`: 13% of duum's instructions, with the builtins below |
+| `==`, `!=` of objects, strs and None | Richards 30 and 3 million | some 75 instructions each, 12% of Richards's |
+| `len`, `isinstance`, `min`, `max`, `range` | duum 0.6 million `min` | the name is compared with the builtins' names one after the other, up to some 200 instructions |
+| a call with conversions | each such call | `h_fill`, 2% of CD's and of duum's instructions; one the cell takes needs no helper |
+
+The first value of a local, `unbound`, was such a builtin: 31 million times in Richards and 16 million in
+CD. As a constant it took Richards from 585 to 400 ms and CD from 229 to 135.
+
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
 milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`
 has the programs from `factorials` on: loops whose work is the runtime's.
@@ -235,10 +282,11 @@ has the programs from `factorials` on: loops whose work is the runtime's.
 
 | | |
 |---|---|
-| stencils | 432, 30.6 KB of machine code, 2,159 holes |
+| stencils | 477, 35.3 KB of machine code, 2,429 holes |
 | shvm's text | 2,401,277 bytes; with the JIT 2,563,564 (+162 KB, of which the dispatch loop's second copy is about 50) |
 | building the stencils | about a second with clang 18 |
-| compiled code | 45 to 65 bytes an instruction (`typed.py`: 323 instructions, 16.9 KB; `aobench`: 679, 30.2 KB) |
+| dynamic calls and operations (section 3) | shvm's text +15 KB; compiled code Richards 47 to 55 KB, CD 124 to 158, duum 661 to 964 (its hot part 394 to 428) |
+| compiled code | 45 to 65 bytes an instruction, 80 to 100 of dynamic code (`typed.py`: 323 instructions, 16.9 KB; `aobench`: 679, 30.2 KB) |
 | memory beside the code | 8 bytes a word of bytecode (the entry table) and 16 bytes a dynamic attribute or method call |
 
 A compile takes 20 to 40 µs a function, about 15 of them the system's (`mmap`, `mprotect`, `mremap`): with

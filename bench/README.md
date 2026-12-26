@@ -116,6 +116,9 @@ duum, frames a second at 320x200, three runs in turns:
 | CPython | 40.1 | 39.2, 39.9, 40.1 |
 | PyPy | 142.7 | 129.8, 142.7, 142.2 |
 
+(The JIT gained on dynamic code since, 2026-12-26: duum's `VM with JIT` is at 100 frames a second and more, Richards at 400 ms,
+CD at 135; [docs/design/jit.md](../docs/design/jit.md), "Dynamic calls". The tables here are the older run.)
+
 `--no-bigint` fails: `struct.unpack_from()` of dynamic code raises OverflowError there, since its test of the offset
 is made with `1 << 63`.
 
