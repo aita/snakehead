@@ -107,6 +107,15 @@ let mine what =
 
 let log : crossing list ref = ref []
 
+(* The names of the module each crossing of the log is in, as its load made them: a program may be loaded again (Front.load_program),
+   and the classes of a load before the last are none of the program's *)
+let loads : (crossing * (string, global) Hashtbl.t option) list ref = ref []
+let names_now md = Hashtbl.find_opt pctx.module_globals md
+let of_last_load c =
+  match List.assq_opt c !loads, names_now c.before.md with
+  | Some (Some t), Some u -> t == u
+  | _ -> false
+
 (* who is answering, innermost first: whether the part is, and what is being written of its answer *)
 let stack : crossing option list ref = ref []
 
@@ -128,7 +137,7 @@ let hear : type a. fscope -> a Crossing.asked -> (unit -> a) -> a = fun fs asked
           c.after <- snapshot fs;
           c.gave <- gave;
           c.inner <- List.rev c.inner;
-          match asker with Some p -> p.inner <- c :: p.inner | None -> log := c :: !log) made in
+          match asker with Some p -> p.inner <- c :: p.inner | None -> log := c :: !log; loads := (c, names_now c.before.md) :: !loads) made in
     stack := (if not ours then None else if Option.is_none asker then made else asker) :: !stack;
     match k () with
     | v -> finish (answer asked v); v
@@ -202,7 +211,7 @@ let beside result w =
       (pairs pctx.module_globals) in
   [ ("environment", environment);
     ("checked", (match result with None -> W.node "whole" [] | Some e -> error e));
-    ("crossings", W.list (crossing w states) (List.rev !log));
+    ("crossings", W.list (crossing w states) (List.rev (List.filter of_last_load !log)));
     (* (read as each crossing is written, so after them) *)
     ("states", fun b -> W.list (fun (_, text) -> W.raw text) (List.sort compare (Hashtbl.fold (fun text i acc -> (i, text) :: acc) states [])) b) ]
 
@@ -214,7 +223,7 @@ let program (m : string) =
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 
 let one source out =
-  log := []; stack := [];
+  log := []; loads := []; stack := [];
   let project = Project.load source in
   Syntax.Int_mode.set (Option.value project.int_size ~default:Syntax.Int_mode.Big);
   let p, result = match Front.load_program ~project source with

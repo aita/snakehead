@@ -17,10 +17,12 @@ from hir.hir import (
     Cls,
     CMethod,
     Comp,
+    Const,
     Expr,
     ExprStmt,
     Field,
     FieldRec,
+    Func,
     Leaf,
     Meth,
     Program,
@@ -321,14 +323,22 @@ class ProtocolReads:
     def __init__(self, p: Program) -> None:
         self.p = p
         self.bindings: list[tuple[Cls, Ty]] = []
+        self.places: list[Loc] = []  # of each binding
         self.checked: dict[tuple[str, str, str], bool] = {}  # by the Protocol's module and name
         self.exposed: dict[tuple[int, str], bool] = {}  # the fields that give such a one their set bit, by their class
         for m in p.modules:
-            for f in m.funcs + m.closures + m.method_closures:
+            for item in m.items:
+                match item:
+                    case Func():
+                        self.block(item.body)
+                    case Cls():
+                        for me in item.methods:
+                            self.block(me.body)
+                    case Const():
+                        pass
+            for f in m.closures + m.method_closures:
                 self.block(f.body)
-            for c in m.classes:
-                for me in c.methods:
-                    self.block(me.body)
+        self.check_properties()
         changed = True
         while changed:
             changed = False
@@ -345,6 +355,20 @@ class ProtocolReads:
                         g = bit_owner(p.classes[i], a.name)
                         if g is not None:
                             self.exposed[(g.index, a.name)] = True
+                case _:
+                    pass
+
+    def check_properties(self) -> None:
+        """A field as the property of a Protocol is always set."""
+        for i in range(len(self.bindings) - 1, -1, -1):
+            proto, t = self.bindings[i]
+            match t:
+                case TClass(j) if self.protocol_of(t) is None and not self.p.classes[j].value:
+                    c = self.p.classes[j]
+                    for m in proto.methods:
+                        if (m.is_property or m.user_property) and find_method(c, m.name) is None and bit_owner(c, m.name) is not None:
+                            what = f"{c.name}'s attribute {m.name}, which may not be set, as the property of the Protocol {proto.name}"
+                            raise SourceError(self.places[i], f"{what} is not supported yet: set it on every path of __init__")
                 case _:
                     pass
 
@@ -377,11 +401,13 @@ class ProtocolReads:
                 proto = generic_of(c).erased
                 if proto is not None and len(c.targs) == 1:
                     self.bindings.append((generic_of(proto), c.targs[0]))
+                    self.places.append(Loc(x.line, x.col, x.line, x.col))
             case Call(CGeneric(f, ts), _):
                 for name, t in zip(f.tparams, ts):
                     param = self.p.protocols.get(name)
                     if param is not None:
                         self.bindings.append((generic_of(param), t))
+                        self.places.append(Loc(x.line, x.col, x.line, x.col))
             case _:
                 pass
         for y in children(x):
