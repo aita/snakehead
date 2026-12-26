@@ -3874,22 +3874,32 @@ TableStep dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& key, An
     return TableStep::found;
 }
 
-TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)   // (CPython's setiter)
+// a step over a set's table from the place `at`, `used` its size when the walk began (CPython's setiter)
+TableStep set_step(const SetObj* s, std::int64_t& used, std::int64_t& at, Any& key)
 {
-    if (it.used != s->used) {
-        it.used = -1;
+    if (used != s->used) {
+        used = -1;
         return TableStep::size_changed;
     }
-    auto i = static_cast<std::size_t>(it.index);
+    auto i = static_cast<std::size_t>(at);
     while (i <= s->mask && s->table[i].state != 1)
         ++i;
-    it.index = static_cast<std::int64_t>(i) + 1;
-    if (i > s->mask) {
-        it.over = Any();
+    at = static_cast<std::int64_t>(i) + 1;
+    if (i > s->mask)
         return TableStep::ended;
-    }
     key = s->table[i].key;
     return TableStep::found;
+}
+TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)
+{
+    const TableStep found = set_step(s, it.used, it.index, key);
+    if (found == TableStep::ended)
+        it.over = Any();
+    return found;
+}
+void size_changed(bool set)
+{
+    return raise_built(FaultKind::RuntimeError, [&] { return std::string(set ? "Set" : "dictionary") + " changed size during iteration"; });
 }
 
 bool TableIter::next(Any& out)
@@ -3908,7 +3918,7 @@ bool TableIter::next(Any& out)
                                  : dict_iter_next(*this, sdict_of(from).object()->table, [](const str& k) { return of_str(k); }, key, value);
     }
     if (step == TableStep::size_changed)
-        return raise_built(FaultKind::RuntimeError, [&] { return std::string(set ? "Set" : "dictionary") + " changed size during iteration"; }), false;
+        return size_changed(set), false;
     if (step == TableStep::keys_changed)
         return raise_kind(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40), false;
     if (step == TableStep::ended)
@@ -7561,6 +7571,62 @@ Iterator<Any>* iterate(const Any& it)
     if (!is_iter(it))   // an exception pending from making it
         return iter_list(list<Any>());
     return dyn_iter(it);
+}
+
+Loop loop(Any v)
+{
+    Loop l;
+    if ((v.type() == list_desc() && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
+        l.of_ = Loop::Of::sequence;
+    } else if (is_set(v)) {
+        l.of_ = Loop::Of::set;
+        l.size_ = set_len(set_obj(v));
+    } else if (is_range(v) && range_len(range_obj(v)) <= INT64_MAX) {
+        l.of_ = Loop::Of::range;
+        l.size_ = static_cast<std::int64_t>(range_len(range_obj(v)));
+    } else {
+        v = run(Op::Iter, "", {v});
+        if (raised())
+            return l;
+        l.of_ = Loop::Of::iterator;
+    }
+    l.over_ = v;
+    return l;
+}
+bool Loop::step(Any& out)
+{
+    if (of_ == Of::iterator)
+        return dyn_iter(over_)->next(out);
+    if (of_ == Of::range) {
+        if (at_ < size_) [[likely]] {
+            const RangeObj* const r = range_obj(over_);
+            // (in uint64_t: at_ * step may be past the 63 bits that the value fits)
+            out = Any::of_int(static_cast<std::int64_t>(static_cast<std::uint64_t>(r->start) + static_cast<std::uint64_t>(at_) * static_cast<std::uint64_t>(r->step)));
+            at_++;
+            return true;
+        }
+    } else if (of_ == Of::sequence) {   // (SeqIter::next)
+        if (const std::optional<Any> v = list<Any>::of_object(static_cast<ListObject<Any>*>(over_.object())).at_now(at_)) {
+            out = *v;
+            at_++;
+            return true;
+        }
+        if (over_.type() == list_desc() && is_lent(over_.object()))
+            check_kept(over_.object());
+    } else if (of_ == Of::set) {
+        SetObj* const s = set_obj(over_);
+        TableStep found = TableStep::ended;
+        {
+            const LockedRead hold(s);
+            found = set_step(s, size_, at_, out);
+        }
+        if (found == TableStep::found)
+            return true;
+        if (found == TableStep::size_changed)
+            return size_changed(true), false;
+    }
+    of_ = Of::nothing;   // (ended: a list appended to stays ended)
+    return false;
 }
 
 void not_supported(const char* what) { return not_yet(what); }

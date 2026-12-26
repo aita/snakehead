@@ -1798,6 +1798,38 @@ void setslice(Any o, Any from, Any to, Any step, Any v);
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);
 
+// `for x in v`: loop(v) is iter(v) and each next() a step of it, with no iterator object where v is a list, a tuple,
+// a set or a range, which are read as they are at each step
+class Loop {
+public:
+    Loop() = default;
+    // the next value in `out`: false at the end, or with an exception pending
+    SNAKEHEAD_INLINE bool next(Any& out)
+    {
+        if (of_ == Of::sequence) [[likely]] {
+            auto* const o = static_cast<ListObject<Any>*>(over_.object_unchecked());
+            if (!snakehead::detail::shared_now(o) && static_cast<std::uint64_t>(at_) < o->items.size()) [[likely]] {
+                out = o->items.in_place(static_cast<std::size_t>(at_));
+                at_++;
+                return true;
+            }
+        }
+        return step(out);
+    }
+    void trace_words(Tracer& t) const { trace(t, over_); }
+
+private:
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator };
+    friend Loop loop(Any v);
+    bool step(Any& out);
+    Any over_;                // the list, tuple, set or range, or the iterator
+    std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
+    std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
+    Of of_ = Of::nothing;
+};
+Loop loop(Any v);
+SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
+
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another
 const Descriptor* builtin_type(std::string_view name);
 // type(a): a class's own type object, a built-in type's by its name
@@ -1911,6 +1943,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_container(const Any& a);
 }  // namespace snakehead::dyn
 
 SNAKEHEAD_EXPORT namespace snakehead {
+
+using dyn::trace;   // (a generator's fields are traced by the qualified name, a frame's slots by the argument's namespace)
 
 // print(), str() and repr() of an Any in generated code (dynamic code's print(x)): found by
 // argument-dependent lookup from str.hpp's str_text and repr_text

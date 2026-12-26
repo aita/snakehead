@@ -929,7 +929,8 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
         | C.Call (C.Id f, _) when starts "std::get_if<" f -> []
         | C.Call (C.Dot (C.Id v, _), xs) when in_place v -> v :: List.concat_map named xs
-        (* a generator's next, a host's method *)
+        (* a generator's next, a host's method, a loop's next over a value of dynamic code *)
+        | C.Call (C.Dot (_, "next"), xs) -> List.concat_map named xs
         | C.Call (C.Arrow _, xs) -> List.concat_map named xs
         | C.Call (C.Id f, xs) when Hashtbl.mem result_last (bare f) -> last xs
         | C.Call (C.Id f, xs) when Hashtbl.mem writes_args (bare f) -> List.concat_map named xs
