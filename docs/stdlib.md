@@ -580,7 +580,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     ints, or its `major` and `minor` are read; it is no value (`tests/cases/std_sys.py`). `sys.path` is a
     list that starts empty, for `importlib.import_module` ([usage.md](usage.md), "Modules loaded while a program runs").
 - **C functions of the system.** `stdlib/` has one cffi build file of its own,
-  `snakehead_system_build.py` ([hosts.md](hosts.md), "snakehead.ffi"), which only its modules can
+  `snakehead_system_build.py` ([ffi.md](ffi.md)), which only its modules can
   import: no project names it, and a module of the program with that name is another one. A result
   below zero is an error (`-errno`). The functions of `stdlib/` have no safe point of their own, so one
   that calls the system again after a signal interrupted it takes one first

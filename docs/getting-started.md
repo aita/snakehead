@@ -96,7 +96,11 @@ line and the column, and often says what to write instead:
 refused.py:2:12: error: sum() of floats needs a float start: write sum(xs, 0.0) (of an empty list CPython gives back the int start, which a float cannot hold)
 ```
 
+[Common errors](errors.md) lists more of them.
+
 ## Where to go next
 
 - [Tutorial](tutorial.md): from a small program to a release build.
-- [Commands and options](usage.md).
+- [Programs without type hints](no-hints.md).
+- [Is my library supported?](libraries.md)
+- [Commands](usage.md) and [options](options.md).

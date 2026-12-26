@@ -2,7 +2,8 @@
 """The programs the documentation shows do what it says.
 
 A program is docs/examples/NAME.py, or a directory docs/examples/NAME/ whose first module is
-main.py. What it does is written beside it:
+main.py. (CPython runs a directory's *_build.py first, cffi's; without cffi it does not run that
+program.) What it does is written beside it:
 
     NAME.out            what it prints, under CPython, on the register VM and compiled
     NAME.args           its arguments, one a line
@@ -24,6 +25,7 @@ file. The test fails where the two differ.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -41,7 +43,9 @@ EXAMPLES = DOCS / "examples"
 MAIN = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
 # programs that the register VM does not run, and why
-NOT_ON_VM: dict[str, str] = {}
+NOT_ON_VM: dict[str, str] = {"ffi": "it calls C functions"}
+# programs that run on these systems only (sys.platform)
+ONLY_ON: dict[str, str] = {"ffi": "linux"}   # (its project file names libm.so.6)
 
 # what `check` or `annotate` prints, by the expected file's suffix
 COMMANDS = {
@@ -74,6 +78,7 @@ def pages() -> list[str]:
 def programs(names: list[str]) -> list[str]:
     found = [p.stem for p in EXAMPLES.glob("*.py")]
     found += [p.parent.name for p in EXAMPLES.glob("*/main.py")]
+    found = [n for n in found if sys.platform.startswith(ONLY_ON.get(n, ""))]
     return sorted(n for n in found if not names or n in names)
 
 
@@ -144,11 +149,16 @@ class Program:
             self.expect(".warn", p.stderr, "check warns")
         if not self.has(".out"):
             return self.bad
-        if self.update:
-            p = run([sys.executable, self.file, *self.args], self.cwd)
-            (EXAMPLES / f"{self.name}.out").write_text(p.stdout, encoding="utf-8")
+        builds = sorted(self.cwd.glob("*_build.py")) if (EXAMPLES / self.name).is_dir() else []
         # (the examples use the syntax of 3.12)
-        if sys.version_info >= (3, 12):
+        if sys.version_info >= (3, 12) and (not builds or importlib.util.find_spec("cffi")):
+            for build in builds:
+                p = run([sys.executable, build.name], self.cwd)
+                if p.returncode:
+                    self.bad.append(f"{build.name}: status {p.returncode}\n{p.stderr}")
+            if self.update:
+                p = run([sys.executable, self.file, *self.args], self.cwd)
+                (EXAMPLES / f"{self.name}.out").write_text(p.stdout, encoding="utf-8")
             self.ran(run([sys.executable, self.file, *self.args], self.cwd), "CPython")
         if self.name not in NOT_ON_VM:
             self.ran(run([sh, "vm", "--run", self.file, "-o", f"{self.build}.shbc", *self.vm_args()], self.cwd), "vm --run")

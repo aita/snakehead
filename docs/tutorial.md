@@ -187,10 +187,10 @@ Traceback (most recent call last):
 KeyError: 'coffee'
 ```
 
-A release build prints the same.
+A release build prints the same. More in [Debugging](debugging.md).
 
 Other mistakes are found before the program runs. `snakehead check main.py` reports a wrong type or a
-construct Snakehead does not support, at its line.
+construct Snakehead does not support, at its line. See [Common errors](errors.md).
 
 ## 4. Types
 
@@ -201,6 +201,8 @@ your source:
 snakehead annotate --diff expenses.py     # show the change
 snakehead annotate expenses.py            # make it
 ```
+
+[Programs without type hints](no-hints.md) says what happens when no type can be found.
 
 ## 5. The release build
 
@@ -214,3 +216,6 @@ snakehead build main.py --release
 It prints the program's path, `build/<compiler>-linux-release/main.exe` on Linux. Beside it is
 `THIRD-PARTY-NOTICES.txt`: **give that file to whoever gets the program**, as the licences of what is linked
 into it ask for.
+
+What the other computer needs, a single file for the register VM, WebAssembly and `.AppImage` are in
+[Packaging and platforms](packaging.md).

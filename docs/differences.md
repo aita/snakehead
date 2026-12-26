@@ -71,12 +71,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
-  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
+  ([ffi.md](ffi.md); `tests/ffi/destructors_end.py`).
 - **A C library that `ffi.dlopen` opened** and the program lets go of without `ffi.dlclose` stays open until
   the process ends, where cffi closes it as its last reference goes. A function of a closed one, kept in a variable,
   raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
   looked for in the safe directories alone, never the current one or `PATH`
-  ([hosts.md](hosts.md), "snakehead.ffi").
+  ([ffi.md](ffi.md)).
 - **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
   `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
