@@ -3239,9 +3239,8 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
 
 // Whether a small int or a str is in the table, by set_seek's own steps: 1 or 0; -1 where an element with the hash is to be
 // asked whether it is equal
-int set_peek(SetObj* s, const Any& key, std::int64_t h)
+inline int set_peek_now(const SetObj* s, const Any& key, std::int64_t h)   // (under the lock)
 {
-    const LockedRead hold(s);
     const std::uint64_t mask = s->mask;
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
     for (;;) {
@@ -3265,6 +3264,11 @@ int set_peek(SetObj* s, const Any& key, std::int64_t h)
             i = j = (i * 5 + 1 + perturb) & mask;
         }
     }
+}
+int set_peek(SetObj* s, const Any& key, std::int64_t h)
+{
+    const LockedRead hold(s);
+    return set_peek_now(s, key, h);
 }
 bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
 {
@@ -3340,6 +3344,32 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
         if (static_cast<std::uint64_t>(s->fill) * 5 >= s->mask * 3)
             set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
     });
+}
+
+// The same for a key that no element of s equals, of a set that no other thread knows yet: it goes to the place set_seek finds.
+// An element with the key's own hash is still asked, as CPython asks it.
+void set_add_new(SetObj* s, const Any& key, std::int64_t h)
+{
+    const std::uint64_t mask = s->mask;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
+    for (;;) {
+        const SetSlot& e = s->table[static_cast<std::size_t>(j)];
+        if (e.empty())
+            break;
+        if (e.hash == h || e.dummy())
+            return set_add_h(s, key, h);
+        if (j < (i + LINEAR_PROBES <= mask ? i + LINEAR_PROBES : i)) {
+            j++;
+        } else {
+            perturb >>= 5;
+            i = j = (i * 5 + 1 + perturb) & mask;
+        }
+    }
+    s->table.in_place(static_cast<std::size_t>(j)) = SetSlot{stored(s, key), h};
+    s->used++;
+    s->fill++;
+    if (static_cast<std::uint64_t>(s->fill) * 5 >= mask * 3)
+        set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
 }
 
 void set_add(SetObj* s, const Any& key)
@@ -3576,7 +3606,7 @@ SetObj* set_intersection(SetObj* so, const Any& other)
             std::swap(a, b);
         set_each(b, [&](const Any& k, std::int64_t h) {
             if (set_has_h(a, k, h) && !raised())
-                set_add_h(r, k, h);
+                set_add_new(r, k, h);
         });
         return r;
     }
@@ -3634,7 +3664,7 @@ SetObj* set_difference(SetObj* so, const Any& other)
         if (raised())
             return;
         if (!in)
-            set_add_h(r, k, h);
+            set_add_new(r, k, h);
     });
     return r;
 }
@@ -3683,6 +3713,21 @@ bool set_issubset(SetObj* so, const Any& other)
     SetObj* o = set_obj(other);
     if (set_len(so) > set_len(o))
         return false;
+    if (!snakehead::detail::shared_now(so) && !snakehead::detail::shared_now(o)) {   // (small ints and strs: no code runs)
+        bool asks = false;
+        for (const SetSlot& e : so->table)
+            if (e.live()) {
+                const int at = set_peek_now(o, e.key, e.hash);
+                if (at == 0)
+                    return false;
+                if (at < 0) {
+                    asks = true;
+                    break;
+                }
+            }
+        if (!asks)
+            return true;
+    }
     bool all = true;
     set_each(so, [&](const Any& k, std::int64_t h) { return all = set_has_h(o, k, h); });
     return all;
@@ -4168,6 +4213,18 @@ bool equal(const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b);
 
+// subset and superset (CPython's set_richcompare)
+bool order_sets(Op op, const Any& a, const Any& b)
+{
+    SetObj *x = set_obj(a), *y = set_obj(b);
+    switch (op) {
+    case Op::Le: return set_issubset(x, b);
+    case Op::Ge: return set_issuperset(x, b);
+    case Op::Lt: return x->used < y->used && set_issubset(x, b);
+    default: return x->used > y->used && set_issuperset(x, b);
+    }
+}
+
 bool order(Op op, const Any& a, const Any& b)
 {
     bool r = false;
@@ -4176,15 +4233,8 @@ bool order(Op op, const Any& a, const Any& b)
         return r;
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b)))
         return seq_compare(op, a, b);
-    if (sets) {   // subset and superset (CPython's set_richcompare)
-        SetObj *x = set_obj(a), *y = set_obj(b);
-        switch (op) {
-        case Op::Le: return set_issubset(x, b);
-        case Op::Ge: return set_issuperset(x, b);
-        case Op::Lt: return x->used < y->used && set_issubset(x, b);
-        default: return x->used > y->used && set_issuperset(x, b);
-        }
-    }
+    if (sets)
+        return order_sets(op, a, b);
     if (views(a, b))
         return view_compare(op, a, b);
     if (const ClassTable* t = a.type() == b.type() && answer_of("__lt__"_site, a)->generated ? generated_by(a, "__lt__", data_order) : nullptr)
@@ -8288,6 +8338,11 @@ bool compares_rest(Op op, Any a, Any b)
 {
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
+    if ((op == Op::Lt || op == Op::Le || op == Op::Gt || op == Op::Ge) && a.object() != nullptr && b.object() != nullptr && is_set(a) && is_set(b)) {
+        const bool r = order_sets(op, a, b);
+        settle();
+        return r;
+    }
     const Any r = eval(op, "", {a, b});
     settle();
     return r.bool_value();

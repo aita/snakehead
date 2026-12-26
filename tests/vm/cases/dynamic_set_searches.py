@@ -94,3 +94,30 @@ def few(values):
 
 print(few([None, 0, -1, -2, "", 0.0, False]))
 print(few([0, None]), few([-1, None, 0]))
+
+
+# elements that share a hash, and what each asks of the others, in the operations that make a new set
+class Same:
+    def __init__(self, name, h):
+        self.name = name
+        self.h = h
+
+    def __hash__(self):
+        return self.h
+
+    def __eq__(self, other):
+        print("eq", self.name, getattr(other, "name", other))
+        return isinstance(other, Same) and self.name == other.name
+
+
+def made(a, b):
+    for r in (a - b, a & b, b - a, a <= b, a >= (a | set()), a < b, (a & b) <= a):
+        print(len(r) if isinstance(r, (set, frozenset)) else r)
+
+
+p, q = Same("p", 5), Same("q", 5)
+made({p, q, 5}, {1, 2, 3, 4})
+made({p, 7}, frozenset([q, 5, 7, 9]))
+made({n * 8 for n in range(40)}, {n * 16 for n in range(30)})
+made(frozenset(range(-3, 60)), {58, -1, -2, "x", None})
+print(list({n * 8 for n in range(40)} - {8, 16}), list({n * 32 for n in range(20)} & {n * 64 for n in range(9)}))
