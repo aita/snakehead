@@ -919,6 +919,7 @@ MINI_ARENA = 256 << 10
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+    "released_int_slots": "tens of thousands of objects made between collections of its own: more than ten minutes",
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
@@ -943,6 +944,7 @@ ALL_THREADS_NOT_RUN = {
 DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
+    "released_int_slots": "it holds more objects than the arena",
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
     # pointer on the stack and keeps the object
     "poison": "reads a freed object through a pointer with no root",
