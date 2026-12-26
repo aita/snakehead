@@ -21,7 +21,7 @@ namespace snk::int_big_conversions {
 // L6: def big(n: int) -> int:
 SNK_SMALL snakehead::Int big(snakehead::Int n)
 {
-    return (-std::int64_t{9223372036854775807} - 1) - n;
+    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n;
 }
 
 // L10: def huge() -> int:
