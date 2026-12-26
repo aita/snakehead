@@ -5,6 +5,8 @@
 bin=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
 tool=$(basename "$0")
 target=(--target="${SNK_ANDROID_ABI:-x86_64}-linux-android${SNK_ANDROID_API:-29}")
+here=$(cd "$(dirname "$0")" && pwd)
+[ "${SNK_ANDROID_API:-29}" -lt 34 ] && case "$*" in *.c\ *|*.c) target+=(-include "$here/shim.h") ;; esac
 link=1 out=
 args=("$@")
 for ((i = 0; i < $#; i++)); do
@@ -17,7 +19,7 @@ done
 args[at]=$out.elf
 shared=()
 # (SNK_SHARED: a library for an app, whose activity calls the program's main)
-[ -n "$SNK_SHARED" ] && shared=(-shared -Wl,-soname,libmain.so -Wl,-Bsymbolic -x c++ "$(dirname "$0")/app.cpp" -x none -llog -landroid -u ANativeActivity_onCreate)
+[ -n "$SNK_SHARED" ] && shared=(-shared -Wl,-soname,libmain.so -Wl,-Bsymbolic -Wl,--version-script=$here/export.map -x c++ "$(dirname "$0")/app.cpp" -x none -llog -landroid -u ANativeActivity_onCreate)
 "$bin/$tool" "${target[@]}" -static-libstdc++ -Wl,-z,max-page-size=16384 "${shared[@]}" "${args[@]}" || exit $?
 cp "$(dirname "$0")/run-on-device" "$out"
 chmod +x "$out"

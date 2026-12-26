@@ -17,10 +17,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Android 15, 16 KiB pages", os: ubuntu-24.04, kind: android, image: "system-images;android-35;google_apis_ps16k;x86_64" }
-          - { name: "Android 10", os: ubuntu-24.04, kind: android, image: "system-images;android-29;default;x86_64" }
+          - { name: "Android 15, 16 KiB pages", os: ubuntu-24.04, kind: android, api: 35, image: "system-images;android-35;google_apis_ps16k;x86_64" }
+          - { name: "Android 10", os: ubuntu-24.04, kind: android, api: 29, image: "system-images;android-29;default;x86_64" }
           - { name: "macOS and the iOS simulator", os: macos-15, kind: apple }
     runs-on: ${{ matrix.os }}
+    env:
+      SNK_ANDROID_API: ${{ matrix.api }}
     timeout-minutes: 50
     defaults:
       run:
@@ -53,19 +55,8 @@ jobs:
       - name: The emulator
         if: matrix.kind == 'android'
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          tools=$ANDROID_HOME/cmdline-tools/latest/bin
-          (yes || true) | $tools/sdkmanager --install "${{ matrix.image }}" emulator platform-tools > /dev/null
-          echo no | $tools/avdmanager create avd -n t -k "${{ matrix.image }}" --force
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          export PATH=$ANDROID_HOME/platform-tools:$PATH
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > emulator.log 2>&1 &
-          t=$SECONDS
-          timeout 400 adb wait-for-device
-          for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
-          echo "booted in $((SECONDS - t)) s"
-          adb shell 'getprop ro.build.version.sdk; getconf PAGE_SIZE; uname -a'
+          .github/ci/mobile/android/emulate "${{ matrix.image }}"
       - name: Probe
         if: matrix.kind == 'android' && !cancelled()
         run: |
