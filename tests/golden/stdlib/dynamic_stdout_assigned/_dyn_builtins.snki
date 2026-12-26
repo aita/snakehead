@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def print_(_dyn_args: tuple[Any, ...], sep: Any, end: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate; escapes _dyn_args, sep, end
+cpp-interface 821f10c8798e67561433a7a42cc1e445

@@ -184,7 +184,7 @@ void ZstdFile::init_(
 // L109: def __enter__(self) -> "ZstdFile":
 SNK_SMALL ZstdFile* ZstdFile::enter_()
 {
-    SNK_LIB_FRAME(ZstdFile*);
+    SNK_LIB_FRAME(ZstdFile*);  SNK_ROOTS_IN(py::ctx(), this);
 
     _check_closed();  SNK_CHECK(110);
     return this;

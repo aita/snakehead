@@ -1,0 +1,9 @@
+snakehead-interface 1
+module dynamic_redirect_output (dynamic_redirect_output.py)
+imports io contextlib _dyn_contextlib os tempfile os.path
+def say() -> None: may raise RecursionError; noalloc
+def capture(fn: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes fn, _dyn_a
+def add(x: Any, y: Any) -> Any: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes x, y
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, FileNotFoundError, BaseException; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, FileNotFoundError, BaseException; may allocate
+cpp-interface 7adc08330b0ce5cb26b3cac4c07659f1

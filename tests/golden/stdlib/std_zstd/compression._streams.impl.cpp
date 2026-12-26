@@ -789,9 +789,9 @@ Int CompressedFile::write(bytes data)
 // L383: def flush(self) -> None:
 void CompressedFile::flush()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
-    _check_closed();  SNK_CHECK(384);
+    _check_closed();  SNK_CHECK_GC(384);
 }
 
 // L386: def seek(self, offset: int, whence: int = 0) -> int:

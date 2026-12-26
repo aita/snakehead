@@ -20,7 +20,7 @@
 // where typeshed's returns object: `object` is not a type annotations may name yet, and a
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
-// the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
+// the async forms (with async with), chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //

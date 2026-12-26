@@ -1,0 +1,16 @@
+snakehead-interface 1
+module contextlib (../../stdlib/contextlib.py)
+imports 
+class _Redirectable: heap
+  def _redirect(which: int, on: bool) -> None: virtual; noalloc; overridden in io.StringIO, io.TextIOWrapper
+class redirect_stdout: heap
+  field _new_target: T
+  def __init__(new_target: T) -> None: noalloc; escapes new_target
+  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+class redirect_stderr: heap
+  field _new_target: T
+  def __init__(new_target: T) -> None: noalloc; escapes new_target
+  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+cpp-interface 14974fc86b47648ceb995c0128b57742

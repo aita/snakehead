@@ -175,7 +175,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
 
     Int write(bytes data) override;
 
-    SNK_SMALL void flush() override;
+    void flush() override;
 
     Int seek(Int offset, Int whence = 0) override;
 

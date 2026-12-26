@@ -5,7 +5,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// contextlib for dynamic code: contextmanager, as a function that takes any generator function
+// contextlib for dynamic code: contextmanager, as a function that takes any generator function,
+//         redirect_stdout and redirect_stderr
 // (compiler/ocaml/src/syntax/twins.ml). One whose result is annotated is split by the compiler
 //         (Syntax.Ctxmgr).
 //
@@ -67,6 +68,9 @@ struct GeneratorContextManager : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyncls_RedirectStreamZd_Zuwhich{};
+inline Any snk_u_Zudyncls_redirect_stderrZd_Zuwhich{};
+
 // L77: def helper(*args, **kwds):
 struct helper_closure_0 {
     Any func;
@@ -78,6 +82,20 @@ struct helper_closure_0 {
 // L74: def contextmanager(func):
 // @contextmanager decorator.
 Any contextmanager(Any func);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyncls_RedirectStreamZd_Zuwhich);
+    py::trace(tracer, snk_u_Zudyncls_redirect_stderrZd_Zuwhich);
+}
+
+// ../../stdlib/_dyn_contextlib.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_contextlib.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
 
 // the names of class GeneratorContextManager for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_GeneratorContextManager_fields_[] = {

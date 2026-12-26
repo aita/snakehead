@@ -967,6 +967,16 @@ void output_lines(Int which, bool on)
         set_line_buffering(on);
 }
 
+Int open_kept_output() { return detail::open_kept(); }
+void close_kept_output(Int number) { detail::close_kept(number.value()); }
+str take_kept_output(Int number)
+{
+    const std::string text = detail::take_kept(number.value());
+    return str(std::string_view(text));
+}
+void push_output(Int which, Int to) { detail::push_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
+void pop_output(Int which, Int to) { detail::pop_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
+
 Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 {
     const bool little = byteorder == "little";

@@ -1332,6 +1332,12 @@ namespace detail {
 void write_report(std::string_view text, bool last = false);
 // Before the process ends without its exit functions (std::_Exit): both outputs, no lock waited for.
 void flush_last();
+// What is printed, kept or sent to the other stream (bytes.hpp, push_output)
+std::int64_t open_kept();
+void close_kept(std::int64_t number);
+std::string take_kept(std::int64_t number);
+void push_redirect(Stream stream, std::int64_t to);
+void pop_redirect(Stream stream, std::int64_t to);
 // The VM's marks (docs/design/repl.md): bytes to the standard output that escape_marks() leaves alone.
 void write_mark(std::string_view bytes);
 }  // namespace detail

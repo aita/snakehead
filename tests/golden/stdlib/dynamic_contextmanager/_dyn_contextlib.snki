@@ -11,4 +11,5 @@ class GeneratorContextManager: heap
   def __enter__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def __exit__(typ: Any, value: Any, traceback: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration, BaseException; may allocate; escapes value
 def contextmanager(func: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes func
-cpp-interface 2907b217587801e3918fa2ba051bab44
+def $init() -> None: noalloc
+cpp-interface e36b18c3ecbe4913be9a4a77bda0939e

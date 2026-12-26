@@ -478,6 +478,7 @@ SNK_SMALL GzipFile* GzipFile::enter_()
 {
     SNK_LIB_FRAME(GzipFile*);
 
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     _check_closed();  SNK_CHECK(263);
     return this;
 }

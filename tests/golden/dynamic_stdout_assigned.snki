@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_stdout_assigned (dynamic_stdout_assigned.py)
+imports io _dyn_builtins _dyn_contextlib
+def capture(f: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a
+class Tee: heap
+  field n: int
+  def __init__() -> None: noalloc
+  def __enter__() -> Tee: may raise ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __exit__(_dyn_a: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, MemoryError, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError; may allocate; escapes self
+def $init() -> None: may raise ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, BaseException; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, BaseException; may allocate
+cpp-interface f12c8b91d3eebd84af09b15a7b5c9b65

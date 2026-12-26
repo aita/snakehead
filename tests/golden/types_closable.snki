@@ -23,11 +23,11 @@ class Loud: heap
 class Owner: heap
   field held: Closable
   def __init__(held: Closable) -> None: noalloc; escapes held
-def size[Seekable_f](f: Seekable) -> int: may raise ValueError, OSError, RecursionError; may allocate
-def rewound[T](f: T) -> T: may raise ValueError, OSError, RecursionError; may allocate; escapes f
+def size[Seekable_f](f: Seekable) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, OSError; may allocate
+def rewound[T](f: T) -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, OSError; may allocate; escapes f
 def close_all(xs: list[Closable]) -> None: may raise UnicodeEncodeError, RecursionError, ValueError, KeyboardInterrupt; may allocate
 def finish[Both_b](b: Both) -> None: may raise RecursionError, ValueError; may allocate
-def main() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
-def $init() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
-def $start() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
-cpp-interface ca821a837ddacbe640155984aba0b8f8
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OSError, UnicodeEncodeError, MemoryError, OverflowError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OSError, UnicodeEncodeError, MemoryError, OverflowError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OSError, UnicodeEncodeError, MemoryError, OverflowError; may allocate
+cpp-interface e768e9f66f7d1662a8f73d715d04e5c7

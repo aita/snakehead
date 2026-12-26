@@ -186,6 +186,7 @@ SNK_SMALL ZstdFile* ZstdFile::enter_()
 {
     SNK_LIB_FRAME(ZstdFile*);
 
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     _check_closed();  SNK_CHECK(110);
     return this;
 }

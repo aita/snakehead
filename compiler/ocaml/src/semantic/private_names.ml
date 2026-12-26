@@ -13,17 +13,32 @@ let names = [
    ("_merged",
     ""));
   (("_dyn_collections", "Counter"),
-   ("",
+   ("_held",
     "_d"));
   (("_dyn_collections", "DictBase"),
-   ("",
+   ("_held",
     "_d"));
   (("_dyn_collections", "OrderedDict"),
-   ("",
-    "_d"));
-  (("_dyn_collections", "defaultdict"),
-   ("",
+   ("_held",
     "_d _in_repr"));
+  (("_dyn_collections", "defaultdict"),
+   ("_held",
+    "_d _in_repr"));
+  (("_dyn_collections", "deque"),
+   ("_fill_left _fill_right _items",
+    "_in_repr _left _limit _right _state"));
+  (("_dyn_contextlib", "RedirectStream"),
+   ("",
+    "_new_target _which"));
+  (("_dyn_contextlib", "redirect_stderr"),
+   ("",
+    "_which"));
+  (("_dyn_contextlib", "redirect_stdout"),
+   ("",
+    "_which"));
+  (("_dyn_csv", "_writer"),
+   ("",
+    "_made"));
   (("_dyn_functools", "_Key"),
    ("",
     "_compare"));
@@ -42,6 +57,21 @@ let names = [
   (("_dyn_operator", "methodcaller"),
    ("",
     "_args _kwargs _name"));
+  (("_dyn_re", "Match"),
+   ("_of_b _one",
+    "_b _s"));
+  (("_dyn_re", "Pattern"),
+   ("_of_b _of_bytes _of_str",
+    "_b _s"));
+  (("_dyn_slice", "slice"),
+   ("_snk_del _snk_get _snk_set",
+    ""));
+  (("_dyn_string", "Template"),
+   ("_pieces",
+    ""));
+  (("_dyn_vars", "ObjectDict"),
+   ("_held",
+    "_d _of"));
   (("_lzma", "LZMACompressor"),
    ("",
     "_stream"));
@@ -174,6 +204,9 @@ let names = [
   (("contextlib", "_GeneratorContextManagerNone"),
    ("_finish",
     ""));
+  (("contextlib", "_Redirectable"),
+   ("_redirect",
+    ""));
   (("csv", "DictWriter"),
    ("",
     "_dialect _file"));
@@ -187,16 +220,16 @@ let names = [
    ("",
     "_dialect _file"));
   (("datetime", "date"),
-   ("_cmp",
+   ("_cmp _sub_by_date _sub_by_timedelta",
     "_day _month _year"));
   (("datetime", "datetime"),
-   ("_cmp _local_timezone _mktime _naive_seconds",
+   ("_cmp _local_timezone _mktime _naive_seconds _sub_by_datetime _sub_by_timedelta",
     "_day _fold _hour _microsecond _minute _month _second _tzinfo _year"));
   (("datetime", "time"),
    ("_cmp _day_microseconds _tzstr _zone",
     "_fold _hour _microsecond _minute _second _tzinfo"));
   (("datetime", "timedelta"),
-   ("_to_microseconds",
+   ("_floordiv_by_int _floordiv_by_timedelta _to_microseconds _truediv_by_float _truediv_by_int _truediv_by_timedelta",
     "_days _microseconds _seconds"));
   (("datetime", "timezone"),
    ("_tzname",
@@ -282,19 +315,19 @@ let names = [
      _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write _snk_then_close_writelines",
     "_closed _held _holder"));
   (("io", "StringIO"),
-   ("_check_closed _enter _join _own_repr _snk_then_close_first _snk_then_close_iterate _snk_then_close_read \
-     _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write _snk_then_close_writelines",
-    "_at _closed _end _held _holder _parts _seen _size _text _translate _universal"));
+   ("_check_closed _enter _join _own_repr _redirect _snk_then_close_first _snk_then_close_iterate _snk_then_close_read \
+     _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write _snk_then_close_writelines _take_kept",
+    "_at _closed _end _held _holder _kept _parts _redirects _seen _size _text _translate _universal"));
   (("io", "TextIOBase"),
    ("_check_closed _enter _own_repr _snk_then_close_first _snk_then_close_iterate _snk_then_close_read \
      _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write _snk_then_close_writelines",
     "_closed _held _holder"));
   (("io", "TextIOWrapper"),
-   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _snk_then_close_first \
-     _snk_then_close_iterate _snk_then_close_read _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write \
-     _snk_then_close_writelines _some _start_reading",
-    "_at _closed _codec _encoding _end _errors _held _holder _kind _mark_due _plain _raw _seen _starting _tail _telling _text \
-     _translate _universal _written_end"));
+   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _redirect \
+     _snk_then_close_first _snk_then_close_iterate _snk_then_close_read _snk_then_close_readline _snk_then_close_readlines \
+     _snk_then_close_write _snk_then_close_writelines _some _start_reading _take_kept",
+    "_at _closed _codec _encoding _end _errors _held _holder _kept _kind _mark_due _plain _raw _redirects _seen _starting \
+     _tail _telling _text _translate _universal _written_end"));
   (("io", "_BinaryBase"),
    ("_check_closed _enter _own_repr _snk_then_close_first _snk_then_close_iterate _snk_then_close_read \
      _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write _snk_then_close_writelines",
@@ -366,10 +399,12 @@ let names = [
    ("",
     "_queue _ready"));
   (("random", "Random"),
-   ("_bytes_of_words _index_below _init_by_array _next _sample_indices _start _step_below _weighted",
+   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
+     _weighted",
     "_gauss_next _index _state"));
   (("random", "_Shared"),
-   ("_bytes_of_words _index_below _init_by_array _next _randbelow _sample_indices _start _step_below _weighted",
+   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
+     _step_below _weighted",
     "_gauss_next _index _state"));
   (("re", "Match"),
    ("_expand _from _index _mark _part _several _to _whole",
@@ -441,11 +476,11 @@ let names = [
      _snk_then_close_writelines _some",
     "_at _closed _data _delete _delete_on_close _doomed _held _holder _path _pos _reads _size"));
   (("tempfile", "NamedTextFile"),
-   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _snk_then_close_first \
-     _snk_then_close_iterate _snk_then_close_read _snk_then_close_readline _snk_then_close_readlines _snk_then_close_write \
-     _snk_then_close_writelines _some _start_reading",
-    "_at _closed _codec _delete _delete_on_close _doomed _encoding _end _errors _held _holder _kind _mark_due _path _plain \
-     _raw _seen _starting _tail _telling _text _translate _universal _written_end"));
+   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _redirect \
+     _snk_then_close_first _snk_then_close_iterate _snk_then_close_read _snk_then_close_readline _snk_then_close_readlines \
+     _snk_then_close_write _snk_then_close_writelines _some _start_reading _take_kept",
+    "_at _closed _codec _delete _delete_on_close _doomed _encoding _end _errors _held _holder _kept _kind _mark_due _path \
+     _plain _raw _redirects _seen _starting _tail _telling _text _translate _universal _written_end"));
   (("tempfile", "TemporaryDirectory"),
    ("",
     "_doomed"));
