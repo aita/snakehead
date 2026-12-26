@@ -44,7 +44,7 @@ HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", *(f"across_{n}.py" for n in ACROSS))
+           "early.py", "early2.py", "early_late.py", "reads_early.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -307,7 +307,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
