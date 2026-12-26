@@ -238,11 +238,14 @@ Definition holds (n : list fact) (f : fact) : bool :=
 Definition implied (n : list fact) (f : fact) : bool := holds n f || dead n.
 Definition entails (n n' : list fact) : Prop := Forall (fun f => implied n f = true) n'.
 
-(** What a value of type [t] in [x] shows of [x]: not None for an object, its kind for a plain value, a
-    list, a dict or a tuple. *)
+Definition is_class (t : ty) : bool := match t with TClass _ => true | _ => false end.
+
+(** What a value of type [t] in [x] shows of [x]: not None for an object, of one class or of any of several (a
+    class with subclasses is their union), its kind for a plain value, a list, a dict or a tuple. *)
 Definition shown (x : nat) (t : ty) : list fact :=
   match t with
   | TClass _ => [FIsNot x VKNone]
+  | TUnion ts => if forallb is_class ts then [FIsNot x VKNone] else []
   | TInt => [FIs x VKInt] | TBool => [FIs x VKBool] | TNone => [FIs x VKNone]
   | TStr => [FIs x VKStr] | TFloat => [FIs x VKFloat]
   | TList _ | TDict _ _ => [FIs x VKRef] | TTuple _ => [FIs x VKTuple]

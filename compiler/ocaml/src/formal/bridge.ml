@@ -2137,13 +2137,36 @@ and own_unit env (m : meth) = if m.moverrides = [] then unit_index env (UMeth (n
    statement evaluates before it can tell (only literals and locals: the comprehension's
    statements assign only its own locals), so the order of effects and exceptions is CPython's.
    The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
+(* The test that a condition f(x) of a TypeIs[T] ends in (Check.told: [said] is the call, [is] the test, a TypeError where the
+   two differ, then [is]): asked again in the place of the hidden local that holds it, so that the condition says what the
+   test does. The same value: only tests of it and raises come between, and the test reads locals and fields alone. *)
+and told_test (ss : stmt list) (h : var) : expr option =
+  let rec reads (x : expr) = match[@warning "-4"] x.e with
+    | Local v -> v.vglobal = None && not v.boxed
+    | Self -> true
+    | Field (o, _, _) -> reads o
+    | _ -> false in
+  let rec test (x : expr) = match[@warning "-4"] x.e with
+    | IsInstance (a, _) | InstanceOf (a, _) | IsNone (a, _) -> reads a
+    | Not a | Truth a -> test a
+    | And xs | Or xs -> List.for_all test xs
+    | _ -> false in
+  let stops (s : stmt) = match[@warning "-4"] s.s with If (_, [ { s = Raise _; _ } ], []) -> true | _ -> false in
+  let rec from (ss : stmt list) = match[@warning "-4"] ss with
+    | { s = Assign (v, x); _ } :: rest when v == h -> if test x && List.for_all stops rest then Some x else None
+    | _ :: rest -> from rest
+    | [] -> None in
+  from ss
+
 and hoist_expr all (x : expr) : stmt list * expr =
   let pre = ref [] and ok = ref true in
   let rec go (x : expr) : expr =
     match[@warning "-4"] x.e with
     (* (inference compares types only: any of them) *)
     | _ when all && (match[@warning "-4"] x.e with Comp _ -> false | _ -> true) -> map_children go x
-    | Comp (ss, h) when !ok || all -> pre := !pre @ ss; Hir.mk (Local h) x.ty x.loc
+    | Comp (ss, h) when !ok || all ->
+      pre := !pre @ ss;
+      (match told_test ss h with Some test when not all -> { test with loc = x.loc } | _ -> Hir.mk (Local h) x.ty x.loc)
     | Int _ | Bool _ | Str _ | None_ | Float _ -> x
     | Local v when v.vglobal = None -> x
     | Call (c, args, order) when in_order order && (match[@warning "-4"] c with Func _ | Generic _ | Method _ | Super _ | Builtin _ | Ctor _ -> true | _ -> false) ->

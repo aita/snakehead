@@ -1363,6 +1363,8 @@ val dead : fact list -> bool
 
 val holds : fact list -> fact -> bool
 
+val is_class : ty -> bool
+
 val shown : int -> ty -> fact list
 
 val told : int -> ty -> ty -> fact list

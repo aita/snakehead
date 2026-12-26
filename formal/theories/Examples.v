@@ -200,6 +200,21 @@ Example assignment_ends_narrowing :
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
+(** An object of a class with subclasses, their union, is not None either; what may be None still is:
+    <<
+    def made(n: Node | None) -> int:   # Leaf derives from Node
+        n = Node(1, None)
+        return n.value
+    >> *)
+Definition of_family (e : expr) : program :=
+  {| classes := [node; node];
+     funcs := [{| fparams := [TUnion [TClass 0; TClass 1; TNone]; TUnion [TClass 0; TClass 1]]; fextra := []; fret := TInt;
+                  fbody := [Assign 0 e; Return (Some (Field (Local 0) 0 0))] |}] ; meta := []; rt := ex_rt |}.
+Example assigned_family : check_program (of_family (Local 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example assigned_maybe_none : check_program (of_family None_) = false /\ check_program (of_family (Local 0)) = false.
+Proof. vm_compute. split; reflexivity. Qed.
+
 (** ** Exceptions
 
     <<

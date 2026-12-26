@@ -884,6 +884,8 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # a field only a function outside the slice fills: any element type fits what is left
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
+            # a condition's call of it is the test itself (Check.told): the one call left gives a V
+            ("type_is_dynamic.py", "is_v"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
             ("or_and_values.py", "C.__init__")}
 

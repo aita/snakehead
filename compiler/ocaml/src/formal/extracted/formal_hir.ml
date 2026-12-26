@@ -37666,6 +37666,12 @@ let holds n0 f =
         (kind_ok (f :: []) (fact_local f) k))
       all_kinds)
 
+(** val is_class : ty -> bool **)
+
+let is_class = function
+| TClass _ -> true
+| _ -> false
+
 (** val shown : int -> ty -> fact list **)
 
 let shown x = function
@@ -37677,6 +37683,7 @@ let shown x = function
 | TClass _ -> (FIsNot (x, VKNone)) :: []
 | TList _ -> (FIs (x, VKRef)) :: []
 | TTuple _ -> (FIs (x, VKTuple)) :: []
+| TUnion ts -> if forallb is_class ts then (FIsNot (x, VKNone)) :: [] else []
 | TDict (_, _) -> (FIs (x, VKRef)) :: []
 | _ -> []
 
