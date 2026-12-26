@@ -18,6 +18,9 @@ let usage =
                  the indexes the compiler left checked, and those the walk proves
   narrow FILE    the control of the check of the ints' ranges: how many of them it refuses when they
                  are taken narrower by one
+  forget FILE    the control of the check of the type parameters' classes: each class, and each generated
+                 method, that an instance of generic code needs taken from what the compiler keeps, one at a
+                 time, and whether that check refuses it
   mutate FILE    the control of check: each of the compiler's claims made wrong, one at a time, and how
                  many of them check refuses
   infer FILE     infer each function's unannotated locals, parameters and return types with the
@@ -162,11 +165,14 @@ let () =
         Printf.printf "rewritten: %d place%s\n" n (if n = 1 then "" else "s");
         if n = 0 then exit 0
       end;
+      (* (first: the others add to the list this reads) *)
+      let params, params_ok = Formal.Param_classes.report p in
       Formal.Relations_bridge.prove p;
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
-      report (ranges @ lines, ok && ranges_ok)
+      report (params @ ranges @ lines, params_ok && ok && ranges_ok)
     | "relations" -> List.iter print_endline (Formal.Relations_bridge.report (Semantic.Front.load_program ~project file))
+    | "forget" -> List.iter print_endline (Formal.Param_classes.control (Semantic.Front.load_program ~project file))
     | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (checked ()))
     | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (checked ()))
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
