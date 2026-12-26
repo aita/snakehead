@@ -245,9 +245,20 @@ type operand = Any of expr | Holds of expr * string | Reported | Settled
    nothing that a type may lack *)
 type ask = Operation of string * int * string list | Place of ty | Value
 
+(* By the expression itself, not by one like it *)
+module Exprs = Hashtbl.Make (struct type t = expr let equal = ( == ) let hash (x : expr) = Hashtbl.hash x.loc end)
+
 (* What the tree says: the types that were tested, by the places of the expressions, and where patterns are (Tested) *)
 type tree = { md : string; tested : (A.loc, string list) Hashtbl.t; patterns : A.loc list;
-              temps : (int, expr) Hashtbl.t (* what the compiler's own variables hold here (`x and y`'s) *) }
+              temps : (int, expr) Hashtbl.t; (* what the compiler's own variables hold here (`x and y`'s) *)
+              (* the answers for an operation, which are asked for again by each one around it *)
+              known : string list option Exprs.t; reported_ : bool Exprs.t }
+let once table (x : expr) f = match x.e with
+  | Call (Builtin { bk = Dyn _; _ }, _, _) -> (
+    match Exprs.find_opt table x with
+    | Some a -> a
+    | None -> let a = f x in Exprs.replace table x a; a)
+  | _ -> f x
 let made (v : var) = String.starts_with ~prefix:"$" v.vname
 let held tree (v : var) f =
   let y = Hashtbl.find tree.temps v.vid in
@@ -264,7 +275,7 @@ let binops = [ ("add", A.Add); ("sub", Sub); ("mul", Mult); ("matmul", MatMult);
                ("lshift", LShift); ("rshift", RShift); ("and", BitAnd); ("or", BitOr); ("xor", BitXor) ]
 
 (* The types of an Any: tested, or what an operation gives of values whose types are known; None: not known *)
-let rec known_types_of tree (x : expr) =
+let rec known_types_of tree (x : expr) = once tree.known x @@ fun x ->
   match Hashtbl.find_opt tree.tested (A.written x.loc), x.e with
   | (Some _ as ts), _ -> ts
   | None, Call (Builtin { bk = Dyn op; _ }, args, _) -> (
@@ -317,7 +328,7 @@ let rec operand ?(ask = Value) tree (x : expr) =
   | _ -> Any x
 
 (* Whether an operation is reported itself, or works on what a reported one gives; not where a pattern asks *)
-and is_reported tree (x : expr) = match x.e with
+and is_reported tree (x : expr) = once tree.reported_ x @@ fun x -> match x.e with
   | Call (Builtin { bk = Dyn op; _ }, args, _) when not (in_pattern tree x.loc) -> (
     match text op args with
     | None -> false
@@ -340,8 +351,8 @@ let add_warnings ~reported (p : program) =
       | Some (_, _, path), Some display when Anys_report.is_dynamic m.mod_name && Project.own_module path ->
         Syntax.Diag.file := display;
         let tree = match Syntax.Mangle.module_ (Syntax.Parse.module_ m.source) with
-          | tree -> { md = m.mod_name; tested = Tested.places tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4 }
-          | exception Syntax.Diag.Error _ -> { md = m.mod_name; tested = Hashtbl.create 1; patterns = []; temps = Hashtbl.create 1 } in
+          | tree -> { md = m.mod_name; tested = Tested.places tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4; known = Exprs.create 64; reported_ = Exprs.create 64 }
+          | exception Syntax.Diag.Error _ -> { md = m.mod_name; tested = Hashtbl.create 1; patterns = []; temps = Hashtbl.create 1; known = Exprs.create 1; reported_ = Exprs.create 1 } in
         (* one for each operand: an index is tested, then converted *)
         let seen : (int * int, bool * (unit -> unit)) Hashtbl.t = Hashtbl.create 32 and order = ref [] in
         let note ~conversion (x : expr) warn =

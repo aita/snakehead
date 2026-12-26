@@ -415,3 +415,9 @@ def f(n: int, e: SystemExit) -> None:
     print(e.code, len(e.args), hash(2**100) == hash(n), 2**n, -(2**n))
     e.args[0] + 1  #! unchecked-any
 f(1, SystemExit(2))
+=== long_chains
+def f(x: Any) -> None:
+    # (each took twice the time of one shorter by one)
+    print(x + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)  #! unchecked-any before arithmetic
+    print(x.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a)  #! unchecked-any attribute a
+f(1)
