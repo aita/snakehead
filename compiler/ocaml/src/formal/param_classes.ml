@@ -258,6 +258,7 @@ let expr st name (b : binding) (x : expr) =
   | Call (Super m, y :: _, _) when List.mem m.mname texts -> (
       match[@warning "-4"] ty y.ty with TClass c -> Option.iter (inherited_text st) c.base | _ -> ())
   | Call (Builtin { info = { bcall = CMethod ("contains" | "index" | "count" | "remove"); _ }; _ }, xs, _) -> List.iter (on compared) xs
+  | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, xs, _) when List.exists (contains_sub n) [ "contains"; "tuple_index"; "py_index"; "py_count"; "py_remove" ] -> List.iter (on compared) xs
   | Call (Builtin { bk = Sorted; _ }, xs, _) -> List.iter (on (fun st w -> ordered st w [ "lt_" ])) xs
   | Call (Builtin { info = { bcall = CFunc n | CMethod n; _ }; _ }, [ y ], _) when List.exists (contains_sub n) [ "sort"; "_min"; "_max" ] ->
     on (fun st w -> ordered st w [ "lt_" ]) y
