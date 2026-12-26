@@ -1,33 +1,45 @@
 snakehead-sourcemap 1
 file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
-29 21 class Walk:
-g 74
-75 21 class Walk:
+30 21 class Walk:
+43 34 class Steps:
+g 91
+92 34 class Steps:
+g 108
+109 34 class Steps:
+g 113
+114 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
-27 22 def go(self, n, seen=None):
-32 23 return seen if n == 0 else self.go(n - 1, seen)
-f 28 42 22 go
-45 5 def through(x, acc=None):
-49 6 if not x:
-50 7 return acc
-54 8 return through(x - 1, acc)
-f 46 57 5 through
-60 11 def grown(xs, acc=()):
-75 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 61 91 11 grown
-94 15 def swapped(x, a=None, b=None):
-100 16 if not x:
-103 17 return a is b
-107 18 return swapped(x - 1, b, a)
-f 95 110 15 swapped
-113 26 def main():
-123 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 114 144 26 main
-147 0 
-153 11 def grown(xs, acc=()):
-f 148 155 1 <module>
-159 0 
-178 26 def main():
-183 31 main()
+28 22 def go(self, n, seen=None):
+33 23 return seen if n == 0 else self.go(n - 1, seen)
+f 29 43 22 go
+46 37 def by_name(self, k, o=None):
+51 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
+f 47 59 37 by_name
+62 40 def by_place(self, k, o=None):
+68 41 return (k, o) if k > 5 else self.by_place(k + 1)
+f 63 79 40 by_place
+82 5 def through(x, acc=None):
+86 6 if not x:
+87 7 return acc
+91 8 return through(x - 1, acc)
+f 83 94 5 through
+97 11 def grown(xs, acc=()):
+112 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
+f 98 128 11 grown
+131 15 def swapped(x, a=None, b=None):
+137 16 if not x:
+140 17 return a is b
+144 18 return swapped(x - 1, b, a)
+f 132 147 15 swapped
+150 26 def main():
+160 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 151 181 26 main
+184 0 
+194 11 def grown(xs, acc=()):
+197 30 if __name__ == "__main__":
+200 44 print(Steps().by_name(1), Steps().by_place(1))
+f 185 204 1 <module>
+208 0 
+227 26 def main():

@@ -10,6 +10,7 @@
 module;
 
 #include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module recursion_defaults;
@@ -37,6 +38,42 @@ Any Walk::go(Any n, Any seen)
         Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
         Any go_1 = go(tmp_2, seen);  SNK_CHECK(23);
         value_1 = go_1;  SNK_KEEP(value_1);
+    }
+    return value_1;
+}
+
+// L37: def by_name(self, k, o=None):
+Any Steps::by_name(Int k, Any o)
+{
+    SNK_DEF_RECURSIVE("by_name", 37, Any);
+
+    // L38: return (k, o) if k > 5 else self.by_name(k=k + 1)
+    Any value_1;  SNK_ROOTS(this, k, o, value_1, (Any) by_name_1);
+    if (k > 5) {
+        value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_KEEP(value_1); SNK_GC();
+    } else {
+        Any by_name_1 = by_name(k + 1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(38);
+        value_1 = by_name_1;  SNK_KEEP(value_1);
+    }
+    return value_1;
+}
+
+// L40: def by_place(self, k, o=None):
+Any Steps::by_place(Any k, Any o)
+{
+    SNK_DEF_RECURSIVE("by_place", 40, Any);
+    SNK_ROOTS(this, k, o, (Any) value_1, (Any) tmp_2, (Any) by_place_1);
+
+    // L41: return (k, o) if k > 5 else self.by_place(k + 1)
+    bool tmp_1 = py::dyn::gt(k, py::box(Int(5)));  SNK_CHECK_GC(41);
+    Any value_1;  SNK_KEEP(value_1);
+    if (tmp_1) {
+        value_1 = py::box(std::pair<Any, Any>{k, o});  SNK_KEEP(value_1); SNK_GC();
+    } else {
+        Any tmp_2 = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+        Any by_place_1 = by_place(tmp_2, Any());
+                SNK_KEEP(by_place_1); SNK_DROP(tmp_2); SNK_CHECK_GC(41);
+        value_1 = by_place_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -147,11 +184,23 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) by_name_1,
+            (Any) by_place_1);
 
+    py::stack<Steps> steps_obj;  SNK_KEEP(steps_obj);
+    py::stack<Steps> steps_obj_1;  SNK_KEEP(steps_obj_1);
     recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(Any());  SNK_GC();
 
     recursion_defaults::snk_u_Zudyndef_grownZd_acc =
             py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();
+
+    recursion_defaults::main();  SNK_CHECK(30);
+
+    // L44: print(Steps().by_name(1), Steps().by_place(1))
+    Any by_name_1 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(44);
+    Any by_place_1 = steps_obj_1.make()->by_place(py::box(Int(1)), Any());
+            SNK_KEEP(by_place_1); SNK_CHECK_GC(44);
+    py::print(by_name_1, by_place_1);  SNK_DROP(by_name_1, by_place_1); SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (recursion_defaults.py's top): it runs once, at the first import of
@@ -180,7 +229,6 @@ void snk_h_start()
     SNK_LIB_FRAME(void);
 
     recursion_defaults::snk_h_init();  SNK_CHECK(26);
-    recursion_defaults::main();  SNK_CHECK(31);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -191,5 +239,12 @@ void Walk::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Walk, "Walk", "__main__");
+
+void Steps::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Steps, "Steps", "__main__");
 
 }  // namespace snk::recursion_defaults
