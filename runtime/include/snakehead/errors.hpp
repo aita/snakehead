@@ -722,6 +722,16 @@ SNAKEHEAD_INLINE void expect_none_left()
     if (raised()) [[unlikely]]
         detail::pending_where_none_may("after a statement that lets none out");
 }
+// After a statement that no test follows, in the code SNAKEHEAD_SHADOW_STACK=check makes (lower/shadow.ml, tested_checks): what
+// the compiler took for an operation that cannot raise left an exception pending.
+namespace detail {
+SNAKEHEAD_COLD void untested(const char* function, int line);
+}
+SNAKEHEAD_INLINE void expect_tested(const char* function, int line)
+{
+    if (raised()) [[unlikely]]
+        detail::untested(function, line);
+}
 // The same in a generator's body, where a GeneratorExit that close() delivered at a yield is
 // pending by design (Effects does not count it): that one stays pending, for close().
 SNAKEHEAD_COLD void expect_only_exit_left_();
