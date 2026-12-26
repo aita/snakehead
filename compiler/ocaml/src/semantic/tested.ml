@@ -141,7 +141,8 @@ let rule_out ts (known : types option) = match known with
     (match List.filter (fun t -> not (List.mem t ts || (t = "bool" && List.mem "int" ts))) known with [] -> None | left -> Some left)
   | known -> known
 
-let places (m : A.module_) : (A.loc, types) Hashtbl.t =
+(* [type_is]: what a function of the module's names tells of its first argument, by its result TypeIs[T] *)
+let places ~(type_is : string -> types option) (m : A.module_) : (A.loc, types) Hashtbl.t =
   let out = Hashtbl.create 64 in
   (* the names that the function around binds more than once: a lambda may run after the next *)
   let changing : (string, int) Hashtbl.t ref = ref (Hashtbl.create 1) in
@@ -198,10 +199,15 @@ let places (m : A.module_) : (A.loc, types) Hashtbl.t =
   (* a condition, evaluated: what is known where it holds, and where it does not *)
   and says k (e : A.expr) : known * known =
     (match types_of k e with Some [ "bool" ] -> Hashtbl.replace out e.loc [ "bool" ] | _ -> ());
-    match e.desc with
-    | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) -> (
-      let k = expr k x in
-      match path x, named t with
+    let test = match e.desc with
+      | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) -> Some (x, [], named t)
+      | A.Call ({ desc = A.Name f; _ }, x :: rest, kws) ->
+        Option.map (fun ts -> (x, rest @ List.map (fun (w : A.keyword) -> w.value) kws, Some ts)) (type_is f)
+      | _ -> None in
+    match test, e.desc with
+    | Some (x, others, ts), _ -> (
+      let k = List.fold_left expr k (x :: others) in
+      match path x, ts with
       | Some p, Some ts ->
         let was = Names.find_opt p k in
         (* (what is known already and is one of them is more) *)
@@ -210,14 +216,14 @@ let places (m : A.module_) : (A.loc, types) Hashtbl.t =
           | _ -> ts in
         (set p now k, match rule_out ts was with Some left -> set p left k | None -> Names.remove p k)
       | _ -> (k, k))
-    | A.Compare (x, [ (A.Is | A.IsNot) as op ], [ { desc = A.Constant A.None_; _ } ]) ->
+    | _, A.Compare (x, [ (A.Is | A.IsNot) as op ], [ { desc = A.Constant A.None_; _ } ]) ->
       let k = expr k x in
       let no = match path x with
         | Some p -> (match rule_out [ "None" ] (Names.find_opt p k) with Some left -> set p left k | None -> Names.remove p k)
         | None -> k in
       if op = A.Is then (k, no) else (no, k)
-    | A.UnaryOp (A.Not, x) -> let yes, no = says k x in (no, yes)
-    | A.BoolOp (op, x :: rest) ->
+    | _, A.UnaryOp (A.Not, x) -> let yes, no = says k x in (no, yes)
+    | _, A.BoolOp (op, x :: rest) ->
       List.fold_left (fun (yes, no) x -> match op with
           | A.And -> let y, n = says yes x in (y, both no n)
           | A.Or -> let y, n = says no x in (both yes y, n)) (says k x) rest

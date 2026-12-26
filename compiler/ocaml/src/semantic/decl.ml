@@ -253,6 +253,55 @@ let init_shape (c : cls) (body : A.stmt list) =
    its block (Check.is_sys_exit) *)
 let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The functions and methods whose result is a TypeIs[T], each by its place, as above: the types T is one of, and whether the body is that
+   test of its first parameter and no more, so that a call is the test (Check.told) *)
+let type_is : (string * string * A.loc, ty list * bool) Hashtbl.t = Hashtbl.create 8
+
+(* The result TypeIs[t] of [f]: a bool, of which a condition is told more *)
+let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.expr) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let ty = ann_ty menv t in
+  let no why = error t.loc "TypeIs[%s] is not supported: %s" (ty_name ty) why in
+  if not (dynamic_now ()) then
+    List.iter (function
+        | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ | TList TAny | TDict (TStr, TAny) -> ()
+        | TClass c when is_protocol c -> no "a Protocol's members are looked for when compiling, not while the program runs"
+        | TClass c when is_typeddict c -> no "a TypedDict is a dict while the program runs, and no test shows its keys' types"
+        | TClass c when c.tparams = [] && c.targs = [] && c.origin = None && not c.value -> ()
+        | TClass _ -> no "no test shows a class's type arguments while the program runs"
+        | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ ->
+          no "no test shows the types of a container's items while the program runs (list[Any] and dict[str, Any] can be tested)"
+        | TAny -> no "every value is one"
+        | TVar _ -> no "what the type parameter stands for is not known while the program runs"
+        | _ -> no "no test shows it while the program runs yet") (members ty);
+  let a = f.fargs in
+  let first = match a.posonlyargs @ a.args with
+    | _ :: x :: _ when is_method && not (List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators) -> x.name
+    | x :: _ when not is_method || List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators -> x.name
+    | _ -> error t.loc "a function whose result is a TypeIs[T] takes the value it tells of as its first argument" in
+  let same (x : A.expr) = x.desc = A.Name first in
+  let rec tests (e : A.expr) = match e.desc with
+    | A.Compare (x, [ A.Is ], [ { desc = A.Constant A.None_; _ } ]) when same x -> Some [ TNone ]
+    | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) when same x && not (Hashtbl.mem menv.globals "isinstance") -> named t
+    | A.BoolOp (A.Or, es) -> all tests es
+    | _ -> None
+  and named (t : A.expr) = match t.desc with
+    | A.Tuple ts -> all named ts
+    | A.BinOp (a, A.BitOr, b) -> all named [ a; b ]
+    | A.Name "list" -> Some [ TList TAny ]
+    | A.Name "dict" -> Some [ TDict (TStr, TAny) ]
+    | A.Constant A.None_ | A.Name ("int" | "float" | "bool" | "str" | "bytes" | "bytearray") -> Some [ ann_ty menv t ]
+    | A.Name n -> (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> Some [ TClass c ] | Some (GEnum en) -> Some [ TEnum en ] | _ -> None)
+    | _ -> None
+  and all : 'a. ('a -> ty list option) -> 'a list -> ty list option = fun f xs ->
+    List.fold_left (fun got x -> match got, f x with Some a, Some b -> Some (a @ b) | _ -> None) (Some []) xs in
+  let within xs ys = List.for_all (fun x -> List.exists (equal_ty x) ys) xs in
+  let bare = match (match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: rest -> rest | b -> b) with
+    | [ { A.s = A.Return (Some e); _ } ] when not is_method -> (match tests e with Some ts -> within ts (members ty) && within (members ty) ts | None -> false)
+    | _ -> false in
+  Hashtbl.replace type_is (!Hir.cur_mod, f.fname, loc) (members ty, bare);
+  TBool
+
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
@@ -384,7 +433,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   let ret =
     match f.returns with
     | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
-    | Some r -> ann_ty menv r
+    | Some r -> (match type_is_of menv r with Some t -> type_is_result menv ~is_method loc f t | None -> ann_ty menv r)
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
   in

@@ -655,6 +655,15 @@ instead, converted at the call ("The host API and the project file").
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
+- A call of a function or a method whose result is a `TypeIs[T]`, with a name or a path of names as its first argument,
+  narrows that one, as mypy does: a T where it holds, none where it does not (`Check.told`, `tests/cases/type_is.py`). The
+  function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
+  just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
+  the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
+  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test. `T` is
+  what `isinstance` can show: a class, an Enum, a built-in type, None, `list[Any]`, `dict[str, Any]` or a union of them;
+  `TypeIs[list[str]]` is refused, since no test shows it.
+  Not yet: a function defined in another, and a function given as a value, whose result is a bool there; an `object` tested for an Enum.
 - A `T | None` as a condition (`if x:`, `not x`, `x and x.n`): not None, and then the T's own truth
   (an object without `__bool__` and `__len__` is true). Where it holds `x` is a T, as mypy narrows
   it; where it does not, it is still a `T | None`. A union with more members is no condition yet.
@@ -1353,7 +1362,7 @@ program prints.
 | Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |
-| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already | `TypeGuard`, `TypeIs`, a `cast` that nothing shows to hold, `reveal_type` |
+| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already, `TypeIs` | `TypeGuard`, a `cast` that nothing shows to hold, `reveal_type` |
 | Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `SimpleNamespace`, `MappingProxyType`, `new_class` |
 
 `assert_never(x)` is accepted where the tests before leave nothing of `x`: of a union, a `T | None`, a Literal, an Enum and a

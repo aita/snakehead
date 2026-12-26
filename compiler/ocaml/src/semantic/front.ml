@@ -3336,7 +3336,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Narrow.always_so := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Context.match_narrowing := []; Narrow.always_so := []; Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;

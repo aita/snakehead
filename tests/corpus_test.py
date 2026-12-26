@@ -443,6 +443,7 @@ PROGRAMS += [
     ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
     ("ownnames", "tests/modules/ownnames/ownnames.py", "tests/modules/ownnames/ownnames.py", []),
+    ("typeis", "tests/modules/typeis/typeis.py", "tests/modules/typeis/typeis.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):

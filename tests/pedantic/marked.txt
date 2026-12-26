@@ -497,3 +497,22 @@ def f(x: Any) -> None:
         case "a" | "%d": x % 5
         case _: pass
 f("a")
+=== type_is
+from typing import TypeIs
+def is_int(x: object) -> TypeIs[int]:
+    return isinstance(x, int)
+def is_pair(x: object, n: int) -> TypeIs[dict[str, Any]]:
+    return isinstance(x, dict) and len(x) == n
+def is_known(x: object) -> bool:
+    return isinstance(x, int)
+def f(x: Any, y: Any) -> None:
+    if is_int(x):
+        print(x + 1)
+    elif is_pair(x, 2) and not is_int(y):
+        print(x["a"] is None)
+        y + 1  #! unchecked-any
+    else:
+        x + 2  #! unchecked-any
+    if is_known(y):
+        y + 1  #! unchecked-any
+f(1, 2)

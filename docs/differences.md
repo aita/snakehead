@@ -205,6 +205,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
+- A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
+  tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
+  function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
+  long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -460,7 +464,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
   `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
   and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
-  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()`, a function of a `TypeIs[T]` or a pattern tested on
   every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
   operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
   by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`

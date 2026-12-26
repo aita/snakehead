@@ -1,0 +1,84 @@
+snakehead-sourcemap 1
+file type_is_dynamic.cppm type_is_dynamic.py
+120 9 class Animal:
+132 14 class Dog(Animal):
+143 53 class Reader:
+file type_is_dynamic.impl.cpp type_is_dynamic.py
+27 10 def __init__(self, name: str) -> None:
+29 11 self.name = name
+33 15 def bark(self) -> str:
+35 16 return self.name + " barks"
+39 54 def __init__(self, v: int | str) -> None:
+41 55 self.v = v
+45 57 def is_text(self, x: object) -> TypeIs[str]:
+49 58 return isinstance(x, str)
+f 46 50 57 is_text
+53 61 def is_int(x: object) -> TypeIs[int]:
+57 62 return isinstance(x, int)
+f 54 58 61 is_int
+62 24 def is_str(x: object) -> TypeIs[str]:
+66 26 return isinstance(x, str)
+f 63 67 24 is_str
+70 29 def is_number(x: object) -> TypeIs[int | float]:
+74 30 return isinstance(x, (int, float))
+f 71 75 29 is_number
+78 33 def is_short(x: object) -> TypeIs[str]:
+83 34 return isinstance(x, str) and len(x) < 4
+f 79 89 33 is_short
+92 37 def is_dog(a: Animal | None) -> TypeIs[Dog]:
+94 38 return isinstance(a, Dog)
+98 41 def is_nothing(x: object) -> TypeIs[None]:
+100 42 return x is None
+104 45 def is_list(x: object) -> TypeIs[list[Any]]:
+108 46 return isinstance(x, list)
+f 105 109 45 is_list
+112 49 def is_color(x: Color | str) -> "TypeIs[Color]":
+114 50 return isinstance(x, Color)
+118 65 def union(x: int | str | None) -> str:
+122 66 if is_str(x):
+123 67 return x.upper()
+125 68 if is_nothing(x):
+126 69 return "nothing"
+129 70 return str(x + 1)
+f 119 132 65 union
+135 73 def object_(x: object) -> str:
+141 74 if is_str(x) and len(x) > 1:
+145 75 return x.lower()
+151 76 if is_list(x):
+153 77 return str(len(x))
+159 78 if is_number(x):
+161 79 return "number"
+163 80 return "other"
+f 136 164 73 object_
+167 83 def animal(a: Animal | None) -> str:
+171 84 if not is_dog(a):
+172 85 return "no dog"
+175 86 return a.bark()
+f 168 176 83 animal
+179 89 def color(c: Color | str) -> str:
+183 90 return c.name if is_color(c) else c
+f 180 184 89 color
+187 93 def short(x: int | str) -> str:
+192 94 return "short" if is_short(x) else "long or int"
+f 188 195 93 short
+198 97 def main() -> None:
+213 98 print(union("a"), union(4), union(None))
+225 99 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
+236 100 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
+243 101 print(color(Color.RED), color("green"))
+249 102 xs: list[int | str] = [1, "a", 2, "b"]
+255 103 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
+276 104 y: int | str = xs[1]
+277 105 b = is_str(y) and y == "a"
+279 106 print(b, is_str(y), short("abc"), short(1), short("long text"))
+291 107 i = 0
+292 108 v: int | str = "x"
+293 109 while is_str(v):
+294 110 i += 1
+295 111 v = v + "x" if i < 4 else i
+298 112 print(v)
+299 113 assert is_number(v)
+303 114 print(v, Reader.is_int(x=3))
+f 199 305 97 main
+308 117 main()
+f 309 313 1 <module>

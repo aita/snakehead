@@ -1,0 +1,21 @@
+Animal.__init__: noraise; noalloc
+Dog.bark: noraise; may allocate: line 15 allocates a str
+is_str: noraise; noalloc
+is_number: noraise; noalloc
+is_short: may raise TypeError, AttributeError; noalloc
+is_dog: noraise; noalloc
+is_nothing: noraise; noalloc
+is_list: noraise; noalloc
+is_color: noraise; noalloc
+Reader.__init__: noraise; noalloc
+Reader.is_text: noraise; noalloc
+Reader.is_int: noraise; noalloc
+Reader.shown: may raise TypeError; may allocate: line 66 allocates a str
+union: noraise; may allocate: line 72 allocates a str
+object_: may raise TypeError, AttributeError; may allocate: line 80 allocates a str
+animal: may raise TypeError; may allocate: line 91 calls Dog.bark, which allocates a str (line 15)
+color: noraise; may allocate: line 95 allocates a str
+short: may raise TypeError, AttributeError; may allocate: line 99 allocates a str
+main: may raise TypeError, AttributeError, AssertionError; may allocate: line 103 calls union, which allocates a str (line 72)
+$init: may raise TypeError, AttributeError, AssertionError; may allocate: line 123 calls main, which calls union, which allocates a str (line 72)
+$start: may raise TypeError, AttributeError, AssertionError; may allocate: line 123 calls $init, which calls main, which calls union, which allocates a str (line 72)

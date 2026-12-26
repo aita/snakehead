@@ -805,6 +805,11 @@ let all_of (c : cls) (d : cls) = List.exists (fun k -> generic_of k == d) (c :: 
 let always_so : (expr * int) list ref = ref []
 let always (c : expr) (x : expr) = Option.iter (fun key -> always_so := (c, key) :: !always_so) (base_key x); c
 
+(* The calls that a test of their argument's type follows (Check.told), with the test: what it narrows, they do *)
+let told_by : (expr * expr) list ref = ref []
+(* The arguments of the calls that such a test stands for: given to a parameter, which the program checked no longer shows *)
+let told_of : expr list ref = ref []
+
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
 let rec narrowings_of fs (c : expr) =
@@ -833,6 +838,7 @@ let rec narrowings_of fs (c : expr) =
     (side inn, side (fun p -> not (inn p))) in
   let split x id ts m = split_in x id ts [ m ] in
   match c.e with
+  | Comp _ when List.mem_assq c !told_by -> narrowings_of fs (List.assq c !told_by)
   | Bool true when List.mem_assq c !always_so -> ([], [ nothing_left (List.assq c !always_so) ])
   | IsNone (({ ty = TClass _; _ } as x), false) when base_key x <> None -> ([], [ nothing_left (Option.get (base_key x)) ])
   | IsNone (({ ty = TOptional t; _ } as x), is) when narrow_key x <> None ->

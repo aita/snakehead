@@ -551,6 +551,12 @@ let is_never menv (e : A.expr) = match e.desc with
   | A.Name (("Never" | "NoReturn") as n) -> Hashtbl.find_opt menv.globals n = Some (GTyping n)
   | _ -> false
 
+(* The T of a result TypeIs[T] *)
+let rec type_is_of menv (r : A.expr) = match r.desc with
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, t) when Hashtbl.find_opt menv.globals "TypeIs" = Some (GTyping "TypeIs") -> Some t
+  | A.Constant (A.Str s) when String.starts_with ~prefix:"TypeIs" s -> type_is_of menv (W.parse_string_annotation r.loc s)
+  | _ -> None
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   match e.desc with
@@ -559,6 +565,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
   | A.Name "NoneType" when of_typing "NoneType" -> TNone
   | A.Name n when is_never menv e -> error e.loc "%s is supported as a function's result alone yet" n
+  | A.Name "TypeIs" when of_typing "TypeIs" -> error e.loc "TypeIs needs the type it tells of: TypeIs[T]"
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, _) when of_typing "TypeIs" ->
+    error e.loc "TypeIs[T] is supported as the whole result of a function alone (it tells of the argument)"
   (* (a type checker refuses the writes) *)
   | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, t) when of_typing "ReadOnly" -> ann_ty menv t
   (* (abs() of a number is of its own type) *)

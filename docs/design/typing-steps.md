@@ -1,13 +1,13 @@
 # Typing that 0.4 still lacks
 
-**Status: decided** (2026-12-26); step 1 is built. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
+**Status: decided** (2026-12-26); steps 1 and 2 are built. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
 properties in a Protocol, `TypeIs`. Each is refused today with a message; what is said of today was tried on the compiler of
 2026-12-26. Sizes are estimates: S, M, L as in [pedantic.md](pedantic.md), section 7.
 
 | Order | What | Today | Size | Needs |
 |---|---|---|---|---|
 | 1 | (built) A property in a Protocol | | S to M | nothing |
-| 2 | `TypeIs` | `from typing import TypeIs is not supported yet` | S | nothing |
+| 2 | (built) `TypeIs` | | S | nothing |
 | 3 | Generic Protocols, given their argument: `Source[int]`; `io.Reader` and its kin | `a generic Protocol is not supported yet` | M | 1 |
 | 4 | A second exception class among the bases | `multiple inheritance is not supported` | M or L | the trial in section 4 |
 | 5, if there is room | The argument inferred: `def first[T](s: Source[T]) -> T` | as 3 | M | 3 |
@@ -30,11 +30,11 @@ subclass's type is right there too, where a Protocol's attribute asks for the sa
 mypy believes the function: `def is_str(x: object) -> TypeIs[str]` that returns the wrong answer gives code a value of another type.
 Here that would be a wrong read of memory, so the answer is not believed alone:
 
-- Where the body is one `return` of a test that narrows (`isinstance(x, str)`, `x is None`, `and`/`or` of them) to exactly that type,
+- Where the body is one `return` of a test that narrows (`isinstance(x, str)`, `x is None`, an `or` of them) to exactly that type,
   the call narrows as the test does, and nothing is added.
 - Otherwise the branch it narrows tests the type as `isinstance` does, both where the answer is true and where it is false, and
   raises a `TypeError` that names the function. CPython goes on there: a difference, for programs whose function is wrong, and a line
-  in differences.md. Dynamic code is not narrowed by it, so nothing is tested there. `--pedantic` counts it as a test of an `Any`.
+  in differences.md. Dynamic code is narrowed by the first kind alone, which adds nothing, so nothing is tested there. `--pedantic` counts it as a test of an `Any`.
 - A type that no test can show when the program runs (`TypeIs[list[str]]` of a `list[object]`) is refused, with a message that says why.
 
 `TypeGuard` narrows only where it is true and may name an unrelated type. It is not in item 7; the second rule would serve it.

@@ -2074,6 +2074,8 @@ PARTIAL_CALLS = {"list", "dict", "set"}
 
 # programs whose hints are what they test, or whose functions only the runtime calls: no inference is asked of them
 NOT_ASKED = {
+    "tests/cases/type_is.py": "a result TypeIs[T] is only written, and what it narrows needs the hints of the unions",
+    "tests/cases/type_is_dynamic.py": "as type_is.py",
     "tests/corpus/dunder_raises.py": "special methods that raise, each called by an operator or by the runtime alone",
 }
 
