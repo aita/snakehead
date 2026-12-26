@@ -2207,7 +2207,18 @@ let overrides classes =
   List.iter (fun (m : meth) -> m.mvirtual <- false; m.moverrides <- []) !loose_methods;
   if !Dynamic.found_more then raise Class_consts.Load_again
 
+(* A class below one with an __init_subclass__ that Dynamic.subclass_hooks has not seen by the names of its bases *)
+let hooks_called classes =
+  if Hashtbl.length Dynamic.hooked > 0 then
+    List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+        let hooked (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && Hashtbl.find_opt Dynamic.hooked k.cname = Some None in
+        let rec above (k : cls) = match k.base with Some b -> hooked (generic_of b) || above (generic_of b) | None -> false in
+        if above cls && not (Hashtbl.mem Types.dynamic_mods cls.cmod && Hashtbl.mem Dynamic.hooked cls.cname) then
+          error s.sloc "class %s: the __init_subclass__ of a class above it is called only where its base is written by the name of its class statement, in dynamic code" cls.cname)
+      classes
+
 let overrides classes =
+  if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)
   try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again

@@ -1,0 +1,122 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+37 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+83 161 kwds = {}
+91 162 for part in keywords:
+102 163 for key in part:
+110 164 if key in kwds:
+115 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+126 166 kwds[key] = part[key]
+132 167 values = list(defaults)
+133 168 have = [c == "1" for c in given]
+146 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+169 170 for i, value in zip(positional, args):
+179 171 values[i] = value
+180 172 have[i] = True
+191 173 if "*" in kinds:
+195 174 values[kinds.index("*")] = tuple(args[len(positional):])
+210 175 elif len(args) > len(positional):
+214 176 least = len([i for i in positional if given[i] == "0"]) + 1
+231 177 most = len(positional) + 1
+235 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+253 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+265 180 rest = {}
+278 181 for key in kwds:
+283 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+314 183 if at:
+318 184 if at[0] in positional[:len(args)]:
+328 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+338 186 values[at[0]] = kwds[key]
+342 187 have[at[0]] = True
+350 188 elif "K" in kinds:
+354 189 rest[key] = kwds[key]
+358 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+372 192 if "K" in kinds:
+376 193 values[kinds.index("K")] = rest
+380 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+389 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+427 196 if missing:
+431 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+463 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+482 199 return values
+file dynamic_init_subclass.cppm dynamic_init_subclass.py
+26 4 class Runner:
+39 9 class RA(Runner): pass
+47 10 class RB(Runner):
+58 12 class RC(RB): pass
+66 16 class Shape:
+78 20 class Sq(Shape):
+93 24 class Ci(Shape):
+108 33 class Tagged:
+119 41 class T1(Tagged, tag="one"):
+127 45 class T2(Tagged):
+139 51 class T3(T2, tag="three"):
+g 181
+182 51 class T3(T2, tag="three"):
+g 185
+186 51 class T3(T2, tag="three"):
+g 207
+208 51 class T3(T2, tag="three"):
+g 228
+229 51 class T3(T2, tag="three"):
+g 252
+253 51 class T3(T2, tag="three"):
+g 255
+256 51 class T3(T2, tag="three"):
+g 279
+280 51 class T3(T2, tag="three"):
+g 282
+283 51 class T3(T2, tag="three"):
+g 303
+304 51 class T3(T2, tag="three"):
+g 340
+341 51 class T3(T2, tag="three"):
+file dynamic_init_subclass.impl.cpp dynamic_init_subclass.py
+25 11 def run(self): return "b!"
+31 18 def __init_subclass__(cls):
+39 19 cls.kinds[cls.kind] = cls
+f 32 45 18 __init_subclass__
+48 22 def __init__(self, s): self.s = s
+54 23 def area(self): return self.s ** 2
+f 55 62 23 area
+65 26 def __init__(self, r): self.r = r
+71 27 def area(self): return 3 * self.r
+f 72 78 27 area
+81 46 def __init_subclass__(cls, /, **kw):
+93 47 super().__init_subclass__(**kw)
+113 48 print("below T2", cls.__name__, sorted(kw))
+f 82 120 46 __init_subclass__
+123 5 def __init_subclass__(cls, **kwargs):
+133 6 super().__init_subclass__(**kwargs)
+150 7 registry[cls.__name__] = cls
+f 124 154 5 __init_subclass__
+157 8 def run(self): return type(self).__name__
+f 158 162 8 run
+165 36 def __init_subclass__(cls, tag=None, **kw):
+177 37 super().__init_subclass__(**kw)
+193 38 Tagged.tags.append((cls.__name__, tag))
+f 166 197 36 __init_subclass__
+200 28 def make(k, *a): return Shape.kinds[k](*a)
+f 201 214 28 make
+217 0 
+234 3 registry = {}
+236 9 class RA(Runner): pass
+237 10 class RB(Runner):
+238 12 class RC(RB): pass
+240 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
+261 17 kinds = {}
+264 21 kind = "sq"
+266 20 class Sq(Shape):
+267 25 kind = "ci"
+269 24 class Ci(Shape):
+271 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
+287 34 tags = []
+289 42 x = 1
+292 41 class T1(Tagged, tag="one"):
+295 45 class T2(Tagged):
+297 51 class T3(T2, tag="three"):
+300 55 print(Tagged.tags)
+f 218 301 1 <module>
+305 0 

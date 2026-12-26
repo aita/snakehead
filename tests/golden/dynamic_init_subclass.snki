@@ -1,0 +1,30 @@
+snakehead-interface 1
+module dynamic_init_subclass (dynamic_init_subclass.py)
+imports _dyn_builtins
+class Runner: heap
+  def _snk_init_subclass_Runner(_dyn_kwargs: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_kwargs
+  def run() -> str: virtual; may raise RecursionError; may allocate; overridden in dynamic_init_subclass.RB
+class RA(Runner): heap
+class RB(Runner): heap
+  def run() -> str: noalloc
+class RC(RB): heap
+class Shape: heap
+  def _snk_init_subclass_Shape() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Sq(Shape): heap
+  field s: Any
+  def __init__(s: Any) -> None: noalloc; escapes s
+  def area() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Ci(Shape): heap
+  field r: Any
+  def __init__(r: Any) -> None: noalloc; escapes r
+  def area() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def make(k: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k, _dyn_a
+class Tagged: heap
+  def _snk_init_subclass_Tagged(tag: Any, _dyn_kw: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes tag, _dyn_kw
+class T1(Tagged): heap
+class T2(Tagged): heap
+  def _snk_init_subclass_T2(_dyn_kw: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes _dyn_kw
+class T3(T2): heap
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 63086c4736f4953588a7a4a2e8c21357

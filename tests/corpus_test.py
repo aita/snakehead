@@ -233,6 +233,7 @@ PROGRAMS += [
     ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
+    ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
     ("dynamic_statistics_ints", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),

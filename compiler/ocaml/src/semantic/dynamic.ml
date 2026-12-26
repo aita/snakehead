@@ -878,6 +878,70 @@ let cached_properties (body : A.stmt list) =
     | _ -> [ Ast_walk.map_blocks (List.concat_map (stmt ~in_class:false)) s ] in
   if !named = [] && !modules = [] then body else List.concat_map (stmt ~in_class:false) body
 
+(* The __init_subclass__ of a class, as a class method under a name of its own, which a statement after the def of each class below calls:
+
+       class Plugin:                              class Plugin:
+           def __init_subclass__(cls, **k):           @classmethod
+               super().__init_subclass__( **k)         def _snk_init_subclass_Plugin(cls, **k): (an error if k is not empty)
+       class A(Plugin, name="a"): ...             class A(Plugin): ...
+                                                  A._snk_init_subclass_Plugin(name="a")
+
+   The classes are known by their names, in every module of the program (the load after the one that finds them): Decl refuses a class
+   that is below one without its name saying so. Lifetime of [hooked]: one program. *)
+let hooked : (string, string option) Hashtbl.t = Hashtbl.create 4   (* a class: its base's name, None for its own hook *)
+let hook_name c = "_snk_init_subclass_" ^ c
+let subclass_hooks ~std (body : A.stmt list) =
+  let base_name (e : A.expr) = match e.desc with A.Name n | A.Attribute (_, n) -> Some n | _ -> None in
+  let is_hook (s : A.stmt) = match s.s with A.FunctionDef { fname = "__init_subclass__"; _ } -> true | _ -> false in
+  (* the hook that classes below [n] run *)
+  let rec hook n = match Hashtbl.find_opt hooked n with
+    | Some None -> Some n
+    | Some (Some b) -> hook b
+    | None -> None in
+  let note n v = if not (Hashtbl.mem hooked n) then (Hashtbl.replace hooked n v; found_more := true) in
+  let rec find (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      if List.exists is_hook c.cbody then note c.cname None
+      else Option.iter (fun b -> note c.cname (Some b)) (List.find_opt (fun b -> hook b <> None) (List.filter_map base_name c.bases));
+      List.iter find c.cbody
+    | A.ImportFrom (_, names, _) ->
+      List.iter (fun (a : A.alias) -> match a.asname with Some n when n <> a.aname && hook a.aname <> None -> note n (Some a.aname) | _ -> ()) names
+    | _ -> List.iter (List.iter find) (Ast_walk.blocks s) in
+  if not std then List.iter find body;
+  if std || Hashtbl.length hooked = 0 then body
+  else
+    let above (c : A.classdef) = List.find_map hook (List.filter_map base_name c.bases) in
+    let super_call up (s : A.stmt) = match s.s with
+      | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init_subclass__"); _ }, args, kws); _ } as e) ->
+        let at desc = A.mk desc e.loc in
+        (match up with
+         | Some b -> { s with s = A.Expr (at (A.Call (at (A.Attribute (at (A.Call (at (A.Name "super"), [], [])), hook_name b)), args, kws))) }
+         | None when args = [] && kws = [] -> { s with s = A.Pass }
+         | None ->
+           let given = at (A.Call (at (A.Name "dict"), [], kws)) in
+           let text = at (A.BinOp (at (A.Attribute (at (A.Name "cls"), "__name__")), A.Add, at (A.Constant (A.Str ".__init_subclass__() takes no keyword arguments")))) in
+           { s with s = A.If (given, [ { s with s = A.Raise (Some (at (A.Call (at (A.Name "TypeError"), [ text ], []))), None) } ], []) })
+      | _ -> s in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.ClassDef c ->
+        let up = above c in
+        let method_ (b : A.stmt) = match b.s with
+          | A.FunctionDef f when is_hook b ->
+            let ds = List.filter (fun (d : A.expr) -> d.desc <> A.Name "classmethod") f.decorators in
+            Ctxmgr.name_source (hook_name c.cname) b.sloc.line f.fname;
+            let rec deep b = List.map (fun s -> super_call up (Ast_walk.map_blocks deep s)) b in
+            { b with s = A.FunctionDef { f with fname = hook_name c.cname; decorators = A.mk (A.Name "classmethod") b.sloc :: ds; body = deep f.body } }
+          | _ -> b in
+        let keywords = if up = None then c.keywords else List.filter (fun (k : A.keyword) -> k.arg = Some "metaclass") c.keywords in
+        let after = { s.sloc with col = s.sloc.col + 1 } in   (* (the class statement's line, as CPython's traceback has it; no other statement's place) *)
+        let e desc = A.mk desc after in
+        { s with s = A.ClassDef { c with keywords; cbody = List.concat_map stmt (List.map method_ c.cbody) } }
+        :: (match up with
+            | Some b -> [ { A.sloc = after; s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name c.cname), hook_name b)), [], c.keywords))) } ]
+            | None -> [])
+      | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
+    List.concat_map stmt body
+
 (* A method under a decorator of the program's, or of a module: an attribute of the class, the decorator's result, and the method under
    a name of its own that the function given to the decorator calls:
 
@@ -1495,7 +1559,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods body)))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) body))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
