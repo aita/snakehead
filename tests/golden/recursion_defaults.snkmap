@@ -24,10 +24,10 @@ f 61 91 11 grown
 f 95 110 15 swapped
 113 26 def main():
 123 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 114 144 26 main
-147 0 
-153 11 def grown(xs, acc=()):
-f 148 155 1 <module>
-159 0 
-178 26 def main():
-183 31 main()
+f 114 155 26 main
+158 0 
+164 11 def grown(xs, acc=()):
+f 159 166 1 <module>
+170 0 
+189 26 def main():
+194 31 main()

@@ -45,28 +45,28 @@ f 118 137 24 get
 140 24 def get(cls):
 146 55 def main():
 155 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
-161 57 Counter.reset()
-162 58 print(Counter.total, Counter.label)
-165 59 print(Single.get() is Single.get(), type(Single._one).__name__)
-174 60 Registry.add(1)
-175 61 Shares.add(2)
-176 62 Own.add(3)
-178 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
-187 64 try:
-188 65 Own.missing()
-l 188 189
-191 67 print(e)
-l 190 193
-f 147 194 55 main
-197 0 
-214 6 total = 0
-216 7 label = "c"
-218 21 _one = None
-221 31 entries = {}
-224 32 tag = "R"
-226 48 tag = "S"
-229 52 entries = {}
-f 198 233 1 <module>
-237 0 
-256 55 def main():
-261 71 main()
+163 57 Counter.reset()
+164 58 print(Counter.total, Counter.label)
+167 59 print(Single.get() is Single.get(), type(Single._one).__name__)
+176 60 Registry.add(1)
+177 61 Shares.add(2)
+178 62 Own.add(3)
+180 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
+191 64 try:
+192 65 Own.missing()
+l 192 193
+195 67 print(e)
+l 194 197
+f 147 198 55 main
+201 0 
+218 6 total = 0
+220 7 label = "c"
+222 21 _one = None
+225 31 entries = {}
+228 32 tag = "R"
+230 48 tag = "S"
+233 52 entries = {}
+f 202 237 1 <module>
+241 0 
+260 55 def main():
+265 71 main()

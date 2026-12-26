@@ -17,6 +17,6 @@ f 26 30 6 note
 f 34 44 11 note
 47 15 def main():
 56 16 ys = [3, 1, 2]
-58 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
-67 18 print([Sub().note(), Sub().note()])
-f 48 73 15 main
+59 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
+74 18 print([Sub().note(), Sub().note()])
+f 48 80 15 main

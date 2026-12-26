@@ -440,12 +440,7 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
         // L219: raise OverflowError("leaf_size is too large")
         SNK_RAISE(py::exception_with<OverflowError>(py::box(str("leaf_size is too large"))), 219);
     }
-    if (node_offset >
-            (big
-            ? (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())
-            : Int(std::int64_t{281474976710655}))) {
+    if (py::rshift(py::rshift(node_offset, big ? Int(32) : Int(16)), Int(32)) > 0) {
         // L221: raise OverflowError("node_offset is too large")
         SNK_RAISE(py::exception_with<OverflowError>(py::box(str("node_offset is too large"))), 221);
     }
