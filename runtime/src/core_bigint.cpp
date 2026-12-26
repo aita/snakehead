@@ -1565,6 +1565,66 @@ snk_int_result snk_int_from_digits(const char* text, size_t size, int base, bool
     return done(settle(cell, negative ? -1 : 1, z, n));
 }
 
+// (two's complement: a negative value's magnitude is its bytes inverted, plus one)
+snk_int_result snk_int_from_bytes(const char* data, size_t size, bool little, bool is_signed)
+{
+    if (size > (SIZE_MAX - shift) / 8)
+        snk_rt_out_of_memory();
+    const bool negative = is_signed && size > 0 && low::load<uint8_t>(data, little ? size - 1 : 0) >= 0x80;
+    const size_t room = (size * 8 + shift - 1) / shift;
+    digit small[stack_digits];
+    snk_big* cell = room > stack_digits ? new_cell(room) : nullptr;
+    digit* z = cell != nullptr ? digits_of(cell) : small;
+    size_t n = 0;
+    twodigits accum = 0;
+    int accumbits = 0;
+    twodigits carry = negative ? 1 : 0;
+    for (size_t i = 0; i < size; ++i) {
+        twodigits part = low::load<uint8_t>(data, little ? i : size - 1 - i);
+        if (negative) {
+            part = (part ^ 0xFF) + carry;
+            carry = part >> 8;
+            part &= 0xFF;
+        }
+        accum |= part << accumbits;
+        accumbits += 8;
+        if (accumbits >= shift) {
+            put(z, n, static_cast<digit>(accum & digit_mask));
+            ++n;
+            accum >>= shift;
+            accumbits -= shift;
+        }
+    }
+    if (accumbits != 0) {
+        put(z, n, static_cast<digit>(accum));
+        ++n;
+    }
+    return done(settle(cell, negative ? -1 : 1, z, n));
+}
+
+void snk_int_to_bytes(snk_word a, bool little, char* out, size_t size)
+{
+    const view v = view_of(a);
+    const span m = view_span(v.d, v.small, v.n);
+    const twodigits flip = v.sign < 0 ? 0xFF : 0;
+    twodigits carry = v.sign < 0 ? 1 : 0;
+    twodigits accum = 0;
+    int accumbits = 0;
+    size_t i = 0;
+    for (size_t at = 0; at < size; ++at) {
+        if (accumbits < 8 && i < m.n) {
+            accum |= static_cast<twodigits>(get(m.d, i)) << accumbits;
+            accumbits += shift;
+            ++i;
+        }
+        const twodigits part = ((accum & 0xFF) ^ flip) + carry;
+        carry = part >> 8;
+        low::store<char>(out, little ? at : size - 1 - at, static_cast<char>(part & 0xFF));
+        accum >>= 8;
+        accumbits = accumbits > 8 ? accumbits - 8 : 0;
+    }
+}
+
 snk_int_result snk_int_from_double(double x)
 {
     if (is_nan(x))
