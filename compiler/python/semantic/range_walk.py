@@ -520,9 +520,9 @@ class Walk:
             case Compare() | Chain() | BoolOp() | Not():
                 self.cond(facts, x)
                 return self.by_type(x)
-            case Field(o, f, c):
+            case Field(o, f, owner):
                 self.expr(facts, o)
-                known = self.field_range(c, f) if x.ty == TInt() else None
+                known = self.field_range(owner, f) if x.ty == TInt() else None
                 return self.by_type(x) if known is None else self.fixed(known)
             case Index() | ToFloat():  # (an index is read as one: no conversion)
                 self.each(facts, children(x))
@@ -804,10 +804,10 @@ class Walk:
                 self.expr(facts, o)
                 self.expr(facts, k)
                 self.plain(facts, x)
-            case AugField(o, f, op, x, c):
+            case AugField(o, f, op, x, owner):
                 self.expr(facts, o)
                 i = self.expr(facts, x)
-                known = self.field_range(c, f)
+                known = self.field_range(owner, f)
                 if known is not None:
                     # (every value stored is inside the field's own range)
                     r = self.ranges.meet(self.ranges.binop(op, known, i.range, None), known)

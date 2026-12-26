@@ -62,7 +62,19 @@ from hir.hir import (
 )
 from hir.type_ops import field_owner
 from semantic.effects import FOLDING, Effects
-from semantic.range_walk import MAX_OF, MIN_OF, OPPOSITE, TURNED, Analysis, Fact, cut, defined_ids, factable, has_break
+from semantic.range_walk import (
+    MAX_OF,
+    MIN_OF,
+    OPPOSITE,
+    TURNED,
+    Analysis,
+    Fact,
+    FieldRange,
+    cut,
+    defined_ids,
+    factable,
+    has_break,
+)
 from semantic.ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, higher, less, lower, no_range
 
 Key = tuple[str, str, str]  # a field: its class's module, its class, its name
@@ -83,6 +95,18 @@ class Body:
 def key(c: Cls, f: FieldRec) -> Key | None:
     g = field_owner(c, f.name)
     return None if g is None else (g.module, g.name, f.name)
+
+
+def place_in(known: dict[Key, Kept], c: Cls, f: FieldRec) -> Key | None:
+    if f.ty != TInt():
+        return None
+    k = key(c, f)
+    return k if k is not None and k in known else None
+
+
+def held_in(known: dict[Key, Kept], c: Cls, f: FieldRec) -> Range | None:
+    k = place_in(known, c, f)
+    return None if k is None else known[k].held
 
 
 def named_object(o: Expr) -> int | None:
@@ -209,22 +233,15 @@ class Written:
         self.follow = follow
         self.known = known
         self.out: dict[Key, Kept] = {}
-        found = Analysis(
-            ranges, effects.program.enums, lambda line, col: "", [q.var for q in body.params], body.body, self.held
-        )
+        params = [q.var for q in body.params]
+        held: FieldRange = lambda c, f: held_in(known, c, f)
+        found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, held)
         self.found = found.walk
         self.locals = {r.var.id: r.info.range for r in found.locals}
         self.whole(Env({}, {}), body.body)
 
     def place(self, c: Cls, f: FieldRec) -> Key | None:
-        if f.ty != TInt():
-            return None
-        k = key(c, f)
-        return k if k is not None and k in self.known else None
-
-    def held(self, c: Cls, f: FieldRec) -> Range | None:
-        k = self.place(c, f)
-        return None if k is None else self.known[k].held
+        return place_in(self.known, c, f)
 
     # -- what runs nothing of the program's and cannot raise --
 
@@ -252,8 +269,8 @@ class Written:
                 return v.forward_flag is None and not v.maybe_unbound
             case ConstRef(k):
                 return number(k.ty)
-            case Field(o, f, c):
-                return self.quiet_field(o, c, f)
+            case Field(o, f, owner):
+                return self.quiet_field(o, owner, f)
             case Arith(op, a, b):
                 if x.ty == TInt() and a.ty == TInt() and b.ty == TInt():
                     return self.whole_op(op, b) and self.quiet(a) and self.quiet(b)
@@ -276,9 +293,9 @@ class Written:
                 return self.quiet(c) and self.quiet(a) and self.quiet(b)
             case Widen(y):
                 return self.plain_storage(y.ty) and self.quiet(y)
-            case Call(CBuiltin(b), xs):
+            case Call(CBuiltin(made), xs):
                 known = ("snakehead::abs_int", MIN_OF, MAX_OF, "snakehead::Int")
-                if b.op != "runtime" or b.form != "function" or b.cpp not in known:
+                if made.op != "runtime" or made.form != "function" or made.cpp not in known:
                     return False
                 return all(number(y.ty) and self.quiet(y) for y in xs)
             case _:
@@ -371,8 +388,8 @@ class Written:
         match x.e:
             case Local(v) if factable(v):
                 return env.vars[v.id] if v.id in env.vars else None
-            case Field(o, f, c):
-                k = self.place(c, f)
+            case Field(o, f, owner):
+                k = self.place(owner, f)
                 return None if k is None else self.read(env, o, k)
             case Arith(op, a, b) if a.ty == TInt() and b.ty == TInt():
                 return q.binop(op, self.value(env, a), self.value(env, b), self.exponent(op, b))
@@ -382,12 +399,12 @@ class Written:
                 # (a call in a branch may store into what the test read)
                 t = self.cuts(env, c) if self.quiet(x) else Cuts(env, env)
                 return q.hull(self.value(t.holds, a), self.value(t.fails, b))
-            case Call(CBuiltin(b), args) if b.op == "runtime" and b.form == "function":
-                if b.cpp == "snakehead::abs_int" and len(args) == 1:
+            case Call(CBuiltin(made), args) if made.op == "runtime" and made.form == "function":
+                if made.cpp == "snakehead::abs_int" and len(args) == 1:
                     return q.abs(self.value(env, args[0]))
-                if b.cpp == MIN_OF and len(args) == 2:
+                if made.cpp == MIN_OF and len(args) == 2:
                     return q.min(self.value(env, args[0]), self.value(env, args[1]))
-                if b.cpp == MAX_OF and len(args) == 2:
+                if made.cpp == MAX_OF and len(args) == 2:
                     return q.max(self.value(env, args[0]), self.value(env, args[1]))
                 return None
             case _:
@@ -398,9 +415,9 @@ class Written:
         match x.e:
             case Local(v) if factable(v):
                 return env.with_var(v.id, r)
-            case Field(o, f, c) if self.follow:
+            case Field(o, f, owner) if self.follow:
                 named = named_object(o)
-                k = self.place(c, f)
+                k = self.place(owner, f)
                 return env if named is None or k is None else env.with_field(named, k, r)
             case _:
                 return env
@@ -505,14 +522,14 @@ class Written:
                     case _:
                         ids = [v.id for v in vs]
                         return self.renamed(ids, self.after(env, self.quiet(x)).without(ids))
-            case SetField(o, x, c, f):
+            case SetField(o, x, owner, f):
                 env = self.after(env, self.quiet(x) and self.quiet_object(o))
-                k = self.place(c, f)
+                k = self.place(owner, f)
                 return env if k is None else self.store(env, o, k, self.value(env, x))
-            case AugField(o, f, op, x, c):
+            case AugField(o, f, op, x, owner):
                 ints = f.ty == TInt() and x.ty == TInt()
-                env = self.after(env, ints and self.whole_op(op, x) and self.quiet(x) and self.quiet_field(o, c, f))
-                k = self.place(c, f)
+                env = self.after(env, ints and self.whole_op(op, x) and self.quiet(x) and self.quiet_field(o, owner, f))
+                k = self.place(owner, f)
                 if k is None:
                     return env
                 r = self.ranges.binop(op, self.read(env, o, k), self.value(env, x), self.exponent(op, x))

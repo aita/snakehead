@@ -87,8 +87,10 @@ class CppPrinter:
         self.dynamic = {m.name: True for m in p.modules if m.dynamic}
         self.fields = FieldRanges(shape.effects)
         self.out: list[str] = []
-        for (module, name, f), kept in sorted(self.fields.proven.items()):
-            self.out.append(f"field {module}.{name}.{f}: {bounds(kept.settled)}; {bounds(kept.held)}")
+        for at in sorted(self.fields.proven):
+            kept = self.fields.proven[at]
+            module, name, field = at
+            self.out.append(f"field {module}.{name}.{field}: {bounds(kept.settled)}; {bounds(kept.held)}")
 
     def expr(self, x: Expr, codes: list[str]) -> None:
         """Two hexadecimal digits: a bit for each answer."""
