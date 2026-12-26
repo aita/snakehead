@@ -11,6 +11,18 @@ open Hir
 open Context
 open Types
 
+(* Whether the class [c] of dynamic code has the class attribute [attr] itself, which a module variable holds *)
+let own_class_attr (c : cls) attr =
+  match Hashtbl.find_opt pctx.module_globals c.cmod with
+  | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
+  | None -> false
+
+(* (such an attribute hides what the exception holds, as a constant of the class does) *)
+let held_by_exception (c : cls) f =
+  let rec hides (c : cls) = own_class_attr c f || (match c.base with Some b -> hides b | None -> false) in
+  Builtins.held_by_exception c f && not (hides c)
+
+
 let error = Syntax.Diag.error
 
 (* Whether two signatures take and give the same types (an override keeps its base's). *)
@@ -179,7 +191,7 @@ let init_shape (c : cls) (body : A.stmt list) =
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
   (* (a property with a setter is no field: `self.x = v` calls a method on self) *)
-  let settable f = Builtins.held_by_exception c f || (match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false) in
+  let settable f = held_by_exception c f || (match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false) in
   let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) when not (settable f) -> Some f | _ -> None in
   (* the targets a statement assigns, in order: those of `a = b = v` and the leaves of
      `self.x, (self.y, z) = v` too *)
@@ -216,7 +228,7 @@ let init_shape (c : cls) (body : A.stmt list) =
   (match super_at with Some k when k > !last -> last := k | _ -> ());
   let rec uses_self (e : A.expr) =
     match e.desc with
-    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f || Builtins.held_by_exception c f -> ()
+    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f || held_by_exception c f -> ()
     | A.Attribute (t, _) when type_self t -> ()   (* its class *)
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)

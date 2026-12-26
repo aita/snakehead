@@ -49,8 +49,7 @@ Any ObjectDict::_snk_held()
     Any d = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, d, (Any) comp, (Any) name, (Iterator<Any>*) generator_1,
                     (Any) tmp_2);
-    d = py::dyn::run(py::dyn::Op(49), "vars", {this->_snk_of, py::box(str("Partly "))});
-            SNK_KEEP(d); SNK_CHECK(16);
+    d = py::dyn::run(py::dyn::Op(49), "vars", {this->_snk_of});  SNK_KEEP(d); SNK_CHECK(16);
     // L17: return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a
     //         cached_property's value by its own name)
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK(17);

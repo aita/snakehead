@@ -223,6 +223,7 @@ void of_the_base()
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_add_note_1{"add_note"};
+    static constinit const py::dyn::Site site_add_note_2{"add_note"};
     static constinit const py::dyn::Site site_value_2{"value"};
     static constinit const py::dyn::Site site_errno_2{"errno"};
             SNK_ROOTS((Below*) e, (str) tmp_1, (Any) name, (Any) v, (Any) tmp_2, (Any) tmp_3,
@@ -329,7 +330,7 @@ void of_the_base()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
     py::dyn::setattr(site_add_note_1, py::box(e), tmp_11);  SNK_CHECK_GC(113);
-    py::exception_add_note(e, "n");  SNK_GC();
+    py::dyn::callmethod(site_add_note_2, py::box(e), {py::box(str("n"))});  SNK_CHECK_GC(114);
     // L115: print(e.value, e.errno, sorted(vars(e)))
     Any held115 = py::dyn::getattr(site_value_2, py::box(e));  SNK_KEEP(held115); SNK_CHECK_GC(115);
     Any held115_2 = py::dyn::getattr(site_errno_2, py::box(e));
@@ -424,6 +425,7 @@ void of_an_end()
     static constinit const py::dyn::Site site_code_3{"code"};
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_code_4{"code"};
+    static constinit const py::dyn::Site site_code_5{"code"};
     static constinit const py::dyn::Site site_args_3{"args"};
     static constinit const py::dyn::Site site_args_4{"args"};
     static constinit const py::dyn::Site site_args_5{"args"};
@@ -462,9 +464,9 @@ void of_an_end()
     Any held141_4 = ::snk::_dyn_vars::object_dict(x);  SNK_KEEP(held141_4); SNK_CHECK(141);
     py::print_in_turn(held141, held141_2, held141_3, held141_4);  SNK_CHECK_GC(141);
     Coded* c = py::exception_with<Coded>(py::box(Int(1)));  SNK_KEEP(c); SNK_GC();
-    py::exception_set_value(c, 0, py::box(Int(7)));  SNK_GC();
+    py::dyn::setattr(site_code_4, py::box(c), py::box(Int(7)));  SNK_CHECK_GC(143);
     // L144: print(c.code, Coded.code, vars(c))
-    Any held144 = py::dyn::getattr(site_code_4, py::box(c));  SNK_KEEP(held144); SNK_CHECK_GC(144);
+    Any held144 = py::dyn::getattr(site_code_5, py::box(c));  SNK_KEEP(held144); SNK_CHECK_GC(144);
     Any held144_2 = dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code;  SNK_KEEP(held144_2);
     Any held144_3 = ::snk::_dyn_vars::object_dict(py::box(c));
             SNK_KEEP(held144_3); SNK_CHECK_GC(144);

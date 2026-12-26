@@ -156,91 +156,91 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 37 13 self._snk_d = {}
 44 15 def _snk_held(self):
 49 16 d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
-56 17 return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a cached_property's value by its own name)
-72 19 def _snk_named(self):
-77 21 return attributes_to_sort(self._snk_of)
-82 23 def __len__(self):
-89 24 return len(self._snk_named())
-98 26 def __iter__(self):
-105 27 return iter(self._snk_held())
-114 29 def __reversed__(self):
-121 30 return reversed(self._snk_held())
-130 32 def __contains__(self, key):
-137 33 return key in self._snk_named()
-146 35 def __eq__(self, other):
-158 36 if isinstance(other, ObjectDict):
-160 37 return self._snk_named() == other._snk_named()
-174 38 if type(other) is dict:
-179 39 return self._snk_named() == other
-188 40 return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
-208 42 def keys(self):
-216 43 return self._snk_held().keys()
-228 45 def values(self):
-236 46 return self._snk_held().values()
-248 48 def items(self):
-256 49 return self._snk_held().items()
-268 51 def get(self, key, default=None):
-276 52 return self._snk_named().get(key, default)
-289 54 def __setitem__(self, key, value):
-293 55 setattr(self._snk_of, key, value)
-297 57 def __delitem__(self, key):
-305 58 if key not in self._snk_named():
-313 59 raise KeyError(key)
-318 60 raise TypeError("removing an attribute through __dict__ is not supported by Snakehead yet: del x.name")
-326 62 def __getitem__(self, key):
-333 63 return self._snk_named()[key]
-342 65 def __repr__(self):
-350 66 return repr(self._snk_held())
-359 68 def __or__(self, other):
-367 69 return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
-387 71 def __ror__(self, other):
-394 72 return other | self._snk_held()
-403 74 def __ior__(self, other):
-410 75 self.update(other)
-413 76 return self
-418 78 def copy(self):
-425 79 return self._snk_held()
-433 81 def setdefault(self, key, default=None):
-438 82 d = self._snk_named()
-447 83 if key not in d:
-450 84 self[key] = default
-451 85 return default
-455 86 return d[key]
-460 88 def pop(self, key, *default):
-468 89 d = self._snk_named()
-478 90 if key not in d:
-483 91 if default:
-486 92 return default[0]
-490 93 raise KeyError(key)
-493 94 del self[key]
-495 95 return d[key]
-500 97 def popitem(self):
-506 98 d = self._snk_held()
-517 99 key, value = d.popitem()
-525 100 del self[key]
-526 101 return key, value
-530 103 def clear(self):
-535 104 for key in self._snk_named():
-550 105 del self[key]
-556 107 def update(self, other=None, /, **kwds):
-568 108 d = {}
-571 109 if other is not None:
-573 110 d.update(other._snk_held() if isinstance(other, DictBase) else other)
-588 111 d.update(kwds)
-592 112 for key in d:
-598 113 self[key] = d[key]
-605 116 def attributes_to_sort(of):
-610 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-613 118 d = _vars_in_any_order(of)
-616 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-632 122 def object_dict(of):
-638 123 if isinstance(of, type):
-643 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-646 125 _vars_in_any_order(of)   # (or its TypeError)
-650 126 if hasattr(type(of), "__slots__"):
-657 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-666 128 return ObjectDict(of)
-673 7 from _dyn_collections import DictBase
+55 17 return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a cached_property's value by its own name)
+71 19 def _snk_named(self):
+76 21 return attributes_to_sort(self._snk_of)
+81 23 def __len__(self):
+88 24 return len(self._snk_named())
+97 26 def __iter__(self):
+104 27 return iter(self._snk_held())
+113 29 def __reversed__(self):
+120 30 return reversed(self._snk_held())
+129 32 def __contains__(self, key):
+136 33 return key in self._snk_named()
+145 35 def __eq__(self, other):
+157 36 if isinstance(other, ObjectDict):
+159 37 return self._snk_named() == other._snk_named()
+173 38 if type(other) is dict:
+178 39 return self._snk_named() == other
+187 40 return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
+207 42 def keys(self):
+215 43 return self._snk_held().keys()
+227 45 def values(self):
+235 46 return self._snk_held().values()
+247 48 def items(self):
+255 49 return self._snk_held().items()
+267 51 def get(self, key, default=None):
+275 52 return self._snk_named().get(key, default)
+288 54 def __setitem__(self, key, value):
+292 55 setattr(self._snk_of, key, value)
+296 57 def __delitem__(self, key):
+304 58 if key not in self._snk_named():
+312 59 raise KeyError(key)
+317 60 raise TypeError("removing an attribute through __dict__ is not supported by Snakehead yet: del x.name")
+325 62 def __getitem__(self, key):
+332 63 return self._snk_named()[key]
+341 65 def __repr__(self):
+349 66 return repr(self._snk_held())
+358 68 def __or__(self, other):
+366 69 return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
+386 71 def __ror__(self, other):
+393 72 return other | self._snk_held()
+402 74 def __ior__(self, other):
+409 75 self.update(other)
+412 76 return self
+417 78 def copy(self):
+424 79 return self._snk_held()
+432 81 def setdefault(self, key, default=None):
+437 82 d = self._snk_named()
+446 83 if key not in d:
+449 84 self[key] = default
+450 85 return default
+454 86 return d[key]
+459 88 def pop(self, key, *default):
+467 89 d = self._snk_named()
+477 90 if key not in d:
+482 91 if default:
+485 92 return default[0]
+489 93 raise KeyError(key)
+492 94 del self[key]
+494 95 return d[key]
+499 97 def popitem(self):
+505 98 d = self._snk_held()
+516 99 key, value = d.popitem()
+524 100 del self[key]
+525 101 return key, value
+529 103 def clear(self):
+534 104 for key in self._snk_named():
+549 105 del self[key]
+555 107 def update(self, other=None, /, **kwds):
+567 108 d = {}
+570 109 if other is not None:
+572 110 d.update(other._snk_held() if isinstance(other, DictBase) else other)
+587 111 d.update(kwds)
+591 112 for key in d:
+597 113 self[key] = d[key]
+604 116 def attributes_to_sort(of):
+609 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+612 118 d = _vars_in_any_order(of)
+615 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+631 122 def object_dict(of):
+637 123 if isinstance(of, type):
+642 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+645 125 _vars_in_any_order(of)   # (or its TypeError)
+649 126 if hasattr(type(of), "__slots__"):
+656 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+665 128 return ObjectDict(of)
+672 7 from _dyn_collections import DictBase
 file dyn_exception_attributes.cppm dyn_exception_attributes.py
 43 6 class Plain(OSError):
 62 10 class WithInit(ValueError):
@@ -310,84 +310,84 @@ f 105 204 25 main
 206 113 e.add_note = lambda t: print("mine", t)
 f 207 214 113 <lambda>
 217 94 def of_the_base():
-234 95 e = Below(1)
-235 96 for i in range(2):
-238 97 e.args = ("changed", i)
-241 98 e.__cause__ = KeyError(i)
-242 99 e.__suppress_context__ = False
-243 100 show(e)
-245 101 print(repr(e.__cause__), e.__suppress_context__)
-248 102 e.free = i
-257 103 for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__", KeyError("k")), ("__traceback__", None)]:
-278 104 mark(e, name[:3] + name[3:], v)
-284 105 show(e)
-288 106 print(e.__cause__, repr(e.__context__), e.__suppress_context__)
-295 107 for name, v in [("args", 1), ("__cause__", 1), ("__context__", "c"), ("__traceback__", 1), ("__suppress_context__", 1)]:
-310 108 try:
-311 109 mark(e, name, v)
-l 311 312
-314 111 print(x)
-l 313 316
-319 112 e.value, e.errno = 3, 4  # (no names of a ValueError's)
-324 113 e.add_note = lambda t: print("mine", t)
-g 329
-330 113 e.add_note = lambda t: print("mine", t)
-332 114 e.add_note("n")
-334 115 print(e.value, e.errno, sorted(vars(e)))
-f 218 345 94 of_the_base
-348 118 def of_an_os_error():
-367 119 e = Plain("only")
-368 120 show(e)
-370 121 print(e.errno, e.strerror, e.filename)
-377 122 for name, v in [("errno", 5), ("strerror", "five"), ("filename2", "g"), ("filename", None), ("filename", "f")]:
-388 123 mark(e, name, v)
-389 124 show(e)
-392 125 e.free = 1
-393 126 e.errno = 6
-395 127 print(e.errno, e.strerror, e.filename, e.filename2, e.args, vars(e))
-409 128 e = Plain(2, "no", "f")
-411 129 e.filename = None
-412 130 show(e)
-f 349 413 118 of_an_os_error
-416 133 def of_an_end():
-433 134 e = Ended(1)
-442 135 e.value = [2]
-443 136 e.code = 3
-445 137 print(e.value, e.args, vars(e))
-451 138 x = Exit("text")
-452 139 x.free = 1
-453 140 x.code = 3
-458 141 print(x.code, x, x.args, vars(x))
-464 142 c = Coded(1)
-465 143 c.code = 7
-467 144 print(c.code, Coded.code, vars(c))
-472 145 for x in [Exit(2), Exit(1, 2), Exit(), Ended(2), Ended(1, 2)]:
-480 146 name = "code" if isinstance(x, SystemExit) else "value"
-482 147 x.args = (5,)
-485 148 print(getattr(x, name), x, x.args)
-490 149 x.args = (6,)
-493 150 print(getattr(x, name))
-496 151 setattr(x, name, 7)
-499 152 print(getattr(x, name), x.args, vars(x))
-510 153 r = Read(1)
-511 154 try:
-512 155 r.value = 3
-l 512 513
-515 157 print(y)
-l 514 517
-519 158 print(r.value, vars(r))
-f 417 523 133 of_an_end
-526 161 def of_own_init():
-542 162 for e in [Held("m"), Partly(2), Partly(7), Ended2(3), Named(4)]:
-560 163 print(type(e).__name__, str(e), repr(e), e.args, vars(e))
-574 164 print(Partly(2).errno, Partly(2).strerror, Partly(7).strerror, Ended2(3).value)
-f 527 593 161 of_own_init
-596 0 
-603 51 code = 5
-606 167 main()
-607 168 of_own_init()
-608 169 of_the_base()
-609 170 of_an_os_error()
-610 171 of_an_end()
-f 597 611 1 <module>
-615 0 
+235 95 e = Below(1)
+236 96 for i in range(2):
+239 97 e.args = ("changed", i)
+242 98 e.__cause__ = KeyError(i)
+243 99 e.__suppress_context__ = False
+244 100 show(e)
+246 101 print(repr(e.__cause__), e.__suppress_context__)
+249 102 e.free = i
+258 103 for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__", KeyError("k")), ("__traceback__", None)]:
+279 104 mark(e, name[:3] + name[3:], v)
+285 105 show(e)
+289 106 print(e.__cause__, repr(e.__context__), e.__suppress_context__)
+296 107 for name, v in [("args", 1), ("__cause__", 1), ("__context__", "c"), ("__traceback__", 1), ("__suppress_context__", 1)]:
+311 108 try:
+312 109 mark(e, name, v)
+l 312 313
+315 111 print(x)
+l 314 317
+320 112 e.value, e.errno = 3, 4  # (no names of a ValueError's)
+325 113 e.add_note = lambda t: print("mine", t)
+g 330
+331 113 e.add_note = lambda t: print("mine", t)
+333 114 e.add_note("n")
+335 115 print(e.value, e.errno, sorted(vars(e)))
+f 218 346 94 of_the_base
+349 118 def of_an_os_error():
+368 119 e = Plain("only")
+369 120 show(e)
+371 121 print(e.errno, e.strerror, e.filename)
+378 122 for name, v in [("errno", 5), ("strerror", "five"), ("filename2", "g"), ("filename", None), ("filename", "f")]:
+389 123 mark(e, name, v)
+390 124 show(e)
+393 125 e.free = 1
+394 126 e.errno = 6
+396 127 print(e.errno, e.strerror, e.filename, e.filename2, e.args, vars(e))
+410 128 e = Plain(2, "no", "f")
+412 129 e.filename = None
+413 130 show(e)
+f 350 414 118 of_an_os_error
+417 133 def of_an_end():
+435 134 e = Ended(1)
+444 135 e.value = [2]
+445 136 e.code = 3
+447 137 print(e.value, e.args, vars(e))
+453 138 x = Exit("text")
+454 139 x.free = 1
+455 140 x.code = 3
+460 141 print(x.code, x, x.args, vars(x))
+466 142 c = Coded(1)
+467 143 c.code = 7
+469 144 print(c.code, Coded.code, vars(c))
+474 145 for x in [Exit(2), Exit(1, 2), Exit(), Ended(2), Ended(1, 2)]:
+482 146 name = "code" if isinstance(x, SystemExit) else "value"
+484 147 x.args = (5,)
+487 148 print(getattr(x, name), x, x.args)
+492 149 x.args = (6,)
+495 150 print(getattr(x, name))
+498 151 setattr(x, name, 7)
+501 152 print(getattr(x, name), x.args, vars(x))
+512 153 r = Read(1)
+513 154 try:
+514 155 r.value = 3
+l 514 515
+517 157 print(y)
+l 516 519
+521 158 print(r.value, vars(r))
+f 418 525 133 of_an_end
+528 161 def of_own_init():
+544 162 for e in [Held("m"), Partly(2), Partly(7), Ended2(3), Named(4)]:
+562 163 print(type(e).__name__, str(e), repr(e), e.args, vars(e))
+576 164 print(Partly(2).errno, Partly(2).strerror, Partly(7).strerror, Ended2(3).value)
+f 529 595 161 of_own_init
+598 0 
+605 51 code = 5
+608 167 main()
+609 168 of_own_init()
+610 169 of_the_base()
+611 170 of_an_os_error()
+612 171 of_an_end()
+f 599 613 1 <module>
+617 0 

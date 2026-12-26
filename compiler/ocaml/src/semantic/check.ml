@@ -7393,7 +7393,13 @@ and as_text ?(as_repr = false) (x : expr) =
 (* vars(x) of dynamic code: with it, the classes whose attributes' order is not known (Dynamic.unordered), each
    " " after it; at the prompt, where every class keeps a record of the order, "* " first; "? " where the order does not show *)
 and dyn_vars ?(any_order = false) loc (x : expr) =
-  let unordered = if any_order then [ "?" ] else List.sort compare (Hashtbl.fold (fun n () l -> n :: l) Dynamic.unordered (if !Class_consts.open_ended then [ "*" ] else [])) in
+  (* (by the classes' names: one of another module may not be declared yet) *)
+  let held n f =
+    let n = Syntax.Nested.own_name n in
+    not (Dynamic.class_value n f)
+    && List.exists (fun (b, c) -> Dynamic.derives n b && not (Hashtbl.mem Dynamic.dynamic_classes b) && held_by_exception c f) Exceptions.classes in
+  let shown n xs = not (List.for_all (held n) xs) in
+  let unordered = if any_order then [ "?" ] else List.sort compare (Hashtbl.fold (fun n xs l -> if shown n xs then n :: l else l) Dynamic.unordered (if !Class_consts.open_ended then [ "*" ] else [])) in
   dyn "builtin:vars" TAny loc (x :: if unordered = [] then [] else [ mk (Str (String.concat " " unordered ^ " ")) TStr loc ])
 
 (* vars(o), where a for loop iterates it at once ([vars_at] is its place): o's fields in the
@@ -7459,10 +7465,6 @@ and attr_over_method (c : cls) attr =
     else if own_class_attr c attr then Some c
     else Option.bind c.base go in
   if Hashtbl.length Types.dynamic_mods = 0 || not (Dynamic.is_stored attr) then None else go c
-and own_class_attr (c : cls) attr =
-  match Hashtbl.find_opt pctx.module_globals c.cmod with
-  | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
-  | None -> false
 
 (* An error where a class below [c] has one: what cls.m() calls is then known as it runs alone *)
 and no_attr_below loc (c : cls) attr =
@@ -8301,7 +8303,8 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     let fn = List.assoc attr en.emethods in
     let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
     mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
-  | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None ->
+  | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None
+                  && not (dynamic_now () && own_value_over c attr && unboxable b.ty = None) ->
     exception_method fs loc b c attr args kws
   | TClass c when stored_over fs b c attr -> stored_call fs loc b attr args kws
   | TClass c when not (dynamic_now ()) && find_method c attr <> None && own_value_over c attr -> typed_stored_call fs loc f b c attr args kws
