@@ -961,6 +961,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Read_params.numeric ast in
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
+      let ast = Super_args.module_ ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ u.path ast else ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
