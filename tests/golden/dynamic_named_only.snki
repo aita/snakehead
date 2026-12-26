@@ -15,8 +15,8 @@ class Tool: heap
   def hook() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_named_only.Sub
   def run_hook() -> Any: may raise RecursionError; noalloc
   def never(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-  def nor_this(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
-  def nor_that(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
+  def nor_this(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, x
+  def nor_that(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, x
 class Sub(Tool): heap
   def hook() -> Any: may raise RecursionError; noalloc
 def unused(x: Any) -> None: may raise RecursionError; may allocate; escapes x
@@ -24,4 +24,4 @@ def handler(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, Ind
 def last(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 232e6b6f4469356bb92324ea086bad5f
+cpp-interface fa723ac018b820a8f1ea1025c07a230c

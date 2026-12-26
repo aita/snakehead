@@ -51,47 +51,50 @@ SNK_SMALL Any Enum::value()
 }
 
 // L26: def __repr__(self):
-SNK_SMALL str Enum::repr_()
+str Enum::repr_()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L27: return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));
-            SNK_KEEP(tmp_2); SNK_CHECK(27);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_value_}));  SNK_CHECK(27);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_value_}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     return py::format("<", tmp_1, ".", tmp_2, ": ", tmp_3, ">");
 }
 
 // L29: def __str__(self):
-SNK_SMALL str Enum::str_()
+str Enum::str_()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L30: return f"{type(self).__name__}.{self._name_}"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));  SNK_CHECK(30);
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
     return py::format(tmp_1, ".", tmp_2);
 }
 
 // L32: def __hash__(self):
-SNK_SMALL Int Enum::hash_()
+Int Enum::hash_()
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L33: return hash(self._name_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_name_});  SNK_CHECK(33);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_name_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(33);
     return tmp_2;
 }
 
 // L35: def __copy__(self):
-SNK_SMALL Any Enum::snk_u_ZuZucopy_Zu()
+Any Enum::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L36: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(36);
@@ -99,9 +102,9 @@ SNK_SMALL Any Enum::snk_u_ZuZucopy_Zu()
 }
 
 // L38: def __deepcopy__(self, memo):
-SNK_SMALL Any Enum::snk_u_ZuZudeepcopy_Zu(Any memo)
+Any Enum::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L39: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(39);

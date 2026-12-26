@@ -155,7 +155,7 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
 // For text mode, a BZ2File object is created, and wrapped in an
 // io.TextIOWrapper instance with the specified encoding, error
 // handling behavior, and line ending(s).
-SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
+std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> filename,
         str mode = "rb", Int compresslevel = 9, Optional<str> encoding = Optional<str>{py::nothing},
         Optional<str> errors = Optional<str>{py::nothing},

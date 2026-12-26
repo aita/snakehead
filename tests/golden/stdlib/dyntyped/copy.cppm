@@ -119,7 +119,7 @@ export namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-SNK_SMALL Any deepcopy(Any x, Any memo = Any());
+Any deepcopy(Any x, Any memo = Any());
 
 }  // namespace snk::copy
 

@@ -288,9 +288,9 @@ Iterator<Any>* _genexpr_47_12_closure_1::operator()(Any _gen_iter)
 }
 
 // L61: def steps(l):
-SNK_SMALL void steps(Any l)
+void steps(Any l)
 {
-    SNK_DEF("steps", 61, void);  SNK_ROOTS(l);
+    SNK_DEF_RECURSIVE("steps", 61, void);  SNK_ROOTS(l);
 
     py::dyn::run(py::dyn::Op(45), "",
             {l, Any(), Any(), py::box(Int(2)), py::box(list<Any>{py::box(Int(1))})});

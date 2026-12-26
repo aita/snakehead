@@ -102,9 +102,9 @@ SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x)
 }
 
 // L35: def result(x) -> int | float:
-SNK_SMALL std::variant<double, Int> result(Any x)
+std::variant<double, Int> result(Any x)
 {
-    SNK_DEF("result", 35, std::variant<double, Int>);
+    SNK_DEF_RECURSIVE("result", 35, std::variant<double, Int>);
     SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
 
     // L36: return x

@@ -208,9 +208,9 @@ struct run_closure_0 {
 
 template <class A, class B, class C, class D> void run_closure_0<A, B, C, D>::operator()()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
-    function(a, b, c, d);  SNK_CHECK(677);
+    function(a, b, c, d);  SNK_CHECK_GC(677);
 }
 
 template <class A, class B, class C,

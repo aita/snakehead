@@ -61,7 +61,7 @@ void attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L46: Outer.Color(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpColor::descriptor), {py::box(Int(5))});
@@ -71,7 +71,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L47: color("a")
     Any tmp_1 = py::dyn::call(color->value, {py::box(str("a"))});
@@ -81,7 +81,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L48: Outer.Num(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpNum::descriptor), {py::box(Int(5))});

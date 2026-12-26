@@ -28,9 +28,9 @@ SNK_SMALL void Same::init_(str text)
 }
 
 // L21: def __hash__(self):
-SNK_SMALL Int Same::hash_()
+Int Same::hash_()
 {
-    SNK_DEF("__hash__", 21, Int);
+    SNK_DEF_RECURSIVE("__hash__", 21, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L22: return hash(self.text)
@@ -41,9 +41,9 @@ SNK_SMALL Int Same::hash_()
 }
 
 // L24: def __eq__(self, other):
-SNK_SMALL bool Same::eq_(Any other)
+bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 24, bool);
+    SNK_DEF_RECURSIVE("__eq__", 24, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L25: return isinstance(other, str) and other == self.text

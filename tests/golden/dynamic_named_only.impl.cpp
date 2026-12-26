@@ -124,18 +124,18 @@ SNK_SMALL void Tool::never(Any x)
 }
 
 // L50: def nor_this(self, x):
-SNK_SMALL void Tool::nor_this(Any x)
+void Tool::nor_this(Any x)
 {
-    SNK_DEF("nor_this", 50, void);  SNK_ROOTS(this, x);
+    SNK_DEF_RECURSIVE("nor_this", 50, void);  SNK_ROOTS(this, x);
 
     this->n = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC();
     nor_that(x);  SNK_CHECK(52);
 }
 
 // L54: def nor_that(self, x):
-SNK_SMALL void Tool::nor_that(Any x)
+void Tool::nor_that(Any x)
 {
-    SNK_DEF("nor_that", 54, void);
+    SNK_DEF_RECURSIVE("nor_that", 54, void);
 
     static constinit const py::dyn::Site site_nor_this_1{"nor_this"};
             SNK_ROOTS(this, x, (Any) tmp_1, (Any) tmp_2);

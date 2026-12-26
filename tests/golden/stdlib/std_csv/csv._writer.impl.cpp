@@ -35,7 +35,7 @@ SNK_SMALL void Writer::init_(Any f, ::snk::csv::_core::Dialect* dialect)
 // L24: def writerow(self, row: Any) -> Any:
 Any Writer::writerow(Any row)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_quoting_1{"quoting"};
     static constinit const py::dyn::Site site_write_1{"write"};
@@ -45,12 +45,13 @@ Any Writer::writerow(Any row)
     Any null = py::dyn::unbound();  SNK_CHECK(25);
     Any text = py::dyn::unbound();  SNK_CHECK(25);
     Any wrap = py::dyn::unbound();  SNK_CHECK(25);
-            SNK_ROOTS_IN(py::ctx(), this, row, how, value, null, text, wrap, (list<str>) fields,
+            SNK_ROOTS(this, row, how, value, null, text, wrap, (list<str>) fields,
                     (Any) _dyn_value_30_12, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
-                    (str) value_1, (str) value_2, (Any) snk_u, (list<bool>) quoted,
-                    (list<bool>) nulls, (Any) _dyn_value_35_8, (Iterator<Any>*) tmp_9,
-                    (Iterator<Any>*) generator_2, (str) value_3, (Any) snk_u_2);
-    how = py::dyn::getattr(site_quoting_1, this->_dialect);  SNK_KEEP(how); SNK_CHECK(26);
+                    (str) value_1, (str) value_2, (Any) snk_u, (::snk::csv::_core::Dialect*) tmp_7,
+                    (Any) snk_u_1, (list<bool>) quoted, (list<bool>) nulls, (Any) _dyn_value_35_8,
+                    (Iterator<Any>*) tmp_9, (Iterator<Any>*) generator_2, (str) value_3,
+                    (Any) snk_u_2, (::snk::csv::_core::Dialect*) tmp_19, (Any) snk_u_3);
+    how = py::dyn::getattr(site_quoting_1, this->_dialect);  SNK_KEEP(how); SNK_CHECK_GC(26);
     list<str> fields;  SNK_KEEP(fields);
     // L28: if how == 0 or how == 1 or how == 3:
     //          # (these quotings ask nothing of a value's type)
@@ -58,14 +59,14 @@ Any Writer::writerow(Any row)
     //              fields.append(value if isinstance(value, str) else "" if value is None else
     //         str(value))
     //          return self._file.write(join_strs(fields, self._dialect))
-    bool tmp_1 = py::dyn::eq(how, py::box(Int(0)));  SNK_CHECK(28);
+    bool tmp_1 = py::dyn::eq(how, py::box(Int(0)));  SNK_CHECK_GC(28);
     bool or_1 = tmp_1;
     if (!or_1) {
-        bool tmp_2 = py::dyn::eq(how, py::box(Int(1)));  SNK_CHECK(28);
+        bool tmp_2 = py::dyn::eq(how, py::box(Int(1)));  SNK_CHECK_GC(28);
         or_1 = tmp_2;
     }
     if (!or_1) {
-        bool tmp_3 = py::dyn::eq(how, py::box(Int(3)));  SNK_CHECK(28);
+        bool tmp_3 = py::dyn::eq(how, py::box(Int(3)));  SNK_CHECK_GC(28);
         or_1 = tmp_3;
     }
     if (or_1) {
@@ -74,9 +75,9 @@ Any Writer::writerow(Any row)
         //          fields.append(value if isinstance(value, str) else "" if value is None else
         //         str(value))
         Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
-                SNK_KEEP(tmp_4); SNK_CHECK(30);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
         Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-        while (generator_1->next(_dyn_value_30_12)) {  SNK_KEEP(_dyn_value_30_12);
+        while (generator_1->next(_dyn_value_30_12)) {  SNK_KEEP(_dyn_value_30_12); SNK_GC_POLL(30);
             value = _dyn_value_30_12;  SNK_KEEP(value);
             // L31: fields.append(value if isinstance(value, str) else "" if value is None else
             //         str(value))
@@ -102,11 +103,12 @@ Any Writer::writerow(Any row)
         Any snk_u = this->_file;  SNK_KEEP(snk_u);
         ::snk::csv::_core::Dialect* tmp_7 =
                 py::dyn::to_object<::snk::csv::_core::Dialect>(this->_dialect, false);
-                SNK_CHECK(32);
-        str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);  SNK_CHECK(32);
-        Any snk_u_1 = py::box(join_strs_1);
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(32);
+        str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);
+                SNK_DROP(tmp_7); SNK_CHECK(32);
+        Any snk_u_1 = py::box(join_strs_1);  SNK_KEEP(snk_u_1); SNK_GC();
         Any tmp_8 = py::dyn::callmethod(site_write_1, snk_u, {snk_u_1});
-                SNK_DROP(snk_u); SNK_CHECK(32);
+                SNK_DROP(snk_u, snk_u_1); SNK_CHECK(32);
         return tmp_8;
     }
     list<bool> quoted;  SNK_KEEP(quoted);
@@ -127,9 +129,9 @@ Any Writer::writerow(Any row)
     //          quoted.append(wrap)
     //          nulls.append(null)
     Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
-            SNK_KEEP(tmp_9); SNK_CHECK(35);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
     Iterator<Any>* generator_2 = tmp_9;  SNK_KEEP(generator_2);
-    while (generator_2->next(_dyn_value_35_8)) {  SNK_KEEP(_dyn_value_35_8);
+    while (generator_2->next(_dyn_value_35_8)) {  SNK_KEEP(_dyn_value_35_8); SNK_GC_POLL(35);
         value = _dyn_value_35_8;  SNK_KEEP(value);
         null = py::box(value.is_none());  SNK_KEEP(null);
         // L37: text = "" if null else str(value)
@@ -193,10 +195,11 @@ Any Writer::writerow(Any row)
     // L49: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     Any snk_u_2 = this->_file;  SNK_KEEP(snk_u_2);
     ::snk::csv::_core::Dialect* tmp_19 =
-            py::dyn::to_object<::snk::csv::_core::Dialect>(this->_dialect, false);  SNK_CHECK(49);
+            py::dyn::to_object<::snk::csv::_core::Dialect>(this->_dialect, false);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(49);
     str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, tmp_19);
-            SNK_DROP(fields, nulls, quoted); SNK_CHECK(49);
-    Any snk_u_3 = py::box(join_row_1);
+            SNK_DROP(fields, nulls, quoted, tmp_19); SNK_CHECK(49);
+    Any snk_u_3 = py::box(join_row_1);  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_20 = py::dyn::callmethod(site_write_2, snk_u_2, {snk_u_3});  SNK_CHECK(49);
     return tmp_20;
 }
@@ -204,17 +207,17 @@ Any Writer::writerow(Any row)
 // L51: def writerows(self, rows: list[list[str]]) -> None:
 void Writer::writerows(list<list<str>> rows)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_write_1{"write"};
     Any write = py::dyn::unbound();  SNK_CHECK(52);
     Any dialect = py::dyn::unbound();  SNK_CHECK(52);
     Any row = py::dyn::unbound();  SNK_CHECK(52);
-            SNK_ROOTS_IN(py::ctx(), this, rows, write, dialect, row, (list<str>) _dyn_row_55_8,
-                    (Any) from56, (::snk::csv::_core::Dialect*) arg56, (str) gave56);
-    write = py::dyn::getattr(site_write_1, this->_file);  SNK_KEEP(write); SNK_CHECK(53);
+            SNK_ROOTS(this, rows, write, dialect, row, (list<str>) _dyn_row_55_8, (Any) from56,
+                    (::snk::csv::_core::Dialect*) arg56, (str) gave56);
+    write = py::dyn::getattr(site_write_1, this->_file);  SNK_KEEP(write); SNK_CHECK_GC(53);
     dialect = this->_dialect;  SNK_KEEP(dialect);
-    for (list<str> _dyn_row_55_8 : rows) {  SNK_KEEP(_dyn_row_55_8);
+    for (list<str> _dyn_row_55_8 : rows) {  SNK_KEEP(_dyn_row_55_8); SNK_GC_POLL(55);
         row = py::dyn::box_list(_dyn_row_55_8, "list[str]");  SNK_KEEP(row); SNK_CHECK(55);
         // L56: write(join_strs(row, dialect))
         Any from56 = row;  SNK_KEEP(from56);

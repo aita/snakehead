@@ -38,7 +38,7 @@ SNK_SMALL void Box::init_(Any v)
 // L14: def step(self, k):
 Any Box::step(Any k)
 {
-    SNK_DEF("step", 14, Any);
+    SNK_DEF_RECURSIVE("step", 14, Any);
 
     py::store(this, this->v, py::stored<Any>(this, k));
             SNK_ROOTS(this, k, (Any) tmp_1, (Any) value_1, (list<Any>) tmp_4, (Any) part_index,
@@ -92,9 +92,9 @@ Any Box::step(Any k)
 }
 
 // L21: def __repr__(self):
-SNK_SMALL str Named::repr_()
+str Named::repr_()
 {
-    SNK_DEF("__repr__", 21, str);
+    SNK_DEF_RECURSIVE("__repr__", 21, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L22: return "Named(" + str(self.v) + ")"
@@ -124,7 +124,7 @@ SNK_SMALL Any pick(Any table, Any key, Any other)
 // L38: def work(n):
 Any work(Any n)
 {
-    SNK_DEF("work", 38, Any);
+    SNK_DEF_RECURSIVE("work", 38, Any);
 
     static constinit const py::dyn::Site site_step_1{"step"};
     static constinit const py::dyn::Site site_v_1{"v"};

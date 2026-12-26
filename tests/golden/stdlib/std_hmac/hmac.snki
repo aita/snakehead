@@ -14,9 +14,9 @@ class HMAC: heap
   def name() -> str: may allocate
   def update(msg: bytes) -> None: may raise Exception; noalloc
   def copy() -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
-  def digest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
-  def hexdigest() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate
+  def digest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
+  def hexdigest() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate
 def new(key: bytes, msg: bytes | None, digestmod: Any) -> HMAC: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digestmod
-def digest(key: bytes, msg: bytes, digest: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes key, digest
+def digest(key: bytes, msg: bytes, digest: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes key, digest
 def $init() -> None: may raise Exception; may allocate
 cpp-interface 2003c780b94cfe68c9b58de3a816870e

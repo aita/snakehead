@@ -1290,6 +1290,11 @@ the header and of two lines per function, not of the tests.
   aobench (an inlined vector method's entry in its hot loop). Library code that counts nothing
   (stdlib/, but for a function on a cycle) polls nowhere. A generator's resumption is not a
   safe point (its loops are).
+  A cycle may go through a value of no known type (`xs[i](xs, n)` in dynamic code). The graph has a node for what such an
+  operation may run (`Effects.dynamic_operations`): an operator, the special methods it asks, of every class;
+  `x.name(...)`, the methods of that name, and, where something else may be under the name, a call; a call, every
+  function that is a value somewhere or whose name dynamic code reads, and the classes that are values. The
+  warning about the depth of a RecursionError (cpython-may-diff) follows only the cycles without such a node.
 - **How a loop polls:**
   - A loop over a range with no `break` leaving it, outside a generator's machine, is
     **strip-mined** (`lfor_range`): an outer loop with `SNK_POLL(line)` takes the next

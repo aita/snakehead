@@ -3,7 +3,7 @@ module collections (../../stdlib/collections.py)
 imports 
 class Counter: heap
   field _d: dict[K, int]
-  def __init__(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+  def __init__(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
   def _dict() -> dict[K, int]: noalloc
   def _as_dict() -> dict[K, int]: noalloc
   def __len__() -> int: noalloc
@@ -16,23 +16,23 @@ class Counter: heap
   def total() -> int: may allocate
   def most_common(n: int | None) -> list[tuple[K, int]]: may raise ValueError; may allocate; escapes n
   def elements() -> Iterator[K]: may allocate; escapes self
-  def update(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def subtract(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+  def update(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def subtract(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
   def popitem() -> tuple[K, int]: may raise KeyError; noalloc
-  def copy() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __copy__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+  def copy() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __copy__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
   def __repr__() -> str: may raise ValueError; may allocate
   def __eq__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
   def __le__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
   def __lt__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
   def __ge__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
   def __gt__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
-  def __add__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __sub__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __or__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __and__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __pos__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-  def __neg__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+  def __add__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __sub__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __or__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __and__(other: Counter[K]) -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __pos__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+  def __neg__() -> Counter[K]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
   def _keep_positive() -> Counter[K]: may raise IndexError, KeyError; may allocate; escapes self
   def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self
   def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self

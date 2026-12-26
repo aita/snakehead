@@ -52,10 +52,10 @@ struct Same : Node {
     static const py::Descriptor descriptor;
 
     // L20: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     // L23: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -97,7 +97,7 @@ struct Pair : Object {
     void init_(Any a, Any b);
 
     // L37: NamedTuple
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,7 +114,7 @@ struct Loose : Object {
     void init_(Any a, Any b);
 
     // L42: Loose = namedtuple("Loose", "a b") @dataclass(frozen=True) class Frozen:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

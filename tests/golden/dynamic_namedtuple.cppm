@@ -55,7 +55,7 @@ struct M : Object {
     SNK_SMALL str str_();
 
     // L15: NamedTuple
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -77,7 +77,7 @@ struct Q : Object {
     SNK_SMALL Int hash_();
 
     // L26: NamedTuple
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

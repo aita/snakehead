@@ -45,27 +45,29 @@ using py::Any, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueErr
 using py::operator*;
 
 // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
-SNK_SMALL void LzmaDecoder_::init_(Int format, Optional<list<Any>> filters)
+void LzmaDecoder_::init_(Int format, Optional<list<Any>> filters)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     this->_format = py::stored<Int>(this, format);
     this->_filters = py::stored<Optional<list<Any>>>(this, filters);
-            SNK_ROOTS_IN(py::ctx(), this, format, filters);
+            SNK_ROOTS(this, format, filters, (::snk::_lzma::LZMADecompressor*) lzmadecompressor_1);
     // L49: self._stream: LZMADecompressor = LZMADecompressor(format, None, filters)
     ::snk::_lzma::LZMADecompressor* lzmadecompressor_1 =
             py::init_rooted(py::make<::snk::_lzma::LZMADecompressor>(), format,
-            Optional<Int>{py::nothing}, filters);  SNK_CHECK(49);
+            Optional<Int>{py::nothing}, filters);
+            SNK_KEEP(lzmadecompressor_1); SNK_DROP(format); SNK_CHECK_GC(49);
     this->_stream = lzmadecompressor_1;
 }
 
 // L51: def decompress(self, data: bytes, max_length: int) -> bytes:
-SNK_SMALL bytes LzmaDecoder_::decompress(bytes data, Int max_length)
+bytes LzmaDecoder_::decompress(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, (bytes) decompress_1);
 
     // L52: return self._stream.decompress(data, max_length)
-    bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(52);
+    bytes decompress_1 = this->_stream->decompress(data, max_length);
+            SNK_KEEP(decompress_1); SNK_CHECK_GC(52);
     return decompress_1;
 }
 
@@ -88,25 +90,27 @@ SNK_SMALL bytes LzmaDecoder_::unused_data()
 }
 
 // L63: def another(self) -> Decoder:
-SNK_SMALL ::snk::compression::_streams::Decoder* LzmaDecoder_::another()
+::snk::compression::_streams::Decoder* LzmaDecoder_::another()
 {
-    SNK_LIB_FRAME(::snk::compression::_streams::Decoder*);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(::snk::compression::_streams::Decoder*);
+    SNK_ROOTS(this, (LzmaDecoder_*) _lzmadecoder_1);
 
     // L64: return _LzmaDecoder(self._format, self._filters)
     LzmaDecoder_* _lzmadecoder_1 = py::init_rooted(py::make<LzmaDecoder_>(), this->_format,
-            this->_filters);  SNK_CHECK(64);
+            this->_filters);  SNK_KEEP(_lzmadecoder_1); SNK_CHECK_GC(64);
     return _lzmadecoder_1;
 }
 
 // L66: def follows(self, data: bytes, max_length: int) -> bytes | None:
 Optional<bytes> LzmaDecoder_::follows(bytes data, Int max_length)
 {
-    SNK_LIB_FRAME(Optional<bytes>);
+    SNK_LIB_DEF_RECURSIVE(Optional<bytes>);
 
-    Optional<bytes> result = {};  SNK_ROOTS_IN(py::ctx(), this, data, max_length, result);
+    Optional<bytes> result = {};  SNK_ROOTS(this, data, max_length, result, (bytes) decompress_1);
     SNK_TRY {
         // L68: return self._stream.decompress(data, max_length)
-        bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(68);
+        bytes decompress_1 = this->_stream->decompress(data, max_length);
+                SNK_KEEP(decompress_1); SNK_CHECK_GC(68);
         result = Optional<bytes>{py::some, decompress_1};  SNK_KEEP(result);
     } SNK_EXCEPT(::snk::_lzma::LZMAError) {
         result = Optional<bytes>{py::nothing};  SNK_KEEP(result);
@@ -167,12 +171,12 @@ void LZMAFile::init_(
         str mode, Optional<Int> format, Int check, Optional<Int> preset,
         Optional<list<Any>> filters)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     ::snk::_lzma::LZMACompressor* compressor = nullptr;
     LzmaDecoder_* decoder = nullptr;
-            SNK_ROOTS_IN(py::ctx(), this, filename, mode, format, check, preset, filters,
-                    compressor, decoder, (::snk::io::BinaryBase_*) underlying_1);
+            SNK_ROOTS(this, filename, mode, format, check, preset, filters, compressor, decoder,
+                    (::snk::io::BinaryBase_*) underlying_1, (LzmaDecoder_*) _lzmadecoder_1);
     if (mode == "r" || mode == "rb") {
         if (check != -1) {
             // L131: raise ValueError("Cannot specify an integrity check when opening a file for
@@ -195,7 +199,7 @@ void LZMAFile::init_(
             mode == "xb") {
         compressor = py::init_rooted(py::make<::snk::_lzma::LZMACompressor>(),
                 format == none ? Int(::snk::_lzma::FORMAT_XZ) : *format, check, preset, filters);
-                SNK_KEEP(compressor); SNK_CHECK(135);
+                SNK_KEEP(compressor); SNK_CHECK_GC(135);
     } else {
         // L137: raise ValueError(f"Invalid mode: {mode!r}")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -205,7 +209,7 @@ void LZMAFile::init_(
     //         _BinaryBase))
     ::snk::io::BinaryBase_* underlying_1 =
             ::snk::compression::_streams::underlying(filename, mode.slice(0, 1) + "b");
-            SNK_KEEP(underlying_1); SNK_CHECK(138);
+            SNK_KEEP(underlying_1); SNK_CHECK_GC(138);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(filename.index() == 1));
     this->_compressor = compressor;
     if (compressor == none) {
@@ -214,17 +218,17 @@ void LZMAFile::init_(
             LzmaDecoder_* _lzmadecoder_1 =
                     py::init_rooted(py::make<LzmaDecoder_>(),
                     format == none ? Int(::snk::_lzma::FORMAT_AUTO) : *format, filters);
-                    SNK_CHECK(142);
-            decoder = _lzmadecoder_1;  SNK_KEEP(decoder);
+                    SNK_KEEP(_lzmadecoder_1); SNK_CHECK_GC(142);
+            decoder = _lzmadecoder_1;  SNK_KEEP(decoder); SNK_DROP(_lzmadecoder_1);
         } SNK_EXCEPT_OF(Exception, (ValueError, ::snk::_lzma::LZMAError, TypeError)) {
             _abandon();  SNK_CHECK(144);
             // L145: raise
-            SNK_REQUIRE(py::reraise(), 145);  SNK_PASS();
+            SNK_REQUIRE(py::reraise(), 145);  SNK_PASS(); SNK_GC();
         } SNK_END_TRY
         py::dyn::run(py::dyn::Op(49), "setattr",
                 {py::box(this), py::box(str("_reader")),
                 py::box(py::init(py::make<::snk::compression::_streams::DecompressReader>(),
-                this->_fp, decoder))});  SNK_CHECK(146);
+                this->_fp, decoder))});  SNK_CHECK_GC(146);
     } else {
         _finish_when_dropped();  SNK_CHECK(148);
     }

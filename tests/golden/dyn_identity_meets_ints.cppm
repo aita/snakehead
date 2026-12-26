@@ -41,7 +41,7 @@ struct Same : Node {
     static const py::Descriptor descriptor;
 
     // L10: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     // L13: def __hash__(self):
     SNK_SMALL Int hash_();

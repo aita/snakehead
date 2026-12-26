@@ -57,9 +57,9 @@ SNK_SMALL Any Money::operator*(tuple_of<Any> _dyn_o)
 }
 
 // L20: def __truediv__(self, o, *rest, **named):
-SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<str, Any> _dyn_named)
+Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<str, Any> _dyn_named)
 {
-    SNK_DEF("__truediv__", 20, Any);
+    SNK_DEF_RECURSIVE("__truediv__", 20, Any);
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, o, _dyn_rest, _dyn_named, (Any) rest, (Any) named, (Any) tmp_1,

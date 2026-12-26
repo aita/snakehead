@@ -48,10 +48,10 @@ struct V : Object {
     SNK_SMALL void init_(Any x);
 
     // L66: def __isub__(self, n):
-    SNK_SMALL V* snk_u_ZuZuisub_Zu(Any n);
+    V* snk_u_ZuZuisub_Zu(Any n);
 
     // L70: def __or__(self, n):
-    SNK_SMALL V* snk_u_ZuZuor_Zu(Any n);
+    V* snk_u_ZuZuor_Zu(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };

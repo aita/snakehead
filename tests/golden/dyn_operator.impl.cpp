@@ -32,9 +32,9 @@ SNK_SMALL void V::init_(Any x)
 }
 
 // L14: def __add__(self, o):
-SNK_SMALL Any V::operator+(Any o)
+Any V::operator+(Any o)
 {
-    SNK_DEF("__add__", 14, Any);
+    SNK_DEF_RECURSIVE("__add__", 14, Any);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -47,9 +47,9 @@ SNK_SMALL Any V::operator+(Any o)
 }
 
 // L17: def __iadd__(self, o):
-SNK_SMALL Any V::snk_u_ZuZuiadd_Zu(Any o)
+Any V::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 17, Any);
+    SNK_DEF_RECURSIVE("__iadd__", 17, Any);
 
     static constinit const py::dyn::Site site_x_1{"x"};
     Any aug_item18_8 = this->x;  SNK_ROOTS(this, o, aug_item18_8, (Any) tmp_1);
@@ -80,9 +80,9 @@ SNK_SMALL Any V::snk_u_ZuZuabs_Zu()
 }
 
 // L24: def __repr__(self):
-SNK_SMALL str V::repr_()
+str V::repr_()
 {
-    SNK_DEF("__repr__", 24, str);
+    SNK_DEF_RECURSIVE("__repr__", 24, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L25: return f"V({self.x})"
@@ -102,9 +102,9 @@ SNK_SMALL Any V::times(Any n)
 }
 
 // L56: def fold(f, xs, *start):
-SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
+Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 {
-    SNK_DEF("fold", 56, Any);
+    SNK_DEF_RECURSIVE("fold", 56, Any);
     SNK_ROOTS(f, xs, _dyn_start, (Any) start, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     Any start = py::box(_dyn_start);  SNK_KEEP(start); SNK_GC();
@@ -131,9 +131,9 @@ SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 }
 
 // L60: def local(xs):
-SNK_SMALL Any local(Any xs)
+Any local(Any xs)
 {
-    SNK_DEF("local", 60, Any);  SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("local", 60, Any);  SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(61);
     // L63: return fn.reduce(m, xs)
@@ -172,7 +172,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) concat_1);
+    SNK_DEF_RECURSIVE("<lambda>", 47, Any);  SNK_ROOTS((Any) concat_1);
 
     // L47: operator.concat(1, 2)
     Any concat_1 = ::snk::_dyn_operator::concat(py::box(Int(1)), py::box(Int(2)));
@@ -221,7 +221,7 @@ Any lambda_closure_6::operator()(Any a, Any b)
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
 
     // L69: reduce(add, [])
     Any tmp_1 =
@@ -240,7 +240,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
 
     // L69: reduce(add, 5)
     Any tmp_1 =

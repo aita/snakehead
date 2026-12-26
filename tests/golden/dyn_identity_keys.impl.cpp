@@ -31,9 +31,9 @@ SNK_SMALL void Node::init_(Any n)
 }
 
 // L20: def __eq__(self, other):
-SNK_SMALL bool Same::eq_(Any other)
+bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 20, bool);
+    SNK_DEF_RECURSIVE("__eq__", 20, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other);
@@ -49,9 +49,9 @@ SNK_SMALL bool Same::eq_(Any other)
 }
 
 // L23: def __hash__(self):
-SNK_SMALL Int Same::hash_()
+Int Same::hash_()
 {
-    SNK_DEF("__hash__", 23, Int);
+    SNK_DEF_RECURSIVE("__hash__", 23, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L24: return hash(self.n)
@@ -81,9 +81,9 @@ void Pair::init_(Any a, Any b)
 }
 
 // L37: NamedTuple
-SNK_SMALL str Pair::repr_()
+str Pair::repr_()
 {
-    SNK_DEF("__repr__", 37, str);
+    SNK_DEF_RECURSIVE("__repr__", 37, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L37: NamedTuple
@@ -104,9 +104,9 @@ void Loose::init_(Any a, Any b)
 }
 
 // L42: Loose = namedtuple("Loose", "a b") @dataclass(frozen=True) class Frozen:
-SNK_SMALL str Loose::repr_()
+str Loose::repr_()
 {
-    SNK_DEF("__repr__", 42, str);
+    SNK_DEF_RECURSIVE("__repr__", 42, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L42: Loose
@@ -134,7 +134,7 @@ void Data::init_(Any a)
 // L59: def use(xs):
 Any use(Any xs)
 {
-    SNK_DEF("use", 59, Any);
+    SNK_DEF_RECURSIVE("use", 59, Any);
 
     Any d = py::dyn::unbound();  SNK_CHECK(60);
             SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (Iterator<Any>*) tmp_1,

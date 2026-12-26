@@ -36,7 +36,7 @@ struct L : Object {
     Int snk_u_ZuZulen_Zu();
 
     // L14: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+    Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,7 +51,7 @@ struct Odd : Object {
     Int snk_u_ZuZulen_Zu();
 
     // L24: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+    Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

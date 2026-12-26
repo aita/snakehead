@@ -205,9 +205,9 @@ struct run_closure_0 {
 
 template <class A> void run_closure_0<A>::operator()()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
-    function(a);  SNK_CHECK(659);
+    function(a);  SNK_CHECK_GC(659);
 }
 
 template <class A> void run_closure_0<A>::trace_fields(py::Tracer& t) const

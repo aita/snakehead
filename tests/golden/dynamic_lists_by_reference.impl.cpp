@@ -36,9 +36,9 @@ SNK_SMALL void C::init_(Int n)
 }
 
 // L11: def __repr__(self):
-SNK_SMALL str C::repr_()
+str C::repr_()
 {
-    SNK_DEF("__repr__", 11, str);
+    SNK_DEF_RECURSIVE("__repr__", 11, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L12: return "C%r" % self.n
@@ -125,7 +125,7 @@ Int walk_closure_2::operator()(list<Int> l)
 
 Any back_closure_3::operator()(Any l)
 {
-    SNK_DEF("back", 87, Any);
+    SNK_DEF_RECURSIVE("back", 87, Any);
 
     // L88: return (
     //          [v for v in reversed(l)],

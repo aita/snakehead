@@ -42,9 +42,9 @@ Int L::snk_u_ZuZulen_Zu()
 }
 
 // L14: def __iter__(self):
-SNK_SMALL Any L::snk_u_ZuZuiter_Zu()
+Any L::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 14, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__iter__", 14, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     py::print("iter");  SNK_GC();
     // L16: return iter([2, 1])
@@ -65,9 +65,9 @@ Int Odd::snk_u_ZuZulen_Zu()
 }
 
 // L24: def __iter__(self):
-SNK_SMALL Any Odd::snk_u_ZuZuiter_Zu()
+Any Odd::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 24, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__iter__", 24, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     py::print("iter");  SNK_GC();
     // L26: return iter([2, 1])

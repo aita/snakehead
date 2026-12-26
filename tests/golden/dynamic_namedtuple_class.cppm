@@ -34,7 +34,7 @@ struct Q : Object {
     void init_(Int a, str b = "b");
 
     // L8: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
+    Any _make(Any iterable);
 
     void trace_fields(py::Tracer& t) const;
 };

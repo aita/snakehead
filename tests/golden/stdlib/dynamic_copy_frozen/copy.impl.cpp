@@ -81,7 +81,7 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::Iterator, py::KeyE
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -89,28 +89,30 @@ Any copy(Any x)
     Any cls = py::dyn::unbound();  SNK_CHECK(74);
     Any copier = py::dyn::unbound();  SNK_CHECK(74);
     Any rv = py::dyn::unbound();  SNK_CHECK(74);
-            SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) snk_u, (Any) tmp_10, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
-    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
+            SNK_ROOTS(x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) snk_u,
+                    (Any) tmp_10, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18);
+    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK_GC(78);
 
     // L80: if cls is list or cls is dict or cls is set:
     //          return x.copy()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_1); SNK_CHECK(80);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_1}));  SNK_CHECK(80);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_1}));
+            SNK_CHECK_GC(80);
     bool or_1 = tmp_2;
     if (!or_1) {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(80);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
         bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_3}));
-                SNK_DROP(tmp_3); SNK_CHECK(80);
+                SNK_DROP(tmp_3); SNK_CHECK_GC(80);
         or_1 = tmp_4;
     }
     if (!or_1) {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-                SNK_KEEP(tmp_5); SNK_CHECK(80);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(80);
         bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(80);
+                SNK_DROP(tmp_5); SNK_CHECK_GC(80);
         or_1 = tmp_6;
     }
     if (or_1) {
@@ -122,39 +124,45 @@ Any copy(Any x)
         // L83: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
         Any snk_u = py::box(str("copying an exception ('%s') is not supported by Snakehead yet"));
-                SNK_KEEP(snk_u);
+                SNK_KEEP(snk_u); SNK_GC();
         Any tmp_8 = py::dyn::getattr(site_name_1, cls);  SNK_CHECK(83);
         Any tmp_9 = py::dyn::mod(snk_u, tmp_8);  SNK_DROP(snk_u); SNK_CHECK(83);
         SNK_RAISE(py::exception_with<TypeError>(tmp_9), 83);
     }
+            SNK_GC();
     // L84: if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...:
     //         itself
     //          return __clone__(x)
     Any tmp_10 = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(tmp_10); SNK_CHECK(84);
-    bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));  SNK_CHECK(84);
+    bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));  SNK_CHECK_GC(84);
     if (tmp_11) {
         // L85: return __clone__(x)
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(85);
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});
+                SNK_KEEP(tmp_12); SNK_CHECK_GC(85);
         return tmp_12;
     }
 
     copier = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__copy__")), Any()});
-            SNK_KEEP(copier); SNK_CHECK(87);
+            SNK_KEEP(copier); SNK_CHECK_GC(87);
     if (!copier.is_none()) {
         // L89: return copier()
         Any tmp_13 = py::dyn::call(copier, {});  SNK_CHECK(89);
         return tmp_13;
     }
+            SNK_GC();
 
-    rv = copy::_reduced(x, py::box(str("shallow")));  SNK_KEEP(rv); SNK_CHECK(91);
+    rv = copy::_reduced(x, py::box(str("shallow")));  SNK_KEEP(rv); SNK_CHECK_GC(91);
     if (rv.is_none()) {
         // L93: return __clone__(x)
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(93);
+        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});
+                SNK_KEEP(tmp_14); SNK_CHECK_GC(93);
         return tmp_14;
     }
+            SNK_GC();
     if (py::any_is_str(rv)) {
         return x;
     }
+            SNK_GC();
     // L96: return _reconstruct(x, None, *rv)
     Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
@@ -171,11 +179,13 @@ Any copy(Any x)
             const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]);
             const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Any>(Any()) : a[6]);
             if (py::raised()) return Any(); return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
-            SNK_KEEP(tmp_15); SNK_CHECK(96);
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(96);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*001", {x, Any(), rv});
-            SNK_KEEP(tmp_16); SNK_CHECK(96);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK(96);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_15, tmp_16, tmp_17});  SNK_CHECK(96);
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(96);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK_GC(96);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_15, tmp_16, tmp_17});
+            SNK_KEEP(tmp_18); SNK_DROP(cls, copier, rv, tmp_1, tmp_10, tmp_15, tmp_16, tmp_17);
+            SNK_DROP(x); SNK_CHECK_GC(96);
     return tmp_18;
 }
 
@@ -186,31 +196,33 @@ namespace snk::copy {
 // L99: def _reduced(x, how):
 Any _reduced(Any x, Any how)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     Any reductor = py::dyn::unbound();  SNK_CHECK(100);
     Any name = py::dyn::unbound();  SNK_CHECK(100);
-            SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(x, how, reductor, name, (Any) tmp_1, (py::shadow::ErasedWide) held,
                     (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
                     (str) tmp_8);
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
-            SNK_KEEP(reductor); SNK_CHECK(101);
+            SNK_KEEP(reductor); SNK_CHECK_GC(101);
     if (!reductor.is_none()) {
         // L103: return reductor(4)
-        Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(103);
+        Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
         return tmp_1;
     }
+            SNK_GC();
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce__")), Any()});
-            SNK_KEEP(reductor); SNK_CHECK(104);
+            SNK_KEEP(reductor); SNK_CHECK_GC(104);
     if (!reductor.is_none()) {
         // L106: return reductor()
         Any tmp_2 = py::dyn::call(reductor, {});  SNK_CHECK(106);
         return tmp_2;
     }
+            SNK_GC();
     {
         auto&& held = list<str>{"__getstate__", "__setstate__", "__getnewargs__",
                 "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(held);
-        for (str _dyn_name_107_4 : held) {  SNK_KEEP(_dyn_name_107_4);
+        for (str _dyn_name_107_4 : held) {  SNK_KEEP(_dyn_name_107_4); SNK_GC_POLL(107);
             name = py::box(_dyn_name_107_4);  SNK_KEEP(name);
             // L108: if hasattr(x, name):
             //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
@@ -248,19 +260,20 @@ namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-SNK_SMALL Any deepcopy(Any x, Any memo)
+Any deepcopy(Any x, Any memo)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L118: return _deepcopy(x, {} if memo is None else memo)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo, value_1);
+    Any value_1;  SNK_ROOTS(x, memo, value_1, (Any) tmp_1);
     if (memo.is_none()) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(118);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
         value_1 = memo;  SNK_KEEP(value_1);
     }
-            SNK_DROP(memo);
+            SNK_DROP(memo); SNK_GC();
     Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(118);
     return _deepcopy_1;
 }
@@ -898,19 +911,21 @@ Any _deepcopy_object(Any x, Any memo)
 // the memo itself...
 void _keep_alive(Any x, Any memo)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS_IN(py::ctx(), x, memo, (Any) snk_u);
+            SNK_ROOTS(x, memo, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     SNK_TRY {
         // L227: memo[id(memo)].append(x)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(227);
-        Any tmp_2 = py::dyn::getitem(memo, tmp_1);  SNK_CHECK(227);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {memo});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(227);
+        Any tmp_2 = py::dyn::getitem(memo, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(227);
         py::dyn::callmethod(site_append_1, tmp_2, {x});  SNK_CHECK(227);
     } SNK_EXCEPT(KeyError) {
         // L230: memo[id(memo)]=[x]
-        Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(230);
+        Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {memo});
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(230);
         py::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(230);
     } SNK_END_TRY
 }
@@ -1169,24 +1184,26 @@ namespace snk::copy {
 // L279: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     Any func = py::dyn::unbound();  SNK_CHECK(280);
-            SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     func = py::dyn::run(py::dyn::Op(49), "getattr", {obj, py::box(str("__replace__")), Any()});
-            SNK_KEEP(func); SNK_CHECK(285);
+            SNK_KEEP(func); SNK_CHECK_GC(285);
     if (func.is_none()) {
         // L287: raise TypeError(f"replace() does not support {type(obj).__name__} objects")
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {obj}));
-                SNK_KEEP(tmp_1); SNK_CHECK(287);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(287);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("replace() does not support ", tmp_1, " objects"))), 287);
     }
+            SNK_GC();
     // L288: return func(**changes)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(288);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(288);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(changes)});
-            SNK_KEEP(tmp_3); SNK_CHECK(288);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});  SNK_CHECK(288);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(288);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(changes, func, obj, tmp_2, tmp_3); SNK_CHECK_GC(288);
     return tmp_4;
 }
 

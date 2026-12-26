@@ -1811,10 +1811,11 @@ bytes BufferedIOBase::read1(Optional<Int> size)
 // read1(n) for a text layer; a BufferedReader's own fills its buffer.
 bytes BufferedIOBase::_piece(Int n)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, n);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, n, (bytes) read1_1);
 
     // L380: return self.read1(n)
-    bytes read1_1 = read1(Optional<Int>{py::some, n});  SNK_CHECK(380);
+    bytes read1_1 = read1(Optional<Int>{py::some, n});
+            SNK_KEEP(read1_1); SNK_DROP(n); SNK_CHECK_GC(380);
     return read1_1;
 }
 
@@ -3020,7 +3021,7 @@ bool BinaryBase_ZuZuZuiter_Zu::snk_h_step(bytes& out)
         return py::detail::already_running();
     case 0:
         self->_check_closed();  SNK_LEAVE_PASS();
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             // L280: line = self.readline()
             readline_1 = self->readline(Optional<Int>{py::some, -1});  SNK_LEAVE_PASS();
             line = readline_1;
@@ -3042,6 +3043,12 @@ bool BinaryBase_ZuZuZuiter_Zu::snk_h_step(bytes& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool BinaryBase_ZuZuZuiter_Zu::snk_h_next(bytes& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3066,7 +3073,7 @@ BinaryBase_ZuZusnk_then_close_first::BinaryBase_ZuZusnk_then_close_first(BinaryB
 bool BinaryBase_ZuZusnk_then_close_first::snk_h_step(bytes& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (bytes) readline_1);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -3075,14 +3082,15 @@ bool BinaryBase_ZuZusnk_then_close_first::snk_h_step(bytes& out)
             {
                 // L295: line = self.readline()
                 bytes readline_1 = self->readline(Optional<Int>{py::some, -1});
+                        SNK_KEEP(readline_1);
                 if (py::raised())
-                    return;
+                    return;  SNK_GC();
                 line = readline_1;
             }
         } SNK_FINALLY {
             self->close();
             if (py::raised())
-                return;
+                return;  SNK_GC();
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         if (py::len(line) != 0) {
             // L299: yield line
@@ -3099,6 +3107,12 @@ bool BinaryBase_ZuZusnk_then_close_first::snk_h_step(bytes& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool BinaryBase_ZuZusnk_then_close_first::snk_h_next(bytes& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3125,6 +3139,10 @@ bool BinaryBase_ZuZusnk_then_close_iterate::body_1(bytes& out)
     switch (tstate_1) {
     case 0:
         while (true) {
+            if (!SNK_POLLED()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L310: line = self.readline()
             readline_1 = self->readline(Optional<Int>{py::some, -1});
             if (py::raised()) {
@@ -3167,15 +3185,17 @@ bool BinaryBase_ZuZusnk_then_close_iterate::snk_h_step(bytes& out)
             state = 1;
             return true;
         }
-        held_1 = py::take_raised();
-        py::generator_handle(this, held_1, fprev_1);
+                SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        self->close();  SNK_LEAVE_PASS();
-        py::generator_unhandle(this, fprev_1);
+        self->close();  SNK_GC(); SNK_LEAVE_PASS();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
         if (py::after_finally(held_1)) {
             state = -1;
             return py::raised_out(this);
         }
+                SNK_GC();
         if (returning) {
             state = -1;
             return false;
@@ -3188,6 +3208,12 @@ bool BinaryBase_ZuZusnk_then_close_iterate::snk_h_step(bytes& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool BinaryBase_ZuZusnk_then_close_iterate::snk_h_next(bytes& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3224,7 +3250,9 @@ bool BinaryBase_ZuZusnk_iterate::snk_h_step(bytes& out)
         return py::detail::already_running();
     case 0:
 
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
             SNK_TRY {
                 {
                     // L285: def __next__(self) -> bytes:
@@ -3263,6 +3291,12 @@ bool BinaryBase_ZuZusnk_iterate::snk_h_step(bytes& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool BinaryBase_ZuZusnk_iterate::snk_h_next(bytes& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3350,7 +3384,7 @@ bool TextIOBase_ZuZuiter_Zu::snk_h_step(str& out)
         return py::detail::already_running();
     case 0:
         self->_check_closed();  SNK_LEAVE_PASS();
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             // L1720: line = self.readline()
             readline_1 = self->readline(-1);  SNK_LEAVE_PASS();
             line = readline_1;
@@ -3372,6 +3406,12 @@ bool TextIOBase_ZuZuiter_Zu::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOBase_ZuZuiter_Zu::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3395,7 +3435,7 @@ TextIOBase_Zusnk_then_close_first::TextIOBase_Zusnk_then_close_first(TextIOBase*
 bool TextIOBase_Zusnk_then_close_first::snk_h_step(str& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (str) readline_1);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -3403,15 +3443,15 @@ bool TextIOBase_Zusnk_then_close_first::snk_h_step(str& out)
         SNK_TRY {
             {
                 // L1735: line = self.readline()
-                str readline_1 = self->readline(-1);
+                str readline_1 = self->readline(-1);  SNK_KEEP(readline_1);
                 if (py::raised())
-                    return;
+                    return;  SNK_GC();
                 line = readline_1;
             }
         } SNK_FINALLY {
             self->close();
             if (py::raised())
-                return;
+                return;  SNK_GC();
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         if (py::len(line) != 0) {
             // L1739: yield line
@@ -3428,6 +3468,12 @@ bool TextIOBase_Zusnk_then_close_first::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOBase_Zusnk_then_close_first::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3454,6 +3500,10 @@ bool TextIOBase_Zusnk_then_close_iterate::body_1(str& out)
     switch (tstate_1) {
     case 0:
         while (true) {
+            if (!SNK_POLLED()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L1750: line = self.readline()
             readline_1 = self->readline(-1);
             if (py::raised()) {
@@ -3496,15 +3546,17 @@ bool TextIOBase_Zusnk_then_close_iterate::snk_h_step(str& out)
             state = 1;
             return true;
         }
-        held_1 = py::take_raised();
-        py::generator_handle(this, held_1, fprev_1);
+                SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        self->close();  SNK_LEAVE_PASS();
-        py::generator_unhandle(this, fprev_1);
+        self->close();  SNK_GC(); SNK_LEAVE_PASS();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
         if (py::after_finally(held_1)) {
             state = -1;
             return py::raised_out(this);
         }
+                SNK_GC();
         if (returning) {
             state = -1;
             return false;
@@ -3517,6 +3569,12 @@ bool TextIOBase_Zusnk_then_close_iterate::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOBase_Zusnk_then_close_iterate::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3553,7 +3611,9 @@ bool TextIOBase_Zusnk_iterate::snk_h_step(str& out)
         return py::detail::already_running();
     case 0:
 
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
             SNK_TRY {
                 {
                     // L1725: def __next__(self) -> str:
@@ -3592,6 +3652,12 @@ bool TextIOBase_Zusnk_iterate::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOBase_Zusnk_iterate::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3620,7 +3686,7 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(str& out)
     case 0:
         self->_start_reading();  SNK_LEAVE_PASS();
         plain = self->_translate || !self->_universal && self->_end == "\n";
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             self->_telling = false;
             line = "";
             if (plain && py::threading::claim_now(self)) {
@@ -3655,6 +3721,12 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOWrapper_ZuZuiter_Zu::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3682,7 +3754,9 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(str& out)
         return py::detail::already_running();
     case 0:
 
-        while (true) {
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
             SNK_TRY {
                 {
                     // L2164: def __next__(self) -> str:
@@ -3725,6 +3799,12 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool TextIOWrapper_Zusnk_iterate::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -3773,13 +3853,13 @@ Int BinaryBase_::write(bytes data)
 // terminator(s) recognized.
 bytes BinaryBase_::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);
+    SNK_LIB_DEF_RECURSIVE(bytes);
 
     _check_closed();  SNK_CHECK(235);
-            SNK_ROOTS_IN(py::ctx(), this, size, (Int) limit, (bytearray) line, (bytes) b);
-    Int limit = size == none ? Int(-1) : *size;  SNK_KEEP(limit); SNK_DROP(size);
-    bytearray line = bytearray();  SNK_KEEP(line);
-    while (limit < 0 || py::len(line) < limit) {
+            SNK_ROOTS(this, size, (Int) limit, (bytearray) line, (bytes) b);
+    Int limit = size == none ? Int(-1) : *size;  SNK_KEEP(limit); SNK_DROP(size); SNK_GC();
+    bytearray line = bytearray();  SNK_KEEP(line); SNK_GC();
+    while (limit < 0 || py::len(line) < limit) {  SNK_GC_POLL(238);
         bytes b = read(Optional<Int>{py::some, 1});  SNK_KEEP(b); SNK_CHECK(239);
         if (py::len(b) == 0) {
             break;
@@ -3846,15 +3926,17 @@ void BinaryBase_::writelines(Iterator<bytes>* lines)
 // L277: def __iter__(self) -> Iterator[bytes]:
 Iterator<bytes>* BinaryBase_::snk_u_ZuZuiter_Zu()
 {
+    SNK_LIB_DEF_RECURSIVE(Iterator<bytes>*);
+
     return py::make<io::BinaryBase_ZuZuZuiter_Zu>(this);
 }
 
 // L285: def __next__(self) -> bytes:
 bytes BinaryBase_::snk_u_ZuZunext_Zu()
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, (bytes) line);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, (bytes) line);
 
-    bytes line = readline(Optional<Int>{py::some, -1});  SNK_KEEP(line); SNK_CHECK(286);
+    bytes line = readline(Optional<Int>{py::some, -1});  SNK_KEEP(line); SNK_CHECK_GC(286);
     if (py::len(line) == 0) {
         // L288: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 288);
@@ -4569,15 +4651,17 @@ void TextIOBase::writelines(Iterator<str>* lines)
 // L1717: def __iter__(self) -> Iterator[str]:
 Iterator<str>* TextIOBase::snk_u_ZuZuiter_Zu()
 {
+    SNK_LIB_DEF_RECURSIVE(Iterator<str>*);
+
     return py::make<io::TextIOBase_ZuZuiter_Zu>(this);
 }
 
 // L1725: def __next__(self) -> str:
 str TextIOBase::snk_u_ZuZunext_Zu()
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) line);
+    SNK_LIB_DEF_RECURSIVE(str);  SNK_ROOTS(this, (str) line);
 
-    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(1726);
+    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK_GC(1726);
     if (py::len(line) == 0) {
         // L1728: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 1728);
@@ -4711,44 +4795,46 @@ Iterator<str>* TextIOBase::_snk_iterate()
 void TextIOWrapper::init_(BufferedIOBase* buffer, Optional<str> encoding, Optional<str> errors,
         Optional<str> newline, bool line_buffering, bool write_through)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, buffer, encoding, errors, newline, (str) value_1,
-            (Int) sys_is_windows_1);
+    SNK_LIB_DEF_RECURSIVE(void);
+    SNK_ROOTS(this, buffer, encoding, errors, newline, (str) value_1, (Int) sys_is_windows_1);
 
-    IOBase::init_();
+    IOBase::init_();  SNK_GC();
     io::_check_newline(newline);  SNK_CHECK(1868);
     this->buffer = buffer;
     this->_encoding = py::stored<str>(this,
-            encoding == none || *encoding == "locale" ? "utf-8" : *encoding);  SNK_DROP(encoding);
+            encoding == none || *encoding == "locale" ? "utf-8" : *encoding);
+            SNK_DROP(encoding); SNK_GC();
     // L1871: self._kind = _codec_kind(self._encoding)
     Int _codec_kind_1 = io::_codec_kind(this->_encoding);  SNK_CHECK(1871);
     this->_kind = py::stored<Int>(this, _codec_kind_1);
     this->_codec = py::stored<str>(this, this->_kind < 2 ? "utf-8" : this->_encoding);
-    this->_errors = py::stored<str>(this, errors == none ? "strict" : *errors);  SNK_DROP(errors);
+    this->_errors = py::stored<str>(this, errors == none ? "strict" : *errors);
+            SNK_DROP(errors); SNK_GC();
     this->_plain = this->_kind == 0 && this->_errors == "strict";
     this->line_buffering = line_buffering;
     this->write_through = write_through;
     this->mode = py::stored<str>(this, "");
-    this->_universal = newline == none || *newline == "";
+    this->_universal = newline == none || *newline == "";  SNK_GC();
     this->_translate = newline == none;
     this->_end = py::stored<str>(this, newline == none || *newline == "" ? "\n" : *newline);
+            SNK_GC();
     // L1883: self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else
     //         "\n" if newline == "" else newline
     str value_1;  SNK_KEEP(value_1);
     if (newline == none) {
         Int sys_is_windows_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_sys_is_windows_));
-                SNK_KEEP(sys_is_windows_1); SNK_CHECK(1883);
-        value_1 = sys_is_windows_1 != 0 ? str("\r\n") : str("\n");  SNK_KEEP(value_1);
+                SNK_KEEP(sys_is_windows_1); SNK_CHECK_GC(1883);
+        value_1 = sys_is_windows_1 != 0 ? str("\r\n") : str("\n");  SNK_KEEP(value_1); SNK_GC();
     } else {
-        value_1 = *newline == "" ? "\n" : *newline;  SNK_KEEP(value_1);
+        value_1 = *newline == "" ? "\n" : *newline;  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(newline);
     this->_written_end = py::stored<str>(this, value_1);  SNK_DROP(value_1);
     this->_text = py::stored<str>(this, "");
     this->_at = 0;
-    this->_tail = py::stored<bytes>(this, py::bytes_literal<"">());
-    this->_raw = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->_tail = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
+    this->_raw = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
     this->_seen = 0;
     this->_telling = true;
     this->_starting = this->_kind == 1;
@@ -5057,9 +5143,9 @@ str TextIOWrapper::_decode(bytes data, bool final)
 // The next piece of the buffer decoded, in place of the text there; False at the end.
 bool TextIOWrapper::_more()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this, (bytes) data);
 
-    while (true) {
+    while (true) {  SNK_GC_POLL(2033);
         this->_text = py::stored<str>(this, "");
         this->_at = 0;
         bytes data = this->buffer->_piece(8192);  SNK_KEEP(data); SNK_CHECK(2036);
@@ -5074,7 +5160,7 @@ bool TextIOWrapper::_more()
         }
                 SNK_DROP(data);
     }
-    py::unreachable();
+    py::unreachable();  SNK_GC();
 }
 
 // L2043: def _start_reading(self) -> None:
@@ -5182,29 +5268,29 @@ Int TextIOWrapper::_line_end(Int start)
 // L2093: def readline(self, size: int = -1, /) -> str:
 str TextIOWrapper::readline(Int size)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
     str result = {};
-    _start_reading();  SNK_CHECK(2094);
-            SNK_ROOTS_IN(py::ctx(), this, size, result, (Int) end, (str) line);
+    _start_reading();  SNK_CHECK(2094);  SNK_ROOTS(this, size, result, (Int) end, (str) line);
     if (size < 0 && this->_end == "\n" && (this->_translate || !this->_universal) &&
             py::threading::claim_now(this)) {
-        Int end = this->_text.find("\n", this->_at) + 1;  SNK_KEEP(end);
+        Int end = this->_text.find("\n", this->_at) + 1;  SNK_KEEP(end); SNK_GC();
         if (end > 0) {
-            str line = this->_text.slice(this->_at, end);  SNK_KEEP(line);
+            str line = this->_text.slice(this->_at, end);  SNK_KEEP(line); SNK_GC();
             this->_at = py::stored<Int>(this, end);
-            py::threading::unclaim_now(this);
+            py::threading::unclaim_now(this);  SNK_GC();
             return line;
         }
-        py::threading::unclaim_now(this);
+        py::threading::unclaim_now(this);  SNK_GC();
     }
+            SNK_GC();
     _enter();  SNK_CHECK(2103);
     SNK_TRY {
         // L2105: return self._line(size)
         str _line_1 = _line(size);  SNK_CHECK(2105);
         result = _line_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        py::threading::unclaim(this);
+        py::threading::unclaim(this);  SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -5212,22 +5298,22 @@ str TextIOWrapper::readline(Int size)
 // L2109: def _line(self, size: int) -> str:
 str TextIOWrapper::_line(Int size)
 {
-    SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), this, size, (Int) end, (list<str>) parts, (Int) n, (Int) stop,
-            (str) held, (bytes) snk_u, (bytes) raw);
+    SNK_LIB_DEF_RECURSIVE(str);
+    SNK_ROOTS(this, size, (Int) end, (str) line, (list<str>) parts, (Int) n, (Int) stop, (str) held,
+            (bytes) snk_u, (bytes) raw);
 
     if (size == 0 && py::len(this->_text) == 0) {
-        _more();  SNK_CHECK(2112);
+        _more();  SNK_CHECK_GC(2112);
     }
     Int end = _line_end(this->_at);  SNK_KEEP(end);
     if (end > 0 && size < 0) {
-        str line = this->_text.slice(this->_at, end);
+        str line = this->_text.slice(this->_at, end);  SNK_KEEP(line); SNK_GC();
         this->_at = py::stored<Int>(this, end);
         return line;
     }
     list<str> parts;  SNK_KEEP(parts);
     Int n = 0;  SNK_KEEP(n);
-    while (true) {
+    while (true) {  SNK_GC_POLL(2121);
         Int stop = end > 0 ? end : py::len(this->_text);  SNK_KEEP(stop);
         if (size >= 0) {
             stop = py::min_of<Int>(stop, py::own::sub<1>(this->_at + size, n));  SNK_KEEP(stop);
@@ -5279,22 +5365,24 @@ str TextIOWrapper::_line(Int size)
         end = _line_end(0);  SNK_KEEP(end);
     }
             SNK_DROP(parts, size);
-    py::unreachable();
+    py::unreachable();  SNK_GC();
 }
 
 // L2144: def __iter__(self) -> Iterator[str]:
 Iterator<str>* TextIOWrapper::snk_u_ZuZuiter_Zu()
 {
+    SNK_LIB_DEF_RECURSIVE(Iterator<str>*);
+
     return py::make<io::TextIOWrapper_ZuZuiter_Zu>(this);
 }
 
 // L2164: def __next__(self) -> str:
 str TextIOWrapper::snk_u_ZuZunext_Zu()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    this->_telling = false;  SNK_ROOTS_IN(py::ctx(), this, (str) line);
-    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK(2166);
+    this->_telling = false;  SNK_ROOTS(this, (str) line);
+    str line = readline(-1);  SNK_KEEP(line); SNK_CHECK_GC(2166);
     if (py::len(line) == 0) {
         this->_telling = true;
         // L2169: raise StopIteration

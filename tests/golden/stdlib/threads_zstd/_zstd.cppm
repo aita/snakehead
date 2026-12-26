@@ -648,7 +648,7 @@ export namespace snk::_zstd {
 
 // L606: def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None,
 //         zstd_dict: Any = None) -> bytes:
-SNK_SMALL bytes compress(bytes data, Optional<Int> level = Optional<Int>{py::nothing},
+bytes compress(bytes data, Optional<Int> level = Optional<Int>{py::nothing},
         Optional<dict<Int, Int>> options = Optional<dict<Int, Int>>{py::nothing},
         Any zstd_dict = Any());
 

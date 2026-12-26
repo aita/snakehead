@@ -133,7 +133,7 @@ struct N : Object {
     SNK_SMALL Any _make(Any iterable);
 
     // L52: NamedTuple
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

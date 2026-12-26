@@ -30,9 +30,9 @@ void P::init_(Int a, Any b)
 }
 
 // L8: NamedTuple
-SNK_SMALL str P::repr_()
+str P::repr_()
 {
-    SNK_DEF("__repr__", 8, str);
+    SNK_DEF_RECURSIVE("__repr__", 8, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
     // L8: NamedTuple
@@ -54,9 +54,9 @@ void Q::init_(Int k, Any items)
 }
 
 // L18: def __iadd__(self, o):
-SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
+Q* Q::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 18, Q*);
+    SNK_DEF_RECURSIVE("__iadd__", 18, Q*);
 
     Any aug_item19_8 = this->items;  SNK_ROOTS(this, aug_item19_8);
     aug_item19_8 = py::dyn::iadd(aug_item19_8, o);  SNK_KEEP(aug_item19_8); SNK_CHECK_GC(19);
@@ -65,9 +65,9 @@ SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
 }
 
 // L22: def __contains__(self, x):
-SNK_SMALL bool Q::snk_u_ZuZucontains_Zu(Any x)
+bool Q::snk_u_ZuZucontains_Zu(Any x)
 {
-    SNK_DEF("__contains__", 22, bool);  SNK_ROOTS(this, x);
+    SNK_DEF_RECURSIVE("__contains__", 22, bool);  SNK_ROOTS(this, x);
 
     // L23: return x in self.items
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, this->items}));
@@ -76,9 +76,9 @@ SNK_SMALL bool Q::snk_u_ZuZucontains_Zu(Any x)
 }
 
 // L25: def __getitem__(self, i):
-SNK_SMALL Any Q::snk_u_ZuZugetitem_Zu(Any i)
+Any Q::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 25, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__getitem__", 25, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L26: return self.items[i]
     Any tmp_1 = py::dyn::getitem(this->items, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
@@ -86,9 +86,9 @@ SNK_SMALL Any Q::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L28: def __len__(self):
-SNK_SMALL Int Q::snk_u_ZuZulen_Zu()
+Int Q::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 28, Int);  SNK_ROOTS(this, (Int) tmp_1);
+    SNK_DEF_RECURSIVE("__len__", 28, Int);  SNK_ROOTS(this, (Int) tmp_1);
 
     // L29: return len(self.items)
     Int tmp_1 = py::dyn::len(this->items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -128,7 +128,7 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L59: mk(1)[2]
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
@@ -139,7 +139,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 60, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 60, Any);
 
     static constinit const py::dyn::Site site_c_1{"c"};  SNK_ROOTS((Any) tmp_1);
     // L60: mk(1).c
@@ -150,7 +150,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 61, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L61: mk(1) + [1]
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
@@ -161,7 +161,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L62: mk(1) < 3
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
@@ -180,7 +180,7 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 64, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L64: mq(1, []) < mk(1)
     Any tmp_1 = py::dyn::call(mq->value, {py::box(Int(1)), py::box(list<Any>())});
@@ -192,7 +192,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L65: hash(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {q->value});
@@ -202,7 +202,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 71, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 71, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L71: isinstance(mk(1), tuple)
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);

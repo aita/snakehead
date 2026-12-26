@@ -2013,7 +2013,63 @@ let with_overrides (m : meth) =
 let resumed_by_call = 0
 let resumed_by_loop = 1
 let host_reentry = 2
-let first_value = 3
+(* What an operation of dynamic code (Hir.Dyn) may run of the program's, on values no type is known of. A call, or a
+   built-in that is given a function: every special method, and every function and method a value may reach. *)
+let dynamic_call = 3
+(* The others, a node for each row: the special methods of any class it asks, beside those that any operation may
+   ask of an operand or a key ([asked_of_all]). *)
+let dynamic_operations = [|
+  [ "add" ], [ "__add__"; "__radd__"; "__iadd__" ];
+  [ "sub" ], [ "__sub__"; "__rsub__"; "__isub__" ];
+  [ "mul" ], [ "__mul__"; "__rmul__"; "__imul__" ];
+  [ "matmul" ], [ "__matmul__"; "__rmatmul__"; "__imatmul__" ];
+  [ "truediv" ], [ "__truediv__"; "__rtruediv__"; "__itruediv__" ];
+  [ "floordiv" ], [ "__floordiv__"; "__rfloordiv__"; "__ifloordiv__" ];
+  [ "mod" ], [ "__mod__"; "__rmod__"; "__imod__"; "__str__"; "__repr__"; "__format__"; "__getitem__" ];   (* ("%s" % x) *)
+  [ "pow" ], [ "__pow__"; "__rpow__"; "__ipow__" ];
+  [ "lshift" ], [ "__lshift__"; "__rlshift__"; "__ilshift__" ];
+  [ "rshift" ], [ "__rshift__"; "__rrshift__"; "__irshift__" ];
+  [ "or" ], [ "__or__"; "__ror__"; "__ior__" ];
+  [ "xor" ], [ "__xor__"; "__rxor__"; "__ixor__" ];
+  [ "and" ], [ "__and__"; "__rand__"; "__iand__" ];
+  [ "neg"; "pos"; "invert" ], [ "__neg__"; "__pos__"; "__invert__" ];
+  [ "eq"; "ne" ], [ "__ne__" ];
+  [ "lt"; "le"; "gt"; "ge" ], [ "__lt__"; "__le__"; "__gt__"; "__ge__" ];
+  [ "not"; "truth"; "len" ], [];
+  [ "str"; "repr"; "format" ], [ "__str__"; "__repr__"; "__format__" ];
+  [ "getitem" ], [ "__getitem__"; "__missing__"; "__class_getitem__" ];
+  [ "setitem"; "delitem" ], [ "__setitem__"; "__delitem__" ];
+  [ "getattr" ], [ "__getattr__"; "__getattribute__"; "__get__" ];   (* and the properties *)
+  [ "setattr"; "delattr" ], [ "__setattr__"; "__delattr__"; "__set__"; "__delete__" ];
+  (* and the generators *)
+  [ "iter"; "next"; "unpack"; "contains"; "notcontains" ], [ "__iter__"; "__next__"; "__contains__"; "__getitem__" ];
+|]
+let asked_of_all = [ "__eq__"; "__hash__"; "__bool__"; "__len__"; "__index__"; "__int__"; "__float__" ]
+let first_operation = dynamic_call + 1
+let first_value = first_operation + Array.length dynamic_operations
+let dynamic_node k = k >= dynamic_call && k < first_value
+
+let is_dunder n = String.length n > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n
+
+(* The nodes above of the operation [spec] (Dyn's name); x += y may walk y *)
+let dynamic_runs spec =
+  let op, name = match String.index_opt spec ':' with
+    | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
+    | None -> (spec, "") in
+  match op with
+  | "is" | "isnot" | "reflist" | "boxlist" -> []
+  | "builtin" when List.mem name [ "unbound"; "bound"; "free"; "omitted"; "declined"; "notimplemented"; "id"; "type"; "typeis"; "typename"; "typeobj";
+                                   "isinstance_builtin"; "object"; "tuple_of"; "callable"; "give_back" ] -> []
+  | _ ->
+    let row op =
+      let found = ref None in
+      Array.iteri (fun i (ops, _) -> if List.mem op ops then found := Some (first_operation + i)) dynamic_operations;
+      !found in
+    let in_place = if String.starts_with ~prefix:"i" op then row (String.sub op 1 (String.length op - 1)) else None in
+    match (row op, in_place) with
+    | Some k, _ -> [ k ]
+    | None, Some k -> k :: Option.to_list (row "iter")
+    | None, None -> [ dynamic_call ]
 
 (* A generator made by this very call: what resuming it runs is the call's callee. *)
 let direct_generator (g : expr) =
@@ -2026,7 +2082,7 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?(named = fun _ -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
@@ -2043,6 +2099,14 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
+     | Call (Builtin { bk = Dyn spec; _ }, _, _) -> (
+       match named spec with
+       | Some ns -> List.iter add ns
+       | None -> List.iter (fun k -> add (S k)) (dynamic_runs spec))
+     | Call (Builtin { bk = Reflect _; _ }, xs, _) ->
+       List.iter (fun k -> add (S k)) (dynamic_runs "getattr" @ dynamic_runs "setattr");
+       callbacks xs;
+       List.iter keys xs
      (* gc.collect() and gc.freeze(): the cleanups of the generators that it finds dropped *)
      | Call (Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ }, _, _) -> add (S resumed_by_call)
       | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
@@ -2158,9 +2222,30 @@ let raises_and_fails (p : program) =
   let job_fns = ref [] in
   (* the types of the function values passed to the host, which it may call back *)
   let host_fns = ref [] in
+  (* the names dynamic code reads of values, by which it may reach a function of a module's or a method; whether it
+     reads one that is computed *)
+  let read_names = Hashtbl.create 16 and any_name = ref false in
+  (* the classes that are values, which a call may make an object of; whether an object's class is asked *)
+  let class_values = ref [] and any_class = ref false in
+  (* the same of the attributes it sets *)
+  let set_names = Hashtbl.create 16 and any_set = ref false in
+  let note_read spec (xs : expr list) =
+    let text (x : expr) = match x.e with
+      | Str n | Call (Builtin { bk = AnyBox; _ }, [ { e = Str n; _ } ], _) -> Some n
+      | _ -> None in
+    match (String.split_on_char ':' spec, xs) with
+    | "getattr" :: n :: _, _ -> Hashtbl.replace read_names n (); if n = "__class__" then any_class := true
+    | [ "builtin"; "type" ], _ -> any_class := true
+    | [ "builtin"; ("getattr" | "hasattr") ], _ :: x :: _ -> (match text x with Some n -> Hashtbl.replace read_names n () | None -> any_name := true)
+    | "setattr" :: n :: _, _ -> Hashtbl.replace set_names (List.hd (String.split_on_char '/' n)) ()
+    | [ "builtin"; "setattr" ], _ :: x :: _ -> (match text x with Some n -> Hashtbl.replace set_names n () | None -> any_set := true)
+    | [ "setattr" ], _ -> any_set := true
+    | ([ ("getattr" | "callmethod") ] | [ "builtin"; ("vars" | "module_attribute") ]), _ -> any_name := true
+    | _ -> () in
   let rec sites_e (x : expr) =
     (match x.e with
      | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
+     | Call (Builtin { bk = Dyn spec; _ }, xs, _) -> note_read spec xs
      | Call (Builtin { bk = JobSubmit; _ }, _ :: { e = FuncRef f; _ } :: _, _) -> if not (List.memq f !job_fns) then job_fns := f :: !job_fns
      | Call ((Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) | Method { mhost = Some _; _ }), xs, _) ->
        List.iter (fun (a : expr) -> match a.ty with TFunc _ -> host_fns := a.ty :: !host_fns | _ -> ()) xs
@@ -2175,9 +2260,17 @@ let raises_and_fails (p : program) =
        value_nodes := with_overrides m @ !value_nodes;
        value_calls := (x.ty, Callgraph.V m) :: !value_calls
      | Comp (b, _) -> List.iter sites_s b   (* a comprehension's loops *)
+     | TypeRef (TClass c) | Call (Builtin { bk = ClassObject c; _ }, _, _) -> if not (List.memq c !class_values) then class_values := c :: !class_values
      | _ -> ());
     List.iter sites_e (children x)
-  and sites_s (s : stmt) = List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (stmt_blocks s) in
+  and sites_s (s : stmt) =
+    let variable (v : var) = if v.vglobal <> None then Hashtbl.replace set_names v.vname () in
+    (match s.s with
+     | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> variable v
+     | Unpack (vs, _) -> List.iter variable vs
+     | With (_, Some v, _, _, _) -> variable v
+     | _ -> ());
+    List.iter sites_e (stmt_exprs s); List.iter (List.iter sites_s) (stmt_blocks s) in
   List.iter (fun (f : func) -> List.iter sites_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter sites_s me.mbody) meths;
   (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call
@@ -2205,6 +2298,31 @@ let raises_and_fails (p : program) =
   List.iter (fun (f : func) -> List.iter def_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter def_s me.mbody) meths;
   let direct (v : var) = if v.vglobal = None && Hashtbl.find_opt assigns v.vid = Some 1 then Hashtbl.find_opt defs v.vid else None in
+  (* x.NAME(...) of dynamic code: the methods of that name, and what a method of a built-in type asks of its arguments
+     (sort()'s and sub()'s may be functions). Any function a value may reach, where something else may be under the name: a field, a
+     property, an attribute that dynamic code sets, a module's variable, or a class that answers for names itself. *)
+  let names = Hashtbl.create 64 and answers = ref false in
+  let hold n = Hashtbl.replace names n () in
+  List.iter (fun (m : module_) -> List.iter (function IConst k -> hold k.kname | IClass _ | IFunc _ | IEnum _ -> ()) m.items) p.modules;
+  List.iter (fun (c : cls) ->
+      if not c.cbuiltin then begin
+        hold c.cname;
+        List.iter (fun (f : field) -> hold f.fname) c.fields;
+        List.iter (fun (m : meth) ->
+            if is_property m then hold m.mname;
+            if List.mem m.mname [ "__getattr__"; "__getattribute__"; "__get__" ] then answers := true) c.methods
+      end) !all_classes;
+  List.iter hold (Hashtbl.fold (fun n () acc -> n :: acc) set_names []);
+  let methods_named = Hashtbl.create 64 in
+  List.iter (fun (m : meth) -> Hashtbl.add methods_named m.mname (Callgraph.M m)) meths;
+  let operation op = List.map (fun k -> Callgraph.S k) (dynamic_runs op) in
+  let named spec = match String.split_on_char ':' spec with
+    | "callmethod" :: n :: _ ->
+      let n = List.hd (String.split_on_char '/' n) in
+      if !answers || !any_set || Hashtbl.mem names n || List.mem n [ "sort"; "sub"; "subn" ] || List.exists (fun (f : func) -> f.name = n) funcs
+      then Some (Callgraph.S dynamic_call :: Hashtbl.find_all methods_named n)
+      else Some (Hashtbl.find_all methods_named n @ operation "iter" @ operation "eq" @ operation "lt" @ operation "str")
+    | _ -> None in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
@@ -2215,11 +2333,27 @@ let raises_and_fails (p : program) =
         match m.mcls.dstr with
         | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
-      | F _ | M _ -> calls_of ~direct ~value (body_of n)
+      | F _ | M _ -> calls_of ~direct ~named ~value (body_of n)
       | S k when k < 0 -> generated_callees k
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()
       | S k when k = resumed_by_loop -> iterator_values ()
+      | S k when k >= first_operation && k < first_value ->
+        let ops, asked = dynamic_operations.(k - first_operation) in
+        let asked = asked @ asked_of_all and attribute = List.exists (fun op -> List.mem op [ "getattr"; "setattr" ]) ops in
+        (if List.mem "iter" ops then [ Callgraph.S resumed_by_call ] else [])
+        @ List.filter_map (fun (m : meth) ->
+            if List.mem m.mname asked || (attribute && is_property m) then Some (Callgraph.M m) else None) meths
+        @ List.concat_map (fun c -> List.concat_map (runtime_runs c) (List.filter (fun n -> List.mem n asked) (text_dunders @ key_dunders))) !all_classes
+      | S k when k = dynamic_call ->
+        let named n = !any_name || Hashtbl.mem read_names n in
+        List.init (Array.length dynamic_operations) (fun i -> Callgraph.S (first_operation + i)) @ (Callgraph.S resumed_by_call :: List.rev !value_nodes)
+        @ List.filter_map (fun (f : func) -> if named f.name then Some (Callgraph.F f) else None) funcs
+        @ List.filter_map (fun (m : meth) ->
+            let made = !any_class || !any_name || List.exists (fun c -> subclass m.mcls c || subclass c m.mcls) !class_values in
+            if named m.mname || (is_dunder m.mname && (made || not (List.mem m.mname [ "__init__"; "__new__"; "__post_init__" ]))) then Some (Callgraph.M m) else None) meths
+        @ (if List.exists (function Callgraph.F { extern = Some ext; _ } -> ext.reenters || Ffi.wrapper_calls_back ext.cpp | _ -> false) !value_nodes
+           then [ S host_reentry ] else [])
       | S k when k = host_reentry ->
         List.filter_map (fun (o : meth) ->
             match Option.bind o.mcls.base (fun b -> plain_method b o.mname) with
@@ -2246,7 +2380,7 @@ let raises_and_fails (p : program) =
   Hashtbl.iter (fun key n -> if List.exists (fun i -> cyc.(i)) (Callgraph.find calls (S n)) then Hashtbl.replace recursive key ())
     generated_nodes;
   Hashtbl.reset script_recursive;
-  let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry -> [||] | _ -> s) rsucc in
+  let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry || dynamic_node k -> [||] | _ -> s) rsucc in
   let scyc = Callgraph.on_cycle_of script_succ in
   for i = 0 to calls.roots - 1 do
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()

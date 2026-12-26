@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "dyn_module_attribute.py";
 // L7: def f(k):
 Any f(Int k)
 {
-    SNK_DEF("f", 7, Any);
+    SNK_DEF_RECURSIVE("f", 7, Any);
 
     static constinit const py::dyn::Site site_more_1{"more"};
     Any result = {};

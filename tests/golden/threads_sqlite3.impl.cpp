@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "threads_sqlite3.py";
 // L12: def own(seed: int) -> None:
 void own(Int seed)
 {
-    SNK_DEF("own", 12, void);
+    SNK_DEF_RECURSIVE("own", 12, void);
     SNK_ROOTS(seed, (::snk::sqlite3::Connection*) con, (list<std::pair<Int, str>>) comp,
             (Int) total, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) v,
             (::snk::sqlite3::Cursor*) execute_2, (py::shadow::ErasedWide) held);
@@ -151,7 +151,7 @@ void churn(Int rounds)
 // L41: def add(who: int) -> None:
 void add(Int who)
 {
-    SNK_DEF("add", 41, void);
+    SNK_DEF_RECURSIVE("add", 41, void);
     SNK_ROOTS(who, (str) value_1, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1,
             (Any) v, (py::shadow::ErasedWide) held);
 
@@ -215,7 +215,7 @@ void add(Int who)
 // L57: def texts(who: int) -> None:
 void texts(Int who)
 {
-    SNK_DEF("texts", 57, void);
+    SNK_DEF_RECURSIVE("texts", 57, void);
     SNK_ROOTS(who, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) v,
             (py::shadow::ErasedWide) held);
 
@@ -274,7 +274,7 @@ void texts(Int who)
 // L71: def refused() -> None:
 void refused()
 {
-    SNK_DEF("refused", 71, void);  SNK_ROOTS((str) tmp_1, (list<str>) tmp_2);
+    SNK_DEF_RECURSIVE("refused", 71, void);  SNK_ROOTS((str) tmp_1, (list<str>) tmp_2);
 
     SNK_TRY {
         py::load_global(threads_sqlite3::strict)->execute("select 1",

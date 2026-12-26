@@ -34,10 +34,10 @@ struct Same : Object {
     SNK_SMALL void init_(str text);
 
     // L21: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L24: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

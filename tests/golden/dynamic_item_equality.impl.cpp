@@ -29,9 +29,9 @@ SNK_SMALL void K::init_(Any x)
 }
 
 // L10: def __repr__(self):
-SNK_SMALL str K::repr_()
+str K::repr_()
 {
-    SNK_DEF("__repr__", 10, str);
+    SNK_DEF_RECURSIVE("__repr__", 10, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L11: return f"K{self.x}"
@@ -41,9 +41,9 @@ SNK_SMALL str K::repr_()
 }
 
 // L13: def __hash__(self):
-SNK_SMALL Int K::hash_()
+Int K::hash_()
 {
-    SNK_DEF("__hash__", 13, Int);
+    SNK_DEF_RECURSIVE("__hash__", 13, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L14: return hash(self.x)
@@ -54,9 +54,9 @@ SNK_SMALL Int K::hash_()
 }
 
 // L16: def __eq__(self, other):
-SNK_SMALL bool K::eq_(Any other)
+bool K::eq_(Any other)
 {
-    SNK_DEF("__eq__", 16, bool);
+    SNK_DEF_RECURSIVE("__eq__", 16, bool);
 
     py::Unrooted unrooted_;
     // L17: return self.x == (other.x if isinstance(other, K) else other)

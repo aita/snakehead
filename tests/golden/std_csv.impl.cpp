@@ -186,7 +186,7 @@ void read()
 // L37: def write() -> None:
 void write()
 {
-    SNK_DEF("write", 37, void);
+    SNK_DEF_RECURSIVE("write", 37, void);
     SNK_ROOTS((Out*) out_, (::snk::csv::_writer::Writer*) w, (list<Any>) mixed,
             (py::shadow::ErasedWide) held, (Int) quoting, (::snk::csv::_writer::Writer*) writer_1,
             (::snk::csv::_writer::Writer*) writer_2, (::snk::csv::_writer::Writer*) writer_3,

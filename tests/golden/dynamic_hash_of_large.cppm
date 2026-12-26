@@ -35,10 +35,10 @@ struct U : Object {
     SNK_SMALL void init_(Int a, Int b);
 
     // L8: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L11: def __eq__(self, o):
-    SNK_SMALL bool eq_(Any o);
+    bool eq_(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };

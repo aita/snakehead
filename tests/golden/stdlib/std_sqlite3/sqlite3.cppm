@@ -322,15 +322,15 @@ struct Row : Object {
 
     SNK_SMALL list<str> keys();
 
-    SNK_SMALL Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    SNK_SMALL Iterator<Any>* snk_u_ZuZuiter_Zu();
+    Iterator<Any>* snk_u_ZuZuiter_Zu();
 
     Any snk_u_ZuZugetitem_Zu(Any key);
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -369,7 +369,7 @@ struct Cursor : Object {
 
     void _run_locked(str sql, Any sets, bool many);
 
-    SNK_SMALL Cursor* execute(str sql, Any parameters);
+    Cursor* execute(str sql, Any parameters);
 
     SNK_SMALL Cursor* executemany(str sql, Any seq_of_parameters);
 
@@ -377,7 +377,7 @@ struct Cursor : Object {
 
     Optional<tuple_of<Any>> _raw();
 
-    SNK_SMALL Any _given(tuple_of<Any> row);
+    Any _given(tuple_of<Any> row);
 
     Any fetchone();
 
@@ -385,7 +385,7 @@ struct Cursor : Object {
 
     list<Any> fetchall();
 
-    SNK_SMALL Iterator<Any>* snk_u_ZuZuiter_Zu();
+    Iterator<Any>* snk_u_ZuZuiter_Zu();
 
     Any snk_u_ZuZunext_Zu();
 
@@ -690,7 +690,7 @@ void _check(Any reply);
 bool _waits_for_dropped(Any reply);
 
 // L448: def _run_sql(connection: Any, sql: str) -> None:
-SNK_SMALL void _run_sql(Any connection, str sql);
+void _run_sql(Any connection, str sql);
 
 // L774: def _level_of(level: str | None) -> str | None:
 Optional<str> _level_of(Optional<str> level);

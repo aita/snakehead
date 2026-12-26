@@ -46,7 +46,7 @@ struct methodcaller : Object {
     void init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs);
 
     // L356: def __call__(self, obj, /):
-    SNK_SMALL Any snk_u_ZuZucall_Zu(Any obj);
+    Any snk_u_ZuZucall_Zu(Any obj);
 
     // L359: def __repr__(self):
     str repr_();

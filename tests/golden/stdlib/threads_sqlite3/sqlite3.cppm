@@ -322,15 +322,15 @@ struct Row : Object {
 
     SNK_SMALL list<str> keys();
 
-    SNK_SMALL Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    SNK_SMALL Iterator<Any>* snk_u_ZuZuiter_Zu();
+    Iterator<Any>* snk_u_ZuZuiter_Zu();
 
     Any snk_u_ZuZugetitem_Zu(Any key);
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -369,15 +369,15 @@ struct Cursor : Object {
 
     void _run_locked(str sql, Any sets, bool many);
 
-    SNK_SMALL Cursor* execute(str sql, Any parameters);
+    Cursor* execute(str sql, Any parameters);
 
-    SNK_SMALL Cursor* executemany(str sql, Any seq_of_parameters);
+    Cursor* executemany(str sql, Any seq_of_parameters);
 
     Cursor* executescript(str sql_script);
 
     Optional<tuple_of<Any>> _raw();
 
-    SNK_SMALL Any _given(tuple_of<Any> row);
+    Any _given(tuple_of<Any> row);
 
     Any fetchone();
 
@@ -385,7 +385,7 @@ struct Cursor : Object {
 
     list<Any> fetchall();
 
-    SNK_SMALL Iterator<Any>* snk_u_ZuZuiter_Zu();
+    Iterator<Any>* snk_u_ZuZuiter_Zu();
 
     Any snk_u_ZuZunext_Zu();
 
@@ -451,7 +451,7 @@ struct Connection : Object {
     SNK_SMALL Any text_factory();
 
     // L873: def cursor(self) -> Cursor:
-    SNK_SMALL Cursor* cursor();
+    Cursor* cursor();
 
     // L881: def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
     // Executes an SQL statement.
@@ -463,7 +463,7 @@ struct Connection : Object {
 
     // L889: def executescript(self, sql_script: str, /) -> Cursor:
     // Executes multiple SQL statements at once.
-    Cursor* executescript(str sql_script);
+    SNK_SMALL Cursor* executescript(str sql_script);
 
     // L893: def commit(self) -> None:
     // Commit any pending transaction to the database.
@@ -690,7 +690,7 @@ void _check(Any reply);
 bool _waits_for_dropped(Any reply);
 
 // L448: def _run_sql(connection: Any, sql: str) -> None:
-SNK_SMALL void _run_sql(Any connection, str sql);
+void _run_sql(Any connection, str sql);
 
 // L774: def _level_of(level: str | None) -> str | None:
 Optional<str> _level_of(Optional<str> level);
@@ -706,7 +706,7 @@ export namespace snk::sqlite3 {
 //
 // You can use ":memory:" to open a database connection to a database that
 // resides in RAM instead of on disk.
-SNK_SMALL Connection* connect(str database, double timeout = 5.0,
+Connection* connect(str database, double timeout = 5.0,
         Optional<str> isolation_level = Optional<str>{py::some, ""}, bool check_same_thread = true,
         Int cached_statements = 128, bool uri = false);
 

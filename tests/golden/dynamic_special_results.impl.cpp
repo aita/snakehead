@@ -39,9 +39,9 @@ SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 }
 
 // L20: def __float__(self):
-SNK_SMALL double A::snk_u_ZuZufloat_Zu()
+double A::snk_u_ZuZufloat_Zu()
 {
-    SNK_DEF("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L21: return self.i
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), py::box(this->i)});
@@ -92,7 +92,7 @@ void attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
 
     // L41: len(a)
     Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
@@ -101,7 +101,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((A*) a_1, (Int) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 42, Any);  SNK_ROOTS((A*) a_1, (Int) tmp_1);
 
     // L42: len(A(True))
     A* a_1 = py::init(py::make<A>(), py::box(true));  SNK_KEEP(a_1); SNK_CHECK_GC(42);
@@ -111,7 +111,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);
 
     // L43: float(a)
     double tmp_1 = py::dyn::number_of(a);  SNK_CHECK_GC(43);
@@ -120,7 +120,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 44, Any);
 
     // L44: bool(C(-1))
     C* c_1 = py::init(py::make<C>(), -1);  SNK_CHECK(44);  SNK_ROOTS(c_1);
@@ -130,7 +130,7 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 45, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 45, Any);
 
     // L45: bool(C(0))
     C* c_1 = py::init(py::make<C>(), 0);  SNK_CHECK(45);  SNK_ROOTS(c_1);

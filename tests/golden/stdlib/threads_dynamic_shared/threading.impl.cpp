@@ -133,12 +133,12 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 //
 // It must be called at most once per thread object. It arranges for the
 // object's run() method to be invoked in a separate thread of control.
-SNK_SMALL void Thread::start()
+void Thread::start()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
     py::threading::thread_start(this, py::load(this->name), py::bind_method(this, &Thread::run));
-            SNK_CHECK(606);
+            SNK_CHECK_GC(606);
 }
 
 // L608: def run(self) -> None:
@@ -237,11 +237,11 @@ SNK_SMALL bool _lock_locked(Lock* lock)
 }
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run)
+void _thread_start(Thread* thread, str name, fn<void()> run)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
-    py::threading::thread_start(thread, name, run);  SNK_CHECK(62);
+    py::threading::thread_start(thread, name, run);  SNK_CHECK_GC(62);
 }
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:

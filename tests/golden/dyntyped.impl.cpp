@@ -119,7 +119,7 @@ SNK_SMALL void Holder::swap(Shape* shape)
 // L77: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 77, void);
+    SNK_DEF_RECURSIVE("main", 77, void);
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (Any) make_1, (Box*) b,
             (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
             (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,

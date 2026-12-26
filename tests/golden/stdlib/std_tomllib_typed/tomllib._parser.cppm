@@ -261,7 +261,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float);
 Any parse_basic_str_escape(Any src, Any pos, Any multiline = py::box(false));
 
 // L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos);
+Any parse_basic_str_escape_multiline(Any src, Any pos);
 
 // L554: def parse_hex_char(src, pos, hex_len):
 Any parse_hex_char(Any src, Any pos, Any hex_len);

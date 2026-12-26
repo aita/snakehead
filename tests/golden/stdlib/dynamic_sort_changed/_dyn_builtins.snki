@@ -1,5 +1,5 @@
 snakehead-interface 1
 module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
-def ord_(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
-cpp-interface af452771cdf306f52904312dd1c91d5a
+def ord_(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes c
+cpp-interface 18e28ee0f8fd79a2c96b685c305b6dec

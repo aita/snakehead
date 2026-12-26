@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dyn_module_attribute (dyn_module_attribute.py)
 imports math
-def f(k: int) -> Any: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def f(k: int) -> Any: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
 cpp-interface 9716dc5b0a351ef39832252a30b0bb39

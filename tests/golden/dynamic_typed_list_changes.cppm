@@ -411,7 +411,7 @@ template <> inline void change<double>(Any l, double n)
 }
 
 // L61: def steps(l):
-SNK_SMALL void steps(Any l);
+void steps(Any l);
 
 // L65: def ends(l):
 void ends(list<std::pair<Int, str>> l);

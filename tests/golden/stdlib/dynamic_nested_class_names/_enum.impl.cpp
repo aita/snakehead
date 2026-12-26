@@ -57,47 +57,50 @@ SNK_SMALL Any Enum::value()
 }
 
 // L26: def __repr__(self):
-SNK_SMALL str Enum::repr_()
+str Enum::repr_()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L27: return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));
-            SNK_KEEP(tmp_2); SNK_CHECK(27);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_value_}));  SNK_CHECK(27);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_value_}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     return py::format("<", tmp_1, ".", tmp_2, ": ", tmp_3, ">");
 }
 
 // L29: def __str__(self):
 str Enum::str_()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L30: return f"{type(self).__name__}.{self._name_}"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));  SNK_CHECK(30);
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->_name_}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
     return py::format(tmp_1, ".", tmp_2);
 }
 
 // L32: def __hash__(self):
 Int Enum::hash_()
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L33: return hash(self._name_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_name_});  SNK_CHECK(33);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_name_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(33);
     return tmp_2;
 }
 
 // L35: def __copy__(self):
-SNK_SMALL Any Enum::snk_u_ZuZucopy_Zu()
+Any Enum::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L36: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(36);
@@ -105,9 +108,9 @@ SNK_SMALL Any Enum::snk_u_ZuZucopy_Zu()
 }
 
 // L38: def __deepcopy__(self, memo):
-SNK_SMALL Any Enum::snk_u_ZuZudeepcopy_Zu(Any memo)
+Any Enum::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L39: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(39);
@@ -241,25 +244,26 @@ Any Enum::_auto_(Any members)
 }
 
 // L78: def __str__(self):
-SNK_SMALL str IntEnum::str_()
+str IntEnum::str_()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L79: return str(self._value_)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->_value_}));  SNK_CHECK(79);
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->_value_}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
     return tmp_1;
 }
 
 // L81: def __format__(self, spec):
-SNK_SMALL str IntEnum::format_(str spec)
+str IntEnum::format_(str spec)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, spec);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, spec, (Any) tmp_1);
     // L82: return format(self._value_, spec)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format", {this->_value_, py::box(spec)});
-            SNK_CHECK(82);
+            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(82);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(82);
     return tmp_2;
 }
@@ -285,44 +289,45 @@ SNK_SMALL Int IntEnum::snk_u_ZuZuindex_Zu()
 }
 
 // L90: def __float__(self):
-SNK_SMALL double IntEnum::snk_u_ZuZufloat_Zu()
+double IntEnum::snk_u_ZuZufloat_Zu()
 {
-    SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(double);  SNK_ROOTS(this);
 
     // L91: return float(self._value_)
-    double tmp_1 = py::dyn::number_of(this->_value_);  SNK_CHECK(91);
+    double tmp_1 = py::dyn::number_of(this->_value_);  SNK_CHECK_GC(91);
     return tmp_1;
 }
 
 // L93: def __bool__(self):
-SNK_SMALL bool IntEnum::snk_u_ZuZubool_Zu()
+bool IntEnum::snk_u_ZuZubool_Zu()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this);
 
     // L94: return self._value_ != 0
-    bool tmp_1 = py::dyn::ne(this->_value_, py::box(Int(0)));  SNK_CHECK(94);
+    bool tmp_1 = py::dyn::ne(this->_value_, py::box(Int(0)));  SNK_CHECK_GC(94);
     return tmp_1;
 }
 
 // L96: def __hash__(self):
-SNK_SMALL Int IntEnum::hash_()
+Int IntEnum::hash_()
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L97: return hash(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_value_});  SNK_CHECK(97);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_value_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(97);
     return tmp_2;
 }
 
 // L99: def __neg__(self):
-SNK_SMALL Any IntEnum::snk_u_ZuZuneg_Zu()
+Any IntEnum::snk_u_ZuZuneg_Zu()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L100: return -self._value_
-    Any tmp_1 = py::dyn::neg(this->_value_);  SNK_CHECK(100);
+    Any tmp_1 = py::dyn::neg(this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
     return tmp_1;
 }
 
@@ -333,22 +338,24 @@ SNK_SMALL Any IntEnum::snk_u_ZuZupos_Zu()
 }
 
 // L105: def __invert__(self):
-SNK_SMALL Any IntEnum::snk_u_ZuZuinvert_Zu()
+Any IntEnum::snk_u_ZuZuinvert_Zu()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L106: return ~self._value_
-    Any tmp_1 = py::dyn::run(py::dyn::Op(25), "", {this->_value_});  SNK_CHECK(106);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(25), "", {this->_value_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(106);
     return tmp_1;
 }
 
 // L108: def __abs__(self):
-SNK_SMALL Any IntEnum::snk_u_ZuZuabs_Zu()
+Any IntEnum::snk_u_ZuZuabs_Zu()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L109: return abs(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {this->_value_});  SNK_CHECK(109);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {this->_value_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
     return tmp_1;
 }
 
@@ -371,36 +378,37 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuceil_Zu()
 }
 
 // L120: def __round__(self, ndigits=None):
-SNK_SMALL Any IntEnum::snk_u_ZuZuround_Zu(Any ndigits)
+Any IntEnum::snk_u_ZuZuround_Zu(Any ndigits)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, ndigits);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, ndigits, (Any) tmp_1);
 
     // L121: return round(self._value_, ndigits)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round", {this->_value_, ndigits});  SNK_CHECK(121);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round", {this->_value_, ndigits});
+            SNK_KEEP(tmp_1); SNK_DROP(ndigits); SNK_CHECK_GC(121);
     return tmp_1;
 }
 
 // L123: def __eq__(self, other):
-SNK_SMALL bool IntEnum::eq_(Any other)
+bool IntEnum::eq_(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
     // L124: return self._value_ == plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(124);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(124);
     bool tmp_1 = py::dyn::eq(snk_u, plain_1);  SNK_CHECK(124);
     return tmp_1;
 }
 
 // L126: def __ne__(self, other):
-SNK_SMALL bool IntEnum::ne_(Any other)
+bool IntEnum::ne_(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L127: return self._value_ != plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(127);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(127);
     bool tmp_1 = py::dyn::ne(snk_u, plain_1);  SNK_CHECK(127);
     return tmp_1;
 }
@@ -408,19 +416,19 @@ SNK_SMALL bool IntEnum::ne_(Any other)
 // L129: def __lt__(self, other):
 bool IntEnum::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
     // L130: return self._value_ < plain(other) if number(other) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(130);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(130);
         bool tmp_1 = py::dyn::lt(snk_u, plain_1);  SNK_CHECK(130);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(130);
+                SNK_CHECK_GC(130);
         value_1 = tmp_2;
     }
     return value_1;
@@ -429,18 +437,18 @@ bool IntEnum::snk_u_ZuZult_Zu(Any other)
 // L132: def __le__(self, other):
 bool IntEnum::snk_u_ZuZule_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L133: return self._value_ <= plain(other) if number(other) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(133);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(133);
         bool tmp_1 = py::dyn::le(snk_u, plain_1);  SNK_CHECK(133);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(133);
+                SNK_CHECK_GC(133);
         value_1 = tmp_2;
     }
     return value_1;
@@ -449,18 +457,18 @@ bool IntEnum::snk_u_ZuZule_Zu(Any other)
 // L135: def __gt__(self, other):
 bool IntEnum::snk_u_ZuZugt_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L136: return self._value_ > plain(other) if number(other) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(136);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(136);
         bool tmp_1 = py::dyn::gt(snk_u, plain_1);  SNK_CHECK(136);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(136);
+                SNK_CHECK_GC(136);
         value_1 = tmp_2;
     }
     return value_1;
@@ -469,18 +477,18 @@ bool IntEnum::snk_u_ZuZugt_Zu(Any other)
 // L138: def __ge__(self, other):
 bool IntEnum::snk_u_ZuZuge_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L139: return self._value_ >= plain(other) if number(other) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(139);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(139);
         bool tmp_1 = py::dyn::ge(snk_u, plain_1);  SNK_CHECK(139);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(139);
+                SNK_CHECK_GC(139);
         value_1 = tmp_2;
     }
     return value_1;
@@ -489,35 +497,37 @@ bool IntEnum::snk_u_ZuZuge_Zu(Any other)
 // L141: def __add__(self, other):
 Any IntEnum::operator+(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     py::Unrooted unrooted_;
     // L142: return self._value_ + plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(142);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(142);
         Any tmp_1 = py::dyn::add(snk_u, plain_1);  SNK_CHECK(142);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(142);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(142);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L144: def __radd__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZuradd_Zu(Any other)
+Any IntEnum::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L145: return other + self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::add(other, this->_value_);  SNK_CHECK(145);
+        Any tmp_1 = py::dyn::add(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(145);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(145);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(145);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -526,95 +536,99 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuradd_Zu(Any other)
 // L147: def __sub__(self, other):
 Any IntEnum::operator-(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     py::Unrooted unrooted_;
     // L148: return self._value_ - plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(148);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(148);
         Any tmp_1 = py::dyn::sub(snk_u, plain_1);  SNK_CHECK(148);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(148);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(148);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L150: def __rsub__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZursub_Zu(Any other)
+Any IntEnum::snk_u_ZuZursub_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L151: return other - self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::sub(other, this->_value_);  SNK_CHECK(151);
+        Any tmp_1 = py::dyn::sub(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(151);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(151);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(151);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L153: def __mul__(self, other):
-SNK_SMALL Any IntEnum::operator*(Any other)
+Any IntEnum::operator*(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     py::Unrooted unrooted_;
     // L154: return self._value_ * plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(154);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(154);
     Any tmp_1 = py::dyn::mul(snk_u, plain_1);  SNK_CHECK(154);
     return tmp_1;
 }
 
 // L156: def __rmul__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurmul_Zu(Any other)
+Any IntEnum::snk_u_ZuZurmul_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L157: return other * self._value_
-    Any tmp_1 = py::dyn::mul(other, this->_value_);  SNK_CHECK(157);
+    Any tmp_1 = py::dyn::mul(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
     return tmp_1;
 }
 
 // L159: def __truediv__(self, other):
 Any IntEnum::operator/(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     py::Unrooted unrooted_;
     // L160: return self._value_ / plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(160);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(160);
         Any tmp_1 = py::dyn::truediv(snk_u, plain_1);  SNK_CHECK(160);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(160);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(160);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L162: def __rtruediv__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurtruediv_Zu(Any other)
+Any IntEnum::snk_u_ZuZurtruediv_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L163: return other / self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::truediv(other, this->_value_);  SNK_CHECK(163);
+        Any tmp_1 = py::dyn::truediv(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(163);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(163);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(163);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -623,34 +637,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurtruediv_Zu(Any other)
 // L165: def __floordiv__(self, other):
 Any IntEnum::snk_u_ZuZufloordiv_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L166: return self._value_ // plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(166);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(166);
         Any tmp_1 = py::dyn::floordiv(snk_u, plain_1);  SNK_CHECK(166);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(166);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(166);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L168: def __rfloordiv__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurfloordiv_Zu(Any other)
+Any IntEnum::snk_u_ZuZurfloordiv_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L169: return other // self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::floordiv(other, this->_value_);  SNK_CHECK(169);
+        Any tmp_1 = py::dyn::floordiv(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(169);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(169);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(169);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -659,34 +675,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurfloordiv_Zu(Any other)
 // L171: def __mod__(self, other):
 Any IntEnum::snk_u_ZuZumod_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L172: return self._value_ % plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(172);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(172);
         Any tmp_1 = py::dyn::mod(snk_u, plain_1);  SNK_CHECK(172);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(172);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(172);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L174: def __rmod__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurmod_Zu(Any other)
+Any IntEnum::snk_u_ZuZurmod_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L175: return other % self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::mod(other, this->_value_);  SNK_CHECK(175);
+        Any tmp_1 = py::dyn::mod(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(175);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(175);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -695,34 +713,39 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurmod_Zu(Any other)
 // L177: def __pow__(self, other):
 Any IntEnum::snk_u_ZuZupow_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L178: return self._value_ ** plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u, (Any) plain_1);
+    Any value_1;
+            SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK(178);
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), snk_u, plain_1);  SNK_CHECK(178);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(178);
+        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), snk_u, plain_1);
+                SNK_KEEP(tmp_1); SNK_DROP(plain_1, snk_u); SNK_CHECK_GC(178);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(178);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(178);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L180: def __rpow__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurpow_Zu(Any other)
+Any IntEnum::snk_u_ZuZurpow_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L181: return other**self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), other, this->_value_);  SNK_CHECK(181);
+        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), other, this->_value_);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(181);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(181);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(181);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -731,34 +754,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurpow_Zu(Any other)
 // L183: def __lshift__(self, other):
 Any IntEnum::snk_u_ZuZulshift_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L184: return self._value_ << plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(184);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(184);
         Any tmp_1 = py::dyn::lshift(snk_u, plain_1);  SNK_CHECK(184);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(184);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(184);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L186: def __rlshift__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurlshift_Zu(Any other)
+Any IntEnum::snk_u_ZuZurlshift_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L187: return other << self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::lshift(other, this->_value_);  SNK_CHECK(187);
+        Any tmp_1 = py::dyn::lshift(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(187);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(187);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(187);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -767,34 +792,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurlshift_Zu(Any other)
 // L189: def __rshift__(self, other):
 Any IntEnum::snk_u_ZuZurshift_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L190: return self._value_ >> plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(190);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(190);
         Any tmp_1 = py::dyn::rshift(snk_u, plain_1);  SNK_CHECK(190);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(190);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(190);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L192: def __rrshift__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurrshift_Zu(Any other)
+Any IntEnum::snk_u_ZuZurrshift_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L193: return other >> self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::rshift(other, this->_value_);  SNK_CHECK(193);
+        Any tmp_1 = py::dyn::rshift(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(193);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(193);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(193);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -803,34 +830,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurrshift_Zu(Any other)
 // L195: def __and__(self, other):
 Any IntEnum::snk_u_ZuZuand_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L196: return self._value_ & plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(196);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(196);
         Any tmp_1 = py::dyn::bit_and(snk_u, plain_1);  SNK_CHECK(196);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(196);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(196);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L198: def __rand__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurand_Zu(Any other)
+Any IntEnum::snk_u_ZuZurand_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L199: return other & self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::bit_and(other, this->_value_);  SNK_CHECK(199);
+        Any tmp_1 = py::dyn::bit_and(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(199);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(199);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(199);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -839,34 +868,36 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurand_Zu(Any other)
 // L201: def __or__(self, other):
 Any IntEnum::snk_u_ZuZuor_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L202: return self._value_ | plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(202);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(202);
         Any tmp_1 = py::dyn::bit_or(snk_u, plain_1);  SNK_CHECK(202);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(202);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(202);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L204: def __ror__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZuror_Zu(Any other)
+Any IntEnum::snk_u_ZuZuror_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L205: return other | self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::bit_or(other, this->_value_);  SNK_CHECK(205);
+        Any tmp_1 = py::dyn::bit_or(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(205);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(205);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(205);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -875,58 +906,62 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuror_Zu(Any other)
 // L207: def __xor__(self, other):
 Any IntEnum::snk_u_ZuZuxor_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L208: return self._value_ ^ plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) snk_u, (Any) plain_1, (Any) tmp_2);
     if (_enum::number(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(208);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(208);
         Any tmp_1 = py::dyn::bit_xor(snk_u, plain_1);  SNK_CHECK(208);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(208);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(208);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L210: def __rxor__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurxor_Zu(Any other)
+Any IntEnum::snk_u_ZuZurxor_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L211: return other ^ self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (_enum::number(other)) {
-        Any tmp_1 = py::dyn::bit_xor(other, this->_value_);  SNK_CHECK(211);
+        Any tmp_1 = py::dyn::bit_xor(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(211);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(211);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(211);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L213: def __divmod__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZudivmod_Zu(Any other)
+Any IntEnum::snk_u_ZuZudivmod_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L214: return divmod(self._value_, plain(other))
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), this, other, snk_u, (Any) plain_1);
-    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK(214);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "divmod", {snk_u, plain_1});  SNK_CHECK(214);
+    Any snk_u = this->_value_;  SNK_ROOTS(this, other, snk_u, (Any) plain_1, (Any) tmp_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(214);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "divmod", {snk_u, plain_1});
+            SNK_KEEP(tmp_1); SNK_DROP(other, plain_1, snk_u); SNK_CHECK_GC(214);
     return tmp_1;
 }
 
 // L216: def __rdivmod__(self, other):
-SNK_SMALL Any IntEnum::snk_u_ZuZurdivmod_Zu(Any other)
+Any IntEnum::snk_u_ZuZurdivmod_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, other);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, other, (Any) tmp_1);
 
     // L217: return divmod(other, self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "divmod", {other, this->_value_});  SNK_CHECK(217);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "divmod", {other, this->_value_});
+            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(217);
     return tmp_1;
 }
 
@@ -955,90 +990,99 @@ SNK_SMALL Any IntEnum::denominator()
 }
 
 // L235: def conjugate(self):
-SNK_SMALL Any IntEnum::conjugate()
+Any IntEnum::conjugate()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_conjugate_1{"conjugate"};
-            SNK_ROOTS_IN(py::ctx(), this);
+            SNK_ROOTS(this, (Any) tmp_1);
     // L236: return self._value_.conjugate()
     Any tmp_1 = py::dyn::is_a_plainly<IntEnum>(this->_value_)
             ? py::dyn::as_a<IntEnum>(this->_value_)->conjugate()
-            : py::dyn::callmethod(site_conjugate_1, this->_value_, {});  SNK_CHECK(236);
+            : py::dyn::callmethod(site_conjugate_1, this->_value_, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(236);
     return tmp_1;
 }
 
 // L238: def is_integer(self):
-SNK_SMALL Any IntEnum::is_integer()
+Any IntEnum::is_integer()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_is_integer_1{"is_integer"};
-            SNK_ROOTS_IN(py::ctx(), this);
+            SNK_ROOTS(this, (Any) tmp_1);
     // L239: return self._value_.is_integer()
     Any tmp_1 = py::dyn::is_a_plainly<IntEnum>(this->_value_)
             ? py::dyn::as_a<IntEnum>(this->_value_)->is_integer()
-            : py::dyn::callmethod(site_is_integer_1, this->_value_, {});  SNK_CHECK(239);
+            : py::dyn::callmethod(site_is_integer_1, this->_value_, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(239);
     return tmp_1;
 }
 
 // L241: def as_integer_ratio(self):
-SNK_SMALL Any IntEnum::as_integer_ratio()
+Any IntEnum::as_integer_ratio()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_as_integer_ratio_1{"as_integer_ratio"};
-            SNK_ROOTS_IN(py::ctx(), this);
+            SNK_ROOTS(this, (Any) tmp_1);
     // L242: return self._value_.as_integer_ratio()
     Any tmp_1 = py::dyn::is_a_plainly<IntEnum>(this->_value_)
             ? py::dyn::as_a<IntEnum>(this->_value_)->as_integer_ratio()
-            : py::dyn::callmethod(site_as_integer_ratio_1, this->_value_, {});  SNK_CHECK(242);
+            : py::dyn::callmethod(site_as_integer_ratio_1, this->_value_, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(242);
     return tmp_1;
 }
 
 // L244: def bit_length(self):
-SNK_SMALL Any IntEnum::bit_length()
+Any IntEnum::bit_length()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_bit_length_1{"bit_length"};
-            SNK_ROOTS_IN(py::ctx(), this);
+            SNK_ROOTS(this, (Any) tmp_1);
     // L245: return self._value_.bit_length()
     Any tmp_1 = py::dyn::is_a_plainly<IntEnum>(this->_value_)
             ? py::dyn::as_a<IntEnum>(this->_value_)->bit_length()
-            : py::dyn::callmethod(site_bit_length_1, this->_value_, {});  SNK_CHECK(245);
+            : py::dyn::callmethod(site_bit_length_1, this->_value_, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(245);
     return tmp_1;
 }
 
 // L247: def bit_count(self):
-SNK_SMALL Any IntEnum::bit_count()
+Any IntEnum::bit_count()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_bit_count_1{"bit_count"};
-            SNK_ROOTS_IN(py::ctx(), this);
+            SNK_ROOTS(this, (Any) tmp_1);
     // L248: return self._value_.bit_count()
     Any tmp_1 = py::dyn::is_a_plainly<IntEnum>(this->_value_)
             ? py::dyn::as_a<IntEnum>(this->_value_)->bit_count()
-            : py::dyn::callmethod(site_bit_count_1, this->_value_, {});  SNK_CHECK(248);
+            : py::dyn::callmethod(site_bit_count_1, this->_value_, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(248);
     return tmp_1;
 }
 
 // L250: def to_bytes(self, *args, **kwds):
-SNK_SMALL Any IntEnum::to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any IntEnum::to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L251: return self._value_.to_bytes(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(251);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(251);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "to_bytes/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(251);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(251);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(251);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "to_bytes/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(251);
     return tmp_3;
 }
 
@@ -1053,1103 +1097,1282 @@ SNK_SMALL str StrEnum::str_()
 }
 
 // L260: def __format__(self, spec):
-SNK_SMALL str StrEnum::format_(str spec)
+str StrEnum::format_(str spec)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, spec);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, spec, (Any) tmp_1);
     // L261: return format(self._value_, spec)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format", {this->_value_, py::box(spec)});
-            SNK_CHECK(261);
+            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(261);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(261);
     return tmp_2;
 }
 
 // L263: def __hash__(self):
-SNK_SMALL Int StrEnum::hash_()
+Int StrEnum::hash_()
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_DEF_RECURSIVE(Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L264: return hash(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_value_});  SNK_CHECK(264);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->_value_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(264);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(264);
     return tmp_2;
 }
 
 // L266: def __len__(self):
-SNK_SMALL Int StrEnum::snk_u_ZuZulen_Zu()
+Int StrEnum::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, (Int) tmp_1);
 
     // L267: return len(self._value_)
-    Int tmp_1 = py::dyn::len(this->_value_);  SNK_CHECK(267);
+    Int tmp_1 = py::dyn::len(this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(267);
     return tmp_1;
 }
 
 // L269: def __iter__(self):
-SNK_SMALL Any StrEnum::snk_u_ZuZuiter_Zu()
+Any StrEnum::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L270: return iter(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {this->_value_});  SNK_CHECK(270);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {this->_value_});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(270);
     return tmp_1;
 }
 
 // L272: def __contains__(self, part):
-SNK_SMALL bool StrEnum::snk_u_ZuZucontains_Zu(Any part)
+bool StrEnum::snk_u_ZuZucontains_Zu(Any part)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, part, (Any) plain_1);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this, part, (Any) plain_1);
 
     // L273: return plain(part) in self._value_
-    Any plain_1 = _enum::plain(part);  SNK_KEEP(plain_1); SNK_CHECK(273);
+    Any plain_1 = _enum::plain(part);  SNK_KEEP(plain_1); SNK_CHECK_GC(273);
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {plain_1, this->_value_}));
-            SNK_CHECK(273);
+            SNK_DROP(part, plain_1); SNK_CHECK_GC(273);
     return tmp_1;
 }
 
 // L275: def __getitem__(self, key):
-SNK_SMALL Any StrEnum::snk_u_ZuZugetitem_Zu(Any key)
+Any StrEnum::snk_u_ZuZugetitem_Zu(Any key)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L276: return self._value_[key]
-    Any tmp_1 = py::dyn::getitem(this->_value_, key);  SNK_CHECK(276);
+    Any tmp_1 = py::dyn::getitem(this->_value_, key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(276);
     return tmp_1;
 }
 
 // L278: def __eq__(self, other):
-SNK_SMALL bool StrEnum::eq_(Any other)
+bool StrEnum::eq_(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
     // L279: return self._value_ == plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(279);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(279);
     bool tmp_1 = py::dyn::eq(snk_u, plain_1);  SNK_CHECK(279);
     return tmp_1;
 }
 
 // L281: def __ne__(self, other):
-SNK_SMALL bool StrEnum::ne_(Any other)
+bool StrEnum::ne_(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L282: return self._value_ != plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(282);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(282);
     bool tmp_1 = py::dyn::ne(snk_u, plain_1);  SNK_CHECK(282);
     return tmp_1;
 }
 
 // L284: def __lt__(self, other):
-SNK_SMALL bool StrEnum::snk_u_ZuZult_Zu(Any other)
+bool StrEnum::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
     // L285: return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (py::dyn::is_str(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(285);
-        bool tmp_1 = py::dyn::lt(snk_u, plain_1);  SNK_CHECK(285);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(285);
+        bool tmp_1 = py::dyn::lt(snk_u, plain_1);  SNK_DROP(plain_1, snk_u); SNK_CHECK(285);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(285);
+                SNK_CHECK_GC(285);
         value_1 = tmp_2;
     }
+            SNK_DROP(other); SNK_GC();
     return value_1;
 }
 
 // L287: def __le__(self, other):
-SNK_SMALL bool StrEnum::snk_u_ZuZule_Zu(Any other)
+bool StrEnum::snk_u_ZuZule_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L288: return (
     //           self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
     //       )
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (py::dyn::is_str(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(289);
-        bool tmp_1 = py::dyn::le(snk_u, plain_1);  SNK_CHECK(289);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(289);
+        bool tmp_1 = py::dyn::le(snk_u, plain_1);  SNK_DROP(plain_1, snk_u); SNK_CHECK(289);
         value_1 =
                 tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(289);
+                SNK_CHECK_GC(289);
         value_1 = tmp_2;
     }
+            SNK_DROP(other); SNK_GC();
     return value_1;
 }
 
 // L292: def __gt__(self, other):
-SNK_SMALL bool StrEnum::snk_u_ZuZugt_Zu(Any other)
+bool StrEnum::snk_u_ZuZugt_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L293: return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (py::dyn::is_str(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(293);
-        bool tmp_1 = py::dyn::gt(snk_u, plain_1);  SNK_CHECK(293);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(293);
+        bool tmp_1 = py::dyn::gt(snk_u, plain_1);  SNK_DROP(plain_1, snk_u); SNK_CHECK(293);
         value_1 = tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(293);
+                SNK_CHECK_GC(293);
         value_1 = tmp_2;
     }
+            SNK_DROP(other); SNK_GC();
     return value_1;
 }
 
 // L295: def __ge__(self, other):
-SNK_SMALL bool StrEnum::snk_u_ZuZuge_Zu(Any other)
+bool StrEnum::snk_u_ZuZuge_Zu(Any other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     // L296: return (
     //           self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
     //       )
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_1;  SNK_ROOTS(this, other, (Any) snk_u, (Any) plain_1);
     if (py::dyn::is_str(other)) {
         Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_CHECK(297);
-        bool tmp_1 = py::dyn::ge(snk_u, plain_1);  SNK_CHECK(297);
+        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(297);
+        bool tmp_1 = py::dyn::ge(snk_u, plain_1);  SNK_DROP(plain_1, snk_u); SNK_CHECK(297);
         value_1 =
                 tmp_1;
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(297);
+                SNK_CHECK_GC(297);
         value_1 = tmp_2;
     }
+            SNK_DROP(other); SNK_GC();
     return value_1;
 }
 
 // L300: def __add__(self, other):
-SNK_SMALL Any StrEnum::operator+(Any other)
+Any StrEnum::operator+(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     py::Unrooted unrooted_;
     // L301: return self._value_ + plain(other)
-    Any snk_u = this->_value_;  SNK_ROOTS_IN(py::ctx(), snk_u);
-    Any plain_1 = _enum::plain(other);  SNK_CHECK(301);
+    Any snk_u = this->_value_;  SNK_ROOTS(snk_u, (Any) plain_1);
+    Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK_GC(301);
     Any tmp_1 = py::dyn::add(snk_u, plain_1);  SNK_CHECK(301);
     return tmp_1;
 }
 
 // L303: def __radd__(self, other):
-SNK_SMALL Any StrEnum::snk_u_ZuZuradd_Zu(Any other)
+Any StrEnum::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L304: return other + self._value_ if isinstance(other, str) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;  SNK_ROOTS(this, other, value_1, (Any) tmp_1, (Any) tmp_2);
     if (py::dyn::is_str(other)) {
-        Any tmp_1 = py::dyn::add(other, this->_value_);  SNK_CHECK(304);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::add(other, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(304);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(304);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(304);
+        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
     }
+            SNK_DROP(other); SNK_GC();
     return value_1;
 }
 
 // L306: def __mul__(self, n):
-SNK_SMALL Any StrEnum::operator*(Any n)
+Any StrEnum::operator*(Any n)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L307: return self._value_ * n
-    Any tmp_1 = py::dyn::mul(this->_value_, n);  SNK_CHECK(307);
+    Any tmp_1 = py::dyn::mul(this->_value_, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(307);
     return tmp_1;
 }
 
 // L309: def __rmul__(self, n):
-SNK_SMALL Any StrEnum::snk_u_ZuZurmul_Zu(Any n)
+Any StrEnum::snk_u_ZuZurmul_Zu(Any n)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L310: return n * self._value_
-    Any tmp_1 = py::dyn::mul(n, this->_value_);  SNK_CHECK(310);
+    Any tmp_1 = py::dyn::mul(n, this->_value_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(310);
     return tmp_1;
 }
 
 // L312: def __mod__(self, args):
-SNK_SMALL Any StrEnum::snk_u_ZuZumod_Zu(Any args)
+Any StrEnum::snk_u_ZuZumod_Zu(Any args)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L313: return self._value_ % args
-    Any tmp_1 = py::dyn::mod(this->_value_, args);  SNK_CHECK(313);
+    Any tmp_1 = py::dyn::mod(this->_value_, args);  SNK_KEEP(tmp_1); SNK_CHECK_GC(313);
     return tmp_1;
 }
 
 // L315: def capitalize(self, *args, **kwds):
-SNK_SMALL Any StrEnum::capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L316: return self._value_.capitalize(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(316);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(316);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(316);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(316);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "capitalize/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(316);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(316);
     return tmp_3;
 }
 
 // L318: def casefold(self, *args, **kwds):
-SNK_SMALL Any StrEnum::casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L319: return self._value_.casefold(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(319);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(319);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "casefold/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(319);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(319);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(319);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "casefold/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(319);
     return tmp_3;
 }
 
 // L321: def center(self, *args, **kwds):
-SNK_SMALL Any StrEnum::center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L322: return self._value_.center(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(322);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(322);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "center/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(322);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(322);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(322);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "center/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(322);
     return tmp_3;
 }
 
 // L324: def count(self, *args, **kwds):
-SNK_SMALL Any StrEnum::count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L325: return self._value_.count(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(325);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(325);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "count/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(325);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(325);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(325);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "count/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(325);
     return tmp_3;
 }
 
 // L327: def encode(self, *args, **kwds):
-SNK_SMALL Any StrEnum::encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L328: return self._value_.encode(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(328);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(328);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "encode/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(328);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(328);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(328);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "encode/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(328);
     return tmp_3;
 }
 
 // L330: def endswith(self, *args, **kwds):
-SNK_SMALL Any StrEnum::endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L331: return self._value_.endswith(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(331);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(331);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "endswith/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(331);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(331);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(331);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "endswith/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(331);
     return tmp_3;
 }
 
 // L333: def expandtabs(self, *args, **kwds):
-SNK_SMALL Any StrEnum::expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L334: return self._value_.expandtabs(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(334);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(334);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(334);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(334);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "expandtabs/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(334);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(334);
     return tmp_3;
 }
 
 // L336: def find(self, *args, **kwds):
-SNK_SMALL Any StrEnum::find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L337: return self._value_.find(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(337);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(337);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "find/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(337);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(337);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(337);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "find/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(337);
     return tmp_3;
 }
 
 // L339: def format(self, *args, **kwds):
-SNK_SMALL Any StrEnum::format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L340: return self._value_.format(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(340);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(340);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(340);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(340);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(340);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(340);
     return tmp_3;
 }
 
 // L342: def format_map(self, *args, **kwds):
-SNK_SMALL Any StrEnum::format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L343: return self._value_.format_map(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(343);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(343);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(343);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(343);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format_map/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(343);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(343);
     return tmp_3;
 }
 
 // L345: def index(self, *args, **kwds):
-SNK_SMALL Any StrEnum::index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L346: return self._value_.index(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(346);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(346);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "index/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(346);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(346);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(346);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "index/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(346);
     return tmp_3;
 }
 
 // L348: def isalnum(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L349: return self._value_.isalnum(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(349);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(349);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalnum/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(349);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(349);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(349);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalnum/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(349);
     return tmp_3;
 }
 
 // L351: def isalpha(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L352: return self._value_.isalpha(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(352);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(352);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalpha/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(352);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(352);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(352);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalpha/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(352);
     return tmp_3;
 }
 
 // L354: def isascii(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L355: return self._value_.isascii(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(355);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(355);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isascii/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(355);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(355);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(355);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isascii/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(355);
     return tmp_3;
 }
 
 // L357: def isdecimal(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L358: return self._value_.isdecimal(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(358);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(358);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(358);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(358);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdecimal/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(358);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(358);
     return tmp_3;
 }
 
 // L360: def isdigit(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L361: return self._value_.isdigit(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(361);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(361);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdigit/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(361);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(361);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(361);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdigit/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(361);
     return tmp_3;
 }
 
 // L363: def isidentifier(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L364: return self._value_.isidentifier(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(364);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(364);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(364);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(364);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isidentifier/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(364);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(364);
     return tmp_3;
 }
 
 // L366: def islower(self, *args, **kwds):
-SNK_SMALL Any StrEnum::islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L367: return self._value_.islower(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(367);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(367);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "islower/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(367);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(367);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(367);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "islower/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(367);
     return tmp_3;
 }
 
 // L369: def isnumeric(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L370: return self._value_.isnumeric(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(370);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(370);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(370);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(370);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isnumeric/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(370);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(370);
     return tmp_3;
 }
 
 // L372: def isprintable(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L373: return self._value_.isprintable(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(373);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(373);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(373);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(373);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isprintable/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(373);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(373);
     return tmp_3;
 }
 
 // L375: def isspace(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L376: return self._value_.isspace(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(376);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(376);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isspace/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(376);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(376);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(376);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isspace/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(376);
     return tmp_3;
 }
 
 // L378: def istitle(self, *args, **kwds):
-SNK_SMALL Any StrEnum::istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L379: return self._value_.istitle(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(379);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(379);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "istitle/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(379);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(379);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(379);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "istitle/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(379);
     return tmp_3;
 }
 
 // L381: def isupper(self, *args, **kwds):
-SNK_SMALL Any StrEnum::isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L382: return self._value_.isupper(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(382);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(382);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isupper/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(382);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(382);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(382);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isupper/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(382);
     return tmp_3;
 }
 
 // L384: def join(self, *args, **kwds):
-SNK_SMALL Any StrEnum::join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L385: return self._value_.join(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(385);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(385);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "join/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(385);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(385);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(385);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "join/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(385);
     return tmp_3;
 }
 
 // L387: def ljust(self, *args, **kwds):
-SNK_SMALL Any StrEnum::ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L388: return self._value_.ljust(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(388);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(388);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "ljust/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(388);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(388);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(388);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "ljust/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(388);
     return tmp_3;
 }
 
 // L390: def lower(self, *args, **kwds):
-SNK_SMALL Any StrEnum::lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L391: return self._value_.lower(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(391);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(391);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lower/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(391);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(391);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(391);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lower/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(391);
     return tmp_3;
 }
 
 // L393: def lstrip(self, *args, **kwds):
-SNK_SMALL Any StrEnum::lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L394: return self._value_.lstrip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(394);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(394);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lstrip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(394);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(394);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(394);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lstrip/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(394);
     return tmp_3;
 }
 
 // L396: def partition(self, *args, **kwds):
-SNK_SMALL Any StrEnum::partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L397: return self._value_.partition(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(397);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(397);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(397);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(397);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "partition/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(397);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(397);
     return tmp_3;
 }
 
 // L399: def removeprefix(self, *args, **kwds):
-SNK_SMALL Any StrEnum::removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L400: return self._value_.removeprefix(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(400);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(400);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(400);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(400);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removeprefix/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(400);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(400);
     return tmp_3;
 }
 
 // L402: def removesuffix(self, *args, **kwds):
-SNK_SMALL Any StrEnum::removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L403: return self._value_.removesuffix(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(403);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(403);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(403);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(403);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removesuffix/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(403);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(403);
     return tmp_3;
 }
 
 // L405: def replace(self, *args, **kwds):
-SNK_SMALL Any StrEnum::replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L406: return self._value_.replace(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(406);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(406);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "replace/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(406);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(406);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(406);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "replace/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(406);
     return tmp_3;
 }
 
 // L408: def rfind(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L409: return self._value_.rfind(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(409);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(409);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rfind/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(409);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(409);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(409);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rfind/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(409);
     return tmp_3;
 }
 
 // L411: def rindex(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L412: return self._value_.rindex(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(412);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(412);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rindex/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(412);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(412);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(412);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rindex/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(412);
     return tmp_3;
 }
 
 // L414: def rjust(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L415: return self._value_.rjust(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(415);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(415);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rjust/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(415);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(415);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(415);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rjust/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(415);
     return tmp_3;
 }
 
 // L417: def rpartition(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L418: return self._value_.rpartition(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(418);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(418);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(418);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(418);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rpartition/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(418);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(418);
     return tmp_3;
 }
 
 // L420: def rsplit(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L421: return self._value_.rsplit(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(421);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(421);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rsplit/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(421);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(421);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(421);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rsplit/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(421);
     return tmp_3;
 }
 
 // L423: def rstrip(self, *args, **kwds):
-SNK_SMALL Any StrEnum::rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L424: return self._value_.rstrip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(424);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(424);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rstrip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(424);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(424);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(424);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rstrip/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(424);
     return tmp_3;
 }
 
 // L426: def split(self, *args, **kwds):
-SNK_SMALL Any StrEnum::split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L427: return self._value_.split(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(427);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(427);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "split/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(427);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(427);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(427);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "split/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(427);
     return tmp_3;
 }
 
 // L429: def splitlines(self, *args, **kwds):
-SNK_SMALL Any StrEnum::splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L430: return self._value_.splitlines(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(430);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(430);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(430);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(430);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "splitlines/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(430);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(430);
     return tmp_3;
 }
 
 // L432: def startswith(self, *args, **kwds):
-SNK_SMALL Any StrEnum::startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L433: return self._value_.startswith(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(433);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(433);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(433);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(433);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "startswith/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(433);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(433);
     return tmp_3;
 }
 
 // L435: def strip(self, *args, **kwds):
-SNK_SMALL Any StrEnum::strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L436: return self._value_.strip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(436);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(436);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "strip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(436);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(436);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(436);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "strip/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(436);
     return tmp_3;
 }
 
 // L438: def swapcase(self, *args, **kwds):
-SNK_SMALL Any StrEnum::swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L439: return self._value_.swapcase(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(439);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(439);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "swapcase/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(439);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(439);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(439);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "swapcase/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(439);
     return tmp_3;
 }
 
 // L441: def title(self, *args, **kwds):
-SNK_SMALL Any StrEnum::title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L442: return self._value_.title(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(442);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(442);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "title/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(442);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(442);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(442);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "title/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(442);
     return tmp_3;
 }
 
 // L444: def translate(self, *args, **kwds):
-SNK_SMALL Any StrEnum::translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L445: return self._value_.translate(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(445);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(445);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(445);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(445);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "translate/*", {snk_u, tmp_1, tmp_2});
-            SNK_CHECK(445);
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(445);
     return tmp_3;
 }
 
 // L447: def upper(self, *args, **kwds):
-SNK_SMALL Any StrEnum::upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L448: return self._value_.upper(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(448);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(448);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "upper/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(448);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(448);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(448);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "upper/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(448);
     return tmp_3;
 }
 
 // L450: def zfill(self, *args, **kwds):
-SNK_SMALL Any StrEnum::zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+Any StrEnum::zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u,
-            (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_ROOTS(this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) snk_u, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L451: return self._value_.zfill(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(451);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(451);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "zfill/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(451);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(451);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(451);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "zfill/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, snk_u, tmp_1, tmp_2);
+            SNK_CHECK_GC(451);
     return tmp_3;
 }
 
 // L65: def plain(v):
 // An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
-SNK_SMALL Any plain(Any v)
+Any plain(Any v)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_value_1{"_value_"};
     // L67: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), v, value_1);
+    Any value_1;  SNK_ROOTS(v, value_1, (Any) tmp_1);
     if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
         Any tmp_1 = py::dyn::is_a<Enum>(v) ? py::dyn::as_a<Enum>(v)->_value_
-                : py::dyn::getattr(site_value_1, v);  SNK_CHECK(67);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+                : py::dyn::getattr(site_value_1, v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
         value_1 = v;  SNK_KEEP(value_1);
     }
+            SNK_DROP(v); SNK_GC();
     return value_1;
 }
 

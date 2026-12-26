@@ -222,7 +222,7 @@ SNK_SMALL bytes BZ2File::_rest()
 // case the line may be incomplete). Returns b'' if already at EOF.
 bytes BZ2File::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(size, (bytes) readline_1);
 
     if (size == none) {
         // L113: raise TypeError("Integer argument expected")
@@ -230,7 +230,7 @@ bytes BZ2File::readline(Optional<Int> size)
     }
     // L114: return super().readline(size)
     bytes readline_1 = ::snk::compression::_streams::CompressedFile::readline(size);
-            SNK_CHECK(114);
+            SNK_KEEP(readline_1); SNK_DROP(size); SNK_CHECK_GC(114);
     return readline_1;
 }
 

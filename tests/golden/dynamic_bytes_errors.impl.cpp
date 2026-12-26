@@ -72,7 +72,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L22: bytearray(v(b"a"))+v(("s"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -85,7 +85,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 23, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L23: bytearray(v(b"a"))+1
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -120,7 +120,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 26, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 26, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
 
     // L26: v(b"a")+bytearray(v(b"b"))
     Any snk_u = dynamic_bytes_errors::v(py::box(py::bytes_literal<"a">()));
@@ -134,7 +134,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 27, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 27, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L27: bytearray(v(b"b"))+v(b"a")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -198,7 +198,7 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L33: bytearray(A)[v(("a"))]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {dynamic_bytes_errors::A});
@@ -220,7 +220,7 @@ Any lambda_closure_14::operator()()
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 35, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L35: bytearray(A)[9]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {dynamic_bytes_errors::A});
@@ -312,7 +312,7 @@ Any lambda_closure_22::operator()()
 
 Any lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
 
     // L43: v(b"a")<bytearray(v(b"b"))
     Any snk_u = dynamic_bytes_errors::v(py::box(py::bytes_literal<"a">()));
@@ -336,7 +336,7 @@ Any lambda_closure_24::operator()()
 
 Any lambda_closure_25::operator()()
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 45, Any);  SNK_ROOTS((Int) tmp_1);
 
     // L45: int(v(b"12"))
     Int tmp_1 = py::dyn::whole_of(dynamic_bytes_errors::v(py::box(py::bytes_literal<"12">())));
@@ -346,7 +346,7 @@ Any lambda_closure_25::operator()()
 
 Any lambda_closure_26::operator()()
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 46, Any);  SNK_ROOTS((Int) tmp_1);
 
     // L46: int(v(b"x"))
     Int tmp_1 = py::dyn::whole_of(dynamic_bytes_errors::v(py::box(py::bytes_literal<"x">())));
@@ -356,7 +356,7 @@ Any lambda_closure_26::operator()()
 
 Any lambda_closure_27::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L47: int(bytearray(v(b"x")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -368,7 +368,7 @@ Any lambda_closure_27::operator()()
 
 Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 48, Any);
 
     // L48: float(v(b"1.5"))
     double tmp_1 = py::dyn::number_of(dynamic_bytes_errors::v(py::box(py::bytes_literal<"1.5">())));
@@ -378,7 +378,7 @@ Any lambda_closure_28::operator()()
 
 Any lambda_closure_29::operator()()
 {
-    SNK_DEF("<lambda>", 49, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 49, Any);
 
     // L49: float(v(b"x"))
     double tmp_1 = py::dyn::number_of(dynamic_bytes_errors::v(py::box(py::bytes_literal<"x">())));
@@ -388,7 +388,7 @@ Any lambda_closure_29::operator()()
 
 Any lambda_closure_30::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 50, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L50: float(bytearray(v(b"x")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -994,7 +994,7 @@ Any lambda_closure_81::operator()()
 
 Any lambda_closure_82::operator()()
 {
-    SNK_DEF("<lambda>", 102, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 102, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L102: bytes(v(3))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_errors::v(py::box(Int(3)))});
@@ -1004,7 +1004,7 @@ Any lambda_closure_82::operator()()
 
 Any lambda_closure_83::operator()()
 {
-    SNK_DEF("<lambda>", 103, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 103, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L103: bytes(v(-1))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_errors::v(py::box(Int(-1)))});
@@ -1014,7 +1014,7 @@ Any lambda_closure_83::operator()()
 
 Any lambda_closure_84::operator()()
 {
-    SNK_DEF("<lambda>", 104, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 104, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L104: bytearray(v(-1))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1024,7 +1024,7 @@ Any lambda_closure_84::operator()()
 
 Any lambda_closure_85::operator()()
 {
-    SNK_DEF("<lambda>", 105, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 105, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L105: bytes(v("s"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1034,7 +1034,7 @@ Any lambda_closure_85::operator()()
 
 Any lambda_closure_86::operator()()
 {
-    SNK_DEF("<lambda>", 106, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 106, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L106: bytearray(v("s"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1044,7 +1044,7 @@ Any lambda_closure_86::operator()()
 
 Any lambda_closure_87::operator()()
 {
-    SNK_DEF("<lambda>", 107, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 107, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L107: bytes(v(1.5))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_errors::v(py::box(1.5))});
@@ -1054,7 +1054,7 @@ Any lambda_closure_87::operator()()
 
 Any lambda_closure_88::operator()()
 {
-    SNK_DEF("<lambda>", 108, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 108, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L108: bytearray(v(1.5))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {dynamic_bytes_errors::v(py::box(1.5))});
@@ -1064,7 +1064,7 @@ Any lambda_closure_88::operator()()
 
 Any lambda_closure_89::operator()()
 {
-    SNK_DEF("<lambda>", 109, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 109, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L109: bytes(v(None))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_errors::v(Any())});
@@ -1074,7 +1074,7 @@ Any lambda_closure_89::operator()()
 
 Any lambda_closure_90::operator()()
 {
-    SNK_DEF("<lambda>", 110, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 110, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L110: bytearray(v(None))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {dynamic_bytes_errors::v(Any())});
@@ -1084,7 +1084,7 @@ Any lambda_closure_90::operator()()
 
 Any lambda_closure_91::operator()()
 {
-    SNK_DEF("<lambda>", 111, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 111, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L111: bytes(v([1,v(("a"))]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1097,7 +1097,7 @@ Any lambda_closure_91::operator()()
 
 Any lambda_closure_92::operator()()
 {
-    SNK_DEF("<lambda>", 112, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 112, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L112: bytearray(v([1,v(("a"))]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1110,7 +1110,7 @@ Any lambda_closure_92::operator()()
 
 Any lambda_closure_93::operator()()
 {
-    SNK_DEF("<lambda>", 113, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 113, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L113: bytes(v([1,300]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1121,7 +1121,7 @@ Any lambda_closure_93::operator()()
 
 Any lambda_closure_94::operator()()
 {
-    SNK_DEF("<lambda>", 114, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 114, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L114: bytearray(v([1,300]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1132,7 +1132,7 @@ Any lambda_closure_94::operator()()
 
 Any lambda_closure_95::operator()()
 {
-    SNK_DEF("<lambda>", 115, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 115, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L115: bytes(v("é"),v(("utf-8")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1143,7 +1143,7 @@ Any lambda_closure_95::operator()()
 
 Any lambda_closure_96::operator()()
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 116, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L116: bytes(v("é"),v(("utf-8")),v(("strict")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1155,7 +1155,7 @@ Any lambda_closure_96::operator()()
 
 Any lambda_closure_97::operator()()
 {
-    SNK_DEF("<lambda>", 117, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 117, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L117: bytes(v("é"),encoding=v(("ascii")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes/encoding",
@@ -1166,7 +1166,7 @@ Any lambda_closure_97::operator()()
 
 Any lambda_closure_98::operator()()
 {
-    SNK_DEF("<lambda>", 118, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 118, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L118: bytes(v(b"a"),v(("utf-8")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1177,7 +1177,7 @@ Any lambda_closure_98::operator()()
 
 Any lambda_closure_99::operator()()
 {
-    SNK_DEF("<lambda>", 119, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 119, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L119: bytes(v(1),2,3,4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -1188,7 +1188,7 @@ Any lambda_closure_99::operator()()
 
 Any lambda_closure_100::operator()()
 {
-    SNK_DEF("<lambda>", 120, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 120, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L120: bytes(source=v(b"a"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes/source",
@@ -1199,7 +1199,7 @@ Any lambda_closure_100::operator()()
 
 Any lambda_closure_101::operator()()
 {
-    SNK_DEF("<lambda>", 121, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 121, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L121: bytes(encoding=v(("utf-8")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes/encoding",
@@ -1209,7 +1209,7 @@ Any lambda_closure_101::operator()()
 
 Any lambda_closure_102::operator()()
 {
-    SNK_DEF("<lambda>", 122, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 122, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L122: bytes(v(True))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_errors::v(py::box(true))});
@@ -1219,7 +1219,7 @@ Any lambda_closure_102::operator()()
 
 Any lambda_closure_103::operator()()
 {
-    SNK_DEF("<lambda>", 123, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 123, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L123: bytes(v({1:2}))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
@@ -1231,7 +1231,7 @@ Any lambda_closure_103::operator()()
 
 Any lambda_closure_104::operator()()
 {
-    SNK_DEF("<lambda>", 124, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 124, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1246,7 +1246,7 @@ Any lambda_closure_104::operator()()
 
 Any lambda_closure_105::operator()()
 {
-    SNK_DEF("<lambda>", 125, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 125, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1260,7 +1260,7 @@ Any lambda_closure_105::operator()()
 
 Any lambda_closure_106::operator()()
 {
-    SNK_DEF("<lambda>", 126, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 126, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1275,7 +1275,7 @@ Any lambda_closure_106::operator()()
 
 Any lambda_closure_107::operator()()
 {
-    SNK_DEF("<lambda>", 127, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 127, Any);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1290,7 +1290,7 @@ Any lambda_closure_107::operator()()
 
 Any lambda_closure_108::operator()()
 {
-    SNK_DEF("<lambda>", 128, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 128, Any);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1304,7 +1304,7 @@ Any lambda_closure_108::operator()()
 
 Any lambda_closure_109::operator()()
 {
-    SNK_DEF("<lambda>", 129, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 129, Any);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1319,7 +1319,7 @@ Any lambda_closure_109::operator()()
 
 Any lambda_closure_110::operator()()
 {
-    SNK_DEF("<lambda>", 130, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 130, Any);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1334,7 +1334,7 @@ Any lambda_closure_110::operator()()
 
 Any lambda_closure_111::operator()()
 {
-    SNK_DEF("<lambda>", 131, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 131, Any);
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1349,7 +1349,7 @@ Any lambda_closure_111::operator()()
 
 Any lambda_closure_112::operator()()
 {
-    SNK_DEF("<lambda>", 132, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 132, Any);
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1363,7 +1363,7 @@ Any lambda_closure_112::operator()()
 
 Any lambda_closure_113::operator()()
 {
-    SNK_DEF("<lambda>", 133, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 133, Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L133: bytearray(A).pop(9)
@@ -1385,7 +1385,7 @@ Any lambda_closure_114::operator()()
 
 Any lambda_closure_115::operator()()
 {
-    SNK_DEF("<lambda>", 135, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 135, Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L135: bytearray(A).pop(v("a"))
@@ -1399,7 +1399,7 @@ Any lambda_closure_115::operator()()
 
 Any lambda_closure_116::operator()()
 {
-    SNK_DEF("<lambda>", 136, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 136, Any);
 
     static constinit const py::dyn::Site site_remove_1{"remove"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1413,7 +1413,7 @@ Any lambda_closure_116::operator()()
 
 Any lambda_closure_117::operator()()
 {
-    SNK_DEF("<lambda>", 137, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 137, Any);
 
     static constinit const py::dyn::Site site_remove_1{"remove"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -1428,7 +1428,7 @@ Any lambda_closure_117::operator()()
 
 Any lambda_closure_118::operator()()
 {
-    SNK_DEF("<lambda>", 138, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 138, Any);
 
     static constinit const py::dyn::Site site_copy_1{"copy"};  SNK_ROOTS((Any) tmp_1);
     // L138: bytearray(A).copy()
@@ -1440,7 +1440,7 @@ Any lambda_closure_118::operator()()
 
 Any lambda_closure_119::operator()()
 {
-    SNK_DEF("<lambda>", 139, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 139, Any);
 
     static constinit const py::dyn::Site site_reverse_1{"reverse"};  SNK_ROOTS((Any) tmp_1);
     // L139: bytearray(A).reverse()
@@ -1452,7 +1452,7 @@ Any lambda_closure_119::operator()()
 
 Any lambda_closure_120::operator()()
 {
-    SNK_DEF("<lambda>", 140, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 140, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L140: hash(bytearray(v(b"a")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1465,7 +1465,7 @@ Any lambda_closure_120::operator()()
 
 Any lambda_closure_121::operator()()
 {
-    SNK_DEF("<lambda>", 141, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 141, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L141: {bytearray(v(b"a")):1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1478,7 +1478,7 @@ Any lambda_closure_121::operator()()
 
 Any lambda_closure_122::operator()()
 {
-    SNK_DEF("<lambda>", 142, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 142, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L142: {bytearray(v(b"a"))}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray",
@@ -1491,7 +1491,7 @@ Any lambda_closure_122::operator()()
 
 Any lambda_closure_123::operator()()
 {
-    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L143: format(v(b"a"),v(("5")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
@@ -1503,7 +1503,7 @@ Any lambda_closure_123::operator()()
 
 Any lambda_closure_124::operator()()
 {
-    SNK_DEF("<lambda>", 144, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 144, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L144: format(v(b"a"),v(("")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
@@ -1654,7 +1654,7 @@ Any lambda_closure_136::operator()()
 
 Any lambda_closure_137::operator()()
 {
-    SNK_DEF("<lambda>", 157, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 157, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L157: ord(v(b"a"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord",
@@ -1665,7 +1665,7 @@ Any lambda_closure_137::operator()()
 
 Any lambda_closure_138::operator()()
 {
-    SNK_DEF("<lambda>", 158, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 158, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L158: ord(v(b"ab"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord",
@@ -1687,7 +1687,7 @@ Any lambda_closure_139::operator()()
 
 Any lambda_closure_140::operator()()
 {
-    SNK_DEF("<lambda>", 160, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 160, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L160: max(A)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_bytes_errors::A});
@@ -1697,7 +1697,7 @@ Any lambda_closure_140::operator()()
 
 Any lambda_closure_141::operator()()
 {
-    SNK_DEF("<lambda>", 161, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 161, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L161: sorted(v(b"cab"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",
@@ -1708,7 +1708,7 @@ Any lambda_closure_141::operator()()
 
 Any lambda_closure_142::operator()()
 {
-    SNK_DEF("<lambda>", 162, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 162, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L162: list(reversed(A))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {dynamic_bytes_errors::A});
@@ -1744,7 +1744,7 @@ Any lambda_closure_144::operator()()
 
 Any lambda_closure_145::operator()()
 {
-    SNK_DEF("<lambda>", 165, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 165, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L165: str(A,v(("utf-8")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "str",
@@ -1810,7 +1810,7 @@ Any lambda_closure_150::operator()()
 
 Any lambda_closure_151::operator()()
 {
-    SNK_DEF("<lambda>", 171, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 171, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L171: [*v(b"ab")]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1",
@@ -1821,7 +1821,7 @@ Any lambda_closure_151::operator()()
 
 Any lambda_closure_152::operator()()
 {
-    SNK_DEF("<lambda>", 172, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 172, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L172: A[v(("a")):]
     Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
@@ -2270,7 +2270,7 @@ Any lambda_closure_187::operator()()
 
 Any lambda_closure_188::operator()()
 {
-    SNK_DEF("<lambda>", 211, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 211, Any);
 
     static constinit const py::dyn::Site site_title_1{"title"};
     static constinit const py::dyn::Site site_hex_1{"hex"};

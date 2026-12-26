@@ -45,10 +45,10 @@ struct ZstdDecoder_ : ::snk::compression::_streams::Decoder {
     py::member<::snk::_zstd::ZstdDecompressor> _stream{};
 
     // L35: def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
-    SNK_SMALL void init_(Any zstd_dict, Optional<dict<Int, Int>> options);
+    void init_(Any zstd_dict, Optional<dict<Int, Int>> options);
 
     // L40: def decompress(self, data: bytes, max_length: int) -> bytes:
-    SNK_SMALL bytes decompress(bytes data, Int max_length) override;
+    bytes decompress(bytes data, Int max_length) override;
 
     // L43: def ended(self) -> bool:
     SNK_SMALL bool ended() override;
@@ -60,7 +60,7 @@ struct ZstdDecoder_ : ::snk::compression::_streams::Decoder {
     SNK_SMALL bytes unused_data() override;
 
     // L52: def another(self) -> Decoder:
-    SNK_SMALL ::snk::compression::_streams::Decoder* another() override;
+    ::snk::compression::_streams::Decoder* another() override;
 
     void trace_fields(py::Tracer& t) const;
 };

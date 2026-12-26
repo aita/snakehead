@@ -36,7 +36,7 @@ struct K : Object {
 
     SNK_SMALL Int hash_();
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -48,7 +48,7 @@ SNK_SMALL Any Board::do_name(Any arg)
 // L18: def run(board, command, arg):
 Any run(Any board, Any command, Any arg)
 {
-    SNK_DEF("run", 18, Any);
+    SNK_DEF_RECURSIVE("run", 18, Any);
 
     Any f = py::dyn::unbound();  SNK_CHECK(19);
             SNK_ROOTS(board, command, arg, f, (Any) tmp_1, (Any) tmp_2);

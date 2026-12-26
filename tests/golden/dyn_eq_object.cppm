@@ -51,10 +51,10 @@ struct Louder : Named {
     static const py::Descriptor descriptor;
 
     // L21: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(Any other) override;
+    bool eq_(Any other) override;
 
     // L25: def __hash__(self) -> int:
-    SNK_SMALL Int hash_() override;
+    Int hash_() override;
 
     void trace_fields(py::Tracer& t) const;
 };

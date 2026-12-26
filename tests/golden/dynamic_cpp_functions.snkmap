@@ -3,8 +3,8 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 27 9 def abs_(x, /):
 32 10 return abs(x)
-37 67 def len_(obj, /):
-42 68 return len(obj)
+38 67 def len_(obj, /):
+43 68 return len(obj)
 file dynamic_cpp_functions.cppm dynamic_cpp_functions.py
 55 21 def counter(start):
 80 28 def evens(limit: int) -> Iterator[int]:

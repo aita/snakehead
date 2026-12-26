@@ -221,7 +221,7 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
     // Implements BufferedIOBase.read1()
     //
     // Reads up to a buffer's worth of data if size is negative.
-    SNK_SMALL bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
+    bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
     // L341: def peek(self, n: int = -1, /) -> bytes:
     SNK_SMALL bytes peek(Int n = -1) override;

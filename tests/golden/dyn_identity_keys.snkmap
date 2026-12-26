@@ -28,33 +28,33 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 50 24 return self._value_
 54 26 def __repr__(self):
 60 27 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-68 29 def __str__(self):
-74 30 return f"{type(self).__name__}.{self._name_}"
-80 32 def __hash__(self):
-86 33 return hash(self._name_)
-92 35 def __copy__(self):
-97 36 return self
-102 38 def __deepcopy__(self, memo):
-107 39 return self
-112 42 def _add_(members, member):
-123 43 """A new member: the earlier one of its value, where it only gives that another name."""
-134 44 for m in members.values():
-143 45 if m._value_ == member._value_:
-150 46 members[member._name_] = m
-153 47 return m
-158 49 m._sort_order_ + 1
-162 48 member._sort_order_ = (
-165 49 m._sort_order_ + 1
-170 51 members[member._name_] = member
-173 52 return member
-177 55 def _auto_(members):
-186 56 """auto(): one more than the largest value so far."""
-191 57 values = []
-197 58 for m in members.values():
-205 59 if not isinstance(m._value_, (int, float)):
-215 60 raise TypeError("unable to sort non-numeric values")
-219 61 values.append(m._value_)
-225 62 return max(values) + 1 if values else 1
+69 29 def __str__(self):
+75 30 return f"{type(self).__name__}.{self._name_}"
+82 32 def __hash__(self):
+88 33 return hash(self._name_)
+95 35 def __copy__(self):
+100 36 return self
+105 38 def __deepcopy__(self, memo):
+110 39 return self
+115 42 def _add_(members, member):
+126 43 """A new member: the earlier one of its value, where it only gives that another name."""
+137 44 for m in members.values():
+146 45 if m._value_ == member._value_:
+153 46 members[member._name_] = m
+156 47 return m
+161 49 m._sort_order_ + 1
+165 48 member._sort_order_ = (
+168 49 m._sort_order_ + 1
+173 51 members[member._name_] = member
+176 52 return member
+180 55 def _auto_(members):
+189 56 """auto(): one more than the largest value so far."""
+194 57 values = []
+200 58 for m in members.values():
+208 59 if not isinstance(m._value_, (int, float)):
+218 60 raise TypeError("unable to sort non-numeric values")
+222 61 values.append(m._value_)
+228 62 return max(values) + 1 if values else 1
 file dyn_identity_keys.cppm dyn_identity_keys.py
 29 10 class Node:
 42 15 class Leaf(Node):

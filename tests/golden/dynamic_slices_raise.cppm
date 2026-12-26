@@ -88,10 +88,10 @@ struct g final : Generator<Any, py::NoneType, py::NoneType> {
 void tries(Any f, Any a, Any v);
 
 // L37: def s1(a, v):
-SNK_SMALL void s1(Any a, Any v);
+void s1(Any a, Any v);
 
 // L41: def s2(a, v):
-SNK_SMALL void s2(Any a, Any v);
+void s2(Any a, Any v);
 
 // L45: def s3(a, v):
 SNK_SMALL void s3(Any a, Any v);

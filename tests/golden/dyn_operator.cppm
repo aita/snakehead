@@ -32,16 +32,16 @@ struct V : Object {
     SNK_SMALL void init_(Any x);
 
     // L14: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    Any operator+(Any o);
 
     // L17: def __iadd__(self, o):
-    SNK_SMALL Any snk_u_ZuZuiadd_Zu(Any o);
+    Any snk_u_ZuZuiadd_Zu(Any o);
 
     // L21: def __abs__(self):
     SNK_SMALL Any snk_u_ZuZuabs_Zu();
 
     // L24: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     // L27: def times(self, n):
     SNK_SMALL Any times(Any n);
@@ -70,10 +70,10 @@ inline bool snk_h_set_Zudyn_h_69_0{};
 inline Int total{};
 
 // L56: def fold(f, xs, *start):
-SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start);
+Any fold(Any f, Any xs, tuple_of<Any> _dyn_start);
 
 // L60: def local(xs):
-SNK_SMALL Any local(Any xs);
+Any local(Any xs);
 
 // L47: lambda:
 struct lambda_closure_0 {

@@ -38,7 +38,7 @@ struct A : Object {
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L20: def __float__(self):
-    SNK_SMALL double snk_u_ZuZufloat_Zu();
+    double snk_u_ZuZufloat_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

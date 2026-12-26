@@ -303,7 +303,7 @@ bool V::eq_(::snk::bases::U* o)
 // L77: def __eq__(self, o):
 bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
 {
-    SNK_DEF("__eq__", 77, bool);
+    SNK_DEF_RECURSIVE("__eq__", 77, bool);
 
     static constinit const py::dyn::Site site_n_1{"n"};
             SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
@@ -339,9 +339,9 @@ SNK_SMALL Int V::hash_()
 }
 
 // L85: def __repr__(self):
-SNK_SMALL str V::repr_()
+str V::repr_()
 {
-    SNK_DEF("__repr__", 85, str);
+    SNK_DEF_RECURSIVE("__repr__", 85, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L86: return "V%d" % self.n
@@ -351,9 +351,9 @@ SNK_SMALL str V::repr_()
 }
 
 // L88: def __lt__(self, o):
-SNK_SMALL bool V::snk_u_ZuZult_Zu(::snk::bases::U* o)
+bool V::snk_u_ZuZult_Zu(::snk::bases::U* o)
 {
-    SNK_LIB_DEF(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L88: def __lt__(self, o):
@@ -365,9 +365,9 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(::snk::bases::U* o)
 }
 
 // L88: def __lt__(self, o):
-SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
+bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
 {
-    SNK_DEF("__lt__", 88, bool);
+    SNK_DEF_RECURSIVE("__lt__", 88, bool);
 
     static constinit const py::dyn::Site site_n_1{"n"};
     // L89: return self.n > o.n

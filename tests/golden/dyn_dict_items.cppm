@@ -32,9 +32,9 @@ struct Key : Object {
 
     SNK_SMALL void init_(Any of);
 
-    SNK_SMALL Int hash_();
+    Int hash_();
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,7 +48,7 @@ struct Bad : Object {
     Any dyn_attrs_{};
 
     // L23: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L26: def __eq__(self, other):
     bool eq_(Any other);

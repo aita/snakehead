@@ -51,7 +51,7 @@ struct Free : Object {
     Any dyn_attrs_{};
 
     // L18: def __init__(self, data):
-    SNK_SMALL void init_(Any data);
+    void init_(Any data);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -85,16 +85,16 @@ SNK_SMALL Any seti(Any b, Any i, Any x);
 SNK_SMALL Any deli(Any b, Any i);
 
 // L49: def sets(b, x):
-SNK_SMALL Any sets(Any b, Any x);
+Any sets(Any b, Any x);
 
 // L54: def sets2(b, x):
-SNK_SMALL Any sets2(Any b, Any x);
+Any sets2(Any b, Any x);
 
 // L59: def dels(b):
-SNK_SMALL Any dels(Any b);
+Any dels(Any b);
 
 // L64: def dels2(b):
-SNK_SMALL Any dels2(Any b);
+Any dels2(Any b);
 
 // L69: def join_typed(xs: list[bytes]) -> bytes:
 SNK_SMALL bytes join_typed(list<bytes> xs);
@@ -112,7 +112,7 @@ SNK_SMALL str pair(std::pair<bytes, Int> x);
 Int rest(tuple_of<bytes> xs);
 
 // L93: def make(k: int) -> bytes:
-SNK_SMALL bytes make(Int k);
+bytes make(Int k);
 
 // L97: def parts() -> list[bytes]:
 SNK_SMALL list<bytes> parts();

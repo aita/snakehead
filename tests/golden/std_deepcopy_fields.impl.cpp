@@ -93,7 +93,7 @@ SNK_SMALL Int hello()
 // L46: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 46, void);
+    SNK_DEF_RECURSIVE("main", 46, void);
     SNK_ROOTS((Tree*) r, (Tree*) k, (Any) deepcopy_1, (Tree*) s, (str) snk_u, (str) snk_u_1,
             (std::tuple<Int, str, double>) snk_u_4, (std::pair<P*, Int>) snk_u_5,
             (tuple_of<Int>) snk_u_6, (Optional<Int>) snk_u_7, (std::variant<Int, str>) snk_u_8,

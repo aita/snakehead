@@ -46,9 +46,9 @@ SNK_SMALL Any snk_h_type_A::step(Any d)
 }
 
 // L17: def __add__(self, o):
-SNK_SMALL Any snk_h_type_A::operator+(Any o)
+Any snk_h_type_A::operator+(Any o)
 {
-    SNK_DEF("__add__", 17, Any);
+    SNK_DEF_RECURSIVE("__add__", 17, Any);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L18: return self.n + 1
@@ -87,9 +87,9 @@ SNK_SMALL Any snk_h_type_B::step(Any d)
 }
 
 // L32: def __add__(self, o):
-SNK_SMALL Any snk_h_type_B::operator+(Any o)
+Any snk_h_type_B::operator+(Any o)
 {
-    SNK_DEF("__add__", 32, Any);
+    SNK_DEF_RECURSIVE("__add__", 32, Any);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L33: return self.n + 2
@@ -126,9 +126,9 @@ SNK_SMALL Any snk_h_type_C::step(Any d)
 }
 
 // L51: def __add__(self, o):
-SNK_SMALL Any snk_h_type_C::operator+(Any o)
+Any snk_h_type_C::operator+(Any o)
 {
-    SNK_DEF("__add__", 51, Any);
+    SNK_DEF_RECURSIVE("__add__", 51, Any);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L52: return self.n + 3
@@ -173,7 +173,7 @@ Any visit(Any o)
 // L63: def work(make, out, at):
 void work(Any make, Any out_, Any at)
 {
-    SNK_DEF("work", 63, void);
+    SNK_DEF_RECURSIVE("work", 63, void);
 
     Any total = py::dyn::unbound();  SNK_CHECK(64);  SNK_ROOTS(make, out_, at, total);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();

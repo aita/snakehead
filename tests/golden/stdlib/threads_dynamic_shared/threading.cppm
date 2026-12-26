@@ -117,7 +117,7 @@ struct Thread : Object {
     //
     // It must be called at most once per thread object. It arranges for the
     // object's run() method to be invoked in a separate thread of control.
-    SNK_SMALL void start();
+    void start();
 
     // L608: def run(self) -> None:
     // Method representing the thread's activity.
@@ -169,7 +169,7 @@ SNK_SMALL void _lock_release(Lock* lock);
 SNK_SMALL bool _lock_locked(Lock* lock);
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run);
+void _thread_start(Thread* thread, str name, fn<void()> run);
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
 SNK_SMALL bool _thread_join(Thread* thread, double timeout);
@@ -205,9 +205,9 @@ struct run_closure_0 {
 
 template <class A> void run_closure_0<A>::operator()()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
-    function(a);  SNK_CHECK(659);
+    function(a);  SNK_CHECK_GC(659);
 }
 
 template <class A> void run_closure_0<A>::trace_fields(py::Tracer& t) const

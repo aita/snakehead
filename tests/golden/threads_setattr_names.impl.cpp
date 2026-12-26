@@ -36,7 +36,7 @@ SNK_SMALL void Cell::init_()
 // L14: def write(c, names, values, n):
 void write(Any c, Any names, Any values, Any n)
 {
-    SNK_DEF("write", 14, void);
+    SNK_DEF_RECURSIVE("write", 14, void);
 
     Any i = py::dyn::unbound();  SNK_CHECK(15);
     // L15: for i in range(n):
@@ -99,7 +99,7 @@ void write(Any c, Any names, Any values, Any n)
 // L19: def read(c, names, n, out):
 void read(Any c, Any names, Any n, Any out_)
 {
-    SNK_DEF("read", 19, void);
+    SNK_DEF_RECURSIVE("read", 19, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     Any seen = py::dyn::unbound();  SNK_CHECK(20);
@@ -167,7 +167,7 @@ void read(Any c, Any names, Any n, Any out_)
 // L30: def main():
 void main()
 {
-    SNK_DEF("main", 30, void);
+    SNK_DEF_RECURSIVE("main", 30, void);
 
     static constinit const py::dyn::Site site_start_1{"start"};
     static constinit const py::dyn::Site site_join_1{"join"};

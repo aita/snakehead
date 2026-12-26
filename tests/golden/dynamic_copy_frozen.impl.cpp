@@ -32,9 +32,9 @@ void P::init_(Int x, list<Int> ys, Any any, str z)
 }
 
 // L9: NamedTuple
-SNK_SMALL Any P::_make(Any iterable)
+Any P::_make(Any iterable)
 {
-    SNK_DEF("_make", 9, Any);
+    SNK_DEF_RECURSIVE("_make", 9, Any);
 
     Any made = py::dyn::unbound();  SNK_CHECK(9);
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
@@ -51,9 +51,9 @@ SNK_SMALL Any P::_make(Any iterable)
 }
 
 // L9: NamedTuple
-SNK_SMALL str P::repr_()
+str P::repr_()
 {
-    SNK_DEF("__repr__", 9, str);
+    SNK_DEF_RECURSIVE("__repr__", 9, str);
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
@@ -88,7 +88,7 @@ SNK_SMALL void Box::init_(Any v)
 // L29: def main():
 void main()
 {
-    SNK_DEF("main", 29, void);
+    SNK_DEF_RECURSIVE("main", 29, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_any_1{"any"};

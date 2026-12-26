@@ -31,6 +31,6 @@ export namespace snk::_dyn_builtins {
 SNK_SMALL Any len_(Any obj);
 
 // L71: def max_(*args, **kwds):
-SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 }  // namespace snk::_dyn_builtins

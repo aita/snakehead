@@ -60,9 +60,9 @@ SNK_SMALL void Buf::init_(Int n)
 }
 
 // L30: def at(self, i):
-SNK_SMALL Any Buf::at(Any i)
+Any Buf::at(Any i)
 {
-    SNK_DEF("at", 30, Any);
+    SNK_DEF_RECURSIVE("at", 30, Any);
 
     // L31: return self.b[i]
     bytearray tmp_1 = this->b;
@@ -93,9 +93,9 @@ SNK_SMALL Any Buf::item(Any i)
 }
 
 // L36: def ch(self, i):
-SNK_SMALL Any Buf::ch(Any i)
+Any Buf::ch(Any i)
 {
-    SNK_DEF("ch", 36, Any);
+    SNK_DEF_RECURSIVE("ch", 36, Any);
 
     // L37: return self.t[i]
     str tmp_1 = this->t;
@@ -116,9 +116,9 @@ SNK_SMALL Any Buf::ch(Any i)
 }
 
 // L39: def by(self, i):
-SNK_SMALL Any Buf::by(Any i)
+Any Buf::by(Any i)
 {
-    SNK_DEF("by", 39, Any);
+    SNK_DEF_RECURSIVE("by", 39, Any);
 
     // L40: return self.raw[i]
     bytes tmp_1 = this->raw;
@@ -148,9 +148,9 @@ SNK_SMALL Any Buf::put(Any i, Any v)
 }
 
 // L46: def put1(self, v):
-SNK_SMALL Any Buf::put1(Any v)
+Any Buf::put1(Any v)
 {
-    SNK_DEF("put1", 46, Any);
+    SNK_DEF_RECURSIVE("put1", 46, Any);
 
     // L47: self.b[1] = v
     Int value_1;  SNK_ROOTS(this, v, value_1, (Any) tmp_2);
@@ -170,7 +170,7 @@ SNK_SMALL Any Buf::put1(Any v)
 // L50: def cut(self, lo, hi):
 Any Buf::cut(Any lo, Any hi)
 {
-    SNK_DEF("cut", 50, Any);
+    SNK_DEF_RECURSIVE("cut", 50, Any);
 
     // L51: return (self.b[lo:hi], self.xs[lo:hi], self.t[lo:hi], self.raw[lo:hi])
     bytearray part_sliced = this->b;
@@ -270,7 +270,7 @@ Any Buf::cut(Any lo, Any hi)
 // L53: def cut3(self, lo, hi, st):
 Any Buf::cut3(Any lo, Any hi, Any st)
 {
-    SNK_DEF("cut3", 53, Any);
+    SNK_DEF_RECURSIVE("cut3", 53, Any);
     SNK_ROOTS(this, lo, hi, st, (Any) tmp_1, (bytearray) tmp_2, (Any) tmp_3, (Any) tmp_4,
             (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (bytes) tmp_9, (Any) tmp_10);
 
@@ -293,9 +293,9 @@ Any Buf::cut3(Any lo, Any hi, Any st)
 }
 
 // L56: def fill(self, lo, hi, v):
-SNK_SMALL bytearray Buf::fill(Any lo, Any hi, Any v)
+bytearray Buf::fill(Any lo, Any hi, Any v)
 {
-    SNK_DEF("fill", 56, bytearray);  SNK_ROOTS(this, lo, hi, v);
+    SNK_DEF_RECURSIVE("fill", 56, bytearray);  SNK_ROOTS(this, lo, hi, v);
 
     py::dyn::run(py::dyn::Op(45), "", {py::box(this->b), lo, hi, Any(), v});
             SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
@@ -305,7 +305,7 @@ SNK_SMALL bytearray Buf::fill(Any lo, Any hi, Any v)
 // L60: def add(self, i, v):
 bytearray Buf::add(Any i, Any v)
 {
-    SNK_DEF("add", 60, bytearray);
+    SNK_DEF_RECURSIVE("add", 60, bytearray);
 
     bytearray object61_8 = this->b;
     // L61: self.b[i] += v
@@ -336,7 +336,7 @@ bytearray Buf::add(Any i, Any v)
 // L64: def add1(self, v):
 bytearray Buf::add1(Any v)
 {
-    SNK_DEF("add1", 64, bytearray);
+    SNK_DEF_RECURSIVE("add1", 64, bytearray);
 
     bytearray object65_8 = this->b;
     // L65: self.b[1] += v
@@ -367,7 +367,7 @@ bytearray Buf::add1(Any v)
 // L68: def has(self, v):
 Any Buf::has(Any v)
 {
-    SNK_DEF("has", 68, Any);  SNK_ROOTS(this, v, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
+    SNK_DEF_RECURSIVE("has", 68, Any);  SNK_ROOTS(this, v, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
 
     // L69: return (v in self.xs, v in self.t, v in self.raw)
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, this->xs}));
@@ -402,7 +402,7 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 78, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 78, Any);
 
     static constinit const py::dyn::Site site_at_1{"at"};  SNK_ROOTS((Any) tmp_1);
     // L78: c.at(d[k])
@@ -417,7 +417,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 79, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 79, Any);
 
     static constinit const py::dyn::Site site_item_1{"item"};  SNK_ROOTS((Any) tmp_1);
     // L79: c.item(d[k])
@@ -432,7 +432,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 80, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 80, Any);
 
     static constinit const py::dyn::Site site_ch_1{"ch"};  SNK_ROOTS((Any) tmp_1);
     // L80: c.ch(d[k])
@@ -447,7 +447,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 81, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 81, Any);
 
     static constinit const py::dyn::Site site_by_1{"by"};  SNK_ROOTS((Any) tmp_1);
     // L81: c.by(d[k])
@@ -462,7 +462,7 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 82, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 82, Any);
 
     static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
     // L82: c.put(1, d[k])
@@ -478,7 +478,7 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 83, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 83, Any);
 
     static constinit const py::dyn::Site site_put1_1{"put1"};  SNK_ROOTS((Any) tmp_1);
     // L83: c.put1(d[k])
@@ -493,7 +493,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 84, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 84, Any);
 
     static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L84: c.put(d[k], 5)
@@ -508,7 +508,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 85, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 85, Any);
 
     static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L85: c.put(d[k], d["f"])
@@ -525,7 +525,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 86, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 86, Any);
 
     static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L86: c.put(d[k], d["iy"])
@@ -542,7 +542,7 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 87, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 87, Any);
 
     static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L87: c.cut(d[k], None)
@@ -557,7 +557,7 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 88, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 88, Any);
 
     static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
     // L88: c.cut(1, d[k])
@@ -573,7 +573,7 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 89, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 89, Any);
 
     static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L89: c.cut(d["iy"], d[k])
@@ -590,7 +590,7 @@ Any lambda_closure_11::operator()()
 
 Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 90, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 90, Any);
 
     static constinit const py::dyn::Site site_cut3_1{"cut3"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L90: c.cut3(d[k], None, 2)
@@ -605,7 +605,7 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 91, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 91, Any);
 
     static constinit const py::dyn::Site site_cut3_1{"cut3"};
             SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
@@ -623,7 +623,7 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 92, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 92, Any);
 
     static constinit const py::dyn::Site site_fill_1{"fill"};
             SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) value_1, (Any) tmp_3);
@@ -649,7 +649,7 @@ Any lambda_closure_14::operator()()
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 93, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 93, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
             SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
@@ -666,7 +666,7 @@ Any lambda_closure_15::operator()()
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 94, Any);
 
     static constinit const py::dyn::Site site_add1_1{"add1"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L94: c.add1(d[k])
@@ -681,7 +681,7 @@ Any lambda_closure_16::operator()()
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 95, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 95, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L95: c.add(d[k], 1)
@@ -696,7 +696,7 @@ Any lambda_closure_17::operator()()
 
 Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 97, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 97, Any);
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L97: c.fill(1, 2, [1, 2, 3])
@@ -712,7 +712,7 @@ Any lambda_closure_18::operator()()
 
 Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 98, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 98, Any);
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L98: c.fill(1, 2, (4, 5))
@@ -728,7 +728,7 @@ Any lambda_closure_19::operator()()
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 99, Any);
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L99: c.fill(1, 2, [1, 300])
@@ -744,7 +744,7 @@ Any lambda_closure_20::operator()()
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 100, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 100, Any);
 
     static constinit const py::dyn::Site site_has_1{"has"};  SNK_ROOTS((Any) tmp_1);
     // L100: c.has(d["i"])
@@ -759,7 +759,7 @@ Any lambda_closure_21::operator()()
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 101, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 101, Any);
 
     static constinit const py::dyn::Site site_has_1{"has"};  SNK_ROOTS((Any) tmp_1);
     // L101: c.has(d["s"])

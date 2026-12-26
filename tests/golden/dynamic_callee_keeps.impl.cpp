@@ -315,7 +315,7 @@ Any closure(Any name)
 
 Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("run", 70, Any);
+    SNK_DEF_RECURSIVE("run", 70, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};

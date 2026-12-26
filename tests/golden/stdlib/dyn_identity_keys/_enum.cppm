@@ -49,19 +49,19 @@ struct Enum : Object {
     SNK_SMALL Any value();
 
     // L26: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     // L29: def __str__(self):
-    SNK_SMALL str str_();
+    str str_();
 
     // L32: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L35: def __copy__(self):
-    SNK_SMALL Any snk_u_ZuZucopy_Zu();
+    Any snk_u_ZuZucopy_Zu();
 
     // L38: def __deepcopy__(self, memo):
-    SNK_SMALL Any snk_u_ZuZudeepcopy_Zu(Any memo);
+    Any snk_u_ZuZudeepcopy_Zu(Any memo);
 
     // L42: def _add_(members, member):
     static Any _add_(Any members, Any member);

@@ -223,7 +223,7 @@ struct IllegalMonthError : ValueError {
     SNK_SMALL void init_(Int month);
 
     // L46: def __str__(self):
-    SNK_SMALL str str_();
+    str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -238,7 +238,7 @@ struct IllegalWeekdayError : ValueError {
     SNK_SMALL void init_(Int weekday);
 
     // L54: def __str__(self):
-    SNK_SMALL str str_();
+    str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -259,13 +259,13 @@ struct Names_ : Object {
     SNK_SMALL void init_(Any names);
 
     // L117: def __getitem__(self, i: Any) -> Any:
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L120: def __len__(self):
-    SNK_SMALL Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
     // L123: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+    Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -295,11 +295,11 @@ struct Calendar : Object {
 
     Any _weeks_of_dates(Any year, Any month);
 
-    SNK_SMALL Iterator<Any>* itermonthdays(Int year, Int month);
+    Iterator<Any>* itermonthdays(Int year, Int month);
 
     SNK_SMALL Iterator<Any>* itermonthdays2(Int year, Int month);
 
-    SNK_SMALL Iterator<Any>* itermonthdays3(Int year, Int month);
+    Iterator<Any>* itermonthdays3(Int year, Int month);
 
     SNK_SMALL Iterator<Any>* itermonthdays4(Int year, Int month);
 

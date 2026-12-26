@@ -36,9 +36,9 @@ SNK_SMALL void V::init_(Any x)
 }
 
 // L66: def __isub__(self, n):
-SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Any n)
+V* V::snk_u_ZuZuisub_Zu(Any n)
 {
-    SNK_DEF("__isub__", 66, V*);
+    SNK_DEF_RECURSIVE("__isub__", 66, V*);
 
     Any aug_item67_8 = this->x;  SNK_ROOTS(this, aug_item67_8);
     aug_item67_8 = py::dyn::isub(aug_item67_8, n);  SNK_KEEP(aug_item67_8); SNK_CHECK_GC(67);
@@ -47,9 +47,9 @@ SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Any n)
 }
 
 // L70: def __or__(self, n):
-SNK_SMALL V* V::snk_u_ZuZuor_Zu(Any n)
+V* V::snk_u_ZuZuor_Zu(Any n)
 {
-    SNK_DEF("__or__", 70, V*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__or__", 70, V*);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L71: return V(self.x | n)
     Any tmp_1 = py::dyn::bit_or(this->x, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);

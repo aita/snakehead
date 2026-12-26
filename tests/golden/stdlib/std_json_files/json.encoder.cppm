@@ -92,7 +92,7 @@ struct JSONEncoder : Object {
 
     SNK_SMALL Iterator<str>* iterencode(Any o, bool _one_shot = false);
 
-    SNK_SMALL Any _chunks(Any o);
+    Any _chunks(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -113,13 +113,13 @@ struct Writer_ : Object {
     Any dyn_attrs_{};
 
     // L190: def __init__(self, encoder):
-    SNK_SMALL void init_(Any encoder);
+    void init_(Any encoder);
 
     // L196: def string(self, s):
     SNK_SMALL Any string(Any s);
 
     // L199: def floatstr(self, o):
-    SNK_SMALL Any floatstr(Any o);
+    Any floatstr(Any o);
 
     // L202: def mark(self, o):
     Any mark(Any o);

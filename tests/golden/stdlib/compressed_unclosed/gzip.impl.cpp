@@ -686,13 +686,14 @@ bytes GzipFile::read(Optional<Int> size)
 // Implements BufferedIOBase.read1()
 //
 // Reads up to a buffer's worth of data if size is negative.
-SNK_SMALL bytes GzipFile::read1(Optional<Int> size)
+bytes GzipFile::read1(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);
+    SNK_LIB_DEF_RECURSIVE(bytes);
 
-    _check_read("read1");  SNK_CHECK(338);
+    _check_read("read1");  SNK_CHECK(338);  SNK_ROOTS((bytes) read1_1);
     // L339: return super().read1(size)
-    bytes read1_1 = ::snk::compression::_streams::CompressedFile::read1(size);  SNK_CHECK(339);
+    bytes read1_1 = ::snk::compression::_streams::CompressedFile::read1(size);
+            SNK_KEEP(read1_1); SNK_CHECK_GC(339);
     return read1_1;
 }
 

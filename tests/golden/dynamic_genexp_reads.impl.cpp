@@ -64,7 +64,7 @@ Any C::go(Int k_arg)
 Iterator<Any>* _genexpr_112_12_closure_45::operator()(Any _gen_iter, fn<Any()> _gen_read_k,
         Any _gen_self)
 {
-    SNK_DEF("_genexpr_112_12", 112, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_112_12", 112, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_112_12_gen>(_gen_iter, _gen_read_k, _gen_self);
 }
@@ -79,7 +79,7 @@ Any lambda_closure_46::operator()()
 
 Iterator<Any>* _genexpr_148_8_closure_38::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_148_8", 148, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_148_8", 148, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_148_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -93,7 +93,7 @@ Any lambda_closure_39::operator()()
 
 Iterator<Any>* _genexpr_151_8_closure_40::operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_151_8", 151, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_151_8", 151, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_151_8_gen>(_gen_iter, k, _gen_read_n);
 }
@@ -3037,7 +3037,7 @@ namespace snk::dynamic_genexp_reads {
 
 Iterator<Any>* _genexpr_14_8_closure_2::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_14_8", 14, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_14_8", 14, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_14_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3080,7 +3080,7 @@ void after()
 
 Iterator<Any>* _genexpr_22_8_closure_4::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_22_8", 22, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_22_8", 22, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_22_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3130,7 +3130,7 @@ void step()
 
 Iterator<Any>* _genexpr_31_8_closure_6::operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b)
 {
-    SNK_DEF("_genexpr_31_8", 31, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_31_8", 31, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_31_8_gen>(_gen_iter, _gen_read_a, b);
 }
@@ -3177,7 +3177,7 @@ Int bump_closure_8::operator()()
 
 Iterator<Any>* _genexpr_44_8_closure_9::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_44_8", 44, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_44_8", 44, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_44_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3191,7 +3191,7 @@ Any lambda_closure_10::operator()()
 
 Iterator<Any>* _genexpr_46_8_closure_11::operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_46_8", 46, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_46_8", 46, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_46_8_gen>(_gen_iter, bump, _gen_read_n);
 }
@@ -3269,7 +3269,7 @@ void by_nonlocal()
 Iterator<Any>* _genexpr_54_18_closure_13::operator()(Any _gen_iter, fn<Any()> _gen_read_i,
         fn<Any()> _gen_read_k)
 {
-    SNK_DEF("_genexpr_54_18", 54, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_54_18", 54, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_54_18_gen>(_gen_iter, _gen_read_i, _gen_read_k);
 }
@@ -3329,7 +3329,7 @@ void loop()
 Iterator<Any>* _genexpr_61_8_closure_16::operator()(Any _gen_iter, fn<Any()> _gen_read_lo,
         fn<Any()> _gen_read_m)
 {
-    SNK_DEF("_genexpr_61_8", 61, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_61_8", 61, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_61_8_gen>(_gen_iter, _gen_read_lo, _gen_read_m);
 }
@@ -3398,7 +3398,7 @@ Any lambda_closure_20::operator()(Any y)
 
 Iterator<Any>* _genexpr_69_8_closure_21::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_69_8", 69, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_69_8", 69, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_69_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3412,7 +3412,7 @@ Any lambda_closure_22::operator()()
 
 Iterator<Any>* _genexpr_73_8_closure_23::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_73_8", 73, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_73_8", 73, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_73_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3426,7 +3426,7 @@ Any lambda_closure_24::operator()()
 
 Iterator<Any>* _genexpr_74_8_closure_25::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_74_8", 74, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_74_8", 74, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_74_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3499,7 +3499,7 @@ void inside()
 
 Iterator<Any>* _genexpr_81_8_closure_27::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_81_8", 81, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_81_8", 81, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_81_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3539,7 +3539,7 @@ void nested()
 
 Iterator<Any>* _genexpr_87_8_closure_29::operator()(Any _gen_iter, fn<Any()> _gen_read_late)
 {
-    SNK_DEF("_genexpr_87_8", 87, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_87_8", 87, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_87_8_gen>(_gen_iter, _gen_read_late);
 }
@@ -3584,7 +3584,7 @@ void later()
 Iterator<Any>* _genexpr_94_8_closure_31::operator()(Any _gen_iter, fn<Any()> _gen_read_a,
         fn<Any()> _gen_read_b)
 {
-    SNK_DEF("_genexpr_94_8", 94, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_94_8", 94, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_94_8_gen>(_gen_iter, _gen_read_a, _gen_read_b);
 }
@@ -3644,7 +3644,7 @@ void unpacked()
 
 Iterator<Any>* _genexpr_104_40_closure_34::operator()(Any _gen_iter, Any i)
 {
-    SNK_DEF("_genexpr_104_40", 104, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_104_40", 104, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_104_40_gen>(_gen_iter, i);
 }
@@ -3737,7 +3737,7 @@ void used_at_once()
 
 Iterator<Any>* _genexpr_120_8_closure_35::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_120_8", 120, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_120_8", 120, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_120_8_gen>(_gen_iter, _gen_read_n);
 }
@@ -3783,7 +3783,7 @@ void exhausted()
 
 Iterator<Any>* _genexpr_127_11_closure_37::operator()(Any _gen_iter, Any n)
 {
-    SNK_DEF("_genexpr_127_11", 127, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_127_11", 127, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_127_11_gen>(_gen_iter, n);
 }
@@ -3809,14 +3809,14 @@ Any made(Int n)
 
 Iterator<Any>* _genexpr_160_12_closure_42::operator()(Any _gen_iter, Any e)
 {
-    SNK_DEF("_genexpr_160_12", 160, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_160_12", 160, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_160_12_gen>(_gen_iter, e);
 }
 
 Iterator<Any>* _genexpr_163_13_closure_43::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_163_13", 163, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_163_13", 163, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_163_13_gen>(_gen_iter, _gen_read_n);
 }
@@ -3884,7 +3884,7 @@ void handler()
 
 Iterator<Any>* _genexpr_6_6_closure_0::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
-    SNK_DEF("_genexpr_6_6", 6, Iterator<Any>*);
+    SNK_DEF_RECURSIVE("_genexpr_6_6", 6, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_6_6_gen>(_gen_iter, _gen_read_n);
 }

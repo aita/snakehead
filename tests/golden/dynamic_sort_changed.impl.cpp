@@ -54,7 +54,7 @@ Any grow(Any xs)
 
 Any key_closure_1::operator()(Any x)
 {
-    SNK_DEF("key", 12, Any);
+    SNK_DEF_RECURSIVE("key", 12, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(x);
     py::dyn::callmethod(site_clear_1, xs, {});  SNK_CHECK_GC(13);

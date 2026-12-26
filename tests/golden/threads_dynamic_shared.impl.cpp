@@ -30,7 +30,7 @@ constexpr const char* snk_file_ = "threads_dynamic_shared.py";
 // L17: def churn(n):
 Any churn(Any n)
 {
-    SNK_DEF("churn", 17, Any);
+    SNK_DEF_RECURSIVE("churn", 17, Any);
 
     Any total = py::dyn::unbound();  SNK_CHECK(18);
     Any i = py::dyn::unbound();  SNK_CHECK(18);
@@ -88,7 +88,7 @@ Any churn(Any n)
 // L25: def one_thread():
 void one_thread()
 {
-    SNK_DEF("one_thread", 25, void);
+    SNK_DEF_RECURSIVE("one_thread", 25, void);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -168,7 +168,7 @@ void one_thread()
 // L37: def change(who):
 void change(Any who)
 {
-    SNK_DEF("change", 37, void);
+    SNK_DEF_RECURSIVE("change", 37, void);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
@@ -296,7 +296,7 @@ void change(Any who)
 // L50: def look(bad):
 void look(Any bad)
 {
-    SNK_DEF("look", 50, void);
+    SNK_DEF_RECURSIVE("look", 50, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -410,7 +410,7 @@ void look(Any bad)
 // L72: def step(out):
 void step(Any out_)
 {
-    SNK_DEF("step", 72, void);
+    SNK_DEF_RECURSIVE("step", 72, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     Any n = py::dyn::unbound();  SNK_CHECK(73);

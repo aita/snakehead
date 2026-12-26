@@ -36,9 +36,9 @@ void Rec::init_(bytes tag, bytearray buf, Optional<bytes> opt, Int n)
 }
 
 // L18: def __init__(self, data):
-SNK_SMALL void Free::init_(Any data)
+void Free::init_(Any data)
 {
-    SNK_DEF("__init__", 18, void);
+    SNK_DEF_RECURSIVE("__init__", 18, void);
 
     this->data = py::stored<Any>(this, data);  SNK_ROOTS(this, data, (Any) tmp_1);
     // L20: self.parts = [data, bytearray(data)]
@@ -67,7 +67,7 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 // L31: def tr(f, *a):
 void tr(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tr", 31, void);
+    SNK_DEF_RECURSIVE("tr", 31, void);
     SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
@@ -108,9 +108,9 @@ SNK_SMALL Any deli(Any b, Any i)
 }
 
 // L49: def sets(b, x):
-SNK_SMALL Any sets(Any b, Any x)
+Any sets(Any b, Any x)
 {
-    SNK_DEF("sets", 49, Any);  SNK_ROOTS(b, x);
+    SNK_DEF_RECURSIVE("sets", 49, Any);  SNK_ROOTS(b, x);
 
     py::dyn::run(py::dyn::Op(45), "", {b, py::box(Int(0)), py::box(Int(2)), Any(), x});
             SNK_DROP(x); SNK_CHECK_GC(50);
@@ -118,9 +118,9 @@ SNK_SMALL Any sets(Any b, Any x)
 }
 
 // L54: def sets2(b, x):
-SNK_SMALL Any sets2(Any b, Any x)
+Any sets2(Any b, Any x)
 {
-    SNK_DEF("sets2", 54, Any);  SNK_ROOTS(b, x);
+    SNK_DEF_RECURSIVE("sets2", 54, Any);  SNK_ROOTS(b, x);
 
     py::dyn::run(py::dyn::Op(45), "", {b, Any(), Any(), py::box(Int(2)), x});
             SNK_DROP(x); SNK_CHECK_GC(55);
@@ -128,9 +128,9 @@ SNK_SMALL Any sets2(Any b, Any x)
 }
 
 // L59: def dels(b):
-SNK_SMALL Any dels(Any b)
+Any dels(Any b)
 {
-    SNK_DEF("dels", 59, Any);  SNK_ROOTS(b);
+    SNK_DEF_RECURSIVE("dels", 59, Any);  SNK_ROOTS(b);
 
     py::dyn::run(py::dyn::Op(47), "", {b, py::box(Int(1)), py::box(Int(3)), Any()});
             SNK_CHECK_GC(60);
@@ -138,9 +138,9 @@ SNK_SMALL Any dels(Any b)
 }
 
 // L64: def dels2(b):
-SNK_SMALL Any dels2(Any b)
+Any dels2(Any b)
 {
-    SNK_DEF("dels2", 64, Any);  SNK_ROOTS(b);
+    SNK_DEF_RECURSIVE("dels2", 64, Any);  SNK_ROOTS(b);
 
     py::dyn::run(py::dyn::Op(47), "", {b, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(65);
     return b;
@@ -192,7 +192,7 @@ SNK_SMALL str pair(std::pair<bytes, Int> x)
 // L89: def rest(*xs: bytes) -> int:
 Int rest(tuple_of<bytes> xs)
 {
-    SNK_DEF("rest", 89, Int);
+    SNK_DEF_RECURSIVE("rest", 89, Int);
 
     // L90: return sum([len(x) for x in xs])
     list<Any> comp;  SNK_ROOTS(xs, comp, (bytes) x, (Any) tmp_1);
@@ -206,9 +206,9 @@ Int rest(tuple_of<bytes> xs)
 }
 
 // L93: def make(k: int) -> bytes:
-SNK_SMALL bytes make(Int k)
+bytes make(Int k)
 {
-    SNK_DEF("make", 93, bytes);  SNK_ROOTS(k, (Any) tmp_1, (bytes) tmp_2);
+    SNK_DEF_RECURSIVE("make", 93, bytes);  SNK_ROOTS(k, (Any) tmp_1, (bytes) tmp_2);
 
     // L94: return bytes([k, k + 1])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -233,7 +233,7 @@ SNK_SMALL list<bytes> parts()
 void run(Any b)
 {
     SNK_LARGE_FRAME(289312, void);
-    SNK_DEF("run", 101, void);
+    SNK_DEF_RECURSIVE("run", 101, void);
 
     static constinit const py::dyn::Site site_buf_1{"buf"};
     static constinit const py::dyn::Site site_append_1{"append"};

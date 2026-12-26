@@ -83,9 +83,9 @@ SNK_SMALL bool snk_h_type_T::eq_(Any o)
 }
 
 // L29: def __lt__(self, o) -> bool:
-SNK_SMALL bool snk_h_type_T::snk_u_ZuZult_Zu(Any o)
+bool snk_h_type_T::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 29, bool);
+    SNK_DEF_RECURSIVE("__lt__", 29, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};  SNK_ROOTS(o, (Any) me);
@@ -103,9 +103,9 @@ SNK_SMALL void M::init_(Any n)
 }
 
 // L59: def __eq__(self, o):
-SNK_SMALL bool M::eq_(Any o)
+bool M::eq_(Any o)
 {
-    SNK_DEF("__eq__", 59, bool);
+    SNK_DEF_RECURSIVE("__eq__", 59, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) snk_u, (M*) tmp_2);
     if (!py::any_is_object<M>(o)) {
@@ -124,9 +124,9 @@ SNK_SMALL bool M::eq_(Any o)
 }
 
 // L64: def __lt__(self, o):
-SNK_SMALL bool M::snk_u_ZuZult_Zu(Any o)
+bool M::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 64, bool);
+    SNK_DEF_RECURSIVE("__lt__", 64, bool);
 
     py::Unrooted unrooted_;
     // L65: return NotImplemented if o is None else self.n < 3
@@ -144,9 +144,9 @@ SNK_SMALL bool M::snk_u_ZuZult_Zu(Any o)
 }
 
 // L67: def __ne__(self, o):
-SNK_SMALL bool M::ne_(Any o)
+bool M::ne_(Any o)
 {
-    SNK_DEF("__ne__", 67, bool);
+    SNK_DEF_RECURSIVE("__ne__", 67, bool);
 
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
             SNK_ROOTS(this, o, (Any) me, (Any) r, (Any) tmp_1);
@@ -170,9 +170,9 @@ SNK_SMALL bool M::ne_(Any o)
 }
 
 // L74: def __le__(self, o) -> bool:
-SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
+bool M::snk_u_ZuZule_Zu(Any o)
 {
-    SNK_DEF("__le__", 74, bool);
+    SNK_DEF_RECURSIVE("__le__", 74, bool);
 
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
             SNK_ROOTS(this, o, (Any) me, (Any) r, (Any) tmp_1);

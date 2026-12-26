@@ -30,7 +30,7 @@ constexpr const char* snk_file_ = "threads_zstd.py";
 void work(Int i, ::snk::_zstd::ZstdDict* dictionary, ::snk::_zstd::ZstdCompressor* shared,
         list<bytes> frames)
 {
-    SNK_DEF("work", 12, void);
+    SNK_DEF_RECURSIVE("work", 12, void);
 
     bool good = true;
             SNK_ROOTS(i, dictionary, shared, frames, (bytes) item_1, (bytes) packed, (bytes) frame,

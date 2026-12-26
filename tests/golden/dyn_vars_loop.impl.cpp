@@ -22,7 +22,7 @@ constexpr const char* snk_file_ = "dyn_vars_loop.py";
 // L7: def __init__(self, **kw):
 void N::init_(dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("__init__", 7, void);
+    SNK_DEF_RECURSIVE("__init__", 7, void);
     SNK_ROOTS(this, _dyn_kw, (Any) kw, (Any) k, (Any) _dyn_k_8_8, (Iterator<Any>*) tmp_1,
             (Iterator<Any>*) generator_1, (Any) snk_u, (Any) tmp_2);
 
@@ -67,7 +67,7 @@ SNK_SMALL void K::init_()
 // L25: def shown(self):
 Any K::shown()
 {
-    SNK_DEF("shown", 25, Any);
+    SNK_DEF_RECURSIVE("shown", 25, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> comp;
@@ -106,7 +106,7 @@ void P::init_(Int x, str y)
 // L35: def pairs(o):
 Any pairs(Any o)
 {
-    SNK_DEF("pairs", 35, Any);
+    SNK_DEF_RECURSIVE("pairs", 35, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};

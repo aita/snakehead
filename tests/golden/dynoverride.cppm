@@ -135,13 +135,13 @@ struct V : ::snk::bases::U {
     SNK_SMALL Int hash_() override;
 
     // L85: def __repr__(self):
-    SNK_SMALL str repr_() override;
+    str repr_() override;
 
     // L88: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(::snk::bases::U* o) override;
+    bool snk_u_ZuZult_Zu(::snk::bases::U* o) override;
 
     // L88: def __lt__(self, o):
-    SNK_SMALL bool snk_h_own_6_ZuZult_ZuZuV(Any o);
+    bool snk_h_own_6_ZuZult_ZuZuV(Any o);
 
     // L91: def __add__(self, n):
     SNK_SMALL Int operator+(Int n) override;

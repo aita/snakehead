@@ -43,7 +43,7 @@ struct C : Object {
     SNK_SMALL void init_(Int n);
 
     // L11: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

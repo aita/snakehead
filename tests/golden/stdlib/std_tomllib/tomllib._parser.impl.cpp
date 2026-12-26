@@ -469,6 +469,11 @@ bool _genexpr_379_30_gen::body_1(Any& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(i)) {
+            if (!SNK_POLLED()) {
+                tstate_1 = 0;
+                return false;
+            }
+
             // L379: (header + key[:i] for i in range(1, len(key)))
             snk_u = _gen_read_key();
             tmp_2 = py::dyn::run(py::dyn::Op(44), "", {snk_u, Any(), i, Any()});
@@ -510,14 +515,15 @@ bool _genexpr_379_30_gen::snk_h_step(Any& out)
     case 0:
 
         // L379: (header + key[:i] for i in range(1, len(key)))
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_gen_iter}));
+                SNK_GC(); SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-                SNK_LEAVE_PASS();
+                SNK_GC(); SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -526,6 +532,12 @@ bool _genexpr_379_30_gen::snk_h_step(Any& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool _genexpr_379_30_gen::snk_h_next(Any& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -783,17 +795,17 @@ py::dict<str, Any> loads(str s, Any parse_float)
 // L277: def skip_chars(src, pos, chars):
 Any skip_chars(Any src, Any pos, Any chars)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos, chars, (Any) tmp_1);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(src, pos, chars, (Any) tmp_1);
 
     SNK_TRY {
         // L279: while src[pos] in chars:
         //           pos += 1
-        while (true) {
+        while (true) {  SNK_GC();
             Any tmp_1 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_1); SNK_CHECK(279);
             bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, chars}));
                     SNK_DROP(tmp_1); SNK_CHECK(279);
             if (!tmp_2)
-                break;
+                break;  SNK_POLL(279);
             // L280: pos += 1
             Any tmp_3 = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(280);
             pos = tmp_3;  SNK_KEEP(pos);
@@ -1141,6 +1153,8 @@ Any create_list_rule(Any src, Any pos, Any out_)
 Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
         fn<Any()> _gen_read_key)
 {
+    SNK_LIB_DEF_RECURSIVE(Iterator<Any>*);
+
     return py::make<_parser::_genexpr_379_30_gen>(_gen_iter, header, _gen_read_key);
 }
 
@@ -1179,12 +1193,12 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                     (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1,
                     (Any) key_value, (Any) tmp_2, (Any) tmp_3, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
-                    (Int) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6, (Any) genexpr_379_30,
-                    (Any) _dyn_cont_key_380_4, (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_1,
-                    (Any) tmp_8, (Any) tmp_9, (str) msg, (str) tmp_12, (Int) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (str) tmp_18, (str) msg_1, (str) tmp_19,
-                    (Int) tmp_20, (str) tmp_23, (Int) tmp_24, (str) tmp_26, (Int) tmp_27,
-                    (Any) tmp_29, (Any) tmp_30);
+                    (Int) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6, (Iterator<Any>*) result_1,
+                    (Any) genexpr_379_30, (Any) _dyn_cont_key_380_4, (Iterator<Any>*) tmp_7,
+                    (Iterator<Any>*) generator_1, (Any) tmp_8, (Any) tmp_9, (str) msg, (str) tmp_12,
+                    (Int) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (str) tmp_18,
+                    (str) msg_1, (str) tmp_19, (Int) tmp_20, (str) tmp_23, (Int) tmp_24,
+                    (str) tmp_26, (Int) tmp_27, (Any) tmp_29, (Any) tmp_30);
     // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
     Any parse_key_value_pair_1 = _parser::parse_key_value_pair(src, pos, parse_float);
             SNK_KEEP(parse_key_value_pair_1); SNK_CHECK(375);
@@ -1215,8 +1229,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
             SNK_KEEP(tmp_5); SNK_CHECK(379);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(379);
-    Any genexpr_379_30 = py::dyn::from_iterator(
-            _genexpr_379_30(tmp_6, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
+    Iterator<Any>* result_1 = _genexpr_379_30(tmp_6, header, lambda_closure_1{key});
+            SNK_KEEP(result_1); SNK_CHECK(379);
+    Any genexpr_379_30 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_379_30);
 
     relative_path_cont_keys = genexpr_379_30;  SNK_KEEP(relative_path_cont_keys);
     Any _dyn_cont_key_380_4;  SNK_KEEP(_dyn_cont_key_380_4);
@@ -1346,9 +1361,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     }
             SNK_DROP(_dyn_cont_key_380_4, _genexpr_379_30, abs_key_parent, cont_key, generator_1);
             SNK_DROP(genexpr_379_30, header, key, key_parent, key_value, out_, parse_float);
-            SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, snk_u, snk_u_1, src, tmp_1);
-            SNK_DROP(tmp_15, tmp_16, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7, values_1);
-            SNK_DROP(values_2);
+            SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, result_1, snk_u, snk_u_1);
+            SNK_DROP(src, tmp_1, tmp_15, tmp_16, tmp_2, tmp_3, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, values_1, values_2);
     py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(402);
     return pos;
 }
@@ -1789,20 +1804,21 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
 // L521: def parse_basic_str_escape(src, pos, *, multiline = False):
 Any parse_basic_str_escape(Any src, Any pos, Any multiline)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     Any result = {};
     bool returning = false;
     Any escape_id = py::dyn::unbound();  SNK_CHECK(524);
     Any char_ = py::dyn::unbound();  SNK_CHECK(524);
-            SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, escape_id, char_, (Any) tmp_1,
-                    (Any) tmp_3, (str) tmp_8, (Int) tmp_9, (str) item_1, (str) tmp_13,
-                    (Int) tmp_14);
+            SNK_ROOTS(src, pos, multiline, result, escape_id, char_, (Any) tmp_1, (Any) tmp_3,
+                    (str) tmp_8, (Int) tmp_9, (TOMLDecodeError*) tomldecodeerror_1,
+                    (Any) parse_hex_char_1, (Any) parse_hex_char_2, (str) item_1, (str) tmp_13,
+                    (Int) tmp_14, (TOMLDecodeError*) tomldecodeerror_2);
     // L524: escape_id = src[pos : pos + 2]
-    Any tmp_1 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK(524);
+    Any tmp_1 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(524);
     escape_id = py::dyn::run(py::dyn::Op(44), "", {src, pos, tmp_1, Any()});
-            SNK_KEEP(escape_id); SNK_CHECK(524);
-    pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_KEEP(pos); SNK_CHECK(525);
+            SNK_KEEP(escape_id); SNK_CHECK_GC(524);
+    pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_KEEP(pos); SNK_CHECK_GC(525);
     // L526: if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
     //           # Skip whitespace until next non-whitespace character or end of
     //           # the doc. Error if non-whitespace is found before newline.
@@ -1821,9 +1837,9 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     if (tmp_2) {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_ofc",
                 {py::box(str("\\ ")), py::box(str("\\\t")), py::box(str("\\\n"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(526);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(526);
         bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {escape_id, tmp_3}));
-                SNK_DROP(tmp_3); SNK_CHECK(526);
+                SNK_DROP(tmp_3); SNK_CHECK_GC(526);
         if (tmp_4) {
             // L529: if escape_id != "\\\n":
             //           pos = skip_chars(src, pos, TOML_WS)
@@ -1834,7 +1850,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
             //           if char != "\n":
             //               raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
             //           pos += 1
-            bool tmp_5 = py::dyn::ne(escape_id, py::box(str("\\\n")));  SNK_CHECK(529);
+            bool tmp_5 = py::dyn::ne(escape_id, py::box(str("\\\n")));  SNK_CHECK_GC(529);
             if (tmp_5) {
                 pos = _parser::skip_chars(src, pos, _parser::TOML_WS);
                         SNK_KEEP(pos); SNK_CHECK(530);
@@ -1843,14 +1859,15 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
                     Any tmp_6 = py::dyn::getitem(src, pos);  SNK_CHECK(532);
                     char_ = tmp_6;  SNK_KEEP(char_);
                 } SNK_EXCEPT(IndexError) {
-                    result = py::box(std::pair<Any, Any>{pos, py::box(str(""))});  SNK_KEEP(result);
+                    result = py::box(std::pair<Any, Any>{pos, py::box(str(""))});
+                            SNK_KEEP(result); SNK_GC();
                     returning = true;
                 } SNK_END_TRY
                 if (returning)
                     return result;
                 // L535: if char != "\n":
                 //           raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-                bool tmp_7 = py::dyn::ne(char_, py::box(str("\n")));  SNK_CHECK(535);
+                bool tmp_7 = py::dyn::ne(char_, py::box(str("\n")));  SNK_CHECK_GC(535);
                 if (tmp_7) {
                     // L536: raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
                     str tmp_8 = py::dyn::to_str(src);  SNK_KEEP(tmp_8); SNK_CHECK(536);
@@ -1858,10 +1875,10 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
                     TOMLDecodeError* tomldecodeerror_1 =
                             py::init_rooted(py::make<TOMLDecodeError>(),
                             "Unescaped '\\' in a string", tmp_8, tmp_9);
-                            SNK_DROP(tmp_8); SNK_CHECK(536);
+                            SNK_KEEP(tomldecodeerror_1); SNK_DROP(tmp_8); SNK_CHECK_GC(536);
                     SNK_RAISE(tomldecodeerror_1, 536);
                 }
-                pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(537);
+                pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(537);
             }
             pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);
                     SNK_KEEP(pos); SNK_CHECK(538);
@@ -1871,18 +1888,20 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
             SNK_DROP(char_, multiline, tmp_1);
     // L540: if escape_id == "\\u":
     //           return parse_hex_char(src, pos, 4)
-    bool tmp_10 = py::dyn::eq(escape_id, py::box(str("\\u")));  SNK_CHECK(540);
+    bool tmp_10 = py::dyn::eq(escape_id, py::box(str("\\u")));  SNK_CHECK_GC(540);
     if (tmp_10) {
         // L541: return parse_hex_char(src, pos, 4)
-        Any parse_hex_char_1 = _parser::parse_hex_char(src, pos, py::box(Int(4)));  SNK_CHECK(541);
+        Any parse_hex_char_1 = _parser::parse_hex_char(src, pos, py::box(Int(4)));
+                SNK_KEEP(parse_hex_char_1); SNK_CHECK_GC(541);
         return parse_hex_char_1;
     }
     // L542: if escape_id == "\\U":
     //           return parse_hex_char(src, pos, 8)
-    bool tmp_11 = py::dyn::eq(escape_id, py::box(str("\\U")));  SNK_CHECK(542);
+    bool tmp_11 = py::dyn::eq(escape_id, py::box(str("\\U")));  SNK_CHECK_GC(542);
     if (tmp_11) {
         // L543: return parse_hex_char(src, pos, 8)
-        Any parse_hex_char_2 = _parser::parse_hex_char(src, pos, py::box(Int(8)));  SNK_CHECK(543);
+        Any parse_hex_char_2 = _parser::parse_hex_char(src, pos, py::box(Int(8)));
+                SNK_KEEP(parse_hex_char_2); SNK_CHECK_GC(543);
         return parse_hex_char_2;
     }
     SNK_TRY {
@@ -1892,7 +1911,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
         SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_12, item_1), 545);
                 SNK_KEEP(item_1);
         result = py::box(std::pair<Any, Any>{pos, py::box(item_1)});
-                SNK_KEEP(result); SNK_DROP(item_1);
+                SNK_KEEP(result); SNK_DROP(item_1); SNK_GC();
         returning = true;
     } SNK_EXCEPT(KeyError) {
         returning = false;
@@ -1901,7 +1920,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
         Int tmp_14 = py::dyn::to_int(pos);  SNK_KEEP(tmp_14); SNK_CHECK(547);
         TOMLDecodeError* tomldecodeerror_2 =
                 py::init_rooted(py::make<TOMLDecodeError>(), "Unescaped '\\' in a string", tmp_13,
-                tmp_14);  SNK_DROP(tmp_13); SNK_CHECK(547);
+                tmp_14);  SNK_KEEP(tomldecodeerror_2); SNK_DROP(tmp_13); SNK_CHECK_GC(547);
         SNK_RAISE(py::with_cause(tomldecodeerror_2, nullptr), 547);
     } SNK_END_GUARD  SNK_DROP(escape_id, pos, src); SNK_PASS();
     if (returning)
@@ -1910,35 +1929,35 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
 }
 
 // L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos)
+Any parse_basic_str_escape_multiline(Any src, Any pos)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(src, pos, (Any) parse_basic_str_escape_1);
 
     // L551: return parse_basic_str_escape(src, pos, multiline=True)
     Any parse_basic_str_escape_1 = _parser::parse_basic_str_escape(src, pos, py::box(true));
-            SNK_CHECK(551);
+            SNK_KEEP(parse_basic_str_escape_1); SNK_DROP(pos, src); SNK_CHECK_GC(551);
     return parse_basic_str_escape_1;
 }
 
 // L554: def parse_hex_char(src, pos, hex_len):
 Any parse_hex_char(Any src, Any pos, Any hex_len)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_issuperset_1{"issuperset"};
     Any hex_str = py::dyn::unbound();  SNK_CHECK(555);
     Any hex_int = py::dyn::unbound();  SNK_CHECK(555);
-            SNK_ROOTS_IN(py::ctx(), src, pos, hex_len, hex_str, hex_int, (Any) tmp_1, (Int) tmp_2,
-                    (str) tmp_6, (Int) tmp_7, (str) tmp_8, (Int) tmp_9, (str) tmp_11, (Int) tmp_12,
-                    (Any) tmp_13);
+            SNK_ROOTS(src, pos, hex_len, hex_str, hex_int, (Any) tmp_1, (Int) tmp_2, (str) tmp_6,
+                    (Int) tmp_7, (TOMLDecodeError*) tomldecodeerror_1, (str) tmp_8, (Int) tmp_9,
+                    (str) tmp_11, (Int) tmp_12, (TOMLDecodeError*) tomldecodeerror_2, (Any) tmp_13);
     // L555: hex_str = src[pos : pos + hex_len]
-    Any tmp_1 = py::dyn::add(pos, hex_len);  SNK_KEEP(tmp_1); SNK_CHECK(555);
+    Any tmp_1 = py::dyn::add(pos, hex_len);  SNK_KEEP(tmp_1); SNK_CHECK_GC(555);
     hex_str = py::dyn::run(py::dyn::Op(44), "", {src, pos, tmp_1, Any()});
-            SNK_KEEP(hex_str); SNK_CHECK(555);
+            SNK_KEEP(hex_str); SNK_CHECK_GC(555);
     // L556: if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
     //           raise TOMLDecodeError("Invalid hex value", src, pos)
     Int tmp_2 = py::dyn::len(hex_str);  SNK_KEEP(tmp_2); SNK_CHECK(556);
-    bool tmp_3 = py::dyn::ne(py::box(tmp_2), hex_len);  SNK_CHECK(556);
+    bool tmp_3 = py::dyn::ne(py::box(tmp_2), hex_len);  SNK_CHECK_GC(556);
     bool or_1 = tmp_3;
     if (!or_1) {
         Any tmp_4 = py::dyn::callmethod(site_issuperset_1, _parser::HEXDIGIT_CHARS, {hex_str});
@@ -1952,15 +1971,15 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
         Int tmp_7 = py::dyn::to_int(pos);  SNK_KEEP(tmp_7); SNK_CHECK(557);
         TOMLDecodeError* tomldecodeerror_1 =
                 py::init_rooted(py::make<TOMLDecodeError>(), "Invalid hex value", tmp_6, tmp_7);
-                SNK_DROP(tmp_6); SNK_CHECK(557);
+                SNK_KEEP(tomldecodeerror_1); SNK_DROP(tmp_6); SNK_CHECK_GC(557);
         SNK_RAISE(tomldecodeerror_1, 557);
     }
     pos = py::dyn::iadd(pos, hex_len);  SNK_KEEP(pos); SNK_CHECK(558);
     // L559: hex_int = int(str(hex_str), 16)
     str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {hex_str}));
-            SNK_KEEP(tmp_8); SNK_CHECK(559);
-    Int tmp_9 = py::parse_int_base(tmp_8, 16);  SNK_KEEP(tmp_9); SNK_CHECK(559);
-    hex_int = py::box(tmp_9);  SNK_KEEP(hex_int);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(559);
+    Int tmp_9 = py::parse_int_base(tmp_8, 16);  SNK_KEEP(tmp_9); SNK_CHECK_GC(559);
+    hex_int = py::box(tmp_9);  SNK_KEEP(hex_int); SNK_GC();
     // L560: if not is_unicode_scalar_value(hex_int):
     //           raise TOMLDecodeError(
     //               "Escaped character is not a Unicode scalar value", src, pos
@@ -1975,13 +1994,14 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
         TOMLDecodeError* tomldecodeerror_2 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Escaped character is not a Unicode scalar value",
-                py::line_arg(tmp_11), tmp_12);  SNK_DROP(tmp_11); SNK_CHECK(562);
+                py::line_arg(tmp_11), tmp_12);
+                SNK_KEEP(tomldecodeerror_2); SNK_DROP(tmp_11); SNK_CHECK_GC(562);
         SNK_RAISE(tomldecodeerror_2, 561);
     }
     // L564: return pos, chr(hex_int)
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "chr", {hex_int});
             SNK_KEEP(tmp_13); SNK_DROP(hex_int, hex_len, hex_str, src, tmp_1, tmp_8);
-            SNK_CHECK(564);
+            SNK_CHECK_GC(564);
     return py::box(std::pair<Any, Any>{pos, tmp_13});
 }
 
@@ -2469,18 +2489,18 @@ SNK_SMALL Any is_unicode_scalar_value(Any codepoint)
 
 Any safe_parse_float_closure_2::operator()(Any float_str)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any float_value = py::dyn::unbound();  SNK_CHECK(724);
-            SNK_ROOTS_IN(py::ctx(), float_str, float_value);
-    float_value = py::dyn::call(parse_float, {float_str});  SNK_KEEP(float_value); SNK_CHECK(724);
+    Any float_value = py::dyn::unbound();  SNK_CHECK(724);  SNK_ROOTS(float_str, float_value);
+    float_value = py::dyn::call(parse_float, {float_str});
+            SNK_KEEP(float_value); SNK_CHECK_GC(724);
     // L725: if isinstance(float_value, (dict, list)):
     //           raise ValueError("parse_float must not return dicts or lists")
-    bool or_1 = py::any_is_dict(float_value);
+    bool or_1 = py::any_is_dict(float_value);  SNK_GC();
     if (!or_1) {
         bool tmp_1 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {float_value, py::box(str("dict"))}));  SNK_CHECK(725);
+                {float_value, py::box(str("dict"))}));  SNK_CHECK_GC(725);
         or_1 = tmp_1;
     }
             SNK_DROP(float_str);
@@ -2489,6 +2509,7 @@ Any safe_parse_float_closure_2::operator()(Any float_str)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("parse_float must not return dicts or lists"))), 726);
     }
+            SNK_GC();
     return float_value;
 }
 

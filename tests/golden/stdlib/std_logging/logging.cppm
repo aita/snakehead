@@ -116,7 +116,7 @@ struct Handler : Object {
 
     SNK_SMALL void setFormatter(Any fmt);
 
-    SNK_SMALL str format(Any record);
+    str format(Any record);
 
     virtual void emit(Any record);
 

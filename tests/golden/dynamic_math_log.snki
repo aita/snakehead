@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dynamic_math_log (dynamic_math_log.py)
 imports math
-def show(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes f, _dyn_a
+def show(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes f, _dyn_a
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $called_log_of_math(x: Any, base: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes base
 def $called_log2_of_math(x: Any) -> Any: may raise TypeError, ValueError, OverflowError, ZeroDivisionError; may allocate

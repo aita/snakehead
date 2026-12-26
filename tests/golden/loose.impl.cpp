@@ -81,7 +81,7 @@ void use(Any cm, Any fail)
 // L15: def make(cls: Any) -> Any:
 Any make(Any cls)
 {
-    SNK_DEF("make", 15, Any);
+    SNK_DEF_RECURSIVE("make", 15, Any);
     SNK_ROOTS(cls, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2,
             (Any) snk_u_3, (Any) snk_u_4, (Any) snk_u_5, (Any) snk_u_6, (Any) tmp_3, (Any) tmp_4);
 
@@ -119,7 +119,7 @@ SNK_SMALL void show(Any x)
 // L23: def reads(o: Any) -> None:
 void reads(Any o)
 {
-    SNK_DEF("reads", 23, void);
+    SNK_DEF_RECURSIVE("reads", 23, void);
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_index_1{"index"};

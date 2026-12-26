@@ -62,7 +62,7 @@ Any tried(Any f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 20, Any);
 
     // L20: sum(stop(x) for x in xs)
     list<Any> comp;
@@ -100,7 +100,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 21, Any);
 
     // L21: list(stop(x) for x in xs)
     list<Any> comp;
@@ -138,7 +138,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 22, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
             SNK_ROOTS((Any) comp, (Any) x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
@@ -213,7 +213,7 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 26, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 26, Any);
 
     // L26: sorted(stop(x) for x in xs)
     list<Any> comp;
@@ -251,7 +251,7 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 27, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 27, Any);
 
     // L27: min(stop(x) for x in xs)
     list<Any> comp;
@@ -367,7 +367,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 32, Any);
 
     // L32: max(stop(x) for x in xs)
     list<Any> comp;

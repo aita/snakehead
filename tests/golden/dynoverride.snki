@@ -29,11 +29,11 @@ class V(bases.U): heap
   def $own_3_off_U(k: int) -> int: may raise TypeError, RecursionError; noalloc
   def $own_3_off_V(k: Any, extra: Any) -> Any: noalloc
   def __eq__(o: U) -> bool: may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
-  def $own_6___eq___V(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
+  def $own_6___eq___V(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate; escapes o
   def __hash__() -> int: may raise TypeError, RecursionError; noalloc
-  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate
   def __lt__(o: U) -> bool: may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
-  def $own_6___lt___V(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
+  def $own_6___lt___V(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate; escapes o
   def __add__(n: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes n
   def $own_7___add___V(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes n
 class X(bases.T): heap
@@ -45,4 +45,4 @@ class X(bases.T): heap
   def $own_3_off_X() -> Any: may raise RecursionError; noalloc
 def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 39b7d5e7a24f12f41b5974e5725e73eb
+cpp-interface 7006f8fa4e44c591e4c8d291a98bbccd

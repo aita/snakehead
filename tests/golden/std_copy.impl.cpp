@@ -91,7 +91,7 @@ bool Frozen::eq_(const Frozen* other) const
 // L46: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 46, void);
+    SNK_DEF_RECURSIVE("main", 46, void);
 
     Node* a = py::init(py::make<Node>(), "a", list<str>{"x"});
     Node* b = py::init(py::make<Node>(), "b", list<str>{"y"});

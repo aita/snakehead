@@ -29,9 +29,9 @@ SNK_SMALL void Node::init_(Int n)
 }
 
 // L10: def __eq__(self, other):
-SNK_SMALL bool Same::eq_(Any other)
+bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 10, bool);
+    SNK_DEF_RECURSIVE("__eq__", 10, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other, (Any) tmp_1);

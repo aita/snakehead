@@ -48,7 +48,7 @@ struct CacheInfo : Object {
     SNK_SMALL void init_(Any hits, Any misses, Any maxsize, Any currsize);
 
     // L43: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,7 +70,7 @@ struct _lru_cache_wrapper : Object {
     Any _misses{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any function, Any maxsize, Any typed);
+    void init_(Any function, Any maxsize, Any typed);
 
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 

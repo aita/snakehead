@@ -91,7 +91,7 @@ void main()
     Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Iterator<str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3, Any(),
-            ::snk::difflib::snk_h_default_ndiffZd_charjunk);  SNK_KEEP(ndiff_1); SNK_GC();
+            ::snk::difflib::snk_h_default_ndiffZd_charjunk);  SNK_KEEP(ndiff_1); SNK_CHECK_GC(19);
     Iterator<str>* generator_1 = ndiff_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(19);

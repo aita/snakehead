@@ -88,7 +88,7 @@ struct Grow : Object {
     SNK_SMALL void init_(Any b, Any grow);
 
     // L79: def __index__(self):
-    SNK_SMALL Int snk_u_ZuZuindex_Zu();
+    Int snk_u_ZuZuindex_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

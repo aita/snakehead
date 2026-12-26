@@ -30,9 +30,9 @@ void R::init_(Int a, str b)
 }
 
 // L11: def __eq__(self, o):
-SNK_SMALL bool R::eq_(Any o)
+bool R::eq_(Any o)
 {
-    SNK_DEF("__eq__", 11, bool);
+    SNK_DEF_RECURSIVE("__eq__", 11, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
     // L12: return isinstance(o, tuple) and self[0] == o[0]
@@ -50,9 +50,9 @@ SNK_SMALL bool R::eq_(Any o)
 }
 
 // L14: def __ne__(self, o):
-SNK_SMALL bool R::ne_(Any o)
+bool R::ne_(Any o)
 {
-    SNK_DEF("__ne__", 14, bool);  SNK_ROOTS(o, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__ne__", 14, bool);  SNK_ROOTS(o, (Any) tmp_1);
 
     // L15: return not self == o
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -61,9 +61,9 @@ SNK_SMALL bool R::ne_(Any o)
 }
 
 // L17: def __hash__(self):
-SNK_SMALL Int R::hash_()
+Int R::hash_()
 {
-    SNK_DEF("__hash__", 17, Int);
+    SNK_DEF_RECURSIVE("__hash__", 17, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L18: return hash(self[0])
@@ -103,7 +103,7 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L43: r[2]
     Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
@@ -112,7 +112,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L44: mk()
     Any tmp_1 = py::dyn::call(mk, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);

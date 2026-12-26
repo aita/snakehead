@@ -138,23 +138,26 @@ HMAC* HMAC::copy()
 // L117: def digest(self) -> bytes:
 bytes HMAC::digest()
 {
-    SNK_LIB_FRAME(bytes);
+    SNK_LIB_DEF_RECURSIVE(bytes);
 
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
     Any h = py::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(py::ctx(), this, h, (bytes) digest_1);
+            SNK_ROOTS(this, h, (::snk::hashlib::Hash_*) copy_1, (bytes) digest_1, (Any) tmp_1,
+                    (bytes) tmp_2);
     // L124: h = self._outer.copy()
-    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
-    h = py::box(copy_1);  SNK_KEEP(h);
+    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_KEEP(copy_1); SNK_CHECK_GC(124);
+    h = py::box(copy_1);  SNK_KEEP(h); SNK_DROP(copy_1); SNK_GC();
     // L125: h.update(self._inner.digest())
     bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});  SNK_DROP(digest_1); SNK_CHECK(125);
+    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});
+            SNK_DROP(digest_1); SNK_CHECK_GC(125);
     // L126: return h.digest()
     Any tmp_1 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
-            : py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
+            : py::dyn::callmethod(site_digest_1, h, {});
+            SNK_KEEP(tmp_1); SNK_DROP(h); SNK_CHECK_GC(126);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(126);
     return tmp_2;
 }
 

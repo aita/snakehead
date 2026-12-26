@@ -38,7 +38,7 @@ void K::init_(Int x)
 // L16: def __repr__(self):
 str K::repr_()
 {
-    SNK_DEF("__repr__", 16, str);
+    SNK_DEF_RECURSIVE("__repr__", 16, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L17: return f"K{self.x}"
@@ -50,7 +50,7 @@ str K::repr_()
 // L19: def __hash__(self):
 Int K::hash_()
 {
-    SNK_DEF("__hash__", 19, Int);
+    SNK_DEF_RECURSIVE("__hash__", 19, Int);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, (Any) tmp_1);
@@ -64,7 +64,7 @@ Int K::hash_()
 // L23: def __eq__(self, other):
 bool K::eq_(Any other)
 {
-    SNK_DEF("__eq__", 23, bool);
+    SNK_DEF_RECURSIVE("__eq__", 23, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};

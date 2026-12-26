@@ -23,9 +23,9 @@ using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::RuntimeEr
 constexpr const char* snk_file_ = "dyn_dict_items.py";
 
 // L23: def __hash__(self):
-SNK_SMALL Int Bad::hash_()
+Int Bad::hash_()
 {
-    SNK_DEF("__hash__", 23, Int);
+    SNK_DEF_RECURSIVE("__hash__", 23, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L24: return hash("bad")
@@ -53,7 +53,7 @@ void Key::init_(Any of)
 // L12: def __hash__(self):
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 12, Int);
+    SNK_DEF_RECURSIVE("__hash__", 12, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L13: return hash(self.of)
@@ -66,7 +66,7 @@ Int Key::hash_()
 // L15: def __eq__(self, other):
 bool Key::eq_(Any other)
 {
-    SNK_DEF("__eq__", 15, bool);
+    SNK_DEF_RECURSIVE("__eq__", 15, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Key*) tmp_2);
     // L16: Key.calls += 1

@@ -1,0 +1,130 @@
+snakehead-sourcemap 1
+file dynamic_recursion.cppm dynamic_recursion.py
+34 24 class Node:
+62 73 class Made:
+76 60 def walk(n):
+112 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+133 96 deep("pick", lambda: pick(fs, 100000))
+141 98 deep("down", lambda: b.down(b))
+149 99 deep("add", lambda: b + 1)
+157 100 deep("depth", lambda: b.depth)
+165 101 deep("lt", lambda: b < b)
+173 102 deep("key", lambda: by_key([3, 1, 2], 100000))
+180 103 deep("make", lambda: make([Made], 100000))
+g 210
+211 103 deep("make", lambda: make([Made], 100000))
+g 213
+214 103 deep("make", lambda: make([Made], 100000))
+g 217
+218 103 deep("make", lambda: make([Made], 100000))
+g 221
+222 103 deep("make", lambda: make([Made], 100000))
+g 224
+225 103 deep("make", lambda: make([Made], 100000))
+file dynamic_recursion.impl.cpp dynamic_recursion.py
+29 25 def __init__(self, n):
+31 26 self.n = n
+35 28 def down(self, to):
+43 29 if self.n == 0:
+45 30 return 0
+48 31 return to.up(Node(self.n - 1)) + 1
+f 36 52 28 down
+55 33 def up(self, to):
+60 34 return to.down(self)
+f 56 62 33 up
+65 36 def __add__(self, other):
+72 37 if self.n == 0:
+74 38 return other
+77 39 return Node(self.n - 1) + (other + 1)
+f 66 84 36 __add__
+87 42 def depth(self):
+93 43 if self.n == 0:
+95 44 return 0
+98 45 below = [Node(self.n - 1)]
+101 46 return below[0].depth + 1
+f 88 103 42 depth
+106 48 def __lt__(self, other):
+119 49 if self.n == 0 or other.n == 0:
+129 50 return self.n < other.n
+136 51 return Node(self.n - 1) < Node(other.n - 1)
+f 107 145 48 __lt__
+148 74 def __init__(self, kinds, n):
+153 75 self.below = make(kinds, n - 1)
+f 149 156 74 __init__
+174 61 if n > 0:
+183 62 for x in walk(n - 1):
+192 63 yield x
+198 62 for x in walk(n - 1):
+205 64 yield n
+c 162 217 60 walk
+244 8 def even(fs, n):
+250 9 if n == 0:
+252 10 return "even"
+255 11 return "" + pick(fs, n - 1)
+f 245 260 8 even
+263 14 def odd(fs, n):
+269 15 if n == 0:
+271 16 return "odd"
+274 17 return "" + pick(fs, n - 1)
+f 264 279 14 odd
+282 20 def pick(fs, n):
+287 21 return fs[n % 2](fs, n)
+f 283 291 20 pick
+293 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+f 294 301 57 <lambda>
+304 54 def by_key(xs, n):
+308 55 if n == 0:
+309 56 return 0
+313 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+f 305 318 54 by_key
+321 67 def make(kinds, n):
+328 68 if n == 0:
+329 69 return []
+333 70 return [kinds[0](kinds, n)]
+f 322 350 67 make
+353 78 def alone(x):
+358 79 return x.n + 1
+f 354 361 78 alone
+364 82 def deep(name, f):
+368 83 try:
+369 84 f()
+370 85 print(name, "ends")
+l 369 371
+372 87 print(name, "RecursionError", e)
+l 372 373
+f 365 374 82 deep
+376 96 deep("pick", lambda: pick(fs, 100000))
+f 377 384 96 <lambda>
+386 98 deep("down", lambda: b.down(b))
+f 387 393 98 <lambda>
+395 99 deep("add", lambda: b + 1)
+f 396 402 99 <lambda>
+404 100 deep("depth", lambda: b.depth)
+f 405 411 100 <lambda>
+413 101 deep("lt", lambda: b < b)
+f 414 420 101 <lambda>
+422 102 deep("key", lambda: by_key([3, 1, 2], 100000))
+f 423 430 102 <lambda>
+432 103 deep("make", lambda: make([Made], 100000))
+f 433 440 103 <lambda>
+443 90 def main():
+449 91 fs = [even, odd]
+g 461
+462 91 fs = [even, odd]
+g 469
+470 91 fs = [even, odd]
+473 92 print(pick(fs, 10), pick(fs, 101))
+479 93 a = Node(20)
+481 94 print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
+491 95 print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
+503 96 deep("pick", lambda: pick(fs, 100000))
+504 97 b = Node(100000)
+505 98 deep("down", lambda: b.down(b))
+506 99 deep("add", lambda: b + 1)
+507 100 deep("depth", lambda: b.depth)
+508 101 deep("lt", lambda: b < b)
+509 102 deep("key", lambda: by_key([3, 1, 2], 100000))
+510 103 deep("make", lambda: make([Made], 100000))
+f 444 511 90 main
+514 106 main()
+f 515 519 1 <module>

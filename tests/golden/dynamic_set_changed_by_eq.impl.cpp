@@ -47,7 +47,7 @@ Int K::hash_()
 // L14: def __eq__(self, other):
 bool K::eq_(Any other)
 {
-    SNK_DEF("__eq__", 14, bool);
+    SNK_DEF_RECURSIVE("__eq__", 14, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
@@ -73,7 +73,7 @@ bool K::eq_(Any other)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 25, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
     // L25: big.clear()
@@ -84,7 +84,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.clear()
@@ -94,7 +94,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: s.add(K(50, 1))
@@ -106,7 +106,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_discard_1{"discard"};
     // L33: s.discard(K(1, 1))
@@ -118,7 +118,7 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
@@ -140,7 +140,7 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.clear()
@@ -150,7 +150,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: s.add(K(50, 1))
@@ -162,7 +162,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_discard_1{"discard"};
     // L33: s.discard(K(1, 1))
@@ -174,7 +174,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]

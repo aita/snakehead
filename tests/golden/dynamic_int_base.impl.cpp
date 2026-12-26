@@ -28,9 +28,10 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 }
 
 // L3: def number(s, b):
-SNK_SMALL Any number(Any s, Any b)
+Any number(Any s, Any b)
 {
-    SNK_DEF("number", 3, Any);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
+    SNK_DEF_RECURSIVE("number", 3, Any);
+    SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
 
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of", {s});

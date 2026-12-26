@@ -29,7 +29,7 @@ SNK_SMALL void Named::init_(str name)
 // L9: def __eq__(self, other: object) -> bool:
 bool Named::eq_(Any other)
 {
-    SNK_DEF("__eq__", 9, bool);
+    SNK_DEF_RECURSIVE("__eq__", 9, bool);
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, other, (str) tmp_1, (Named*) tmp_2, (Int) tmp_4, (Int) tmp_5);
@@ -60,7 +60,7 @@ bool Named::eq_(Any other)
 // L16: def __hash__(self) -> int:
 Int Named::hash_()
 {
-    SNK_DEF("__hash__", 16, Int);
+    SNK_DEF_RECURSIVE("__hash__", 16, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L17: return hash(self.name)
@@ -71,9 +71,9 @@ Int Named::hash_()
 }
 
 // L21: def __eq__(self, other: object) -> bool:
-SNK_SMALL bool Louder::eq_(Any other)
+bool Louder::eq_(Any other)
 {
-    SNK_DEF("__eq__", 21, bool);
+    SNK_DEF_RECURSIVE("__eq__", 21, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
     // L22: print("asked of", type(other).__name__)
@@ -86,9 +86,9 @@ SNK_SMALL bool Louder::eq_(Any other)
 }
 
 // L25: def __hash__(self) -> int:
-SNK_SMALL Int Louder::hash_()
+Int Louder::hash_()
 {
-    SNK_DEF("__hash__", 25, Int);
+    SNK_DEF_RECURSIVE("__hash__", 25, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L26: return hash(self.name)

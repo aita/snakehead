@@ -53,9 +53,9 @@ SNK_SMALL str M::str_()
 }
 
 // L15: NamedTuple
-SNK_SMALL str M::repr_()
+str M::repr_()
 {
-    SNK_DEF("__repr__", 15, str);
+    SNK_DEF_RECURSIVE("__repr__", 15, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L15: NamedTuple
@@ -87,9 +87,9 @@ SNK_SMALL Int Q::hash_()
 }
 
 // L26: NamedTuple
-SNK_SMALL str Q::repr_()
+str Q::repr_()
 {
-    SNK_DEF("__repr__", 26, str);
+    SNK_DEF_RECURSIVE("__repr__", 26, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L26: NamedTuple
@@ -123,7 +123,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L46: setattr(f, "a", 9)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr", {f, py::box(str("a")), py::box(Int(9))});
@@ -138,7 +138,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 48, Any);
 
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};
@@ -165,7 +165,7 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 49, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 49, Any);
 
     static constinit const py::dyn::Site site_index_1{"index"};
             SNK_ROOTS((Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8);
@@ -198,7 +198,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L51: hash([M(1, [2])][0])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -222,7 +222,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L53: sorted([[M(3)][0], (1, 9), m])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",

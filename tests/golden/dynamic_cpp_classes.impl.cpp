@@ -29,9 +29,9 @@ SNK_SMALL void Money::init_(Any cents, str cur)
 }
 
 // L15: def __add__(self, other):
-SNK_SMALL Money* Money::operator+(Any other)
+Money* Money::operator+(Any other)
 {
-    SNK_DEF("__add__", 15, Money*);
+    SNK_DEF_RECURSIVE("__add__", 15, Money*);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
@@ -51,9 +51,9 @@ SNK_SMALL Money* Money::operator+(Any other)
 }
 
 // L20: def __radd__(self, other):
-SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
+Money* Money::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_DEF("__radd__", 20, Money*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__radd__", 20, Money*);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L21: return Money(self.cents + other, self.cur)
     Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
@@ -61,9 +61,9 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
 }
 
 // L23: def __sub__(self, other):
-SNK_SMALL Money* Money::operator-(Any other)
+Money* Money::operator-(Any other)
 {
-    SNK_DEF("__sub__", 23, Money*);
+    SNK_DEF_RECURSIVE("__sub__", 23, Money*);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
@@ -77,9 +77,9 @@ SNK_SMALL Money* Money::operator-(Any other)
 }
 
 // L26: def __neg__(self):
-SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
+Money* Money::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 26, Money*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__neg__", 26, Money*);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L27: return Money(-self.cents, self.cur)
     Any tmp_1 = py::dyn::neg(this->cents);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
@@ -87,9 +87,9 @@ SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
 }
 
 // L29: def __eq__(self, other):
-SNK_SMALL bool Money::eq_(Any other)
+bool Money::eq_(Any other)
 {
-    SNK_DEF("__eq__", 29, bool);
+    SNK_DEF_RECURSIVE("__eq__", 29, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
@@ -115,9 +115,9 @@ SNK_SMALL bool Money::eq_(Any other)
 }
 
 // L32: def __lt__(self, other):
-SNK_SMALL bool Money::snk_u_ZuZult_Zu(Any other)
+bool Money::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 32, bool);
+    SNK_DEF_RECURSIVE("__lt__", 32, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
@@ -131,9 +131,9 @@ SNK_SMALL bool Money::snk_u_ZuZult_Zu(Any other)
 }
 
 // L35: def __hash__(self):
-SNK_SMALL Int Money::hash_()
+Int Money::hash_()
 {
-    SNK_DEF("__hash__", 35, Int);
+    SNK_DEF_RECURSIVE("__hash__", 35, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L36: return hash((self.cents, self.cur))
@@ -145,9 +145,9 @@ SNK_SMALL Int Money::hash_()
 }
 
 // L38: def __repr__(self):
-SNK_SMALL str Money::repr_()
+str Money::repr_()
 {
-    SNK_DEF("__repr__", 38, str);
+    SNK_DEF_RECURSIVE("__repr__", 38, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L39: return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
@@ -157,9 +157,9 @@ SNK_SMALL str Money::repr_()
 }
 
 // L41: def __str__(self):
-SNK_SMALL str Money::str_()
+str Money::str_()
 {
-    SNK_DEF("__str__", 41, str);
+    SNK_DEF_RECURSIVE("__str__", 41, str);
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5);
@@ -231,9 +231,9 @@ SNK_SMALL Int Bag::snk_u_ZuZulen_Zu()
 }
 
 // L62: def __contains__(self, x):
-SNK_SMALL bool Bag::snk_u_ZuZucontains_Zu(Any x)
+bool Bag::snk_u_ZuZucontains_Zu(Any x)
 {
-    SNK_DEF("__contains__", 62, bool);  SNK_ROOTS(this, x);
+    SNK_DEF_RECURSIVE("__contains__", 62, bool);  SNK_ROOTS(this, x);
 
     // L63: return x in self.items
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, py::box(this->items)}));
@@ -242,9 +242,9 @@ SNK_SMALL bool Bag::snk_u_ZuZucontains_Zu(Any x)
 }
 
 // L65: def __getitem__(self, i):
-SNK_SMALL Any Bag::snk_u_ZuZugetitem_Zu(Any i)
+Any Bag::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 65, Any);
+    SNK_DEF_RECURSIVE("__getitem__", 65, Any);
 
     // L66: return self.items[i]
     list<Any> tmp_1 = this->items;
@@ -265,9 +265,9 @@ SNK_SMALL Any Bag::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L68: def __setitem__(self, i, v):
-SNK_SMALL void Bag::snk_u_ZuZusetitem_Zu(Any i, Any v)
+void Bag::snk_u_ZuZusetitem_Zu(Any i, Any v)
 {
-    SNK_DEF("__setitem__", 68, void);
+    SNK_DEF_RECURSIVE("__setitem__", 68, void);
 
     // L69: self.items[i] = v
     list<Any> tmp_1 = this->items;
@@ -286,9 +286,9 @@ SNK_SMALL void Bag::snk_u_ZuZusetitem_Zu(Any i, Any v)
 }
 
 // L71: def __delitem__(self, i):
-SNK_SMALL void Bag::snk_u_ZuZudelitem_Zu(Any i)
+void Bag::snk_u_ZuZudelitem_Zu(Any i)
 {
-    SNK_DEF("__delitem__", 71, void);
+    SNK_DEF_RECURSIVE("__delitem__", 71, void);
 
     // L72: del self.items[i]
     list<Any> snk_u = this->items;
@@ -307,9 +307,9 @@ SNK_SMALL void Bag::snk_u_ZuZudelitem_Zu(Any i)
 }
 
 // L74: def __call__(self, x):
-SNK_SMALL Any Bag::snk_u_ZuZucall_Zu(Any x)
+Any Bag::snk_u_ZuZucall_Zu(Any x)
 {
-    SNK_DEF("__call__", 74, Any);
+    SNK_DEF_RECURSIVE("__call__", 74, Any);
 
     static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(this, x, (Any) tmp_1);
     // L75: return self.items.count(x)
@@ -366,9 +366,9 @@ Any Shape::area()
 }
 
 // L96: def __repr__(self):
-SNK_SMALL str Shape::repr_()
+str Shape::repr_()
 {
-    SNK_DEF("__repr__", 96, str);
+    SNK_DEF_RECURSIVE("__repr__", 96, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L97: return type(self).__name__ + "(" + str(self.size) + ")"
@@ -379,9 +379,9 @@ SNK_SMALL str Shape::repr_()
 }
 
 // L104: def area(self):
-SNK_SMALL Any Square::area()
+Any Square::area()
 {
-    SNK_DEF("area", 104, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("area", 104, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L105: return self.size * self.size
     Any tmp_1 = py::dyn::mul(this->size, this->size);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);

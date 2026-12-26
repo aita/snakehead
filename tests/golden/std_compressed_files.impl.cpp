@@ -75,7 +75,7 @@ str lambda_closure_0::operator()()
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
     // L43: str(f.seek(0, 5))
     Int seek_1 = f->seek(0, 5);  SNK_KEEP(seek_1); SNK_CHECK_GC(43);
@@ -85,7 +85,7 @@ str lambda_closure_1::operator()()
 
 str lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((bytes) read_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, str);  SNK_ROOTS((bytes) read_1);
 
     // L43: str(f.read(-2))
     bytes read_1 = f->read(Optional<Int>{py::some, -2});  SNK_KEEP(read_1); SNK_CHECK_GC(43);
@@ -94,7 +94,7 @@ str lambda_closure_2::operator()()
 
 str lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 46, str);  SNK_ROOTS((bytes) read_1);
+    SNK_DEF_RECURSIVE("<lambda>", 46, str);  SNK_ROOTS((bytes) read_1);
 
     // L46: str(f.read(1))
     bytes read_1 = f->read(Optional<Int>{py::some, 1});  SNK_KEEP(read_1); SNK_CHECK_GC(46);
@@ -103,7 +103,7 @@ str lambda_closure_3::operator()()
 
 str lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 46, str);  SNK_ROOTS((Int) tell_1, (str) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 46, str);  SNK_ROOTS((Int) tell_1, (str) tmp_1);
 
     // L46: str(f.tell())
     Int tell_1 = f->tell();  SNK_KEEP(tell_1); SNK_CHECK_GC(46);
@@ -188,7 +188,7 @@ void reading(str name, ::snk::io::BufferedIOBase* f)
     // L35: for line in f:
     //          n += 1
     //          size += len(line)
-    Iterator<bytes>* _iter_1 = f->snk_u_ZuZuiter_Zu();
+    Iterator<bytes>* _iter_1 = f->snk_u_ZuZuiter_Zu();  SNK_CHECK(35);
     Iterator<bytes>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(line)) {  SNK_KEEP(line); SNK_GC_POLL(35);
@@ -232,7 +232,7 @@ void reading(str name, ::snk::io::BufferedIOBase* f)
 
 str lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
     // L50: str(len(again(whole)))
     bytes result_1 = again(whole);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
@@ -241,7 +241,7 @@ str lambda_closure_5::operator()()
 
 str lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
     // L50: str(len(again(whole + whole)))
     bytes result_1 = again(whole + whole);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
@@ -250,7 +250,7 @@ str lambda_closure_6::operator()()
 
 str lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 50, str);  SNK_ROOTS((bytes) result_1);
 
     // L50: str(again(b""))
     bytes result_1 = again(py::bytes_literal<"">());  SNK_KEEP(result_1); SNK_CHECK_GC(50);
@@ -259,7 +259,7 @@ str lambda_closure_7::operator()()
 
 str lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 52, str);  SNK_ROOTS((bytes) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 52, str);  SNK_ROOTS((bytes) result_1);
 
     // L52: str(again(part))
     bytes result_1 = again(part->value);  SNK_KEEP(result_1); SNK_CHECK_GC(52);
@@ -268,7 +268,7 @@ str lambda_closure_8::operator()()
 
 str lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 53, str);  SNK_ROOTS((bytes) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 53, str);  SNK_ROOTS((bytes) result_1);
 
     // L53: str(again(b"no such file at all, and longer"))
     bytes result_1 = again(py::bytes_literal<"no such file at all, and longer">());
@@ -316,7 +316,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
 
 bytes lambda_closure_10::operator()(bytes data)
 {
-    SNK_DEF("<lambda>", 63, bytes);
+    SNK_DEF_RECURSIVE("<lambda>", 63, bytes);
     SNK_ROOTS(data, (std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1);
 
@@ -336,7 +336,7 @@ bytes lambda_closure_10::operator()(bytes data)
 
 bytes lambda_closure_11::operator()(bytes data)
 {
-    SNK_DEF("<lambda>", 64, bytes);
+    SNK_DEF_RECURSIVE("<lambda>", 64, bytes);
     SNK_ROOTS(data, (std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::bz2::BZ2File*) tmp_1);
 
@@ -356,7 +356,7 @@ bytes lambda_closure_11::operator()(bytes data)
 
 bytes lambda_closure_12::operator()(bytes data)
 {
-    SNK_DEF("<lambda>", 65, bytes);
+    SNK_DEF_RECURSIVE("<lambda>", 65, bytes);
     SNK_ROOTS(data, (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::lzma::LZMAFile*) tmp_1);
 
@@ -378,7 +378,7 @@ bytes lambda_closure_12::operator()(bytes data)
 
 bytes lambda_closure_13::operator()(bytes data)
 {
-    SNK_DEF("<lambda>", 66, bytes);
+    SNK_DEF_RECURSIVE("<lambda>", 66, bytes);
     SNK_ROOTS(data,
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1,
             (::snk::compression::zstd::ZstdFile*) tmp_1);
@@ -401,7 +401,7 @@ bytes lambda_closure_13::operator()(bytes data)
 
 str lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 69, str);
+    SNK_DEF_RECURSIVE("<lambda>", 69, str);
     SNK_ROOTS((bytes) compress_1,
             (std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>) file,
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1,
@@ -430,7 +430,7 @@ str lambda_closure_14::operator()()
 
 str lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 71, str);
+    SNK_DEF_RECURSIVE("<lambda>", 71, str);
     SNK_ROOTS((std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1, (bytes) _snk_then_close_read_1);
 
@@ -451,7 +451,7 @@ str lambda_closure_15::operator()()
 
 str lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 75, str);
+    SNK_DEF_RECURSIVE("<lambda>", 75, str);
     SNK_ROOTS((std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::gzip::GzipFile*) tmp_1, (bytes) _snk_then_close_read_1);
 
@@ -472,7 +472,7 @@ str lambda_closure_16::operator()()
 
 str lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
     // L83: str(g.seek(3))
     Int seek_1 = g->value->seek(3, 0);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
@@ -482,7 +482,7 @@ str lambda_closure_17::operator()()
 
 str lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
 
     // L83: str(g.seek(0, 2))
     Int seek_1 = g->value->seek(0, 2);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
@@ -492,7 +492,7 @@ str lambda_closure_18::operator()()
 
 str lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((bytes) read_1);
+    SNK_DEF_RECURSIVE("<lambda>", 83, str);  SNK_ROOTS((bytes) read_1);
 
     // L83: str(g.read())
     bytes read_1 = g->value->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK_GC(83);
@@ -511,7 +511,7 @@ str lambda_closure_20::operator()()
 
 str lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
+    SNK_DEF_RECURSIVE("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
 
     // L88: repr(gzip.GzipFile("x", "rt"))
     ::snk::gzip::GzipFile* gzipfile_1 =
@@ -524,7 +524,7 @@ str lambda_closure_21::operator()()
 
 str lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
+    SNK_DEF_RECURSIVE("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
 
     // L88: repr(gzip.GzipFile("x", "zb"))
     ::snk::gzip::GzipFile* gzipfile_1 =

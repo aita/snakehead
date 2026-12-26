@@ -96,7 +96,7 @@ struct DecompressReader : Object {
 
     // L132: def _fill(self) -> bool:
     // More bytes ahead, after the ones there; False at the end.
-    SNK_SMALL bool _fill();
+    bool _fill();
 
     // L141: def _next(self, n: int) -> bytes:
     SNK_SMALL bytes _next(Int n);
@@ -108,7 +108,7 @@ struct DecompressReader : Object {
     bytes read1(Int size);
 
     // L173: def peek(self) -> bytes:
-    bytes peek();
+    SNK_SMALL bytes peek();
 
     // L178: def readline(self, limit: int) -> bytes:
     bytes readline(Int limit);
@@ -139,7 +139,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
 
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, bool owned);
 
-    SNK_SMALL void _finish_when_dropped();
+    void _finish_when_dropped();
 
     SNK_SMALL void _abandon();
 

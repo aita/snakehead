@@ -67,10 +67,10 @@ struct Tool : Object {
     SNK_SMALL static void never(Any x);
 
     // L50: def nor_this(self, x):
-    SNK_SMALL void nor_this(Any x);
+    void nor_this(Any x);
 
     // L54: def nor_that(self, x):
-    SNK_SMALL void nor_that(Any x);
+    void nor_that(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };

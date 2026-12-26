@@ -24,12 +24,13 @@ namespace py = snakehead;
 using py::Any;
 
 // L91: def ord_(c, /):
-SNK_SMALL Any ord_(Any c)
+Any ord_(Any c)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), c);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(c, (Any) tmp_1);
 
     // L92: return ord(c)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord", {c});  SNK_CHECK(92);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord", {c});
+            SNK_KEEP(tmp_1); SNK_DROP(c); SNK_CHECK_GC(92);
     return tmp_1;
 }
 

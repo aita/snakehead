@@ -99,7 +99,7 @@ SNK_SMALL str show_default(std::variant<double, Int> x =
 SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x);
 
 // L35: def result(x) -> int | float:
-SNK_SMALL std::variant<double, Int> result(Any x);
+std::variant<double, Int> result(Any x);
 
 // L39: def pair(x: tuple[int | float, str]) -> str:
 SNK_SMALL str pair(std::pair<std::variant<double, Int>, str> x);

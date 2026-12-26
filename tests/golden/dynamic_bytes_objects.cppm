@@ -78,7 +78,7 @@ struct Sh : Object {
     SNK_SMALL void init_(Any b, Int n);
 
     // L35: def __index__(self):
-    SNK_SMALL Int snk_u_ZuZuindex_Zu();
+    Int snk_u_ZuZuindex_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

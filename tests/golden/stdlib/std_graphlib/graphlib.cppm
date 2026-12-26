@@ -100,7 +100,7 @@ struct TopologicalSorter : Object {
 
     bool is_active();
 
-    SNK_SMALL bool snk_u_ZuZubool_Zu();
+    bool snk_u_ZuZubool_Zu();
 
     void done(tuple_of<Any> nodes);
 

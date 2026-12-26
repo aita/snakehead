@@ -34,7 +34,7 @@ struct P : Object {
     void init_(Int a, Any b = Any());
 
     // L8: NamedTuple
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -52,16 +52,16 @@ struct Q : Object {
     void init_(Int k, Any items);
 
     // L18: def __iadd__(self, o):
-    SNK_SMALL Q* snk_u_ZuZuiadd_Zu(Any o);
+    Q* snk_u_ZuZuiadd_Zu(Any o);
 
     // L22: def __contains__(self, x):
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any x);
+    bool snk_u_ZuZucontains_Zu(Any x);
 
     // L25: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L28: def __len__(self):
-    SNK_SMALL Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -70,9 +70,9 @@ SNK_SMALL void Grow::init_(Any b, Any grow)
 }
 
 // L79: def __index__(self):
-SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
+Int Grow::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 79, Int);
+    SNK_DEF_RECURSIVE("__index__", 79, Int);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
@@ -120,7 +120,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 // 1 where an int of a native size takes v: the size and the range are the machine's
 Any native(Any c, Any v)
 {
-    SNK_DEF("native", 38, Any);
+    SNK_DEF_RECURSIVE("native", 38, Any);
 
     Any result = {};
     bool returning = false;

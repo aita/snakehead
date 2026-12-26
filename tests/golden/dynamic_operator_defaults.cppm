@@ -42,7 +42,7 @@ struct Money : Object {
     SNK_SMALL Any operator*(tuple_of<Any> _dyn_o);
 
     // L20: def __truediv__(self, o, *rest, **named):
-    SNK_SMALL Any snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<str, Any> _dyn_named);
+    Any snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<str, Any> _dyn_named);
 
     // L11: def __add__(self, o, more=7):
     virtual Any snk_h_dflt_ZuZuadd_Zu(Int snk_h_mask, Any o, Any more);

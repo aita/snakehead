@@ -62,7 +62,7 @@ void attempt(Any what, Any call)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L40: open_(path, "rb", encoding="utf-8")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/encoding",
@@ -73,7 +73,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 41, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L41: open_(path, "rb", newline="")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/newline",
@@ -84,7 +84,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 42, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L42: open_(path, "wbt")
     Any tmp_1 = py::dyn::call(open_->value, {path->value, py::box(str("wbt"))});
@@ -94,7 +94,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 50, Any);
     SNK_ROOTS((Any) tmp_1, (std::variant<::snk::io::BinaryBase_*, str>) tmp_2,
             (std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>) file,
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1);

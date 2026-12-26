@@ -77,7 +77,7 @@ void show(Any f, Any v)
 
 Any lambda_closure_0::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
@@ -87,7 +87,7 @@ Any lambda_closure_0::operator()(Any v)
 
 Any lambda_closure_1::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
@@ -97,7 +97,7 @@ Any lambda_closure_1::operator()(Any v)
 
 Any lambda_closure_2::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
@@ -107,7 +107,7 @@ Any lambda_closure_2::operator()(Any v)
 
 Any lambda_closure_3::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
@@ -117,7 +117,7 @@ Any lambda_closure_3::operator()(Any v)
 
 Any lambda_closure_4::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
@@ -127,7 +127,7 @@ Any lambda_closure_4::operator()(Any v)
 
 Any lambda_closure_5::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});

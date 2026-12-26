@@ -41,7 +41,7 @@ SNK_SMALL void Node::init_(Any v)
 // L21: def work(o, k, bad):
 void work(Any o, Any k, Any bad)
 {
-    SNK_DEF("work", 21, void);
+    SNK_DEF_RECURSIVE("work", 21, void);
 
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_v_2{"v"};

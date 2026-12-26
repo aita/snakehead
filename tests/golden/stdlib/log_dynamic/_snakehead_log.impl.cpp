@@ -218,7 +218,7 @@ SNK_SMALL void Logger::debug(str msg)
     SNK_LIB_FRAME(void);
 
     _snakehead_log::_untyped();  SNK_CHECK(481);  SNK_ROOTS_IN(py::ctx(), this, msg);
-    _snakehead_log::_deliver(dict<str, Any>(), this->_name, DEBUG, msg, "", 0, "");
+    _snakehead_log::_deliver(dict<str, Any>(), this->_name, DEBUG, msg, "", 0, "");  SNK_CHECK(482);
 }
 
 // L484: def info(self, msg: str, /) -> None:
@@ -227,7 +227,7 @@ SNK_SMALL void Logger::info(str msg)
     SNK_LIB_FRAME(void);
 
     _snakehead_log::_untyped();  SNK_CHECK(485);  SNK_ROOTS_IN(py::ctx(), this, msg);
-    _snakehead_log::_deliver(dict<str, Any>(), this->_name, INFO, msg, "", 0, "");
+    _snakehead_log::_deliver(dict<str, Any>(), this->_name, INFO, msg, "", 0, "");  SNK_CHECK(486);
 }
 
 // L488: def warning(self, msg: str, /) -> None:
@@ -237,6 +237,7 @@ SNK_SMALL void Logger::warning(str msg)
 
     _snakehead_log::_untyped();  SNK_CHECK(489);  SNK_ROOTS_IN(py::ctx(), this, msg);
     _snakehead_log::_deliver(dict<str, Any>(), this->_name, WARNING, msg, "", 0, "");
+            SNK_CHECK(490);
 }
 
 // L492: def error(self, msg: str, /) -> None:
@@ -246,6 +247,7 @@ SNK_SMALL void Logger::error(str msg)
 
     _snakehead_log::_untyped();  SNK_CHECK(493);  SNK_ROOTS_IN(py::ctx(), this, msg);
     _snakehead_log::_deliver(dict<str, Any>(), this->_name, ERROR_, msg, "", 0, "");
+            SNK_CHECK(494);
 }
 
 // L496: def log(self, level: int, msg: str, /) -> None:
@@ -254,7 +256,7 @@ SNK_SMALL void Logger::log(Int level, str msg)
     SNK_LIB_FRAME(void);
 
     _snakehead_log::_untyped();  SNK_CHECK(497);  SNK_ROOTS_IN(py::ctx(), this, level, msg);
-    _snakehead_log::_deliver(dict<str, Any>(), this->_name, level, msg, "", 0, "");
+    _snakehead_log::_deliver(dict<str, Any>(), this->_name, level, msg, "", 0, "");  SNK_CHECK(498);
 }
 
 // L500: def enabled(self, level: int, /) -> bool:
@@ -617,21 +619,21 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
 //         int, func: str) -> None:
 void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, Int line, str func)
 {
-    SNK_ROOTS_IN(py::ctx(), values, logger, level, msg, file, line, func, (Int) thread,
+    SNK_LIB_DEF_RECURSIVE(void);
+    SNK_ROOTS(values, logger, level, msg, file, line, func, (Int) thread,
             (Optional<list<fn<void(Record*)>>>) stack, (fn<void(Record*)>) value_1,
             (fn<void(Record*)>) item_1, (fn<void(Record*)>) sink);
 
     if (py::log::enter_sink()) {
         SNK_TRY {
-            SNK_LIB_FRAME(void);
-            Int thread = py::log::thread();  SNK_KEEP(thread);
+            Int thread = py::log::thread();  SNK_KEEP(thread); SNK_GC();
             Optional<list<fn<void(Record*)>>> stack =
-                    _snakehead_log::_state->stacks.get_or_none(thread);  SNK_KEEP(stack);
+                    _snakehead_log::_state->stacks.get_or_none(thread);  SNK_KEEP(stack); SNK_GC();
             // L379: sink = stack[-1] if stack is not None else _state.sink
             fn<void(Record*)> value_1;  SNK_KEEP(value_1);
             if (stack != none) {
                 fn<void(Record*)> item_1{};
-                SNK_REQUIRE((*stack).item(-1, item_1), 379);  SNK_KEEP(item_1);
+                SNK_REQUIRE((*stack).item(-1, item_1), 379);  SNK_KEEP(item_1); SNK_GC();
                 value_1 = item_1;  SNK_KEEP(value_1); SNK_DROP(item_1);
             } else {
                 value_1 = _snakehead_log::_state->sink;  SNK_KEEP(value_1);
@@ -639,13 +641,14 @@ void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, I
                     SNK_DROP(stack);
             fn<void(Record*)> sink = value_1;  SNK_KEEP(sink); SNK_DROP(value_1);
             sink(py::init_rooted(py::make<Record>(), py::log::now(), level, logger, msg, values,
-                    file, line, func, thread, "", "", ""));  SNK_DROP(sink); SNK_CHECK(380);
+                    file, line, func, thread, "", "", ""));  SNK_DROP(sink); SNK_CHECK_GC(380);
         } SNK_EXCEPT(Exception, e) {
-            _snakehead_log::_sink_raised(e);
+            _snakehead_log::_sink_raised(e);  SNK_GC();
         } SNK_FINALLY {
-            py::log::leave_sink();
-        } SNK_END_GUARD  py::expect_none_left();
+            py::log::leave_sink();  SNK_GC();
+        } SNK_END_TRY
     }
+            SNK_DROP(file, func, level, line, logger, msg, values); SNK_GC();
 }
 
 }  // namespace snk::_snakehead_log
@@ -682,7 +685,7 @@ SNK_SMALL void info(str msg)
     SNK_LIB_FRAME(void);
 
     _snakehead_log::_untyped();  SNK_CHECK(525);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");
+    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");  SNK_CHECK(526);
 }
 
 // L534: def error(msg: str, /) -> None:
@@ -691,7 +694,7 @@ SNK_SMALL void error(str msg)
     SNK_LIB_FRAME(void);
 
     _snakehead_log::_untyped();  SNK_CHECK(535);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", ERROR_, msg, "", 0, "");
+    _snakehead_log::_deliver(dict<str, Any>(), "", ERROR_, msg, "", 0, "");  SNK_CHECK(536);
 }
 
 // L548: def bind() -> Logger:

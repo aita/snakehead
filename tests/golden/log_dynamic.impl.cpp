@@ -36,9 +36,9 @@ SNK_SMALL void P::init_(Any x)
 }
 
 // L12: def __repr__(self):
-SNK_SMALL str P::repr_()
+str P::repr_()
 {
-    SNK_DEF("__repr__", 12, str);
+    SNK_DEF_RECURSIVE("__repr__", 12, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L13: return f"P({self.x})"
@@ -61,7 +61,7 @@ SNK_SMALL Int Out::write(str s)
 // L22: def keep(r: log.Record) -> None:
 void keep(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("keep", 22, void);
+    SNK_DEF_RECURSIVE("keep", 22, void);
 
     // L23: print(r.level, r.logger, r.msg, sorted(r.values), r.line)
     Int held23 = r->level;
@@ -104,7 +104,7 @@ Any work(Any a, Any b)
                 SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
         if (made_27_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");  SNK_CHECK_GC(27);
         }
                 SNK_DROP(made_27_98_);
     }
@@ -122,7 +122,7 @@ Any work(Any a, Any b)
                     "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
             if (made_31_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_CHECK_GC(31);
             }
                     SNK_DROP(made_31_36_);
         }
@@ -142,7 +142,7 @@ void main()
             (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
             (py::shadow::ErasedWide) held, (Any) _dyn_v_38_4,
             (Optional<dict<str, Any>>) made_40_30_, (Optional<dict<str, Any>>) made_45_28_,
-            (Optional<dict<str, Any>>) made_49_25_, (P*) who_50_38_,
+            (Optional<dict<str, Any>>) made_49_25_, (P*) who_50_38_, (dict<str, Any>) tmp_7,
             (::snk::_snakehead_log::Logger*) part_log_made, (::snk::_snakehead_log::Logger*) x,
             (Any) more_51_42_, (Optional<dict<str, Any>>) made_51_42_,
             (Optional<dict<str, Any>>) made_53_23_, (Optional<dict<str, Any>>) made_54_18_);
@@ -192,7 +192,7 @@ void main()
                             v);  SNK_KEEP(made_40_30_); SNK_CHECK(40);
                     if (made_40_30_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_40_30_, "log_dynamic", 20, "x",
-                                "log_dynamic.py", 40, "main");
+                                "log_dynamic.py", 40, "main");  SNK_CHECK(40);
                     }
                             SNK_DROP(made_40_30_);
                 }
@@ -210,7 +210,7 @@ void main()
                 SNK_KEEP(made_45_28_); SNK_CHECK_GC(45);
         if (made_45_28_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_28_, "log_dynamic", 20, "a cycle",
-                    "log_dynamic.py", 45, "main");  SNK_GC();
+                    "log_dynamic.py", 45, "main");  SNK_CHECK_GC(45);
         }
                 SNK_DROP(made_45_28_);
     }
@@ -228,29 +228,30 @@ void main()
                 SNK_KEEP(made_49_25_); SNK_CHECK_GC(49);
         if (made_49_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_49_25_, "log_dynamic", 20, "deep",
-                    "log_dynamic.py", 49, "main");  SNK_GC();
+                    "log_dynamic.py", 49, "main");  SNK_CHECK_GC(49);
         }
                 SNK_DROP(made_49_25_);
     }
             SNK_GC();
     // L50: x: log.Logger = log.bind(who=P(1))
     P* who_50_38_ = py::init(p_obj.make(), py::box(Int(1)));  SNK_KEEP(who_50_38_); SNK_GC();
+    dict<str, Any> tmp_7 = py::log::converted("who", who_50_38_);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(50);
     ::snk::_snakehead_log::Logger* part_log_made =
-            ::snk::_snakehead_log::_logger("log_dynamic", py::log::converted("who", who_50_38_));
-            SNK_KEEP(part_log_made); SNK_GC();
+            ::snk::_snakehead_log::_logger("log_dynamic", tmp_7);  SNK_KEEP(part_log_made);
     ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x);
     Any more_51_42_ = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")),
             py::box(list<Any>{py::box(py::init(py::make<P>(), py::box(Int(2))))})});
-            SNK_KEEP(more_51_42_);
-            SNK_DROP(Json_1, _, d, f, part_log_made, snk_u, tmp_4, who_50_38_); SNK_CHECK_GC(51);
+            SNK_KEEP(more_51_42_); SNK_DROP(Json_1, _, d, f, part_log_made, snk_u, tmp_4, tmp_7);
+            SNK_DROP(who_50_38_); SNK_CHECK_GC(51);
     if (py::log::on<"", 30>() && py::log::wanted(x->_name, 30)) {
         Optional<dict<str, Any>> made_51_42_ =
                 py::log::emit_bound(x->_values, x->_name, 30, "bound", "more", "log_dynamic.py", 51,
                 "main", more_51_42_);  SNK_KEEP(made_51_42_); SNK_CHECK_GC(51);
         if (made_51_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_51_42_, x->_name, 30, "bound", "log_dynamic.py",
-                    51, "main");  SNK_GC();
+                    51, "main");  SNK_CHECK_GC(51);
         }
                 SNK_DROP(made_51_42_);
     }
@@ -264,10 +265,10 @@ void main()
     if (py::log::on<"", 20>() && py::log::wanted(x->_name, 20)) {
         Optional<dict<str, Any>> made_53_23_ =
                 py::log::emit_bound(x->_values, x->_name, 20, "kept", "n", "log_dynamic.py", 53,
-                "main", 1);  SNK_KEEP(made_53_23_); SNK_GC();
+                "main", 1);  SNK_KEEP(made_53_23_); SNK_CHECK_GC(53);
         if (made_53_23_ != none) {
             ::snk::_snakehead_log::_deliver(*made_53_23_, x->_name, 20, "kept", "log_dynamic.py",
-                    53, "main");  SNK_GC();
+                    53, "main");  SNK_CHECK_GC(53);
         }
                 SNK_DROP(made_53_23_);
     }
@@ -275,10 +276,10 @@ void main()
     if (py::log::on<"", 10>() && py::log::wanted(x->_name, 10)) {
         Optional<dict<str, Any>> made_54_18_ =
                 py::log::emit_bound(x->_values, x->_name, 10, "off", "", "log_dynamic.py", 54,
-                "main");  SNK_KEEP(made_54_18_); SNK_GC();
+                "main");  SNK_KEEP(made_54_18_); SNK_CHECK_GC(54);
         if (made_54_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_18_, x->_name, 10, "off", "log_dynamic.py", 54,
-                    "main");  SNK_GC();
+                    "main");  SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_18_);
     }

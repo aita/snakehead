@@ -51,10 +51,10 @@ struct LzmaDecoder_ : ::snk::compression::_streams::Decoder {
     py::member<::snk::_lzma::LZMADecompressor> _stream{};
 
     // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
-    SNK_SMALL void init_(Int format, Optional<list<Any>> filters);
+    void init_(Int format, Optional<list<Any>> filters);
 
     // L51: def decompress(self, data: bytes, max_length: int) -> bytes:
-    SNK_SMALL bytes decompress(bytes data, Int max_length) override;
+    bytes decompress(bytes data, Int max_length) override;
 
     // L54: def ended(self) -> bool:
     SNK_SMALL bool ended() override;
@@ -66,7 +66,7 @@ struct LzmaDecoder_ : ::snk::compression::_streams::Decoder {
     SNK_SMALL bytes unused_data() override;
 
     // L63: def another(self) -> Decoder:
-    SNK_SMALL ::snk::compression::_streams::Decoder* another() override;
+    ::snk::compression::_streams::Decoder* another() override;
 
     // L66: def follows(self, data: bytes, max_length: int) -> bytes | None:
     Optional<bytes> follows(bytes data, Int max_length) override;

@@ -371,55 +371,66 @@ Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any parse_constant,
         Any object_pairs_hook, dict<str, Any> kw)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_decode_2{"decode"};
-            SNK_ROOTS_IN(py::ctx(), s, cls, object_hook, parse_float, parse_int, parse_constant,
-                    object_pairs_hook, kw, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(s, cls, object_hook, parse_float, parse_int, parse_constant,
+                    object_pairs_hook, kw, (json::decoder::JSONDecodeError*) jsondecodeerror_1,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     if (s.startswith("﻿")) {
         // L315: raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
         //                             s, 0)
         json::decoder::JSONDecodeError* jsondecodeerror_1 =
                 py::init_rooted(py::make<json::decoder::JSONDecodeError>(),
-                "Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0);  SNK_CHECK(315);
+                "Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0);
+                SNK_KEEP(jsondecodeerror_1); SNK_CHECK_GC(315);
         SNK_RAISE(jsondecodeerror_1, 315);
     }
+            SNK_GC();
 
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() &&
             parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
         Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
-                SNK_CHECK(321);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(321);
         return tmp_1;
     }
+            SNK_GC();
     if (cls.is_none()) {
-        cls = py::box(&json::decoder::JSONDecoder::descriptor);  SNK_KEEP(cls);
+        cls = py::box(&json::decoder::JSONDecoder::descriptor);  SNK_KEEP(cls); SNK_GC();
     }
+            SNK_GC();
     if (!object_hook.is_none()) {
         kw.set("object_hook", object_hook);
     }
+            SNK_GC();
     if (!object_pairs_hook.is_none()) {
         kw.set("object_pairs_hook", object_pairs_hook);
     }
+            SNK_GC();
     if (!parse_float.is_none()) {
         kw.set("parse_float", parse_float);
     }
+            SNK_GC();
     if (!parse_int.is_none()) {
         kw.set("parse_int", parse_int);
     }
+            SNK_GC();
     if (!parse_constant.is_none()) {
         kw.set("parse_constant", parse_constant);
     }
+            SNK_GC();
     // L334: return cls(**kw).decode(s)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(334);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(334);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kw)});
-            SNK_KEEP(tmp_3); SNK_CHECK(334);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(334);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
             SNK_KEEP(tmp_4);
             SNK_DROP(cls, kw, object_hook, object_pairs_hook, parse_constant, parse_float);
-            SNK_DROP(parse_int, tmp_2, tmp_3); SNK_CHECK(334);
-    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_CHECK(334);
+            SNK_DROP(parse_int, tmp_2, tmp_3); SNK_CHECK_GC(334);
+    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});
+            SNK_KEEP(tmp_5); SNK_DROP(s, tmp_4); SNK_CHECK_GC(334);
     return tmp_5;
 }
 

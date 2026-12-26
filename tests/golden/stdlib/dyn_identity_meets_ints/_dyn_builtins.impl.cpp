@@ -24,12 +24,13 @@ namespace py = snakehead;
 using py::Any;
 
 // L45: def hash_(obj, /):
-SNK_SMALL Any snk_u_hash_(Any obj)
+Any snk_u_hash_(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(obj, (Any) tmp_1);
 
     // L46: return hash(obj)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {obj});  SNK_CHECK(46);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {obj});
+            SNK_KEEP(tmp_1); SNK_DROP(obj); SNK_CHECK_GC(46);
     return tmp_1;
 }
 

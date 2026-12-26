@@ -32,9 +32,9 @@ struct K : Object {
 
     SNK_SMALL void init_(Int x);
 
-    SNK_SMALL str repr_();
+    str repr_();
 
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     bool eq_(Any other);
 

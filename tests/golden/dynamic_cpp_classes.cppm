@@ -35,31 +35,31 @@ struct Money : Object {
     SNK_SMALL void init_(Any cents, str cur = "EUR");
 
     // L15: def __add__(self, other):
-    SNK_SMALL Money* operator+(Any other);
+    Money* operator+(Any other);
 
     // L20: def __radd__(self, other):
-    SNK_SMALL Money* snk_u_ZuZuradd_Zu(Any other);
+    Money* snk_u_ZuZuradd_Zu(Any other);
 
     // L23: def __sub__(self, other):
-    SNK_SMALL Money* operator-(Any other);
+    Money* operator-(Any other);
 
     // L26: def __neg__(self):
-    SNK_SMALL Money* snk_u_ZuZuneg_Zu();
+    Money* snk_u_ZuZuneg_Zu();
 
     // L29: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     // L32: def __lt__(self, other):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
+    bool snk_u_ZuZult_Zu(Any other);
 
     // L35: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L38: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     // L41: def __str__(self):
-    SNK_SMALL str str_();
+    str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
     Money* scaled(Any k, Any rounding = py::box(str("down")));
@@ -86,19 +86,19 @@ struct Bag : Object {
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L62: def __contains__(self, x):
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any x);
+    bool snk_u_ZuZucontains_Zu(Any x);
 
     // L65: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L68: def __setitem__(self, i, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any i, Any v);
+    void snk_u_ZuZusetitem_Zu(Any i, Any v);
 
     // L71: def __delitem__(self, i):
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any i);
+    void snk_u_ZuZudelitem_Zu(Any i);
 
     // L74: def __call__(self, x):
-    SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
+    Any snk_u_ZuZucall_Zu(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -132,7 +132,7 @@ struct Shape : Object {
     virtual Any area();
 
     // L96: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -143,7 +143,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Any area() override;
+    Any area() override;
 
     void trace_fields(py::Tracer& t) const;
 };

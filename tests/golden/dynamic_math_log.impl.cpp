@@ -28,7 +28,7 @@ constexpr const char* snk_file_ = "dynamic_math_log.py";
 // L7: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("show", 7, void);
+    SNK_DEF_RECURSIVE("show", 7, void);
     SNK_ROOTS(f, _dyn_a, (Any) a, (Any) held9, (Any) tmp_1, (Any) tmp_2, (Any) held9_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();

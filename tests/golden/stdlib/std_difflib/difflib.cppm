@@ -125,19 +125,19 @@ struct Match : Object {
     SNK_SMALL void init_(Int a, Int b, Int size);
 
     // L59: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+    Any snk_u_ZuZuiter_Zu();
 
     // L62: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L65: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L68: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     // L71: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L74: def __repr__(self):
     SNK_SMALL str repr_();
@@ -231,7 +231,7 @@ struct SequenceMatcher : Object {
     void init_(Any isjunk = Any(), Any a = py::box(str("")), Any b = py::box(str("")),
             bool autojunk = true);
 
-    SNK_SMALL void set_seqs(Any a, Any b);
+    void set_seqs(Any a, Any b);
 
     void set_seq1(Any a);
 
@@ -250,7 +250,7 @@ struct SequenceMatcher : Object {
 
     Any _opcodes();
 
-    SNK_SMALL Iterator<Any>* get_grouped_opcodes(Int n = 3);
+    Iterator<Any>* get_grouped_opcodes(Int n = 3);
 
     double ratio();
 
@@ -353,17 +353,17 @@ struct Differ : Object {
 
     SNK_SMALL void init_(Any linejunk = Any(), Any charjunk = Any());
 
-    SNK_SMALL Iterator<str>* compare(Any a, Any b);
+    Iterator<str>* compare(Any a, Any b);
 
-    SNK_SMALL Iterator<Any>* _dump(Any tag, Any x, Any lo, Any hi);
+    Iterator<Any>* _dump(Any tag, Any x, Any lo, Any hi);
 
-    SNK_SMALL Iterator<Any>* _plain_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    Iterator<Any>* _plain_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
 
-    SNK_SMALL Iterator<Any>* _fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    Iterator<Any>* _fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
 
-    SNK_SMALL Iterator<Any>* _fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    Iterator<Any>* _fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
 
-    SNK_SMALL Iterator<Any>* _qformat(Any aline, Any bline, Any atags, Any btags);
+    Iterator<Any>* _qformat(Any aline, Any bline, Any atags, Any btags);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1775,7 +1775,7 @@ struct HtmlDiff_Zuline_wrapper final : Generator<Any, py::NoneType, py::NoneType
 namespace snk::difflib {
 
 // L78: def _calculate_ratio(matches, length):
-SNK_SMALL Any _calculate_ratio(Any matches, Any length);
+Any _calculate_ratio(Any matches, Any length);
 
 }  // namespace snk::difflib
 
@@ -1876,7 +1876,7 @@ export namespace snk::difflib {
 // ?  -
 // + tree
 // + emu
-SNK_SMALL Iterator<str>* ndiff(Any a, Any b, Any linejunk, Any charjunk);
+Iterator<str>* ndiff(Any a, Any b, Any linejunk, Any charjunk);
 
 }  // namespace snk::difflib
 

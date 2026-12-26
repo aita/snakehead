@@ -95,7 +95,7 @@ struct methodcaller : Object {
     void init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs);
 
     // L356: def __call__(self, obj, /):
-    SNK_SMALL Any snk_u_ZuZucall_Zu(Any obj);
+    Any snk_u_ZuZucall_Zu(Any obj);
 
     // L359: def __repr__(self):
     str repr_();
@@ -165,7 +165,7 @@ SNK_SMALL Any truth(Any a);
 
 // L170: def abs(a, /):
 // Same as abs(a).
-SNK_SMALL Any abs(Any a);
+Any abs(Any a);
 
 // L175: def contains(a, b, /):
 // Same as b in a (note reversed operands).

@@ -26,7 +26,7 @@ constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
 // L7: def into(f):
 Any into(Any f)
 {
-    SNK_DEF("into", 7, Any);
+    SNK_DEF_RECURSIVE("into", 7, Any);
     SNK_ROOTS(f, (bytearray) b, (Any) tmp_1, (std::variant<bytes, str>) tmp_2);
 
     bytearray b = bytearray::of_count(9);  SNK_KEEP(b); SNK_CHECK_GC(8);
@@ -44,7 +44,7 @@ Any into(Any f)
 
 Any lambda_closure_0::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_1);
 
     // L15: struct.unpack(f, b"1234")
@@ -62,7 +62,7 @@ Any lambda_closure_0::operator()(Any f)
 
 Any lambda_closure_1::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1);
 
     // L15: struct.pack(f, 5)
@@ -79,7 +79,7 @@ Any lambda_closure_1::operator()(Any f)
 
 Any lambda_closure_2::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 15, Any);
     SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_from_1);
 
     // L15: struct.unpack_from(f, bytearray(b"12345678"), 1)
@@ -98,7 +98,7 @@ Any lambda_closure_2::operator()(Any f)
 
 Any lambda_closure_3::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 16, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 16, Any);
 
     // L16: list(struct.iter_unpack(f, b"12345678"))
     list<tuple_of<Any>> comp;
@@ -133,7 +133,7 @@ Any lambda_closure_3::operator()(Any f)
 
 Any lambda_closure_4::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 16, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 16, Any);
     SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj, (Any) tmp_1,
             (std::variant<bytes, str>) tmp_2, (::snk::struct_::Struct*) struct_1,
             (tuple_of<Any>) unpack_1);

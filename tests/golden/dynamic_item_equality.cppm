@@ -35,13 +35,13 @@ struct K : Object {
     SNK_SMALL void init_(Any x);
 
     // L10: def __repr__(self):
-    SNK_SMALL str repr_();
+    str repr_();
 
     // L13: def __hash__(self):
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     // L16: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

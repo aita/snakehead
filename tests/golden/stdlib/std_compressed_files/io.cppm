@@ -615,7 +615,7 @@ struct IOBase : Object {
 
     // L207: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(BaseException*);
+    bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1345,7 +1345,7 @@ struct TextIOWrapper : TextIOBase {
 
     str _line(Int size);
 
-    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu() override;
+    Iterator<str>* snk_u_ZuZuiter_Zu() override;
 
     str snk_u_ZuZunext_Zu() override;
 

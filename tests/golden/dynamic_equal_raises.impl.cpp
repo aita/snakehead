@@ -230,7 +230,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 54, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF_RECURSIVE("<lambda>", 54, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L54: {E(1), e}
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
@@ -242,7 +242,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS((Any) boolop, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF_RECURSIVE("<lambda>", 55, Any);  SNK_ROOTS((Any) boolop, (Any) tmp_2, (Any) tmp_3);
 
     // L55: iter(a) and e in iter(a)
     Any boolop = py::dyn::run(py::dyn::Op(49), "iter", {py::box(a)});
@@ -312,7 +312,7 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L62: len({deep})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {deep->value});
@@ -323,7 +323,7 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L62: len({deep: 1})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {deep->value, py::box(Int(1))});

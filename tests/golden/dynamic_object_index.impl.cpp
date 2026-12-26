@@ -79,7 +79,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 35, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 35, Any);
     SNK_ROOTS((Any) part_index, (Int) value_1, (Any) tmp_2, (Int) part_index_result, (str) item_1);
 
     // L35: "abc"[pick(1.5)]
@@ -103,7 +103,7 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 36, Any);
 
     // L36: [1, 2][pick(None)]
     list<Int> tmp_1 = list<Int>{1, 2};

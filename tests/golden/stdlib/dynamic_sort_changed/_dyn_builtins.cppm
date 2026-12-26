@@ -28,6 +28,6 @@ using py::Any;
 export namespace snk::_dyn_builtins {
 
 // L91: def ord_(c, /):
-SNK_SMALL Any ord_(Any c);
+Any ord_(Any c);
 
 }  // namespace snk::_dyn_builtins

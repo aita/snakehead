@@ -34,25 +34,26 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Opti
         py::ValueError, py::list, py::str;
 
 // L190: def __init__(self, encoder):
-SNK_SMALL void Writer_::init_(Any encoder)
+void Writer_::init_(Any encoder)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_check_circular_1{"check_circular"};
     static constinit const py::dyn::Site site_indent_text_1{"_indent_text"};
     this->encoder = py::stored<Any>(this, encoder);
-            SNK_ROOTS_IN(py::ctx(), this, encoder, (Any) tmp_1, (Any) value_1);
+            SNK_ROOTS(this, encoder, (Any) tmp_1, (Any) value_1, (Any) tmp_3);
     // L192: self.markers = {} if encoder.check_circular else None
     Any tmp_1 = py::dyn::is_exactly<JSONEncoder>(encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->check_circular
-            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_KEEP(tmp_1); SNK_CHECK(192);
+            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_KEEP(tmp_1); SNK_CHECK_GC(192);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(192);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_2) {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(192);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(192);
+        value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
     } else {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(tmp_1);
     this->markers = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
@@ -61,7 +62,7 @@ SNK_SMALL void Writer_::init_(Any encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->_indent_text()
             : py::dyn::callmethod(site_indent_text_1, encoder, {});  SNK_CHECK(193);
     this->indent = py::stored<Any>(this, tmp_4);
-    this->out_ = py::stored<Any>(this, py::box(list<Any>()));
+    this->out_ = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
 }
 
 // L196: def string(self, s):
@@ -94,20 +95,21 @@ SNK_SMALL Any Writer_::string(Any s)
 }
 
 // L199: def floatstr(self, o):
-SNK_SMALL Any Writer_::floatstr(Any o)
+Any Writer_::floatstr(Any o)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_allow_nan_1{"allow_nan"};
-            SNK_ROOTS_IN(py::ctx(), this, o);
+            SNK_ROOTS(this, o, (Any) tmp_2);
     // L200: return float_text(float(o), bool(self.encoder.allow_nan))
-    double tmp_1 = py::dyn::number_of(o);  SNK_CHECK(200);
+    double tmp_1 = py::dyn::number_of(o);  SNK_CHECK_GC(200);
     Any tmp_2 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(this->encoder)
             ? py::box(py::dyn::as_a<::snk::json::_encode::PlainEncoder>(this->encoder)->allow_nan)
             : py::dyn::is_exactly<JSONEncoder>(this->encoder)
             ? py::dyn::as_a<JSONEncoder>(this->encoder)->allow_nan
-            : py::dyn::getattr(site_allow_nan_1, this->encoder);  SNK_CHECK(200);
-    bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(200);
+            : py::dyn::getattr(site_allow_nan_1, this->encoder);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(200);
+    bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(200);
     str float_text_1 = ::snk::json::_encode::float_text(tmp_1, tmp_3);  SNK_CHECK(200);
     return py::box(float_text_1);
 }
@@ -115,17 +117,18 @@ SNK_SMALL Any Writer_::floatstr(Any o)
 // L202: def mark(self, o):
 Any Writer_::mark(Any o)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any markerid = py::dyn::unbound();  SNK_CHECK(203);  SNK_ROOTS_IN(py::ctx(), this, o, markerid);
+    Any markerid = py::dyn::unbound();  SNK_CHECK(203);  SNK_ROOTS(this, o, markerid);
     if (this->markers.is_none()) {
         return Any();
     }
-    markerid = py::dyn::run(py::dyn::Op(49), "id", {o});  SNK_KEEP(markerid); SNK_CHECK(205);
+            SNK_GC();
+    markerid = py::dyn::run(py::dyn::Op(49), "id", {o});  SNK_KEEP(markerid); SNK_CHECK_GC(205);
     // L206: if markerid in self.markers:
     //           raise ValueError("Circular reference detected")
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {markerid, this->markers}));
-            SNK_CHECK(206);
+            SNK_CHECK_GC(206);
     if (tmp_1) {
         // L207: raise ValueError("Circular reference detected")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Circular reference detected"))), 207);
@@ -734,6 +737,10 @@ bool JSONEncoder_iterencode::body_1(str& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(_dyn_chunk_178_8)) {
+            if (!SNK_POLLED()) {
+                tstate_1 = 0;
+                return false;
+            }
             chunk = _dyn_chunk_178_8;
             // L179: yield chunk
             tmp_3 = py::dyn::to_str(chunk);
@@ -781,15 +788,16 @@ bool JSONEncoder_iterencode::snk_h_step(str& out)
         tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         chunk = tmp_1;
         // L178: for chunk in self._chunks(o):
-        _chunks_1 = self->_chunks(o);  SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_chunks_1}));  SNK_LEAVE_PASS();
+        _chunks_1 = self->_chunks(o);  SNK_GC(); SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_chunks_1}));
+                SNK_GC(); SNK_LEAVE_PASS();
         generator_1 = tmp_2;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-                SNK_LEAVE_PASS();
+                SNK_GC(); SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -798,6 +806,12 @@ bool JSONEncoder_iterencode::snk_h_step(str& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool JSONEncoder_iterencode::snk_h_next(str& out)
 {
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
@@ -826,32 +840,36 @@ void JSONEncoder_iterencode::snk_h_release()
 void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, bool allow_nan,
         bool sort_keys, Any indent, Any separators, Any default_)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     Any item_separator = py::dyn::unbound();  SNK_CHECK(57);
     Any key_separator = py::dyn::unbound();  SNK_CHECK(57);
-            SNK_ROOTS_IN(py::ctx(), this, indent, separators, default_, item_separator,
-                    key_separator);
+            SNK_ROOTS(this, indent, separators, default_, item_separator, key_separator,
+                    (std::pair<Any, Any>) values_1);
 
-    this->skipkeys = py::stored<Any>(this, py::box(skipkeys));
-    this->ensure_ascii = py::stored<Any>(this, py::box(ensure_ascii));
-    this->check_circular = py::stored<Any>(this, py::box(check_circular));
-    this->allow_nan = py::stored<Any>(this, py::box(allow_nan));
-    this->sort_keys = py::stored<Any>(this, py::box(sort_keys));
+    this->skipkeys = py::stored<Any>(this, py::box(skipkeys));  SNK_GC();
+    this->ensure_ascii = py::stored<Any>(this, py::box(ensure_ascii));  SNK_GC();
+    this->check_circular = py::stored<Any>(this, py::box(check_circular));  SNK_GC();
+    this->allow_nan = py::stored<Any>(this, py::box(allow_nan));  SNK_GC();
+    this->sort_keys = py::stored<Any>(this, py::box(sort_keys));  SNK_GC();
     this->indent = py::stored<Any>(this, indent);
-    this->item_separator = py::stored<Any>(this, py::box(str(", ")));
-    this->key_separator = py::stored<Any>(this, py::box(str(": ")));
+    this->item_separator = py::stored<Any>(this, py::box(str(", ")));  SNK_GC();
+    this->key_separator = py::stored<Any>(this, py::box(str(": ")));  SNK_GC();
     if (!separators.is_none()) {
         // L108: item_separator, key_separator = separators
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(separators, 2));
-                SNK_CHECK(108);
+                SNK_KEEP(values_1); SNK_CHECK_GC(108);
         item_separator = values_1.first;  SNK_KEEP(item_separator);
-        key_separator = values_1.second;  SNK_KEEP(key_separator);
+        key_separator = values_1.second;  SNK_KEEP(key_separator); SNK_DROP(values_1);
         this->item_separator = py::stored<Any>(this, item_separator);
         this->key_separator = py::stored<Any>(this, key_separator);
-    } else if (!indent.is_none()) {
-        this->item_separator = py::stored<Any>(this, py::box(str(",")));
+    } else {
+        if (!indent.is_none()) {
+            this->item_separator = py::stored<Any>(this, py::box(str(",")));  SNK_GC();
+        }
+                SNK_GC();
     }
+            SNK_GC();
     this->_default = py::stored<Any>(this, default_);
 }
 
@@ -987,20 +1005,20 @@ Iterator<str>* JSONEncoder::iterencode(Any o, bool _one_shot)
 // L181: def _chunks(self, o):
 Any JSONEncoder::_chunks(Any o)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_out_1{"out"};
     Any writer = py::dyn::unbound();  SNK_CHECK(182);
-            SNK_ROOTS_IN(py::ctx(), this, o, writer, (Writer_*) _writer_1);
+            SNK_ROOTS(this, o, writer, (Writer_*) _writer_1);
     // L182: writer = _Writer(self)
     Writer_* _writer_1 = py::init_rooted(py::make<Writer_>(), py::box(this));
-            SNK_KEEP(_writer_1); SNK_CHECK(182);
-    writer = py::box(_writer_1);  SNK_KEEP(writer);
+            SNK_KEEP(_writer_1); SNK_CHECK_GC(182);
+    writer = py::box(_writer_1);  SNK_KEEP(writer); SNK_GC();
     static_cast<void>(py::dyn::is_exactly_plainly<Writer_>(writer)
             ? (py::dyn::as_a<Writer_>(writer)->value(o, py::box(Int(0))) , Any())
             : py::dyn::callmethod(site_value_1, writer, {o, py::box(Int(0))}));
-            SNK_KEEP(o); SNK_DROP(_writer_1); SNK_CHECK(183);
+            SNK_KEEP(o); SNK_DROP(_writer_1); SNK_CHECK_GC(183);
     // L184: return writer.out
     Any tmp_1 = py::dyn::is_exactly<Writer_>(writer) ? py::dyn::as_a<Writer_>(writer)->out_
             : py::dyn::getattr(site_out_1, writer);  SNK_CHECK(184);

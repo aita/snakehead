@@ -60,7 +60,7 @@ struct snk_h_type_T : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L29: def __lt__(self, o) -> bool:
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    bool snk_u_ZuZult_Zu(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -78,16 +78,16 @@ struct M : Object {
     SNK_SMALL void init_(Any n);
 
     // L59: def __eq__(self, o):
-    SNK_SMALL bool eq_(Any o);
+    bool eq_(Any o);
 
     // L64: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    bool snk_u_ZuZult_Zu(Any o);
 
     // L67: def __ne__(self, o):
-    SNK_SMALL bool ne_(Any o);
+    bool ne_(Any o);
 
     // L74: def __le__(self, o) -> bool:
-    SNK_SMALL bool snk_u_ZuZule_Zu(Any o);
+    bool snk_u_ZuZule_Zu(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -29,9 +29,9 @@ SNK_SMALL void U::init_(Int a, Int b)
 }
 
 // L8: def __hash__(self):
-SNK_SMALL Int U::hash_()
+Int U::hash_()
 {
-    SNK_DEF("__hash__", 8, Int);
+    SNK_DEF_RECURSIVE("__hash__", 8, Int);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L9: return hash((self.a, self.b))
@@ -43,9 +43,9 @@ SNK_SMALL Int U::hash_()
 }
 
 // L11: def __eq__(self, o):
-SNK_SMALL bool U::eq_(Any o)
+bool U::eq_(Any o)
 {
-    SNK_DEF("__eq__", 11, bool);
+    SNK_DEF_RECURSIVE("__eq__", 11, bool);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};

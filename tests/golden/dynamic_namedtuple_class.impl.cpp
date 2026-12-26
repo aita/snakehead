@@ -29,9 +29,9 @@ void Q::init_(Int a, str b)
 }
 
 // L8: NamedTuple
-SNK_SMALL Any Q::_make(Any iterable)
+Any Q::_make(Any iterable)
 {
-    SNK_DEF("_make", 8, Any);
+    SNK_DEF_RECURSIVE("_make", 8, Any);
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
@@ -90,7 +90,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 30, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L30: setattr(f, "nope", 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
@@ -100,7 +100,7 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L31: setattr(q, "nope", 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
@@ -141,7 +141,7 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 47, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L47: mk._make([1, "c"])
@@ -153,7 +153,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) _make_1);
+    SNK_DEF_RECURSIVE("<lambda>", 48, Any);  SNK_ROOTS((Any) _make_1);
 
     // L48: Q._make([1, "c"])
     Any _make_1 = py::class_object<Q>()->_make(
@@ -164,7 +164,7 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 49, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 49, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L49: mk._make([1])
@@ -175,7 +175,7 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 50, Any);
 
     static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L50: mk._make([1, 2, 3])
@@ -187,7 +187,7 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) _make_1, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 51, Any);  SNK_ROOTS((Any) _make_1, (Any) tmp_1);
 
     // L51: Q._make((5, "z"))._replace(a=6)
     Any _make_1 = py::class_object<Q>()->_make(

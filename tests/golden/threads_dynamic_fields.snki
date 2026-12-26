@@ -10,7 +10,7 @@ class Node: heap
   field s: str
   field xs: list[int]
   def __init__(v: Any) -> None: may raise RecursionError; may allocate; escapes v
-def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate; escapes o, k, bad
+def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes o, k, bad
 def main() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate

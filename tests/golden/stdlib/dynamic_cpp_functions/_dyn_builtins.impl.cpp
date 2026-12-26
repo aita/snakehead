@@ -24,12 +24,13 @@ namespace py = snakehead;
 using py::Any, py::Int;
 
 // L9: def abs_(x, /):
-SNK_SMALL Any abs_(Any x)
+Any abs_(Any x)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(x, (Any) tmp_1);
 
     // L10: return abs(x)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {x});  SNK_CHECK(10);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {x});
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(10);
     return tmp_1;
 }
 

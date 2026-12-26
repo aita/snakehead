@@ -39,7 +39,7 @@ struct snk_h_type_A : Object {
     SNK_SMALL Any step(Any d);
 
     // L17: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    Any operator+(Any o);
 
     // L20: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -62,7 +62,7 @@ struct snk_h_type_B : Object {
     SNK_SMALL Any step(Any d);
 
     // L32: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    Any operator+(Any o);
 
     // L35: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -87,7 +87,7 @@ struct snk_h_type_C : Object {
     SNK_SMALL Any step(Any d);
 
     // L51: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    Any operator+(Any o);
 
     // L54: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();

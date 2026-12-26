@@ -28,18 +28,18 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L9: def abs_(x, /):
-SNK_SMALL Any abs_(Any x);
+Any abs_(Any x);
 
 // L67: def len_(obj, /):
 SNK_SMALL Any len_(Any obj);
 
 // L71: def max_(*args, **kwds):
-SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L75: def min_(*args, **kwds):
-SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L120: def sum_(iterable, /, start=0):
-SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
+Any sum_(Any iterable, Any start = py::box(Int(0)));
 
 }  // namespace snk::_dyn_builtins

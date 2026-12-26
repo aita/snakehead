@@ -87,9 +87,9 @@ SNK_SMALL Any N::_make(Any iterable)
 }
 
 // L52: NamedTuple
-SNK_SMALL str N::repr_()
+str N::repr_()
 {
-    SNK_DEF("__repr__", 52, str);
+    SNK_DEF_RECURSIVE("__repr__", 52, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
     // L52: NamedTuple

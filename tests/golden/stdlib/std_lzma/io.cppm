@@ -1200,7 +1200,7 @@ struct TextIOWrapper : TextIOBase {
 
     str _line(Int size);
 
-    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu() override;
+    Iterator<str>* snk_u_ZuZuiter_Zu() override;
 
     str snk_u_ZuZunext_Zu() override;
 
