@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file _dyn_typing.cppm ../../stdlib/_dyn_typing.py
+28 6 class TypeVar:
+g 57
+58 6 class TypeVar:
+g 67
+68 6 class TypeVar:
+file _dyn_typing.impl.cpp ../../stdlib/_dyn_typing.py
+25 7 def __init__(self, name, *constraints, bound=None, covariant=False, contravariant=False, infer_variance=False, default=None):
+29 8 self.__name__ = name
+33 10 def __repr__(self):
+39 11 return "~" + self.__name__
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 57 def isinstance_(obj, class_or_tuple, /):
+35 58 if isinstance(class_or_tuple, tuple):
+40 59 return any([isinstance_(obj, c) for c in class_or_tuple])
+56 60 return isinstance(obj, class_or_tuple)
+file dynamic_type_union.cppm dynamic_type_union.py
+28 9 class P:
+file dynamic_type_union.impl.cpp dynamic_type_union.py
+28 13 def either(a, b):
+33 14 return a | b
+f 29 35 13 either
+38 17 def of(t, *args):
+44 18 return t[args if len(args) != 1 else args[0]]
+f 39 55 17 of
+58 21 def says(f, *args):
+64 22 try:
+66 23 print(f(*args))
+l 65 73
+74 25 print("TypeError:", e)
+l 74 75
+f 59 76 21 says
+79 4 from typing import TypeVar
+83 0 
+117 6 T = TypeVar("T")
+122 28 x = int | None
+128 29 print(x, x == (None | int), isinstance(3, x), isinstance("a", x), type(x), type(x).__name__)
+150 30 print(either(int, str), either(P, int), either(int, int), either(either(int, str), P), either(None, str), [either(str, float)])
+184 31 print(either(int, str) == either(str, int), either(int, str) == either(int, P), either(int, str) != int, int == either(int, str))
+221 32 print(hash(either(int, str)) == hash(either(str, int)), {either(int, str): "found"}[either(str, int)])
+252 33 print(isinstance(P(), either(P, int)), isinstance(P(), either(str, int)), isinstance(True, either(int, str)), issubclass(bool, either(str, int)))
+291 34 print(isinstance(2.5, (str, either(int, float))), issubclass(P, either(int, str)), callable(P))
+321 35 print(either(either(int, str), either(str, float)), either(int, T), either(of(list, T), int), of(dict, str, either(int, None)))
+356 36 print(of(list, int), of(tuple, int, str), of(tuple), type(of(list, int)), of(list, int) == of(list, int), of(set, P))
+401 37 says(isinstance, None, x)
+g 409
+410 37 says(isinstance, None, x)
+414 38 says(either, int, 3)
+g 420
+421 38 says(either, int, 3)
+426 39 says(either, "a", int)
+g 432
+433 39 says(either, "a", int)
+439 40 says(either, None, None)
+g 445
+446 40 says(either, None, None)
+449 41 says(isinstance, [1], of(list, int))
+g 457
+458 41 says(isinstance, [1], of(list, int))
+468 42 says(isinstance, 1, either(int, of(list, int)))
+g 476
+477 42 says(isinstance, 1, either(int, of(list, int)))
+490 43 says(isinstance, [1], either(int, of(list, int)))
+g 498
+499 43 says(isinstance, [1], either(int, of(list, int)))
+512 44 says(of, int, str)
+g 518
+519 44 says(of, int, str)
+f 80 545 1 <module>
+549 4 from typing import TypeVar

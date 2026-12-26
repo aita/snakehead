@@ -9,7 +9,6 @@
 module;
 
 #include <string_view>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_from_number;
@@ -25,25 +24,25 @@ using py::Any, py::Int, py::Object, py::tuple_of;
 
 export namespace snk::dynamic_from_number {
 
-// L7: class Index:
+// L5: class Index:
 struct Index : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L8: def __index__(self):
+    // L6: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L12: class Float:
+// L10: class Float:
 struct Float : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L13: def __float__(self):
+    // L11: def __float__(self):
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
     void trace_fields(py::Tracer& t) const;
@@ -53,7 +52,7 @@ inline Any x{};
 inline bool snk_h_set_x{};
 inline Any make{};
 
-// L17: def says(*args):
+// L15: def says(*args):
 void says(tuple_of<Any> _dyn_args);
 
 // The module variables that hold references: roots of the collector.
@@ -70,7 +69,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L4: from fractions import Fraction class Index:
+// L22: for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
 void snk_h_start();
 
 // the names of class Index for dynamic code (snakehead::dyn::ClassTable)

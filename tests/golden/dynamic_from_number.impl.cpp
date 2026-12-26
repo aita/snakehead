@@ -10,13 +10,11 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_from_number;
 
 import snakehead;
-import fractions;
 
 namespace snk::dynamic_from_number {
 
@@ -25,22 +23,22 @@ using py::Any, py::Exception, py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_from_number.py";
 
-// L8: def __index__(self):
+// L6: def __index__(self):
 SNK_SMALL Int Index::snk_u_ZuZuindex_Zu()
 {
     return 5;
 }
 
-// L13: def __float__(self):
+// L11: def __float__(self):
 SNK_SMALL double Float::snk_u_ZuZufloat_Zu()
 {
     return 2.5;
 }
 
-// L17: def says(*args):
+// L15: def says(*args):
 void says(tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("says", 17, void);
+    SNK_DEF("says", 15, void);
 
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
             SNK_ROOTS(_dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
@@ -48,24 +46,24 @@ void says(tuple_of<Any> _dyn_args)
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
-        // L19: print(repr(float.from_number(*args)))
+        // L17: print(repr(float.from_number(*args)))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
         Any tmp_2 = py::dyn::method_there(site_from_number_1, tmp_1);
-                SNK_KEEP(tmp_2); SNK_CHECK(19);
+                SNK_KEEP(tmp_2); SNK_CHECK(17);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
         Any tmp_5 = py::dyn::run(py::dyn::Op(36), "from_number/*", {tmp_2, tmp_3, tmp_4});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(17);
         str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_5}));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(19);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(19);
+                SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(17);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(17);
     } SNK_EXCEPT(Exception, e) {
-        // L21: print(type(e).__name__ + ":", e)
+        // L19: print(type(e).__name__ + ":", e)
         str print_arg0 = py::type_attr_name(py::type_of(e)) + ":";  SNK_KEEP(print_arg0); SNK_GC();
-        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(21);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 
@@ -77,17 +75,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
     static constinit const py::dyn::Site site_from_number_2{"from_number"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (::snk::fractions::Fraction*) fraction_1,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_14,
-                    (Any) tmp_15, (Any) held29, (Any) tmp_16, (Any) held29_2, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) held29_3);
-
-    ::snk::fractions::snk_h_init();  SNK_CHECK_GC(4);
-
-    // L24: for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), Fraction(1, 4), 10**400,
-    //         1 << 60, says]:
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_13,
+                    (Any) tmp_14, (Any) held27, (Any) tmp_15, (Any) held27_2, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) held27_3);
+    // L22: for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
     //          says(x)
+
     Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(true);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(2.5);  SNK_KEEP(tmp_3); SNK_GC();
@@ -97,14 +91,7 @@ void snk_h_top()
     Any tmp_7 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::box(py::make<Index>());  SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 = py::box(py::make<Float>());  SNK_KEEP(tmp_9); SNK_GC();
-    ::snk::fractions::Fraction* fraction_1 =
-            py::init_rooted(py::make<::snk::fractions::Fraction>(),
-            std::variant<::snk::fractions::Fraction*, ::snk::fractions::SupportsIntegerRatio_*,
-            double, Int, str>{std::in_place_index<3>, 1},
-            std::variant<::snk::fractions::Fraction*, Int, std::monostate>{std::in_place_index<1>,
-            4});  SNK_KEEP(fraction_1); SNK_CHECK_GC(24);
-    Any tmp_10 = py::box(fraction_1);  SNK_KEEP(tmp_10); SNK_GC();
-    Any tmp_11 =
+    Any tmp_10 =
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<45> k{&py::bigint::Big::gc_type,
@@ -114,9 +101,9 @@ void snk_h_top()
             196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(tmp_11); SNK_GC();
-    Any tmp_12 = py::box(Int(std::int64_t{1152921504606846976}));  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 =
+            SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::box(Int(std::int64_t{1152921504606846976}));  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_from_number::says>,
             fn<void(tuple_of<Any>)>>(dynamic_from_number::says,
             []() -> const py::dyn::FuncInfo* {
@@ -124,46 +111,46 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"says", ps, 1}; return &info; }(),
             [](const fn<void(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any(); f(a0_);
-            return Any(); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
+            return Any(); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(22);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
-                tmp_10, tmp_11, tmp_12, tmp_13};  SNK_KEEP(held);
+                tmp_10, tmp_11, tmp_12};  SNK_KEEP(held);
 
         for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
-            dynamic_from_number::x = x_item_1;  SNK_POLL(24);
+            dynamic_from_number::x = x_item_1;  SNK_POLL(22);
 
 
             dynamic_from_number::snk_h_set_x = true;
-            // L25: says(x)
+            // L23: says(x)
             Any x_1 = dynamic_from_number::x;  SNK_KEEP(x_1);
-            dynamic_from_number::says(tuple_of<Any>{x_1});  SNK_DROP(x_1); SNK_CHECK(25);
+            dynamic_from_number::says(tuple_of<Any>{x_1});  SNK_DROP(x_1); SNK_CHECK(23);
         }
     }
-    dynamic_from_number::says(tuple_of<Any>());  SNK_CHECK_GC(26);
-    dynamic_from_number::says(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_CHECK_GC(27);
-    // L28: make = float.from_number
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(28);
-    Any tmp_15 = py::dyn::getattr(site_from_number_1, tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK(28);
-    dynamic_from_number::make = py::stored_global<Any>(tmp_15);  SNK_CHECK(28);
-    // L29: print(make(3), hasattr(float, "from_number"), list(map(float.from_number, [1, 2])))
-    Any held29 = py::dyn::call(dynamic_from_number::make, {py::box(Int(3))});
-            SNK_KEEP(held29); SNK_CHECK_GC(29);
+    dynamic_from_number::says(tuple_of<Any>());  SNK_CHECK_GC(24);
+    dynamic_from_number::says(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_CHECK_GC(25);
+    // L26: make = float.from_number
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(26);
+    Any tmp_14 = py::dyn::getattr(site_from_number_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(26);
+    dynamic_from_number::make = py::stored_global<Any>(tmp_14);  SNK_CHECK(26);
+    // L27: print(make(3), hasattr(float, "from_number"), list(map(float.from_number, [1, 2])))
+    Any held27 = py::dyn::call(dynamic_from_number::make, {py::box(Int(3))});
+            SNK_KEEP(held27); SNK_CHECK_GC(27);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(27);
+    Any held27_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_15, py::box(str("from_number"))});
+            SNK_KEEP(held27_2); SNK_CHECK_GC(27);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(29);
-    Any held29_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_16, py::box(str("from_number"))});
-            SNK_KEEP(held29_2); SNK_CHECK_GC(29);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(29);
-    Any tmp_18 = py::dyn::getattr(site_from_number_2, tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK(29);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_18, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(29);
-    Any held29_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_19});
-            SNK_KEEP(held29_3);
-            SNK_DROP(fraction_1, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19); SNK_CHECK_GC(29);
-    py::print_in_turn(held29, held29_2, held29_3);
-            SNK_DROP(held29_2, held29_3, held29); SNK_CHECK_GC(29);
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(27);
+    Any tmp_17 = py::dyn::getattr(site_from_number_2, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(27);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "map",
+            {tmp_17, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(27);
+    Any held27_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_18});
+            SNK_KEEP(held27_3); SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2, held27_3);
+            SNK_DROP(held27_2, held27_3, held27); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dynamic_from_number.py's top): it runs once, at the first import of
@@ -186,12 +173,12 @@ void snk_h_init()
     }
 }
 
-// L4: from fractions import Fraction class Index:
+// L22: for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_from_number::snk_h_init();  SNK_CHECK(4);
+    dynamic_from_number::snk_h_init();  SNK_CHECK(22);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -1,0 +1,21 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 67 def len_(obj, /):
+32 68 return len(obj)
+file dynamic_method_names.cppm dynamic_method_names.py
+file dynamic_method_names.impl.cpp dynamic_method_names.py
+26 5 def cut(x):
+30 6 text = repr(x)
+32 7 at = text.find(" at 0x")
+33 8 return text if at < 0 else text[:at] + " at 0x"
+f 27 34 5 cut
+37 0 
+77 11 print(list.append.__qualname__, str.join.__qualname__, [].append.__qualname__, "a".join.__name__, list.append.__name__)
+104 12 for method in [[].append, "a".join, {}.get, {1}.add, list.append, str.join, dict.items, float.from_number, dict.fromkeys, "a".__len__]:
+137 13 print(cut(method), method.__qualname__)
+146 14 print({"f": [].append}["f"].__name__, cut([len, list.append]))
+g 157
+158 14 print({"f": [].append}["f"].__name__, cut([len, list.append]))
+f 38 169 1 <module>
+173 0 

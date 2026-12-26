@@ -1,0 +1,8 @@
+snakehead-interface 1
+module _dyn_typing (../../stdlib/_dyn_typing.py)
+imports 
+class TypeVar: heap
+  field __name__: Any
+  def __init__(name: Any, _dyn_constraints: tuple[Any, ...], bound: Any, covariant: Any, contravariant: Any, infer_variance: Any, default: Any) -> None: noalloc; escapes name
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface f5b50c3d65a5b2f848f489ea2d45a94f
