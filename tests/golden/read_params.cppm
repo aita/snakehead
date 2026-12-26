@@ -478,6 +478,7 @@ template <class K, class V> list<std::pair<V, K>> swapped(dict<K, V> d)
             comp.append(std::pair<V, K>{v, k});
         }
     }
+            SNK_CHECK(51);
     return comp;
 }
 

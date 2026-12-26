@@ -42,7 +42,7 @@ _Tee.__init__: noraise; noalloc
 _Tee.write: noraise; may allocate: line 297 calls a function value, which may do anything
 tee: may raise IndexError, KeyError; may allocate: line 304 allocates a _Tee object (it escapes: kept by a bound method at line 304)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -63,8 +63,8 @@ $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 [log_inject.py]
 Out.__init__: noraise; noalloc
 Out.write: noraise; may allocate: line 11 allocates a str
-main: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError; may allocate: line 19 allocates a Out object (it escapes: stored in a literal at line 19)
-short_texts: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError; may allocate: line 43 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 44)
+main: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError; may allocate: line 19 allocates a Out object (it escapes: stored in a literal at line 19)
+short_texts: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError; may allocate: line 43 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 44)
 ascii_only: may raise TypeError; may allocate: line 58 allocates a list
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 185)
 $start: may raise ValueError, IndexError, KeyError, RuntimeError, TypeError; may allocate: line 18 calls $init, which calls $init, which allocates a list (line 185)

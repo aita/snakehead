@@ -404,33 +404,33 @@ l 988 989
 1893 972 return result
 1898 974 def _keep_positive(self) -> "Counter[K]":
 1904 976 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-1917 977 del self._d[elem]
-1919 978 return self
-1924 980 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-1931 982 for elem, count in other._d.items():
-1935 983 self[elem] += count
-1940 982 for elem, count in other._d.items():
-1942 984 return self._keep_positive()
-1948 986 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-1955 988 for elem, count in other._d.items():
-1959 989 self[elem] -= count
-1964 988 for elem, count in other._d.items():
-1966 990 return self._keep_positive()
-1972 992 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-1979 994 for elem, other_count in other._d.items():
-1983 995 if other_count > self[elem]:
-1984 996 self[elem] = other_count
-1988 994 for elem, other_count in other._d.items():
-1990 997 return self._keep_positive()
-1996 999 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-2003 1001 for elem, count in self._d.items():
-2007 1002 if other[elem] < count:
-2008 1003 self[elem] = other[elem]
-2014 1004 return self._keep_positive()
-2018 824 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-2036 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
-2042 73 for _ in range(n):
-2055 74 b.append(a.pop())
+1918 977 del self._d[elem]
+1920 978 return self
+1925 980 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+1932 982 for elem, count in other._d.items():
+1936 983 self[elem] += count
+1941 982 for elem, count in other._d.items():
+1943 984 return self._keep_positive()
+1949 986 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+1956 988 for elem, count in other._d.items():
+1960 989 self[elem] -= count
+1965 988 for elem, count in other._d.items():
+1967 990 return self._keep_positive()
+1973 992 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+1980 994 for elem, other_count in other._d.items():
+1984 995 if other_count > self[elem]:
+1985 996 self[elem] = other_count
+1989 994 for elem, other_count in other._d.items():
+1991 997 return self._keep_positive()
+1997 999 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+2004 1001 for elem, count in self._d.items():
+2008 1002 if other[elem] < count:
+2009 1003 self[elem] = other[elem]
+2015 1004 return self._keep_positive()
+2019 824 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+2037 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
+2043 73 for _ in range(n):
+2056 74 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 53 37 def _size(n: int) -> int:
 57 39 if not -sys.maxsize - 1 <= n <= sys.maxsize:

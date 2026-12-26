@@ -1897,6 +1897,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
             }
         }
     }
+            SNK_CHECK(976);
     for (K elem : comp) {  SNK_KEEP(elem);
         this->_d.erase(elem);  SNK_CHECK(977);
     }

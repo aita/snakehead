@@ -67,43 +67,44 @@ g 213
 346 169 out: list[str] = []
 351 170 for k, v in vars(o).items():
 356 171 out.append(k)
-359 172 return out
-f 343 360 168 names_b
-363 175 def shape(o: B) -> str:
-367 177 case B(y=yy):
-371 178 return "y=" + yy
-373 180 return "no y"
-f 364 375 175 shape
-378 187 def show(name: str, o: B) -> None:
-383 188 y = o.y if hasattr(o, "y") else "-"
-393 189 by_name = getattr(o, ["y"][0], "?")
-397 190 print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
-413 191 print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
-f 379 431 187 show
-434 194 def main() -> None:
-447 195 show("override", SkipOverride())
-449 196 t: OverrideT = SkipOverride()
-451 197 print("override as T", t.y)
-454 198 a: NoDefault = SkipAdd()
-456 199 print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
-467 200 show("redeclare", SkipRedeclare())
-469 201 show("factory", SkipFactory())
-471 202 show("init=False", SkipInitFalse())
-473 203 show("level2", SkipLevel2())
-475 204 show("level3", SkipLevel3())
-477 205 show("plain", SkipPlain())
-479 206 show("over plain", SkipOverPlain())
-481 207 sb: B = SkipSlotsOverB()
-484 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
-496 209 s: Slots = SkipSlots()
-498 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
-502 211 o: Slots = SkipOverSlots()
-504 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
-528 213 g: Slots = SkipOverSlotsAgain()
-530 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
-540 215 r = SkipOverride()
-541 216 r.x = 1
-543 217 print(repr(r), names_b(r))
-547 218 r.y += "!"
-552 219 print(repr(r), names_b(r))
-f 435 556 194 main
+359 170 for k, v in vars(o).items():
+360 172 return out
+f 343 361 168 names_b
+364 175 def shape(o: B) -> str:
+368 177 case B(y=yy):
+372 178 return "y=" + yy
+374 180 return "no y"
+f 365 376 175 shape
+379 187 def show(name: str, o: B) -> None:
+384 188 y = o.y if hasattr(o, "y") else "-"
+394 189 by_name = getattr(o, ["y"][0], "?")
+398 190 print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
+414 191 print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
+f 380 432 187 show
+435 194 def main() -> None:
+448 195 show("override", SkipOverride())
+450 196 t: OverrideT = SkipOverride()
+452 197 print("override as T", t.y)
+455 198 a: NoDefault = SkipAdd()
+457 199 print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
+468 200 show("redeclare", SkipRedeclare())
+470 201 show("factory", SkipFactory())
+472 202 show("init=False", SkipInitFalse())
+474 203 show("level2", SkipLevel2())
+476 204 show("level3", SkipLevel3())
+478 205 show("plain", SkipPlain())
+480 206 show("over plain", SkipOverPlain())
+482 207 sb: B = SkipSlotsOverB()
+485 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
+497 209 s: Slots = SkipSlots()
+499 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
+503 211 o: Slots = SkipOverSlots()
+505 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
+529 213 g: Slots = SkipOverSlotsAgain()
+531 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
+541 215 r = SkipOverride()
+542 216 r.x = 1
+544 217 print(repr(r), names_b(r))
+548 218 r.y += "!"
+553 219 print(repr(r), names_b(r))
+f 436 557 194 main

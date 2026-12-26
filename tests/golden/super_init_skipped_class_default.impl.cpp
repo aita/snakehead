@@ -149,6 +149,7 @@ list<str> names(Pair* p)
             out_.append(k);
         }
     }
+            SNK_CHECK(28);
     return out_;
 }
 
@@ -199,6 +200,7 @@ list<str> pnames(Point* p)
             out_.append(k);
         }
     }
+            SNK_CHECK(72);
     return out_;
 }
 

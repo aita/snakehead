@@ -779,6 +779,7 @@ Any Pattern::groupindex()
         SNK_REQUIRE(names.item(name, item_1), 195);  SNK_KEEP(item_1);
         py::dyn::setitem(comp, snk_u, py::box(item_1));  SNK_DROP(snk_u); SNK_CHECK(195);
     }
+            SNK_CHECK(195);
     return comp;
 }
 

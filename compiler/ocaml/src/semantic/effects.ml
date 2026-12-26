@@ -825,11 +825,28 @@ let iterates_dict (x : expr) =
   | _, Call (Builtin { bk = DictView _; _ }, [ { ty = TDict _; _ } ], _) -> true
   | _ -> false
 
+(* Whether what the runtime does with a value of type [t] may run code of the program: a generator resumed, a function
+   called, a method of an object's (its text, a comparison, a hash, its length) *)
+let runs_code (t : ty) =
+  let rec holds = function
+    | TGen _ | TIter _ | TFunc _ | TAny | TVar _ -> true
+    | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> holds x
+    | TDict (k, v) | TDictView (_, k, v) -> holds k || holds v
+    | TTuple xs | TUnion xs -> List.exists holds xs
+    | _ -> false in
+  let written (m : meth) = String.starts_with ~prefix:"__" m.mname && m.mname <> "__init__" && not (is_default_text m) in
+  let rec below (c : cls) = List.exists written c.methods || List.exists below c.subclasses in
+  let rec above (c : cls) = List.exists written c.methods || (match c.base with Some b -> above (generic_of b) | None -> false) in
+  holds t || enum_texts t <> [] || List.exists (fun c -> not c.cbuiltin && (below c || above c)) (classes_in t)
+
 let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin { bk = DictSet | DelItem; _ }, _, _) -> true
    | Call (Builtin { info = { writes_receiver = true; _ }; _ }, { ty = TDict _; _ } :: _, _) -> true
    | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | Operator _ | CallValue _ -> true
+   | Call (Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ }, _, _) -> true   (* (dropped generators' cleanups) *)
+   | Call (Builtin { bk = Len; _ }, [ { ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TFrozenSet _; _ } ], _) -> false
+   | Call (Builtin _, _, _) | Format _ | Compare _ | Chain _ | Index _ | Truth _ | Arith _ -> List.exists (fun (y : expr) -> runs_code y.ty) (children x)
    | _ -> false)
   || List.exists writes_dict_expr (children x)
 
@@ -837,7 +854,10 @@ let rec may_write_dict body =
   List.exists (fun (s : stmt) ->
       List.exists writes_dict_expr (stmt_exprs s)
       (* (a yield lets the consumer run, and a loop over a generator its body) *)
-      || (match s.s with With _ | Yield _ | YieldFrom _ | Await _ | ForIter _ -> true | _ -> false)
+      || (match s.s with
+          | With _ | Yield _ | YieldFrom _ | Await _ | ForIter _ -> true
+          | Unpack _ | AugLocal _ | AugField _ | AugIndex _ | SetIndex _ -> List.exists (fun (x : expr) -> runs_code x.ty) (stmt_exprs s)
+          | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
 (* Whether the loop `for v in x: body` may find its dict changed: by its body, or by another thread *)

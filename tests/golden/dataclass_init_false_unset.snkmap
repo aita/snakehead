@@ -27,25 +27,26 @@ l 122 123
 124 34 keys: list[str] = []
 129 35 for k, val in vars(t).items():
 137 36 keys.append(k)
-140 37 print(keys)
-141 38 t.label = "z"
-143 39 keys2: list[str] = []
-146 40 for k, val in vars(t).items():
-154 41 keys2.append(k)
-158 42 print(keys2)
-159 43 t.tags = ["a", "b"]
-162 44 print(t.tags, repr(t))
-167 45 v = Temp(20.0)
-168 46 v.label = "z"
-170 47 v.tags = ["a", "b"]
-173 48 print(t == v)
-175 49 u = Temp(1.0)
-176 50 try:
-178 51 print(u == t)
-l 177 180
-181 53 print("eq:", e)
-l 181 182
-183 54 u.label = "z"
-185 55 u.tags = ["a", "b"]
-188 56 print(u == t, repr(u))
-f 87 191 23 main
+140 35 for k, val in vars(t).items():
+141 37 print(keys)
+142 38 t.label = "z"
+144 39 keys2: list[str] = []
+147 40 for k, val in vars(t).items():
+155 41 keys2.append(k)
+159 42 print(keys2)
+160 43 t.tags = ["a", "b"]
+163 44 print(t.tags, repr(t))
+168 45 v = Temp(20.0)
+169 46 v.label = "z"
+171 47 v.tags = ["a", "b"]
+174 48 print(t == v)
+176 49 u = Temp(1.0)
+177 50 try:
+179 51 print(u == t)
+l 178 181
+182 53 print("eq:", e)
+l 182 183
+184 54 u.label = "z"
+186 55 u.tags = ["a", "b"]
+189 56 print(u == t, repr(u))
+f 87 192 23 main

@@ -3497,126 +3497,126 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 746 192 def groupindex(self):
 752 194 names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else self._snk_of_b().groupindex
 771 195 return {name: names[name] for name in names}
-783 197 def _snk_of_str(self, string, m: re.Match[str] | None):
-788 198 return None if m is None else Match(self, string, m, None)
-800 200 def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
-805 201 return None if m is None else Match(self, string, None, m)
-818 203 def match(self, string, pos=0, endpos=_END):
-834 205 if self._snk_s is not None:
-837 206 return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
-853 207 return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
-866 209 def fullmatch(self, string, pos=0, endpos=_END):
-882 211 if self._snk_s is not None:
-885 212 return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
-902 213 return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos, endpos))
-917 215 def search(self, string, pos=0, endpos=_END):
-933 219 if self._snk_s is not None:
-936 220 return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
-952 221 return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
-967 223 def finditer(self, string, pos=0, endpos=_END):
-985 227 if self._snk_s is not None:
-988 228 return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
-1005 229 return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos, endpos))
-1017 231 def findall(self, string, pos=0, endpos=_END):
-1030 232 """Return a list of all non-overlapping matches of pattern in string."""
-1037 231 def findall(self, string, pos=0, endpos=_END):
-1043 233 out = []
-1050 234 for m in self.finditer(string, pos, endpos):
-1059 235 if self.groups <= 1:
-1062 236 out.append(m.group(self.groups) or m.string[:0])
-1081 238 out.append(m.groups(m.string[:0]))
-1096 239 return out
-1100 241 def split(self, string, maxsplit=0):
-1106 242 """Split string by the occurrences of pattern."""
-1115 243 out = []
-1122 244 if self._snk_s is not None:
-1126 245 for s in self._snk_s.split(_str(string), maxsplit):
-1139 246 out.append(s)
-1144 248 for b in self._snk_of_b().split(_bytes(string), maxsplit):
-1153 249 out.append(b)
-1156 250 return out
-1162 252 def sub(self, repl, string, count=0):
-1167 254 return self.subn(repl, string, count)[0]
-1173 256 def subn(self, repl, string, count=0):
-1186 257 """Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl."""
-1202 258 if not callable(repl):
-1207 259 if self._snk_s is not None:
-1210 260 return self._snk_s.subn(_str(repl), _str(string), count)
-1228 261 return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
-1240 262 out = []
-1241 263 last = n = 0
-1254 264 for m in self.finditer(string):
-1263 265 if count and n >= count:
-1267 266 break
-1272 267 if last < m.start():
-1276 268 out.append(string[last:m.start()])
-1284 269 item = repl(m)
-1285 270 if item is not None:
-1286 271 out.append(item)
-1288 272 last = m.end()
-1289 273 n += 1
-1294 274 if last < len(string):
-1298 275 out.append(string[last:])
-1304 276 return string[:0].join(out), n
-1312 278 def __eq__(self, other):
-1320 279 if not isinstance(other, Pattern):
-1322 280 return NotImplemented
-1329 281 if self is other:
-1332 282 return True
-1336 283 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1367 285 def __hash__(self):
-1373 286 return hash((self.flags, self.pattern))
-1383 288 def __repr__(self):
-1389 289 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1417 18 def _no_text(string, of_str):
-1421 20 if isinstance(string, str):
-1422 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1428 22 if of_str and isinstance(string, (bytes, bytearray)):
-1441 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1446 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1453 27 def _str(string) -> str:
-1458 28 if isinstance(string, str):
-1460 29 return string
-1465 30 raise _no_text(string, True)
-1475 33 def _bytes(string) -> bytes:
-1483 34 if isinstance(string, bytes):
-1488 35 return string
-1493 36 if isinstance(string, bytearray):
-1498 37 return bytes(string)
-1504 38 raise _no_text(string, False)
-1515 41 def _group(group):
-1519 43 if isinstance(group, (int, str)):
-1520 44 return group
-1523 45 raise IndexError("no such group")
-1531 296 def compile(pattern, flags: int = 0):
-1537 297 "Compile a regular expression pattern, returning a Pattern object."
-1542 298 if isinstance(pattern, Pattern):
-1543 299 if flags:
-1545 300 raise ValueError("cannot process flags argument with a compiled pattern")
-1548 301 return pattern
-1553 302 if not isinstance(pattern, (str, bytes)):
-1562 303 raise TypeError("first argument must be string or compiled pattern")
-1565 304 bits = flags
-1567 305 key = (type(pattern), pattern, bits)
-1571 306 p = _known.get(key)
-1572 307 if p is None:
-1575 308 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1600 309 if len(_known) >= _MAXCACHE:
-1603 310 _known.clear()
-1607 311 if not bits & 128:   # (DEBUG)
-1610 312 _known[key] = p
-1614 313 return p
-1618 12 import re
-1623 0 
-1634 15 _END = 9223372036854775807
-1637 203 def match(self, string, pos=0, endpos=_END):
-1639 209 def fullmatch(self, string, pos=0, endpos=_END):
-1641 215 def search(self, string, pos=0, endpos=_END):
-1643 223 def finditer(self, string, pos=0, endpos=_END):
-1645 231 def findall(self, string, pos=0, endpos=_END):
-1647 292 _MAXCACHE = 512
-1649 293 _known = {}
-1655 12 import re
+784 197 def _snk_of_str(self, string, m: re.Match[str] | None):
+789 198 return None if m is None else Match(self, string, m, None)
+801 200 def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
+806 201 return None if m is None else Match(self, string, None, m)
+819 203 def match(self, string, pos=0, endpos=_END):
+835 205 if self._snk_s is not None:
+838 206 return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
+854 207 return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
+867 209 def fullmatch(self, string, pos=0, endpos=_END):
+883 211 if self._snk_s is not None:
+886 212 return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
+903 213 return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos, endpos))
+918 215 def search(self, string, pos=0, endpos=_END):
+934 219 if self._snk_s is not None:
+937 220 return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
+953 221 return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
+968 223 def finditer(self, string, pos=0, endpos=_END):
+986 227 if self._snk_s is not None:
+989 228 return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
+1006 229 return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos, endpos))
+1018 231 def findall(self, string, pos=0, endpos=_END):
+1031 232 """Return a list of all non-overlapping matches of pattern in string."""
+1038 231 def findall(self, string, pos=0, endpos=_END):
+1044 233 out = []
+1051 234 for m in self.finditer(string, pos, endpos):
+1060 235 if self.groups <= 1:
+1063 236 out.append(m.group(self.groups) or m.string[:0])
+1082 238 out.append(m.groups(m.string[:0]))
+1097 239 return out
+1101 241 def split(self, string, maxsplit=0):
+1107 242 """Split string by the occurrences of pattern."""
+1116 243 out = []
+1123 244 if self._snk_s is not None:
+1127 245 for s in self._snk_s.split(_str(string), maxsplit):
+1140 246 out.append(s)
+1145 248 for b in self._snk_of_b().split(_bytes(string), maxsplit):
+1154 249 out.append(b)
+1157 250 return out
+1163 252 def sub(self, repl, string, count=0):
+1168 254 return self.subn(repl, string, count)[0]
+1174 256 def subn(self, repl, string, count=0):
+1187 257 """Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl."""
+1203 258 if not callable(repl):
+1208 259 if self._snk_s is not None:
+1211 260 return self._snk_s.subn(_str(repl), _str(string), count)
+1229 261 return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
+1241 262 out = []
+1242 263 last = n = 0
+1255 264 for m in self.finditer(string):
+1264 265 if count and n >= count:
+1268 266 break
+1273 267 if last < m.start():
+1277 268 out.append(string[last:m.start()])
+1285 269 item = repl(m)
+1286 270 if item is not None:
+1287 271 out.append(item)
+1289 272 last = m.end()
+1290 273 n += 1
+1295 274 if last < len(string):
+1299 275 out.append(string[last:])
+1305 276 return string[:0].join(out), n
+1313 278 def __eq__(self, other):
+1321 279 if not isinstance(other, Pattern):
+1323 280 return NotImplemented
+1330 281 if self is other:
+1333 282 return True
+1337 283 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
+1368 285 def __hash__(self):
+1374 286 return hash((self.flags, self.pattern))
+1384 288 def __repr__(self):
+1390 289 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1418 18 def _no_text(string, of_str):
+1422 20 if isinstance(string, str):
+1423 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1429 22 if of_str and isinstance(string, (bytes, bytearray)):
+1442 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1447 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1454 27 def _str(string) -> str:
+1459 28 if isinstance(string, str):
+1461 29 return string
+1466 30 raise _no_text(string, True)
+1476 33 def _bytes(string) -> bytes:
+1484 34 if isinstance(string, bytes):
+1489 35 return string
+1494 36 if isinstance(string, bytearray):
+1499 37 return bytes(string)
+1505 38 raise _no_text(string, False)
+1516 41 def _group(group):
+1520 43 if isinstance(group, (int, str)):
+1521 44 return group
+1524 45 raise IndexError("no such group")
+1532 296 def compile(pattern, flags: int = 0):
+1538 297 "Compile a regular expression pattern, returning a Pattern object."
+1543 298 if isinstance(pattern, Pattern):
+1544 299 if flags:
+1546 300 raise ValueError("cannot process flags argument with a compiled pattern")
+1549 301 return pattern
+1554 302 if not isinstance(pattern, (str, bytes)):
+1563 303 raise TypeError("first argument must be string or compiled pattern")
+1566 304 bits = flags
+1568 305 key = (type(pattern), pattern, bits)
+1572 306 p = _known.get(key)
+1573 307 if p is None:
+1576 308 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1601 309 if len(_known) >= _MAXCACHE:
+1604 310 _known.clear()
+1608 311 if not bits & 128:   # (DEBUG)
+1611 312 _known[key] = p
+1615 313 return p
+1619 12 import re
+1624 0 
+1635 15 _END = 9223372036854775807
+1638 203 def match(self, string, pos=0, endpos=_END):
+1640 209 def fullmatch(self, string, pos=0, endpos=_END):
+1642 215 def search(self, string, pos=0, endpos=_END):
+1644 223 def finditer(self, string, pos=0, endpos=_END):
+1646 231 def findall(self, string, pos=0, endpos=_END):
+1648 292 _MAXCACHE = 512
+1650 293 _known = {}
+1656 12 import re
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 46 870 class deque:
 145 842 def _deque_items(d, state):
