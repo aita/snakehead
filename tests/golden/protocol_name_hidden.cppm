@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_name_hidden;
@@ -129,7 +130,7 @@ struct Sq : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int Shape{};
+    std::int64_t Shape{};
 
     // L22: def __init__(self) -> None:
     SNK_SMALL void init_();

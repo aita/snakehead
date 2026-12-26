@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -44,7 +45,7 @@ struct Bag : Object {
 struct Rope : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int pad{};
+    std::int64_t pad{};
     str text{};
     str unit{};
 

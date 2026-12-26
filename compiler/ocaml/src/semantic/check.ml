@@ -514,8 +514,8 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
   match e.desc with
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written e.loc) -> check_display fs ~expected:TAny e
-  | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
-    when expected = None && mixed_now () && not !any_display -> (
+  | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.Call _
+    when expected = None && mixed_now () && not !any_display && (match e.desc with A.Call (f, args, kws) -> comprehension_call fs f args kws | _ -> true) -> (
     (* a display whose parts have no one type holds Anys *)
     let rec functions = function
       | TFunc _ -> true
@@ -530,6 +530,13 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
       any_display := true;
       Fun.protect ~finally:(fun () -> any_display := false) (fun () -> check_display fs e))
   | _ -> check_display fs ?expected e
+
+(* set(x for x in xs) and dict((k, v) for ...): each value put in as it comes, the comprehension of a set or a dict *)
+and comprehension_call fs (f : A.expr) (args : A.expr list) kws =
+  match f.desc, args with
+  | A.Name (("set" | "dict") as n), [ { desc = A.GeneratorExp (x, _); _ } ] when kws = [] && builtin_name fs n ->
+    n = "set" || (match x.desc with A.Tuple [ k; v ] -> not_starred k && not_starred v | _ -> false)
+  | _ -> false
 
 and check_display fs ?expected (e : A.expr) : expr =
   let loc = e.loc in

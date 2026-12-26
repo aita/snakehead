@@ -21,6 +21,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/ocaml/src/semantic/untyped.ml` | the warnings of the tag `untyped`: the names of dynamic code that inference leaves open, by their causes (`Anys.causes`), read after the checks and only when asked for |
 | `compiler/ocaml/src/semantic/unchecked.ml`, `tested.ml` | the warnings of the tag `unchecked-any`: the operations on an `Any` in the checked program, and where a tree has tested a name's type |
+| `compiler/ocaml/src/semantic/field_ranges.ml` | the int fields whose every value is a small int (62 bits), over the whole program (`docs/design/program-ranges.md`) |
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
@@ -232,10 +233,13 @@ python tests/corpus_test.py --assert-ranges         # the same with every range 
                                                     # (snakehead build --assert-ranges): the range rules' soundness test; --assert-wrapping:
                                                     # so with ints that wrap (--no-bigint), and no output is compared
 python tests/corpus_test.py --no-opt                # the same without the rewrites of the HIR (docs/design/hir-opt.md)
+python tests/corpus_test.py --hash-seed N           # both sides with another seed of the hashes of strs than 0
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
-                                                    # freeing's test: a value read after it was given back shows)
+                                                    # freeing's test: a value read after it was given back shows): of use with
+                                                    # --release, as the dev profile's debug checks fill them anyway
+python tests/planted_test.py                        # --store-entry and --assert-ranges in one build: each finds a fault planted for it
 python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
                                                     # not a pass or fail (docs/cpython-survey.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
@@ -265,6 +269,7 @@ python tests/escapes_test.py [--update]             # tests/escapes: where each 
 python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object handed on in every way there is: what is said to live in a frame
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/types_lost.py [--suites]                # the programs without hints that lose every type for one error, and the error; checks_test holds the list
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
@@ -291,12 +296,14 @@ python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--rele
                                                     # tests/model: random operations on strs, ints, floats, bytes, containers and object graphs,
                                                     # by CPython and by a build of the same program; a difference is reduced to the steps it needs
 python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
+python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
 python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
+python tests/hash_seed_test.py [--cc gcc] [--no-vm]  # the secret of the hashes: SNAKEHEAD_HASH_SEED against PYTHONHASHSEED, a bad value, children, threads, --hash-seed
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
@@ -337,7 +344,7 @@ python tests/docs_test.py                           # the documentation: every p
 python tests/docs_examples_test.py [--build]        # the programs of docs/examples/ on CPython and the VM (--build: compiled
                                                     # too), and the pages' blocks against their files
 python tests/formal_test.py                         # snakehead-formal's checks on the test programs
-python tests/cpython_lib_test.py [MODULE...]        # CPython's own tests of the modules in stdlib/
+python tests/cpython_lib_test.py [MODULE...] [--listed]  # CPython's own tests of the modules in stdlib/ (--listed: those said not to pass too)
 python tests/gc_mini_test.py                        # the mini collector's own tests (runtime/tests/gc_mini)
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
@@ -357,7 +364,7 @@ stages:
 1. **Before a change is handed on**: the tests it can concern, `python tests/affected.py --run`.
 2. **At each merge**: a short check of the result: `dune build`, `golden_test`, `vm_test`, `rejects_test`,
    `fmt_test`, `spdx_test` and `mypy_test`.
-3. **For a batch of merges, and before each release**: the CI's full set (below). It alone covers the other
+3. **After that the CI** (below): a part on each push, the rest by night, and all of it before a release. It alone covers the other
    toolchains, the module form, the release profile, the sanitizers and the stress modes.
 
 ```
@@ -404,28 +411,38 @@ python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-
 python .github/ci/ci.py run runtime-clang --repeat 20
 ```
 
-- **When it runs.** A push to `0.2` or `0.3`, and the nightly schedule, run the full set. A push to
-  another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
-  the runtime's tests, the corpus and the expected stops with clang in the header form, the build
-  cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
-  hand only for a workflow the default branch has.
-- **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
-  (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
-  does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
-  `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
-  summary says how many did.
-- **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
+- **When it runs** (docs/design/ci.md). `push`, on every push to `0.3` or `0.4` without `[skip ci]`: the front end, the formal checks,
+  the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
+  `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
+  changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
+  of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  at once. A push to another branch runs nothing unless its last commit asks.
+- **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
+  start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
+  `bash .github/ci/night.sh` (`--dry-run` says what it would start).
+- **Choosing the jobs, and repeating them.** A line of the pushed commit's message, `CI-Jobs: push`, or names of jobs and patterns:
+  `CI-Jobs: runtime-* corpus-clang-stress x20`; on `0.3` and `0.4` only a set. A run by hand takes the same words. A repeated job
+  fails if one run fails, and its summary says how many did.
+- **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
+  only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
+- **Results that carry over** (ci.py, "results that carry over"). On a push and for a release a job's part does not run where one with the same key passed
+  in the last 14 days. The key is a digest of the commit's files but those that `UNSEEN` says the job cannot see (a new file is in every key), its commands and
+  the runner's image. In the corpus jobs that do run, a program is left out whose own key has passed: its files, the C++ this compiler generates for it
+  (`corpus_test.py --record`, `--passed`), and all that `UNSEEN_BY_PROGRAMS` does not name. A key that has failed too is carried only after a run of
+  the job with `x20` that passed. The nights and `full` carry nothing, and name what failed though its key had passed: either it is flaky, or the key misses an
+  input. `python .github/ci/ci.py verify "ubuntu24 VERSION" "win22 VERSION"` says for the commit at hand where each job has passed.
+- **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
-- **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test
-  program (`formal`, which needs no Rocq), and builds the proofs with Rocq (`proofs`:
+- **The proofs** (`formal/README.md`): each push runs the checks extracted from them on every test
+  program (`formal-corpus`, `formal-hint-free`, which need no Rocq), and each night builds the proofs with Rocq (`proofs`:
   `tests/formal_proofs_test.py`; the exact version is in `ci.yml`). The checks are an executable of
   their own, `snakehead-formal`: the compiler's job builds and tests the compiler with its own
   dependencies first, then installs zarith and builds this one.
-- **What is cached**: the opam switch, the switch with Rocq and Emscripten's SDK, each keyed on its version. Snakehead's
+- **What is cached**: the opam switch (`compiler`'s, with and without zarith), the switch with Rocq and Emscripten's SDK, each keyed on its version. Snakehead's
   own build cache is not kept from one job to another: a stale entry would hide a fault.
 - **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
   `tests/modules/shadow_math` fails under one that has it as an extension module.

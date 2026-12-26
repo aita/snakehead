@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "int_big_conversions.py";
 // L6: def big(n: int) -> int:
 SNK_SMALL Int big(Int n)
 {
-    return (-std::int64_t{9223372036854775807} - 1) - n;
+    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n;
 }
 
 // L10: def huge() -> int:

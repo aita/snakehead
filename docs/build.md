@@ -469,13 +469,12 @@ The header form is the default ("The header form", above). Three changes came wi
   `runtime/src/*.cpp` and the collector's `gc.cpp`; module form: the runtime module) are compiled
   once per toolchain, profile, debug information and `SNAKEHEAD_CLANG_FLAGS`, keyed also by the
   runtime's path and newest file and by this Snakehead executable's digest, and copied into a
-  build directory that has none (`Build.runtime_cache_dir`; not with MSVC). Every file is written beside and
+  build directory that has none (`Build.runtime_cache_dir`; with MSVC the header form alone). Every file is written beside and
   renamed into place, so a build that stops halfway publishes nothing the next one trusts; a
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
   simply compile twice and publish equal files.
-- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form with
-  clang or GCC): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
+- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
   is compiled from there, so that its debug information does not name one program's build directory. The
   C++ of most standard modules is the same in every program, so a second program compiles its own
   files alone; the key holds all of the C++ and every option an object is keyed by.
@@ -486,11 +485,17 @@ The header form is the default ("The header form", above). Three changes came wi
   something is put in, at most once a day, entries no build used for 14 days go, then the least recently used
   past 1 GB; none used within a day goes. A build that finds its entry gone makes it again, the
   precompiled header too, which clang refuses once the header it was made from is another file.
+- **MSVC's precompiled header** is a pair, the header and an object that holds its debug information, and each program is
+  linked with the object. The linker takes a unit's debug information only from the object of the very compile whose
+  header the unit used. So each pair has a signature (`snakehead-pch.pch.made`), which is in the keys of the units that used it; a
+  pair is put into the cache and taken from it under a lock; and a standard module's object, which other programs
+  link, is compiled without it. The header form's debug information is in the objects (`/Z7`), as units compiled at once cannot
+  write the header's PDB, and an object of the cache would name another directory's.
 - **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
   built stays up to date.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
-  `snakehead/class/class.hpp`, about 9,000 lines; one clang `-include-pch` of them, cached by the
+  `snakehead/class/class.hpp`, about 9,000 lines; one precompiled header of them (clang's `-include-pch`, MSVC's `/Yu`), cached by the
   same key as the runtime plus the project's defines (`SNAKEHEAD_DEBUG`,
   `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
   is built with exactly the flags and include directories of the units, so the preprocessed

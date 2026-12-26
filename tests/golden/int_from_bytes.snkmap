@@ -21,17 +21,17 @@ f 34 39 11 order
 97 21 int.from_bytes(b, "big", signed=True),
 98 22 int.from_bytes(b, byteorder="little", signed=True),
 103 24 print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
-112 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
-117 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
-134 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
-139 28 try:
-141 29 print(int.from_bytes([1, 256], "big"))
-l 140 144
-146 31 print(e)
-l 145 148
-149 32 header = b"\x00\x00\x01\x02rest"
-151 33 size = int.from_bytes(header[:4], "big")
-161 34 print(size, size + 1, list(range(size))[-1])
-f 43 189 16 main
-192 37 main()
-f 193 197 1 <module>
+114 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
+120 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
+137 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
+142 28 try:
+144 29 print(int.from_bytes([1, 256], "big"))
+l 143 148
+150 31 print(e)
+l 149 152
+153 32 header = b"\x00\x00\x01\x02rest"
+155 33 size = int.from_bytes(header[:4], "big")
+166 34 print(size, size + 1, list(range(size))[-1])
+f 43 194 16 main
+197 37 main()
+f 198 202 1 <module>

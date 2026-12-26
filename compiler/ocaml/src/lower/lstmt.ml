@@ -287,61 +287,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | Some i -> proven ~line:s.sloc.line i.range (to64 c k) (as_int_k c k)
       | None -> to64 c k in
     split pre [ (if decl then C.s (C.Decl (var_ty v, v.cname_, C.Eq c)) else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), c)))) ]
-  | AugLocal (v, (Syntax.Ast.(FloorDiv | Mod | LShift | RShift | Pow) as op), x) when v.raw ->
-    (* v //= x, %=, <<=, >>=, **= of a std::int64_t local (C9b), the result proven 64-bit:
-       snakehead::floordiv64 and the rest where x is proven a machine integer too, else the
-       operation on snakehead::Int (x may pass 64 bits: h %= 10**30); the form that raises where
-       x may be zero or a negative count, tested into a temporary before the store. With
-       --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
-    let pre, c, k = lexpr_k fx sx x in
-    let c = proven_operand op x c in
-    let target = C.Id (var_id v) in
-    let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
-        let o = fresh fx "old" in
-        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
-      end else (pre, target) in
-    let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
-    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
-    let range = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
-      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None -> Some r
-      | _ -> None in
-    let machine = range = None && machine64 fx.place x in
-    let f, args, ty =
-      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], raw_int ())
-      else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
-    let result r = match range with
-      | Some rg -> proven ~line:s.sloc.line rg target r
-      | None -> if machine then r else C.Call (C.Dot (r, "value"), []) in
-    if tested then begin
-      let t = fresh_temp fx "r" in
-      split pre [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ]));
-                  C.s (C.ExprS (C.Bin ("=", target, result (C.Id t)))) ]
-    end else
-      let value = match (machine, op, args) with
-        | false, Syntax.Ast.Mod, [ a; b ] -> C.Bin ("%", a, b)   (* Int's operator% *)
-        | _ -> C.Call (C.Id f, args) in
-      split pre [ C.s (C.ExprS (C.Bin ("=", target, result value))) ]
-  | AugLocal (v, op, x) when v.raw ->
-    (* v op= x of a std::int64_t local (C9b): + - * & | ^, whose result I2 proves 64-bit; x as a
-       machine integer where it is proven one, else the operation on snakehead::Int *)
-    let pre, c, k = lexpr_k fx sx x in
-    let target = C.Id (var_id v) in
-    let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
-    let pre, old = if reorder then begin
-        let o = fresh fx "old" in
-        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
-      end else (pre, target) in
-    let value =
-      if (not reorder) && (k <> KInt || machine64 fx.place x) then None
-      else if k <> KInt && reorder then Some (C.Bin (binop_text op, old, c))
-      else Some (C.Call (C.Dot (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), c), "value"), [])) in
-    let checked = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
-      | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None ->
-        Some (proven ~line:s.sloc.line r target (C.Bin (binop_text op, C.Call (C.Id "snakehead::Int", [ old ]), as_int_k c k)))
-      | _ -> None in
-    (match (checked, value) with
-     | Some value, _ | None, Some value -> split pre [ C.s (C.ExprS (C.Bin ("=", target, value))) ]
-     | None, None -> split pre [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ])
+  | AugLocal (v, op, x) when v.raw -> aug_machine fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] split
   | Assign (_, { e = Local w; _ }) when Eager.is_move s ->
     (* v = w that moves w's value (Eager): the assignment, then w reset to the small word 0, so
        that w's next assignment gives back nothing *)
@@ -404,14 +350,18 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | C.NoInit -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id (cty v.vty), []))))
     in
     split pre (main :: (if raises_call x then [ check_stmt fx sx ] else []))
-  | SetField (obj, _, f, x) ->
+  | SetField (obj, c, f, x) ->
     let pre, xs = seq_k fx sx [ (x, "", false); (obj, "", false) ] in
-    let cx, co = (fst (int_value fx.place x (List.nth xs 0)), fst (List.nth xs 1)) in
+    let machine = Semantic.Field_ranges.range c f in
+    let cx, co = (match (machine, List.nth xs 0) with
+        | Some r, (cx, k) -> proven ~line:s.sloc.line r (to64 cx k) (as_int_k cx k)
+        | None, x' -> fst (int_value fx.place x x')), fst (List.nth xs 1) in
+    let references = machine = None && holds_references f.fty in
     let target = field_cpp ~write:true fx co obj f in
     (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
        store entry (snakehead::stored): the holder, an object's address or the field's *)
     let own = Semantic.Thread_types.own_field obj.ty f in
-    let cx = if own then cx else if (not (is_member_field f.fty)) && barrier_needed f.fty cx then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
+    let cx = if own || machine <> None then cx else if (not (is_member_field f.fty)) && barrier_needed f.fty cx then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
     (* in an __init__, a field of self without a set bit: its first write stamps it in the
        object's order of first assignments, where the class keeps one (Semantic.Unset) *)
     let target = match (obj.e, fx.self_cls) with
@@ -422,8 +372,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> target in
     let holder = match field_holder obj co target with
       | C.Un ("&", _) -> None
-      | h -> if holds_references f.fty && rereadable h then Some h else None in
-    split pre [ C.s (if own then stores_own f.fty target cx else stores ?holder ~refs:(holds_references f.fty) target cx) ]
+      | h -> if references && rereadable h then Some h else None in
+    split pre [ C.s (if own && references then stores_own f.fty target cx else if own then C.ExprS (C.Bin ("=", target, cx)) else stores ?holder ~refs:references target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -462,6 +412,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     aug fx sx s ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) ->
     aug fx sx s (if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] split
+  | AugField (obj, c, f, op, x) when Semantic.Field_ranges.is_machine c f ->
+    let target_h = mk (Field (obj, c, f)) f.fty s.sloc in
+    let pre, co, ko = lexpr_k fx sx obj in
+    let pre', co = if rereadable co then ([], co) else once fx obj ko co in
+    let test = if Semantic.Effects.checked obj f then [ require_stmt fx sx (field_test co obj f) ] else [] in
+    let atomic = Syntax.Threads.atomic_fields () && not (Semantic.Thread_types.own_field obj.ty f) in
+    let target = if atomic then field_cpp ~write:true fx co obj f else field_cpp ~update:true fx co obj f in
+    let read = if atomic then Some (field_read fx co obj f) else None in
+    let write = if atomic then Some (stores target) else None in
+    aug_machine fx sx ?read ?write s target target_h op x (pre @ pre' @ test) split
   | AugField (obj, c, f, op, x) ->
     let target_h = mk (Field (obj, c, f)) f.fty s.sloc in
     let pre, co, ko = lexpr_k fx sx obj in
@@ -854,6 +814,53 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | Try _ -> lguard fx sx s
   | With (m, v, enter, exit_, b) when fx.gen <> None && has_yield b -> lgen_with fx sx s m v enter exit_ b
   | With _ -> lguard fx sx s
+
+(* t op= x of a std::int64_t (C9b), a local or a field, whose result I2 proves 64-bit: in machine arithmetic where x
+   is proven a machine integer too, else on snakehead::Int (x may pass 64 bits: h %= 10**30). // % << >> ** take
+   snakehead::floordiv64 and the rest, or the form that raises where x may be zero or a negative count, tested into a
+   temporary before the store. With --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven).
+   [read], [write]: as aug's *)
+and aug_machine fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
+  let pre, c, k = lexpr_k fx sx x in
+  let source = Option.value read ~default:target in
+  let assign v = match write with Some w -> C.s (w v) | None -> C.s (C.ExprS (C.Bin ("=", target, v))) in
+  let reorder = aug_reorder target_h x in
+  let before, old =
+    if reorder then
+      let o = fresh fx "old" in
+      (pre_target @ (C.s (C.Decl (raw_int (), o, C.Eq source)) :: pre), C.Id o)
+    else (pre_target @ pre, source) in
+  let range = match Semantic.Ranges.aug (Lazy.force fx.place.ranges) s with
+    | Some r when !Syntax.Int_mode.assert_ranges && proven_bounds r <> None -> Some r
+    | _ -> None in
+  let checked v = Option.map (fun r -> proven ~line:s.sloc.line r target v) range in
+  let exact = C.Call (C.Id "snakehead::Int", [ old ]) in
+  match op with
+  | Syntax.Ast.(FloorDiv | Mod | LShift | RShift | Pow) ->
+    let c = proven_operand op x c in
+    let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
+    let machine = range = None && machine64 fx.place x in
+    let f, args, ty =
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], raw_int ())
+      else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ exact; as_int_k c k ], "snakehead::Int") in
+    let result r = match checked r with
+      | Some v -> v
+      | None -> if machine then r else C.Call (C.Dot (r, "value"), []) in
+    if Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] then
+      let t = fresh_temp fx "r" in
+      split before [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])); assign (result (C.Id t)) ]
+    else
+      let value = match (machine, op, args) with
+        | false, Mod, [ a; b ] -> C.Bin ("%", a, b)   (* Int's operator% *)
+        | _ -> C.Call (C.Id f, args) in
+      split before [ assign (result value) ]
+  | _ ->
+    let machine = k <> KInt || machine64 fx.place x in
+    match checked (C.Bin (binop_text op, exact, as_int_k c k)) with
+    | Some v -> split before [ assign v ]
+    | None when machine && not reorder && write = None -> split before [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, to64 c k))) ]
+    | None when machine -> split before [ assign (C.Bin (binop_text op, old, to64 c k)) ]
+    | None -> split before [ assign (C.Call (C.Dot (C.Bin (binop_text op, exact, c), "value"), [])) ]
 
 (* x op= v, keeping Python's order: the target is read before the value is
    evaluated, which matters when the value writes the heap. *)

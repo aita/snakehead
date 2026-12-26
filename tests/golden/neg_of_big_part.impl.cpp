@@ -50,7 +50,8 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()) * n, Int(1))),
-            py::own::neg((-std::int64_t{9223372036854775807} - 1) - n));  SNK_CHECK_GC(8);
+            py::own::neg(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n));
+            SNK_CHECK_GC(8);
     py::print(
             py::own::floordiv<1>(py::own::neg(n -
             (
@@ -59,7 +60,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) + n,
-            py::own::neg(std::int64_t{9223372036854775807} + n),
+            py::own::neg(py::int_constant<std::int64_t{9223372036854775807}>() + n),
             list<Int>{
             py::own::neg(
             (

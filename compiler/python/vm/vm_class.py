@@ -232,9 +232,21 @@ def carries_attrs(g: Gen, c: Cls) -> bool:
     k: Cls | None = c
     while k is not None and not k.builtin:
         o = generic_of(k)
-        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k):
+        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k) and has_dict(k):
             return True
         k = k.base
+    return False
+
+
+def has_dict(c: Cls) -> bool:
+    """Whether an object of c has a __dict__: a class above it, or it, says no slots (a Protocol and abc's ABC do)."""
+    k: Cls | None = c
+    while k is not None:
+        g = generic_of(k)
+        bare = g.kind == "protocol" or (g.name == "ABC" and g.module == "abc")
+        if g.host or g.builtin or not (g.dslots or bare):
+            return True
+        k = g.base
     return False
 
 
@@ -440,7 +452,9 @@ def emit_class(g: Gen, c: Cls) -> None:
         hashed = (e.dhash or e.kind == "named_tuple") and generated(c, "__hash__") is not None
     facts = field_facts(g, c)
     listing = nearest_dataclass(c)
-    facts_needed = g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    facts_needed = (listing is not None and g.dynamic_modules.get("_dyn_dataclasses", False)) or (
+        g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    )
     names = vars_order(d)
     ordered = sorted(names) == sorted([name for name, _ in fields if not name.startswith("<")])
     u8(

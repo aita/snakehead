@@ -1338,7 +1338,7 @@ Object* new_object(VClass* c)
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
 #if UINTPTR_MAX > 0xffffffffu
-#define SNAKEHEAD_VM_REGISTERS 524288
+#define SNAKEHEAD_VM_REGISTERS 2097152   // (41 a frame at the most frames)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
@@ -1367,17 +1367,20 @@ Word* regs_used = regs;
 
 struct GenObj;
 
+// (without initialisers: its array is all zeros in bss, which takes no memory before a recursion gets there; with them it was
+// filled in when the program started)
 struct Frame {
     const Func* fn;
     const std::uint32_t* ip;   // the instruction under way (stored before each runs)
     Word* base;
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
-    ResumeMode mode = M_NEXT;
-    GenObj* gen = nullptr;     // a generator's frame: the generator
+    ResumeMode mode;
+    GenObj* gen;               // a generator's frame: the generator
 #if SNAKEHEAD_VM_JIT
-    void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
+    void* jret;                // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
+static_assert(std::is_trivially_default_constructible_v<Frame> && M_NEXT == 0);
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 // The frames there may be, more or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
@@ -2233,9 +2236,7 @@ struct NativeEntry {
     Native fn;
 };
 #if defined(SNAKEHEAD_VM_USES)
-// The natives the VM itself calls by name (dynamic.inc's find_native), which no image lists
-constexpr std::string_view own_natives[] = {"list.insert", "list.pop", "list.reverse", "list.clear", "list.copy"};
-constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name) || is_listed(own_natives, name); }
+constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name); }
 // The rows the image uses, picked when this is compiled: the functions of the others are not linked.
 template <std::size_t N>
 consteval std::size_t count_used(const NativeEntry (&all)[N])
