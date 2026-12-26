@@ -202,15 +202,19 @@ let contains text part =
   let rec at i = i + n <= String.length text && (String.sub text i n = part || at (i + 1)) in
   at 0
 
-(* The comments of the marker that stand on a line of their own: those that count, and those that come too late *)
+let too_late = Printf.sprintf "this comes too late to count: the options stand among the first %d lines, before the first statement" lines_read
+let not_alone = "this does not count: a comment with options stands on a line of its own"
+let other_form = Printf.sprintf "this is not written as the compiler reads it, so it does nothing: write `%s OPTION`" marker
+
+(* The comments of the marker that count, and what to say of those that look like one and do not *)
 let comments src =
   let rec first n from =
     if n = 0 then from else match String.index_from_opt src from '\n' with Some i -> first (n - 1) (i + 1) | None -> String.length src in
   let head = String.split_on_char '\n' (String.sub src 0 (first lines_read 0)) in
   let plain = marker ^ " dynamic" in
-  let marked = List.filter (fun l -> contains l marker) head in
-  if marked = [] && not (contains src marker) then ([], [])
-  else if marked <> [] && List.for_all (fun l -> String.trim l = plain) marked && not (contains (String.sub src (first lines_read 0) (String.length src - first lines_read 0)) marker) then
+  let marked = List.filter (fun l -> contains l "snakehead:") head in
+  if marked = [] && not (contains src "snakehead:") then ([], [])
+  else if marked <> [] && List.for_all (fun l -> String.trim l = plain) marked && not (contains (String.sub src (first lines_read 0) (String.length src - first lines_read 0)) "snakehead:") then
     (* (what most have: no need to read the file for it) *)
     (List.concat (List.mapi (fun i l ->
          if String.trim l <> plain then []
@@ -222,12 +226,16 @@ let comments src =
       | body -> List.nth_opt body 0 in
     let last = match statement with Some s -> min lines_read (s.sloc.line - 1) | None -> lines_read in
     let lines = Array.of_list (String.split_on_char '\n' src) in
-    let own = List.filter_map (fun (c : Lexer.comment) ->
+    let found = List.filter_map (fun (c : Lexer.comment) ->
         let loc = Lexer.loc_of c.cs c.ce in
-        if String.trim (String.sub lines.(loc.line - 1) 0 (min loc.col (String.length lines.(loc.line - 1)))) <> "" then None
-        else Option.map (fun ws -> (loc, ws)) (words_of ~line:loc.line ~col:loc.col c.ctext)) comments in
-    let here, late = List.partition (fun ((l : Ast.loc), _) -> l.line <= last) own in
-    (List.map snd here, List.map fst late)
+        let alone = String.trim (String.sub lines.(loc.line - 1) 0 (min loc.col (String.length lines.(loc.line - 1)))) = "" in
+        match words_of ~line:loc.line ~col:loc.col c.ctext with
+        | Some ws -> Some (if not alone then Error (loc, not_alone) else if loc.line > last then Error (loc, too_late) else Ok ws)
+        | None ->
+          (* #snakehead: x (and not the marker of ignore, which Ignores reads; "# Snakehead: ..." is prose) *)
+          let bare = String.concat "" (String.split_on_char ' ' c.ctext) in
+          if String.starts_with ~prefix:"#snakehead:" bare && not (String.starts_with ~prefix:"#snakehead:ignore" bare) then Some (Error (loc, other_form)) else None) comments in
+    (List.filter_map Result.to_option found, List.filter_map (function Error e -> Some e | Ok _ -> None) found)
 
 (* The options that a file's top has *)
 let in_source src = of_words (List.concat (fst (comments src)))
@@ -278,9 +286,8 @@ let compiled_with o = match subject o with
 (* The options of a module as it is read: the errors in them; its warnings' levels, for a module of the program's own; and
    of an imported one ([main] false) what it demands of the program. [file]: as errors name it. *)
 let note ~file ~own ~main src =
-  let words, late = comments src in
-  if own then List.iter (fun loc ->
-      Diag.remark ~file loc (Printf.sprintf "this comes too late to count: the options stand among the first %d lines, before the first statement" lines_read)) late;
+  let words, others = comments src in
+  if own then List.iter (fun (loc, why) -> Diag.remark ~file loc why) others;
   let words = of_words (List.concat words) in
   List.iter (fun w ->
       (match Hashtbl.find_opt Diag.own file with

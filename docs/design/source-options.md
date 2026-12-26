@@ -28,7 +28,7 @@ be compiled.
 - **An unknown word is an error**, with the nearest one that exists, and so is a value the option does not take. So are two
   words that contradict each other.
 - `# snakehead: ignore[tag]` stays what it is: about its line, anywhere in the file.
-- One that stands on a line of its own further down does not count, and a warning says so.
+- One further down, one after code on its line, and one written `#snakehead:` do not count, and a warning says so.
 - Under CPython it is a comment.
 
 ## 2. Which options, and what they apply to

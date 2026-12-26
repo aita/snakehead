@@ -87,6 +87,9 @@ SAID = [
     ('x = """\n# snakehead: no-such-option\n"""\n', [], "ok"),
     ("import sys\n# snakehead: no-bigint\n", [], "2:1: warning: this comes too late to count"),
     ("\n" * 10 + "# snakehead: no-bigint\n", [], "11:1: warning: this comes too late to count"),
+    ("x = 1  # snakehead: no-bigint\n", [], "1:8: warning: this does not count: a comment with options stands on a line of its own"),
+    ("#snakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# Snakehead: a sentence\n", ["--show-options"], "program.py: ok"),
     # ignore[...] is another comment
     ("# snakehead: ignore[cpython-diff]\n", [], "ok"),
     # the command line, then the comment, then the project file
