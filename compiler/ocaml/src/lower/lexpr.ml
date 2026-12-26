@@ -1158,7 +1158,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
   (* dynamic code (docs/design/microcontroller.md 9.8): snakehead::dyn::eval of the operation's
      number, its name part and the operands boxed; a typed result read back *)
-  | CForm, Dyn (("builtin:bound" | "builtin:free") as spec) ->
+  | CForm, Dyn (("builtin:bound" | "builtin:free" | "builtin:defined") as spec) ->
     (match (args, cargs) with
      | [ _; { e = Str n; _ } ], [ c; _ ] ->
        C.Call (C.Id ("snakehead::dyn::" ^ String.sub spec 8 (String.length spec - 8)), [ c; C.Id (c_string n) ])
@@ -1391,7 +1391,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
     let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if v.vglobal <> None then "builtin:defined" else if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)

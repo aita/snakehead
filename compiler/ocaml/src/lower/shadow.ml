@@ -231,7 +231,7 @@ let reads_item f = let f = bare f in f = "snakehead::item_u64" || f = "snakehead
 (* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
    allocate any amount has its safe point inside. These do neither. *)
 let dyn_prefix = "snakehead::dyn::"
-let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
+let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "defined"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
 let is_dyn_operation f =
   starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))

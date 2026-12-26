@@ -1485,6 +1485,13 @@ SNAKEHEAD_INLINE Any free(Any a, const char* name)
         return unbound_error(name, true), Any();
     return a;
 }
+SNAKEHEAD_COLD void undefined_error(const char* name);
+SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the module's, read in its top
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return undefined_error(name), Any();
+    return a;
+}
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);

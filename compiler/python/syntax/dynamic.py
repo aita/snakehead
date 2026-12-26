@@ -5,7 +5,7 @@
 - a parameter without an annotation: `: Any` (a method's self excepted); a function without a return annotation:
   `-> Any`, or the type a dunder's result has;
 - each local a function assigns: `x: Any = <unbound>` first thing in its body, so that a read before the assignment
-  raises UnboundLocalError; each global of the module's top: `x: Any = None` after the imports;
+  raises UnboundLocalError; each global of the module's top the same, after the imports (a NameError);
 - a for loop's targets: a hidden name each, the variables assigned from them first thing in the body, so that a typed
   iterable (a range) still runs typed;
 - in __init__, `self.x = v`, the first for each x the class does not annotate: `self.x: Any = v`;
@@ -17,7 +17,7 @@ from syntax.ast_map import Mapper, map_blocks
 from syntax.ast_names import Names, add_all, handler_names, pattern_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
 from syntax.ctxmgr import is_doc
-from syntax.dynamic_classes import BuiltIns, Defaults, Enums, any_type, class_attr, named_tuples
+from syntax.dynamic_classes import BuiltIns, Defaults, Enums, any_type, class_attr, class_scope, named_tuples
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -748,10 +748,15 @@ class Attributes:
     def __init__(self, cname: str) -> None:
         self.cname = cname
         self.seen: Names = {}
+        self.scope: list[Loc] = []
+
+    def value(self, x: Expr) -> Expr:
+        self.scope = class_scope(x)
+        return Mapper(self.expr).expr(x)
 
     def expr(self, x: Expr) -> Expr:
         match x.e:
-            case Name(n) if n in self.seen:
+            case Name(n) if n in self.seen and x.loc in self.scope:
                 return name_expr(class_attr(self.cname, n), x.loc)
             case _:
                 return x
@@ -830,7 +835,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                     if values.own(v) and not any(binds(c.name, t) for t in ss[:i]):
                         when = "is bound only when its class statement ends: CPython raises NameError here"
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
-                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
+                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], values.value(v)), loc))
                     values.seen[n] = True
                 inner = inner_classes(ss, c, s.loc)
                 if len(after) == 0:
@@ -932,7 +937,7 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))
-    out.extend([declaration(at, n, none(at)) for n in declared])
+    out.extend([declaration(at, n, name_expr(UNBOUND, at)) for n in declared])
     return out + body[top:]
 
 

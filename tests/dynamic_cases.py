@@ -27,4 +27,5 @@ DYNAMIC = [
     "def f(x=(i for i in y)): pass\n", "class C:\n    x: int = f(i for i in y)\n", "@f(i for i in y)\ndef g(): pass\n", "try: x\nfinally:\n    for i in y: (j for j in i)\n", "for i in x:\n    for i, j in y: k = i\n", "x: int = 1\nx = 2\n", "def f():\n    pass\nf = 1\n",
     *(f"{pre}class C:\n    x = 1\n    a = {v}\n" for v in ("C()", "[C]", "lambda: C()", "f(i for i in C)", "[C for i in y]", "x.C", "f(C=1)") for pre in ("", "C = 1\n", "import C\n", "import C.d\n", "from m import *\n", "if x:\n    def C(): pass\n", "C: int = 1\n", "C += 1\n", "def f():\n    C = 1\n")),
     "class C:\n    C = 1\n    a = C\n", "class C:\n    a = C()\n    __hash__ = None\n", "class C:\n    a = C\nC = 1\n",
+    *(f"class C({b}):\n    x = 1\n    a = {v}\n" for b in ("", "Enum") for v in ("[x for i in y]", "[i for i in x if x]", "[x for x in x]", "lambda x=x: x", "{x: x for i in x for j in x}", "{x for i in y}", "f(x for i in x)", "[(lambda: x) for i in x], x")),
 ]

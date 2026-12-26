@@ -16080,7 +16080,23 @@ let cmp_dunders (o : A.cmpop) =
    [cyclic]: the module is in an import cycle, where a read of this module's variable from
    another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
    Front.cycle_guards). *)
-let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+(* The names that a module's functions, methods and lambdas read, or generator expressions *)
+let read_in_functions (body : A.stmt list) =
+  let names = Hashtbl.create 32 in
+  let rec all (e : A.expr) = (match e.desc with A.Name n -> Hashtbl.replace names n () | _ -> ()); List.iter all (W.children e) in
+  let rec inside (s : A.stmt) = List.iter all (W.own_exprs s); List.iter (List.iter inside) (W.blocks s); nested inside s
+  and nested f (s : A.stmt) = match s.s with A.FunctionDef d -> List.iter f d.body | A.ClassDef c -> List.iter f c.cbody | _ -> ()
+  and lambdas (e : A.expr) = match e.desc with A.Lambda _ | A.GeneratorExp _ -> all e | _ -> List.iter lambdas (W.children e) in
+  let rec top (s : A.stmt) =
+    List.iter lambdas (W.own_exprs s);
+    match s.s with
+    | A.FunctionDef d -> List.iter inside d.body
+    | A.ClassDef c -> List.iter top c.cbody
+    | _ -> List.iter (List.iter top) (W.blocks s) in
+  List.iter top body;
+  Hashtbl.mem names
+
+let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
   let top_of (l : loc) = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
@@ -16095,6 +16111,9 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
      that statement on, on some paths *)
   let called_sets = ref [] in
   let definite (v : var) = Defassign.S.mem v.vid (Defassign.assigned !paths) in
+  (* (declared as "unbound", dynamic code's: a read before it is assigned is found when it runs) *)
+  let unbound (v : var) = Hashtbl.mem Defassign.unbound_first v.vid in
+  Defassign.note_unbound_first stmts;
   let inited = Hashtbl.create 8 in
   let init_name = Names.hidden "init" in
   let is_init (f : func) = f.name = init_name && f.extern = None in
@@ -16201,8 +16220,12 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
         (match x.e with
+         (* (an operation of dynamic code may call any function that was made a value, or a method) *)
+         | Call (Builtin { bk = Dyn op; _ }, _, _) when not (String.starts_with ~prefix:"builtin:unbound" op) ->
+           List.iter (fun (v : var) -> if read_later v.vname && not (definite v) then v.vmaybe <- true) vars
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
+         | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && unbound v -> v.vmaybe <- true
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)
@@ -16315,6 +16338,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       called_sets := [];
       iter_stmt (fun (st : stmt) ->
           match st.s with
+          | Assign (_, x) when Defassign.is_unbound_value x -> ()
           | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> set v
           | Unpack (vs, _) -> List.iter set vs
           | With (_, Some v, _, _, _) -> set v
@@ -16366,7 +16390,7 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
           { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ unset h (set_flags h.hbody) }) hs,
                             set_flags o, set_flags f) }
         | _ -> s in
-      s' :: (match s.s with Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
+      s' :: (match s.s with Assign (_, x) when Defassign.is_unbound_value x -> [] | Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
 
 (* What the top's definitions run where they are, which the initialisation does not: a def's
    decorators and defaults, a class's bases, decorators and body (its fields' defaults, its
@@ -16652,7 +16676,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(if root then read_in_functions m.body else fun _ -> true) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

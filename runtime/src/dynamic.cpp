@@ -7603,6 +7603,12 @@ bool truth_of(Any a)
     return r;
 }
 
+void undefined_error(const char* name)
+{
+    const std::string message = std::string("name '") + name + "' is not defined";
+    raise_text<NameError>(message.data(), message.size());
+}
+
 void unbound_error(const char* name, bool free)
 {
     if (free)

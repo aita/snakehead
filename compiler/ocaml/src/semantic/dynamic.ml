@@ -510,6 +510,14 @@ let has_genexp (m : A.module_) =
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
+(* The places of the names that a value in a class body reads in the class's own scope: not those in a function, nor in a
+   comprehension but in what its first `for` goes over, which see the module's *)
+let rec class_scope (e : A.expr) : A.loc list = match e.desc with
+  | A.Name _ -> [ e.loc ]
+  | A.Lambda (a, _) -> List.concat_map class_scope (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+  | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) -> (match gs with g :: _ -> class_scope g.iter | [] -> [])
+  | _ -> List.concat_map class_scope (Ast_walk.children e)
+
 let class_attr_global cls n = Syntax.Made.name Syntax.Made.class_attr [ cls; n ]
 
 (* The kinds stdlib/_enum.py has *)
@@ -768,8 +776,9 @@ let enums (body : A.stmt list) =
             let hook n l args = mk (A.Call (mk (A.Attribute (mk (A.Name c.cname) l, n)) l, args, [])) l in
             let seen = ref [] in
             let one (n, (v : A.expr), l) =
+              let own = class_scope v in
               let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
-                  | A.Name x when List.mem x !seen -> mk (A.Attribute (var x e.loc, "_value_")) e.loc   (* a member named in the body: its value *)
+                  | A.Name x when List.mem x !seen && List.mem e.loc own -> mk (A.Attribute (var x e.loc, "_value_")) e.loc   (* a member named in the body: its value *)
                   | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> hook "_auto_" e.loc [ var members e.loc ]
                   | _ -> e) v in
               if List.mem n !seen then Syntax.Diag.error l "'%s' already defined as a member of %s (CPython raises TypeError)" n c.cname;
@@ -835,8 +844,9 @@ let class_attrs (body : A.stmt list) =
           let attrs = List.map (fun (n, v, sloc) ->
               if own v && not (bound_before c.cname s) then
                 Syntax.Diag.error sloc "%s is bound only when its class statement ends: CPython raises NameError here (set %s.%s after the class)" c.cname c.cname n;
+              let own = class_scope v in
               let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
-                  | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
+                  | A.Name x when List.mem x !seen && List.mem e.loc own -> { e with desc = A.Name (class_attr_global c.cname x) }
                   | _ -> e) v in
               seen := n :: !seen;
               (n, v, sloc)) attrs in
@@ -1150,7 +1160,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in
                @ (if tuples then import "typing" "NamedTuple" else []) in
-  { A.body = head @ import @ List.map (declaration loc) declared @ rest }
+  { A.body = head @ import @ List.map ((if !late_names then declaration else local_declaration) loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
    (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
