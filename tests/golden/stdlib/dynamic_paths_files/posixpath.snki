@@ -1,0 +1,30 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: noalloc; escapes s
+def isabs(s: PathLike | str) -> bool: noalloc; escapes s
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeDecodeError, KeyError, UnicodeEncodeError; may allocate; escapes path
+def expanduser(path: PathLike | str) -> str: may allocate; escapes path
+def _is_word(c: str) -> bool: noalloc
+def expandvars(path: PathLike | str) -> str: may allocate; escapes path
+def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; escapes path
+def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate; escapes filename
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path, start
+def _common(a: list[str], b: list[str]) -> int: noalloc
+def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
+def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate; escapes path
+def isfile(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
+def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate; escapes path
+def getsize(filename: PathLike | int | str) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes filename
+def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
+def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes f1, f2
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 3bef189b60065d862532bc454fb9bcf9

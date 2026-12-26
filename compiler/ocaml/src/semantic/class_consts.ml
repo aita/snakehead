@@ -134,6 +134,10 @@ let getter n depth = Names.hidden (Printf.sprintf "get%d_%s" depth n)
 
 let is_getter n = String.starts_with ~prefix:(Names.hidden "get") n
 
+(* The constant's name of a getter's *)
+let getter_of n =
+  Option.map (fun i -> String.sub n (i + 1) (String.length n - i - 1)) (String.index_opt n '_')
+
 (* Whether two classes of the program bind [n], one of them below some class. *)
 let open_ended = ref false   (* the REPL: a later chunk may add a class *)
 

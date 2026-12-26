@@ -65,7 +65,6 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
     "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
 }
 

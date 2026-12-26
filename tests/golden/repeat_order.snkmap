@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file repeat_order.cppm repeat_order.py
+25 3 class Box:
+file repeat_order.impl.cpp repeat_order.py
+23 4 def __init__(self) -> None:
+27 5 self.xs = [1]
+28 6 self.s = "a"
+29 7 self.b = b"x"
+f 24 30 4 __init__
+33 9 def n(self) -> int:
+37 10 self.xs = self.xs + [0]
+38 11 self.s += "b"
+39 12 self.b += b"y"
+40 13 return 2
+f 34 41 9 n
+44 16 b = Box()
+58 17 print(b.n() * b.xs, b.xs * b.n(), b.xs)
+65 18 print(b.n() * b.s, b.s * b.n(), b.s)
+72 19 print(b.n() * b.b, b.b * b.n(), b.b)
+78 20 xs = [5]
+79 21 b.n()
+81 22 print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
+f 45 94 1 <module>
+98 16 b = Box()

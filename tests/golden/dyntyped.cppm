@@ -255,10 +255,10 @@ inline const py::dyn::Field snk_dyn_Bag_fields_[] = {
 inline const py::dyn::Param snk_dyn_Bag_init_[] =
         {{"name", 0, false}, {"xs", 0, true}, {"n", 0, true}, {"ks", 0, true}};
 inline const py::dyn::DataField snk_dyn_Bag_data_[] = {
-    {"name", 7},
-    {"xs", 7},
-    {"n", 7},
-    {"ks", 7},
+    {"name", 15},
+    {"xs", 15},
+    {"n", 15},
+    {"ks", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 4, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_Bag_init_, 4,
@@ -272,7 +272,7 @@ inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fiel
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Bag>(), a0_, a1_, a2_, a3_)));
-        }, "Bag.__init__", 3, snk_dyn_Bag_data_, 4, &py::dyn::clone_object<Bag>};
+        }, "Bag.__init__", 131, snk_dyn_Bag_data_, 4, &py::dyn::clone_object<Bag>};
 inline const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
@@ -417,9 +417,9 @@ inline const py::dyn::Field snk_dyn_D_fields_[] = {
 inline const py::dyn::Param snk_dyn_D_init_[] =
         {{"a", 0, false}, {"b", 0, false}, {"names", 0, true}};
 inline const py::dyn::DataField snk_dyn_D_data_[] = {
-    {"a", 7},
-    {"b", 7},
-    {"names", 7},
+    {"a", 15},
+    {"b", 15},
+    {"names", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 3, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_D_init_, 3,
@@ -433,7 +433,7 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 3
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<D>(), a0_, a1_, a2_))); },
-        "D.__init__", 3, snk_dyn_D_data_, 3, &py::dyn::clone_object<D>};
+        "D.__init__", 131, snk_dyn_D_data_, 3, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)

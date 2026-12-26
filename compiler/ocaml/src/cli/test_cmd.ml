@@ -16,27 +16,37 @@ let compile ~(project : Semantic.Project.t) ~dir (f : Tests.file) helpers =
     snd (Unix.waitpid [] pid) = Unix.WEXITED 0 in
   if List.for_all one (f :: helpers) then Some out else None
 
-let run ~(t : Tests.t) ~dir ~note command =
-  let failed = ref 0 in
-  if t.conftests <> [] then Printf.printf "note: not read: %s (its fixtures and hooks do not run)\n%!" (String.concat ", " t.conftests);
-  List.iter (fun ((f : Tests.file), helpers) ->
-      print_endline f.path;
-      flush stdout;
-      let refused why = incr failed; Printf.printf "refused  %s (the file): %s\n%!" f.name why in
-      match f.whole with
-      | Some why -> refused why
-      | None when f.tests = [] -> refused "it has no function test_*"
-      | None ->
-        match compile ~project:t.project ~dir f helpers with
-        | None -> refused "it does not compile as a module that is loaded"
-        | Some modules ->
-          let exe, args = command in
-          match Driver.Toolchain.run ~program:true exe (args @ [ modules; f.name ] @ List.map Tests.argument f.tests) with
-          | 0 -> ()
-          | 130 -> exit 130
-          | 1 -> incr failed
-          | n -> incr failed; Printf.printf "FAILED   %s (the file): the process ended with status %d while its tests ran\n%!" f.name n) t.files;
-  let n = List.length t.files in
+(* [each]: a process for each file, where pytest has one for all *)
+let run ~(t : Tests.t) ~dir ~note ~each command =
+  let dir = Driver.Toolchain.mkdir_p dir; Unix.realpath dir in   (* (a test may change the current directory) *)
+  if t.conftests <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.conftests);
+  let seen = ref [] in
+  let planned = List.map (fun ((f : Tests.file), helpers) ->
+      let where = match f.whole with
+        | Some why -> Error why
+        | None when (not each) && List.mem_assoc f.name !seen ->
+          Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
+        | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
+      seen := (f.name, f.path) :: !seen;
+      (f, where)) t.files in
+  let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
+  let failed = ref false in
+  let go files =
+    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan files));
+    Out_channel.with_open_bin running ignore;
+    let exe, args = command in
+    let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running ]) in
+    if n = 130 then exit 130;
+    let at = In_channel.with_open_bin running In_channel.input_all in
+    if n <> 0 || at <> "done" then begin   (* (a test may end the process with 0) *)
+      failed := true;
+      if n <> 1 || at <> "done" then
+        Printf.printf "FAILED   the process ended with status %d during %s: what comes after it did not run\n%!" n (match at with "" -> "its start" | "done" -> "its end" | _ -> at)
+    end in
+  if each then List.iter (fun f -> go [ f ]) planned else go planned;
   Option.iter print_endline note;
-  Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s") (if !failed = 0 then "all passed" else Printf.sprintf "%d with failures or refusals" !failed);
-  exit (if !failed = 0 then 0 else 1)
+  let n = List.length t.files in
+  let none = List.for_all (fun ((f : Tests.file), _) -> f.whole = None && f.tests = []) t.files in
+  Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s")
+    (if !failed then "with failures or refusals" else if none then "no tests" else "all passed");
+  exit (if !failed || none then 1 else 0)

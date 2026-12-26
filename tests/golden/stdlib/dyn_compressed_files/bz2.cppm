@@ -232,7 +232,15 @@ inline const py::dyn::Param snk_dyn_BZ2File_params2_[] = {{"data", 0, false}};
 inline const py::dyn::Param snk_dyn_BZ2File_params4_[] = {{"size", 0, true}};
 inline const py::dyn::Param snk_dyn_BZ2File_params5_[] = {{"size", 0, true}};
 inline const py::dyn::Method snk_dyn_BZ2File_methods_[] = {
-    {"__init__", snk_dyn_BZ2File_params0_, 3, nullptr},
+    {"__init__", snk_dyn_BZ2File_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any(); static_cast<BZ2File*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<BZ2File*>(o)->enter_()); }},
@@ -259,7 +267,15 @@ inline const py::dyn::Method snk_dyn_BZ2File_methods_[] = {
 inline const py::dyn::Param snk_dyn_BZ2File_init_[] =
         {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_BZ2File_{&BZ2File::descriptor, snk_dyn_BZ2File_fields_, 1,
-        snk_dyn_BZ2File_methods_, 6, nullptr, 0, nullptr, snk_dyn_BZ2File_init_, 3, nullptr,
+        snk_dyn_BZ2File_methods_, 6, nullptr, 0, nullptr, snk_dyn_BZ2File_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<BZ2File>(), a0_, a1_, a2_))); },
         "BZ2File.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2File>};
 inline const bool snk_dyn_BZ2File_registered_ = py::dyn::register_class(&snk_dyn_BZ2File_);
 

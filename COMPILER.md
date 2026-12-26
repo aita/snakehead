@@ -11,8 +11,9 @@ This file is the index: each section is a file under `docs/`. A reference such a
 
 | Section | File |
 |---|---|
-| Building and running | [docs/usage.md](docs/usage.md) |
-| The formatter | [docs/usage.md](docs/usage.md) |
+| Commands | [docs/usage.md](docs/usage.md) |
+| Every command, the toolchains | [docs/build.md](docs/build.md) |
+| The formatter | [docs/internals.md](docs/internals.md) |
 | The header form | [docs/build.md](docs/build.md) |
 | Build speed: the header form by default | [docs/build.md](docs/build.md) |
 | The build cache | [docs/build.md](docs/build.md) |
@@ -21,7 +22,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
 | Writing a host | [docs/hosts.md](docs/hosts.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
-| snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
+| snakehead.ffi | [docs/ffi.md](docs/ffi.md), [docs/ffi-internals.md](docs/ffi-internals.md) |
 
 ## The language as implemented
 
@@ -59,7 +60,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Releases, tags and branches | [docs/releases.md](docs/releases.md) |
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
 | CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
-| Warnings | [docs/differences.md](docs/differences.md) |
+| Warnings | [docs/options.md](docs/options.md) |
 | Not yet | [docs/differences.md](docs/differences.md) |
 
 ## The compiler's source
@@ -135,6 +136,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| iOS and Android: a library for apps, whole apps | decided in part, not built | [docs/design/mobile.md](docs/design/mobile.md) |
 | Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
@@ -149,7 +151,7 @@ experiment (made to measure, not a part of a release); dropped.
 
 | Title | File |
 |---|---|
-| Build profiles | [docs/usage.md](docs/usage.md) |
+| Build profiles | [docs/build.md](docs/build.md) |
 | Timings | [docs/build.md](docs/build.md) |
 | Import cycles | [docs/modules.md](docs/modules.md) |
 | Module variables | [docs/modules.md](docs/modules.md) |

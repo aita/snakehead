@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_dataclass_attributes (dynamic_dataclass_attributes.py)
-imports copy
+imports copy _dyn_dataclasses
 class L: heap dataclass
   field h: int
   dataclass eq order repr; init(h: int = 0)
@@ -24,6 +24,6 @@ class F: heap dataclass frozen
   field a: int
   dataclass eq hash repr; init(a: int = 1)
 def refused(o: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes o
-def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface a2caa5013eb9913da057543667b9335c
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 6e80072d0bc0f722b8ee8ede5382b000

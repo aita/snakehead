@@ -46,6 +46,7 @@ enum class Op : std::uint8_t {
 const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
+std::string tp_name(const Any& a);   // (with its module where CPython has it: datetime.date)
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
@@ -285,6 +286,7 @@ str as_str(const Any& a);
 // another type a TypeError ("expected int, got str")
 Int to_int(const Any& a);
 double to_float(const Any& a);
+void note_rounded(Int n, double x);   // n was given for a float: noted (snakehead test) where x is not it
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 bytes to_bytes(const Any& a);
@@ -355,6 +357,17 @@ struct AnyTo<dict<str, Any>> {
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void expected(const Any& a, const char* type);
 // a, which must be a tuple of n items
 Any tuple_sized(const Any& a, std::int64_t n, const char* type);
+// int(x, base) of the type held as a value
+Any int_of_base(const Any& x, const Any& base);
+// what __fspath__ gives of an object that has one, else the value
+Any fspath(const Any& a);
+// "n/d" of an object, no Fraction, whose as_integer_ratio() gives (n, d); any other value itself
+Any ratio_text(const Any& a);
+template <class T, class... Us>
+concept OneOf = (std::is_same_v<T, Us> || ...);
+template <class T>
+concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>::descriptor; }) || std::is_enum_v<T> || BoxedValue<T>
+    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -369,8 +382,9 @@ V to_union(const Any& a, const char* type)
         return expected(a, type), unfilled<V>();
     } else {
         using T = std::variant_alternative_t<I, V>;
-        if (AnyTo<T>::fits(a))
-            return V(std::in_place_index<I>, AnyTo<T>::get(a));
+        if constexpr (ReadOfAny<T>)   // (a Protocol's wrapper is made of no Any)
+            if (AnyTo<T>::fits(a))
+                return V(std::in_place_index<I>, AnyTo<T>::get(a));
         return to_union<V, I + 1>(a, type);
     }
 }
@@ -411,11 +425,6 @@ bool item_from(const Any& x, bytearray& out);
 template <class E>
     requires (std::is_enum_v<E>)
 bool item_from(const Any& x, E& out) { return is_enum<E>(x) && (out = to_enum<E>(x, ""), true); }
-template <class T, class... Us>
-concept OneOf = (std::is_same_v<T, Us> || ...);
-template <class T>
-concept ReadOfAny = std::is_pointer_v<T> || std::is_enum_v<T> || BoxedValue<T>
-    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
 template <ReadOfAny... Ts>
 bool item_from(const Any& x, std::variant<Ts...>& out)
 {
@@ -1014,17 +1023,30 @@ bool item_from(const Any& x, list<T>& out)
     }
 }
 // `same`: whether each item is what it was in the old list (an int given for a float is not)
-void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
-// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
-void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s; item: the
+// bytes of one of typed's)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same, std::size_t item);
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
-bool is_lent(const Object* list);
+// The type that a list has while it is not lent: a program that holds a VM has lists of both, each with its own elements
+const GcType* plain_of_lent(const GcType* t);
+inline bool is_lent(const Object* list) { return list->type->id == snakehead::detail::lent_type; }
+inline bool is_lent(const Object* list, const GcType* plain) { return is_lent(list) && plain_of_lent(list->type) == plain; }
 // A typed list that was made of one of dynamic code (lend, Keep) has a header type of its own, by which dynamic code
 // knows it: a change of it would not reach the other. Typed code's own operations do not look.
 struct CopyType : GcType {
     std::string text;
     const GcType* plain;   // the type it would have
 };
+// `snakehead test` alone (watch_lists, which its runner calls): each list that typed code keeps a copy of is remembered with
+// that copy, so that a read of one whose copy has changed since is a noted refusal, and `is` finds the list behind the copy
+extern bool watching_lists;
+void watch_lists();
+void check_kept(const Object* list);                    // (before a read of a lent list)
+void check_copies();                                    // (after a test)
+const Object* list_behind(const Object* typed);         // the list that typed is the copy of, or typed itself
+void check_same_value(const Any& a, const Any& b);      // (`is` of two that are not one object)
+void check_kept_in(const Any* args, std::size_t n);     // (of every list that the operands hold)
 inline bool is_copy(const Object* list) { return list->type->id == snakehead::detail::copy_type; }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void refuse_copy(const Object* list);
 // `is` between a list of dynamic code and a typed one that may be the copy of it: CPython has one list there
@@ -1105,7 +1127,7 @@ struct Lending<list<T>> {
             for (std::int64_t i = 0; i < n; i++)
                 same = same && same_item(items[Int(i)], typed[Int(i)]);
         if (hand == 0)
-            lend(a, typed.object(), how, text.c_str(), same);
+            lend(a, typed.object(), how, text.c_str(), same, sizeof(typename snakehead::detail::ListSlot<T>::type));
         if (raised())
             return;
         const HandedItems inside{hand - 1};
@@ -1576,10 +1598,10 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash; 8: a parameter of __init__, 16: by keyword alone
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
-                                 data_tuple_bit = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: a NamedTuple, a frozen dataclass)
+                                 data_tuple_bit = 16, data_frozen = 32, no_dict = 64, data_class = 128 };   // (order: over the fields of eq; the last four: a NamedTuple, a frozen dataclass, any class whose objects have slots alone, a dataclass)
 
 struct ClassTable {
     const Descriptor* type;
@@ -2237,6 +2259,9 @@ inline bool said_no(Asking& asking, const Any& result)
 {
     return asking.no() || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
 }
+// Whether the pending exception says no more than that an operator's or an order's method `name` of a class of a standard
+// module (t) does not take this operand, where CPython's returns NotImplemented: then nothing is pending any more
+bool operand_declined(const Descriptor* t, std::string_view name);
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
@@ -2257,6 +2282,12 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether divmod(a, b) of values with no __divmod__ of their own is of two numbers; else CPython's TypeError
+bool divmod_takes(const Any& a, const Any& b);
+// issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)
+bool subclass_of(const Descriptor* d, const Descriptor* t);
+// Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
+bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
@@ -2310,7 +2341,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_item_assignment(const Any& a);
 // object with the method), where CPython hands it a slice object, which dynamic code does not have
 enum class SliceUse { Get, Set, Del };
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a, const char* text = nullptr);   // (text: another one, the type's name after one that ends in a space)
+inline constexpr const char* no_spread = "Value after * must be an iterable, not ";
+inline constexpr const char* no_spread_args = "argument after * must be an iterable, not ";
+inline constexpr const char* no_slice_items = "must assign iterable to extended slice";
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_container(const Any& a);
 
 }  // namespace snakehead::dyn

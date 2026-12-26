@@ -6,12 +6,15 @@ register VM, and against the release build's compiled C++.
 
 CPython is the oracle: it calls the same functions, one process a file. A test that passes here passes there; one that
 fails here fails there, with the same report. What is neither is refused: REFUSED has each, with what the refusal says,
-so none is left out in silence, nor one that a test caught. Then what a build that was made does when a file changes, and
+so none is left out in silence, nor one that a test caught. The tests of tests/traps are each for something in which typed
+code differs from CPython's: pytest's verdict is the one expected, in its order and with its one process for all files, by a
+few lines of CPython here and by pytest itself where it is installed. Then what a build that was made does when a file changes, and
 what is an error before any build.
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -36,7 +39,7 @@ BOTH = {
     "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
     "test_yields": "it is a generator function",
     "TestBox": "a class of tests is not run yet",
-    "test_made": "it is not a function that the file defines",
+    "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
     "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
     "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
@@ -98,6 +101,74 @@ def oracle(name: str) -> dict[str, str]:
     if r.returncode != 0:
         sys.exit(f"CPython: {name}: {r.stderr}")
     return {n: plain(t) for n, t in map(eval, r.stdout.splitlines())}
+
+
+TRAPS = ROOT / "tests" / "traps"
+# those that are refused: on both, on the VM alone, against the C++ alone
+TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_changed_after", "test_changed_by_call", "test_inside", "test_inner",
+              "test_in_dict", "test_length", "test_loop", "test_kept_twice", "test_kept_twice_seen", "test_loop_with_change", "test_unpacked", "test_sum", "test_text", "test_slice", "test_sorted", "test_same_tuple", "test_no_tuple",
+              "test_too_large", "test_too_large_in_list", "test_property", "test_no_property", "test_set_on_class", "test_set_on_object",
+              "test_static_method", "test_class_method", "test_lambda", "Tests"}
+TRAPS_REFUSED = {"vm": TRAPS_BOTH | {"test_factory_of_dict"}, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
+# those whose verdict is the other one: an int or a bool given where the program's hint says float or int is one from then on, the
+# language's own rule for typed code (docs/usage.md, "Tests")
+TRAPS_RULE = {"test_shown_as_float", "test_bool_for_int"}
+# (as pytest: all files are imported, in its order, and then their tests run)
+PYTEST = """
+import importlib, sys, types
+sys.path.insert(0, ".")
+modules = []
+for f in sys.argv[1:]:
+    d, _, n = f.rpartition("/")
+    sys.path.insert(0, d or ".")
+    modules.append((f, importlib.import_module(n.removesuffix(".py"))))
+def run(f, name, x):
+    try:
+        x()
+    except BaseException:
+        print(f, name, "FAILED")
+    else:
+        print(f, name, "PASSED")
+for f, m in modules:
+    for name, x in list(vars(m).items()) * getattr(m, "__test__", True):
+        if name.startswith("test") and isinstance(x, types.FunctionType):
+            run(f, name, x)
+        elif name.startswith("Test") and "__init__" not in vars(x) and getattr(x, "__test__", True):
+            for n in vars(x):
+                if n.startswith("test"):
+                    run(f, name, getattr(x(), n))
+"""
+TRAP_FILES = ["test_beside.py", "tests/sub/more/test_none.py", "tests/sub/state_test.py", "tests/test_classes.py", "tests/test_identity.py", "tests/test_lists.py",
+              "tests/test_numbers.py", "tests/test_off.py", "tests/test_state.py"]
+
+
+def traps_oracle(here: Path) -> list[tuple[str, str, str]]:
+    def lines(*args: str) -> str:
+        env = {**os.environ, "PYTHONPATH": "."}
+        return subprocess.run([sys.executable, "-B", *args], cwd=here, capture_output=True, text=True, encoding="utf-8", timeout=60, env=env).stdout
+
+    want = [(a, b, c) for a, b, c in map(str.split, lines("-c", PYTEST, *TRAP_FILES).splitlines())]
+    if importlib.util.find_spec("pytest") is not None:
+        out = lines("-m", "pytest", "-v", "--no-header", "-p", "no:cacheprovider")
+        real = [(m[1], m[2], m[3]) for m in re.finditer(r"^(\S+\.py)::(\w+)\S* (PASSED|FAILED)", out, re.MULTILINE)]
+        check(real == want, f"pytest itself says another thing: {sorted(set(real) ^ set(want))}\n{out[-1500:]}")
+    return want
+
+
+def compare_traps(mode: str, output: str, want: list[tuple[str, str, str]]) -> None:
+    got = []
+    file = ""
+    for line in output.splitlines():
+        if line in TRAP_FILES:
+            file = line
+        elif m := re.match(r"(ok|FAILED|refused) +(\w+)", line):
+            got.append((file, m[2], m[1]))
+    check([g[:2] for g in got] == [w[:2] for w in want], f"{mode}: other tests, or in another order: {[g[:2] for g in got]}")
+    for (_, name, verdict), (_, _, there) in zip(got, want):
+        flip = name in TRAPS_RULE
+        expected = "refused" if name in TRAPS_REFUSED[mode] else "ok" if (there == "PASSED") != flip else "FAILED"
+        check(verdict == expected, f"{mode}: {name} of the traps: {verdict}, not {expected}\n{output[output.find(name):][:600]}")
+    check(all(f in output.splitlines() for f in TRAP_FILES), f"{mode}: a file is not named")
 
 
 Verdicts = dict[str, tuple[str, str]]
@@ -183,6 +254,31 @@ def main() -> int:
             shutil.copy(HERE / "tests" / "test_good.py", good)
             print(f"{mode}: {'as CPython, or refused' if len(failures) == before else 'FAILED'} (a changed test: {took:.2f} s)")
 
+        traps = Path(tmp) / "traps"
+        shutil.copytree(TRAPS, traps, ignore=shutil.ignore_patterns("build", "__pycache__"))
+        (traps / "build").mkdir()
+        (traps / "build" / "test_not_here.py").write_text("def test_never():\n    raise AssertionError\n")
+        want = traps_oracle(traps)
+        for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
+            options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
+            before = len(failures)
+            code, output = run(snakehead, traps, "app.py", *options)
+            check(code == 1, f"{mode}: the traps: exit status {code}")
+            compare_traps(mode, output, want)
+            # one process for each file: each has the program's state anew
+            code, output = run(snakehead, traps, "app.py", "tests/sub/state_test.py", "tests/test_state.py", "--each-file", *options)
+            check([m for m in re.findall(r"^(ok|FAILED) +(\w+)", output, re.MULTILINE)] == [("ok", "test_first"), ("FAILED", "test_second"), ("FAILED", "test_third")],
+                  f"{mode}: --each-file: {output}")
+            # a process that ends: what ran then, and no silence on the rest
+            (traps / "tests" / "test_ends.py").write_text("import sys\nimport app\n\n\ndef test_ends():\n    app.leave()\n\n\ndef test_after():\n    pass\n")
+            if mode == "vm":
+                (traps / "app.py").write_text((TRAPS / "app.py").read_text().replace("total = 0\n", "total = 0\n\n\ndef leave() -> None:\n    import os\n\n    os._exit(0)\n", 1))
+                code, output = run(snakehead, traps, "app.py", "tests/test_ends.py")
+                check(code == 1 and "during test_ends: what comes after it did not run" in output, f"{mode}: a process that ends: {code}\n{output}")
+                shutil.copy(TRAPS / "app.py", traps / "app.py")
+            (traps / "tests" / "test_ends.py").unlink()
+            print(f"{mode}: the traps: {'as pytest, or refused' if len(failures) == before else 'FAILED'}")
+
         # errors before a build
         def error(what: str, *arguments: str) -> None:
             code, output = run(snakehead, here, *arguments)
@@ -192,7 +288,7 @@ def main() -> int:
         error("none.py: No such file or directory", "none.py")
         (here / "empty").mkdir()
         (here / "empty" / "one.py").write_text("X = 1\n")
-        error("no test files (test_*.py, *_test.py) beside empty/one.py or in tests/ there", "empty/one.py")
+        error("no test files (test_*.py, *_test.py) beside empty/one.py or below", "empty/one.py")
         both = "\n\ndef never(a, b):\n    return a + b\n\n\nclass Idle:\n    def wait(self, n):\n        return n\n"
         (here / "inv.py").write_text((HERE / "inv.py").read_text() + both)
         error("a test may call them: their types cannot be inferred, so they need written hints: never (./inv.py:", "app.py", "--native")

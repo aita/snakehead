@@ -123,10 +123,10 @@ void main()
                     (Any) held48_5, (Any) tmp_5, (Any) held48_6, (Any) held51, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) held51_4, (Any) held51_5,
                     (Any) tmp_10, (Any) tmp_11, (Never*) n, (Any) tmp_12, (Any) tmp_13,
-                    (Any) tmp_15, (Any) tmp_16, (Int) tmp_18, (Int) snk_u_7, (Any) snk_u_8,
-                    (Any) snk_u_9, (Any) snk_u_10, (Any) snk_u_11, (Any) snk_u_12, (Any) snk_u_13,
-                    (Any) snk_u_15, (Any) snk_u_16, (Any) tmp_23, (Any) tmp_24, (Any) snk_u_17,
-                    (Any) snk_u_18, (Any) tmp_26, (dict<Int, Int>) x);
+                    (Any) tmp_17, (Any) tmp_18, (Int) tmp_23, (Any) snk_u_2, (Any) snk_u_3,
+                    (Any) snk_u_4, (Any) snk_u_5, (Any) snk_u_6, (Any) snk_u_7, (Any) snk_u_8,
+                    (Any) snk_u_9, (Any) snk_u_10, (Any) snk_u_11, (Any) tmp_29, (Any) tmp_30,
+                    (Any) snk_u_12, (Any) snk_u_13, (Any) tmp_32, (dict<Int, Int>) x);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(2.5), py::box(true), Any(),
                 py::box(str("a")), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})};
@@ -158,11 +158,14 @@ void main()
             Any held48_6 = py::dyn::callmethod(site_get_2, tmp_5, {v});
                     SNK_KEEP(held48_6); SNK_CHECK(48);
             bool held48_7 = py::dyn::eq(py::box(list<Any>{v}), py::box(list<Any>{k}));
+                    SNK_CHECK(48);
             bool held48_8 = py::dyn::eq(py::box(list<Any>{k}), py::box(list<Any>{v}));
+                    SNK_CHECK(48);
             bool held48_9 = py::dyn::eq(v, k);  SNK_CHECK(48);
             bool held48_10 = py::dyn::eq(k, v);  SNK_CHECK(48);
             bool held48_11 = py::dyn::ne(k, v);  SNK_CHECK(48);
             bool held48_12 = py::dyn::eq(py::box(std::tuple<Any>{v}), py::box(std::tuple<Any>{k}));
+                    SNK_CHECK(48);
             py::print_in_turn(held48, held48_2, held48_3, held48_4, held48_5, held48_6, held48_7,
                     held48_8, held48_9, held48_10, held48_11, held48_12);  SNK_CHECK(48);
             py::dyn::callmethod(site_add_1, s, {k});  SNK_CHECK(49);
@@ -207,47 +210,95 @@ void main()
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(n)});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(53);
     bool tmp_14 = py::dyn::eq(tmp_12, tmp_13);  SNK_CHECK(53);
-    bool snk_u = py::dyn::eq(py::box(list<Any>{py::box(n)}), py::box(list<Any>{py::box(n)}));
-            SNK_GC();
-    bool snk_u_1 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}),
-            py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}));  SNK_GC();
-    bool snk_u_2 = py::py_contains(list<Never*>{n}, n);  SNK_GC();
-    bool snk_u_3 = py::py_contains(dict<Int, Never*>{{1, n}}.values_view().list(), n);  SNK_GC();
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(n)});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(53);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(n)});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(53);
-    bool tmp_17 = py::dyn::eq(tmp_15, tmp_16);  SNK_CHECK(53);
-    py::print(tmp_14, snk_u, snk_u_1, n->eq_(py::box(n)), snk_u_2, snk_u_3, tmp_17,
+    bool tmp_15 = py::dyn::eq(py::box(list<Any>{py::box(n)}), py::box(list<Any>{py::box(n)}));
+            SNK_CHECK_GC(53);
+    bool tmp_16 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}),
+            py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}));  SNK_CHECK_GC(53);
+    bool snk_u = py::py_contains(list<Never*>{n}, n);  SNK_GC();
+    bool snk_u_1 = py::py_contains(dict<Int, Never*>{{1, n}}.values_view().list(), n);  SNK_GC();
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(n)});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(53);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(n)});
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(53);
+    bool tmp_19 = py::dyn::eq(tmp_17, tmp_18);  SNK_CHECK(53);
+    py::print(tmp_14, tmp_15, tmp_16, n->eq_(py::box(n)), snk_u, snk_u_1, tmp_19,
             set<Never*>{n}.contains(n));  SNK_GC();
     // L54: print([1, n] < [1, n, 3], (1, n) < (1, n, 3), [n, 2] < [n, 3], [n].index(n),
     //         [n].count(n))
-    bool snk_u_4 = py::dyn::lt(py::box(list<Any>{py::box(Int(1)), py::box(n)}),
-            py::box(list<Any>{py::box(Int(1)), py::box(n), py::box(Int(3))}));  SNK_GC();
-    bool snk_u_5 = py::dyn::lt(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(n)}),
+    bool tmp_20 = py::dyn::lt(py::box(list<Any>{py::box(Int(1)), py::box(n)}),
+            py::box(list<Any>{py::box(Int(1)), py::box(n), py::box(Int(3))}));  SNK_CHECK_GC(54);
+    bool tmp_21 = py::dyn::lt(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(n)}),
             py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(n), py::box(Int(3))}));
-            SNK_GC();
-    bool snk_u_6 = py::dyn::lt(py::box(list<Any>{py::box(n), py::box(Int(2))}),
-            py::box(list<Any>{py::box(n), py::box(Int(3))}));  SNK_GC();
-    Int tmp_18 = py::py_index(list<Never*>{n}, n);  SNK_KEEP(tmp_18); SNK_CHECK_GC(54);
-    Int snk_u_7 = py::py_count(list<Never*>{n}, n);  SNK_KEEP(snk_u_7); SNK_GC();
-    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_18, snk_u_7);  SNK_CHECK_GC(54);
+            SNK_CHECK_GC(54);
+    bool tmp_22 = py::dyn::lt(py::box(list<Any>{py::box(n), py::box(Int(2))}),
+            py::box(list<Any>{py::box(n), py::box(Int(3))}));  SNK_CHECK_GC(54);
+    Int tmp_23 = py::py_index(list<Never*>{n}, n);  SNK_KEEP(tmp_23); SNK_CHECK_GC(54);
+    py::print(tmp_20, tmp_21, tmp_22, tmp_23, py::py_count(list<Never*>{n}, n));  SNK_CHECK_GC(54);
     // L55: print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
-    Any snk_u_8 =
+    Any snk_u_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
             dynamic_item_equality::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(snk_u_8); SNK_GC();
-    Any snk_u_9 =
+            SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
             dynamic_item_equality::g,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(snk_u_3); SNK_GC();
+    bool tmp_24 = py::dyn::eq(snk_u_2, snk_u_3);  SNK_CHECK(55);
+    Any snk_u_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            dynamic_item_equality::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(snk_u_4); SNK_GC();
+    Any snk_u_5 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            dynamic_item_equality::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(snk_u_5); SNK_GC();
+    bool tmp_25 = py::dyn::eq(snk_u_4, snk_u_5);  SNK_CHECK(55);
+    Any snk_u_6 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            dynamic_item_equality::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(snk_u_6); SNK_GC();
+    Any snk_u_7 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
+            dynamic_item_equality::g,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(snk_u_7); SNK_GC();
+    bool tmp_26 = py::dyn::ne(snk_u_6, snk_u_7);  SNK_CHECK(55);
+    Any snk_u_8 =
+            py::box(
+            list<Any>{
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            dynamic_item_equality::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
+            SNK_KEEP(snk_u_8); SNK_GC();
+    Any snk_u_9 =
+            py::box(
+            list<Any>{
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
+            dynamic_item_equality::g,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
             SNK_KEEP(snk_u_9); SNK_GC();
-    bool tmp_19 = py::dyn::eq(snk_u_8, snk_u_9);  SNK_CHECK(55);
+    bool tmp_27 = py::dyn::eq(snk_u_8, snk_u_9);  SNK_CHECK(55);
     Any snk_u_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
             dynamic_item_equality::f,
@@ -256,13 +307,31 @@ void main()
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(snk_u_10); SNK_GC();
     Any snk_u_11 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            py::box(
+            list<Any>{
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
+            dynamic_item_equality::g,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
+            SNK_KEEP(snk_u_11); SNK_GC();
+    bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_10, snk_u_11}));
+            SNK_CHECK_GC(55);
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set_of",
+            {py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
             dynamic_item_equality::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(snk_u_11); SNK_GC();
-    bool tmp_20 = py::dyn::eq(snk_u_10, snk_u_11);  SNK_CHECK(55);
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
+            SNK_KEEP(tmp_29); SNK_CHECK_GC(55);
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "set_of",
+            {py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
+            dynamic_item_equality::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
+            SNK_KEEP(tmp_30); SNK_CHECK_GC(55);
+    bool tmp_31 = py::dyn::eq(tmp_29, tmp_30);  SNK_CHECK(55);
     Any snk_u_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
             dynamic_item_equality::f,
@@ -277,81 +346,16 @@ void main()
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(snk_u_13); SNK_GC();
-    bool tmp_21 = py::dyn::ne(snk_u_12, snk_u_13);  SNK_CHECK(55);
-    bool snk_u_14 =
-            py::dyn::eq(
-            py::box(
-            list<Any>{
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
-            dynamic_item_equality::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })}),
-            py::box(
-            list<Any>{
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
-            dynamic_item_equality::g,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
-            })}));  SNK_GC();
-    Any snk_u_15 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
-            dynamic_item_equality::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(snk_u_15); SNK_GC();
-    Any snk_u_16 =
-            py::box(
-            list<Any>{
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
-            dynamic_item_equality::g,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
-            SNK_KEEP(snk_u_16); SNK_GC();
-    bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_15, snk_u_16}));
-            SNK_CHECK_GC(55);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
-            dynamic_item_equality::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(55);
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
-            dynamic_item_equality::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(55);
-    bool tmp_25 = py::dyn::eq(tmp_23, tmp_24);  SNK_CHECK(55);
-    Any snk_u_17 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
-            dynamic_item_equality::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(snk_u_17); SNK_GC();
-    Any snk_u_18 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::g>, fn<void()>>(
-            dynamic_item_equality::g,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-            [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(snk_u_18); SNK_GC();
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "set_of", {snk_u_17, snk_u_18});
-            SNK_KEEP(tmp_26); SNK_DROP(k, n, s, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_15);
-            SNK_DROP(snk_u_16, snk_u_17, snk_u_18, snk_u_8, snk_u_9, tmp_12, tmp_13, tmp_15);
-            SNK_DROP(tmp_16, tmp_23, tmp_24, v); SNK_CHECK_GC(55);
-    Int tmp_27 = py::dyn::len(tmp_26);  SNK_DROP(tmp_26); SNK_CHECK(55);
-    py::print(tmp_19, tmp_20, tmp_21, snk_u_14, tmp_22, tmp_25, tmp_27);  SNK_CHECK_GC(55);
+    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "set_of", {snk_u_12, snk_u_13});
+            SNK_KEEP(tmp_32); SNK_DROP(k, n, s, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_2);
+            SNK_DROP(snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_12);
+            SNK_DROP(tmp_13, tmp_17, tmp_18, tmp_29, tmp_30, v); SNK_CHECK_GC(55);
+    Int tmp_33 = py::dyn::len(tmp_32);  SNK_DROP(tmp_32); SNK_CHECK(55);
+    py::print(tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_31, tmp_33);  SNK_CHECK_GC(55);
     dict<Int, Int> x = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(x);
     // L57: print(x == x, (1, 2) in x.items(), 2 in x.values())
-    bool tmp_28 = x.items_view().contains(std::pair<Int, Int>{1, 2});  SNK_CHECK_GC(57);
-    py::print(py::py_eq(x, x), tmp_28, x.values_view().list().contains(2));  SNK_DROP(x); SNK_GC();
+    bool tmp_34 = x.items_view().contains(std::pair<Int, Int>{1, 2});  SNK_CHECK_GC(57);
+    py::print(py::py_eq(x, x), tmp_34, x.values_view().list().contains(2));  SNK_DROP(x); SNK_GC();
 }
 
 // dynamic_item_equality.py's top, which the initialisation runs.

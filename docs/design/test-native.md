@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built, the first step** (2026-12-26): `snakehead test` and `snakehead test --native` for functions `test_*`. What it does is in
+**Status: built, the first step** (2026-12-26): `snakehead test` and `snakehead test --native` for functions `test*`. What it does is in
 [usage.md](../usage.md), "Tests"; this page says how, and what is left.
 
 The tests run on the register VM, and what they call is the program's C++ as `--release` compiles it: a changed test needs no C++ build, and what is tested is
@@ -19,8 +19,16 @@ compiled alone, and the program is a compiled one that holds the VM.
   reason why it cannot be used. The names are those of all the test files that are found, whichever are run, so that the build stays the same.
 - **A refusal is recorded where it is raised** (`snakehead::loading::note_refused`), and the runner asks for it after each test (`importlib._refused`). A test that catches the
   exception, or asks `hasattr()`, would else pass or fail for a reason that CPython does not have. What notes one: a name or a value that cannot cross, an operation that dynamic code
-  does not have yet, a list that typed code would change in a copy, a value of another type than a hint says, and setting what is in a fixed place.
+  does not have yet, a list that typed code would change in a copy, a value of another type than a hint says, an int that a float cannot hold, and setting what is in a fixed place.
   A class with `__slots__` refuses a new attribute under CPython too, and is reported as refused all the same.
+- **A list that typed code keeps a copy of** (`dynamic.hpp`, `watch_lists`). While tests run, the runtime remembers each such pair of lists and what the copy held. A read of
+  the test's list by an operation of dynamic code looks whether the copy has changed since, and notes a refusal if it has; `is` and `id()` take the copy for the list it is of. Other
+  programs remember nothing: the runner's first `importlib._refused()` turns it on. `is` between two values that were copied (a tuple, a value class's box) cannot be answered and is noted.
+- **What the class itself has** (`app.Box.kind`, a dataclass's defaults) is in the class's table in a program that loads modules (`Dyn_tables`, `loaded`), and on the VM comes from the
+  class's hidden getter (`Class_consts.getter`) and its `__init__`'s defaults. A `default_factory` is a function of the image, `C.__init__.$make_FIELD`.
+- **The plan** (`Tests.plan`) is a file in the build directory: the test files, their compiled modules and their tests in pytest's order. One process imports all files, then runs all tests. It writes
+  which one runs to `running.txt`, and `done` at the end: a process that ends without that word has failed, with exit status 0 too.
+- **pytest's verdict is the oracle** (`tests/traps`, `tests/test_command_test.py`): each place where typed code differs from CPython has a test for it and one against it.
 - **What the compiler finds in a test file that would not run** is reported as refused, never left out: `Tests.function_kind` and `Tests.read`.
 
 ## Why a build of its own

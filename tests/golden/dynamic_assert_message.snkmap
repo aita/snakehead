@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file dynamic_assert_message.cppm dynamic_assert_message.py
+file dynamic_assert_message.impl.cpp dynamic_assert_message.py
+26 3 def f(x, m):
+32 4 try:
+34 5 assert x, m
+l 33 39
+41 6 except AssertionError as e: print(repr(e), e, e.args)
+l 40 46
+f 27 47 3 f
+50 8 def made(): print("made"); return [1]
+f 51 56 8 made
+59 9 def g(x):
+64 10 try: assert x, made()
+l 65 72
+74 11 except AssertionError as e: print(e.args)
+l 73 76
+f 60 77 9 g
+80 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))
+94 12 g(1); g(0)
+f 81 96 1 <module>
+100 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))

@@ -187,6 +187,8 @@ JOBS = [
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
+        # the documentation's programs, on CPython (the FFI one with cffi) and the register VM
+        py("tests/docs_examples_test.py"),
     ]),
     Job("modules-clang", FULL, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--modules"),

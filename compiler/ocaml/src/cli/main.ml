@@ -21,9 +21,10 @@ let usage =
                      or with --kind to another form
   run FILE [-- ARGS] build, then run with ARGS
   test FILE [TESTS...]
-                     run the tests of the program FILE: the functions test_* of the test files (test_*.py;
-                     default those beside FILE and in tests/ there) on the register VM; with --native they
-                     run there, and what they test is the release build's compiled C++ (docs/usage.md, "Tests")
+                     run the tests of the program FILE: the functions test* of the test files (test_*.py and
+                     *_test.py; default those beside FILE and below) on the register VM; with --native they
+                     run there, and what they test is the release build's compiled C++. One process runs all
+                     the files, as with pytest; --each-file: one for each (docs/usage.md, "Tests")
   symbolize PROG.js [REPORT]
                      an error report of a WebAssembly build (REPORT, default stdin) with each
                      wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
@@ -601,7 +602,7 @@ let () =
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let native = cmd = "test" && List.mem "--native" rest in
-  let o = if cmd = "test" then parse_opts ~tests:[] (List.filter (( <> ) "--native") rest) else parse_opts rest in
+  let o = if cmd = "test" then parse_opts ~tests:[] (List.filter (fun a -> a <> "--native" && a <> "--each-file") rest) else parse_opts rest in
   (* (a VM image runs on any system) *)
   if cmd <> "vm" then
     Syntax.Implicit_import.target :=
@@ -856,7 +857,7 @@ let () =
         let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ?cpu:project.cpu o ~build_dir in
         (match tc.kind with Driver.Toolchain.Emscripten _ -> failwith "test --native runs the program here: not with --cc wasm" | _ -> ());
         let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
-        Test_cmd.run ~t ~dir:build_dir (exe, [])
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) (exe, [])
           ~note:(Some (Printf.sprintf "note: tested: the C++ of a %s build made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
                          (if release then "release" else "dev")))
       end
@@ -866,7 +867,7 @@ let () =
         let image = Kinds.image ~kind:"bytecode" ~project t.source in
         let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir t.source image in
         let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
-        Test_cmd.run ~t ~dir:build_dir (shvm, [ out ]) ~note:None
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) (shvm, [ out ]) ~note:None
       end
     | _ -> prerr_string usage; exit 2
   with

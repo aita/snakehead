@@ -1,0 +1,21 @@
+snakehead-interface 1
+module dyn_vars_loop (dyn_vars_loop.py)
+imports _dyn_vars
+class N: heap
+  def __init__(_dyn_kw: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, _dyn_kw
+class M: heap
+  field a: Any
+  field xs: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+class K(M): heap
+  field late: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+  def shown() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
+class P: heap dataclass
+  field x: int
+  field y: str
+  dataclass eq repr; init(x: int, y: str = "y")
+def pairs(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes o
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 69bf01a28ff12b0cdea9b7c0bf440708

@@ -100,6 +100,7 @@ SUITES = [
     # cheap, and of the files themselves
     suite("spdx", 2, r"(?!docs/).*\.(py|sh|ml|mli|mly|c|cc|cpp|cppm|h|hpp|inc|def|v)$", r".*THIRD-PARTY-NOTICES"),
     suite("docs", 2, r"docs/", r"README\.md$", r"COMPILER\.md$", r"SPEC\.md$"),
+    suite("docs_examples", 60, r"docs/.*\.md$", r"docs/examples/"),
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
@@ -162,8 +163,8 @@ SUITES = [
     suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),
     suite("loading", 60, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|dynamic))", r"runtime/vm/", r"stdlib/(importlib|_snakehead_)", r"tests/loading/",
           r"tests/image_listing", args="--fuzz 2000"),
-    suite("test_command", 90, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|infer|dynamic)|driver/(tests|exports|build)|cli/(test_cmd|main))", r"runtime/vm/",
-          r"runtime/src/dynamic", r"stdlib/importlib", r"tests/tested/", args="--dev"),
+    suite("test_command", 90, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|infer|dynamic)|driver/(tests|exports|build)|lower/dyn_tables|cli/(test_cmd|main))", r"runtime/vm/",
+          r"runtime/src/dynamic", r"stdlib/importlib", r"tests/(tested|traps)/", args="--dev"),
     suite("ffi", 330, r"compiler/ocaml/src/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
     suite("expect", 420, r"tests/expect/", args=""),
     suite("expect-part", 80, CPP, RUNTIME, STDLIB, script="tests/expect_test.py", args="--shard 1/6", part="5 of 6 parts of expect_test"),

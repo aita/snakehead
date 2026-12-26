@@ -469,7 +469,25 @@ inline const py::dyn::Param snk_dyn_GzipFile_params12_[] = {{"zlib_mode", 0, tru
 inline const py::dyn::Param snk_dyn_GzipFile_params18_[] =
         {{"offset", 0, false}, {"whence", 0, true}};
 inline const py::dyn::Method snk_dyn_GzipFile_methods_[] = {
-    {"__init__", snk_dyn_GzipFile_params0_, 5, nullptr},
+    {"__init__", snk_dyn_GzipFile_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[0]), "PathLike | str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<::snk::io::BinaryBase_*>(nullptr)
+        : py::dyn::to_object<::snk::io::BinaryBase_>(a[3], true));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
+        if (py::raised()) return Any(); static_cast<GzipFile*>(o)->init_(a0_, a1_, a2_, a3_, a4_);
+        return Any(); }},
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<GzipFile*>(o)->enter_()); }},
@@ -559,8 +577,27 @@ inline const py::dyn::Param snk_dyn_GzipFile_init_[] =
         {"mtime", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_GzipFile_{&GzipFile::descriptor, snk_dyn_GzipFile_fields_,
         7, snk_dyn_GzipFile_methods_, 19, snk_dyn_GzipFile_attrs_, 5, nullptr,
-        snk_dyn_GzipFile_init_, 5, nullptr, "GzipFile.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<GzipFile>};
+        snk_dyn_GzipFile_init_, 5,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[0]), "PathLike | str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<::snk::io::BinaryBase_*>(nullptr)
+        : py::dyn::to_object<::snk::io::BinaryBase_>(a[3], true));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<GzipFile>(), a0_, a1_, a2_, a3_, a4_))); }, "GzipFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<GzipFile>};
 inline const bool snk_dyn_GzipFile_registered_ = py::dyn::register_class(&snk_dyn_GzipFile_);
 
 }  // namespace snk::gzip

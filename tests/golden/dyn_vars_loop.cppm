@@ -191,8 +191,8 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"x", 7},
-    {"y", 7},
+    {"x", 15},
+    {"y", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
@@ -201,7 +201,7 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("y") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_, a1_))); },
-        "P.__init__", 3, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+        "P.__init__", 131, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dyn_vars_loop

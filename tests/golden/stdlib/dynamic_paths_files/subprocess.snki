@@ -1,0 +1,6 @@
+snakehead-interface 1
+module subprocess (../../stdlib/subprocess.py)
+imports io os time snakehead_files os.path
+def _snk_on_this_system() -> None: may raise Exception, ImportError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface d245e02afdb2f6a2cd763aeba3d37e40
