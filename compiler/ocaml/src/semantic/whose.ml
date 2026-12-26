@@ -68,7 +68,10 @@ let no_proof : (string, unit) Hashtbl.t = Hashtbl.create 64
 let disproved () =
   Hashtbl.fold (fun n () any -> if Hashtbl.mem given n && not (Hashtbl.mem no_proof n) then (Hashtbl.replace no_proof n (); true) else any) proofs false
 
-let reset () = List.iter Hashtbl.reset [ given; proofs ]; Hashtbl.reset definers; by_dict := false
+(* The files and places of the reads and calls by name whose value the compiler checks itself (Unchecked does not report the check) *)
+let checked : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 64
+
+let reset () = List.iter Hashtbl.reset [ given; proofs ]; Hashtbl.reset checked; Hashtbl.reset definers; by_dict := false
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk

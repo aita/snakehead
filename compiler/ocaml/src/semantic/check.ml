@@ -8347,7 +8347,9 @@ and read_by_name fs loc (b : expr) attr =
   | None -> dyn name TAny loc [ b ]
   | Some (t, _) ->
     let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in
-    if !Implicit.active then { x with ty = t } else dyn_to loc ~target:t x
+    if !Implicit.active then { x with ty = t } else checked_by_name loc ~target:t x
+
+and checked_by_name loc ~target x = Hashtbl.replace Whose.checked (!Syntax.Diag.file, loc) (); dyn_to loc ~target x
 
 (* [x] stored under such a name, by an Any: whether it is of the fields' type, which it settles where an inference run looks for it *)
 and store_by_name fs loc (b : expr) attr (value : A.expr) : expr option =
@@ -8390,7 +8392,7 @@ and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
            | Some r when (r.ty = TNone || kept_in_any r.ty)
                       && (!Implicit.active || List.for_all (fun (p : param) -> p.pty = TAny || kept_in_any p.pty) m.msig.params) ->
              let x = method_by_name ~noted:false fs loc b attr args kws in
-             if r.ty = TNone || r.ty = TAny then Some x else if !Implicit.active then Some { x with ty = r.ty } else Some (dyn_to loc ~target:r.ty x)
+             if r.ty = TNone || r.ty = TAny then Some x else if !Implicit.active then Some { x with ty = r.ty } else Some (checked_by_name loc ~target:r.ty x)
            | _ -> None)
        | _ -> None)
 

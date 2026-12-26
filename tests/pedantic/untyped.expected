@@ -18,7 +18,7 @@ tests/pedantic/untyped.py:58:1: error: no type found: nothing calls uncalled_too
   hint: write its hints, or remove it
 tests/pedantic/untyped.py:68:5: error: no type found: data in main is an Any: on line 68, what `json.loads("[1, 2]")` gives has no type known when compiling [untyped]
   hint: write its type, `data: T`, or Any for T where any value is meant
-tests/pedantic/untyped.py:72:5: error: no type found: shapes in main is an Any, and 3 more names with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
+tests/pedantic/untyped.py:72:5: error: no type found: shapes in main is an Any, and 1 more name with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
   hint: write its type, `shapes: T`, or Any for T where any value is meant
 tests/pedantic/untyped.py:88:9: error: no type found: e in main is an Any: it may be unbound where it is read (an except clause's name, or one that a function reads) [untyped]
   hint: use the name e for one thing: another in the except clause, or a value given to it on every path
@@ -43,7 +43,7 @@ tests/pedantic/untyped.py:58:1: warning: no type found: nothing calls uncalled_t
   hint: write its hints, or remove it
 tests/pedantic/untyped.py:68:5: warning: no type found: data in main is an Any: on line 68, what `json.loads("[1, 2]")` gives has no type known when compiling [untyped]
   hint: write its type, `data: T`, or Any for T where any value is meant
-tests/pedantic/untyped.py:72:5: warning: no type found: shapes in main is an Any, and 3 more names with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
+tests/pedantic/untyped.py:72:5: warning: no type found: shapes in main is an Any, and 1 more name with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
   hint: write its type, `shapes: T`, or Any for T where any value is meant
 tests/pedantic/untyped.py:88:9: warning: no type found: e in main is an Any: it may be unbound where it is read (an except clause's name, or one that a function reads) [untyped]
   hint: use the name e for one thing: another in the except clause, or a value given to it on every path
@@ -56,8 +56,6 @@ tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narr
 exit 1
 
 $ --pedantic --untyped-warnings=off
-tests/pedantic/untyped.py:16:40: error: unchecked Any: an Any value must be narrowed before arithmetic [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:24:9: error: unchecked Any: an Any value must be narrowed before calling its method append [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:41:12: error: unchecked Any: an Any value must be narrowed before calling it [unchecked-any]
