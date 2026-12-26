@@ -1665,6 +1665,10 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
             case 1:;  SNK_LEAVE_PASS();
             }
         }
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
