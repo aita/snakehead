@@ -390,8 +390,8 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 [../../stdlib/snakehead_pattern.py]
 Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
-_set: may raise IndexError, KeyError, ValueError; may allocate: line 49 allocates a str
-Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 94 allocates a list
+_set: may raise IndexError, KeyError; may allocate: line 49 allocates a str
+Pattern.__init__: may raise IndexError, KeyError; may allocate: line 94 allocates a list
 Pattern.matches: may raise IndexError; may allocate: line 127 allocates a str
 $init: noraise; noalloc
 [../../stdlib/fnmatch.py]

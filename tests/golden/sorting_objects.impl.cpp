@@ -179,7 +179,7 @@ str Point::repr_() const
 // (the __eq__ @dataclass generates)
 bool Point::eq_(const Point& other) const
 {
-    return x == other.x && y == other.y;
+    return x == other.x && py::item_eq(y, other.y);
 }
 
 // (the __lt__ @dataclass(order=True) generates)
@@ -188,7 +188,7 @@ bool Point::lt_(const Point& other) const
     if (x != other.x) {
         return x < other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y < other.y;
     }
     return false;
@@ -200,7 +200,7 @@ bool Point::le_(const Point& other) const
     if (x != other.x) {
         return x <= other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y <= other.y;
     }
     return true;
@@ -212,7 +212,7 @@ bool Point::gt_(const Point& other) const
     if (x != other.x) {
         return x > other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y > other.y;
     }
     return false;
@@ -224,7 +224,7 @@ bool Point::ge_(const Point& other) const
     if (x != other.x) {
         return x >= other.x;
     }
-    if (y != other.y) {
+    if (!py::item_eq(y, other.y)) {
         return y >= other.y;
     }
     return true;

@@ -31,7 +31,7 @@ template <class T> bool same(T a, T b)
 {
     SNK_DEF("same", 6, bool);
 
-    return a == b;
+    return py::py_eq<T>(a, b);
 }
 
 // L10: def both[T: (int, float)](a: T, b: T) -> T:

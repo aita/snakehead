@@ -23,7 +23,7 @@ class Node: heap
 class Box: heap
   field x: T
   def __init__(x: T) -> None: noalloc; escapes x
-def main() -> None: may raise KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, ValueError, RecursionError; may allocate
-def $init() -> None: may raise KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, ValueError, RecursionError; may allocate
+def main() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface cae8e78982bca5d05db634c806a8977d

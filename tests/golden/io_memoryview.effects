@@ -515,11 +515,11 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 [../../stdlib/snakehead_pattern.py]
 Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
-_set: may raise IndexError, KeyError, ValueError; may allocate: line 49 allocates a str
-Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 94 allocates a list
+_set: may raise IndexError, KeyError; may allocate: line 49 allocates a str
+Pattern.__init__: may raise IndexError, KeyError; may allocate: line 94 allocates a list
 Pattern.matches: may raise IndexError; may allocate: line 127 allocates a str
 has_magic: noraise; noalloc
-Segment.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 163 allocates a Pattern object (it escapes: stored in a field at line 163)
+Segment.__init__: may raise IndexError, KeyError; may allocate: line 163 allocates a Pattern object (it escapes: stored in a field at line 163)
 match_from: may raise IndexError; may allocate: line 175 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 match_parts: may raise ValueError, IndexError, KeyError; may allocate: line 187 allocates a list
 $init: noraise; noalloc
@@ -584,7 +584,7 @@ Globber._recursive: noraise; may allocate: line 67 creates a generator, which al
 _special: noraise; noalloc
 _entries: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, ZeroDivisionError, BaseException, NotImplementedError; may allocate: line 97 allocates a list
 Globber_select: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, ZeroDivisionError, UnsupportedOperation, UnicodeDecodeError, OSError, BaseException, UnicodeEncodeError, KeyError, NotImplementedError; may allocate: line 29 is a generator, whose call allocates its frame
-Globber__children: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, ZeroDivisionError, BaseException, NotImplementedError, UnsupportedOperation, OSError; may allocate: line 57 is a generator, whose call allocates its frame
+Globber__children: may raise IndexError, KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, ZeroDivisionError, BaseException, NotImplementedError, UnsupportedOperation, OSError; may allocate: line 57 is a generator, whose call allocates its frame
 Globber__recursive: may raise ValueError, IndexError, KeyError, ZeroDivisionError, Exception, UnsupportedOperation, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, NotImplementedError; may allocate: line 67 is a generator, whose call allocates its frame
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 12 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/pathlib.py]

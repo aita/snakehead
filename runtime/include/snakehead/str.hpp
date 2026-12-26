@@ -798,8 +798,7 @@ bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
     }, a);
 }
 
-// A float: -0.0 and 0.0 are one key, hashed alike. A nan equals nothing, and CPython finds
-// one only as the same float object, which compiled code cannot tell: key_ok refuses it.
+// A float: -0.0 and 0.0 are one key, hashed alike. A nan is found by its bits (detail::same_float).
 inline std::uint64_t hash_key(double v)
 {
     if (v == 0.0)
@@ -808,7 +807,13 @@ inline std::uint64_t hash_key(double v)
     std::memcpy(&bits, &v, sizeof bits);
     return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(bits)));
 }
-inline bool key_equal(double a, double b) { return a == b; }
+inline bool key_equal(double a, double b)
+{
+    std::uint64_t x, y;   // (what is found mostly has the same bits: detail::same_float, but for the order of its tests)
+    std::memcpy(&x, &a, sizeof x);
+    std::memcpy(&y, &b, sizeof y);
+    return x == y || (x | y) << 1 == 0;   // (the two zeros)
+}
 
 // A fixed-width number (snakehead.i8 ... u64, f32): as the int or float it reads as.
 template <class T>
@@ -826,7 +831,7 @@ template <class T>
     requires(std::is_arithmetic_v<T> && !std::is_same_v<T, bool> && !std::is_same_v<T, double>)
 bool key_equal(T a, T b)
 {
-    return a == b;
+    return detail::same_item(a, b);
 }
 
 // Tuples, nested too: declared before any is defined, so that each finds the others.
@@ -910,33 +915,6 @@ bool key_equal(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
         return (key_equal(std::get<I>(a), std::get<I>(b)) && ...);
     }(std::index_sequence_for<Ts...>{});
 }
-
-// Whether a key or element may be stored (key_ok) or looked up (lookup_ok): a nan, alone or in a tuple,
-// may be neither, its ValueError left pending. Of dynamic code's keys (AnyKey, which has both of its own) a
-// nan may be looked up, and is found nowhere, as no table holds one.
-namespace detail {
-template <class K>
-SNAKEHEAD_INLINE bool holds_nan(const K& k)
-{
-    if constexpr (std::is_floating_point_v<K>)
-        return k != k;
-    else if constexpr (requires { std::tuple_size<K>::value; })
-        return std::apply([](const auto&... xs) { return (holds_nan(xs) || ...); }, k);
-    else
-        return false;
-}
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_nan_key();
-}  // namespace detail
-template <class K>
-[[nodiscard]] SNAKEHEAD_INLINE bool key_ok(const K& key)
-{
-    if (!detail::holds_nan(key)) [[likely]]
-        return true;
-    detail::raise_nan_key();
-    return false;
-}
-template <class K>
-[[nodiscard]] SNAKEHEAD_INLINE bool lookup_ok(const K& key) { return key_ok(key); }
 
 // The text of a value, as print() and f-strings show it.
 std::string to_text(const str& s);

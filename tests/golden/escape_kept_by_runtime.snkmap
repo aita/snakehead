@@ -64,16 +64,16 @@ f 234 248 71 burn
 251 76 def main() -> None:
 259 77 for how in range(23):
 263 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-273 79 KEPT.clear()
-275 80 print(how, use(how, how, s, d, fs, xs))
-278 81 burn(20)
-280 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-302 83 REPR.clear()
-303 84 STR.clear()
-f 252 306 76 main
-309 4 KEPT: list["K"] = []
-314 5 REPR: list["R"] = []
-315 6 STR: list["T"] = []
-317 87 main()
-f 310 318 1 <module>
-322 4 KEPT: list["K"] = []
+272 79 KEPT.clear()
+274 80 print(how, use(how, how, s, d, fs, xs))
+277 81 burn(20)
+279 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
+301 83 REPR.clear()
+302 84 STR.clear()
+f 252 305 76 main
+308 4 KEPT: list["K"] = []
+313 5 REPR: list["R"] = []
+314 6 STR: list["T"] = []
+316 87 main()
+f 309 317 1 <module>
+321 4 KEPT: list["K"] = []

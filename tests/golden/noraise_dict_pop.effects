@@ -1,6 +1,6 @@
 taken: noraise; noalloc
 added: noraise; may allocate: line 14 adds to a set, which can allocate
-at: may raise IndexError, KeyError, ValueError; noalloc
-main: may raise IndexError, KeyError, ValueError; may allocate: line 26 allocates a dict
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 31 calls main, which allocates a dict (line 26)
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 31 calls $init, which calls main, which allocates a dict (line 26)
+at: may raise IndexError, KeyError; noalloc
+main: may raise IndexError, KeyError; may allocate: line 26 allocates a dict
+$init: may raise IndexError, KeyError; may allocate: line 31 calls main, which allocates a dict (line 26)
+$start: may raise IndexError, KeyError; may allocate: line 31 calls $init, which calls main, which allocates a dict (line 26)

@@ -26,33 +26,33 @@ f 84 94 31 keep
 102 41 return (b, a)
 f 98 103 39 swap
 106 44 def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
-112 45 if k in d:
-115 46 return d[k]
-119 47 return default
-f 107 120 44 get_or
-123 50 def repeat[T](x: T, n: int) -> list[T]:
-127 51 out: list[T] = []
-130 52 for _ in range(n):
-141 53 out.append(x)
-152 54 return out
-f 124 153 50 repeat
-156 57 def ends[T](xs: list[T]) -> list[T]:
-161 58 return [first(xs), last(xs)]
-f 157 164 57 ends
-167 61 def reversed_copy[T](xs: list[T]) -> list[T]:
-171 62 out: list[T] = []
-172 63 i = len(xs) - 1
-173 64 while i >= 0:
-174 65 out.append(xs[i])
-175 66 i -= 1
-177 67 return out
-f 168 178 61 reversed_copy
-181 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-195 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-202 76 alive = keep(units, lambda u: u.hp > 0)
-209 77 print(len(alive), map_list(alive, lambda u: u.name))
-216 85 print(first(map_list(units, lambda u: u.hp)))
-223 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+110 45 if k in d:
+112 46 return d[k]
+116 47 return default
+f 107 117 44 get_or
+120 50 def repeat[T](x: T, n: int) -> list[T]:
+124 51 out: list[T] = []
+127 52 for _ in range(n):
+138 53 out.append(x)
+149 54 return out
+f 121 150 50 repeat
+153 57 def ends[T](xs: list[T]) -> list[T]:
+158 58 return [first(xs), last(xs)]
+f 154 161 57 ends
+164 61 def reversed_copy[T](xs: list[T]) -> list[T]:
+168 62 out: list[T] = []
+169 63 i = len(xs) - 1
+170 64 while i >= 0:
+171 65 out.append(xs[i])
+172 66 i -= 1
+174 67 return out
+f 165 175 61 reversed_copy
+178 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+192 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+199 76 alive = keep(units, lambda u: u.hp > 0)
+206 77 print(len(alive), map_list(alive, lambda u: u.name))
+213 85 print(first(map_list(units, lambda u: u.hp)))
+220 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
 0 91 main()
 33 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))

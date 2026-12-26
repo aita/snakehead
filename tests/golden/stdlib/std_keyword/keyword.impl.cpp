@@ -43,8 +43,6 @@ SNK_SMALL bool issoftkeyword(str s)
 // ../../stdlib/keyword.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
-
     keyword::kwlist = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
             "False",
@@ -88,12 +86,8 @@ void snk_h_top()
 
     keyword::softkwlist = py::stored_global<list<str>>(list<str>{"_", "case", "match", "type"});
 
-    // L61: _KEYWORDS: Final = frozenset(kwlist)
-    frozenset<str> tmp_1 = py::frozenset_of(keyword::kwlist);  SNK_CHECK(61);
-    keyword::KEYWORDS_ = py::stored_global<frozenset<str>>(tmp_1);  SNK_CHECK(61);
-    // L62: _SOFT: Final = frozenset(softkwlist)
-    frozenset<str> tmp_2 = py::frozenset_of(keyword::softkwlist);  SNK_CHECK(62);
-    keyword::SOFT_ = py::stored_global<frozenset<str>>(tmp_2);  SNK_CHECK(62);
+    keyword::KEYWORDS_ = py::stored_global<frozenset<str>>(py::frozenset_of(keyword::kwlist));
+    keyword::SOFT_ = py::stored_global<frozenset<str>>(py::frozenset_of(keyword::softkwlist));
 }
 
 // The module's initialisation (../../stdlib/keyword.py's top): it runs once, at the first import of

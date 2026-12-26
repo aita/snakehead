@@ -22,7 +22,7 @@ class Reader: heap
   field line_num: int
   def __init__(lines: Iterator[str], dialect: Dialect) -> None: may allocate; escapes lines, dialect
   def __iter__() -> Reader: noalloc; escapes self
-  def __next__() -> list[str]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError, StopIteration; may allocate
+  def __next__() -> list[str]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError, StopIteration; may allocate
   def _snk_iterate() -> Iterator[list[str]]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self
 def reader(csvfile: Iterator[str], dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Reader: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes csvfile, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 class DictReader: heap
@@ -31,9 +31,9 @@ class DictReader: heap
   field reader: Reader
   field line_num: int
   def __init__(f: Iterator[str], fieldnames: list[str] | None, restval: str | None, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes f, restval, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
-  def fieldnames() -> list[str] | None: may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate
+  def fieldnames() -> list[str] | None: may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate
   def __iter__() -> DictReader: noalloc; escapes self
-  def __next__() -> dict[str, str]: may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError, StopIteration; may allocate
+  def __next__() -> dict[str, str]: may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError, StopIteration; may allocate
   def _snk_iterate() -> Iterator[dict[str, str]]: may allocate; escapes self
 def _is_str(value: Any) -> bool: noalloc
 class DictWriter: heap
@@ -55,7 +55,7 @@ class Sniffer: heap
   def has_header(sample: str) -> bool: may raise ValueError, MemoryError, OverflowError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, ZeroDivisionError, Exception, io.UnsupportedOperation, OSError, BaseException, AttributeError, csv._core.Error, StopIteration; may allocate; escapes sample
 def _is_number(text: str) -> bool: noalloc; escapes text
 def _most(counts: dict[str, int]) -> str: noalloc
-def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
-def DictReader__snk_iterate(self: DictReader) -> Iterator[dict[str, str]]: generator; may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
+def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
+def DictReader__snk_iterate(self: DictReader) -> Iterator[dict[str, str]]: generator; may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def $init() -> None: may allocate
 cpp-interface 343fd218e679d672408795ddc878a3e0

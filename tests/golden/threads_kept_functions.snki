@@ -27,6 +27,6 @@ class Work: heap
   def __init__() -> None: may raise ValueError, RecursionError, OverflowError, RuntimeError, IndexError, KeyError; may allocate
 def work(w: Work) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError, queue.ShutDown, queue.Empty; may allocate
 def main() -> None: may raise RuntimeError, ValueError, RecursionError, OverflowError, IndexError, KeyError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $init() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $start() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
 cpp-interface 5b7806be6e8412fb77bfa5cfe32cd11b

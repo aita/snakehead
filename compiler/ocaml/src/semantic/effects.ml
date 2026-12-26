@@ -480,10 +480,10 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
-  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
+  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error ]
   | "snakehead::int_text" -> []   (* (past 4300 digits it leaves at once: int_text_site) *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
-  | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
+  | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error ]
   | "remove" -> [ value_error; key_error ]
   | "clear" -> []
   | "popitem" -> [ key_error ]
@@ -491,7 +491,6 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_fsum" -> []
   | "snakehead::sorted" | "sort" -> []
   | "snakehead::sorted_by" | "sort_by" | "snakehead::sorted_less" | "sort_less" -> [ value_error ]   (* list modified during sort *)
-  | "snakehead::frozenset_of" | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
   | "snakehead::py_contains" | "snakehead::py_count" -> []
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
@@ -603,8 +602,8 @@ let rec builtin_raises (b : builtin) =
     | RoundDigits TFloat -> [ overflow ]
     | Ord -> [ type_error ]
     | DivMod _ -> [ zero_division ]
-    | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
-    | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
+    | DelItem -> [ index_error; key_error ]
+    | Hash _ | FrozenSetOf -> []
     | AnyGet _ -> [ type_error; attribute_error ]
     (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
        the program and raise what CPython's operations raise; a conversion, a TypeError *)
@@ -869,18 +868,6 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
 
-(* Whether a dict key or set element of type [t] may be a nan, which the runtime refuses to hash
-   (check_key: ValueError, Snakehead's own); a type variable may be float. *)
-let rec hashes_float (t : ty) =
-  match t with
-  | TFloat | TVar _ -> true
-  | TTuple xs | TUnion xs -> List.exists hashes_float xs
-  | TTupleOf x | TOptional x | TMaybe x -> hashes_float x
-  | _ -> false
-
-let keyed_by_float (t : ty) =
-  match t with TDict (k, _) | TSet k | TFrozenSet k -> hashes_float k | _ -> false
-
 (* xs * n where one operand is a literal (a list display, a str or bytes constant) and the other a
    constant count small enough that neither CPython's size check nor 2**60 bytes is near: nothing
    raised, as for a constant shift count ([0.1] * 10 under @noraise). *)
@@ -963,7 +950,7 @@ let rec holds_any = function
   | _ -> false
 
 (* What a built-in raises for its arguments' values, its own table apart (runtime_raises): the text of an int
-   past 4300 digits, an int past the machine's, a nan as a key. *)
+   past 4300 digits, an int past the machine's. *)
 let argument_raises (e : expr) (b : builtin) (xs : expr list) =
   let open Exceptions in
   let long (x : expr) = !Syntax.Int_mode.bigint && int_in_text x.ty && not (is_int_result x.ty && short_text x) in
@@ -990,11 +977,7 @@ let argument_raises (e : expr) (b : builtin) (xs : expr list) =
   union (if shown then args_text else []) @@
   union (if text then [ too_long ] else if unprinted then [ unwritten ] else if logged then [ unordered ] else [])
     (union formatted
-       (union (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else [])
-          (match xs with
-           | { ty; _ } :: _ :: _ when keyed_by_float ty -> [ value_error ]
-           | _ :: _ when keyed_by_float e.ty -> [ value_error ]
-           | _ -> [])))
+       (if List.exists (fun x -> not (fits_word x)) (word_arguments b.info.bcall xs) then [ overflow ] else []))
 
 (* A module variable its module's top may leave unassigned (Hir.var.vmaybe), whose flag each read tests: CPython's
    NameError, or AttributeError for another module's *)
@@ -1053,7 +1036,7 @@ let op_raises (e : expr) =
   | Index (a, _) when index_ok a -> []
   | Index (a, _) -> (
     match a.ty with
-    | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
+    | TDict _ -> [ key_error ]
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
@@ -1068,8 +1051,6 @@ let op_raises (e : expr) =
   | NotNone (_, (Passed | Raises _)) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
-  (* (a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a literal, a constructor,
-     taken of any built-in on such a receiver or making such a result) *)
   | Call (Builtin b, xs, _) -> argument_raises e b xs
   | Format ps ->
     let shows found = List.exists (function FValue y -> found y | FLit _ | FFixed _ -> false) ps in
@@ -1271,11 +1252,11 @@ let stmt_op_raises (s : stmt) =
   | ForRange (v, a, b, _, _) when range_may_cut v a b -> [ overflow ]
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (_, v) -> (v, [ key_error ]) | TList t -> (t, if index_ok l then [] else [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
-    | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
+    | TDict _ -> dunders_raises key_dunders k
     | TList _ when index_ok l -> []
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]

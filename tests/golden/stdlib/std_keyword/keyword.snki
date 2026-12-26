@@ -3,5 +3,5 @@ module keyword (../../stdlib/keyword.py)
 imports 
 def iskeyword(s: str) -> bool: noalloc
 def issoftkeyword(s: str) -> bool: noalloc
-def $init() -> None: may raise ValueError; may allocate
+def $init() -> None: may allocate
 cpp-interface 4f5c2e4a2b21f4959792e8864bf5912a
