@@ -23,7 +23,7 @@ using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::fn, py::
         py::tuple_of;
 
 // L7: def __init__(self):
-SNK_SMALL void snk_h_type_T::init_()
+SNK_SMALL void T::init_()
 {
     SNK_DEF("__init__", 7, void);
 
@@ -317,12 +317,12 @@ void ends(list<std::pair<Int, str>> l)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snk_h_type_T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L73: t = T()
 
-    snk_h_type_T* t_1 = py::init_rooted(py::make<snk_h_type_T>());  SNK_KEEP(t_1); SNK_CHECK_GC(73);
-    dynamic_typed_list_changes::t = py::stored_global<snk_h_type_T*>(t_1);  SNK_CHECK(73);
+    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(73);
+    dynamic_typed_list_changes::t = py::stored_global<T*>(t_1);  SNK_CHECK(73);
     dynamic_typed_list_changes::xs =
             py::stored_global<list<Int>>(dynamic_typed_list_changes::t->xs);
     // L75: change(t.xs, 7)
@@ -385,7 +385,7 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_h_type_T::trace_fields(py::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
     py::trace(t, this->fs);
@@ -393,7 +393,7 @@ void snk_h_type_T::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_h_type_T, "T", "__main__");
+SNK_CLASS_TABLES(T, "T", "__main__");
 
 void I::trace_fields(py::Tracer& t) const
 {

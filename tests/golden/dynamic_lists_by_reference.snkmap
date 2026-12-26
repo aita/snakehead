@@ -60,12 +60,12 @@ g 278
 279 103 def clear(l):
 g 282
 283 103 def clear(l):
-g 350
-351 103 def clear(l):
-g 369
-370 103 def clear(l):
-g 373
-374 103 def clear(l):
+g 339
+340 103 def clear(l):
+g 358
+359 103 def clear(l):
+g 362
+363 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 g 27
 33 8 def __init__(self, n):
