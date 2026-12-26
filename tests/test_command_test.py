@@ -36,7 +36,6 @@ BOTH = {
     "test_probed": "module 'inv' has no attribute '_unnamed' that a loaded module can use",
     "test_instance": "setting the attribute 'other' of a 'Box', which keeps its attributes in fixed places",
     "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
-    "test_yields": "it is a generator function",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
     "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
@@ -232,7 +231,7 @@ def verdicts(output: str) -> dict[str, Verdicts]:
             name = ""
         elif m := re.fullmatch(r"(ok|FAILED|ERROR|refused) +([\w:]*\w)(?: \(the file\))?(?:: (.*))?", line):
             name = m[2]
-            now[name] = (m[1].replace("ERROR", "FAILED"), m[3] or "")
+            now[name] = (m[1].replace("ERROR", "FAILED"), re.sub(r"(, )?after a refused test, \S+$", "", m[3] or ""))
         elif re.fullmatch(r"\d+ passed, \d+ failed, \d+ refused.*", line) or line.startswith("note: "):
             name = ""
         elif name and now[name][0] == "FAILED":

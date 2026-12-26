@@ -170,6 +170,13 @@ class ApproxBase:
 
 class ApproxScalar(ApproxBase):
     def __init__(self, expected, rel, abs, nan_ok):
+        for which, tolerance in (("relative", rel), ("absolute", abs)):
+            if tolerance is not None:
+                _refuse_unknown_number(tolerance)
+                if not isinstance(tolerance, (int, float)):
+                    raise TypeError(f"{which} tolerance for a scalar value must be an int, float or Decimal, got {type(tolerance).__name__}")
+                if which == "relative" and not _number(expected) and not isinstance(expected, bool):
+                    raise TypeError(f"expected value must support abs(...) when relative tolerance is used, got {type(expected).__name__}")
         self.expected = expected
         self.rel = rel
         self.abs = abs
@@ -538,6 +545,7 @@ def _listed(marks):
 def _collect(file):
     """The tests of a file that was imported, by the lines of the plan and the marks that are there now"""
     items = []
+    without = []
     for line in file.lines:
         word, *rest = line.split("\t")
         if word == "refused":
@@ -546,9 +554,16 @@ def _collect(file):
         elif word == "bound":
             if callable(getattr(file.module, rest[0], None)):
                 items.append(_Item(file, [], rest[0], "", {}, [], "it is not a function or a class that the file defines"))
+        elif word == "yields":
+            path = rest[0].split("::")
+            error = Failed(f"'yield' keyword is allowed in fixtures, but not in tests ({path[-1]})")
+            if len(path) == 1:
+                raise error
+            without.append(path[:-1])
+            file.error = file.error or error  # (the tests of the class are not found, those of the file are)
         elif word == "test":
             items += _tests(file, rest[0].split("::"), _words(rest[1]), _words(rest[2]), rest[3])
-    return items
+    return [i for i in items if not any([i.classes[: len(c)] == c for c in without])]
 
 
 def _tests(file, path, required, takes, owner):
@@ -579,43 +594,53 @@ def _tests(file, path, required, takes, owner):
 
 
 def _tokens(text):
+    """Its words and signs, each with its column"""
     out = []
-    word = ""
-    for c in text + " ":
-        if c.isalnum() or c in "_:+-.[]\\/":
-            word += c
-            continue
-        if word:
-            out.append(word)
-            word = ""
-        if c in "()":
-            out.append(c)
+    i = 0
+    while i < len(text):
+        c = text[i]
+        n = i + 1
+        if c in "()=,":
+            out.append((c, i + 1))
+        elif c.isalnum() or c in "_:+-.[]\\/":
+            while n < len(text) and (text[n].isalnum() or text[n] in "_:+-.[]\\/"):
+                n += 1
+            out.append((text[i:n], i + 1))
         elif c not in " \t":
-            raise UsageError(f"Wrong expression passed to '-k': {text}: at column {len(out) + 1}: unexpected character \"{c}\"")
-    return out
+            raise _wrong(text, i + 1, f'unexpected character "{c}"')
+        i = n
+    return [*out, ("", len(text) + 1)]
+
+
+def _wrong(text, column, why):
+    return UsageError(f"Wrong expression passed to '-k': {text}: at column {column}: {why}")
 
 
 class _Expression:
+    """and, or, not and brackets around parts of names; one that is none raises before any test"""
+
     def __init__(self, text):
         self.text = text
         self.tokens = _tokens(text)
-        self.at = 0
+        self.matches([])
 
     def matches(self, names):
         self.at = 0
         self.names = [n.lower() for n in names]
-        if not self.tokens:
+        if len(self.tokens) == 1:
             return True
         r = self.either()
-        if self.at != len(self.tokens):
+        if self.next():
             self.wrong("end of input")
         return r
 
     def next(self):
-        return self.tokens[self.at] if self.at < len(self.tokens) else ""
+        return self.tokens[self.at][0]
 
     def wrong(self, what):
-        raise UsageError(f"Wrong expression passed to '-k': {self.text}: expected {what}; got {self.next() or 'end of input'}")
+        word, column = self.tokens[self.at]
+        got = {"": "end of input", "(": "left parenthesis", ")": "right parenthesis"}.get(word, word if word in ("and", "or", "not", "=", ",") else "identifier")
+        raise _wrong(self.text, column, f"expected {what}; got {got}")
 
     def either(self):
         r = self.both()
@@ -633,7 +658,7 @@ class _Expression:
 
     def one(self):
         t = self.next()
-        if t in ("", ")", "and", "or"):
+        if t in ("", ")", "and", "or", "=", ","):
             self.wrong("not OR left parenthesis OR identifier")
         self.at += 1
         if t == "not":
@@ -652,11 +677,9 @@ def _keywords(item):
     return [*path, *item.classes, item.shown.split("::")[-1], *[m.name for m in item.marks]]
 
 
-def _chosen(items, only):
-    """The items that the arguments name, FILE::CLASS::TEST: a test with parameters by its name with or without them"""
-    if not only:
-        return items
-    return [i for i in items if any([i.shown == o or i.shown.startswith(o + "::") or i.shown.startswith(o + "[") for o in only])]
+def _chosen(items, node):
+    """The items that an argument FILE::CLASS::TEST names, "" all: a test with parameters by its name with or without them"""
+    return [i for i in items if not node or i.shown == node or i.shown.startswith(node + "::") or i.shown.startswith(node + "[")]
 
 
 # (one test)
@@ -730,11 +753,19 @@ class _Runner:
         self.now = now
         self.stop_at_first = stop_at_first
         self.count = {}
+        self.file = ""
+        self.expected = None  # the xfail of the test that runs
+        self.left = []  # what its own teardown raised, as leave() gives it
+        self.refused = {}  # of a file the first test of it that was refused
         self.scopes = []  # the module's, then those of the classes that the last test was in
 
     def say(self, how, name, why=""):
         self.count[how] = self.count.get(how, 0) + 1
         why = why.split("\n")[0] if how != "refused" else why
+        if how in ("FAILED", "ERROR") and self.file in self.refused:  # (what that one would have set is not there)
+            why += (", " if why else "") + "after a refused test, " + self.refused[self.file]
+        elif how == "refused" and self.file not in self.refused:
+            self.refused[self.file] = name
         print(f"{how:8}", name + (": " + why if why else ""), flush=True)
 
     def bad(self):
@@ -785,6 +816,9 @@ class _Runner:
     def run(self, item, last):
         """item, and what its teardown leaves; last: the next one, or None"""
         self.now(item.shown)
+        self.file = item.file.path
+        self.expected = None
+        self.left = []
         if item.refused:
             self.say("refused", item.shown, item.refused)
         else:
@@ -797,15 +831,27 @@ class _Runner:
             want = [last.file.path] + ["::".join(last.classes[: i + 1]) for i in range(len(last.classes))]
             while keep < len(want) and keep < len(self.scopes) and want[keep] == self.scopes[keep].path:
                 keep += 1
-        self.after(item, self.leave(keep))
+        self.after(item, self.left + self.leave(keep))
 
     def after(self, item, errors):
-        for error, why in errors:
-            if why:
-                self.say("refused", item.shown, why)
-            else:
-                self.say("ERROR", item.shown, "in a teardown")
-                self.report(error)
+        """What the teardowns after the item raised, its own and those of its class and its module: one outcome, by the
+        test's marks as what the test raises"""
+        for why in [w for _, w in errors if w]:
+            return self.say("refused", item.shown, why)
+        raised = [e for e, _ in errors]
+        if not raised:
+            return None
+        if len(raised) == 1 and isinstance(raised[0], XFailed):
+            return self.say("xfailed", item.shown, raised[0].msg)
+        if len(raised) == 1 and isinstance(raised[0], Skipped):
+            return self.say("skipped", item.shown, raised[0].msg)
+        expected = self.expected
+        if expected is not None and (expected.raises is None or (len(raised) == 1 and isinstance(raised[0], expected.raises))):  # (more than one: a group of pytest's)
+            return self.say("xfailed", item.shown, expected.reason)
+        self.say("ERROR", item.shown, "in a teardown" if len(raised) == 1 else f"in {len(raised)} teardowns")
+        for error in raised:
+            self.report(error)
+        return None
 
     def phases(self, item):
         refused = []
@@ -824,6 +870,7 @@ class _Runner:
             return self.say("refused", item.shown, refused[0])
         if error is None and reason is not None:
             return self.say("skipped", item.shown, reason)
+        self.expected = expected
         if error is None and expected is not None and not expected.run:
             return self.say("xfailed", item.shown, "[NOTRUN] " + expected.reason)
         teardown = None
@@ -831,21 +878,14 @@ class _Runner:
         value = None
         if error is None:
             value, error, teardown, setup = self.body(item, step, refused)
-        left = []
         if teardown is not None:
             _, late = step(teardown[0], *teardown[1])
             if late is not None:
-                left.append(late)
+                self.left.append((late, ""))
         if refused:
+            self.left = []
             return self.say("refused", item.shown, refused[0])
-        self.verdict(item, value, error, expected, setup)
-        for late in left:
-            if isinstance(late, Skipped):
-                self.say("skipped", item.shown, late.msg)
-            else:
-                self.say("ERROR", item.shown, "in its teardown")
-                self.report(late)
-        return None
+        return self.verdict(item, value, error, expected, setup)
 
     def body(self, item, step, refused):
         """The setup and the test: its value, what was raised, the teardown to call, whether it was the setup that raised"""
@@ -901,7 +941,7 @@ class _Runner:
 class _Plan:
     def __init__(self, text):
         self.files = []
-        self.only = []
+        self.runs = []  # what is asked for, in its order: a file, and a test or a class of it or ""
         self.expression = ""
         self.stop_at_first = False
         self.go_on = False
@@ -911,7 +951,6 @@ class _Plan:
                 file = _File(rest)
                 file.around = {}
                 file.bases = {}
-                file.only = []
                 self.files.append(file)
             elif word == "dir":
                 self.files[-1].dir = rest
@@ -927,8 +966,9 @@ class _Plan:
             elif word == "bases":
                 name, bases = rest.split("\t")
                 self.files[-1].bases[name] = _words(bases)
-            elif word == "only":
-                self.files[-1].only.append(rest)
+            elif word == "run":
+                path, node = rest.split("\t")
+                self.runs.append(([f for f in self.files if f.path == path][0], node))
             elif word == "-k":
                 self.expression = rest
             elif word == "-x":
@@ -951,7 +991,8 @@ def _import(plan, now, import_from):
             else:
                 file.error = Failed("Using pytest.skip outside of a test will skip the entire module. If that's your intention, pass `allow_module_level=True`. If you want to skip a specific test or an entire class, use the @pytest.mark.skip or @pytest.mark.skipif decorators.")
         elif file.error is None and not file.why:
-            items, file.error, file.why = _call(_collect, file)
+            items, error, file.why = _call(_collect, file)
+            file.error = error or file.error
             file.items = items or []
 
 
@@ -960,6 +1001,14 @@ def _main(text, now, report, refused, regexp, import_from):
     _tools["refused"] = refused
     _tools["search"] = regexp
     plan = _Plan(text)
+    expression = None
+    if plan.expression:
+        try:
+            expression = _Expression(plan.expression)
+        except UsageError as e:
+            now("done")
+            print(f"ERROR: {e}")
+            return 4
     _import(plan, now, import_from)
     # (a file that raises when it is imported: pytest runs no test then)
     errors = len([f for f in plan.files if f.error is not None and f.skipped is None and not f.why])
@@ -968,40 +1017,47 @@ def _main(text, now, report, refused, regexp, import_from):
     missing = []
     deselected = 0
     items = []
-    for file in plan.files:
-        file.items = _chosen(file.items, file.only)
-        for o in file.only:
-            if file.module is not None and not file.why and not _chosen(file.items, [o]):
-                missing.append(f"{file.path}::{o}")
-        if plan.expression:
-            expression = _Expression(plan.expression)
-            kept = [i for i in file.items if expression.matches(_keywords(i))]
-            deselected += len(file.items) - len(kept)
-            file.items = kept
-        items += file.items
+    runs = []  # each file with the tests of it that run then: more than once where another's are asked for between them
+    for file, node in plan.runs:
+        chosen = _chosen(file.items, node)
+        if node and not chosen and file.module is not None and not file.why and file.error is None and file.skipped is None:
+            missing.append(f"{file.path}::{node}")
+        if expression is not None:
+            kept = [i for i in chosen if expression.matches(_keywords(i))]
+            deselected += len(chosen) - len(kept)
+            chosen = kept
+        items += chosen
+        if runs and runs[-1][0] is file:
+            runs[-1][1].extend(chosen)
+        else:
+            runs.append((file, [*chosen]))
     if missing:
         now("done")
         for name in missing:
             print(f"ERROR: not found: {name}")
         return 4
     at = 0
-    for file in plan.files:
+    told = []
+    for file, chosen in runs:
         if stop and not file.why and (file.error is None or file.skipped is not None):
             continue
         print(file.path, flush=True)
-        if file.why:
+        runner.file = file.path
+        if file.path in told:
+            pass
+        elif file.why:
             runner.say("refused", file.name + " (the file)", file.why)
         elif file.skipped is not None:
             runner.say("skipped", file.name + " (the file)", file.skipped)
         elif file.error is not None:
             runner.say("ERROR", file.name + " (the file)")
             report(file.error)
-        for i, item in enumerate(file.items):
+        told.append(file.path)
+        for item in chosen if not stop else []:
             if plan.stop_at_first and runner.bad():
                 break
             at += 1
-            last = file.items[i + 1] if i + 1 < len(file.items) else None
-            runner.run(item, last)
+            runner.run(item, items[at] if at < len(items) else None)
         if plan.stop_at_first and runner.bad():
             break
     now("done")

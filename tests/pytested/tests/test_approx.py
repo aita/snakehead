@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import app
+import pytest
 from pytest import approx
 
 INF = float("inf")
@@ -154,3 +155,30 @@ def test_set():
 
 def test_shown():
     assert repr(approx(0.3)) == "0.3 ± 3e-07" or repr(approx(0.3)) == "0.3 ± 3.0e-07"
+
+
+@pytest.mark.parametrize("expected", [1.0, 5, True, [1.0], {"a": 1.0}, "x", None])
+@pytest.mark.parametrize("which", ["rel", "abs"])
+@pytest.mark.parametrize("tolerance", ["a", [1], True, -1])
+def test_tolerance_of_another_type(expected, which, tolerance):
+    said = ""
+    try:
+        said = repr(pytest.approx(expected, **{which: tolerance}))
+    except TypeError as e:
+        said = str(e)
+    if tolerance == "a":
+        assert said == f"{'relative' if which == 'rel' else 'absolute'} tolerance for a scalar value must be an int, float or Decimal, got str"
+    elif tolerance == [1]:
+        assert said.endswith("got list")
+    elif which == "rel" and (expected is None or expected == "x"):
+        assert said.startswith("expected value must support abs(...) when relative tolerance is used, got ")
+    else:
+        assert "tolerance" not in said
+
+
+def test_tolerance_is_no_text():
+    pytest.approx(1.0, abs="a")
+
+
+def test_no_tolerance_of_nothing():
+    pytest.approx([], abs="a")

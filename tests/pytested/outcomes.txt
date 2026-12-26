@@ -40,6 +40,64 @@ FAILED	tests/test_approx.py::test_order
 FAILED	tests/test_approx.py::test_negative
 FAILED	tests/test_approx.py::test_set
 ok	tests/test_approx.py::test_shown
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-rel-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[a-abs-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-rel-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[tolerance1-abs-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-rel-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[True-abs-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-rel-None]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-1.0]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-5]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-True]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-expected3]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-expected4]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-x]
+ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-None]
+FAILED	tests/test_approx.py::test_tolerance_is_no_text
+ok	tests/test_approx.py::test_no_tolerance_of_nothing
 ok	tests/test_class_attributes.py::test_first
 ok	tests/test_class_attributes.py::test_set
 ok	tests/test_class_attributes.py::test_stays
@@ -87,6 +145,40 @@ xpassed	tests/test_classes.py::TestWithMark::test_b
 ok	tests/test_classes.py::TestOuter::TestInner::test_a
 FAILED	tests/test_classes.py::TestOuter::TestInner::test_b
 ok	tests/test_classes.py::TestOuter::test_c
+xfailed	tests/test_late.py::TestTear::test_bad
+xfailed	tests/test_late.py::TestTear::test_bad
+xpassed	tests/test_late.py::TestTear::test_good
+xfailed	tests/test_late.py::TestTear::test_good
+FAILED	tests/test_late.py::TestTear::test_strict
+xfailed	tests/test_late.py::TestTear::test_strict
+xfailed	tests/test_late.py::TestTear::test_other
+ERROR	tests/test_late.py::TestTear::test_other
+xpassed	tests/test_late.py::TestTear::test_either
+xfailed	tests/test_late.py::TestTear::test_either
+ok	tests/test_late.py::TestTear::test_no_mark
+ERROR	tests/test_late.py::TestTear::test_no_mark
+xfailed	tests/test_late.py::TestTear::test_not_run
+skipped	tests/test_late.py::TestTear::test_skipped
+ok	tests/test_late.py::TestTear::test_plain
+ERROR	tests/test_late.py::TestTear::test_plain
+xfailed	tests/test_late.py::TestSkips::test_bad
+skipped	tests/test_late.py::TestSkips::test_bad
+ok	tests/test_late.py::TestSkips::test_good
+skipped	tests/test_late.py::TestSkips::test_good
+ok	tests/test_late.py::TestFails::test_good
+xfailed	tests/test_late.py::TestFails::test_good
+FAILED	tests/test_late.py::TestFails::test_bad
+xfailed	tests/test_late.py::TestFails::test_bad
+ok	tests/test_late.py::TestEnd::test_one
+xfailed	tests/test_late.py::TestEnd::test_two
+xfailed	tests/test_late.py::TestEnd::test_two
+ok	tests/test_late.py::test_between
+xfailed	tests/test_late.py::TestEndPlain::test_one
+ok	tests/test_late.py::TestEndPlain::test_two
+ERROR	tests/test_late.py::TestEndPlain::test_two
+xfailed	tests/test_late.py::TestSetup::test_in_setup
+ERROR	tests/test_late.py::TestSetup::test_plain
+skipped	tests/test_late.py::TestSetup::test_plain
 skipped	tests/test_marks.py::test_skip
 skipped	tests/test_marks.py::test_skip_reason
 skipped	tests/test_marks.py::test_skipif
@@ -292,3 +384,82 @@ $ 2 bad/raises_test.py
 $ 2 bad/skip_test.py
 $ 2 bad/twice_test.py
 $ 2 bad/unknown_test.py
+$ 2 bad/yields_test.py
+$ 2 bad/yields_in_class_test.py
+$ 1 bad/yields_in_class_test.py	--continue-on-collection-errors
+ok	bad/yields_in_class_test.py::test_beside
+$ 1 bad/yields_test.py	tests/sub/words_test.py	--continue-on-collection-errors
+ok	tests/sub/words_test.py::test_slow
+FAILED	tests/sub/words_test.py::test_slow_fails
+ok	tests/sub/words_test.py::test_quick
+ok	tests/sub/words_test.py::TestWords::test_quick_too
+$ 4 tests/sub	-k	and
+$ 4 tests/sub	-k	not
+$ 4 tests/sub	-k	a b
+$ 4 tests/sub	-k	(words
+$ 4 tests/sub	-k	words)
+$ 4 tests/sub	-k	a=1
+$ 4 tests/sub	-k	a,b
+$ 4 tests/sub	-k	a & b
+$ 1 tests/sub	-k	not not words
+ok	tests/sub/words_test.py::test_slow
+FAILED	tests/sub/words_test.py::test_slow_fails
+ok	tests/sub/words_test.py::test_quick
+ok	tests/sub/words_test.py::TestWords::test_quick_too
+$ 4 tests/sub	-k	()
+$ 4 tests/test_classes.py::TestOne::test_second	tests/sub/words_test.py	tests/test_classes.py::TestOne::test_first
+$ 1 tests/test_late.py::TestEnd::test_two	tests/test_late.py::test_between	tests/test_late.py::TestEnd::test_one
+xfailed	tests/test_late.py::TestEnd::test_two
+xfailed	tests/test_late.py::TestEnd::test_two
+ok	tests/test_late.py::test_between
+ok	tests/test_late.py::TestEnd::test_one
+ERROR	tests/test_late.py::TestEnd::test_one
+$ 0 tests/test_late.py::TestEnd::test_two	tests/test_late.py::test_between	tests/test_late.py::TestEnd
+ok	tests/test_late.py::test_between
+ok	tests/test_late.py::TestEnd::test_one
+xfailed	tests/test_late.py::TestEnd::test_two
+xfailed	tests/test_late.py::TestEnd::test_two
+$ 1 tests/test_parametrize.py::test_two[p-0]	tests/test_late.py	tests/test_parametrize.py::test_two
+xfailed	tests/test_late.py::TestTear::test_bad
+xfailed	tests/test_late.py::TestTear::test_bad
+xpassed	tests/test_late.py::TestTear::test_good
+xfailed	tests/test_late.py::TestTear::test_good
+FAILED	tests/test_late.py::TestTear::test_strict
+xfailed	tests/test_late.py::TestTear::test_strict
+xfailed	tests/test_late.py::TestTear::test_other
+ERROR	tests/test_late.py::TestTear::test_other
+xpassed	tests/test_late.py::TestTear::test_either
+xfailed	tests/test_late.py::TestTear::test_either
+ok	tests/test_late.py::TestTear::test_no_mark
+ERROR	tests/test_late.py::TestTear::test_no_mark
+xfailed	tests/test_late.py::TestTear::test_not_run
+skipped	tests/test_late.py::TestTear::test_skipped
+ok	tests/test_late.py::TestTear::test_plain
+ERROR	tests/test_late.py::TestTear::test_plain
+xfailed	tests/test_late.py::TestSkips::test_bad
+skipped	tests/test_late.py::TestSkips::test_bad
+ok	tests/test_late.py::TestSkips::test_good
+skipped	tests/test_late.py::TestSkips::test_good
+ok	tests/test_late.py::TestFails::test_good
+xfailed	tests/test_late.py::TestFails::test_good
+FAILED	tests/test_late.py::TestFails::test_bad
+xfailed	tests/test_late.py::TestFails::test_bad
+ok	tests/test_late.py::TestEnd::test_one
+xfailed	tests/test_late.py::TestEnd::test_two
+xfailed	tests/test_late.py::TestEnd::test_two
+ok	tests/test_late.py::test_between
+xfailed	tests/test_late.py::TestEndPlain::test_one
+ok	tests/test_late.py::TestEndPlain::test_two
+ERROR	tests/test_late.py::TestEndPlain::test_two
+xfailed	tests/test_late.py::TestSetup::test_in_setup
+ERROR	tests/test_late.py::TestSetup::test_plain
+skipped	tests/test_late.py::TestSetup::test_plain
+ok	tests/test_parametrize.py::test_two[p-0]
+FAILED	tests/test_parametrize.py::test_two[p-1]
+ok	tests/test_parametrize.py::test_two[q-0]
+ok	tests/test_parametrize.py::test_two[q-1]
+$ 1 tests/sub/words_test.py	tests/sub
+ok	tests/sub/words_test.py::test_slow
+FAILED	tests/sub/words_test.py::test_slow_fails
+ok	tests/sub/words_test.py::test_quick
+ok	tests/sub/words_test.py::TestWords::test_quick_too
