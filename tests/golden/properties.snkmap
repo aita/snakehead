@@ -41,7 +41,7 @@ f 101 108 42 last
 159 56 try:
 161 57 print(c2.last)
 l 160 163
-165 59 print("IndexError", e)
-l 164 168
-f 112 169 1 <module>
-173 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+164 59 print("IndexError", e)
+l 164 165
+f 112 166 1 <module>
+170 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

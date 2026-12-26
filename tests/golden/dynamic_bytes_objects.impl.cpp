@@ -82,7 +82,7 @@ SNK_SMALL Int Sh::snk_u_ZuZuindex_Zu()
 // L40: def t(f):
 void t(fn<Any()> f)
 {
-    SNK_DEF("t", 40, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("t", 40, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L42: print(f())
@@ -91,9 +91,7 @@ void t(fn<Any()> f)
     } SNK_EXCEPT(Exception, e) {
         // L44: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(44);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(44);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(44);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

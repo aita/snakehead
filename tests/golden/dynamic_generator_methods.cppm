@@ -35,6 +35,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
     static inline constinit const py::dyn::Site site_args_1{"args"};
     ValueError* e = nullptr;
     Exception* e_1 = nullptr;
+    Any snk_h_held10_24_1;
     Any tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

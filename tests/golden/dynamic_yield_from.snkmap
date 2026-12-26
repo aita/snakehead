@@ -126,38 +126,38 @@ c 916 949 116 bad
 996 32 out.append(next(g))
 1001 33 for v in vs:
 1006 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-l 995 1017
-1018 36 out.append(type(e).__name__)
-1021 37 out.append(repr(e.__context__))
-l 1018 1025
-1026 38 g.close()
-1027 39 return out
-f 977 1028 29 use
-1031 0 
-1064 67 for f in (outer, drop):
-g 1071
-1072 67 for f in (outer, drop):
-g 1080
-1081 67 for f in (outer, drop):
-1094 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
-1105 69 print(use(f(gen()), "a", ValueError("k"), 3))
-1115 70 print(use(f([1, 2, 3]), None, "x"))
-1122 71 print(use(f([1, 2, 3]), None, IndexError(1)))
-1132 72 print(use(f([1, 2]), None, None, None))
-1139 73 print(use(f({"a": 1}), None))
-1147 74 print(use(f(5)))
-1153 75 g = f(gen())
-1157 76 next(g)
-1159 77 print(g.close())
-1163 78 print(list(g))
-1171 79 for c in (It, It2):
-1183 80 print(use(outer(c()), None, None, None))
-1190 81 print(use(outer(c()), 1, KeyError(2)))
-1199 82 g = drop(c())
-1202 83 next(g)
-1205 84 g.close()
-1211 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-1221 106 print(list(three([1, [2]])))
-1229 124 print(list(catches(bad())))
-f 1032 1235 1 <module>
-1239 0 
+l 995 1019
+1020 36 out.append(type(e).__name__)
+1023 37 out.append(repr(e.__context__))
+l 1020 1027
+1028 38 g.close()
+1031 39 return out
+f 977 1032 29 use
+1035 0 
+1068 67 for f in (outer, drop):
+g 1075
+1076 67 for f in (outer, drop):
+g 1084
+1085 67 for f in (outer, drop):
+1098 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
+1109 69 print(use(f(gen()), "a", ValueError("k"), 3))
+1119 70 print(use(f([1, 2, 3]), None, "x"))
+1126 71 print(use(f([1, 2, 3]), None, IndexError(1)))
+1136 72 print(use(f([1, 2]), None, None, None))
+1143 73 print(use(f({"a": 1}), None))
+1151 74 print(use(f(5)))
+1157 75 g = f(gen())
+1161 76 next(g)
+1163 77 print(g.close())
+1169 78 print(list(g))
+1177 79 for c in (It, It2):
+1189 80 print(use(outer(c()), None, None, None))
+1196 81 print(use(outer(c()), 1, KeyError(2)))
+1205 82 g = drop(c())
+1208 83 next(g)
+1209 84 g.close()
+1218 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1228 106 print(list(three([1, [2]])))
+1236 124 print(list(catches(bad())))
+f 1036 1242 1 <module>
+1246 0 

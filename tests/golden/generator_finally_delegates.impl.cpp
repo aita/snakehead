@@ -395,7 +395,7 @@ void run(Int i)
     SNK_DEF("run", 43, void);
 
     Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1, 2}, i);
-            SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1, (str) print_text1);
+            SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1);
     SNK_TRY {
         Int v;  SNK_KEEP(v);
         // L46: for v in g:
@@ -406,10 +406,7 @@ void run(Int i)
         }
                 SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(IndexError, e) {
-        // L49: print("IndexError", e)
-        py::print_with(" ", " ", "IndexError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
+        py::print("IndexError", py::text_of_exception(e));  SNK_CHECK_GC(49);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     py::print("--");  SNK_GC();
 }
@@ -418,7 +415,7 @@ void run(Int i)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) tmp_1, (str) print_text1, (Int) v,
+    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) tmp_1, (Int) v,
             (Iterator<Int>*) generator_1);
 
     generator_finally_delegates::run(0);  SNK_CHECK_GC(54);
@@ -434,10 +431,7 @@ void main()
         SNK_REQUIRE(d.item("b", item_1), 60);
         py::print(item_1);  SNK_CHECK_GC(60);
     } SNK_EXCEPT(KeyError, e) {
-        // L62: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(62);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(62);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(62);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     Int v;  SNK_KEEP(v);
     // L63: for v in g:

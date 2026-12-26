@@ -313,33 +313,33 @@ f 511 523 77 own
 533 83 try:
 534 84 log.configure(level=log.ERROR, values={"a": 1, "msg": 2})
 l 534 539
-541 86 print("ValueError:", e)
-l 540 544
-545 87 log.info("nothing was changed")
-557 88 log.configure(sink=log.pipe(log.Json(Out()), own))
-566 89 log.info("a line has each key once")
-f 527 577 82 keys
-580 97 def leaves() -> None:
-588 98 log.configure(sink=log.Json(Out()))
-594 99 held: list[Any] = [Leaves(), [Leaves()]]
-596 100 for x in held:
-597 101 try:
-598 102 log.info("x", x=x)
-l 598 608
-610 104 print("left with", e.code)
-l 609 614
-617 105 log.configure(level=log.DEBUG)
-620 106 log.debug("the program goes on")
-f 581 631 97 leaves
-634 109 def main() -> None:
-638 110 levels()
-639 111 deep()
-640 112 keys()
-641 113 leaves()
-f 635 642 109 main
-645 7 from snakehead import log
-651 16 HUGE = 10**30
-f 646 655 1 <module>
-659 7 from snakehead import log
-678 109 def main() -> None:
-683 117 main()
+540 86 print("ValueError:", e)
+l 540 541
+542 87 log.info("nothing was changed")
+554 88 log.configure(sink=log.pipe(log.Json(Out()), own))
+563 89 log.info("a line has each key once")
+f 527 574 82 keys
+577 97 def leaves() -> None:
+585 98 log.configure(sink=log.Json(Out()))
+591 99 held: list[Any] = [Leaves(), [Leaves()]]
+593 100 for x in held:
+594 101 try:
+595 102 log.info("x", x=x)
+l 595 605
+607 104 print("left with", e.code)
+l 606 611
+614 105 log.configure(level=log.DEBUG)
+617 106 log.debug("the program goes on")
+f 578 628 97 leaves
+631 109 def main() -> None:
+635 110 levels()
+636 111 deep()
+637 112 keys()
+638 113 leaves()
+f 632 639 109 main
+642 7 from snakehead import log
+648 16 HUGE = 10**30
+f 643 652 1 <module>
+656 7 from snakehead import log
+675 109 def main() -> None:
+680 117 main()

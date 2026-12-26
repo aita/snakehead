@@ -106,31 +106,53 @@ void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) p_1, (Any) p_2, (Any) ip_1, (Any) ip_2, (Any) snk_u, (Int) tmp_1, (Any) tmp_2,
-            (Any) snk_u_1, (Int) tmp_3, (Any) tmp_4, (Any) code_1, (Any) code_2, (Any) code_3);
+    SNK_ROOTS((Any) held41, (Any) held41_2, (Any) held41_3, (Any) held41_4, (Any) snk_u,
+            (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2, (Any) held41_6, (Any) held42,
+            (Any) held42_2, (Any) held42_3, (Any) held42_4);
 
     // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
 
-    Any p_1 = dynamic_when_run::p(2, -1);  SNK_KEEP(p_1); SNK_CHECK_GC(41);
-    Any p_2 = dynamic_when_run::p(2, 3);  SNK_KEEP(p_2); SNK_CHECK(41);
-    Any ip_1 = dynamic_when_run::ip(py::box(Int(2)), -2);  SNK_KEEP(ip_1); SNK_CHECK_GC(41);
-    Any ip_2 = dynamic_when_run::ip(py::box(Int(3)), 2);  SNK_KEEP(ip_2); SNK_CHECK_GC(41);
+    Any held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK_GC(41);
+
+    Any held41_2 = dynamic_when_run::p(2, 3);  SNK_KEEP(held41_2); SNK_CHECK(41);
+
+    Any held41_3 = dynamic_when_run::ip(py::box(Int(2)), -2);  SNK_KEEP(held41_3); SNK_CHECK_GC(41);
+
+    Any held41_4 = dynamic_when_run::ip(py::box(Int(3)), 2);  SNK_KEEP(held41_4); SNK_CHECK_GC(41);
+
+
+    // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_1 = py::parse_int("-3");  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u, py::box(tmp_1)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+    Any held41_5 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u, py::box(tmp_1)});
+            SNK_KEEP(held41_5); SNK_CHECK_GC(41);
+
+    // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     Any snk_u_1 = py::box(Int(2));  SNK_KEEP(snk_u_1); SNK_GC();
-    Int tmp_3 = py::parse_int("3");  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_3)});
-            SNK_KEEP(tmp_4); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(41);
-    py::print(p_1, p_2, ip_1, ip_2, tmp_2, tmp_4);
-            SNK_DROP(ip_1, ip_2, p_1, p_2, tmp_2, tmp_4); SNK_CHECK_GC(41);
+    Int tmp_2 = py::parse_int("3");  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+    Any held41_6 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_2)});
+            SNK_KEEP(held41_6); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(41);
+
+    py::print_with(" ", " ", held41);  SNK_DROP(held41); SNK_CHECK_GC(41);
+
+    py::print_with(" ", " ", held41_2);  SNK_DROP(held41_2); SNK_CHECK_GC(41);
+
+    py::print_with(" ", " ", held41_3);  SNK_DROP(held41_3); SNK_CHECK_GC(41);
+
+    py::print_with(" ", " ", held41_4);  SNK_DROP(held41_4); SNK_CHECK_GC(41);
+
+    py::print_with(" ", " ", held41_5);  SNK_DROP(held41_5); SNK_CHECK_GC(41);
+
+    py::print_with(" ", "\n", held41_6);  SNK_DROP(held41_6); SNK_CHECK_GC(41);
     // L42: print(code(a), code(b), code(c), code(d))
-    Any code_1 = dynamic_when_run::code(dynamic_when_run::a);  SNK_KEEP(code_1); SNK_CHECK(42);
-    Any code_2 = dynamic_when_run::code(dynamic_when_run::b);  SNK_KEEP(code_2); SNK_CHECK(42);
-    Any code_3 = dynamic_when_run::code(dynamic_when_run::c);  SNK_KEEP(code_3); SNK_CHECK(42);
-    Any code_4 = dynamic_when_run::code(dynamic_when_run::d);  SNK_CHECK(42);
-    py::print(code_1, code_2, code_3, code_4);  SNK_DROP(code_1, code_2, code_3); SNK_CHECK_GC(42);
+    Any held42 = dynamic_when_run::code(dynamic_when_run::a);  SNK_KEEP(held42); SNK_CHECK(42);
+    Any held42_2 = dynamic_when_run::code(dynamic_when_run::b);  SNK_KEEP(held42_2); SNK_CHECK(42);
+    Any held42_3 = dynamic_when_run::code(dynamic_when_run::c);  SNK_KEEP(held42_3); SNK_CHECK(42);
+    Any held42_4 = dynamic_when_run::code(dynamic_when_run::d);  SNK_KEEP(held42_4); SNK_CHECK(42);
+    py::print_with(" ", " ", held42);  SNK_DROP(held42); SNK_CHECK_GC(42);
+    py::print_with(" ", " ", held42_2);  SNK_DROP(held42_2); SNK_CHECK_GC(42);
+    py::print_with(" ", " ", held42_3);  SNK_DROP(held42_3); SNK_CHECK_GC(42);
+    py::print_with(" ", "\n", held42_4);  SNK_DROP(held42_4); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dynamic_when_run.py's top): it runs once, at the first import of the

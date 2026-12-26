@@ -367,6 +367,7 @@ Word typed_ref_item(Object* o, std::int64_t i);
 Object* extra_attrs(Object* o);
 // ... and the attribute of its class there (class C: x = 1), or null
 Word* class_attr_of(Object* o, std::string_view name);
+Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 std::string set_text(Object* s);
 void throw_key(Word key);
@@ -2891,6 +2892,16 @@ constexpr NativeEntry native_table[] = {
         close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
+    {"heap.freeze", NV(x)
+        {
+            const snakehead::detail::PauseTimer pause;
+            collect_now();
+        }
+        snakehead::detail::run_cleanups(false);
+        snakehead::heap::keep_frozen();
+        *r = wp(nullptr); NE},
+    {"heap.unfreeze", NV(x) snakehead::heap::unfreeze(); *r = wp(nullptr); NE},
+    {"heap.frozen", NV(x) *r = wI(snakehead::heap::frozen()); NE},
     {"heap.collect_for", NV(x)
         const Int us = iv(a[0]);
         if (us > Int(0)) {
@@ -5627,6 +5638,7 @@ struct FnObj : Object {
     const Func* fn;
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
+    bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
 
@@ -5660,6 +5672,7 @@ bool same_method(const Object* a, const Object* b)
     return is_bound_method(a) && is_bound_method(b) && static_cast<const FnObj*>(a)->self_ == static_cast<const FnObj*>(b)->self_
            && static_cast<const FnObj*>(a)->fn == static_cast<const FnObj*>(b)->fn;
 }
+Word dyn_call_loose(Word fn, const Word* args, std::uint32_t n);
 
 FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
 {
@@ -5678,6 +5691,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->fn = f;
     o->self_ = self;
     o->ncap = ncap;
+    o->loose = false;
     return o;
 }
 
@@ -7310,7 +7324,7 @@ void reflect_native(int op, Word* a, Word* r)
                 return;
             }
         if (const Word* const v = k != 0 ? nullptr : class_attr_of(o, n); v != nullptr) {   // (dynamic code's x = 1 in a class)
-            *r = op == 1 ? wi(1) : *v;
+            *r = op == 1 ? wi(1) : of_class(wp(o), *v);
             return;
         }
         if (k != 0) {
@@ -8339,7 +8353,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         }
                         break;
                     }
-                    if (e.global != nullptr && (e.own < 0 || word_at(x.p, e.own).p == nullptr)) {
+                    if (e.global != nullptr && (e.own < 0 || word_at(x.p, e.own).p == nullptr) && !binds(*e.global)) {
                         R[a] = *e.global;
                         break;
                     }
@@ -8690,6 +8704,8 @@ namespace {
 Word call_value(Word fn, const Word* args, std::uint32_t n)
 {
     auto* o = static_cast<FnObj*>(fn.p);
+    if (o->loose) [[unlikely]]
+        return dyn_call_loose(fn, args, n);
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     std::uint32_t k = 0;
     if (o->self_ != nullptr)

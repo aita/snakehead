@@ -81,7 +81,8 @@ void main()
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_47_8, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held_3, (Any) _dyn_kw_48_12, (Any) tmp_23);
+                    (py::shadow::ErasedWide) held_3, (Any) _dyn_kw_48_12, (Any) tmp_23,
+                    (str) print_text1);
 
     a = py::box(py::make<A>());  SNK_KEEP(a); SNK_GC();
     // L46: for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
@@ -240,10 +241,9 @@ void main()
                                 // L53: print(args, kw, e)
                                 str print_text0 = py::format(args);
                                 py::print_with(" ", " ", print_text0);  SNK_CHECK(53);
-                                str print_text1 = py::format(kw);
-                                py::print_with(" ", " ", print_text1);  SNK_CHECK(53);
-                                str print_text2 = py::exception_str(e);  SNK_CHECK(53);
-                                py::print(print_text2);  SNK_CHECK(53);
+                                str print_text1 = py::format(kw);  SNK_KEEP(print_text1);
+                                py::print(print_text1, py::text_of_exception(e));
+                                        SNK_DROP(print_text1); SNK_CHECK(53);
                             } SNK_END_TRY
                         }
                     }

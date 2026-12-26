@@ -90,8 +90,8 @@ void main()
     static constinit const py::dyn::Site site_g_1{"g"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_f_3{"f"};
-            SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) held, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) tmp_7);
+            SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) held, (Any) held27, (Any) held27_2,
+                    (Any) held27_3, (Any) held27_4, (Any) held27_5, (str) tmp_2);
     // L26: c, d, e1 = [C(3), D(5), C(1)]
     Any tmp_1 =
             py::dyn::box_copy(list<C*>{py::init(py::make<C>(), 3), py::init(py::make<D>(), 5),
@@ -102,24 +102,27 @@ void main()
             SNK_KEEP(held); SNK_GC();
     auto& [c, d, e1] = held;  SNK_CHECK(26);
     // L27: print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-    Any tmp_2 = py::dyn::callmethod(site_f_1, c, {py::box(Int(4))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    Any tmp_3 = py::dyn::callmethod(site_f_2, c, {py::box(Int(4)), py::box(Int(5))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "f/y", {c, py::box(Int(4)), py::box(Int(6))});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
-    Any tmp_5 = py::dyn::callmethod(site_g_1, c, {py::box(Int(2))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
-    Any tmp_6 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
-    py::print(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(27);
+    Any held27 = py::dyn::callmethod(site_f_1, c, {py::box(Int(4))});
+            SNK_KEEP(held27); SNK_CHECK_GC(27);
+    Any held27_2 = py::dyn::callmethod(site_f_2, c, {py::box(Int(4)), py::box(Int(5))});
+            SNK_KEEP(held27_2); SNK_CHECK_GC(27);
+    Any held27_3 = py::dyn::run(py::dyn::Op(36), "f/y", {c, py::box(Int(4)), py::box(Int(6))});
+            SNK_KEEP(held27_3); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+    Any held27_4 = py::dyn::callmethod(site_g_1, c, {py::box(Int(2))});
+            SNK_KEEP(held27_4); SNK_CHECK_GC(27);
+    Any held27_5 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
+            SNK_KEEP(held27_5); SNK_CHECK_GC(27);
+    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(27);
+    py::print_with(" ", " ", held27_2);  SNK_DROP(held27_2); SNK_CHECK_GC(27);
+    py::print_with(" ", " ", held27_3);  SNK_DROP(held27_3); SNK_CHECK_GC(27);
+    py::print_with(" ", " ", held27_4);  SNK_DROP(held27_4); SNK_CHECK_GC(27);
+    py::print_with(" ", "\n", held27_5);  SNK_DROP(held27_5); SNK_CHECK_GC(27);
     SNK_TRY {
         py::dyn::callmethod(site_f_3, e1, {});  SNK_CHECK(29);
     } SNK_EXCEPT(TypeError, e) {
         // L31: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(31);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 

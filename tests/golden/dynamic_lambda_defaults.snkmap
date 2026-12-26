@@ -79,20 +79,20 @@ g 528
 529 52 add = lambda x, y=n: x + y
 f 520 534 52 <lambda>
 537 13 print(loop(3))
-560 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
-581 24 print(k, c(0), c(1, v=5))
-592 33 g, h = shared(1)
-597 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
-609 35 try:
-610 36 g()
-l 610 611
-613 38 print(e)
-l 612 615
-618 49 a = A(3)
-621 50 print([f() for f in a.fs.values()], a.order)
-640 51 n = 7
-642 52 add = lambda x, y=n: x + y
-646 53 n = 8
-648 54 print(add(1), list(map(add, [1, 2])))
-f 538 659 1 <module>
-663 13 print(loop(3))
+561 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
+583 24 print(k, c(0), c(1, v=5))
+599 33 g, h = shared(1)
+604 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
+620 35 try:
+621 36 g()
+l 621 622
+624 38 print(e)
+l 623 626
+629 49 a = A(3)
+633 50 print([f() for f in a.fs.values()], a.order)
+653 51 n = 7
+655 52 add = lambda x, y=n: x + y
+659 53 n = 8
+661 54 print(add(1), list(map(add, [1, 2])))
+f 538 674 1 <module>
+678 13 print(loop(3))

@@ -347,20 +347,20 @@ l 895 896
 file std_struct_bytes_format.cppm std_struct_bytes_format.py
 file std_struct_bytes_format.impl.cpp std_struct_bytes_format.py
 28 9 def main() -> None:
-39 10 data = H.pack(b"abcd", 7)
-48 11 a, b = H.unpack(data)
-60 12 print(a, b + 1, H, repr(H), H.format, struct.calcsize(b"<iq"), struct.calcsize("<h"))
-76 13 print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3), [struct.Struct("=i2H")])
-96 14 f = "<i" + "\0"
-97 15 try:
-99 16 print(struct.calcsize(f))
-l 98 102
-104 18 print(e)
-l 103 106
-f 29 107 9 main
-110 3 import struct
-117 5 H = struct.Struct(b"<4sI")
-123 6 F = b">h"
-125 21 main()
-f 111 126 1 <module>
-130 3 import struct
+40 10 data = H.pack(b"abcd", 7)
+49 11 a, b = H.unpack(data)
+61 12 print(a, b + 1, H, repr(H), H.format, struct.calcsize(b"<iq"), struct.calcsize("<h"))
+79 13 print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3), [struct.Struct("=i2H")])
+103 14 f = "<i" + "\0"
+104 15 try:
+106 16 print(struct.calcsize(f))
+l 105 109
+111 18 print(e)
+l 110 113
+f 29 114 9 main
+117 3 import struct
+124 5 H = struct.Struct(b"<4sI")
+130 6 F = b">h"
+132 21 main()
+f 118 133 1 <module>
+137 3 import struct

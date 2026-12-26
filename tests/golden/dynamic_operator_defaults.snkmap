@@ -49,10 +49,10 @@ f 129 134 28 __sub__
 f 181 186 36 __add__
 189 40 def main():
 196 41 for o in [Money(1), Coin(2)]:
-206 42 print(o + 3, o - 3, o * 3, o / 3)
-213 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-228 44 for p in [Point(1), Money(3)]:
-233 45 print(p + 2)
-f 190 237 40 main
-240 48 main()
-f 241 245 1 <module>
+207 42 print(o + 3, o - 3, o * 3, o / 3)
+217 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+237 44 for p in [Point(1), Money(3)]:
+242 45 print(p + 2)
+f 190 246 40 main
+249 48 main()
+f 250 254 1 <module>

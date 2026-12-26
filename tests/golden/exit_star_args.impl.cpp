@@ -103,7 +103,7 @@ void main()
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::stack<Swallows>) swallows_obj, (py::stack<Swallows>) swallows_obj_1,
             (py::stack<Outer>) outer_obj, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) print_text1,
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
             (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_1,
             (py::shadow::ErasedWide) held_6, (str) tmp_2);
 
@@ -133,10 +133,7 @@ void main()
         }
                 SNK_PASS();
     } SNK_EXCEPT(KeyError, e) {
-        // L55: print("left", e)
-        py::print_with(" ", " ", "left");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(55);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(55);
+        py::print("left", py::text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
     {
         auto&& held_4 = swallows_obj.make();  SNK_KEEP(held_4); SNK_GC();

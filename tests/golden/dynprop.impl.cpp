@@ -178,15 +178,9 @@ void stores(::snk::box::Box* b)
                 }
                 py::print("no error");
             } SNK_EXCEPT(ValueError, e) {
-                // L57: print("ValueError", e)
-                py::print_with(" ", " ", "ValueError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(57);
-                py::print(print_text1);  SNK_CHECK(57);
+                py::print("ValueError", py::text_of_exception(e));  SNK_CHECK(57);
             } SNK_EXCEPT(AttributeError, e) {
-                // L59: print("AttributeError", e)
-                py::print_with(" ", " ", "AttributeError");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(59);
-                py::print(print_text1_2);  SNK_CHECK(59);
+                py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK(59);
             } SNK_END_TRY
         }
     }

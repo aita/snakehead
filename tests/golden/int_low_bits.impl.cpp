@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::int_low_bits {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::ZeroDivisionError, py::list, py::str;
+using py::Int, py::ValueError, py::ZeroDivisionError, py::list;
 
 constexpr const char* snk_file_ = "int_low_bits.py";
 
@@ -134,9 +134,8 @@ void main()
     SNK_ROOTS((py::stack<Rng>) rng_obj, (py::shadow::ErasedWide) held, (Int) a,
             (py::shadow::ErasedWide) held_2, (Int) b, (list<Int>) masked_1,
             (std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1,
-            (list<Int>) comp, (py::shadow::ErasedWide) held_3, (Int) n, (str) print_text1,
-            (Rng*) rng, (list<Int>) xs, (Int) sum_of_comp, (list<Int>) comp_2,
-            (py::shadow::ErasedWide) held_4, (Int) n_2);
+            (list<Int>) comp, (py::shadow::ErasedWide) held_3, (Int) n, (Rng*) rng, (list<Int>) xs,
+            (Int) sum_of_comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4, (Int) n_2);
 
     py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
     {
@@ -182,10 +181,7 @@ void main()
         Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
         py::print(shifted_3);  SNK_CHECK_GC(65);
     } SNK_EXCEPT(ValueError, e) {
-        // L67: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(67);
-        py::print(print_text1);  SNK_CHECK_GC(67);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(67);
     } SNK_END_TRY
     Rng* rng = py::init(rng_obj.make(),
             (

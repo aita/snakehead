@@ -69,13 +69,13 @@ f 328 332 23 run
 335 0 
 347 28 g = W(gen()).run()
 353 29 print(next(g), g.send(5))
-358 30 g.close()
-359 31 print("after")
-362 32 for x in W([1, 2]):
-370 33 print(x)
-376 34 for x in W("ab").run():
-383 35 print(x)
-l 380 387
-l 388 389
-f 336 390 1 <module>
-394 0 
+359 30 g.close()
+360 31 print("after")
+363 32 for x in W([1, 2]):
+371 33 print(x)
+377 34 for x in W("ab").run():
+384 35 print(x)
+l 381 388
+l 389 390
+f 336 391 1 <module>
+395 0 

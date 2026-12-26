@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file dynamic_set_strs.cppm dynamic_set_strs.py
 file dynamic_set_strs.impl.cpp dynamic_set_strs.py
 26 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})
-40 5 xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)]
-45 6 print(set(xs), hash("c"), hash(("a", "")))
-53 7 d = {"b": 1, "a": 2}
-55 8 print(d, d["a"], "b" in d)
-f 27 58 1 <module>
-62 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})
+44 5 xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)]
+49 6 print(set(xs), hash("c"), hash(("a", "")))
+59 7 d = {"b": 1, "a": 2}
+61 8 print(d, d["a"], "b" in d)
+f 27 64 1 <module>
+68 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})

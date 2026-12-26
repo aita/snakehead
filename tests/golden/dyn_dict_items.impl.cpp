@@ -118,10 +118,11 @@ void numbers()
     SNK_DEF("numbers", 39, void);
 
     Any d = py::dyn::unbound();  SNK_CHECK(40);
-            SNK_ROOTS(d, (list<Int>) ints, (Int) i, (str) value_1, (Int) tmp_1, (list<Any>) comp,
-                    (Int) i_2, (Any) lookup_1, (str) value_2, (Any) snk_u, (Int) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) lookup_2,
-                    (Any) lookup_3, (Any) lookup_4, (Any) lookup_5, (Any) tmp_9, (Any) tmp_10);
+            SNK_ROOTS(d, (list<Int>) ints, (Int) i, (str) value_1, (Int) held44, (list<Any>) comp,
+                    (Int) i_2, (Any) lookup_1, (str) value_2, (Any) held44_2, (Any) snk_u,
+                    (Int) held49, (Any) held49_2, (Any) held49_3, (Any) held49_4, (Any) held49_5,
+                    (Any) held49_6, (Any) held49_7, (Any) held49_8, (Any) held49_9, (Any) held49_10,
+                    (Any) tmp_2, (Any) tmp_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(40);
     list<Int> ints{0, 1, -1, -2, 7, 8, std::int64_t{140737488355327},
             -std::int64_t{140737488355328}, std::int64_t{140737488355328},
@@ -142,16 +143,19 @@ void numbers()
         py::dyn::setitem(d, py::box(i), py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(43);
     }
     // L44: print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
-    Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(44);
+    Int held44 = py::dyn::len(d);  SNK_KEEP(held44); SNK_CHECK(44);
+    // L44: print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
     list<Any> comp;  SNK_KEEP(comp);
     for (Int i_2 : ints) {  SNK_KEEP(i_2); SNK_GC_POLL(44);
         Any lookup_1 = dyn_dict_items::lookup(d, py::box(i_2));  SNK_KEEP(lookup_1); SNK_CHECK(44);
         str value_2 = py::format("i", i_2);  SNK_KEEP(value_2); SNK_CHECK(44);
-        bool tmp_2 = py::dyn::eq(lookup_1, py::box(value_2));
+        bool tmp_1 = py::dyn::eq(lookup_1, py::box(value_2));
                 SNK_DROP(lookup_1, value_2); SNK_CHECK(44);
-        comp.append(py::box(tmp_2));  SNK_CHECK(44);
+        comp.append(py::box(tmp_1));  SNK_CHECK(44);
     }
-    py::print(tmp_1, py::box(comp));  SNK_CHECK_GC(44);
+    Any held44_2 = py::box(comp);  SNK_KEEP(held44_2); SNK_GC();
+    py::print_with(" ", " ", held44);  SNK_CHECK_GC(44);
+    py::print_with(" ", "\n", held44_2);  SNK_CHECK_GC(44);
     py::dyn::setitem(d, py::box(true), py::box(str("true")));  SNK_CHECK_GC(45);
     py::dyn::setitem(d, py::box(0.0), py::box(str("zero")));  SNK_CHECK_GC(46);
     py::dyn::setitem(d, py::box(-2.0), py::box(str("-two")));  SNK_CHECK_GC(47);
@@ -161,28 +165,37 @@ void numbers()
     py::dyn::setitem(d, py::box(value_3), snk_u);  SNK_CHECK_GC(48);
     // L49: print(len(d), d[1], d[0], d[False], d[-2], d[2**60], lookup(d, 1.5), lookup(d, 9),
     //         lookup(d, "1"), lookup(d, None))
-    Int tmp_3 = py::dyn::len(d);  SNK_KEEP(tmp_3); SNK_CHECK(49);
-    Any tmp_4 = py::dyn::getitem(d, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(49);
-    Any tmp_5 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(49);
-    Any tmp_6 = py::dyn::getitem(d, py::box(false));  SNK_KEEP(tmp_6); SNK_CHECK_GC(49);
-    Any tmp_7 = py::dyn::getitem(d, py::box(Int(-2)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-    Any tmp_8 = py::dyn::getitem(d, py::box(Int(std::int64_t{1152921504606846976})));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(49);
-    Any lookup_2 = dyn_dict_items::lookup(d, py::box(1.5));  SNK_KEEP(lookup_2); SNK_CHECK_GC(49);
-    Any lookup_3 = dyn_dict_items::lookup(d, py::box(Int(9)));
-            SNK_KEEP(lookup_3); SNK_CHECK_GC(49);
-    Any lookup_4 = dyn_dict_items::lookup(d, py::box(str("1")));
-            SNK_KEEP(lookup_4); SNK_CHECK_GC(49);
-    Any lookup_5 = dyn_dict_items::lookup(d, Any());  SNK_KEEP(lookup_5); SNK_CHECK_GC(49);
-    py::print(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, lookup_2, lookup_3, lookup_4, lookup_5);
-            SNK_CHECK_GC(49);
+    Int held49 = py::dyn::len(d);  SNK_KEEP(held49); SNK_CHECK(49);
+    Any held49_2 = py::dyn::getitem(d, py::box(Int(1)));  SNK_KEEP(held49_2); SNK_CHECK_GC(49);
+    Any held49_3 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(held49_3); SNK_CHECK_GC(49);
+    Any held49_4 = py::dyn::getitem(d, py::box(false));  SNK_KEEP(held49_4); SNK_CHECK_GC(49);
+    Any held49_5 = py::dyn::getitem(d, py::box(Int(-2)));  SNK_KEEP(held49_5); SNK_CHECK_GC(49);
+    Any held49_6 = py::dyn::getitem(d, py::box(Int(std::int64_t{1152921504606846976})));
+            SNK_KEEP(held49_6); SNK_CHECK_GC(49);
+    Any held49_7 = dyn_dict_items::lookup(d, py::box(1.5));  SNK_KEEP(held49_7); SNK_CHECK_GC(49);
+    Any held49_8 = dyn_dict_items::lookup(d, py::box(Int(9)));
+            SNK_KEEP(held49_8); SNK_CHECK_GC(49);
+    Any held49_9 = dyn_dict_items::lookup(d, py::box(str("1")));
+            SNK_KEEP(held49_9); SNK_CHECK_GC(49);
+    Any held49_10 = dyn_dict_items::lookup(d, Any());  SNK_KEEP(held49_10); SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_2);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_3);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_4);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_5);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_6);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_7);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_8);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_9);  SNK_CHECK_GC(49);
+    py::print_with(" ", "\n", held49_10);  SNK_CHECK_GC(49);
     // L50: print(list(d)[:5])
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_9); SNK_CHECK_GC(50);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(44), "", {tmp_9, Any(), py::box(Int(5)), Any()});
-            SNK_KEEP(tmp_10);
-            SNK_DROP(d, ints, lookup_2, lookup_3, lookup_4, lookup_5, comp, snk_u);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(50);
-    py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(50);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_2, Any(), py::box(Int(5)), Any()});
+            SNK_KEEP(tmp_3);
+            SNK_DROP(d, ints, comp, held44_2, held49_10, held49_2, held49_3, held49_4);
+            SNK_DROP(held49_5, held49_6, held49_7, held49_8, held49_9, snk_u, tmp_2);
+            SNK_CHECK_GC(50);
+    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(50);
 }
 
 // L53: def objects():
@@ -191,9 +204,10 @@ void objects()
     SNK_DEF("objects", 53, void);
     SNK_ROOTS((Any) d, (Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
             (Any) tmp_3, (Int) held58, (Any) held58_2, (Any) held58_3, (Any) held58_4, (Any) tmp_4,
-            (Any) held58_5, (Any) tmp_5, (Int) held62, (Any) held62_2, (Any) held62_3,
-            (Any) held62_4, (Any) snk_u_3, (Any) tmp_6, (Any) lookup_1, (Any) lookup_2,
-            (Any) lookup_3, (Int) print_arg2, (str) print_text1);
+            (Any) held58_5, (Any) tmp_5, (Any) held58_6, (Any) held58_7, (Int) held62,
+            (Any) held62_2, (Any) held62_3, (Any) held62_4, (Any) held62_5, (Any) snk_u_3,
+            (Any) tmp_6, (Any) held64, (Any) held64_2, (Any) held64_3, (Int) print_arg2,
+            (str) print_text1);
 
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(Int(5)), py::box(Int(2))});
@@ -218,15 +232,21 @@ void objects()
     Any held58_2 = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(held58_2); SNK_CHECK_GC(58);
     Any held58_3 = py::dyn::getitem(d, py::box(Int(5)));  SNK_KEEP(held58_3); SNK_CHECK_GC(58);
     Any held58_4 = py::dyn::getitem(d, py::box(str("own")));  SNK_KEEP(held58_4); SNK_CHECK_GC(58);
+    // L58: print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
     Any tmp_4 = py::box(py::init(py::make<Key>(), py::box(str("a"))));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(58);
     Any held58_5 = py::dyn::getitem(d, tmp_4);  SNK_KEEP(held58_5); SNK_DROP(tmp_4); SNK_CHECK(58);
+    // L58: print(len(d), d["a"], d[5], d["own"], d[Key("a")], d[Key("own")], Key.calls)
     Any tmp_5 = py::box(py::init(py::make<Key>(), py::box(str("own"))));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(58);
-    Any held58_6 = py::dyn::getitem(d, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(58);
-    Any held58_7 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;
-    py::print(held58, held58_2, held58_3, held58_4, held58_5, held58_6, held58_7);
-            SNK_DROP(held58_2, held58_3, held58_4, held58_5); SNK_CHECK_GC(58);
+    Any held58_6 = py::dyn::getitem(d, tmp_5);  SNK_KEEP(held58_6); SNK_DROP(tmp_5); SNK_CHECK(58);
+    Any held58_7 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;  SNK_KEEP(held58_7);
+    py::print_with(" ", " ", held58);  SNK_CHECK_GC(58);
+    py::print_with(" ", " ", held58_2);  SNK_DROP(held58_2); SNK_CHECK_GC(58);
+    py::print_with(" ", " ", held58_3);  SNK_DROP(held58_3); SNK_CHECK_GC(58);
+    py::print_with(" ", " ", held58_4);  SNK_DROP(held58_4); SNK_CHECK_GC(58);
+    py::print_with(" ", " ", held58_5);  SNK_DROP(held58_5); SNK_CHECK_GC(58);
+    py::print_with(" ", "\n", held58_6, held58_7);  SNK_DROP(held58_6, held58_7); SNK_CHECK_GC(58);
     py::dyn::setitem(d, py::box(str("own")), py::box(Int(31)));  SNK_CHECK_GC(59);
     py::dyn::setitem(d, Any(), py::box(str("none")));  SNK_CHECK_GC(60);
     py::dyn::setitem(d, py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}),
@@ -238,22 +258,25 @@ void objects()
     Any held62_4 = py::dyn::getitem(d,
             py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}));
             SNK_KEEP(held62_4); SNK_CHECK_GC(62);
-    Any held62_5 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;
-    py::print(held62, held62_2, held62_3, held62_4, held62_5);
-            SNK_DROP(held62_2, held62_3, held62_4); SNK_CHECK_GC(62);
+    Any held62_5 = dyn_dict_items::snk_u_Zudyncls_KeyZd_calls;  SNK_KEEP(held62_5);
+    py::print_with(" ", " ", held62);  SNK_CHECK_GC(62);
+    py::print_with(" ", " ", held62_2);  SNK_DROP(held62_2); SNK_CHECK_GC(62);
+    py::print_with(" ", " ", held62_3);  SNK_DROP(held62_3); SNK_CHECK_GC(62);
+    py::print_with(" ", "\n", held62_4, held62_5);  SNK_DROP(held62_4, held62_5); SNK_CHECK_GC(62);
     // L63: d[Bad()] = 0
     Any snk_u_3 = py::box(Int(0));  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_6 = py::box(py::make<Bad>());  SNK_KEEP(tmp_6); SNK_CHECK_GC(63);
     py::dyn::setitem(d, tmp_6, snk_u_3);  SNK_DROP(snk_u_3, tmp_6); SNK_CHECK(63);
     // L64: print(lookup(d, "bad"), lookup(d, [1]), lookup(d, "good"))
-    Any lookup_1 = dyn_dict_items::lookup(d, py::box(str("bad")));
-            SNK_KEEP(lookup_1); SNK_CHECK_GC(64);
-    Any lookup_2 = dyn_dict_items::lookup(d, py::box(list<Any>{py::box(Int(1))}));
-            SNK_KEEP(lookup_2); SNK_CHECK_GC(64);
-    Any lookup_3 = dyn_dict_items::lookup(d, py::box(str("good")));
-            SNK_KEEP(lookup_3); SNK_CHECK_GC(64);
-    py::print(lookup_1, lookup_2, lookup_3);
-            SNK_DROP(lookup_1, lookup_2, lookup_3); SNK_CHECK_GC(64);
+    Any held64 = dyn_dict_items::lookup(d, py::box(str("bad")));
+            SNK_KEEP(held64); SNK_CHECK_GC(64);
+    Any held64_2 = dyn_dict_items::lookup(d, py::box(list<Any>{py::box(Int(1))}));
+            SNK_KEEP(held64_2); SNK_CHECK_GC(64);
+    Any held64_3 = dyn_dict_items::lookup(d, py::box(str("good")));
+            SNK_KEEP(held64_3); SNK_CHECK_GC(64);
+    py::print_with(" ", " ", held64);  SNK_DROP(held64); SNK_CHECK_GC(64);
+    py::print_with(" ", " ", held64_2);  SNK_DROP(held64_2); SNK_CHECK_GC(64);
+    py::print_with(" ", "\n", held64_3);  SNK_DROP(held64_3); SNK_CHECK_GC(64);
     SNK_TRY {
         py::dyn::setitem(d, py::box(str("bad")), py::box(Int(1)));  SNK_CHECK_GC(66);
     } SNK_EXCEPT(ValueError, e) {
@@ -277,10 +300,10 @@ void mixed(Int n)
             SNK_ROOTS(n, seen, k, (Any) tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) d,
                     (Any) seed, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1, (Any) tmp_2, (Any) tmp_3, (Any) r, (Any) tmp_4, (Any) kind,
-                    (str) tmp_6, (Any) tmp_9, (Any) what, (Any) tmp_14, (Int) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (list<Any>) out_,
-                    (Any) _dyn_k_95_8, (Iterator<Any>*) tmp_21, (Iterator<Any>*) generator_1,
-                    (str) print_text0);
+                    (str) tmp_6, (Any) tmp_9, (Any) what, (Any) tmp_14, (Int) held92,
+                    (Any) held92_2, (Any) tmp_15, (Any) held92_3, (Any) tmp_16, (Any) tmp_17,
+                    (Any) held92_4, (list<Any>) out_, (Any) _dyn_k_95_8, (Iterator<Any>*) tmp_18,
+                    (Iterator<Any>*) generator_1, (str) print_text0);
     // L72: d, seed, seen = {}, 12345, 0
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     std::tuple<Any, Any, Any> values_1 =
@@ -407,16 +430,21 @@ void mixed(Int n)
                 SNK_GC();
     }
     // L92: print(len(d), seen, sum(d.values()), list(d.items())[:6])
-    Int tmp_15 = py::dyn::len(d);  SNK_KEEP(tmp_15); SNK_CHECK(92);
-    Any tmp_16 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_16); SNK_CHECK(92);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_16});
+    Int held92 = py::dyn::len(d);  SNK_KEEP(held92); SNK_CHECK(92);
+    Any held92_2 = seen;  SNK_KEEP(held92_2);
+    // L92: print(len(d), seen, sum(d.values()), list(d.items())[:6])
+    Any tmp_15 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_15); SNK_CHECK(92);
+    Any held92_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_15});
+            SNK_KEEP(held92_3); SNK_CHECK_GC(92);
+    // L92: print(len(d), seen, sum(d.values()), list(d.items())[:6])
+    Any tmp_16 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_16); SNK_CHECK(92);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {tmp_16});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(92);
-    Any tmp_18 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_18); SNK_CHECK(92);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list", {tmp_18});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(92);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(44), "", {tmp_19, Any(), py::box(Int(6)), Any()});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(92);
-    py::print(tmp_15, seen, tmp_17, tmp_20);  SNK_CHECK_GC(92);
+    Any held92_4 = py::dyn::run(py::dyn::Op(44), "", {tmp_17, Any(), py::box(Int(6)), Any()});
+            SNK_KEEP(held92_4); SNK_CHECK_GC(92);
+    py::print_with(" ", " ", held92, held92_2);  SNK_CHECK_GC(92);
+    py::print_with(" ", " ", held92_3);  SNK_CHECK_GC(92);
+    py::print_with(" ", "\n", held92_4);  SNK_CHECK_GC(92);
     list<Any> out_;  SNK_KEEP(out_);
     SNK_TRY {
         Any _dyn_k_95_8;  SNK_KEEP(_dyn_k_95_8);
@@ -424,9 +452,9 @@ void mixed(Int n)
         //          out.append(k)
         //          if len(out) == 3:
         //              d["new"] = 1
-        Iterator<Any>* tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-                SNK_KEEP(tmp_21); SNK_CHECK_GC(95);
-        Iterator<Any>* generator_1 = tmp_21;  SNK_KEEP(generator_1); SNK_DROP(tmp_21);
+        Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
+                SNK_KEEP(tmp_18); SNK_CHECK_GC(95);
+        Iterator<Any>* generator_1 = tmp_18;  SNK_KEEP(generator_1); SNK_DROP(tmp_18);
         while (generator_1->next(_dyn_k_95_8)) {  SNK_KEEP(_dyn_k_95_8); SNK_GC_POLL(95);
             k = _dyn_k_95_8;  SNK_KEEP(k);
             out_.append(k);  SNK_CHECK(96);
@@ -452,8 +480,8 @@ void grown()
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any d = py::dyn::unbound();  SNK_CHECK(104);
-            SNK_ROOTS(d, (Any) tmp_1, (Int) total, (Any) tmp_2, (Any) e, (Any) lookup_1,
-                    (Int) tmp_6, (Any) tmp_7);
+            SNK_ROOTS(d, (Any) tmp_1, (Int) total, (Any) tmp_2, (Any) e, (Any) held116,
+                    (Int) held116_2, (Any) held116_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(104);
     std::int64_t i;
     for (std::int64_t i = 0; i < 240; i++) {  SNK_GC();
@@ -484,12 +512,13 @@ void grown()
     Any e = py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(e); SNK_CHECK(114);
     py::dyn::callmethod(site_clear_1, d, {});  SNK_CHECK(115);
     // L116: print(lookup(d, "w1"), len(e), e["w1"])
-    Any lookup_1 = dyn_dict_items::lookup(d, py::box(str("w1")));
-            SNK_KEEP(lookup_1); SNK_CHECK_GC(116);
-    Int tmp_6 = py::dyn::len(e);  SNK_KEEP(tmp_6); SNK_CHECK(116);
-    Any tmp_7 = py::dyn::getitem(e, py::box(str("w1")));
-            SNK_KEEP(tmp_7); SNK_DROP(e); SNK_CHECK_GC(116);
-    py::print(lookup_1, tmp_6, tmp_7);  SNK_DROP(lookup_1, tmp_7); SNK_CHECK_GC(116);
+    Any held116 = dyn_dict_items::lookup(d, py::box(str("w1")));
+            SNK_KEEP(held116); SNK_CHECK_GC(116);
+    Int held116_2 = py::dyn::len(e);  SNK_KEEP(held116_2); SNK_CHECK(116);
+    Any held116_3 = py::dyn::getitem(e, py::box(str("w1")));
+            SNK_KEEP(held116_3); SNK_DROP(e); SNK_CHECK_GC(116);
+    py::print_with(" ", " ", held116, held116_2);  SNK_DROP(held116); SNK_CHECK_GC(116);
+    py::print_with(" ", "\n", held116_3);  SNK_DROP(held116_3); SNK_CHECK_GC(116);
     py::dyn::setitem(d, py::box(str("w1")), py::box(Int(1)));  SNK_CHECK_GC(117);
     py::print(d);  SNK_DROP(d); SNK_CHECK_GC(118);
 }

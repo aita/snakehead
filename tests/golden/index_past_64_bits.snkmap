@@ -5,113 +5,113 @@ file index_past_64_bits.impl.cpp index_past_64_bits.py
 33 6 tup = (1, 2, 3)
 34 7 xs = [1, 2, 3]
 35 8 s = "abc"
-49 9 b = b"abc"
-50 10 ba = bytearray(b"abc")
-51 11 tv: tuple[int, ...] = (1, 2, 3)
-52 12 try:
-54 13 print(tup[k])
-l 53 56
-58 15 print("tup", e)
-l 57 61
-62 16 try:
-64 17 print(tv[k])
+44 9 b = b"abc"
+45 10 ba = bytearray(b"abc")
+46 11 tv: tuple[int, ...] = (1, 2, 3)
+47 12 try:
+49 13 print(tup[k])
+l 48 51
+52 15 print("tup", e)
+l 52 53
+54 16 try:
+56 17 print(tv[k])
+l 55 59
+60 19 print("tv", e)
+l 60 61
+62 20 try:
+64 21 print(xs[k])
 l 63 67
-69 19 print("tv", e)
-l 68 72
-73 20 try:
-75 21 print(xs[k])
-l 74 78
-80 23 print("xs", e)
+68 23 print("xs", e)
+l 68 69
+70 24 try:
+72 25 print(s[k])
+l 71 75
+76 27 print("s", e)
+l 76 77
+78 28 try:
+80 29 print(b[k])
 l 79 83
-84 24 try:
-86 25 print(s[k])
-l 85 89
-91 27 print("s", e)
-l 90 94
-95 28 try:
-97 29 print(b[k])
-l 96 100
-102 31 print("b", e)
-l 101 105
-106 32 try:
-108 33 print(ba[k])
-l 107 111
-113 35 print("ba", e)
+84 31 print("b", e)
+l 84 85
+86 32 try:
+88 33 print(ba[k])
+l 87 91
+92 35 print("ba", e)
+l 92 93
+94 36 try:
+95 37 xs[k] = 1
+l 95 96
+97 39 print("set", e)
+l 97 98
+99 40 try:
+100 41 del xs[k]
+l 100 101
+102 43 print("del", e)
+l 102 103
+104 44 try:
+105 45 ba[k] = 1
+l 105 106
+107 47 print("baset", e)
+l 107 108
+109 48 try:
+110 49 xs.pop(k)
+l 110 111
+113 51 print("pop", type(e).__name__, e)
 l 112 116
-117 36 try:
-118 37 xs[k] = 1
-l 118 119
-121 39 print("set", e)
-l 120 124
-125 40 try:
-126 41 del xs[k]
-l 126 127
-129 43 print("del", e)
-l 128 132
-133 44 try:
-134 45 ba[k] = 1
-l 134 135
-137 47 print("baset", e)
-l 136 140
-141 48 try:
-142 49 xs.pop(k)
-l 142 143
-145 51 print("pop", type(e).__name__, e)
-l 144 149
-150 52 try:
-151 53 xs.insert(k, 4)
-152 54 print(xs)
-l 151 153
-155 56 print("insert", type(e).__name__, e)
-l 154 159
-160 57 try:
-175 58 print(
-178 61 xs[::k],
-179 58 print(
-184 66 s[::k],
-185 58 print(
-188 69 b[::k],
-189 70 tv[::k],
-190 58 print(
-191 61 xs[::k],
-192 66 s[::k],
-193 69 b[::k],
-194 70 tv[::k],
-l 161 197
-199 73 print("slice", type(e).__name__, e)
-l 198 203
-204 74 try:
-206 75 print(s * k)
+117 52 try:
+118 53 xs.insert(k, 4)
+119 54 print(xs)
+l 118 120
+122 56 print("insert", type(e).__name__, e)
+l 121 125
+126 57 try:
+141 58 print(
+144 61 xs[::k],
+145 58 print(
+150 66 s[::k],
+151 58 print(
+154 69 b[::k],
+155 70 tv[::k],
+156 58 print(
+157 61 xs[::k],
+158 66 s[::k],
+159 69 b[::k],
+160 70 tv[::k],
+l 127 163
+165 73 print("slice", type(e).__name__, e)
+l 164 168
+169 74 try:
+171 75 print(s * k)
+l 170 173
+175 77 print("mul", type(e).__name__, e)
+l 174 178
+179 78 try:
+181 79 print(xs * k)
+l 180 183
+185 81 print("lmul", type(e).__name__, e)
+l 184 188
+189 82 try:
+193 83 print(
+195 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
+196 83 print(
+197 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
+l 190 198
+200 87 print("find", type(e).__name__, e)
+l 199 203
+204 88 try:
+206 89 print(len(s.center(k)))
 l 205 208
-210 77 print("mul", type(e).__name__, e)
-l 209 214
-215 78 try:
-217 79 print(xs * k)
-l 216 219
-221 81 print("lmul", type(e).__name__, e)
-l 220 225
-226 82 try:
-230 83 print(
-232 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
-233 83 print(
-234 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
-l 227 235
-237 87 print("find", type(e).__name__, e)
-l 236 241
-242 88 try:
-244 89 print(len(s.center(k)))
-l 243 246
-248 91 print("center", type(e).__name__, e)
-l 247 252
-253 92 try:
-255 93 xs[k] += 1
-l 254 258
-260 95 print("aug", e)
-l 259 263
-f 30 264 5 go
-267 98 go(2**70)
-275 99 go(-(2**70))
-279 100 go(2**63)
-283 101 go(-(2**63) - 1)
-f 268 287 1 <module>
-291 98 go(2**70)
+210 91 print("center", type(e).__name__, e)
+l 209 213
+214 92 try:
+216 93 xs[k] += 1
+l 215 219
+220 95 print("aug", e)
+l 220 221
+f 30 222 5 go
+225 98 go(2**70)
+233 99 go(-(2**70))
+237 100 go(2**63)
+241 101 go(-(2**63) - 1)
+f 226 245 1 <module>
+249 98 go(2**70)

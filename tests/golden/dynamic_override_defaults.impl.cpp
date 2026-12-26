@@ -95,15 +95,17 @@ void of_b(B* s)
 
     static constinit const py::dyn::Site site_label_1{"label"};
     static constinit const py::dyn::Site site_label_2{"label"};
-            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(s, (Any) held35, (Any) held35_2, (Any) held35_3);
     // L35: print(s.label(), s.label("-"), s.label(end="+"))
-    Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    Any tmp_2 = py::dyn::callmethod(site_label_2, py::box(s), {py::box(str("-"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "label/end", {py::box(s), py::box(str("+"))});
-            SNK_KEEP(tmp_3); SNK_DROP(s); SNK_CHECK_GC(35);
-    py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(35);
+    Any held35 = py::dyn::callmethod(site_label_1, py::box(s), {});
+            SNK_KEEP(held35); SNK_CHECK_GC(35);
+    Any held35_2 = py::dyn::callmethod(site_label_2, py::box(s), {py::box(str("-"))});
+            SNK_KEEP(held35_2); SNK_CHECK_GC(35);
+    Any held35_3 = py::dyn::run(py::dyn::Op(36), "label/end", {py::box(s), py::box(str("+"))});
+            SNK_KEEP(held35_3); SNK_DROP(s); SNK_CHECK_GC(35);
+    py::print_with(" ", " ", held35);  SNK_DROP(held35); SNK_CHECK_GC(35);
+    py::print_with(" ", " ", held35_2);  SNK_DROP(held35_2); SNK_CHECK_GC(35);
+    py::print_with(" ", "\n", held35_3);  SNK_DROP(held35_3); SNK_CHECK_GC(35);
 }
 
 // dynamic_override_defaults.py's top, which the initialisation runs.

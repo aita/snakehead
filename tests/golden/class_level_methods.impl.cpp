@@ -714,7 +714,7 @@ SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
 void attempt(fn<Temperature*()> make)
 {
-    SNK_DEF("attempt", 182, void);  SNK_ROOTS(make, (Temperature*) result_1, (str) print_text1);
+    SNK_DEF("attempt", 182, void);  SNK_ROOTS(make, (Temperature*) result_1);
 
     SNK_TRY {
         // L184: print(make().show())
@@ -722,10 +722,7 @@ void attempt(fn<Temperature*()> make)
         str show_1 = result_1->show();  SNK_DROP(result_1); SNK_CHECK(184);
         py::print(show_1);  SNK_CHECK_GC(184);
     } SNK_EXCEPT(TypeError, e) {
-        // L186: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(186);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(186);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(186);
     } SNK_END_TRY
 }
 
@@ -764,16 +761,16 @@ void main()
             (Unit*) unit_1, (Shape*) build_1, (Shape*) build_2, (list<Shape*>) shapes, (Shape*) s,
             (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2, (str) describe_3,
             (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
-            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Int) dist_1,
-            (Vec) snk_u_3, (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5,
-            (Sub*) sub_1, (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
+            (str) print_text2, (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2,
+            (Int) dist_1, (Vec) snk_u_3, (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2,
+            (Int) snk_u_5, (Sub*) sub_1, (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
             (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4, (Int) v_2,
-            (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
-            (class_level_methods::Counter_named*) Counter_named_1),
-            ((list<str>) comp_6, (str) v_4, (class_level_methods::Counter_named*) Counter_named_2,
-            (Int) apply_1, (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker,
-            (Shape*) result_1, (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2,
-            (Int) print_arg3_2, (str) print_text1_2));
+            (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3),
+            ((class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6, (str) v_4,
+            (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
+            (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker, (Shape*) result_1,
+            (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2,
+            (str) print_text1_2));
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
@@ -886,13 +883,12 @@ void main()
 
     py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(207);
 
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(207);
+    str print_text2 = print_arg2->str_();
+            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK(207);
 
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(207);
+    py::print(print_text2, py::text_of(print_arg3));
+            SNK_DROP(print_arg3, print_text2); SNK_CHECK_GC(207);
 
-    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(207);
-
-    py::print(print_text3);  SNK_CHECK_GC(207);
     // L208: print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1),
     //         Point(2, 3)))
     Point* on_axis_1 = py::class_object<Point>()->on_axis(1);

@@ -20,13 +20,11 @@ import snakehead;
 namespace snk::dynamic_class_lambdas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_class_lambdas
 
 export namespace snk::dynamic_class_lambdas {
-
-Any other(Any self, Any a);
 
 // L6: class L:
 struct L : Object {
@@ -35,7 +33,7 @@ struct L : Object {
     Any dyn_attrs_{};
 
     // L7: __eq__ = lambda self
-    SNK_SMALL bool eq_(Any o);
+    bool eq_(Any a0);
 
     // L8: __len__ = lambda self:
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -44,28 +42,28 @@ struct L : Object {
     SNK_SMALL str str_();
 
     // L10: __add__ = lambda self
-    SNK_SMALL std::pair<str, Any> operator+(Any o);
+    SNK_SMALL Any operator+(Any a0);
 
     // L11: __getitem__ = lambda self
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any a0);
 
     // L12: __contains__ = lambda self
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any a0);
 
     // L13: __call__ = lambda self
-    SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
+    SNK_SMALL Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     // L14: __bool__ = lambda self:
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     // L15: __lt__ = lambda self
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Any a0);
 
     // L16: __iter__ = lambda self:
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
     // L17: __hash__ = lambda self:
-    SNK_SMALL Int hash_();
+    Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -77,6 +75,9 @@ struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
+
+    // L42: def __radd__(self, o):
+    SNK_SMALL Any snk_u_ZuZuradd_Zu(Any o);
 
     // L45: def __contains__(self, o):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any o);
@@ -91,22 +92,22 @@ struct Q : Object {
     Any dyn_attrs_{};
 
     // L50: __radd__ = lambda self
-    SNK_SMALL str snk_u_ZuZuradd_Zu(Any o);
+    SNK_SMALL Any snk_u_ZuZuradd_Zu(Any a0);
 
     // L51: __repr__ = lambda self:
     SNK_SMALL str repr_();
 
     // L52: __format__ = lambda self
-    SNK_SMALL str format_(str spec);
+    SNK_SMALL str format_(str a0);
 
     // L53: __iadd__ = lambda self
-    SNK_SMALL str snk_u_ZuZuiadd_Zu(Any o);
+    SNK_SMALL Any snk_u_ZuZuiadd_Zu(Any a0);
 
     // L54: __setitem__ = lambda self
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any k, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any a0, Any a1);
 
     // L55: __delitem__ = lambda self
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any k);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any a0);
 
     // L56: __int__ = lambda self:
     SNK_SMALL Int snk_u_ZuZuint_Zu();
@@ -118,13 +119,13 @@ struct Q : Object {
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
     // L59: __neg__ = lambda self:
-    SNK_SMALL str snk_u_ZuZuneg_Zu();
+    SNK_SMALL Any snk_u_ZuZuneg_Zu();
 
     // L60: __abs__ = lambda self:
-    SNK_SMALL str snk_u_ZuZuabs_Zu();
+    SNK_SMALL Any snk_u_ZuZuabs_Zu();
 
     // L61: __enter__ = lambda self:
-    SNK_SMALL str enter_();
+    SNK_SMALL Any enter_();
 
     // L62: __reversed__ = lambda self:
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
@@ -142,7 +143,7 @@ struct P : Object {
     virtual Any x(Any a);
 
     // L95: def y(self):
-    virtual str y();
+    SNK_SMALL Any y();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -152,9 +153,6 @@ struct S : P {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L100: x = lambda self
-    SNK_SMALL Any x(Any q) override;
-
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -162,12 +160,6 @@ struct S : P {
 struct T : P {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-
-    // L108: x = other y = lambda self:
-    Any x(Any a) override;
-
-    // L109: y = lambda self:
-    SNK_SMALL str y() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -191,20 +183,73 @@ struct V : P {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyncls_LZd_ZuZueq_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZulen_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZustr_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZuadd_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZugetitem_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZucontains_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZucall_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZubool_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZult_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZuiter_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu{};
+inline Any snk_u_Zudyncls_LZd_ZuZuhash_Zu{};
+inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu{};
 inline Any o{};
+inline Any snk_u_Zudyncls_QZd_ZuZuradd_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZurepr_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuformat_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuiadd_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZusetitem_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZudelitem_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuint_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZufloat_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuindex_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuneg_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuabs_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZuenter_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu{};
+inline Any snk_u_Zudyncls_QZd_ZuZureversed_Zu{};
+inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu{};
+inline Any q{};
+inline Any snk_u_Zudyncls_SZd_x{};
+inline Any snk_u_Zudyncls_TZd_x{};
+inline Any snk_u_Zudyncls_TZd_y{};
 inline Any snk_u_Zudyncls_VZd_x{};
-inline L* _dyn_o_37_0{};
+inline Any s{};
+inline Any _dyn_o_37_0{};
 inline bool snk_h_set_Zudyn_o_37_0{};
-inline Q* q{};
-inline bool snk_h_set_q{};
-inline P* s{};
-inline bool snk_h_set_s{};
+inline Any _dyn_q_87_0{};
+inline bool snk_h_set_Zudyn_q_87_0{};
+inline Any _dyn_s_121_0{};
+inline bool snk_h_set_Zudyn_s_121_0{};
 
 // L20: def f(o):
 Any f(Any o);
 
 // L65: def g(q):
-list<Any> g(Any q);
+Any g(Any q);
 
 // L103: def other(self, a):
 SNK_SMALL Any other(Any self, Any a);
@@ -212,14 +257,249 @@ SNK_SMALL Any other(Any self, Any a);
 // L125: def k(o):
 SNK_SMALL Any k(Any o);
 
+// L7: lambda self, o:
+struct lambda_closure_0 {
+    Any operator()(Any self, Any o);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L8: lambda self:
+struct lambda_closure_1 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L9: lambda self:
+struct lambda_closure_2 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L10: lambda self, o:
+struct lambda_closure_3 {
+    Any operator()(Any self, Any o);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L11: lambda self, i:
+struct lambda_closure_4 {
+    Any operator()(Any self, Any i);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L12: lambda self, x:
+struct lambda_closure_5 {
+    Any operator()(Any self, Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L13: lambda self, x:
+struct lambda_closure_6 {
+    Any operator()(Any self, Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L14: lambda self:
+struct lambda_closure_7 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L15: lambda self, o:
+struct lambda_closure_8 {
+    Any operator()(Any self, Any o);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L16: lambda self:
+struct lambda_closure_9 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L17: lambda self:
+struct lambda_closure_10 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L50: lambda self, o:
+struct lambda_closure_11 {
+    Any operator()(Any self, Any o);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L51: lambda self:
+struct lambda_closure_12 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L52: lambda self, spec:
+struct lambda_closure_13 {
+    Any operator()(Any self, Any spec);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L53: lambda self, o:
+struct lambda_closure_14 {
+    Any operator()(Any self, Any o);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L54: lambda self, k, v:
+struct lambda_closure_15 {
+    Any operator()(Any self, Any k, Any v);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L55: lambda self, k:
+struct lambda_closure_16 {
+    Any operator()(Any self, Any k);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L56: lambda self:
+struct lambda_closure_17 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L57: lambda self:
+struct lambda_closure_18 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L58: lambda self:
+struct lambda_closure_19 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L59: lambda self:
+struct lambda_closure_20 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L60: lambda self:
+struct lambda_closure_21 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L61: lambda self:
+struct lambda_closure_22 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L62: lambda self:
+struct lambda_closure_23 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L100: lambda self, q:
+struct lambda_closure_24 {
+    Any operator()(Any self, Any q);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L109: lambda self:
+struct lambda_closure_25 {
+    Any operator()(Any self);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZueq_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZulen_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZustr_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZuadd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZugetitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZucontains_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZucall_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZubool_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZult_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZuiter_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZuhash_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu);
     py::trace(tracer, o);
-    py::trace(tracer, snk_u_Zudyncls_VZd_x);
-    py::trace(tracer, _dyn_o_37_0);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuradd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZurepr_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuformat_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuiadd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZusetitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZudelitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuint_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZufloat_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuindex_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuneg_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuabs_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuenter_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_ZuZureversed_Zu);
+    py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu);
     py::trace(tracer, q);
+    py::trace(tracer, snk_u_Zudyncls_SZd_x);
+    py::trace(tracer, snk_u_Zudyncls_TZd_x);
+    py::trace(tracer, snk_u_Zudyncls_TZd_y);
+    py::trace(tracer, snk_u_Zudyncls_VZd_x);
     py::trace(tracer, s);
+    py::trace(tracer, _dyn_o_37_0);
+    py::trace(tracer, _dyn_q_87_0);
+    py::trace(tracer, _dyn_s_121_0);
 }
 
 // dynamic_class_lambdas.py's top, which the initialisation runs.
@@ -234,12 +514,12 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class L for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_L_params0_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_L_params3_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_L_params4_[] = {{"i", 0, false}};
-inline const py::dyn::Param snk_dyn_L_params5_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_L_params6_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_L_params8_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_L_params0_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_L_params3_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_L_params4_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_L_params5_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_L_params6_[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
+inline const py::dyn::Param snk_dyn_L_params8_[] = {{"a0", 0, false}};
 inline const py::dyn::Method snk_dyn_L_methods_[] = {
     {"__eq__", snk_dyn_L_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -252,16 +532,17 @@ inline const py::dyn::Method snk_dyn_L_methods_[] = {
          return py::box(static_cast<L*>(o)->str_()); }},
     {"__add__", snk_dyn_L_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<L*>(o)->operator+(a[0])); }},
+         return static_cast<L*>(o)->operator+(a[0]); }},
     {"__getitem__", snk_dyn_L_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<L*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__contains__", snk_dyn_L_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<L*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
-    {"__call__", snk_dyn_L_params6_, 1,
+    {"__call__", snk_dyn_L_params6_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<L*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
+         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); return static_cast<L*>(o)->snk_u_ZuZucall_Zu(a0_, a1_); }},
     {"__bool__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<L*>(o)->snk_u_ZuZubool_Zu()); }},
@@ -275,8 +556,141 @@ inline const py::dyn::Method snk_dyn_L_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<L*>(o)->hash_()); }},
 };
+inline const py::dyn::Field snk_dyn_L_attrs_[] = {
+    {"__eq__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu},
+    {"_snk_special___eq__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu},
+    {"__len__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu},
+    {"_snk_special___len__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu},
+    {"__str__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu},
+    {"_snk_special___str__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu},
+    {"__add__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu},
+    {"_snk_special___add__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu},
+    {"__getitem__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu},
+    {"_snk_special___getitem__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu},
+    {"__contains__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu},
+    {"_snk_special___contains__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu},
+    {"__call__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu},
+    {"_snk_special___call__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu},
+    {"__bool__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu},
+    {"_snk_special___bool__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu},
+    {"__lt__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu},
+    {"_snk_special___lt__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu},
+    {"__iter__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu},
+    {"_snk_special___iter__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu},
+    {"__hash__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu},
+    {"_snk_special___hash__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu},
+};
 inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 11,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_L_attrs_, 22, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
         &py::dyn::clone_object<L>};
@@ -284,12 +698,16 @@ inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 // the names of class R for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_R_methods_[] = {
-    {"__contains__", snk_dyn_R_params0_, 1,
+    {"__radd__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<R*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
+    {"__contains__", snk_dyn_R_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<R*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
 };
-inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
+inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 2,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
@@ -297,15 +715,15 @@ inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_
 inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params2_[] = {{"spec", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params3_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params4_[] = {{"k", 0, false}, {"v", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params5_[] = {{"k", 0, false}};
+inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_Q_params2_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_Q_params3_[] = {{"a0", 0, false}};
+inline const py::dyn::Param snk_dyn_Q_params4_[] = {{"a0", 0, false}, {"a1", 0, false}};
+inline const py::dyn::Param snk_dyn_Q_params5_[] = {{"a0", 0, false}};
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__radd__", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Q*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
+         return static_cast<Q*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Q*>(o)->repr_()); }},
@@ -315,7 +733,7 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
         return py::box(static_cast<Q*>(o)->format_(a0_)); }},
     {"__iadd__", snk_dyn_Q_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Q*>(o)->snk_u_ZuZuiadd_Zu(a[0])); }},
+         return static_cast<Q*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
     {"__setitem__", snk_dyn_Q_params4_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Q*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
@@ -333,19 +751,178 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
          return py::box(static_cast<Q*>(o)->snk_u_ZuZuindex_Zu()); }},
     {"__neg__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Q*>(o)->snk_u_ZuZuneg_Zu()); }},
+         return static_cast<Q*>(o)->snk_u_ZuZuneg_Zu(); }},
     {"__abs__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Q*>(o)->snk_u_ZuZuabs_Zu()); }},
+         return static_cast<Q*>(o)->snk_u_ZuZuabs_Zu(); }},
     {"__enter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Q*>(o)->enter_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Q*>(o)->enter_();
+        }},
     {"__reversed__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Q*>(o)->snk_u_ZuZureversed_Zu(); }},
 };
+inline const py::dyn::Field snk_dyn_Q_attrs_[] = {
+    {"__radd__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu},
+    {"_snk_special___radd__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu},
+    {"__repr__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu},
+    {"_snk_special___repr__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu},
+    {"__format__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu},
+    {"_snk_special___format__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu},
+    {"__iadd__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu},
+    {"_snk_special___iadd__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu},
+    {"__setitem__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu},
+    {"_snk_special___setitem__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu},
+    {"__delitem__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu},
+    {"_snk_special___delitem__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu},
+    {"__int__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu},
+    {"_snk_special___int__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu},
+    {"__float__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu},
+    {"_snk_special___float__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu},
+    {"__index__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu},
+    {"_snk_special___index__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu},
+    {"__neg__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu},
+    {"_snk_special___neg__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu},
+    {"__abs__", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu},
+    {"_snk_special___abs__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu},
+    {"__enter__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu},
+    {"_snk_special___enter__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu},
+    {"__reversed__",
+        [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu},
+    {"_snk_special___reversed__",
+        [](Object* ) -> Any {
+         return dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu; },
+        [](Object* ,
+        const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu},
+};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, snk_dyn_Q_methods_, 13,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Q_attrs_, 26, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Q>())); }, "Q", 0, nullptr, 0,
         &py::dyn::clone_object<Q>};
@@ -358,8 +935,7 @@ inline const py::dyn::Method snk_dyn_P_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P*>(o)->P::x(a[0]);
         }},
     {"y", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->P::y()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P*>(o)->y(); }},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 2,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
@@ -369,31 +945,32 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_S_params0_[] = {{"q", 0, false}};
-inline const py::dyn::Method snk_dyn_S_methods_[] = {
-    {"x", snk_dyn_S_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<S*>(o)->x(a[0]);
-        }},
+inline const py::dyn::Field snk_dyn_S_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_SZd_x; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_SZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_SZd_x},
 };
-inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_S_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
         &py::dyn::clone_object<S>};
 inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_T_params0_[] = {{"a", 0, false}};
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"x", snk_dyn_T_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->T::x(a[0]);
-        }},
-    {"y", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->y()); }},
+inline const py::dyn::Field snk_dyn_T_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_TZd_x; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_TZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_TZd_x},
+    {"y", [](Object* ) -> Any { return dynamic_class_lambdas::snk_u_Zudyncls_TZd_y; },
+        [](Object* , const Any& v) { dynamic_class_lambdas::snk_u_Zudyncls_TZd_y =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_lambdas::snk_u_Zudyncls_TZd_y},
 };
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_T_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};

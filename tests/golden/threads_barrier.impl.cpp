@@ -406,9 +406,9 @@ void main()
 {
     SNK_DEF("main", 140, void);
     SNK_ROOTS((::snk::threading::Barrier*) barrier_1, (Int) wait_1,
-            (::snk::threading::Barrier*) barrier_2, (str) print_text1,
-            (::snk::threading::Barrier*) barrier_3, (str) text, (Int) tmp_1, (str) snk_u,
-            (Int) tmp_2, (::snk::threading::Barrier*) broken, (str) tmp_3);
+            (::snk::threading::Barrier*) barrier_2, (::snk::threading::Barrier*) barrier_3,
+            (str) text, (Int) tmp_1, (str) snk_u, (Int) tmp_2, (::snk::threading::Barrier*) broken,
+            (str) tmp_3);
 
     threads_barrier::check_rounds();  SNK_CHECK_GC(141);
     threads_barrier::check_abort();  SNK_CHECK(142);
@@ -435,10 +435,7 @@ void main()
         py::init_rooted(py::make<::snk::threading::Barrier>(), 0, nullptr,
                 Optional<double>{py::nothing});  SNK_CHECK_GC(152);
     } SNK_EXCEPT(ValueError, e) {
-        // L154: print("ValueError", e)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(154);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(154);
+        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(154);
     } SNK_END_TRY
     // L155: text = repr(Barrier(2))
     ::snk::threading::Barrier* barrier_3 =

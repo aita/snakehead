@@ -332,10 +332,7 @@ void ZstdCompressor::set_pledged_input_size(Optional<Int> size)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, size);
 
     if (size != none && (*size < 0 ||
-            *size >=
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {1073741822u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()))) {
+            py::rshift(py::own::add<1>(py::rshift(*size, Int(1)), Int(1)), Int(63)) > 0)) {
         // L529: raise ValueError("size argument should be a positive int less than
         //         18446744073709551614")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -1053,7 +1050,9 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
         // L636: if not decomp.eof:
         //           raise ZstdError("Compressed data ended before the end-of-stream marker was
         //         reached")
-        Any tmp_3 = py::dyn::getattr(site_eof_1, decomp);  SNK_CHECK(636);
+        Any tmp_3 = py::dyn::is_exactly<ZstdDecompressor>(decomp)
+                ? py::box(py::dyn::as_a<ZstdDecompressor>(decomp)->eof)
+                : py::dyn::getattr(site_eof_1, decomp);  SNK_CHECK(636);
         bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(636);
         if (!tmp_4) {
             // L637: raise ZstdError("Compressed data ended before the end-of-stream marker was
@@ -1064,7 +1063,9 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
                     637);
         }
         // L638: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(638);
+        Any tmp_5 = py::dyn::is_exactly<ZstdDecompressor>(decomp)
+                ? py::box(py::dyn::as_a<ZstdDecompressor>(decomp)->unused_data)
+                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(638);
         data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(638);
         if (py::len(data) == 0) {
             break;

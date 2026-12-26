@@ -128,7 +128,7 @@ void snk_h_top()
     }
     protocol_bases::kept = py::stored_global<ReadSeeker*>(
             py::make<ReadSeeker_of<File*>>(protocol_bases::files.unchecked(1)));
-    protocol_bases::kept->name = py::stored<str>(protocol_bases::kept, "kept");
+    protocol_bases::kept->name = py::stored<str>(&protocol_bases::kept->name, "kept");
     protocol_bases::kept->seek(0);  SNK_CHECK(100);
     protocol_bases::closers = py::stored_global<list<Closable*>>(
             list<Closable*>{py::make<Closable_of<Text*>>(protocol_bases::t),

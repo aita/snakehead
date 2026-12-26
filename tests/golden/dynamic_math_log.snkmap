@@ -40,36 +40,36 @@ file math.impl.cpp ../../stdlib/math.py
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 29 7 def show(f, *a):
-34 8 try:
-36 9 print(a, f(*a))
-l 35 41
-42 11 print(a, type(e).__name__)
-l 42 43
-f 30 44 7 show
-47 14 def main():
-52 15 h, two, ten = [math.log, math.log2, math.log10]
-g 68
-69 15 h, two, ten = [math.log, math.log2, math.log10]
-g 79
-80 15 h, two, ten = [math.log, math.log2, math.log10]
-g 87
-88 15 h, two, ten = [math.log, math.log2, math.log10]
-97 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
-121 18 show(h, *args)
-g 128
-129 18 show(h, *args)
-139 19 show(two, 8)
-140 20 show(two, 8.0)
-141 21 show(ten, 10**30)
-148 22 show(ten, "1")
-150 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-g 162
-163 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-173 24 a, b = [9, 3.0]
-178 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 48 359 14 main
-366 15 h, two, ten = [math.log, math.log2, math.log10]
-520 4 import math
-526 28 main()
-f 521 527 1 <module>
-531 4 import math
+35 8 try:
+37 9 print(a, f(*a))
+l 36 45
+46 11 print(a, type(e).__name__)
+l 46 47
+f 30 48 7 show
+51 14 def main():
+56 15 h, two, ten = [math.log, math.log2, math.log10]
+g 72
+73 15 h, two, ten = [math.log, math.log2, math.log10]
+g 83
+84 15 h, two, ten = [math.log, math.log2, math.log10]
+g 91
+92 15 h, two, ten = [math.log, math.log2, math.log10]
+101 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
+125 18 show(h, *args)
+g 132
+133 18 show(h, *args)
+143 19 show(two, 8)
+144 20 show(two, 8.0)
+145 21 show(ten, 10**30)
+152 22 show(ten, "1")
+155 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 169
+170 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+180 24 a, b = [9, 3.0]
+185 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
+f 52 366 14 main
+373 15 h, two, ten = [math.log, math.log2, math.log10]
+527 4 import math
+533 28 main()
+f 528 534 1 <module>
+538 4 import math

@@ -33,39 +33,39 @@ f 25 104 6 f
 126 36 try:
 128 37 print(k, v, f(k, v))
 l 127 130
-132 39 print(k, v, e)
-l 131 135
-f 108 140 33 main
-143 45 def widths() -> None:
-147 47 for v in (2**64 + 2**31 + 200, -(2**70) - 5, 2**63, -(2**63) - 1, 255, -129, 2**62):
-170 48 print(i8(v), i16(v), i32(v), i64(v), u8(v), u16(v), u32(v), u64(v), i64(v) + i64(1))
-f 144 189 45 widths
-192 51 def shifts(n: int) -> None:
-198 52 for k in range(6):
-201 53 try:
-202 54 if k == 0: print(i32(3) << n)
-209 55 if k == 1: print(i64(-3) >> n)
-216 56 if k == 2: print(u64(3) >> n)
-223 57 if k == 3: print(u8(3) << n)
-230 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
-240 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
-l 202 255
-257 61 print(k, type(e).__name__, e)
-l 256 261
-264 62 try:
-265 63 x = i32(5)
-266 64 x <<= n
-269 65 print(x)
-270 66 y = u64(2**64 - 1)
-272 67 y >>= n
-275 68 print(y)
-l 265 276
-278 70 print("aug", e)
-l 277 281
-f 193 282 51 shifts
-285 42 main()
-291 73 widths()
-292 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
-306 75 shifts(count)
-f 286 310 1 <module>
-314 42 main()
+131 39 print(k, v, e)
+l 131 132
+f 108 137 33 main
+140 45 def widths() -> None:
+144 47 for v in (2**64 + 2**31 + 200, -(2**70) - 5, 2**63, -(2**63) - 1, 255, -129, 2**62):
+167 48 print(i8(v), i16(v), i32(v), i64(v), u8(v), u16(v), u32(v), u64(v), i64(v) + i64(1))
+f 141 186 45 widths
+189 51 def shifts(n: int) -> None:
+195 52 for k in range(6):
+198 53 try:
+199 54 if k == 0: print(i32(3) << n)
+206 55 if k == 1: print(i64(-3) >> n)
+213 56 if k == 2: print(u64(3) >> n)
+220 57 if k == 3: print(u8(3) << n)
+227 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
+237 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
+l 199 252
+254 61 print(k, type(e).__name__, e)
+l 253 257
+260 62 try:
+261 63 x = i32(5)
+262 64 x <<= n
+265 65 print(x)
+266 66 y = u64(2**64 - 1)
+268 67 y >>= n
+271 68 print(y)
+l 261 272
+273 70 print("aug", e)
+l 273 274
+f 190 275 51 shifts
+278 42 main()
+284 73 widths()
+285 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
+299 75 shifts(count)
+f 279 303 1 <module>
+307 42 main()

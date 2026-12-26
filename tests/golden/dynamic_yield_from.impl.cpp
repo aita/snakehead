@@ -1005,10 +1005,12 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
             Any value_1;  SNK_KEEP(value_1);
             if (py::any_is_object<BaseException>(v)) {
-                Any tmp_3 = py::dyn::callmethod(site_throw_1, g, {v});  SNK_CHECK(34);
+                Any tmp_3 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
+                        : py::dyn::callmethod(site_throw_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
                 value_1 = tmp_3;  SNK_KEEP(value_1);
             } else {
-                Any tmp_4 = py::dyn::callmethod(site_send_1, g, {v});  SNK_CHECK(34);
+                Any tmp_4 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
+                        : py::dyn::callmethod(site_send_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
                 value_1 = tmp_4;  SNK_KEEP(value_1);
             }
             py::dyn::callmethod(site_append_2, out_, {value_1});  SNK_DROP(value_1); SNK_CHECK(34);
@@ -1022,8 +1024,10 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(37);
         py::dyn::callmethod(site_append_4, out_, {py::box(tmp_5)});
                 SNK_DROP(tmp_5); SNK_CHECK_GC(37);
-    } SNK_END_GUARD  SNK_DROP(_dyn_vs, vs); SNK_PASS();
-    py::dyn::callmethod(site_close_1, g, {});  SNK_CHECK(38);
+    } SNK_END_TRY
+    static_cast<void>(py::dyn::is_exactly_plainly<It2>(g) ? (py::dyn::as_a<It2>(g)->close() , Any())
+            : py::dyn::callmethod(site_close_1, g, {}));
+            SNK_DROP(_dyn_vs, g, vs); SNK_CHECK_GC(38);
     return out_;
 }
 
@@ -1156,7 +1160,9 @@ void snk_h_top()
             dynamic_yield_from::g = py::stored_global<Any>(tmp_21);  SNK_CHECK(75);
             py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from::g});  SNK_CHECK(76);
             // L77: print(g.close())
-            Any tmp_22 = py::dyn::callmethod(site_close_1, dynamic_yield_from::g, {});
+            Any tmp_22 = py::dyn::is_exactly_plainly<It2>(dynamic_yield_from::g)
+                    ? (py::dyn::as_a<It2>(dynamic_yield_from::g)->close() , Any())
+                    : py::dyn::callmethod(site_close_1, dynamic_yield_from::g, {});
                     SNK_KEEP(tmp_22); SNK_CHECK(77);
             py::print(tmp_22);  SNK_CHECK(77);
             // L78: print(list(g))
@@ -1199,11 +1205,12 @@ void snk_h_top()
             Any tmp_28 = py::dyn::call(dynamic_yield_from::c, {});  SNK_KEEP(tmp_28); SNK_CHECK(82);
             dynamic_yield_from::g = py::stored_global<Any>(
                     py::dyn::from_generator(py::make<dynamic_yield_from::drop>(tmp_28)));
-            py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from::g});
-                    SNK_DROP(_dyn_c_79_0_1, _dyn_vs, g_1, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28);
-                    SNK_DROP(use_8, use_9); SNK_CHECK(83);
-            py::dyn::callmethod(site_close_2, dynamic_yield_from::g, {});
-                    SNK_DROP(g); SNK_CHECK(84);
+            py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from::g});  SNK_CHECK(83);
+            static_cast<void>(py::dyn::is_exactly_plainly<It2>(dynamic_yield_from::g)
+                    ? (py::dyn::as_a<It2>(dynamic_yield_from::g)->close() , Any())
+                    : py::dyn::callmethod(site_close_2, dynamic_yield_from::g, {}));
+                    SNK_DROP(_dyn_c_79_0_1, _dyn_vs, g, g_1, tmp_24, tmp_25, tmp_26, tmp_27);
+                    SNK_DROP(tmp_28, use_8, use_9); SNK_CHECK(84);
         }
     }
 

@@ -228,8 +228,7 @@ void use::snk_h_release()
 // L9: def show(x: object) -> None:
 void show(Any x)
 {
-    SNK_DEF("show", 9, void);
-    SNK_ROOTS(x, (BaseException*) print_arg1, (str) print_text1, (str) tmp_1);
+    SNK_DEF("show", 9, void);  SNK_ROOTS(x, (BaseException*) print_arg1, (str) tmp_1);
 
     if (x.is_none()) {
         py::print("none");  SNK_GC();
@@ -238,10 +237,8 @@ void show(Any x)
             // L13: print("exception", x)
             BaseException* print_arg1 = py::unbox_object<BaseException>(x, nullptr);
                     SNK_KEEP(print_arg1); SNK_CHECK_GC(13);
-            py::print_with(" ", " ", "exception");  SNK_GC();
-            str print_text1 = py::exception_str(print_arg1);
-                    SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(13);
-            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(13);
+            py::print("exception", py::text_of_exception(print_arg1));
+                    SNK_DROP(print_arg1); SNK_CHECK_GC(13);
         } else {
             if (py::any_is_str(x)) {
                 // L15: print("str", x)
@@ -264,7 +261,7 @@ void snk_h_top()
     SNK_ROOTS((py::stack<First>) first_obj, (py::stack<First>) first_obj_1,
             (py::stack<First>) first_obj_2, (py::stack<Below>) below_obj,
             (py::stack<Assigned>) assigned_obj, (exit_object_parameters::use*) use_1,
-            (exit_object_parameters::use*) use_2, (str) print_text1, (py::shadow::ErasedWide) held,
+            (exit_object_parameters::use*) use_2, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
             (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_1);
 
@@ -306,10 +303,7 @@ void snk_h_top()
             py::close_generator(use_2);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(use_2); SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
-        // L79: print("got", e)
-        py::print_with(" ", " ", "got");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(79);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(79);
+        py::print("got", py::text_of_exception(e));  SNK_CHECK_GC(79);
     } SNK_END_TRY
     {
         auto&& held = first_obj.make();  SNK_KEEP(held); SNK_GC();

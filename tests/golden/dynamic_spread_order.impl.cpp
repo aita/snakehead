@@ -349,10 +349,11 @@ SNK_SMALL Any of_object(Any o)
 }
 
 // L56: def say(x):
-SNK_SMALL Any say(Any x)
+Any say(Any x)
 {
-    SNK_DEF("say", 56, Any);  SNK_ROOTS(x, (Any) value_1, (str) tmp_2);
+    SNK_DEF("say", 56, Any);  SNK_ROOTS(x, (Any) value_1, (str) tmp_2, (Any) held57);
 
+    // L57: print("say", type(x).__name__ if x != "e" else x)
     // L57: print("say", type(x).__name__ if x != "e" else x)
     bool tmp_1 = py::dyn::ne(x, py::box(str("e")));  SNK_CHECK_GC(57);
     Any value_1;  SNK_KEEP(value_1);
@@ -363,12 +364,14 @@ SNK_SMALL Any say(Any x)
     } else {
         value_1 = x;  SNK_KEEP(value_1);
     }
-    py::print("say", value_1);  SNK_DROP(value_1); SNK_CHECK_GC(57);
+    Any held57 = value_1;  SNK_KEEP(held57); SNK_DROP(value_1);
+    py::print_with(" ", " ", "say");  SNK_GC();
+    py::print_with(" ", "\n", held57);  SNK_DROP(held57); SNK_CHECK_GC(57);
     return x;
 }
 
 // L61: def call(xs):
-Any call(Any xs)
+SNK_SMALL Any call(Any xs)
 {
     SNK_DEF("call", 61, Any);
     SNK_ROOTS(xs, (Any) tmp_1, (Any) say_1, (Any) snk_u, (Any) say_2, (Any) tmp_2, (Any) tmp_3);
@@ -431,7 +434,7 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_65_62, (Any) tmp_25,
                     (Iterator<Any>*) result_1, (Any) genexpr_65_62, (py::shadow::ErasedWide) held,
                     (Any) _dyn_xs_65_0_item_1, (Any) snk_u_7, (Any) snk_u_8, (Any) tmp_26,
-                    (Any) tmp_27), ((Any) tmp_28));
+                    (Any) held70), ((Any) held70_2));
     dynamic_spread_order::names = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_spread_order::d = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_spread_order::m = py::stored_global<Any>(Any());  SNK_GC();
@@ -444,6 +447,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     dynamic_spread_order::d = py::stored_global<Any>(tmp_1);  SNK_CHECK(30);
     dynamic_spread_order::m = py::stored_global<Any>(py::box(py::make<M>()));  SNK_GC();
+    // L32: print(only(*names, end=grow(names, "p")), names)
     // L32: print(only(*names, end=grow(names, "p")), names)
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
@@ -465,6 +469,7 @@ void snk_h_top()
             SNK_KEEP(held32); SNK_CHECK_GC(32);
     Any held32_2 = dynamic_spread_order::names;  SNK_KEEP(held32_2);
     py::print(held32, held32_2);  SNK_CHECK_GC(32);
+    // L33: print(only("x", *names, end=grow(names, "q")), names)
     // L33: print(only("x", *names, end=grow(names, "q")), names)
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
@@ -489,6 +494,7 @@ void snk_h_top()
     Any held33_2 = dynamic_spread_order::names;  SNK_KEEP(held33_2);
     py::print(held33, held33_2);  SNK_CHECK_GC(33);
     // L34: print(only(*names, *names, end=grow(names, "r")), names)
+    // L34: print(only(*names, *names, end=grow(names, "r")), names)
     Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
             fn<Any(tuple_of<Any>, Any)>>(dynamic_spread_order::only,
@@ -512,6 +518,7 @@ void snk_h_top()
             SNK_KEEP(held34); SNK_CHECK_GC(34);
     Any held34_2 = dynamic_spread_order::names;  SNK_KEEP(held34_2);
     py::print(held34, held34_2);  SNK_CHECK_GC(34);
+    // L35: print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
     // L35: print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
     Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::both>,
@@ -542,6 +549,7 @@ void snk_h_top()
     Any held35_2 = dynamic_spread_order::names;  SNK_KEEP(held35_2);
     py::print(held35, held35_2);  SNK_CHECK_GC(35);
     // L36: print(both(*names, **d, end=put(d, "y")), d)
+    // L36: print(both(*names, **d, end=put(d, "y")), d)
     Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::both>,
             fn<Any(tuple_of<Any>, Any, dict<str, Any>)>>(dynamic_spread_order::both,
@@ -568,6 +576,7 @@ void snk_h_top()
     Any held36_2 = dynamic_spread_order::d;  SNK_KEEP(held36_2);
     py::print(held36, held36_2);  SNK_CHECK_GC(36);
     // L37: print(m.only(*names, end=grow(names, "w")), names)
+    // L37: print(m.only(*names, end=grow(names, "w")), names)
     Any snk_u_6 = py::box(str("end"));  SNK_KEEP(snk_u_6); SNK_GC();
     Any grow_6 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("w")));
             SNK_KEEP(grow_6); SNK_CHECK_GC(37);
@@ -579,6 +588,8 @@ void snk_h_top()
     Any held37_2 = dynamic_spread_order::names;  SNK_KEEP(held37_2);
     py::print(held37, held37_2);  SNK_CHECK_GC(37);
 
+
+    // L48: print(of_value(only), of_value(m.only), of_object(m), names)
     // L48: print(of_value(only), of_value(m.only), of_object(m), names)
     Any tmp_17 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
@@ -593,6 +604,7 @@ void snk_h_top()
             SNK_KEEP(tmp_17); SNK_CHECK_GC(48);
     Any held48 = dynamic_spread_order::of_value(tmp_17);  SNK_KEEP(held48); SNK_CHECK(48);
 
+    // L48: print(of_value(only), of_value(m.only), of_object(m), names)
     Any tmp_18 = py::dyn::getattr(site_only_1, dynamic_spread_order::m);
             SNK_KEEP(tmp_18); SNK_CHECK(48);
     Any held48_2 = dynamic_spread_order::of_value(tmp_18);  SNK_KEEP(held48_2); SNK_CHECK(48);
@@ -602,7 +614,11 @@ void snk_h_top()
 
     Any held48_4 = dynamic_spread_order::names;  SNK_KEEP(held48_4);
 
-    py::print(held48, held48_2, held48_3, held48_4);  SNK_CHECK_GC(48);
+    py::print_with(" ", " ", held48);  SNK_CHECK_GC(48);
+
+    py::print_with(" ", " ", held48_2);  SNK_CHECK_GC(48);
+
+    py::print_with(" ", "\n", held48_3, held48_4);  SNK_CHECK_GC(48);
 
     // L65: for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5,
     //         None):
@@ -648,6 +664,7 @@ void snk_h_top()
         }
     }
     // L70: print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+    // L70: print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
     Any snk_u_7 = py::box(Int(3));  SNK_KEEP(snk_u_7); SNK_GC();
     Any snk_u_8 = py::box(Int(1));  SNK_KEEP(snk_u_8); SNK_GC();
     Any tmp_26 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
@@ -656,11 +673,11 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_26); SNK_CHECK_GC(70);
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_7, snk_u_8, tmp_26});
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(70);
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
+    Any held70 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_7, snk_u_8, tmp_26});
+            SNK_KEEP(held70); SNK_CHECK_GC(70);
+    Any held70_2 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {py::box(list<Any>{py::box(Int(2)), py::box(Int(1))}), py::box(true)});
-            SNK_KEEP(tmp_28);
+            SNK_KEEP(held70_2);
             SNK_DROP(_genexpr_65_62, grow_1, grow_2, grow_3, grow_4, grow_5, grow_6, put_1);
             SNK_DROP(result_1, held32_2, held32, held33_2, held33, held34_2, held34, held35_2);
             SNK_DROP(held35, held36_2, held36, held37_2, held37, held48_2, held48_3, held48_4);
@@ -668,7 +685,8 @@ void snk_h_top()
             SNK_DROP(snk_u_7, snk_u_8, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_25, tmp_26, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(70);
-    py::print(tmp_27, tmp_28);  SNK_DROP(tmp_27, tmp_28); SNK_CHECK_GC(70);
+    py::print_with(" ", " ", held70);  SNK_DROP(held70); SNK_CHECK_GC(70);
+    py::print_with(" ", "\n", held70_2);  SNK_DROP(held70_2); SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (dynamic_spread_order.py's top): it runs once, at the first import of

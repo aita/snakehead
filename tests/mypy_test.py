@@ -82,7 +82,7 @@ def main() -> int:
             continue   # a module beside the program shadows (or would shadow) the standard one on
                        # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
-        if any(is_dynamic(p) for p in d.rglob("*.py")):
+        if any(is_dynamic(p) for p in d.rglob("*.py")) or any("dynamic=True" in p.read_text() for p in d.rglob("snakehead.build")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
         if d.name in ("madelater", "hasnames", "importraise"):
             continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways

@@ -391,6 +391,7 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
@@ -691,6 +692,17 @@ LENT_CHANGES = (
     "13 changed [1, 2, 3, 1]\n"
     "14 changed [1, 2, 3]\n"
 )
+
+# The same with the mini collector in a small arena alone (--gc-mini): what the program prints there, and CPython's
+KNOWN_MINI_STDOUT: dict[str, tuple[str, str]] = {
+    # gc.disable() holds until the memory is all taken: then it collects, as the program would end otherwise (docs/differences.md)
+    "gc_module": (
+        "True True\n1249975000 True\nFalse\nFalse 4950\nTrue 1249975000\nValueError: invalid generation\nValueError: invalid generation\n"
+        "held: False\nasked for: True\non again: True\n",
+        "True True\n1249975000 True\nFalse\nFalse 4950\nTrue 1249975000\nValueError: invalid generation\nValueError: invalid generation\n"
+        "held: True\nasked for: True\non again: True\n",
+    ),
+}
 
 # Known stdout differences (SPEC.md 8.1 item 1): the compiled program prints the tuple's first
 # string and CPython its second, both checked exactly, where the order of a generator's close
@@ -1038,6 +1050,8 @@ def main() -> int:
                          "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text; with --all-threads, those of one thread as well")
+    ap.add_argument("--gc-freeze", action="store_true", help="with --gc-mini: what is live is frozen again and again, and each mark "
+                    "checked by a whole one (docs/design/freeze.md)")
     ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
                     "(docs/design/mini-steps.md)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
@@ -1106,6 +1120,7 @@ def main() -> int:
                      + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"
                      + (f" -DSNAKEHEAD_GC_MINI_LARGE_ARENA={args.gc_mini_large}u" if args.gc_mini_large else "")
                      + (" -DSNAKEHEAD_GC_MINI_STEPS" if args.gc_steps else "")
+                     + (" -DSNAKEHEAD_GC_FREEZE" if args.gc_freeze else "")
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
@@ -1176,6 +1191,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
+                         + ("-freeze" if args.gc_freeze else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
@@ -1237,6 +1253,8 @@ def main() -> int:
             # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
             known_stdout = KNOWN_STDOUT.get(program)
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            if args.gc_mini is not None and program in KNOWN_MINI_STDOUT:
+                stdout_known = (r.stdout, py.stdout) == KNOWN_MINI_STDOUT[program]
             stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)

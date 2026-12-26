@@ -152,7 +152,8 @@ bytes HMAC::digest()
             SNK_KEEP(digest_1); SNK_CHECK(125);
     py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});  SNK_DROP(digest_1); SNK_CHECK(125);
     // L126: return h.digest()
-    Any tmp_1 = py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
+    Any tmp_1 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
+            : py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
     bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
     return tmp_2;
 }

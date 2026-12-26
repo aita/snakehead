@@ -57,5 +57,5 @@ f 92 96 53 show
 152 84 print(both(h), keep(h).name, show(h))
 163 85 b: Named = Lazy(False)
 165 86 b.name = "via the protocol"
-167 87 print(b.name, hasattr(late, "size"))
-f 100 170 73 main
+168 87 print(b.name, hasattr(late, "size"))
+f 100 171 73 main

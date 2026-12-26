@@ -69,15 +69,12 @@ SNK_SMALL void Under::show()
 // L27: def __init__(self) -> None:
 void Tried::init_()
 {
-    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, (str) print_text1);
+    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this);
 
     SNK_TRY {
         Base::init_();  SNK_CHECK_GC(29);
     } SNK_EXCEPT(AttributeError, e) {
-        // L31: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(31);
     } SNK_END_TRY
     py::set_field(this, &Tried::c, &Tried::fields_set_, 0) = py::stored<str>(this, str("x") * 40);
             SNK_GC();
@@ -157,10 +154,7 @@ void main()
                 Under* u = py::init_rooted(py::make<Under>(), py::small(k));  SNK_CHECK(63);
                 u->show();  SNK_CHECK(64);
             } SNK_EXCEPT(AttributeError, e) {
-                // L66: print(k, e)
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(66);
-                py::print(print_text1);  SNK_CHECK(66);
+                py::print(k, py::text_of_exception(e));  SNK_CHECK(66);
             } SNK_END_TRY
         }
     }

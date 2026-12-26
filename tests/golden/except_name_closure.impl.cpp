@@ -162,7 +162,7 @@ str direct()
 // except_name_closure.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<str()>) ret_closure_1, (str) print_text1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<str()>) ret_closure_1);
 
     // L44: g = ret_closure()
 
@@ -175,10 +175,7 @@ void snk_h_top()
         str result_1 = except_name_closure::g();  SNK_CHECK(46);
         py::print(result_1);  SNK_CHECK_GC(46);
     } SNK_EXCEPT(NameError, ex) {
-        // L48: print("NE", ex)
-        py::print_with(" ", " ", "NE");  SNK_GC();
-        str print_text1 = py::exception_str(ex);  SNK_KEEP(print_text1); SNK_CHECK_GC(48);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(48);
+        py::print("NE", py::text_of_exception(ex));  SNK_CHECK_GC(48);
     } SNK_END_TRY
     // L49: print(lam())
     list<str> lam_1 = except_name_closure::lam();  SNK_CHECK(49);

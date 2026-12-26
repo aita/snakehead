@@ -62,61 +62,61 @@ f 192 199 65 <lambda>
 201 71 tryit(lambda: isinstance(mk(1), tuple))
 f 202 211 71 <lambda>
 214 41 def main():
-234 42 mk, mq = [P, Q]
-277 43 MK = mk
-279 44 q = mq(1, [])
-283 45 q += [1, 2]
-287 46 q += (3,)
-292 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
-312 48 d = {"p": mk(1, [q]), "q": q}
-316 49 a, (b,) = d["p"]
-324 50 b += "xy"
-326 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
-340 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
-371 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
-398 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
-415 55 tryit(MK)
-416 56 tryit(MK, 1, 2, 3)
-419 57 tryit(MK, 1, a=2)
-421 58 tryit(MK, 1, c=2)
-424 59 tryit(lambda: mk(1)[2])
-g 428
-429 59 tryit(lambda: mk(1)[2])
-432 60 tryit(lambda: mk(1).c)
-g 436
-437 60 tryit(lambda: mk(1).c)
-440 61 tryit(lambda: mk(1) + [1])
-g 444
-445 61 tryit(lambda: mk(1) + [1])
-448 62 tryit(lambda: mk(1) < 3)
-g 452
-453 62 tryit(lambda: mk(1) < 3)
-456 63 tryit(lambda: q["a"])
-g 460
-461 63 tryit(lambda: q["a"])
-464 64 tryit(lambda: mq(1, []) < mk(1))
-g 468
-469 64 tryit(lambda: mq(1, []) < mk(1))
-472 65 tryit(lambda: hash(q))
-g 476
-477 65 tryit(lambda: hash(q))
-480 66 tryit(mk(1)._replace, a=9, b=8)
-485 67 tryit(mk(1)._replace, z=9)
-490 68 tryit(mk(1, 2)._asdict)
-495 69 tryit(mk(1, 2).index, 2)
-501 70 tryit(mk(1, 2).index, 7)
-507 71 tryit(lambda: isinstance(mk(1), tuple))
-g 511
-512 71 tryit(lambda: isinstance(mk(1), tuple))
-516 72 print(list(zip(mk(1, 2), mk(3, 4))), [*mk(1, 2)], {**mk(1, 2)._asdict()}, dict([mk(6, "v")]), set(mk(1, 1)), tuple(mk(1, 2)), type(tuple(mk(1, 2))).__name__)
-553 73 r = mk(1, 2)._replace
-558 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))
-591 75 x, y = mk(7, 8)
-596 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
-612 77 print(i, m, n, x, y)
-f 215 615 41 main
-618 0 
-625 8 class P(NamedTuple):
-629 80 main()
-f 619 630 1 <module>
-634 0 
+235 42 mk, mq = [P, Q]
+280 43 MK = mk
+282 44 q = mq(1, [])
+286 45 q += [1, 2]
+290 46 q += (3,)
+295 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
+323 48 d = {"p": mk(1, [q]), "q": q}
+327 49 a, (b,) = d["p"]
+335 50 b += "xy"
+337 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
+360 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
+409 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
+444 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
+461 55 tryit(MK)
+462 56 tryit(MK, 1, 2, 3)
+465 57 tryit(MK, 1, a=2)
+467 58 tryit(MK, 1, c=2)
+470 59 tryit(lambda: mk(1)[2])
+g 474
+475 59 tryit(lambda: mk(1)[2])
+478 60 tryit(lambda: mk(1).c)
+g 482
+483 60 tryit(lambda: mk(1).c)
+486 61 tryit(lambda: mk(1) + [1])
+g 490
+491 61 tryit(lambda: mk(1) + [1])
+494 62 tryit(lambda: mk(1) < 3)
+g 498
+499 62 tryit(lambda: mk(1) < 3)
+502 63 tryit(lambda: q["a"])
+g 506
+507 63 tryit(lambda: q["a"])
+510 64 tryit(lambda: mq(1, []) < mk(1))
+g 514
+515 64 tryit(lambda: mq(1, []) < mk(1))
+518 65 tryit(lambda: hash(q))
+g 522
+523 65 tryit(lambda: hash(q))
+526 66 tryit(mk(1)._replace, a=9, b=8)
+531 67 tryit(mk(1)._replace, z=9)
+536 68 tryit(mk(1, 2)._asdict)
+541 69 tryit(mk(1, 2).index, 2)
+547 70 tryit(mk(1, 2).index, 7)
+553 71 tryit(lambda: isinstance(mk(1), tuple))
+g 557
+558 71 tryit(lambda: isinstance(mk(1), tuple))
+564 72 print(list(zip(mk(1, 2), mk(3, 4))), [*mk(1, 2)], {**mk(1, 2)._asdict()}, dict([mk(6, "v")]), set(mk(1, 1)), tuple(mk(1, 2)), type(tuple(mk(1, 2))).__name__)
+618 73 r = mk(1, 2)._replace
+623 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))
+665 75 x, y = mk(7, 8)
+670 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
+687 77 print(i, m, n, x, y)
+f 215 699 41 main
+702 0 
+709 8 class P(NamedTuple):
+713 80 main()
+f 703 714 1 <module>
+718 0 

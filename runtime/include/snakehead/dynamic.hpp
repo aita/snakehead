@@ -1540,8 +1540,48 @@ struct Answer {
     Any (*call)(Object* self, const Any* args);
     const char* name;
     Answer* next;
+    bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
+
+// Where the compiler knows which few classes have a name (lower/known_classes.ml): whether o is an object of C itself, or of C or a
+// class below it; `plainly`: one without attributes of its own, which would go before a method; and that object
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly(const Any& o)
+{
+    return o.type() == &C::descriptor;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a(const Any& o)
+{
+    for (const Descriptor* d = o.type(); d != nullptr; d = d->base)
+        if (d == &C::descriptor)
+            return true;
+    return false;
+}
+template <class C>
+SNAKEHEAD_INLINE C* as_a(const Any& o)
+{
+    return static_cast<C*>(o.object_unchecked());
+}
+template <class C>
+SNAKEHEAD_INLINE bool plainly(const Any& o)
+{
+    if constexpr (requires(const C& c) { c.dyn_attrs_; })
+        return as_a<C>(o)->dyn_attrs_.is_none();
+    else
+        return true;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly_plainly(const Any& o)
+{
+    return is_exactly<C>(o) && plainly<C>(o);
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a_plainly(const Any& o)
+{
+    return is_a<C>(o) && plainly<C>(o);
+}
 
 // A place of the program that names an attribute, with the answer of the class it saw last.
 struct Site {
@@ -1705,6 +1745,8 @@ bool collections_class(const Any& v, std::string_view base);
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
+// type(a) is int
+inline bool is_just_int(const Any& a) { return a.type() == &int_type; }
 // isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
 inline bool is_int(const Any& a)
 {

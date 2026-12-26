@@ -31,16 +31,16 @@ f 38 65 5 cleanup
 76 31 if round == 1:
 78 32 raise ValueError("boom")
 l 76 80
-82 34 print("caught", e)
-l 81 85
-86 36 for j in range(5):
-87 37 if j == 2:
-88 38 break
-90 39 print(round, j)
-l 86 92
-f 69 95 28 nested
-98 42 print(cleanup([1, -2, 3, 20, 4]))
-108 43 print(cleanup([]))
-111 44 nested()
-f 99 112 1 <module>
-116 42 print(cleanup([1, -2, 3, 20, 4]))
+81 34 print("caught", e)
+l 81 82
+83 36 for j in range(5):
+84 37 if j == 2:
+85 38 break
+87 39 print(round, j)
+l 83 89
+f 69 92 28 nested
+95 42 print(cleanup([1, -2, 3, 20, 4]))
+105 43 print(cleanup([]))
+108 44 nested()
+f 96 109 1 <module>
+113 42 print(cleanup([1, -2, 3, 20, 4]))

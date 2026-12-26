@@ -55,7 +55,7 @@ struct A : ::snk::bases::Base {
     SNK_SMALL void note(str text) override;
 
     // L19: def note(self, text):
-    SNK_SMALL Any snk_h_own_4_note_A(Any text);
+    Any snk_h_own_4_note_A(Any text);
 
     // L23: def maybe(self, x):
     Optional<Int> maybe(double x) override;

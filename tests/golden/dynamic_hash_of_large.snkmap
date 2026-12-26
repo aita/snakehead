@@ -21,15 +21,15 @@ file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
 f 33 43 8 __hash__
 46 11 def __eq__(self, o):
 55 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
-f 47 69 11 __eq__
-72 16 def __init__(self, h):
-74 17 self.h = h
-78 19 def __hash__(self):
-80 20 return self.h
-84 23 def main():
-91 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
-98 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
-116 26 print(hash(W(h)), hash((W(h), 1)))
-f 85 125 23 main
-128 29 main()
-f 129 133 1 <module>
+f 47 71 11 __eq__
+74 16 def __init__(self, h):
+76 17 self.h = h
+80 19 def __hash__(self):
+82 20 return self.h
+86 23 def main():
+94 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
+104 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+122 26 print(hash(W(h)), hash((W(h), 1)))
+f 87 132 23 main
+135 29 main()
+f 136 140 1 <module>

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::bigint_ranges_of_values {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
+using py::Int, py::ValueError, py::bytearray, py::bytes, py::list;
 
 constexpr const char* snk_file_ = "bigint_ranges_of_values.py";
 
@@ -31,7 +31,7 @@ void show(Int what)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
             SNK_ROOTS(what, big, (bytes) tmp_1, (bytearray) tmp_2, (bytearray) b, (Int) tmp_3,
-                    (Int) tmp_4, (str) print_text1);
+                    (Int) tmp_4);
     SNK_TRY {
         if (what == 0) {
             // L7: print(bytes([1, big]))
@@ -65,10 +65,7 @@ void show(Int what)
             }
         }
     } SNK_EXCEPT(ValueError, e) {
-        // L23: print(what, e)
-        py::print_with(" ", " ", what);  SNK_CHECK_GC(23);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(23);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(23);
+        py::print(what, py::text_of_exception(e));  SNK_CHECK_GC(23);
     } SNK_END_TRY
 }
 

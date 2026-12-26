@@ -67,18 +67,18 @@ l 143 146
 175 64 getattr(c, "zz", None),
 f 120 176 51 reads
 178 71 table = {"m": B.m, "v": lambda o: o.v}
-f 179 186 71 <lambda>
-f 189 196 71 <lambda>
-199 0 
-223 39 class I(NamedTuple):
-226 46 xs = [A(3), A(1), B(2)]
-231 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-249 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
-263 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
-294 70 print(reads(c, o))
-300 71 table = {"m": B.m, "v": lambda o: o.v}
-g 306
-307 71 table = {"m": B.m, "v": lambda o: o.v}
-314 72 print([f(C(7)) for f in table.values()])
-f 200 325 1 <module>
-329 0 
+f 179 187 71 <lambda>
+f 190 198 71 <lambda>
+201 0 
+226 39 class I(NamedTuple):
+229 46 xs = [A(3), A(1), B(2)]
+235 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
+264 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+281 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
+312 70 print(reads(c, o))
+318 71 table = {"m": B.m, "v": lambda o: o.v}
+g 324
+325 71 table = {"m": B.m, "v": lambda o: o.v}
+333 72 print([f(C(7)) for f in table.values()])
+f 202 344 1 <module>
+348 0 

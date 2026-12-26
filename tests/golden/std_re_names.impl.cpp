@@ -250,8 +250,8 @@ void snk_h_top()
             (list<str>) _findall_texts_2, (::snk::re::Pattern<str>*) compile_5,
             (list<str>) _split_texts_1, (::snk::re::Pattern<str>*) compile_6,
             (::snk::re::Match<str>*) search_1, (Optional<std::pair<Int, Int>>) value_1,
-            (::snk::re::Pattern<str>*) compile_7, (::snk::re::Match<str>*) search_2,
-            (::snk::re::Match<str>*) search_3, (::snk::re::Match<str>*) search_4);
+            (::snk::re::Pattern<str>*) compile_7, (::snk::re::Match<str>*) held81,
+            (::snk::re::Match<str>*) held81_2, (::snk::re::Match<str>*) held81_3);
 
     ::snk::re::snk_h_init();  SNK_GC();
 
@@ -320,20 +320,22 @@ void snk_h_top()
             std::in_place_index<1>, "(x?)\\1y"}, 0);  SNK_KEEP(compile_7); SNK_CHECK_GC(80);
     std_re_names::q = py::stored_global<::snk::re::Pattern<str>*>(compile_7);  SNK_CHECK(80);
     // L81: print(q.search("xxy", 1, 0), re.search(r"(a)\1", "aab"), re.search(r"(a)\1", "ab"))
-    ::snk::re::Match<str>* search_2 = std_re_names::q->search("xxy", 1, 0);
-            SNK_KEEP(search_2); SNK_CHECK(81);
-    ::snk::re::Match<str>* search_3 =
+    ::snk::re::Match<str>* held81 = std_re_names::q->search("xxy", 1, 0);
+            SNK_KEEP(held81); SNK_CHECK(81);
+    ::snk::re::Match<str>* held81_2 =
             ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(a)\\1"}, "aab", 0);  SNK_KEEP(search_3); SNK_CHECK_GC(81);
-    ::snk::re::Match<str>* search_4 =
+            std::in_place_index<1>, "(a)\\1"}, "aab", 0);  SNK_KEEP(held81_2); SNK_CHECK_GC(81);
+    ::snk::re::Match<str>* held81_3 =
             ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(a)\\1"}, "ab", 0);  SNK_KEEP(search_4); SNK_CHECK_GC(81);
-    py::print(search_2, search_3, search_4);  SNK_CHECK_GC(81);
+            std::in_place_index<1>, "(a)\\1"}, "ab", 0);  SNK_KEEP(held81_3); SNK_CHECK_GC(81);
+    py::print_with(" ", " ", held81);  SNK_CHECK_GC(81);
+    py::print_with(" ", " ", held81_2);  SNK_CHECK_GC(81);
+    py::print_with(" ", "\n", held81_3);  SNK_CHECK_GC(81);
     ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
             "a|(b)"}, enum_value_(::snk::re::DEBUG));
             SNK_DROP(_findall_groups_1, _findall_texts_1, _findall_texts_2, _split_texts_1);
             SNK_DROP(compile_1, compile_2, compile_3, compile_4, compile_5, compile_6, compile_7);
-            SNK_DROP(search_1, search_2, search_3, search_4, value_1); SNK_CHECK_GC(82);
+            SNK_DROP(search_1, held81_2, held81_3, held81, value_1); SNK_CHECK_GC(82);
     py::print(enum_value_(::snk::re::DEBUG));  SNK_CHECK_GC(83);
 }
 

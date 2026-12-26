@@ -27,8 +27,8 @@ For each program P whose original passes `snakehead check`:
 What inference cannot recover yet is listed in KNOWN_GAPS with its reason, keyed by the
 program's path (it fails only as a whole) or path::UNIT, UNIT a function or method's qualified
 name (it does not check without its hints, or some come back otherwise) or QUAL:target (a local
-or field). A new gap fails the test; a listed gap that no longer occurs is reported, so that the
-list can shrink. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
+or field). A new gap fails the test, and so does a listed gap that no longer occurs, so that the
+list shrinks. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
 reason), to start an edit of the list from.
 
     python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [--shard K/N] [FILE ...]
@@ -145,10 +145,34 @@ BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an obj
 NEW_TYPE = "by design: a NewType's value read back: inference writes its base"
 NEVER_RETURNS = "a function that only raises, whose result is Never: inference gives None, and what calls it needs the hint to know that it ends there"
 OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], LiteralString, Generator[int]): inference writes the type's own"
+RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
+CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
+FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_declined_by_name.py::T.__eq__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_declined_by_name.py::T.__lt__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_declined_by_name.py::M.__le__": DYNAMIC_MODULE,
+    "tests/cases/gc_long_lists.py::total": RESULT_INSIDE_EXPRESSION,
+    "tests/cases/generator_closed_at_collect.py::C.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_closed_at_collect.py::g": GENERATOR_KINDS,
+    "tests/cases/generator_closed_at_collect.py::deep": RESULT_INSIDE_EXPRESSION,
+    "tests/cases/nan_containers.py::half": DECORATORS,
+    "tests/cases/nan_containers.py::pair": DECORATORS,
+    "tests/cases/nan_containers_dynamic.py::half": DYNAMIC_MODULE,
+    "tests/cases/nan_containers_dynamic.py::pair": DYNAMIC_MODULE,
+    "tests/cases/nan_order.py::less": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/nan_order.py::main:h": PARTIAL_INTO_BOUND,
+    "tests/cases/print_before_raise.py::out": UNCALLED,
+    "tests/cases/unhashable_below_hashed.py::A.__add__": UNCALLED,
+    "tests/cases/value_classes.py::far": CALLED_IN_CONDITIONAL,
+    "tests/cases/value_classes_held.py::Setter.y": PROPERTY_SETTER,
+    "tests/cases/value_classes_kept.py::Next.__init__": FIELD_OF_OWN_CLASS,
+    "tests/cases/value_classes_kept.py::pick": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/value_classes_kept.py::named": BY_DESIGN_PROTOCOL,
+    "tests/cases/value_classes_kept.py::through": OBJECT_PARAMETER,
     "tests/cases/isinstance_generic_below.py::Base.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Sub.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Fixed.__init__": GENERIC_CLASSES,
@@ -160,6 +184,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/abstract_class_methods.py::A.make": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
+    "tests/cases/dynamic_declined_by_name.py::T.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::T.__lt__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::M.__le__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,
@@ -2458,7 +2485,8 @@ def main() -> int:
     names = {r.name for r in results if not r.skipped}
     for key in sorted(KNOWN_GAPS):
         if key.split("::")[0] in names and key not in seen:
-            print(f"note {key}: a known gap no longer met (remove it from KNOWN_GAPS)")
+            failed += 1
+            print(f"FAIL {key}: a known gap no longer met (remove it from KNOWN_GAPS)")
     tested = [r for r in results if not r.skipped]
     clean = sum(1 for r in tested if not r.problems)
     print(f"{clean} of {len(tested)} programs recover all their hints ({slots} hints;"

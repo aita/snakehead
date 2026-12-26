@@ -50,18 +50,20 @@ SNK_SMALL bool U::eq_(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, o, (Any) snk_u, (Any) snk_u_1);
+            SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_3);
     // L12: return isinstance(o, U) and self.a == o.a and self.b == o.b
     bool and_1 = py::any_is_object<U>(o);  SNK_GC();
     if (and_1) {
         Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_1 = py::dyn::getattr(site_a_1, o);  SNK_CHECK(12);
-        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(12);
+        Any tmp_1 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->a)
+                : py::dyn::getattr(site_a_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(12);
         and_1 = tmp_2;
     }
     if (and_1) {
         Any snk_u_1 = py::box(this->b);  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_3 = py::dyn::getattr(site_b_1, o);  SNK_CHECK(12);
+        Any tmp_3 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->b)
+                : py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
         bool tmp_4 = py::dyn::eq(snk_u_1, tmp_3);  SNK_CHECK(12);
         and_1 = tmp_4;
     }
@@ -84,17 +86,21 @@ SNK_SMALL Int W::hash_()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-            (Int) h, (Any) tmp_5);
+    SNK_ROOTS((Any) tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2, (py::shadow::ErasedWide) held,
+            (Int) h, (Any) held26, (Any) held26_2);
 
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
+    // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
     Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any tmp_3 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{tmp_3, py::box(Int(3))})});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
-    py::print(tmp_2, tmp_4);  SNK_CHECK_GC(24);
+    Any held24 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
+    // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
+    Any tmp_2 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    Any held24_2 = py::dyn::run(py::dyn::Op(49), "hash",
+            {py::box(std::pair<Any, Any>{tmp_2, py::box(Int(3))})});
+            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
+    py::print_with(" ", " ", held24);  SNK_CHECK_GC(24);
+    py::print_with(" ", "\n", held24_2);  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
                 std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
@@ -113,13 +119,14 @@ void main()
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held); SNK_GC();
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
             // L26: print(hash(W(h)), hash((W(h), 1)))
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
-                    {py::box(py::init(py::make<W>(), h))});  SNK_KEEP(tmp_5); SNK_CHECK(26);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash",
+            Any held26 = py::dyn::run(py::dyn::Op(49), "hash",
+                    {py::box(py::init(py::make<W>(), h))});  SNK_KEEP(held26); SNK_CHECK(26);
+            Any held26_2 = py::dyn::run(py::dyn::Op(49), "hash",
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
-                    py::box(Int(1))})});  SNK_CHECK(26);
-            py::print(tmp_5, tmp_6);  SNK_CHECK(26);
+                    py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
+            py::print_with(" ", " ", held26);  SNK_CHECK(26);
+            py::print_with(" ", "\n", held26_2);  SNK_CHECK(26);
         }
     }
 }

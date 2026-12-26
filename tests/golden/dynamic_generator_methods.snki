@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dynamic_generator_methods (dynamic_generator_methods.py)
 imports _dyn_builtins
-def loop() -> Iterator[int]: generator; may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def loop() -> Iterator[int]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def cleanup(name: Any) -> Generator[Any, Any, Any]: generator; may raise UnicodeEncodeError, RecursionError; may allocate; escapes name
 def outer() -> Generator[Any, Any, Any]: generator; may raise UnicodeEncodeError, RecursionError; may allocate
 def answers() -> Iterator[int]: generator; may raise RecursionError; noalloc
@@ -9,4 +9,4 @@ def catches() -> Generator[Any, Any, Any]: generator; may raise TypeError, Attri
 def chained() -> Iterator[int]: generator; may raise RecursionError; noalloc
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def _genexpr_106_11_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes _gen_iter
-cpp-interface d270e5036c4007400905588fb003990d
+cpp-interface d11f908a8e7e992305087941e2209535

@@ -378,7 +378,7 @@ void snk_h_top()
             (::snk::csv::Reader*) reader_1,
             (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
             (str) name_item_1, (str) name_1, (py::shadow::ErasedWide) held_2, (Int) n_item_1,
-            (Int) n_1, (::snk::csv::Reader*) value_1);
+            (Int) n_1, (::snk::csv::Reader*) value_1, (str) print_arg0);
 
     ::snk::csv::snk_h_init();  SNK_GC();
 
@@ -484,10 +484,9 @@ void snk_h_top()
                         SNK_DROP(value_1);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L97: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(97);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(97);
-                py::print(print_text1);  SNK_CHECK(97);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(97);
             } SNK_END_TRY
         }
     }

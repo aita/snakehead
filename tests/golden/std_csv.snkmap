@@ -4008,7 +4008,7 @@ l 448 451
 461 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
 l 460 485
 487 97 print(type(e).__name__, e)
-l 486 491
-495 98 print(csv.field_size_limit())
-f 375 498 1 <module>
-502 2 import csv
+l 486 490
+494 98 print(csv.field_size_limit())
+f 375 497 1 <module>
+501 2 import csv

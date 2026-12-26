@@ -20,6 +20,7 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "snakehead/builtins.hpp"
@@ -1810,7 +1811,8 @@ struct BoundObj : Object {
     static const Descriptor descriptor;
     Any self;
     const Method* method = nullptr;
-    void trace_fields(Tracer& t) const { trace(t, self); }
+    Any func;   // where method is null: the function its class was given as an attribute (take = other)
+    void trace_fields(Tracer& t) const { trace(t, self); trace(t, func); }
 };
 const GcType BoundObj::gc_type = heap_type<BoundObj>();
 const Descriptor BoundObj::descriptor = detail::runtime_descriptor<BoundObj>("method");
@@ -1850,6 +1852,23 @@ std::string_view shown_name(const FuncInfo* info)
     const std::string_view n = info->name;
     return n.starts_with("<built-in>") ? n.substr(10) : n;
 }
+
+// Whether a class attribute's value is a function that an object of the class has as its method, as CPython's
+// function.__get__ makes it: one that Python code defines, not a built-in (size = len)
+bool binds(const Any& f) { return is_func(f) && shown_name(func_obj(f)->info).data() == func_obj(f)->info->name; }
+
+// what o.name gives of its class's attribute x
+Any of_class(const Any& o, const Any& x)
+{
+    if (!binds(x)) [[likely]]
+        return x;
+    BoundObj* const b = make<BoundObj>();
+    b->self = stored_new(b, o);
+    b->func = stored_new(b, x);
+    return Any::of_object(&BoundObj::descriptor, b);
+}
+// the name of the method b in CPython's errors and texts
+std::string_view bound_name(const BoundObj* b) { return b->method != nullptr ? std::string_view(b->method->name) : shown_name(func_obj(b->func)->info); }
 
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
@@ -2080,6 +2099,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     const std::string_view name(s.name, s.size);
     Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
     a->generated = is_generated(type, name);
+    a->of_tuple = namedtuple_of(type) != nullptr;
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
@@ -2095,6 +2115,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     if (const Field* f = find_field(type, name)) {
         if (f->has != nullptr) {   // (it may not be there yet: asked each time)
             a->extras = -1;
+            a->field = is_fixed(type) ? nullptr : f;   // (a store needs no asking: setattr_of)
             a->what = Answer::Asked;
             return a;
         }
@@ -2399,7 +2420,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (is_bound(v) && name == "__name__") {
-        out = of_str(str(bound_obj(v)->method->name));
+        const std::string_view n = bound_name(bound_obj(v));
+        out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
         return true;
     }
     if (is_native_bound(v) && name == "__name__") {
@@ -2437,7 +2459,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     }
     if (c.attr != nullptr) {
         if (c.attr->set != &property_set) {
-            out = c.attr->get(v.object());
+            out = of_class(v, c.attr->get(v.object()));
             return true;
         }
         // a property's getter: what it raises is pending, for getattr(o, n, default) to take an AttributeError
@@ -2533,6 +2555,19 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     return true;
 }
 
+// Whether a is an object of a class of the program, no NamedTuple, without a __hash__ and an __eq__, written or generated:
+// it hashes by its identity, and is equal to itself alone. (A class's methods stay as they are, so its answers do.)
+inline bool by_identity(const Any& a)
+{
+    if (a.kind() != Kind::Class)
+        return false;
+    const auto none = [&](const Site& s) {
+        const Answer* const m = answer_of(s, a);
+        return m->type == a.type() && m->what == Answer::Nothing && !m->generated && !m->of_tuple && !m->asks;
+    };
+    return none("__hash__"_site) && none("__eq__"_site);
+}
+
 // hash(a): false, and *bad the type's name, for an unhashable one
 
 // whether two methods of built-in values, or of classes, are of the same one
@@ -2553,6 +2588,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
     case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
+    }
+    if (by_identity(a)) {
+        *out = seen(snakehead::identity_hash(a.object()));
+        return true;
     }
     if (is_bytes(a)) {
         *out = hash_bytes(bytes::of_object(static_cast<BytesObject*>(a.object()))).value();
@@ -2612,7 +2651,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        const BoundObj* const b = bound_obj(a);
+        const std::int64_t of = b->method != nullptr ? static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b->method) >> 4)
+                                                     : snakehead::identity_hash(identity(b->func));
+        *out = seen(snakehead::identity_hash(b->self.object()) ^ of);
         return true;
     }
     if (is_native_bound(a)) {   // by its value, or its class, and its name
@@ -2823,6 +2865,15 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
             }), h};
         }
     }
+    if (by_identity(key)) {
+        const Object* const k = key.object_unchecked();
+        const std::int64_t h = seen(snakehead::identity_hash(k));
+        return {t.find_at_once(h, [&](const AnyKey& held) {
+            if (held.a.type() == key.type()) [[likely]]
+                return held.a.object_unchecked() == k ? 1 : 0;
+            return held.a.type() == &StrObject::descriptor || held.a.type() == &int_type ? 0 : -1;
+        }), h};
+    }
     return {AnyTable::ask, 0};
 }
 // d[key] = v at its place there; v may be an object made since the dict was
@@ -3004,6 +3055,11 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     return;
                 }
                 if (e.state == 1 && e.hash == h) {
+                    if (two_small(e.key, key) ? e.key.int_value().value() == key.int_value().value()
+                                              : key.type() == &StrObject::descriptor && e.key.type() == key.type() && e.key.object_unchecked() == key.object_unchecked()) {
+                        f(true, j, std::int64_t{-1});   // (the same small int, the same str: no code of the program's to ask)
+                        return;
+                    }
                     asked = e;
                     break;
                 }
@@ -3094,6 +3150,10 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
 
 void set_add(SetObj* s, const Any& key)
 {
+    if (two_small(key, key)) {
+        set_add_h(s, key, hash_int(key.int_value()).value());
+        return;
+    }
     const std::int64_t h = py_hash(key, "set element");
     if (raised())
         return;
@@ -3205,6 +3265,33 @@ SetObj* set_copy(SetObj* s)
 }
 
 list<Any> values_of(const Any& v);
+Any make_iter(const Any& v, bool stepped);
+
+// Set by walked() alone, for sum(), min(), max() and `in` over an iterator: every reference above that loop is in a root, so that the
+// loop may take safe points with what it holds itself. The loop takes it back before it runs any code of the program's.
+constinit thread_local bool above_rooted = false;
+
+// fn(x) of each value of an iterable until it gives false or an exception is pending. An iterator's come one at a time, so that
+// what it does and what fn does alternate as in CPython, with no list between
+template <class F>
+void each_value(const Any& v, F fn)
+{
+    if (is_iter(v) || (has_table(v) && !is_tuple(v) && has_method(v, "__iter__"_site))) {
+        const Any it = is_iter(v) ? v : make_iter(v, true);
+        if (raised())
+            return;
+        for (Any x; next_of(it, x);)
+            if (!fn(x) || raised())
+                return;
+        return;
+    }
+    const list<Any> items = values_of(v);
+    if (raised())
+        return;
+    for (const Any& x : items)
+        if (!fn(x) || raised())
+            return;
+}
 
 // room for n elements more, as set_update_dict makes it
 void set_expect(SetObj* s, std::int64_t n)
@@ -3234,16 +3321,9 @@ void set_update(SetObj* s, const Any& other)
             }
         return;
     }
-    const list<Any> items = values_of(other);
-    if (raised())
-        return;
     if (is_dict(other))
-        set_expect(s, items.size().value());
-    for (const Any& x : items) {
-        set_add(s, x);
-        if (raised())
-            return;
-    }
+        set_expect(s, dict_len(other));
+    each_value(other, [&](const Any& x) { return set_add(s, x), true; });
 }
 
 SetObj* set_of(const Any& iterable)
@@ -3286,10 +3366,9 @@ bool set_isdisjoint(SetObj* so, const Any& other)
         set_each(b, [&](const Any& k, std::int64_t h) { return none = !set_has_h(a, k, h); });
         return none;
     }
-    for (const Any& k : values_of(other))
-        if (set_has(so, k) || raised())
-            return false;
-    return true;
+    bool none = true;
+    each_value(other, [&](const Any& k) { return none = !set_has(so, k); });
+    return none && !raised();
 }
 
 SetObj* set_intersection(SetObj* so, const Any& other)
@@ -3308,18 +3387,13 @@ SetObj* set_intersection(SetObj* so, const Any& other)
         });
         return r;
     }
-    for (const Any& k : values_of(other)) {
+    each_value(other, [&](const Any& k) {
         const std::int64_t h = py_hash(k, nullptr);
-        if (raised())
-            return r;
-        if (set_has_h(so, k, h)) {
-            set_add_h(r, k, h);
-            if (set_len(r) >= set_len(so))
-                break;
-        }
-        if (raised())
-            return r;
-    }
+        if (raised() || !set_has_h(so, k, h) || raised())
+            return true;
+        set_add_h(r, k, h);
+        return set_len(r) < set_len(so);
+    });
     return r;
 }
 
@@ -3337,11 +3411,7 @@ void set_difference_update(SetObj* so, const Any& other)
             return;
         set_each(o, [&](const Any& k, std::int64_t h) { set_discard_h(so, k, h); });
     } else {
-        for (const Any& k : values_of(other)) {
-            set_discard(so, k);
-            if (raised())
-                return;
-        }
+        each_value(other, [&](const Any& k) { return set_discard(so, k), true; });
     }
     if (raised())
         return;
@@ -3429,10 +3499,9 @@ bool set_issuperset(SetObj* so, const Any& other)
 {
     if (is_set(other))
         return set_issubset(set_obj(other), set_any(so));
-    for (const Any& k : values_of(other))
-        if (!set_has(so, k) || raised())
-            return false;
-    return true;
+    bool all = true;
+    each_value(other, [&](const Any& k) { return all = set_has(so, k); });
+    return all && !raised();
 }
 
 // -- ranges and iterators --
@@ -3777,6 +3846,8 @@ list<Any> values_of(const Any& v)
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         const std::uint64_t n = range_len(r);
+        if (n <= 4096)
+            out.object()->items.reserve(static_cast<std::size_t>(n));
         for (std::uint64_t i = 0; i < n; i++)
             out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
@@ -3882,7 +3953,8 @@ bool equal(const Any& a, const Any& b)
     if (is_native_bound(a) && is_native_bound(b))
         return equal(native_bound(a)->name, native_bound(b)->name) && same_self(native_bound(a)->self, native_bound(b)->self);
     if (is_bound(a) && is_bound(b))   // the same method of the same object
-        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object();
+        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object()
+               && (bound_obj(a)->method != nullptr || identity(bound_obj(a)->func) == identity(bound_obj(b)->func));
     return a.type() == b.type() && identity(a) == identity(b);
 }
 
@@ -4063,9 +4135,11 @@ void repr_into(std::string& out, const Any& a)
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
         out += "<bound method ";
-        out += method_class(b->self, b->method);
-        out += '.';
-        out += b->method->name;
+        if (b->method != nullptr) {
+            out += method_class(b->self, b->method);
+            out += '.';
+        }
+        out += bound_name(b);
         out += " of ";
         repr_into(out, b->self);
         if (raised())
@@ -4108,7 +4182,7 @@ std::int64_t index_in(const Any& at, std::int64_t n, const char* what)
     if (raised())
         return 0;
     if (!is_intlike(key))
-        return type_error(std::string(what) + " indices must be integers or slices, not " + type_name(key)), 0;
+        return type_error(std::string(what) + " indices must be integers or slices, not " + type_name(at)), 0;   // (a StrEnum's member by its class)
     std::int64_t i = index_sized(key, true);
     if (raised())
         return 0;
@@ -4166,7 +4240,13 @@ bool contains_any(const Any& c, const Any& x)
     bool in = false;
     if (Any members, m; enum_members(c, members))
         return enum_find(members, x, m);
-    const Any item = is_bytes_like(c) ? indexed(x) : x;
+    Any item = x;
+    if (is_bytes_like(c)) {   // (an error names what was given)
+        if (const Any at = indexed(x); raised() || is_intlike(at))
+            item = at;
+    }
+    if (c.kind() == Kind::Str && x.kind() != Kind::Str)
+        (void)enum_prim(x, true, item);   // (a StrEnum's member is a str)
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
@@ -4199,9 +4279,13 @@ bool contains_any(const Any& c, const Any& x)
         return v && item_equal(*v, list_of(x)[Int(1)]);
     }
     if (is_iter(c)) {   // consumed up to the value
-        for (Any v; next_of(c, v);)
+        const bool polls = std::exchange(above_rooted, false);
+        for (Any v; next_of(c, v);) {
             if (item_equal(v, x) || raised())
                 return !raised();
+            if (polls)
+                shadow::safe_point();
+        }
         return false;
     }
     if (Any r; dunder(c, "__contains__"_site, &x, 1, r))
@@ -4884,33 +4968,25 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
             }
             return Any();
         }
-        const list<Any> pairs = is_dict(args[0]) ? dict_list(args[0], 2) : values_of(args[0]);
-        if (raised())
-            return Any();
-        for (std::int64_t i = 0; i < pairs.size().value(); i++) {
-            const Any kv = pairs[Int(i)];
+        each_value(is_dict(args[0]) ? list_any(dict_list(args[0], 2)) : args[0], [&, i = std::int64_t{0}](const Any& kv) mutable {
             if (known(kv) && kv.kind() != Kind::Str && !is_bytes_like(kv))
-                return type_error("object is not iterable"), Any();
+                return type_error("object is not iterable"), false;
             const list<Any> p = is_seq(kv) ? list_of(kv) : values_of(kv);
             if (raised())
-                return Any();
+                return false;
             if (p.size() != 2)
                 return raise_built(FaultKind::ValueError, [&] {
                     return "dictionary update sequence element #" + std::to_string(i) + " has length " + std::to_string(p.size().value()) + "; 2 is required";
-                }), Any();
+                }), false;
             dict_set(self, p[Int(0)], p[Int(1)]);
-            if (raised())
-                return Any();
-        }
+            i++;
+            return true;
+        });
         return Any();
     }
     if (name == "fromkeys" && (n == 1 || n == 2)) {
         const Any d = box_adict(ADict());
-        for (const Any& k : values_of(args[0])) {
-            dict_set(d, k, n == 2 ? args[1] : Any());
-            if (raised())
-                break;
-        }
+        each_value(args[0], [&](const Any& k) { return dict_set(d, k, n == 2 ? args[1] : Any()), true; });
         return d;
     }
     if (name == "popitem" && n == 0) {
@@ -5021,8 +5097,10 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
 }
 
 Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held = true);
+Any call_with_self(const Any& f, const Any& self, const Spec& s, const Any* args, bool held);
 
 Any builtin(const Spec& s, const Any* x, std::size_t n);
+
 
 // -- dict views as sets (Objects/dictobject.c), and what changes in place --
 
@@ -5174,7 +5252,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     }
     if (is_bound(f)) {
         const BoundObj* b = bound_obj(f);
-        return call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held);
+        return b->method != nullptr ? call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held)
+                                    : call_with_self(b->func, b->self, s, args, held);
     }
     if (has_table(f)) {
         if (const Method* const own = method_at(f, "__call__"_site))
@@ -5230,6 +5309,16 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
     return false;
 }
 
+// f(self, args...) of a function that is a method by a class attribute
+Any call_with_self(const Any& f, const Any& self, const Spec& s, const Any* args, bool held)
+{
+    list<Any> all;
+    all.append(self);
+    for (std::size_t i = 0; i < s.npos + s.nkw; i++)
+        all.append(args[i]);
+    return call_function(func_obj(f), static_cast<ListObject<Any>*>(all.object())->items.begin(), s.npos + 1, s.kw.data(), s.nkw, held);
+}
+
 bool is_exception_value(const Any& v) { return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor); }
 void add_note_of(const Any& e, const Any& note)
 {
@@ -5249,8 +5338,10 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         const ClassMember c = find_member(self, name);
         if (c.method != nullptr)
             return call_bound(self, c.method, args, s.npos, s.kw.data(), s.nkw, held);
-        if (c.attr != nullptr)
-            return call_spec(c.attr->get(self.object()), s, args, held);
+        if (c.attr != nullptr) {
+            const Any f = c.attr->get(self.object());
+            return c.attr->set != &property_set && binds(f) ? call_with_self(f, self, s, args, held) : call_spec(f, s, args, held);
+        }
         if (const ClassTable* t = namedtuple_table(self))
             if (Any out; namedtuple_method(self, t, s, args, out))
                 return out;
@@ -5432,11 +5523,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     }
     const bool la = is_list(a), lb = is_list(b), ta = is_tuple(a), tb = is_tuple(b);
     if (o == Op::Add && ((la && lb) || (ta && tb))) {
-        list<Any> l = values_of(a);
-        if (raised())
-            return Any();
-        for (const Any& v : list_of(b))
-            l.append(v);
+        const list<Any> l = list_of(a).joined(list_of(b));
         return la ? list_any(l) : tuple_any(l);
     }
     if (o == Op::Add && (la || ta))
@@ -5833,6 +5920,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         return Any::of_int(h);
     }
+    if (is("tuple_of"))   // a list that nothing else has, made a tuple
+        return is_list(x[0]) ? tuple_any(list_of(x[0])) : tuple_any(values_of(x[0]));
     if (is("list") || is("tuple")) {
         if (s.nkw != 0)
             return type_error(std::string(name) + "() takes no keyword arguments"), Any();
@@ -5867,10 +5956,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
+        const bool polls = std::exchange(above_rooted, false);
         const Any it = make_iter(x[0]);
         if (raised())
             return Any();
         for (Any v; !raised() && next_of(it, v);) {
+            if (polls)
+                shadow::safe_point_with(acc, v);
             if (acc.kind() == Kind::Float) {
                 if (v.kind() == Kind::Float || is_intlike(v)) {
                     floats.add(float_of(v));   // (of an int no float holds: OverflowError)
@@ -5906,7 +5998,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const Any key = kw("key", Any());
         Any best, best_key;
         bool any = false;
+        const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
         for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
+            if (polls)
+                shadow::safe_point_with(best, best_key, v);
             const Any k = key_of(key, v);
             if (!raised() && (!any || order(is("min") ? Op::Lt : Op::Gt, k, best_key)) && !raised()) {
                 best = v;
@@ -7134,8 +7229,13 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetItem:
         if (Any members; enum_members(x[0], members))
             return eval(Op::GetItem, "", {members, x[1]});
-        if (const Any at = x[0].kind() == Kind::Str || is_bytes_like(x[0]) ? indexed(x[1]) : x[1]; raised() || getitem(x[0], at, r))
+        if (x[0].kind() == Kind::Str || is_bytes_like(x[0])) {
+            const Any at = indexed(x[1]);
+            if (raised() || getitem(x[0], is_intlike(at) ? at : x[1], r))   // (an error names what was given)
+                return r;
+        } else if (getitem(x[0], x[1], r)) {
             return r;
+        }
         if (is_seq(x[0])) {
             if (is_field_list(x[0])) {
                 const FieldList* const f = field_list(x[0]);
@@ -7164,7 +7264,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (raised())
                 return Any();
             if (!is_intlike(at))
-                return type_error(std::string("range indices must be integers or slices, not ") + type_name(at)), Any();
+                return type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1])), Any();
             Int value;
             if (!range_item(int_val(at), rg->start, rg->step, range_len(rg), value))
                 return raise_kind(FaultKind::IndexError, "range object index out of range"), Any();
@@ -7521,6 +7621,10 @@ Any arith_rest(Op op, Any a, Any b)
 {
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
+    if (op == Op::Add && a.type() == b.type() && (a.type() == list_desc() || a.type() == &tuple_type)) {
+        const list<Any> l = list_of(a).joined(list_of(b));
+        return settled(a.type() == &tuple_type ? tuple_any(l) : list_any(l));
+    }
     const bool in = op >= Op::IAdd;
     if (is_num(a) && is_num(b)) [[unlikely]] {
         Any r;
@@ -7636,7 +7740,7 @@ namespace {
         if (Any x; extra_at(a, s, o, x))
             return x;
         if (a->what == Answer::OfClass)
-            return a->field->get(o.object_unchecked());
+            return of_class(o, a->field->get(o.object_unchecked()));
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});
 }
@@ -7647,7 +7751,8 @@ Any getattr_of(const Site& s, Any o)
     // a class attribute of the class seen last, of an object without attributes of its own
     if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && a->global != nullptr) [[likely]]
         if (const Any* const own = extras_at(a, o); own == nullptr || load(*own).is_none()) [[likely]]
-            return load_global(*a->global);
+            if (const Any x = load_global(*a->global); !is_func(x)) [[likely]]
+                return x;
     return getattr_by_answer(s, o);
 }
 
@@ -7659,7 +7764,7 @@ void setattr_of(const Site& s, Any o, Any v)
         store(*reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset), stored<Any>(p, v));
         return;
     }
-    if (a->what == Answer::ByCall && a->field->set != nullptr && a->field->set != &property_set) {
+    if ((a->what == Answer::ByCall || (a->what == Answer::Asked && a->field != nullptr)) && a->field->set != nullptr && a->field->set != &property_set) {
         a->field->set(p, v);   // (a typed field: the value converted, or CPython's TypeError)
         settle();
         return;
@@ -7674,17 +7779,42 @@ void setattr_of(const Site& s, Any o, Any v)
 
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
+    if (args.size() == 1) {   // (the two that loops call most, of types whose methods are the runtime's)
+        if (o.type() == list_desc() && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
+            list_of(o).append(*args.begin());
+            settle();
+            return Any();
+        }
+        if (o.type() == &SetObj::descriptor && s.hash == name_hash("add") && std::string_view(s.name, s.size) == "add") {
+            set_dynamic_repr(repr_dynamic);
+            dyn_dict_hook = str_dict;
+            set_add(set_obj(o), *args.begin());
+            settle();
+            return Any();
+        }
+        const std::string_view name(s.name, s.size);
+        if (const Any& it = *args.begin(); is_iter(it) && ((o.type() == list_desc() && name == "extend") || (o.type() == &SetObj::descriptor && name == "update"))) {
+            // (each value as it comes, and a safe point after it: what is held is here)
+            set_dynamic_repr(repr_dynamic);
+            dyn_dict_hook = str_dict;
+            for (Any v; next_of(it, v);) {
+                if (o.type() == list_desc())
+                    list_of(o).append(v);
+                else
+                    set_add(set_obj(o), v);
+                if (raised())
+                    break;
+                shadow::safe_point_with(o, it);
+            }
+            return Any();
+        }
+    }
     const Answer* const a = answer_of(s, o);
     if (Any own; a->what == Answer::IsMethod && !extra_at(a, s, o, own)) {
         // (the arguments are the callee's to keep, as any call's: what is held here is not read again)
         if (a->plain && args.size() == a->nparams && !is_special(s.name))
             return a->call(o.object_unchecked(), args.begin());
         return settled(call_bound(o, a->method, args.begin(), args.size(), nullptr, 0, false));
-    }
-    if (o.type() == list_desc() && args.size() == 1 && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
-        list_of(o).append(*args.begin());
-        settle();
-        return Any();
     }
     Spec spec;
     spec.name = std::string_view(s.name, s.size);
@@ -7740,8 +7870,8 @@ Any getitem_other(Any a, Any key)
 Any getitem_rest(Any a, Any key)
 {
     if (a.type() == &StrObject::descriptor && two_small(key, key)) {
-        str c = unfilled<str>();
-        return str_of(a).item(key.int_value(), c) ? of_str(c) : Any();
+        str c = unfilled<str>();   // (a character past U+00FF is a new str)
+        return str_of(a).item(key.int_value(), c) ? settled(of_str(c)) : Any();
     }
     if (const AnyTable* const t = own_table(a)) {
         if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
@@ -7856,7 +7986,83 @@ Any greater(Any a, Any b)
     return run(Op::Builtin, "max", {a, b});
 }
 
-Any run(Op op, std::string_view name, std::initializer_list<Any> args) { return settled(eval(op, name, args)); }
+// x[from:to] of a list or a tuple by plain bounds; false: any other slice
+bool plain_slice(const Any* x, Any& out)
+{
+    const bool of_list = x[0].type() == list_desc();
+    if (!x[3].is_none() || !(of_list || x[0].type() == &tuple_type))
+        return false;
+    Bound at[2] = {nullptr, nullptr};
+    for (int i = 0; i < 2; i++)
+        if (two_small(x[1 + i], x[1 + i]))
+            at[i] = Bound(x[1 + i].int_value());
+        else if (!x[1 + i].is_none())
+            return false;
+    const list<Any> l = list_of(x[0]).slice(at[0], at[1], Int(1));
+    out = of_list ? list_any(l) : tuple_any(l);
+    return true;
+}
+
+// list(it), tuple(it), sorted(it) and set(it) of an iterator, with a safe point after each value: all that is held is in roots here,
+// as the arguments alone are above it, so that what a long generator drops is collected while it runs. false: another call
+bool drained(std::string_view name, const Any& it, Any& out)
+{
+    const bool set = name == "set";
+    if (!set && name != "list" && name != "tuple" && name != "sorted")
+        return false;
+    set_dynamic_repr(repr_dynamic);
+    dyn_dict_hook = str_dict;
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, it);
+    out = set ? set_any(new_set()) : list_any(list<Any>());
+    shadow::root<1>(roots, out);
+    for (Any x; next_of(it, x);) {
+        if (set)
+            set_add(set_obj(out), x);
+        else
+            list_of(out).append(x);
+        if (raised())
+            break;
+        shadow::safe_point();
+    }
+    if (raised())
+        out = Any();
+    else if (name == "tuple")
+        out = tuple_any(list_of(out));
+    else if (name == "sorted")
+        out = eval(Op::Builtin, name, {out});
+    return true;
+}
+
+// a built-in function, or `in`, over an iterator
+Any walked(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    if (Any r; op == Op::Builtin && args.size() == 1 && drained(name, *args.begin(), r))
+        return settled(r);
+    const std::string_view of = name.substr(0, name.find('/'));
+    if (op == Op::Builtin && of != "sum" && of != "min" && of != "max")
+        return settled(eval(op, name, args));
+    Context& c = ctx();
+    shadow::Roots<Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, list_any(list<Any>(args)));
+    above_rooted = true;
+    const Any r = eval(op, name, args);
+    above_rooted = false;
+    return settled(r);
+}
+
+Any run(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
+        || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
+        return walked(op, name, args);
+    if (Any r; op == Op::GetSlice && plain_slice(args.begin(), r))
+        return settled(r);
+    return settled(eval(op, name, args));
+}
 
 bool as_bool(const Any& a) { return a.kind() == Kind::Bool ? a.bool_value() : truth_value(a); }
 Int as_int(const Any& a) { return int_val(a); }

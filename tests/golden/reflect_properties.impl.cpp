@@ -84,9 +84,7 @@ SNK_SMALL double Square::area()
 // L42: def show(o: Rect, n: str) -> None:
 void show(Rect* o, str n)
 {
-    SNK_DEF("show", 42, void);
-    SNK_ROOTS(o, n, (Any) v, (str) print_text2, (str) print_text2_2, (str) print_text3, (Any) d,
-            (Any) w, (str) print_text3_2);
+    SNK_DEF("show", 42, void);  SNK_ROOTS(o, n, (Any) v, (Any) d, (Any) w);
 
     SNK_TRY {
         Any v = py::reflect::getattr(o, n);  SNK_KEEP(v); SNK_CHECK_GC(44);
@@ -99,35 +97,23 @@ void show(Rect* o, str n)
         }
                 SNK_DROP(v); SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
-        // L50: print(n, "AttributeError", e)
-        py::print_with(" ", " ", n, "AttributeError");  SNK_CHECK_GC(50);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(50);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(50);
+        py::print(n, "AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(50);
     } SNK_EXCEPT(ValueError, e) {
-        // L52: print(n, "ValueError", e)
-        py::print_with(" ", " ", n, "ValueError");  SNK_CHECK_GC(52);
-        str print_text2_2 = py::exception_str(e);  SNK_KEEP(print_text2_2); SNK_CHECK_GC(52);
-        py::print(print_text2_2);  SNK_DROP(print_text2_2); SNK_CHECK_GC(52);
+        py::print(n, "ValueError", py::text_of_exception(e));  SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: print("has", n, hasattr(o, n))
         bool tmp_2 = py::reflect::hasattr(o, n);  SNK_CHECK_GC(54);
         py::print("has", n, tmp_2);  SNK_CHECK_GC(54);
     } SNK_EXCEPT(ValueError, e) {
-        // L56: print("has", n, "ValueError", e)
-        py::print_with(" ", " ", "has", n, "ValueError");  SNK_CHECK_GC(56);
-        str print_text3 = py::exception_str(e);  SNK_KEEP(print_text3); SNK_CHECK_GC(56);
-        py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(56);
+        py::print("has", n, "ValueError", py::text_of_exception(e));  SNK_CHECK_GC(56);
     } SNK_END_TRY
     Any d = py::box(str("dflt"));  SNK_KEEP(d); SNK_GC();
     SNK_TRY {
         Any w = py::reflect::getattr_or(o, n, d);  SNK_KEEP(w); SNK_CHECK_GC(59);
         py::print("or", n, py::any_is_str(w));  SNK_DROP(w); SNK_CHECK_GC(60);
     } SNK_EXCEPT(ValueError, e) {
-        // L62: print("or", n, "ValueError", e)
-        py::print_with(" ", " ", "or", n, "ValueError");  SNK_CHECK_GC(62);
-        str print_text3_2 = py::exception_str(e);  SNK_KEEP(print_text3_2); SNK_CHECK_GC(62);
-        py::print(print_text3_2);  SNK_DROP(print_text3_2); SNK_CHECK_GC(62);
+        py::print("or", n, "ValueError", py::text_of_exception(e));  SNK_CHECK_GC(62);
     } SNK_END_TRY
 }
 
@@ -150,9 +136,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Rect*) rect_1, (Square*) square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
-            (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0, (str) print_text1,
-            (str) print_arg0_2, (str) print_text1_2, (list<str>) comp,
-            (list<py::reflect::FieldInfo*>) tmp_1, (py::reflect::FieldInfo*) f,
+            (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0, (str) print_arg0_2,
+            (list<str>) comp, (list<py::reflect::FieldInfo*>) tmp_1, (py::reflect::FieldInfo*) f,
             (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held_3,
             (std::pair<str, Any>) item88_4);
 
@@ -192,9 +177,7 @@ void snk_h_top()
     } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         // L82: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(82);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(82);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(82);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         py::reflect::get<double, double>(reflect_properties::r, "area", &py::float_type);
@@ -202,9 +185,8 @@ void snk_h_top()
     } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         // L86: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(86);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(86);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(86);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     // L87: print([f.name for f in reflect.fields(r)])
     list<str> comp;  SNK_KEEP(comp);

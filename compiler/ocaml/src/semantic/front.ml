@@ -422,9 +422,7 @@ let no_name loc m x =
       ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   (* gc's, which say how CPython's own collector works *)
   let gc =
-    [ ("freeze", "there is no permanent generation"); ("unfreeze", "there is no permanent generation");
-      ("get_freeze_count", "there is no permanent generation");
-      ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
+    [ ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
       ("get_stats", "there are no generations; snakehead.heap_info() has the heap's figures");
       ("get_threshold", "there are no generations, and the collector paces itself");
       ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
@@ -432,7 +430,7 @@ let no_name loc m x =
   | _ when m = "concurrent.futures" -> Pools.no_name loc x
   | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
   | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
-    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
+    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable, isenabled, freeze, unfreeze and get_freeze_count" x
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
@@ -3046,22 +3044,29 @@ let forget_sources () =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false;
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
+  let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
+    Typed_loops.dropped := false;
     match load_program_once ~again ~project source with
+    | _ when !Typed_loops.dropped -> go again
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    (* (every copy with an error goes at once) *)
+    | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> go again
+    | exception Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; go again
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when !Typed_loops.dropped -> go again
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
@@ -3119,6 +3124,7 @@ and dynamic_copies () =
       end) !all_classes
 
 and load_program_once ~again ~project source : program =
+  Dynamic.forget_stored ();
   Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Log_calls.reset ();
@@ -3389,6 +3395,7 @@ and load_program_once ~again ~project source : program =
     type_only_guards (List.combine st.order modules);
     if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
     let p = { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
+    Hold.unseen_classes := !loaded <> None || !loads;
     Hold.program p;
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
     p in

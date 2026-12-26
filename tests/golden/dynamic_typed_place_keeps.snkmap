@@ -39,9 +39,9 @@ f 80 88 45 fill
 103 55 total += handed(i) + boxed(i)
 108 56 got.append(back(i))
 111 57 total += fill(i + 100)
-116 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 92 131 51 main
-134 13 KEPT = []
-140 61 main()
-f 135 141 1 <module>
-145 13 KEPT = []
+117 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 92 135 51 main
+138 13 KEPT = []
+144 61 main()
+f 139 145 1 <module>
+149 13 KEPT = []

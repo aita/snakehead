@@ -108,13 +108,13 @@ l 417 418
 419 33 try:
 f 396 420 71 wrapper
 423 24 @retry(times=2)
-434 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
-440 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-460 65 try:
-461 66 parse("x")
-l 461 462
-464 68 print("gave up", e)
-l 463 467
-470 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
-f 424 474 1 <module>
-478 24 @retry(times=2)
+433 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
+439 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
+459 65 try:
+460 66 parse("x")
+l 460 461
+462 68 print("gave up", e)
+l 462 463
+466 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
+f 424 470 1 <module>
+474 24 @retry(times=2)

@@ -3339,7 +3339,7 @@ f 230 241 61 star
 308 79 print(m.span() if m is not None else None)
 318 80 q = re.compile(r"(x?)\1y")
 323 81 print(q.search("xxy", 1, 0), re.search(r"(a)\1", "aab"), re.search(r"(a)\1", "ab"))
-332 82 re.compile("a|(b)", re.DEBUG)
-337 83 print(re.DEBUG.value)
-f 245 338 1 <module>
-342 4 import re
+334 82 re.compile("a|(b)", re.DEBUG)
+339 83 print(re.DEBUG.value)
+f 245 340 1 <module>
+344 4 import re

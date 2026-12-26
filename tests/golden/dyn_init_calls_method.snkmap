@@ -140,51 +140,51 @@ f 290 300 61 show
 308 65 self.n = n
 310 66 Reg.all.append(self)
 313 67 print(peek(self), self.show())
-316 68 self.reset()
-317 69 self.last = n * 2
+317 68 self.reset()
+318 69 self.last = n * 2
 320 70 print(peek(self), self.show())
-f 304 323 64 __init__
-326 72 def reset(self):
-333 73 self.items = [self.n]
-337 74 self.count = 0
-f 327 338 72 reset
-341 102 self.cb = lambda: self.v + k
-f 342 350 102 <lambda>
-353 51 def peek(o):
-360 52 try:
-362 53 return o.last
-l 361 365
-368 55 return str(e)
-l 366 371
-372 52 try:
-f 354 375 51 peek
-378 0 
-398 41 w = Store("main")
-402 42 t = Sheets(w)
-406 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-423 44 try:
-424 45 Sheets(w, True)
-l 424 425
-427 47 print(e)
-l 426 429
-431 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-440 59 all = []
-444 94 s = Sub(3)
-447 95 print(s.extra, s.count, s.items)
-455 96 Reg(1)
-457 97 print(len(Reg.all), Reg.all[0] is s)
-465 113 print(Num(4).cb())
-473 127 print(C(True).late, C(False).end)
-482 128 try:
-484 129 print(C(False).late)
-l 483 488
-490 131 print(e)
-l 489 492
-495 153 print(A(1).x, A(2).done)
-504 154 try:
-505 155 B()
-l 505 506
-508 157 print(e)
-l 507 510
-f 379 511 1 <module>
-515 0 
+f 304 324 64 __init__
+327 72 def reset(self):
+334 73 self.items = [self.n]
+338 74 self.count = 0
+f 328 339 72 reset
+342 102 self.cb = lambda: self.v + k
+f 343 351 102 <lambda>
+354 51 def peek(o):
+361 52 try:
+363 53 return o.last
+l 362 366
+369 55 return str(e)
+l 367 372
+373 52 try:
+f 355 376 51 peek
+379 0 
+399 41 w = Store("main")
+403 42 t = Sheets(w)
+408 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+430 44 try:
+431 45 Sheets(w, True)
+l 431 432
+434 47 print(e)
+l 433 436
+438 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+448 59 all = []
+452 94 s = Sub(3)
+456 95 print(s.extra, s.count, s.items)
+466 96 Reg(1)
+468 97 print(len(Reg.all), Reg.all[0] is s)
+476 113 print(Num(4).cb())
+486 127 print(C(True).late, C(False).end)
+496 128 try:
+498 129 print(C(False).late)
+l 497 502
+504 131 print(e)
+l 503 506
+511 153 print(A(1).x, A(2).done)
+521 154 try:
+522 155 B()
+l 522 523
+525 157 print(e)
+l 524 527
+f 380 528 1 <module>
+532 0 

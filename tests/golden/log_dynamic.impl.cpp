@@ -66,12 +66,14 @@ void keep(::snk::_snakehead_log::Record* r)
     // L23: print(r.level, r.logger, r.msg, sorted(r.values), r.line)
     Int held23 = r->level;
     str held23_2 = r->logger;
-    str held23_3 = r->msg;  SNK_ROOTS(r, held23, held23_2, held23_3, (Any) held23_4);
+    str held23_3 = r->msg;
+            SNK_ROOTS(r, held23, held23_2, held23_3, (Any) held23_4, (Int) held23_5);
     Any held23_4 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(r->values)});
             SNK_KEEP(held23_4); SNK_CHECK_GC(23);
-    Int held23_5 = r->line;  SNK_DROP(r);
-    py::print(held23, held23_2, held23_3, held23_4, held23_5);
-            SNK_DROP(held23_2, held23_3, held23_4); SNK_CHECK_GC(23);
+    Int held23_5 = r->line;  SNK_KEEP(held23_5); SNK_DROP(r);
+    py::print_with(" ", " ", held23, held23_2, held23_3);
+            SNK_DROP(held23_2, held23_3); SNK_CHECK_GC(23);
+    py::print_with(" ", "\n", held23_4, held23_5);  SNK_DROP(held23_4); SNK_CHECK_GC(23);
 }
 
 // L26: def work(a, b):
@@ -195,10 +197,7 @@ void main()
                             SNK_DROP(made_40_30_);
                 }
             } SNK_EXCEPT(TypeError, e) {
-                // L42: print("TypeError:", e)
-                py::print_with(" ", " ", "TypeError:");
-                str print_text1 = py::exception_own_str(e);  SNK_CHECK(42);
-                py::print(print_text1);  SNK_CHECK(42);
+                py::print("TypeError:", py::own_text_of_exception(e));  SNK_CHECK(42);
             } SNK_END_TRY
         }
     }

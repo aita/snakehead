@@ -142,8 +142,7 @@ bool Plain::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     Any a = py::box(a_given);
     Any b = py::box(static_cast<const Object*>(b_given));
     Any c = py::box(static_cast<const Object*>(c_given));
-            SNK_ROOTS(a, b, c, (list<str>) comp, (list<str>) junk, (ValueError*) print_arg1,
-                    (str) print_text1);
+            SNK_ROOTS(a, b, c, (list<str>) comp, (list<str>) junk, (ValueError*) print_arg1);
     py::print("exit", a.is_none(), decorators_exit::none(a), decorators_exit::none(b),
             decorators_exit::none(c));  SNK_DROP(a, c); SNK_GC();
     list<str> comp;  SNK_KEEP(comp);
@@ -158,10 +157,8 @@ bool Plain::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
         // L35: print("args", b)
         ValueError* print_arg1 = py::unbox_object<ValueError>(b, nullptr);
                 SNK_KEEP(print_arg1); SNK_CHECK_GC(35);
-        py::print_with(" ", " ", "args");  SNK_GC();
-        str print_text1 = py::exception_str(print_arg1);
-                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(35);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
+        py::print("args", py::text_of_exception(print_arg1));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(35);
     }
             SNK_DROP(b); SNK_GC();
     return false;

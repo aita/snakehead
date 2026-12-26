@@ -905,9 +905,7 @@ void snk_h_top()
     Version* print_arg1_2 = ::snk::functools::reduce<Version*>(function,
             py::iter_list(total_ordering::vs), tuple_of<Version*>());
             SNK_KEEP(print_arg1_2); SNK_DROP(function); SNK_CHECK_GC(149);
-    py::print_with(" ", " ", print_arg0_2);  SNK_CHECK_GC(149);
-    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(149);
-    py::print(print_text1_2);  SNK_CHECK_GC(149);
+    py::print(print_arg0_2, py::text_of(print_arg1_2));  SNK_DROP(print_arg1_2); SNK_CHECK_GC(149);
     SNK_TRY {
         // L151: print(Raises() >= Raises())
         Raises* part_ordered_27 = raises_obj.make();  SNK_KEEP(part_ordered_27); SNK_GC();
