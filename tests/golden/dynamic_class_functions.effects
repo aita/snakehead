@@ -2,7 +2,7 @@ A.__init__: noraise; noalloc
 A.m: noraise; noalloc
 A.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
 A.__len__: may raise TypeError; noalloc
-A.s: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
+A.s: noraise; may allocate: line 23 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 A.p: noraise; noalloc
 B.m: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 calls B.m, which calls A.add, which runs a dynamic operation, which may do anything (line 16)
 I.twice: noraise; may allocate: line 43 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates

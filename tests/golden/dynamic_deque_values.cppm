@@ -22,7 +22,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::tuple_of;
 
 }  // namespace snk::dynamic_deque_values
 
@@ -32,7 +32,7 @@ export namespace snk::dynamic_deque_values {
 struct Hist : ::snk::_dyn_collections::deque {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any k{};
+    Int k{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L25: def __init__(self, n):
@@ -44,16 +44,17 @@ struct Hist : ::snk::_dyn_collections::deque {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any ds{};
+inline list<Any> ds = list<Any>::of_object(nullptr);
 inline Any d{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
-inline Any h{};
-inline Any i{};
+inline Hist* h{};
+inline Int i{};
+inline bool snk_h_set_i{};
 inline Any c{};
 inline Any e{};
-inline Int _dyn_i_28_0{};
-inline bool snk_h_set_Zudyn_i_28_0{};
+inline bool snk_h_set_e{};
 
 // L6: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a);
@@ -232,7 +233,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, i);
     py::trace(tracer, c);
     py::trace(tracer, e);
-    py::trace(tracer, _dyn_i_28_0);
 }
 
 // dynamic_deque_values.py's top, which the initialisation runs.
@@ -247,9 +247,10 @@ void snk_h_start();
 
 // the names of class Hist for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Hist_fields_[] = {
-    {"k", [](Object* o) -> Any { return static_cast<Hist*>(o)->k; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Hist*>(o), &Hist::k,
-        &Hist::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"k", [](Object* o) -> Any { return py::box(static_cast<Hist*>(o)->k); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<Hist*>(o), &Hist::k, &Hist::fields_set_, 0) =
+        py::stored<Int>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Hist*>(o), &Hist::fields_set_,
         0); }},
 };

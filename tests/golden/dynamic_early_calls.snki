@@ -1,0 +1,24 @@
+snakehead-interface 1
+module dynamic_early_calls (dynamic_early_calls.py)
+imports _dyn_builtins
+def tried(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes f, _dyn_a
+class Base: heap
+  def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class Deep(Base): heap
+  def step() -> int: may raise NameError, RecursionError; may allocate
+def helper(x: int) -> int: may raise NameError; may allocate
+def through(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def register(f: Any) -> Any: may raise TypeError; may allocate; escapes f
+def _decorated_reg() -> Any: may raise NameError, RecursionError; noalloc
+def runs() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
+class Prop: heap
+  def p() -> int: may raise NameError; noalloc
+  def zz() -> int: may raise NameError; noalloc
+  def __eq__(o: Any) -> bool: may raise NameError; noalloc
+  def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
+  def __call__(x: Any) -> int: may raise NameError; noalloc
+def Prop___iter__(self: Prop) -> Iterator[int]: generator; may raise NameError, RecursionError; noalloc; escapes self
+def _genexpr_73_6_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _gen_iter
+def $init() -> None: may raise TypeError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, NameError; may allocate
+def $start() -> None: may raise TypeError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, NameError; may allocate
+cpp-interface 3a3c0bfca42761357e6d3c33882ca84c

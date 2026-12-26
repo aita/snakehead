@@ -164,12 +164,12 @@ l 911 915
 file field_ranges_by_name.cppm field_ranges_by_name.py
 25 6 class Box:
 43 19 class Other:
-g 94
-95 19 class Other:
-g 97
-98 19 class Other:
-g 114
-115 19 class Other:
+g 89
+90 19 class Other:
+g 92
+93 19 class Other:
+g 109
+110 19 class Other:
 file field_ranges_by_name.impl.cpp field_ranges_by_name.py
 24 7 def __init__(self):
 28 8 self.plain = 1
@@ -189,18 +189,16 @@ f 69 73 20 __init__
 81 25 o.given = v
 f 77 87 24 give
 90 3 import copy
-108 0 
-113 28 boxes = [Box(), Other(), Box()]
-122 29 for o in boxes:
-130 30 give(o, 2**70)
-137 29 for o in boxes:
-139 31 setattr(boxes[0], "named", 2**80)
-152 32 for o in boxes:
-160 33 if isinstance(o, Box):
-162 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
-185 36 print(o.given)
-197 37 c = copy.copy(boxes[0])
-201 38 c.plain = 12
-207 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
-f 91 229 1 <module>
-233 3 import copy
+111 28 boxes = [Box(), Other(), Box()]
+118 29 for o in boxes:
+124 30 give(o, 2**70)
+133 31 setattr(boxes[0], "named", 2**80)
+141 32 for o in boxes:
+150 33 if isinstance(o, Box):
+153 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
+178 36 print(o.given)
+189 37 c = copy.copy(boxes[0])
+193 38 c.plain = 12
+199 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
+f 91 221 1 <module>
+225 3 import copy

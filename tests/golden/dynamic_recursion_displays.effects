@@ -1,0 +1,8 @@
+queens: noraise; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+walk: noraise; may allocate: line 16 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+fill: noraise; may allocate: line 19 allocates a str
+last: noraise; may allocate: line 25 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+mixed: may raise TypeError; may allocate: line 29 allocates a str
+pairs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 calls $init, which allocates a list (line 12)

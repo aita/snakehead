@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::field_ranges_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::field_ranges_by_name
 
@@ -52,16 +52,13 @@ struct Other : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any boxes{};
+inline list<Any> boxes = list<Any>::of_object(nullptr);
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any c{};
-inline Any _dyn_o_29_0{};
-inline bool snk_h_set_Zudyn_o_29_0{};
-inline Any _dyn_o_32_0{};
-inline bool snk_h_set_Zudyn_o_32_0{};
 
 // L24: def give(o, v):
-SNK_SMALL void give(Any o, Any v);
+SNK_SMALL void give(Any o, Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -69,8 +66,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, boxes);
     py::trace(tracer, o);
     py::trace(tracer, c);
-    py::trace(tracer, _dyn_o_29_0);
-    py::trace(tracer, _dyn_o_32_0);
 }
 
 // field_ranges_by_name.py's top, which the initialisation runs.

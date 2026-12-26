@@ -18,4 +18,4 @@ def S_c($class_object: S, _dyn_a: tuple[Any, ...], _dyn_kw: dict[str, Any]) -> G
 def T_g(self: T, a: Any, _dyn_xs: tuple[Any, ...], _dyn_kw: dict[str, Any]) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes self, a, _dyn_xs, _dyn_kw
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface b5951e9b9637915c182cddf0089bcd6f
+cpp-interface d355c0d758e7a03b8943cfeea2b5fbf8
