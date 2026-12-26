@@ -217,7 +217,7 @@ def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: byt
         raise ValueError("Cannot convert negative int")
     if leaf_size > 0xFFFFFFFF:
         raise OverflowError("leaf_size is too large")
-    if node_offset > (0xFFFFFFFFFFFFFFFF if big else 0xFFFFFFFFFFFF):
+    if node_offset >> (32 if big else 16) >> 32 > 0:   # (no literal of 2**64: an int may have 64 bits)
         raise OverflowError("node_offset is too large")
     if node_depth < 0 or node_depth > 255:
         raise ValueError("node_depth must be between 0 and 255")
