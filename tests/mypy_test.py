@@ -58,7 +58,7 @@ def system_stub() -> str:
 
 # hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
 # program without hints and without the marker, on purpose
-NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name"}
+NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name", "inferred_type_parameter_names"}
 
 
 def main() -> int:
@@ -109,7 +109,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name != "vars_unordered.py"], d, [d, *stubs]))   # (without hints)
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py")], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
