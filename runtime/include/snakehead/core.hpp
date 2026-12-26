@@ -680,6 +680,7 @@ struct NoneType {
     constexpr NoneType() = default;
     SNAKEHEAD_INLINE constexpr NoneType(std::nullptr_t) {}   // (None given to a parameter that takes nothing else)
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
+    friend constexpr bool operator==(NoneType, none_t) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}
 // Declared before their definitions, which call one another: a variant of a pair, a tuple of

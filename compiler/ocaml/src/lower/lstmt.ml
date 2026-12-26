@@ -1251,6 +1251,10 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
   if not sx.in_lambda then begin
     match x with
     | None -> [ C.s ~src:s.id (C.Return (if fx.is_exit then Some (C.Id "false") else None)) ]
+    (* None read from where it is held (d[k] of a dict[str, None]): no value of the function's *)
+    | Some ({ e = Index _ | Local _ | Field _ | IfExp _ | Const _; _ } as x) when x.ty = TNone && fx.ret = TNone && not fx.is_exit ->
+      let pre, c = lexpr fx sx x in
+      split (pre @ [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ]) [] @ lreturn fx sx s None split
     | Some x ->
       let pre, init =
         match x.e with

@@ -127,7 +127,7 @@ let rec to_text (t : ty) (v : string) =
       let body = if r = TNone then Printf.sprintf "static_cast<void>(%s);" call
         else Printf.sprintf "const snakehead::Any r = %s; if (snakehead::raised()) return snakehead::unfilled<%s>(); return %s;" call (cty r) (Option.get (to_text r "r")) in
       let params = String.concat "" (List.mapi (fun i p -> Printf.sprintf ", %s a%d" (cty p) i) ps) in
-      let ret = if r = TNone then "void" else cty r in
+      let ret = ret_cty r in
       Some (Printf.sprintf "snakehead::dyn::to_callable<%s>(%s, %s, [](const snakehead::Any& f%s) -> %s { %s })"
               (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
   | TOptional (TFunc _ as e) when !callables ->
