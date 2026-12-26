@@ -27,6 +27,12 @@ def _import_module(name: str, /) -> Any: ...
 def _provide(name: str, names: str, get: Any, /) -> None: ...
 
 
+# The first thing since the last call that CPython does and Snakehead refused, by the message of the exception it raised
+# then; "" where there was none. For the runner of `snakehead test` (Driver.Tests).
+@cpp("snakehead::loading::refused", raises=False, allocates="a str")
+def _refused() -> str: ...
+
+
 def import_module(name: str, package: str | None = None) -> Any:
     """Import a module.
 

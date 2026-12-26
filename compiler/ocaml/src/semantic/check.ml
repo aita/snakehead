@@ -16390,7 +16390,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
       (* (a computed default is read where another module's call leaves the argument out) *)
-      Def_defaults.is_hidden n || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+      Def_defaults.is_hidden n || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

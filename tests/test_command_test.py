@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: MIT
+"""`snakehead test` and `snakehead test --native` (docs/design/test-native.md): the tests of tests/tested run on the
+register VM, and against the release build's compiled C++.
+
+    python tests/test_command_test.py [--snakehead EXE] [--native | --vm] [--dev]
+
+CPython is the oracle: it calls the same functions, one process a file. A test that passes here passes there; one that
+fails here fails there, with the same report. What is neither is refused: REFUSED has each, with what the refusal says,
+so none is left out in silence, nor one that a test caught. Then what a build that was made does when a file changes, and
+what is an error before any build.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+HERE = ROOT / "tests" / "tested"
+
+# test: what its refusal says, on the VM and against the compiled C++ (None: the test runs there, as under CPython)
+BOTH = {
+    "test_async": "a generator that says not what it yields",
+    "test_bad": "it does not compile as a module that is loaded",
+    "test_setup": "setup_function() is not run around the tests yet",
+    "test_probed": "module 'inv' has no attribute '_unnamed' that a loaded module can use",
+    "test_instance": "setting the attribute 'other' of a 'Box', which keeps its attributes in fixed places",
+    "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
+    "test_yields": "it is a generator function",
+    "TestBox": "a class of tests is not run yet",
+    "test_made": "it is not a function that the file defines",
+    "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
+    "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
+    "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
+    "test_setfunc": "'only_tests' of the module 'shop' cannot be replaced",
+}
+REFUSED = {
+    "vm": {**BOTH,
+           "test_counts": "a dict[str, int] read by dynamic code is not supported yet",
+           "test_setmethod": "setting the attribute 'total' of a 'type'",
+           "test_field": "a dict[str, int] read by dynamic code is not supported yet",
+           "test_method": "a dict[str, int] read by dynamic code is not supported yet",
+           "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
+    "native": {**BOTH,
+               "test_counts": "'counts' that a loaded module can use: its result is of type dict[str, int]",
+               "test_setmethod": "an attribute of a 'type' does not run on the C++ path yet",
+               "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
+               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++",
+               "test_field": "reading the attribute 'words' of a 'Tally' does not run on the C++ path yet",
+               "test_method": "the method Tally.add() does not run on the C++ path yet",
+               "test_swallowed_method": "the method Tally.add() does not run on the C++ path yet"},
+}
+
+# (its verdicts, one a line: the name, then a failure's report, its frames without the harness's and the carets)
+CPYTHON = """
+import importlib, sys, traceback, types
+sys.path[:0] = [sys.argv[1], sys.argv[1] + "/tests"]
+sys.stdout = sys.stderr
+def report(name, e):
+    parts = [p for p in traceback.format_exception(e) if "<string>" not in p and "importlib" not in p]
+    print(repr((name, "".join(parts))), file=sys.__stdout__)
+try:
+    m = importlib.import_module(sys.argv[2])
+except BaseException as e:
+    report(sys.argv[2], e)
+else:
+    for name, f in list(vars(m).items()):
+        if name.startswith("test_") and isinstance(f, types.FunctionType):
+            try:
+                f()
+            except BaseException as e:
+                report(name, e)
+            else:
+                print(repr((name, "")), file=sys.__stdout__)
+"""
+
+failures: list[str] = []
+
+
+def check(ok: bool, what: str) -> None:
+    if not ok:
+        failures.append(what)
+        print("FAIL " + what)
+
+
+def plain(report: str) -> str:
+    """A traceback without what differs between the two: a path's directories, and CPython's carets"""
+    lines = [re.sub(r'File ".*[/\\]', 'File "', line) for line in report.splitlines()]
+    return "\n".join(line for line in lines if not re.fullmatch(r"\s*[~^]+\s*", line))
+
+
+def oracle(name: str) -> dict[str, str]:
+    r = subprocess.run([sys.executable, "-B", "-c", CPYTHON, str(HERE), name], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    if r.returncode != 0:
+        sys.exit(f"CPython: {name}: {r.stderr}")
+    return {n: plain(t) for n, t in map(eval, r.stdout.splitlines())}
+
+
+Verdicts = dict[str, tuple[str, str]]
+
+
+def verdicts(output: str) -> dict[str, Verdicts]:
+    """Of each file, each test's verdict and what is said of it"""
+    files: dict[str, Verdicts] = {}
+    now: Verdicts = {}
+    name = ""
+    for line in output.splitlines():
+        if re.fullmatch(r"tests[/\\]test_\w+\.py", line):
+            now = files.setdefault(Path(line).stem, {})
+            name = ""
+        elif m := re.fullmatch(r"(ok|FAILED|refused) +(\w+)(?: \(the file\))?(?:: (.*))?", line):
+            name = m[2]
+            now[name] = (m[1], m[3] or "")
+        elif re.fullmatch(r"\d+ passed, \d+ failed, \d+ refused", line) or line.startswith("note: "):
+            name = ""
+        elif name and now[name][0] == "FAILED":
+            now[name] = ("FAILED", now[name][1] + line + "\n")
+    return files
+
+
+def run(snakehead: Path, cwd: Path, *args: str) -> tuple[int, str]:
+    r = subprocess.run([str(snakehead), "test", *args], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=900)
+    return r.returncode, r.stdout
+
+
+def compare(output: str, refused: dict[str, str]) -> None:
+    files = verdicts(output)
+    check(set(files) == {p.stem for p in (HERE / "tests").glob("test_*.py")}, f"the files: {sorted(files)}")
+    seen = set()
+    for file, tests in files.items():
+        want = {} if file in refused else oracle(file)
+        for name in want:
+            check(name in tests or file in tests, f"{file}: nothing is said of {name}")
+        for name, (verdict, said) in tests.items():
+            seen.add(name)
+            if name in refused:
+                check(verdict == "refused" and refused[name] in said, f"{name}: refused with {refused[name]!r}, not {verdict} {said!r}")
+            elif verdict == "refused":
+                check(False, f"{name} is refused: {said}")
+            else:
+                check(plain(said) == want.get(name), f"{name}: {verdict}\n--- here\n{plain(said)}\n--- CPython\n{want.get(name)}")
+    check(set(refused) <= seen, f"not seen: {sorted(set(refused) - seen)}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
+    ap.add_argument("--native", action="store_true", help="against the compiled C++ alone")
+    ap.add_argument("--vm", action="store_true", help="on the VM alone")
+    ap.add_argument("--dev", action="store_true", help="--native with the dev profile, which builds faster")
+    args = ap.parse_args()
+    require_oracle("test_command_test")
+    snakehead = args.snakehead.resolve()
+    with tempfile.TemporaryDirectory() as tmp:
+        here = Path(tmp) / "p"
+        shutil.copytree(HERE, here, ignore=shutil.ignore_patterns("build", "__pycache__"))
+        for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
+            options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
+            code, output = run(snakehead, here, "app.py", *options)
+            before = len(failures)
+            check(code == 1, f"{mode}: exit status {code}\n{output[-3000:]}")
+            compare(output, REFUSED[mode])
+            check(("held by reference" in output or "holds by reference" in output) == (mode == "native"), f"{mode}: the note on the build")
+            # a changed test builds no C++; one file that passes gives 0
+            objects = {p: p.stat().st_mtime_ns for p in (here / "build").rglob("*.o")}
+            good = here / "tests" / "test_good.py"
+            good.write_text(good.read_text() + "\n\ndef test_more():\n    assert inv.boom(2) == 2\n")
+            start = time.monotonic()
+            code, output = run(snakehead, here, "app.py", "tests/test_good.py", *options)
+            took = time.monotonic() - start
+            check(code == 0 and "ok       test_more" in output and "2 passed, 0 failed, 0 refused" in output, f"{mode}: a changed test: {code}\n{output}")
+            check(objects == {p: p.stat().st_mtime_ns for p in (here / "build").rglob("*.o")}, f"{mode}: a changed test compiled C++")
+            # a private name that no test file had, in one that has it
+            if mode == "native":
+                good.write_text(good.read_text() + "\n\ndef test_named():\n    assert inv._unnamed() == 1\n")
+                code, output = run(snakehead, here, "app.py", "tests/test_good.py", *options)
+                check(code == 0 and "ok       test_named" in output, f"{mode}: a private name that a test has now: {code}\n{output}")
+            shutil.copy(HERE / "tests" / "test_good.py", good)
+            print(f"{mode}: {'as CPython, or refused' if len(failures) == before else 'FAILED'} (a changed test: {took:.2f} s)")
+
+        # errors before a build
+        def error(what: str, *arguments: str) -> None:
+            code, output = run(snakehead, here, *arguments)
+            check(code == 1 and what in output, f"{' '.join(arguments)}: {code}, not {what!r}\n{output}")
+
+        error("no test file tests/none.py", "app.py", "tests/none.py")
+        error("none.py: No such file or directory", "none.py")
+        (here / "empty").mkdir()
+        (here / "empty" / "one.py").write_text("X = 1\n")
+        error("no test files (test_*.py, *_test.py) beside empty/one.py or in tests/ there", "empty/one.py")
+        (here / "empty" / "test_one.py").write_text("def test_x():\n    pass\n")
+        (here / "tests" / "inv.py").write_text("X = 1\n")
+        error("which is a module of the program", "app.py", "tests/test_good.py")
+        (here / "tests" / "inv.py").unlink()
+        (here / "inv.py").write_text((here / "inv.py").read_text() + "\n\ndef never(a, b):\n    return a + b\n")
+        error("never is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints", "app.py", "--native")
+        (here / "empty" / "threads.py").write_text("import threading\n\nlock = threading.Lock()\n")
+        error("a program that imports threading cannot load modules", "empty/threads.py", "empty/test_one.py", "--native")
+        (here / "engine.cpp").write_text("")
+        (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
+        error("a program with a host is not tested this way yet", "app.py")
+    print("ok" if not failures else f"{len(failures)} failures")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    os.environ.pop("SNAKEHEAD_SHVM", None)
+    sys.exit(main())

@@ -148,6 +148,16 @@ bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
 Word given(const ModuleEntry* m, std::string_view name) { return defer(DOp::Call, "call:", {back(m->get), of_str(str(name))}); }
 #endif
 
+// Why a loaded module cannot use a name of the program's, where that is known
+std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
+{
+#if SNAKEHEAD_VM_BORDER
+    if (m->im == nullptr && !m->about[n->at].empty())
+        return ": " + m->about[n->at];
+#endif
+    return "";
+}
+
 // m.name where it exists (true too with an exception pending)
 bool module_getattr(Word w, std::string_view name, Word* out)
 {
@@ -192,6 +202,9 @@ bool module_getattr(Word w, std::string_view name, Word* out)
             }
             break;
 #endif
+        case 5:   // (hasattr() asks here too, and is told that there is none)
+            snakehead::loading::note_refused("module '" + m->name + "' has no attribute '" + std::string(name) + "' that a loaded module can use" + why_unused(m, n) + " (Snakehead)");
+            break;
         default: break;
         }
     }
@@ -204,16 +217,6 @@ bool module_getattr(Word w, std::string_view name, Word* out)
         return true;
     }
     return false;
-}
-
-// Why a loaded module cannot use a name of the program's, where that is known
-std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
-{
-#if SNAKEHEAD_VM_BORDER
-    if (m->im == nullptr && !m->about[n->at].empty())
-        return ": " + m->about[n->at];
-#endif
-    return "";
 }
 
 void no_module_attribute(Word w, std::string_view name)
@@ -238,10 +241,10 @@ void module_setattr(Word w, std::string_view name, Word x)
     }
 #if SNAKEHEAD_VM_BORDER
     if (n != nullptr && n->kind == 6)
-        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
+        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
 #endif
     if (n != nullptr)   // (its code has it by its place, not by its name)
-        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
+        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
     if (fields_of(w.p)[0].p == nullptr) {
         dict<str, Word> d;
         d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
@@ -320,7 +323,7 @@ int found_on_path(const std::string& name, const char* ending, std::string* file
     return -1;
 }
 
-void not_loaded(const std::string& file, const std::string& why) { throw_text<ImportError>("cannot load " + file + ": " + why); }
+void not_loaded(const std::string& file, const std::string& why) { throw_refused<ImportError>("cannot load " + file + ": " + why); }
 
 // The modules of the image NAME.shbc on sys.path among the entries; false: an exception is pending
 bool find_image(const std::string& name)
@@ -383,7 +386,7 @@ Word import_module(const std::string& name, bool first)
             return throw_text<ModuleNotFoundError>("No module named '" + part + "'" + (package ? "" : "; '" + m->name + "' is not a package")), Word();
         }
         if (!next->shown)
-            return throw_text<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
+            return throw_refused<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
         if (!next->imported) {
             next->imported = next->running = true;
             if (next->init != nullptr)

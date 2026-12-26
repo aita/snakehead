@@ -20,6 +20,7 @@ let path = "<exports>.py"
 let kind (t : Front.export_target) =
   match t with
   | Module m -> ('m', m)
+  | Unnamed -> ('x', "it is private, and no test file has its name")
   | Defined (m, x) ->
     (* (by both: the checker boxes what the made module reads, and the lowering writes it) *)
     let boxed t = Lowering.Dyn_conv.box_text t "x" <> None && Semantic.Types.boxed_in_dynamic t in
@@ -93,8 +94,11 @@ let load ~project file =
   else begin
     Semantic.Loading.check_compiled p;
     let root, _, _, _, _, _ = Front.root_of file in
-    let source = Syntax.Parse.read_file root and own = text () in
-    let tree = with_import (Syntax.Parse.module_ source) and own_tree = Syntax.Parse.module_ own in
+    let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
+      | Some made -> made
+      | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
+    let own = text () in
+    let tree = with_import tree and own_tree = Syntax.Parse.module_ own in
     let before = !Front.given in
     Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
     Front.given := (fun f -> if f = root then Some (source, tree) else if f = path then Some (own, own_tree) else before f);

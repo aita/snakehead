@@ -4746,6 +4746,7 @@ let exports_table ~name (p : program) =
           str b n;
           word (match target with
               | Semantic.Front.Module m -> (3, const_index (KStr m), line)
+              | Unnamed -> (5, 0, 0)
               | Defined (cname, x) ->
                 let link = !private_link (device_module cname ^ "." ^ device_name cname x) in
                 match Hashtbl.find_opt !img.globals.idx link with

@@ -28,6 +28,13 @@ type global =
    built-in exceptions). *)
 type menv = { globals : (string, global) Hashtbl.t }
 
+(* In a program built for its tests (`snakehead test`; Driver.Tests), the names that the test files mention: a private name
+   of a module of the program that is one of them is kept and compiled as a public one. None: another program. Lifetime: one command. *)
+let test_names : string list option ref = ref None
+
+(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__ *)
+let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> false
+
 (* A class record of the compiler's own (a built-in exception, a host class from a stub
    before its details are filled in). *)
 let builtin_class name base =

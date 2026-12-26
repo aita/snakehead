@@ -1139,6 +1139,10 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                (* (what __file__ is: Syntax.Place) *)
                "place " ^ (if !Syntax.Place.moved then "moved" else Sys.getcwd ());
                "source " ^ file;
+               (* (what a runner of tests is, which is in no file, and the private names that it keeps: Tests) *)
+               "tests " ^ (match !Semantic.Context.test_names with
+                   | None -> ""
+                   | Some names -> String.concat " " (Digest.to_hex (Digest.string (Option.fold ~none:"" ~some:fst (!Semantic.Front.given file))) :: List.sort_uniq compare names));
                Opt.key () ] in
   let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->

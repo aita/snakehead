@@ -510,6 +510,76 @@ CPython runs the same files, from `greet.py`.
   `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
+## Tests
+
+`snakehead test app.py` runs the program's tests; with `--native` what they test is the release build's compiled C++
+([design/test-native.md](design/test-native.md)). The test files are Python that CPython and pytest run too:
+
+```python
+# tests/test_shop.py
+import shop
+from shop import _find
+
+
+def test_total():
+    cart = shop.Cart()
+    cart.add(shop.Item("a", 3))
+    assert cart.total() == 6
+
+
+def test_no_such_item():
+    try:
+        _find([], "b")
+    except shop.ShopError as e:
+        assert e.code == 4
+    else:
+        raise AssertionError("did not raise")
+```
+
+```bash
+snakehead test app.py                             # all on the register VM: the fast one, while writing
+snakehead test --native app.py                    # the tests on the VM, the program compiled with --release
+snakehead test --native app.py tests/test_shop.py # a file, or a directory
+```
+
+```
+tests/test_shop.py
+ok       test_total
+FAILED   test_no_such_item
+Traceback (most recent call last):
+  ...
+refused  test_counts: module 'shop' has no attribute 'counts' that a loaded module can use: its result is of type dict[str, int] (Snakehead)
+1 passed, 1 failed, 1 refused
+```
+
+- **The program** is named by its first file, because functions without hints get their types from their callers: what the main
+  guard calls is part of the program, and is not run. A module that the tests alone import is added.
+- **The tests** are the functions `test_*` without parameters in the files `test_*.py` and `*_test.py` beside the program and in `tests/` there. Each file
+  runs in a process of its own. A module beside a test file that it imports is compiled with it. The exit status is 0 if every test passed, else 1.
+- **An exception that is expected** is written with `try`, `except` and `else`, as above. `assert`'s message is a `str`.
+- **After a change of a test** no C++ is compiled: the next run starts in less than a second. A change of the program compiles its C++ again and links it with the
+  VM, which takes most of a minute with `--release`; `--native --dev` is faster to build, and tests the dev build's C++. The first build compiles the VM too.
+- **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
+  the test caught the exception. The exit status is 1. These are refused:
+  - what is no test yet: a function with parameters (there are no fixtures), a class of tests, `async def`, a generator, a file with `setup_module()`,
+    `setup_function()` or their like. `conftest.py` is not read;
+  - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `pytest`, `unittest`, `json`, `os` or `re`;
+  - a function or method with a type that dynamic code has no form for (`dict[str, int]`, `set[str]`), a generic function or class;
+  - an argument of another type than a hint says, which CPython does not look at;
+  - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
+  - **replacing something of the program** (monkeypatching): its functions, classes, methods, an attribute that the class does not have, and with `--native`
+    its variables too. The compiled code calls and reads them directly and would not see it. Let the program take what a test
+    replaces as an argument, or set a variable by a function of its own.
+- **Private names** (`shop._find`) are kept where a test file mentions them. The first mention of one compiles its module again.
+- **The build that is tested is not the one that is shipped.** With `--native` it has the same optimiser and options, and these differences:
+  - every public function and class is kept, and each private one that a test mentions, where the shipped program leaves out what nothing calls;
+  - an ordinary class that the shipped program may hold by value (`snakehead check --values`) is held by reference;
+  - the VM and the tables that it finds names by are in it;
+  - the program's first file is the module `app`, not `__main__`, as under pytest.
+- A function or a method that nothing in the program calls needs hints, or the build ends with an error that names it.
+- Not yet: a program with a host or `threading`, `--int 64`, `32` or `native`; with `--native` what
+  "Modules loaded while a program runs" does not have either (MSVC, WebAssembly, `--gc mini`).
+
 ## The formatter
 
 `snakehead fmt FILE...` (`compiler/ocaml/src/fmt/`) formats each file in place as `ruff format` does:

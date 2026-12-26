@@ -564,6 +564,7 @@ let own_of_loaded m = match !loaded with
    (build(register=...)), by Python's name: its own definitions and what its imports bind. The program's other modules
    have none ([shown] false). For the image (Vmgen); lifetime: until the next program is loaded. *)
 type export_target = Defined of string * string  (** the C++ module's name, the definition's *) | Module of string
+                   | Unnamed  (** a private name that no test file mentions, in a program built for its tests *)
 type export = { of_module : string; in_cpp : string; shown : bool; binds : (string * export_target * int) list  (** each with the line that binds it *) }
 let exports : export list ref = ref []
 
@@ -1928,7 +1929,8 @@ let numbers_first st =
     end
 
 let is_private_in (u : unit_) n =
-  match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
+  (match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n)
+  && not (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.in_dir u.path))
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)
@@ -1995,7 +1997,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
           else match Hashtbl.find_opt u.names k with
             | Some (Def (m, x), loc) ->
               let v = Hashtbl.find st.units m in
-              if is_private_in v x then begin
+              if is_private_in v x && not (u == root && !Context.test_names <> None) (* (the runner's, which the compiler wrote) *) then begin
                 Syntax.Diag.file := u.display;
                 error loc "%s is private to module %s (it starts with _ or is not in __all__): it is not exported from %s's C++ module"
                   x m m
@@ -3308,6 +3310,8 @@ and load_program_once ~again ~project source : program =
         let shown = in_loaded u.path || registered project.register u in
         let plain n = not (String.exists (fun c -> c = '.' || c = '$') n || String.starts_with ~prefix:"_snk_" n || String.starts_with ~prefix:"_dyncls_" n) in
         let own = Hashtbl.fold (fun n (d : A.stmt) acc -> if plain n && (in_loaded u.path || not (is_private_in u n)) then (n, Defined (u.cname, n), d.sloc.line) :: acc else acc) u.defs [] in
+        let own = if !Context.test_names = None then own
+          else Hashtbl.fold (fun n (d : A.stmt) acc -> if plain n && is_private_in u n then (n, Unnamed, d.sloc.line) :: acc else acc) u.defs own in
         let bound = Hashtbl.fold (fun n (t, (l : A.loc)) acc ->
             if not (plain n) || List.exists (fun (k, _, _) -> k = n) own then acc
             else match t with

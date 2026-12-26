@@ -182,6 +182,8 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--fuzz", "2000", "--corpus", "2", SNAKEHEAD_VM_JIT="1"),
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
+        # the program's tests on the VM, and against its compiled C++
+        py("tests/test_command_test.py"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),

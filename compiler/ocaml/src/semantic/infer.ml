@@ -1036,8 +1036,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         let public n = List.mem n fi.iu.registered in
         if not (String.contains fi.ikey '@')
            && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) then
-          error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
-            fi.iqual;
+          (if !Context.test_names <> None then
+             error fi.iu fi.istmt.sloc "%s is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints" fi.iqual
+           else
+             error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
+               fi.iqual);
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
            && List.mem fi.idef.fname fi.iu.reachable then
           error fi.iu fi.istmt.sloc "%s is never called in the program, which a host or another program may call: its callers are not here, so it needs written hints"

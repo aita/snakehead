@@ -87,6 +87,15 @@ void type_error(std::string_view message)
     if (!raised())
         raise_kind(FaultKind::TypeError, message.data(), message.size());
 }
+// ... for what CPython does and dynamic code does not here: noted in a program that loads modules (`snakehead test` asks)
+void refusal([[maybe_unused]] std::string_view message)
+{
+#if defined(SNAKEHEAD_VM_LOADING)
+    if (!raised())
+        snakehead::loading::note_refused(message);
+#endif
+    type_error(message);
+}
 
 std::string quoted(const Any& a) { return std::string("'") + type_name(a) + "'"; }
 
@@ -1243,7 +1252,7 @@ std::string builtin_names(std::string_view type)
 void attribute_error(const Any& a, std::string_view name)
 {
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
-        return type_error("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
+        return refusal("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] {
         return quoted(a) + " object has no attribute '" + std::string(name) + "'";
     });
@@ -1267,7 +1276,7 @@ void no_item_assignment(const Any& a) { return type_error(quoted(a) + " object d
 void no_slice(const Any& a, SliceUse use, bool keys)
 {
     if (keys)
-        return type_error("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
+        return refusal("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
     if (use == SliceUse::Get)
         return not_subscriptable(a);
     if (use == SliceUse::Set)
@@ -1655,7 +1664,7 @@ Any tuple_any(const list<Any>& l) { return Any::of_object(&tuple_type, l.object(
 
 void not_yet(std::string what)
 {
-    return type_error(std::move(what) + " does not run on the C++ path yet (snakehead vm runs it)");
+    return refusal(std::move(what) + " does not run on the C++ path yet (snakehead vm runs it)");
 }
 
 
@@ -5234,11 +5243,11 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             const Descriptor* t = native_bound(f)->self.type_value();
             if (const Method* const own = m.name == "_make" && namedtuple_of(t) != nullptr ? nullptr : find_member(t, m.name).method; own != nullptr) {   // C.m(o, ...), C a class of the program
                 if (own->class_level)
-                    return type_error("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Any();
+                    return refusal("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Any();
                 if (s.npos == 0)
                     return missing_self(t, m.name), Any();
                 if (!instance_of(args[0], t))
-                    return type_error(type_attr_qualname(t).text() + "." + std::string(m.name) + "() of a '" + type_name(args[0]) + "', which is no object of the class, is not supported in dynamic code yet"), Any();
+                    return refusal(type_attr_qualname(t).text() + "." + std::string(m.name) + "() of a '" + type_name(args[0]) + "', which is no object of the class, is not supported in dynamic code yet"), Any();
                 return call_bound(args[0], own, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
             }
             if (const ClassTable* tuple = m.name == "_make" ? namedtuple_of(t) : nullptr; tuple != nullptr) {
@@ -5472,14 +5481,14 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if (name == "throw") {
             const Any& e = args[0];
             if (e.kind() == Kind::Type)   // (a class written in the call is made an exception by the compiler)
-                return type_error("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Any();
+                return refusal("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Any();
             if (e.object() == nullptr || known(e) || !is_instance(e.object(), &BaseException::descriptor))
                 return type_error("exceptions must be classes or instances deriving from BaseException, not " + std::string(type_name(e))), Any();
             return dyn_iter(self)->throw_in(static_cast<BaseException*>(e.object()));
         }
         if (Any r; n == 1 && dyn_iter(self)->send(args[0], r))
             return raised() ? Any() : r;
-        return raised() ? Any() : (type_error("send() to this generator by dynamic code is not supported yet"), Any());
+        return raised() ? Any() : (refusal("send() to this generator by dynamic code is not supported yet"), Any());
     }
     if (name == "add_note" && n == 1 && is_exception_value(self))
         return add_note_of(self, args[0]), Any();
@@ -6870,7 +6879,7 @@ bool register_class(const ClassTable* t)
 
 void refuse_field_list(std::string_view what)
 {
-    return type_error(std::string(what) + " of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type "
+    return refusal(std::string(what) + " of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type "
                                           "that dynamic code does not make (change it in typed code, or assign a new list)");
 }
 namespace {
@@ -6919,7 +6928,7 @@ void refuse_lent(const LentType* t)
     const std::string what = t->how == Given::Back ? "typed code changes a copy of this list, " + *t->text + ", at the moment"
                              : t->how == Given::Hold ? "typed code reads a copy of this list, " + *t->text + ", at the moment"
                                                      : "typed code holds a copy of this list, " + *t->text + ", which a change would not reach";
-    type_error(what + " (give the variable that hint, or give typed code list(...) of it)");
+    refusal(what + " (give the variable that hint, or give typed code list(...) of it)");
 }
 // The type of the copies of lists of dynamic code, as typed code has them: one for each type of list
 const CopyType* copy_type_of(const Object* list, const std::string& text)
@@ -7017,7 +7026,7 @@ void refuse_copy(const Object* list)
 {
     const std::string what = "typed code made this list, " + static_cast<const CopyType*>(static_cast<const GcType*>(list->type))->text
                              + ", of one of dynamic code, which a change would not reach";
-    type_error(what + " (give the variable that hint, or give typed code list(...) of it)");
+    refusal(what + " (give the variable that hint, or give typed code list(...) of it)");
 }
 bool check_change(const Object* list)
 {
@@ -7032,9 +7041,9 @@ void lend_list(Object* list, const Object* typed, Given how, const char* type, b
         return;
     const LentType* const now = lent(list);
     if (now != nullptr && now->how == Given::Back)
-        return type_error(std::string("a list that typed code changes is given to it twice, as ") + type + " (give one of them list(...) of it)");
+        return refusal(std::string("a list that typed code changes is given to it twice, as ") + type + " (give one of them list(...) of it)");
     if (how == Given::Refuse || (how == Given::Back && (now != nullptr || !same)))
-        return type_error(std::string("typed code changes this list, which it takes as ") + type + ": it would change a copy (give the variable that hint, or give typed code list(...) of it)");
+        return refusal(std::string("typed code changes this list, which it takes as ") + type + ": it would change a copy (give the variable that hint, or give typed code list(...) of it)");
     // (one that threads share too: a change by another thread meanwhile is an error as this one's is)
     if (how == Given::Keep) {
         if (now == nullptr || now->how != Given::Keep)
@@ -7507,6 +7516,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return raise_built(FaultKind::AttributeError, [&] {
                 return "'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
             }), Any();
+#if defined(SNAKEHEAD_VM_LOADING)
+        if (has_table(x[0]) && !raised())   // (CPython's object takes it, but where its class has __slots__)
+            snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + type_name(x[0]) + "', which keeps its attributes in fixed places");
+#endif
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
             return attribute_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
@@ -8236,6 +8249,9 @@ void expected(const Any& a, const char* type)
 {
     if (raised())   // (a is what an operation that raised gave)
         return;
+#if defined(SNAKEHEAD_VM_LOADING)
+    snakehead::loading::note_hint(type, type_name(a));
+#endif
     detail::raise_narrowed_type(detail::NarrowForm::narrowed, nullptr, type, nullptr, 0, type_name(a));
 }
 
