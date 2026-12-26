@@ -148,10 +148,12 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
 CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
+REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_dataclass_attributes.py::generated": REPLACE_OF_ANY,
     "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
     "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
     "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
