@@ -502,6 +502,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
   read-only property too, where CPython has the field. A private method that only Snakehead's own standard library has is no such name.
 
+- **A method by the name of a private method that only Snakehead's own standard library has** (`_index_below` in a class
+  deriving from `random.Random`): it would replace that one, where CPython has nothing to replace. It is an error that says so;
+  give the method another name. A private method that CPython's class has too (`_randbelow`) is overridden as in CPython. The compiler
+  could give the program's method another name in the C++ itself, in a program with such a pair of names: not done.
+
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
   CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and

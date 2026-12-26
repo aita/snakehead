@@ -116,6 +116,7 @@ JOBS = [
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
+        py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
