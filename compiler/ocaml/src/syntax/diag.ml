@@ -135,7 +135,7 @@ let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
       if mode_in !file tag <> Off then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
-        (* (each once: take_warnings) *)
+        (* (each once: given) *)
         warnings := w :: !warnings
       end) fmt
 
@@ -189,13 +189,17 @@ let unused_ignores judged ws =
     List.filter (fun w -> ignored_by w = []) found @ find own found
   end
 
-(* The warnings given, as they are to be shown: each once, in the order of their places *)
-let take_warnings ~judged ~default =
-  let ws = List.rev_map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
+(* The warnings given, each once, the first given first *)
+let given ~default =
   let seen = Hashtbl.create 64 in
-  let ws = List.rev (List.filter (fun w ->
+  List.filter (fun w ->
       let key = (w.wfile, w.wloc, w.wtag, w.what, w.hint, w.once) in
-      not (Hashtbl.mem seen key) && (Hashtbl.replace seen key (); true)) ws) in
+      not (Hashtbl.mem seen key) && (Hashtbl.replace seen key (); true))
+    (List.rev_map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings)
+
+(* The same as they are to be shown: in the order of their places *)
+let take_warnings ~judged ~default =
+  let ws = List.rev (given ~default) in
   (* a copy's (Ast.copied) once, at the place in the file *)
   let ws = List.fold_left (fun acc w ->
       let at = { w with wloc = Ast.written w.wloc } in
