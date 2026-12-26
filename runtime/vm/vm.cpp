@@ -2190,6 +2190,7 @@ void handling_leave(Word prev);
 // x = yield v where x's type (the send type) cannot hold None: TypeError if the generator was
 // resumed with None (SPEC.md 7.4; the C++ path's take_sent), a[0] naming the type
 void check_sent(Word* a);
+Object* copy_gen(Object* gen, Object* like);
 
 // raise e from cause: e (a[0]) with __cause__ (a[1], an exception or None) and __suppress_context__
 Word exception_with_cause(Word* a)
@@ -3476,6 +3477,7 @@ constexpr NativeEntry native_table[] = {
     {"exc.set_suppress", NV(x) snakehead::exception_set_suppress_context(static_cast<BaseException*>(a[0].p), a[1].i != 0); *r = wp(nullptr); NE},
     {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
     {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
+    {"gen.copy", NV(x) *r = wp(copy_gen(static_cast<Object*>(a[0].p), static_cast<Object*>(a[1].p))); NE},
     {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},
     {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
     {"sys.getrecursionlimit", NV(x) *r = wI(snakehead::sys::getrecursionlimit()); NE},
@@ -5677,6 +5679,27 @@ void gen_left(GenObj* g)
 {
     set_handling(g->caller_exc);
     g->caller_exc = nullptr;
+}
+
+// (the native gen.copy) snakehead::copy_generator: a copy of a suspended generator, if the
+// function that made `like` made it too, otherwise null
+Object* copy_gen(Object* gen, Object* like)
+{
+    const auto* g = static_cast<const GenObj*>(gen);
+    if (g->fn != static_cast<const GenObj*>(like)->fn)
+        return nullptr;
+    if (g->state == G_RUNNING) {
+        snakehead::detail::already_executing();
+        return nullptr;
+    }
+    GenObj* const copy = new_gen(g->fn);
+    const auto* from = static_cast<const GenObj*>(gen);
+    std::memcpy(static_cast<void*>(copy->regs()), const_cast<GenObj*>(from)->regs(), from->nregs * sizeof(Word));
+    copy->pc = from->pc;
+    copy->send_reg = from->send_reg;
+    copy->state = from->state;
+    copy->exc = from->exc;
+    return copy;
 }
 
 void check_sent(Word* a)

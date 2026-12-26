@@ -439,6 +439,32 @@ inline StopIteration* stop_iteration(Object* args)
 }
 }  // namespace detail
 
+// A copy of the suspended generator g, which goes on where g is, if the function that made
+// `like` made g too, otherwise null (itertools.tee of an iterator that tee gave). The frame is
+// its fields, and what they refer to is the collector's: the bytes are the copy.
+template <class Y>
+Iterator<Y>* copy_generator(Iterator<Y>* g, Iterator<Y>* like)
+{
+    const GcType* const type = type_of(g)->type;
+    if (type != type_of(like)->type)
+        return nullptr;
+    if (g->state == running_state) {
+        detail::already_executing();
+        return nullptr;
+    }
+#if defined(SNAKEHEAD_THREADS)
+    if (elsewhere(g)) {
+        detail::made_elsewhere(g, false);
+        return nullptr;
+    }
+#endif
+    void* p = allocate(type->size);
+    std::memcpy(p, static_cast<const void*>(g), type->size);
+    auto* copy = static_cast<Iterator<Y>*>(p);
+    detail::adopt(p, copy);
+    return copy;
+}
+
 template <class Y>
 Y next_or_stop(Iterator<Y>* g)
 {
