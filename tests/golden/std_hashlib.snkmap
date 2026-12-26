@@ -195,7 +195,7 @@ file random.impl.cpp ../../stdlib/random.py
 81 594 def _start(self, x: int | None) -> None:
 84 597 def seed(self, a: int | None = None) -> None:
 88 598 _seed(_entropy() if a is None else a)
-89 599 self._gauss_next = None
+89 599 self.gauss_next = None
 93 601 def _next(self) -> u32:
 95 602 return u32(_word())
 99 604 def random(self) -> float:
@@ -203,7 +203,7 @@ file random.impl.cpp ../../stdlib/random.py
 109 99 def __init__(self, x: int | None = None) -> None:
 113 100 self._state: list[u32] = []
 114 101 self._index = 625
-115 102 self._gauss_next: float | None = None
+115 102 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
 116 103 self._start(x)
 120 105 def _start(self, x: int | None) -> None:
 124 106 self.seed(x)
@@ -216,7 +216,7 @@ file random.impl.cpp ../../stdlib/random.py
 138 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
 139 116 break
 142 117 self._init_by_array(key)
-143 118 self._gauss_next = None
+143 118 self.gauss_next = None
 147 120 def _init_by_array(self, key: list[u32]) -> None:
 151 121 mt = [u32(19650218)]
 154 122 for i in range(1, 624):
@@ -483,234 +483,234 @@ file random.impl.cpp ../../stdlib/random.py
 1044 410 break
 1047 411 return mu + z * sigma
 1052 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1056 415 z = self._gauss_next
-1057 416 self._gauss_next = None
-1058 417 if z is None:
-1060 418 x2pi = self.random() * (2.0 * _math.pi)
-1063 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1069 420 z = _math.cos(x2pi) * g2rad
-1072 421 self._gauss_next = _math.sin(x2pi) * g2rad
-1075 422 return mu + z * sigma
-1080 424 def lognormvariate(self, mu: float, sigma: float) -> float:
-1085 426 return _math.exp(self.normalvariate(mu, sigma))
-1092 428 def expovariate(self, lambd: float = 1.0) -> float:
-1097 430 return -_math.log(1.0 - self.random()) / lambd
-1108 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1112 434 twopi = 2.0 * _math.pi
-1113 435 if kappa <= 1e-6:
-1115 436 return twopi * self.random()
-1119 437 s = 0.5 / kappa
-1123 438 r = s + _math.sqrt(1.0 + s * s)
-1126 439 while True:
-1127 440 u1 = self.random()
-1128 441 z = _math.cos(_math.pi * u1)
-1130 442 d = z / (r + z)
-1133 443 u2 = self.random()
-1136 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1142 445 break
-1146 446 q = 1.0 / r
-1150 447 f = (q + z) / (1.0 + q * z)
-1153 448 u3 = self.random()
-1155 449 if u3 > 0.5:
-1157 450 theta = (mu + _math.acos(f)) % twopi
-1163 452 theta = (mu - _math.acos(f)) % twopi
-1168 453 return theta
-1173 455 def gammavariate(self, alpha: float, beta: float) -> float:
-1177 457 if alpha <= 0.0 or beta <= 0.0:
-1179 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1184 459 if alpha > 1.0:
-1185 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1187 461 bbb = alpha - _math.log(4.0)
-1190 462 ccc = alpha + ainv
-1191 463 while True:
-1192 464 u1 = self.random()
-1193 465 if not 1e-7 < u1 < 0.9999999:
-1194 466 continue
-1197 467 u2 = 1.0 - self.random()
-1200 468 v = _math.log(u1 / (1.0 - u1)) / ainv
-1210 469 x = alpha * _math.exp(v)
-1212 470 z = u1 * u1 * u2
-1213 471 r = bbb + ccc * v - x
-1216 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1228 473 return x * beta
-1231 474 elif alpha == 1.0:
-1233 475 return -_math.log(1.0 - self.random()) * beta
-1239 477 while True:
-1240 478 u = self.random()
-1241 479 b = (_math.e + alpha) / _math.e
-1242 480 p = b * u
-1243 481 if p <= 1.0:
-1245 482 x = p ** (1.0 / alpha)
-1252 484 x = -_math.log((b - p) / alpha)
-1260 485 u1 = self.random()
-1261 486 if p > 1.0:
-1264 487 if u1 <= x ** (alpha - 1.0):
-1267 488 break
-1272 489 elif u1 <= _math.exp(-x):
-1274 490 break
-1278 491 return x * beta
-1285 493 def betavariate(self, alpha: float, beta: float) -> float:
-1289 495 y = self.gammavariate(alpha, 1.0)
-1290 496 if y:
-1292 497 return y / (y + self.gammavariate(beta, 1.0))
-1297 498 return 0.0
-1302 500 def paretovariate(self, alpha: float) -> float:
-1307 502 u = 1.0 - self.random()
-1310 503 return float(u ** (-1.0 / alpha))
-1319 505 def weibullvariate(self, alpha: float, beta: float) -> float:
-1324 507 u = 1.0 - self.random()
-1327 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1341 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1346 519 if n < 0:
-1348 520 raise ValueError("n must be non-negative")
-1350 521 if p <= 0.0 or p >= 1.0:
-1351 522 if p == 0.0:
-1352 523 return 0
-1354 524 if p == 1.0:
-1355 525 return n
-1358 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1362 529 if n == 1:
-1364 530 return 1 if self.random() < p else 0
-1368 533 if p > 0.5:
-1370 534 return n - self.binomialvariate(n, 1.0 - p)
-1392 536 if n * p < 10.0:
-1395 538 x = 0
-1396 539 y = 0
-1397 540 c = _math.log2(1.0 - p)
-1399 541 if not c:
-1400 542 return x
-1402 543 while True:
-1403 544 u = self.random()
-1404 545 if u == 0.0:
-1405 546 continue  # Reject case where random() returned 0.0
-1408 547 y += _math.floor(_math.log2(u) / c) + 1
-1415 548 if y > n:
-1416 549 return x
-1418 550 x += 1
-1422 553 setup_complete = False
-1424 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1427 555 b = 1.15 + 2.53 * spq
-1428 556 a = -0.0873 + 0.0248 * b + 0.01 * p
-1430 557 c = n * p + 0.5
-1434 558 vr = 0.92 - 4.2 / b
-1437 559 alpha = 0.0
-1438 560 lpq = 0.0
-1439 561 m = 0
-1440 562 h = 0.0
-1442 564 while True:
-1444 565 u = self.random()
-1445 566 u -= 0.5
-1446 567 us = 0.5 - _math.fabs(u)
-1448 568 k = _math.floor((2.0 * a / us + b) * u + c)
-1453 569 if k < 0 or k > n:
-1454 570 continue
-1456 571 v = self.random()
-1458 575 if us >= 0.07 and v <= vr:
-1459 576 return k
-1462 578 if not setup_complete:
-1464 579 alpha = (2.83 + 5.1 / b) * spq
-1468 580 lpq = _math.log(p / (1.0 - p))
-1474 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1479 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1486 583 setup_complete = True  # Only needs to be done once
-1490 586 v *= alpha / (a / (us * us) + b)
-1498 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1510 588 return k
-1522 77 def _seed(n: int, /) -> None: ...
-1533 81 def random() -> float:
-1543 87 def _word() -> int: ...
-1550 91 def _entropy() -> int:
-1560 57 import math as _math
-1565 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1569 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1573 607 _inst: _Shared = _Shared()
-1580 57 import math as _math
+1056 415 held = self.gauss_next
+1057 416 self.gauss_next = None
+1058 417 if held is not None:
+1060 418 return mu + narrow(float, held) * sigma
+1064 419 x2pi = self.random() * (2.0 * _math.pi)
+1067 420 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1073 421 self.gauss_next = _math.sin(x2pi) * g2rad
+1076 422 return mu + _math.cos(x2pi) * g2rad * sigma
+1082 424 def lognormvariate(self, mu: float, sigma: float) -> float:
+1087 426 return _math.exp(self.normalvariate(mu, sigma))
+1094 428 def expovariate(self, lambd: float = 1.0) -> float:
+1099 430 return -_math.log(1.0 - self.random()) / lambd
+1110 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1114 434 twopi = 2.0 * _math.pi
+1115 435 if kappa <= 1e-6:
+1117 436 return twopi * self.random()
+1121 437 s = 0.5 / kappa
+1125 438 r = s + _math.sqrt(1.0 + s * s)
+1128 439 while True:
+1129 440 u1 = self.random()
+1130 441 z = _math.cos(_math.pi * u1)
+1132 442 d = z / (r + z)
+1135 443 u2 = self.random()
+1138 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1144 445 break
+1148 446 q = 1.0 / r
+1152 447 f = (q + z) / (1.0 + q * z)
+1155 448 u3 = self.random()
+1157 449 if u3 > 0.5:
+1159 450 theta = (mu + _math.acos(f)) % twopi
+1165 452 theta = (mu - _math.acos(f)) % twopi
+1170 453 return theta
+1175 455 def gammavariate(self, alpha: float, beta: float) -> float:
+1179 457 if alpha <= 0.0 or beta <= 0.0:
+1181 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1186 459 if alpha > 1.0:
+1187 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1189 461 bbb = alpha - _math.log(4.0)
+1192 462 ccc = alpha + ainv
+1193 463 while True:
+1194 464 u1 = self.random()
+1195 465 if not 1e-7 < u1 < 0.9999999:
+1196 466 continue
+1199 467 u2 = 1.0 - self.random()
+1202 468 v = _math.log(u1 / (1.0 - u1)) / ainv
+1212 469 x = alpha * _math.exp(v)
+1214 470 z = u1 * u1 * u2
+1215 471 r = bbb + ccc * v - x
+1218 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1230 473 return x * beta
+1233 474 elif alpha == 1.0:
+1235 475 return -_math.log(1.0 - self.random()) * beta
+1241 477 while True:
+1242 478 u = self.random()
+1243 479 b = (_math.e + alpha) / _math.e
+1244 480 p = b * u
+1245 481 if p <= 1.0:
+1247 482 x = p ** (1.0 / alpha)
+1254 484 x = -_math.log((b - p) / alpha)
+1262 485 u1 = self.random()
+1263 486 if p > 1.0:
+1266 487 if u1 <= x ** (alpha - 1.0):
+1269 488 break
+1274 489 elif u1 <= _math.exp(-x):
+1276 490 break
+1280 491 return x * beta
+1287 493 def betavariate(self, alpha: float, beta: float) -> float:
+1291 495 y = self.gammavariate(alpha, 1.0)
+1292 496 if y:
+1294 497 return y / (y + self.gammavariate(beta, 1.0))
+1299 498 return 0.0
+1304 500 def paretovariate(self, alpha: float) -> float:
+1309 502 u = 1.0 - self.random()
+1312 503 return float(u ** (-1.0 / alpha))
+1321 505 def weibullvariate(self, alpha: float, beta: float) -> float:
+1326 507 u = 1.0 - self.random()
+1329 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1343 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1348 519 if n < 0:
+1350 520 raise ValueError("n must be non-negative")
+1352 521 if p <= 0.0 or p >= 1.0:
+1353 522 if p == 0.0:
+1354 523 return 0
+1356 524 if p == 1.0:
+1357 525 return n
+1360 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1364 529 if n == 1:
+1366 530 return 1 if self.random() < p else 0
+1370 533 if p > 0.5:
+1372 534 return n - self.binomialvariate(n, 1.0 - p)
+1394 536 if n * p < 10.0:
+1397 538 x = 0
+1398 539 y = 0
+1399 540 c = _math.log2(1.0 - p)
+1401 541 if not c:
+1402 542 return x
+1404 543 while True:
+1405 544 u = self.random()
+1406 545 if u == 0.0:
+1407 546 continue  # Reject case where random() returned 0.0
+1410 547 y += _math.floor(_math.log2(u) / c) + 1
+1417 548 if y > n:
+1418 549 return x
+1420 550 x += 1
+1424 553 setup_complete = False
+1426 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1429 555 b = 1.15 + 2.53 * spq
+1430 556 a = -0.0873 + 0.0248 * b + 0.01 * p
+1432 557 c = n * p + 0.5
+1436 558 vr = 0.92 - 4.2 / b
+1439 559 alpha = 0.0
+1440 560 lpq = 0.0
+1441 561 m = 0
+1442 562 h = 0.0
+1444 564 while True:
+1446 565 u = self.random()
+1447 566 u -= 0.5
+1448 567 us = 0.5 - _math.fabs(u)
+1450 568 k = _math.floor((2.0 * a / us + b) * u + c)
+1455 569 if k < 0 or k > n:
+1456 570 continue
+1458 571 v = self.random()
+1460 575 if us >= 0.07 and v <= vr:
+1461 576 return k
+1464 578 if not setup_complete:
+1466 579 alpha = (2.83 + 5.1 / b) * spq
+1470 580 lpq = _math.log(p / (1.0 - p))
+1476 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1481 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1488 583 setup_complete = True  # Only needs to be done once
+1492 586 v *= alpha / (a / (us * us) + b)
+1500 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1512 588 return k
+1524 77 def _seed(n: int, /) -> None: ...
+1535 81 def random() -> float:
+1545 87 def _word() -> int: ...
+1552 91 def _entropy() -> int:
+1562 57 import math as _math
+1567 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1571 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1575 607 _inst: _Shared = _Shared()
+1582 57 import math as _math
 file std_hashlib.cppm std_hashlib.py
 file std_hashlib.impl.cpp std_hashlib.py
 28 7 def main() -> None:
-60 8 rng = random.Random(3)
-62 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
-79 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-142 11 for name in names:
-144 12 whole = hashlib.new(name)
-146 13 print(name, whole.name, whole.digest_size, whole.block_size)
-147 14 for text in texts:
-149 15 print(hashlib.new(name, text).hexdigest())
-154 16 whole.update(text)
-155 17 before = whole.copy()
-156 18 whole.update(b"more")
-159 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
-177 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
-192 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
-203 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-222 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
-244 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
-262 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
-275 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
-290 27 big = b"0123456789abcdef" * 70000
-292 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
-305 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
-313 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
-320 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
-325 35 print(s.name, s.digest_size, s.hexdigest())
-329 36 for size in (1, 32, 64):
-333 37 print(hashlib.blake2b(digest_size=size).hexdigest())
-343 39 for name in names[:10]:
-349 40 for rounds in (1, 2, 50):
-355 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
-f 29 373 7 main
-376 44 def errors() -> None:
-380 45 for turn in range(21):
-383 46 try:
-384 47 if turn == 0:
-385 48 hashlib.new("nope")
-386 49 elif turn == 1:
-387 50 hashlib.new("Sha3_256")
-388 51 elif turn == 2:
-389 52 hashlib.blake2b(digest_size=0)
-392 53 elif turn == 3:
-393 54 hashlib.blake2s(digest_size=33)
-396 55 elif turn == 4:
-397 56 hashlib.blake2b(key=b"x" * 65)
-400 57 elif turn == 5:
-401 58 hashlib.blake2b(salt=b"x" * 17)
-404 59 elif turn == 6:
-405 60 hashlib.blake2s(person=b"x" * 9)
-408 61 elif turn == 7:
-409 62 hashlib.blake2b(fanout=256)
-412 63 elif turn == 8:
-413 64 hashlib.blake2b(depth=0)
-416 65 elif turn == 9:
-417 66 hashlib.blake2b(leaf_size=2**32)
-420 67 elif turn == 10:
-421 68 hashlib.blake2s(node_offset=2**48)
-424 69 elif turn == 11:
-425 70 hashlib.blake2b(node_depth=256)
-428 71 elif turn == 12:
-429 72 hashlib.blake2b(inner_size=65)
-432 73 elif turn == 13:
-433 74 hashlib.blake2b(node_offset=-1)
-436 75 elif turn == 14:
-437 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
-439 77 elif turn == 15:
-440 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
-442 79 elif turn == 16:
-443 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
-446 81 elif turn == 17:
-447 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
-454 83 elif turn == 18:
-455 84 hashlib.blake2b(leaf_size=-1)
-458 85 elif turn == 19:
-459 86 hashlib.blake2s(key=b"x" * 33)
-463 88 hashlib.blake2s(inner_size=-1)
-467 89 print(turn, "no error")
-l 384 468
-471 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
-l 469 480
-f 377 483 44 errors
-486 3 import hashlib
-491 4 import random
-493 95 main()
-494 96 errors()
-f 487 495 1 <module>
-499 3 import hashlib
+62 8 rng = random.Random(3)
+64 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
+81 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+144 11 for name in names:
+146 12 whole = hashlib.new(name)
+148 13 print(name, whole.name, whole.digest_size, whole.block_size)
+149 14 for text in texts:
+151 15 print(hashlib.new(name, text).hexdigest())
+156 16 whole.update(text)
+157 17 before = whole.copy()
+158 18 whole.update(b"more")
+161 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
+179 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
+194 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
+205 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
+224 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
+246 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
+264 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
+277 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
+292 27 big = b"0123456789abcdef" * 70000
+294 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
+307 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
+315 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
+322 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
+327 35 print(s.name, s.digest_size, s.hexdigest())
+331 36 for size in (1, 32, 64):
+335 37 print(hashlib.blake2b(digest_size=size).hexdigest())
+345 39 for name in names[:10]:
+351 40 for rounds in (1, 2, 50):
+357 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
+f 29 375 7 main
+378 44 def errors() -> None:
+382 45 for turn in range(21):
+385 46 try:
+386 47 if turn == 0:
+387 48 hashlib.new("nope")
+388 49 elif turn == 1:
+389 50 hashlib.new("Sha3_256")
+390 51 elif turn == 2:
+391 52 hashlib.blake2b(digest_size=0)
+394 53 elif turn == 3:
+395 54 hashlib.blake2s(digest_size=33)
+398 55 elif turn == 4:
+399 56 hashlib.blake2b(key=b"x" * 65)
+402 57 elif turn == 5:
+403 58 hashlib.blake2b(salt=b"x" * 17)
+406 59 elif turn == 6:
+407 60 hashlib.blake2s(person=b"x" * 9)
+410 61 elif turn == 7:
+411 62 hashlib.blake2b(fanout=256)
+414 63 elif turn == 8:
+415 64 hashlib.blake2b(depth=0)
+418 65 elif turn == 9:
+419 66 hashlib.blake2b(leaf_size=2**32)
+422 67 elif turn == 10:
+423 68 hashlib.blake2s(node_offset=2**48)
+426 69 elif turn == 11:
+427 70 hashlib.blake2b(node_depth=256)
+430 71 elif turn == 12:
+431 72 hashlib.blake2b(inner_size=65)
+434 73 elif turn == 13:
+435 74 hashlib.blake2b(node_offset=-1)
+438 75 elif turn == 14:
+439 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
+441 77 elif turn == 15:
+442 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
+444 79 elif turn == 16:
+445 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
+448 81 elif turn == 17:
+449 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
+456 83 elif turn == 18:
+457 84 hashlib.blake2b(leaf_size=-1)
+460 85 elif turn == 19:
+461 86 hashlib.blake2s(key=b"x" * 33)
+465 88 hashlib.blake2s(inner_size=-1)
+469 89 print(turn, "no error")
+l 386 470
+473 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
+l 471 482
+f 379 485 44 errors
+488 3 import hashlib
+493 4 import random
+495 95 main()
+496 96 errors()
+f 489 497 1 <module>
+501 3 import hashlib

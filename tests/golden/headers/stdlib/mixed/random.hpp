@@ -71,7 +71,7 @@
 namespace snk::random {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Object, py::Optional, py::bytes, py::list, py::none;
+using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::bytes, py::list, py::none;
 
 inline constexpr double RECIP_BPF_ = 1.0 / 9007199254740992.0;
 
@@ -82,7 +82,7 @@ struct Random : Object {
     static const py::Descriptor descriptor;
     list<std::uint32_t> _state{};
     Int _index{};
-    Optional<double> _gauss_next{};
+    Any gauss_next{};
 
     SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
 

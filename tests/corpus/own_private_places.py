@@ -56,8 +56,7 @@ def main() -> None:
     ask(d)
     ask(random.Random(1))
     for k, v in vars(d).items():
-        if k != "gauss_next":  # (which ours has not)
-            print(k)
+        print(k)
 
 
 main()

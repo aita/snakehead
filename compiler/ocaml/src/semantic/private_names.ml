@@ -251,10 +251,10 @@ let names = [
     "_queue _ready"));
   (("random", "Random"),
    ("_bytes_of_words _index_below _init_by_array _next _sample_indices _start _step_below _weighted",
-    "_gauss_next _index _state"));
+    "_index _state"));
   (("random", "_Shared"),
    ("_bytes_of_words _index_below _init_by_array _next _randbelow _sample_indices _start _step_below _weighted",
-    "_gauss_next _index _state"));
+    "_index _state"));
   (("re", "Match"),
    ("_expand _from _index _mark _part _several _to _whole",
     "_begin _count _end _mark0 _mark1 _mark2 _mark3 _marks _start"));

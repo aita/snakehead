@@ -9,7 +9,7 @@ def _entropy() -> int: may allocate
 class Random: heap
   field _state: list[u32]
   field _index: int
-  field _gauss_next: float | None
+  field gauss_next: Any
   def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
@@ -33,7 +33,7 @@ class Random: heap
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
-  def gauss(mu: float, sigma: float) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
   def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
   def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
   def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -48,4 +48,4 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 111b5c8e199ac6712ef73875b8f803ba
+cpp-interface 2107a125bc0a138bd4027ecee8dd701f

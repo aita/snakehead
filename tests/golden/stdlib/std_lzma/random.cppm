@@ -87,7 +87,7 @@ struct Random : Object {
     static const py::Descriptor descriptor;
     list<std::uint32_t> _state{};
     Int _index{};
-    Optional<double> _gauss_next{};
+    Any gauss_next{};
 
     SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
 
@@ -363,6 +363,10 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Random for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Random_fields_[] = {
+    py::dyn::any_field("gauss_next",
+        [](Object* o) -> Any* { return &static_cast<Random*>(o)->gauss_next; }),
+};
 inline const py::dyn::Param snk_dyn_Random_params0_[] = {{"x", 0, true}};
 inline const py::dyn::Param snk_dyn_Random_params1_[] = {{"a", 0, true}};
 inline const py::dyn::Param snk_dyn_Random_params3_[] = {{"k", 0, false}};
@@ -523,7 +527,7 @@ inline const py::dyn::Method snk_dyn_Random_methods_[] = {
         return py::box(static_cast<Random*>(o)->binomialvariate(a0_, a1_)); }},
 };
 inline const py::dyn::Param snk_dyn_Random_init_[] = {{"x", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Random_{&Random::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Random_{&Random::descriptor, snk_dyn_Random_fields_, 1,
         snk_dyn_Random_methods_, 24, nullptr, 0, nullptr, snk_dyn_Random_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])

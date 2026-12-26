@@ -2041,6 +2041,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/corpus/own_private_names.py::shape": NARROWED_UNIONS,
     "tests/corpus/own_private_places_dynamic.py::D.__init__": DYNAMIC_MODULE,
     "tests/corpus/own_private_places_dynamic.py::Outer._index.__init__": DYNAMIC_MODULE,
+    "tests/corpus/stored_names_std.py::H.handle_starttag": DYNAMIC_MODULE,
     "tests/corpus/own_private_places.py::read": BY_DESIGN_PROTOCOL,
     "tests/corpus/own_private_places.py::write": BY_DESIGN_PROTOCOL,
     "tests/corpus/own_private_names_threads.py::Numbers._put": "a method that only the library calls (queue.Queue.put) is not inferred",

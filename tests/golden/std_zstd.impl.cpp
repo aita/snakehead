@@ -137,7 +137,7 @@ void dictionaries(::snk::random::Random* rng)
             comp.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2);
         }
     }
-            SNK_DROP(rng, words);
+            SNK_DROP(words);
     list<bytes> samples = comp;  SNK_KEEP(samples); SNK_DROP(comp);
     ::snk::_zstd::ZstdDict* trained = ::snk::_zstd::train_dict(py::iter_list(samples), 2000);
             SNK_KEEP(trained); SNK_CHECK_GC(30);
@@ -282,7 +282,8 @@ void dictionaries(::snk::random::Random* rng)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
+    SNK_ROOTS_GROUPS(((py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
             (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj,
             (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_1,
             (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_2,
@@ -304,10 +305,12 @@ void main()
             (bytes) tmp_4, (bytes) tmp_5, (bytes) decompress_8, (py::shadow::ErasedWide) held_4,
             (dict<Int, Int>) given, (py::shadow::ErasedWide) held_5,
             (::snk::_zstd::CompressionParameter) p, (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
-            (list<str>) comp_3, (py::shadow::ErasedWide) held_6, (::snk::_zstd::Strategy) s),
-            ((dict<Int, Int>) small, (bytes) big, (Any) wrong, (bytes) decompress_9,
-            (bytes) compress_3, (bytes) flush_5, (str) print_arg1_3, (str) tmp_6));
+            (list<str>) comp_3, (py::shadow::ErasedWide) held_6),
+            ((::snk::_zstd::Strategy) s, (dict<Int, Int>) small, (bytes) big, (Any) wrong,
+            (bytes) decompress_9, (bytes) compress_3, (bytes) flush_5, (str) print_arg1_3,
+            (str) tmp_6));
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
     py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj;  SNK_KEEP(zstddecompressor_obj);
     py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj_1;
@@ -319,8 +322,8 @@ void main()
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj_1;  SNK_KEEP(zstdcompressor_obj_1);
     py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj_4;
             SNK_KEEP(zstddecompressor_obj_4);
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 13});  SNK_KEEP(rng); SNK_CHECK_GC(76);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 13});
+            SNK_KEEP(rng); SNK_CHECK_GC(76);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L78: noise = bytes([rng.randrange(256) for _ in range(6000)])
@@ -570,7 +573,7 @@ void main()
         }
     }
     py::print(snk_u_5, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(119);
-    std_zstd::dictionaries(rng);  SNK_DROP(rng); SNK_CHECK(120);
+    std_zstd::dictionaries(rng);  SNK_CHECK(120);
 
     dict<Int, Int> small = dict<Int, Int>{
             {enum_value_(::snk::_zstd::DecompressionParameter::window_log_max), 10}};

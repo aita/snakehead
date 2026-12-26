@@ -591,6 +591,8 @@ What follows is the full rules.
   a class whose member of that name comes from a class above it where the name is CPython's too, or a host's, finds that one (`Hir.member_of`).
   Our private members are not there for a program: `random.Random()._index` is "has no attribute" in typed code and an `AttributeError`
   in dynamic code, `hasattr()` and `getattr()` with a constant name and a format field see none, and `vars()` leaves them out.
+  The standard library's own code always reaches them: a program that stores a name made as it runs (`setattr(x, name, v)`) may store any name,
+  but never one of these, since what it stores by such a name is a member of its own (`Types.own_value_over`, `tests/corpus/stored_names_std.py`).
   One is still seen: of a `GzipFile` in dynamic code, compiled to C++, `hasattr(f, "_fp")` is True, since our `LZMAFile` and `BZ2File`, which
   have a `_fp` in CPython too, keep it in the same base class. But eight that the compiler writes into a program's own code can still be read in typed code, by a program that
   names them: `_as_dict`, `_shown`, `_whole`, `_several`, `_findall_texts`, `_findall_groups`, `_split_texts` and `_taken`.

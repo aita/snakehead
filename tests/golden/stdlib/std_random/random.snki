@@ -9,7 +9,7 @@ def _entropy() -> int: may allocate
 class Random: heap
   field _state: list[u32]
   field _index: int
-  field _gauss_next: float | None
+  field gauss_next: Any
   def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
@@ -33,7 +33,7 @@ class Random: heap
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
-  def gauss(mu: float, sigma: float) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
   def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
   def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
   def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -59,7 +59,7 @@ def choices[T](population: list[T], weights: Iterator[float] | None, cum_weights
 def uniform(a: float, b: float) -> float: noalloc
 def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
 def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
-def gauss(mu: float, sigma: float) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
 def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
 def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
 def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -69,4 +69,4 @@ def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, Z
 def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
 def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 085f4d65864af4cb83ccb747d2e21182
+cpp-interface 2dd0272aa793189f50ad9a9877ece873

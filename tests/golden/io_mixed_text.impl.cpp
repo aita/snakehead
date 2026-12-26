@@ -35,15 +35,17 @@ constexpr const char* snk_file_ = "io_mixed_text.py";
 void mixed(Int size, Optional<str> newline, str encoding, Int seed)
 {
     SNK_DEF("mixed", 12, void);
-    SNK_ROOTS(size, newline, encoding, seed, (::snk::random::Random*) rng,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) w, (list<str>) seen,
-            (list<Int>) places, (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f,
-            (Int) op, (Int) n, (str) got, (Int) tmp_3, (bytes) data,
-            (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) b, (str) snk_u,
-            (bytes) tmp_5, (Int) crc32_1, (Int) snk_u_1);
+    SNK_ROOTS(size, newline, encoding, seed, (py::stack<::snk::random::Random>) random_obj,
+            (::snk::random::Random*) rng, (::snk::io::TextIOWrapper*) tmp_1,
+            (::snk::io::TextIOWrapper*) w, (list<str>) seen, (list<Int>) places,
+            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f, (Int) op, (Int) n,
+            (str) got, (Int) tmp_3, (bytes) data, (::snk::io::BufferedReader*) tmp_4,
+            (::snk::io::BufferedReader*) b, (str) snk_u, (bytes) tmp_5, (Int) crc32_1,
+            (Int) snk_u_1);
 
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, seed});  SNK_KEEP(rng); SNK_CHECK_GC(13);
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
+            SNK_KEEP(rng); SNK_CHECK_GC(13);
     // L14: with open(PATH, "w", encoding=encoding, newline="") as w:
     //          for _ in range(40):
     //              w.write(rng.choice(TEXT))
@@ -160,7 +162,7 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
         // L43: seen.append(f.read())
         str read_2 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(43);
         seen.append(read_2);
-    } SNK_END_WITH  SNK_DROP(places, rng); SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(places); SNK_PASS();
     bytes data;  SNK_KEEP(data);
     // L44: with open(PATH, "rb") as b:
     //          data = b.read()
