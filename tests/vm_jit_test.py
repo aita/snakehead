@@ -513,6 +513,147 @@ def below_and_above(snakehead: Path, shvm: Path, out: Path, seeds: int) -> int:
     return failures
 
 
+# One instruction for objects of one class, of two, of four and of seven, in turn: a cell holds four
+CLASSES = """# snakehead: dynamic
+class Base:
+    def __init__(self, k):
+        self.k = k
+        self.last = None
+        if k % 2 == 0:
+            self.maybe = k
+
+    def m(self, a):
+        return self.k + a
+
+
+class A(Base):
+    def __init__(self, k):
+        self.other = 1
+        self.late = k
+        Base.__init__(self, k)
+
+    def m(self, a):
+        return self.k - a
+
+
+class B(A):
+    def m(self, a):
+        return (self.k, a)
+
+
+class C(Base):
+    def __init__(self, k):
+        self.p = self.q = 0
+        self.k = str(k)
+        self.last = k
+
+    def m(self, a):
+        return self.k * 2
+
+    def later(self):
+        return self.maybe
+
+
+class D(C):
+    maybe = "of the class"
+
+
+class E:
+    def __init__(self, k):
+        self.last = k
+
+    @property
+    def k(self):
+        return "k of E"
+
+    def m(self, a):
+        return self.last
+
+
+class F(Base):
+    def m(self, a, b=5):
+        return a * b
+
+
+def get(o):
+    return o.k
+
+
+def put(o, v):
+    o.last = v
+    return o.last
+
+
+def call(o, v):
+    return o.m(v)
+
+
+def unset(o):
+    try:
+        return o.maybe
+    except AttributeError as e:
+        return str(e)
+
+
+def bump(o):
+    o.maybe = 7
+
+
+def rounds(classes, n):
+    objects = [c(i) for i in range(3) for c in classes]
+    seen = {}
+    for i in range(n):
+        o = objects[i % len(objects)]
+        r = (get(o), put(o, i % 5), call(o, 3), unset(o))
+        if i % 50 == 49:
+            bump(o)
+        key = f"{type(o).__name__} {r}"
+        seen[key] = seen.get(key, 0) + 1
+    return sorted(seen.items())
+
+
+"""
+
+
+def classes(snakehead: Path, shvm: Path, out: Path) -> int:
+    """An instruction that meets several classes answers as CPython; one that meets four asks the VM for each class
+    a few times, not at each round."""
+    failures = 0
+    runs = "ALL = [Base, A, B, C, D, E, F]\nfor k in (1, 2, 4, 7, 3, 7):\n    for at in range(0, 7, 2):\n        print(rounds((ALL + ALL)[at:at + k], 300))\n"
+    # (a method hidden by an object's own attribute, once compiled code calls it)
+    hidden = "x = A(4)\nx.m = lambda a: 'its own'\nprint([call(o, 1) for o in (Base(1), x, A(4), B(2), C(1), x)])\nprint(rounds(ALL[:4], 100))\n"
+    kept = "for c in (Base, A, B, C):\n    print(get(c(2)))\nprint(len(rounds([Base, A, B, C], ROUNDS)))\n"
+    # (every attribute set from the start, none of the class: what a cell can hold)
+    steady = CLASSES.replace("if k % 2 == 0:\n            self.maybe", "self.maybe").replace("self.last = k\n", "self.last = self.maybe = k\n").replace('maybe = "of the class"', "pass")
+    for name, text, modes in (("classes", CLASSES + runs + hidden, ("1", "2", "50", "off")),
+                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",))):
+        src, image = out / f"{name}.py", out / f"{name}.shbc"
+        src.write_text(text, encoding="utf-8")
+        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        if c.returncode != 0:
+            print(f"FAIL {name}: does not compile\n{c.stderr[-2000:]}")
+            failures += 1
+            continue
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
+        for mode in modes:
+            vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_VM_JIT": mode}, timeout=300)
+            why = "" if vm.stdout == py.stdout and vm.returncode == py.returncode else f"exit {vm.returncode}, CPython {py.returncode} {py.stderr[-300:]}{vm.stderr[-300:]}"
+            if not why and mode.startswith("stats"):
+                asked = re.search(r"the cells asked for (\d+)", vm.stderr)
+                if asked is None or int(asked[1]) > 1000:
+                    why = f"the cells asked for {asked and asked[1]} times in 40000 rounds"
+            if why:
+                failures += 1
+                print(f"FAIL {name}, {mode}: {why}")
+                for x, y in zip(py.stdout.splitlines(), vm.stdout.splitlines()):
+                    if x != y:
+                        print(f"  CPython {x[:300]}\n  the VM  {y[:300]}")
+                        break
+    if failures == 0:
+        print("ok   several classes at one instruction")
+    return failures
+
+
 def redefined(snakehead: Path, shvm: Path) -> int:
     """A REPL that defines a function, its caller's callee and a class 60 times: the answers of an
     interpreting one, and the code of what was defined before given back."""
@@ -734,6 +875,221 @@ def shifts(n):
 
 
 '''
+# The same of code with hints, which has instructions of its own for lists, dicts, strs, tuples and calls by their types
+TYPED_LOOPS = '''
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass
+class Vec:
+    x: float
+    y: float
+
+    def dot(self, o: "Vec") -> float:
+        return self.x * o.x + self.y * o.y
+
+
+class Shape:
+    def __init__(self, k: int) -> None:
+        self.k = k
+        self.next: Shape | None = None
+        self.extra = k
+
+    def area(self) -> int:
+        return self.k
+
+
+class Square(Shape):
+    def area(self) -> int:
+        return self.k * self.k
+
+
+class Sized(Protocol):
+    def area(self) -> int: ...
+
+
+def measured(s: Sized) -> int:
+    return s.area()
+
+
+def ints(n: int) -> int:
+    t = 1
+    for i in range(1, n):
+        t = (t * 31 + i // 3 - i % 7) & 0xFFFFF
+        t ^= (i << 3) | (t >> 2)
+        t += abs(-i) + max(i, 5) - min(i, t) + ~i + (2 ** (i % 5))
+        if t == i or t >= 1 << 40:
+            t -= 1
+    return t
+
+
+def floats(n: int) -> str:
+    x = 0.5
+    k = 0
+    for i in range(n):
+        x = x * 1.01 + i / 3 - float(i) * 0.25 + abs(-x) ** 0.5
+        x = x % 100.0 + x // 50.0
+        if x > i or i == x:
+            k += int(x)
+    return f"{x:.6f} {k}"
+
+
+def lists(n: int) -> int:
+    xs = [0] * 16
+    fs = [0.5] * 16
+    bs = [False] * 16
+    ss = ["a", "b", "c"]
+    vs = [Vec(1.0, 2.0), Vec(0.5, 0.25)]
+    t = 0
+    for i in range(n):
+        xs[i % 16] += i
+        fs[i % 16] += 0.5
+        bs[i % 16] = not bs[i % 16]
+        ss[i % 3] = ss[(i + 1) % 3]
+        vs[i % 2] = vs[(i + 1) % 2]
+        if bs[i % 16] and ss[i % 3] == "b" and i in xs:
+            t += len(xs) + xs.index(xs[3]) + xs.count(1)
+        t += xs[-1 - i % 16] + int(fs[i % 16]) + int(vs[i % 2].x)
+    return t
+
+
+def grown(n: int) -> int:
+    xs: list[int] = []
+    fs: list[float] = []
+    bs: list[bool] = []
+    ss: list[str] = []
+    for i in range(n):
+        xs.append(i)
+        fs.append(i * 0.5)
+        bs.append(i % 3 == 0)
+        ss.append("s")
+    return sum(xs) + len(fs) + len(bs) + len(ss)
+
+
+def sliced(n: int) -> int:
+    xs = list(range(20))
+    s = "abcdefghij"
+    t = 0
+    for i in range(n):
+        t += len(xs[i % 5 : 10]) + xs[2:9][3] + len(s[i % 4 : 8])
+        xs[0], xs[1] = xs[1], xs[0]
+    return t
+
+
+def dicts(n: int) -> int:
+    d: dict[str, int] = {}
+    e: dict[int, float] = {}
+    names = ["a", "bb", "ccc", "dd"]
+    t = 0
+    for i in range(n):
+        d[names[i % 4]] = d.get(names[i % 4], 0) + 1
+        e[i % 50] = i * 0.5
+        if names[i % 3] in d and i % 50 in e:
+            t += d[names[i % 3]] + len(d) + int(e[i % 50])
+        if i % 9 == 0:
+            del d[names[i % 4]]
+        for k in d:
+            t += len(k)
+        for _, v in d.items():
+            t += v
+    return t
+
+
+def strs(n: int) -> int:
+    t = 0
+    words = ["x", "yy", "x9"]
+    for i in range(n):
+        s = words[i % 3] + str(i)
+        if s[0] == "x" and "9" in s and s != "x9":
+            t += len(s) + int(s[1:]) + ord(s[1])
+        if s < words[1] or repr(s) >= "z":
+            t += len(f"{i}:{s}" * 2) + int("15")
+    return t
+
+
+def tuples(n: int) -> int:
+    pairs = [(i, str(i)) for i in range(10)]
+    t = 0
+    for i in range(n):
+        a, b = pairs[i % 10]
+        t += a + len(b)
+        if (a, b) < (5, "z") or (a, b) == pairs[2]:
+            t += 1
+    return t
+
+
+def objects(n: int) -> int:
+    items = [Shape(1), Square(2), Shape(3)]
+    t = 0
+    for i in range(n):
+        o = items[i % 3]
+        o.next = items[(i + 1) % 3]
+        t += o.area() + measured(o)
+        if o.next is not None:
+            t += o.next.k
+        if o.k % 2:
+            t += o.extra
+            o.extra = i % 5
+        if isinstance(o, Square) or o is items[0]:
+            t -= 1
+    return t
+
+
+def values(n: int) -> float:
+    v = Vec(1.0, 2.0)
+    for i in range(n):
+        v = Vec(v.y, i % 3)
+        v.x += v.dot(Vec(0.5, 0.5))
+        if v == Vec(1.0, 2.0):
+            v.y -= 1
+    return v.x + v.y
+
+
+def called(n: int) -> int:
+    k = 3
+    fs: list[Callable[[int], int]] = [lambda x: -x, lambda x: x + k]
+    t = 0
+    for i in range(n):
+        t += fs[1](i) - fs[1](k)
+    return t
+
+
+def countdown(n: int) -> Iterator[int]:
+    while n > 0:
+        yield n
+        n -= 1
+
+
+def generated(n: int) -> int:
+    t = 0
+    for x in countdown(n):
+        t += x
+    for i in range(n, 0, -1):
+        t -= i
+    return t + sum(x for x in countdown(n) if x % 2)
+
+
+def optional(n: int) -> int:
+    t = 0
+    last: int | None = None
+    either: int | str = 0
+    anything: object = 1
+    for i in range(n):
+        if last is not None and last != i:
+            t += last
+        last = None if i % 3 == 0 else i
+        either = str(i) if i % 2 else i
+        if isinstance(either, int):
+            t += either
+        anything = i * 0.5 if i % 5 else i
+        if isinstance(anything, float):
+            t += int(anything)
+    return t
+
+
+'''
 # The instructions at which a loop's compiled code may be left again and again: the collector's step and an interrupt are the
 # interpreter's (RET, RET0, LOOP, FORLT, FORGT)
 OFTEN = {"RET", "RET0", "LOOP", "FORLT", "FORGT"}
@@ -753,13 +1109,15 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
     if none != NOT_COMPILED:
         failures += 1
         print(f"FAIL instructions the JIT has nothing for: {sorted(none)}, expected {sorted(NOT_COMPILED)}")
-    loops = re.findall(r"^def (\w+)\(n\):", LOOPS, flags=re.M)
-    loops.remove("countdown")
+    loops = [(LOOPS, loop) for loop in re.findall(r"^def (\w+)\(n\):", LOOPS, flags=re.M) if loop != "countdown"]
+    loops += [(TYPED_LOOPS, loop) for loop in re.findall(r"^def (\w+)\(n: int\)", TYPED_LOOPS, flags=re.M) if loop != "countdown"]
     rounds = 6000
 
-    def one(loop: str) -> str:
-        src, image = out / f"loop_{loop}.py", out / f"loop_{loop}.shbc"
-        src.write_text(f"# snakehead: dynamic\n{LOOPS}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
+    def one(which: tuple[str, str]) -> str:
+        text, loop = which
+        name = f"loop_{loop}" if text is LOOPS else f"typed_loop_{loop}"
+        src, image = out / f"{name}.py", out / f"{name}.shbc"
+        src.write_text(f"{'# snakehead: dynamic' if text is LOOPS else ''}\n{text}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
         c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile\n{c.stderr[-2000:]}"
@@ -778,7 +1136,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         for loop, why in zip(loops, ex.map(one, loops)):
             if why:
                 failures += 1
-                print(f"FAIL the loop {loop}: {why}")
+                print(f"FAIL the loop {loop[1]}{' (typed)' if loop[0] is TYPED_LOOPS else ''}: {why}")
     if failures == 0:
         print(f"ok   {len(loops)} loops stay in compiled code")
     return failures
@@ -887,6 +1245,7 @@ def main() -> int:
     else:
         print("ok   refused (no executable memory: interpreted)")
     failures += redefined(a.snakehead, a.shvm)
+    failures += classes(a.snakehead, a.shvm, out)
     failures += leaves(a.snakehead, a.shvm, out)
     failures += memory(a.snakehead, a.shvm, out)
     failures += below_and_above(a.snakehead, a.shvm, out, a.seeds)

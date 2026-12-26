@@ -50,13 +50,17 @@ struct Target {
     std::uint32_t end, args;   // its registers and its parameters, in bytes
     std::uint32_t mode;        // the frame's mode where Frame has it, beside `ret`: its result is made an Any (M_BOXRET), or 0
 };
-// An instruction's inline cache (dynamic code): what it learnt of the class it met last. Data, not
-// code: the VM fills it while the code stays read-only. One word each, so that a thread that reads it
-// finds a class and what belongs to it, never halves of two.
+// An instruction's inline cache (dynamic code): what it learnt of the first classes it met. Data, not
+// code: the VM fills it while the code stays read-only. One word a class, so that a thread that reads it
+// finds a class and what belongs to it, never halves of two. The instruction's own code compares the first;
+// the others are asked in the cold code (ATTR_MORE and its like).
+constexpr int ways = 4;
 struct Cell {
-    std::uint64_t place;     // an attribute's: the class's type (its low 48 bits) and the field's place in the
-                             // object, in words (the high 16); 0: none
-    const Target* target;    // a method's, never null (a target of no class at first)
+    std::uint64_t place[ways];     // an attribute's: the class's type (its low 48 bits) and the field's place in the
+                                   // object, in words (the high 16); 0: none
+};
+struct CallCell {
+    const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
 
 // How a function's result becomes the Any that dynamic code expects, by its return type

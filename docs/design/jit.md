@@ -80,7 +80,8 @@ browsers, and jit.inc refuses to compile for them.
   what the interpreter's case does with the same runtime functions, and says whether an exception is
   pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
-  attribute or a method call has an inline cache of the last class, in a cell of data.
+  attribute or a method call has an inline cache of the first four classes, in a cell of data: the first is
+  compared in the instruction's own code, the others in its cold code.
 - **Calls of dynamic code** stay in compiled code both ways. `DCALL` compares the class with its cell's and
   pushes the method's frame. What it does not take is `FILL`'s, in the cold code: `h_fill` fills the cell,
   or pushes the frame itself where a parameter has a type (its argument is converted into the window), a default or a
@@ -103,7 +104,7 @@ browsers, and jit.inc refuses to compile for them.
 - **Threads.** The VM runs a program on one thread, and has none of `threading`. What the JIT adds does not
   stand in the way of more: compiled code can run on one thread, in the very page that another adds a
   function to; one lock is held by whoever compiles or frees; a function's code is made known after it is
-  whole; and an inline cache is one word, a class and what belongs to it, so that it is never read half
+  whole; and an inline cache is one word a class, the class and what belongs to it, so that it is never read half
   old and half new. What is still one for the whole VM is the interpreter's as much: the frames, the
   registers and their counts (`nframes`, `regs_used`, `return_count`), whose addresses are in the
   stencils. A thread of the VM's own would have them in a record that the frame's points to.
@@ -115,13 +116,13 @@ browsers, and jit.inc refuses to compile for them.
 
 ### Guards
 
-A cell is one word that the VM fills, and what the stencil tests is all that is tested until it is filled
+A cell is a word for each of four classes that the VM fills (a fifth takes the place of one but the first), and what the stencil tests is all that is tested until it is filled
 again. So a cell may only be filled with what the interpreter's own cache would do by that same test.
 
 | stencil | learnt from | it tests | on another value |
 |---|---|---|---|
-| `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field with an `at`, one read (an Any that is no union's, a str) or written (an Any that is no union's, of a class neither frozen nor a named tuple, which does not record its fields' writes) as it is | the object's class | `h_attr`: the interpreter's functions, and the cell again |
-| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any; the result one, or a type `BOXED` knows | the object's class; the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
+| `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field with an `at`, one read (an Any that is no union's, a str) or written (an Any that is no union's, of a class neither frozen nor a named tuple, which does not record its fields' writes) as it is | the object's class: the cell's first, then the others (`ATTR_MORE`, `SETATTR_MORE`) | `h_attr`: the interpreter's functions, and the cell again |
+| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any; the result one, or a type `BOXED` knows | the object's class, as above (`DCALL_MORE`); the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
 | `CALLF`, `DYN` of a call (`h_callf`, `h_fill`), `CALLM`, `CALLV` | nothing: the function is looked up at each call | | |
 | `CALL` | the callee is in the code | the callee has code: none once it is defined anew | the interpreter, by the image's table |
 | `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have, or a bytes or bytearray; an int of 48 bits, in range; room | `h_dyn`; `h_fill` for `DAPPEND` |
@@ -129,7 +130,7 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 | `LSETW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
 | `LAPPENDW` | nothing | the same, and room | `h_append` |
 | `UNBOX_TYPE`, `ANYIS_TYPE` | the type of the image's table when the code is made | the object's type is that one | `h_unbox`, `h_more` |
-| `GETFC`, `SETFS` | the object's class, by `h_getfc` and `h_setfs` | the class, and the field's bit | the same helper |
+| `GETFC`, `SETFS` | the object's class, by `h_getfc` and `h_setfs` | the class, as above (`GETFC_MORE`, `SETFS_MORE`), and the field's bit | the same helper |
 | `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats (`DAND` to `DSHR`: ints alone); the result fits | `h_dyn` |
 | `DIS`, `DISNOT` | nothing | one side is None, a bool or missing, or both are the same such word | `h_dyn` |
 | `BOUND` | nothing | the local has a value | `h_dyn`, which raises |
