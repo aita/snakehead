@@ -14674,6 +14674,9 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       let c = match b.ty with TClass c -> c | _ -> assert false in
       let fld = Option.get (find_field c f) in
       mk (Field (b, c, fld)) (member_ty c fld.fty) loc
+    (* (a store does not ask for the type that a read of a SystemExit's code would have: known_when_run) *)
+    | A.Attribute (b, "code") when (match (check_expr_ fs b).ty with TClass c -> held_by_exception c f | _ -> false) ->
+      call_rt (runtime ~allocates:nothing (CFunc "snakehead::exception_value")) TAny loc [ check_expr fs b ]
     | _ -> check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
   let t = match t.e with
