@@ -615,6 +615,9 @@ and check_display fs ?expected (e : A.expr) : expr =
      | TStr | TTuple _ | TTupleOf _ | TBytes -> check_expr fs (a_call "list" [ a ] loc)
      | _ -> x)
   (* len(x) and x[i] of an Any in a method that the compiler makes for dynamic code (Decl.dynamic_instances) *)
+  (* functools.wraps (stdlib/_dyn_functools.py) *)
+  | A.Call ({ desc = A.Name "_function_wraps"; _ }, [ f; of_ ], []) when dynamic_now () && Stdmods.in_std_module () ->
+    dyn "builtin:wraps" TAny loc [ as_bound (check_any fs f); as_bound (check_any fs of_) ]
   | A.Call ({ desc = A.Name "<len>"; _ }, [ a ], []) -> dyn "len" TInt loc [ check_expr fs a ]
   | A.Call ({ desc = A.Name "<at>"; _ }, [ a; i ], []) -> dyn "getitem" TAny loc [ check_expr fs a; to_any loc (check_expr fs i) ]
   | A.Call ({ desc = A.Name "_dataclass_fields"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)

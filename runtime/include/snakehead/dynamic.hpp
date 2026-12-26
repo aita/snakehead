@@ -1160,6 +1160,7 @@ struct FuncObj : Object {
     const FuncInfo* info = nullptr;
     Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
     const Object* (*closure)(const FuncObj* self) = nullptr;   // what it boxes: a variable's is boxed again at each read
+    Any wrapped;   // the function that functools.wraps() says it wraps, whose names it has; None
 };
 
 template <class Sig>
@@ -1180,7 +1181,11 @@ struct FnBox final : FuncObj {
             return b->thunk(b->f, args);
         };
     }
-    void trace_fields(Tracer& t) const { f.trace_fields(t); }
+    void trace_fields(Tracer& t) const
+    {
+        f.trace_fields(t);
+        trace(t, wrapped);
+    }
 };
 template <class Sig>
 const GcType FnBox<Sig>::gc_type = heap_type<FnBox<Sig>>();

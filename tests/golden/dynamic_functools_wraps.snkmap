@@ -1,0 +1,119 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+46 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+35 183 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+40 184 """Update a wrapper function to look like the wrapped function
+45 188 if type(wrapper).__name__ == "function":
+49 189 return _function_wraps(wrapper, wrapped)
+52 190 for attr in ("__name__", "__qualname__"):
+58 191 if hasattr(wrapped, attr):
+63 192 setattr(wrapper, attr, getattr(wrapped, attr))
+72 193 wrapper.__wrapped__ = wrapped
+73 194 return wrapper
+76 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+88 197 def wraps(wrapped, assigned=None, updated=None):
+93 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+g 97
+98 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+103 0 
+112 14 _missing = object()
+115 17 def reduce(function, iterable, initial=_missing, /):
+119 34 _kwd_mark = (object(),)
+126 0 
+file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
+26 13 class M:
+45 5 @functools.wraps(f)
+74 14 @log
+88 18 @log
+116 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+123 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 161
+162 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+file dynamic_functools_wraps.impl.cpp dynamic_functools_wraps.py
+26 15 def go(self, x): return self, x
+f 27 31 15 _snk_plain_M_go
+33 5 @functools.wraps(f)
+37 6 def w(*a, **k): return f(*a, **k)
+f 34 44 5 w
+47 4 def log(f):
+51 5 @functools.wraps(f)
+g 63
+64 5 @functools.wraps(f)
+68 7 return w
+f 48 69 4 log
+76 8 @log
+78 9 def area(x): return x
+86 10 def plain(x): return x
+95 14 @log
+f 96 107 14 go
+g 124
+125 14 @log
+f 111 129 14 _snk_function_M_go
+135 18 @log
+140 21 return f(f(x))
+f 136 143 18 w
+146 17 def twice(f):
+150 18 @log
+156 19 @functools.wraps(f)
+g 164
+165 19 @functools.wraps(f)
+169 18 @log
+170 22 return w
+f 147 171 17 twice
+178 24 @log
+183 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 179 195 24 fact
+202 29 def late(x):
+204 30 return x
+208 33 def bare(*a):
+213 34 return a
+f 209 214 33 bare
+216 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+f 217 223 23 <lambda>
+225 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 236
+237 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 226 240 38 <lambda>
+248 3 import functools
+279 0 
+284 8 @log
+g 290
+291 8 @log
+295 11 print(area.__name__, log(plain).__name__, area(1))
+g 303
+304 11 print(area.__name__, log(plain).__name__, area(1))
+311 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+g 317
+318 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+330 14 @log
+334 16 m = M(); print(m.go.__name__, M.go.__name__, m.go(1)[1])
+346 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+g 350
+351 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+360 24 @log
+g 366
+367 24 @log
+371 26 print(fact(5), fact.__name__, fact.__wrapped__.__name__)
+382 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 388
+389 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 397
+398 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 407
+408 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 419
+420 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 430
+431 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 440
+441 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+451 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 459
+460 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 467
+468 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 249 478 1 <module>
+482 3 import functools

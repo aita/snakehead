@@ -1,0 +1,16 @@
+snakehead-interface 1
+module dynamic_functools_wraps (dynamic_functools_wraps.py)
+imports functools _dyn_functools
+def log(f: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f
+def _decorated_area(x: Any) -> Any: noalloc; escapes x
+def plain(x: Any) -> Any: noalloc; escapes x
+def _snk_function_M_go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class M: heap
+  def _snk_plain_M_go(x: Any) -> Any: may raise RecursionError; may allocate; escapes self, x
+def twice(f: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f
+def _decorated_fact(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
+def late(x: Any) -> Any: noalloc; escapes x
+def bare(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc; escapes _dyn_a
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface a7f5d17367c0d6d8b7d34b1a3264cb68

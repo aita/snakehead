@@ -2479,6 +2479,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
+    if (is_func(v) && !func_obj(v)->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        out = func_obj(v)->wrapped;
+        return name == "__wrapped__" || object_getattr(Any(out), name, out);
+    }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
         const std::string_view shown = shown_name(func_obj(v)->info);
         std::string_view n = shown;
@@ -2487,6 +2491,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n));
         return true;
     }
+    if (is_bound(v) && name == "__name__" && bound_obj(v)->method == nullptr)
+        return object_getattr(bound_obj(v)->func, name, out);
     if (is_bound(v) && name == "__name__") {
         const std::string_view n = bound_name(bound_obj(v));
         out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
@@ -4198,7 +4204,10 @@ void repr_into(std::string& out, const Any& a)
         }
         const std::string address = detail::address_text(a.object());
         out += "<function ";
-        out += func_obj(a)->info->name;
+        if (Any own; !func_obj(a)->wrapped.is_none() && object_getattr(a, "__qualname__", own) && is_str(own))
+            out += str_of(own).view();
+        else
+            out += func_obj(a)->info->name;
         out += " at ";
         out += address;
         out += '>';
@@ -6241,6 +6250,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (npos == 0)
             return is("int") ? Any::of_int(0) : is("float") ? Any::of_float(0.0) : is("str") ? of_str(str("")) : Any::of_bool(false);
         return eval(is("int") ? Op::Int : is("float") ? Op::Float : is("str") ? Op::Str : Op::Truth, "", {x[0]});
+    }
+    if (is("wraps")) {   // functools.wraps(x[1])(x[0])
+        if (is_func(x[0]))
+            store(func_obj(x[0])->wrapped, stored<Any>(func_obj(x[0]), x[1]));
+        return x[0];
     }
     if (is("typeobj"))   // a built-in type by its name
         return Any::of_type(builtin_type(str_of(x[0]).view()));

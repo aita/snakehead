@@ -3,27 +3,27 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-34 16 def reduce(function, iterable, initial=_missing, /):
-38 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-45 16 def reduce(function, iterable, initial=_missing, /):
-51 18 try:
-53 19 it = iter(iterable)
-l 52 55
-57 21 raise TypeError("reduce() arg 2 must support iteration") from None
-l 56 60
-67 22 if initial is _missing:
-71 23 value = next(it, _missing)
-75 24 if value is _missing:
-80 25 raise TypeError("reduce() of empty iterable with no initial value")
-84 27 value = initial
-89 28 for element in it:
-94 29 value = function(value, element)
-97 30 return value
-101 0 
-110 13 _missing = object()
-113 16 def reduce(function, iterable, initial=_missing, /):
-117 33 _kwd_mark = (object(),)
-124 0 
+35 17 def reduce(function, iterable, initial=_missing, /):
+39 18 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+46 17 def reduce(function, iterable, initial=_missing, /):
+52 19 try:
+54 20 it = iter(iterable)
+l 53 56
+58 22 raise TypeError("reduce() arg 2 must support iteration") from None
+l 57 61
+68 23 if initial is _missing:
+72 24 value = next(it, _missing)
+76 25 if value is _missing:
+81 26 raise TypeError("reduce() of empty iterable with no initial value")
+85 28 value = initial
+90 29 for element in it:
+95 30 value = function(value, element)
+98 31 return value
+102 0 
+111 14 _missing = object()
+114 17 def reduce(function, iterable, initial=_missing, /):
+118 34 _kwd_mark = (object(),)
+125 0 
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py

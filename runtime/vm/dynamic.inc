@@ -3374,6 +3374,7 @@ Word of_class(Word o, Word x)
     FnObj* const b = new_fn(f->fn, object.p, f->ncap);
     for (std::uint32_t i = 0; i < f->ncap; i++)
         b->caps()[i] = f->caps()[i];
+    b->wraps = f->wraps;
     b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
                || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
     return wp(b);
@@ -3485,8 +3486,15 @@ bool type_getattr(Word v, std::string_view name, Word* out)
 }
 
 // a function value's __name__ and __qualname__
+Word dyn_getattr(Word v, std::string_view name);
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->wraps != nullptr
+        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        const Word of = wp(static_cast<FnObj*>(v.p)->wraps);
+        *out = name == "__wrapped__" ? of : dyn_getattr(of, name);
+        return true;
+    }
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
@@ -6649,6 +6657,13 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         for (std::size_t i = 0; i < kws.size(); i++)
             d.set(AnyKey{of_str(str(kws[i]))}, x[npos + i]);
         return wp(d.object());
+    }
+    if (name == "wraps") {   // functools.wraps(x[1])(x[0])
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype() && any_kind(x[1]) == A_OBJ) {
+            static_cast<FnObj*>(x[0].p)->wraps = x[1].p;
+            shade_word(wp(x[1].p));
+        }
+        return x[0];
     }
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(any_type_name(x[0]))));
