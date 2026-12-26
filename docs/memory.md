@@ -957,7 +957,8 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   of pi's digits: -9.6% instructions, but 0.549 s to 0.556 s; 12,000 strs of up to 96 KB, -1 to
   -3%, within the noise; short strs, +1% instructions. The zeroing is of memory the program writes
   next, which it brings into the cache.
-- **A later mark** (not taken in 0.2, taken in 0.4: "When a mark starts", below). What is left is mostly the marks of what lives. Starting one at 1.5
+- **A later mark** (not taken in 0.2, taken in 0.4: "When a mark starts", above). What is left
+  is mostly the marks of what lives. Starting one at 1.5
   times what is live instead of once gave 1.902 s against 1.985 s in one series (1.4% over 0.1;
   2.4% under it in another) with a peak of 102 MB instead of 80; at 2 times, 1.805 s (3.7% under 0.1) and
   121 MB, still less than the 157 MB of before. It is a trade of every program's and every host's

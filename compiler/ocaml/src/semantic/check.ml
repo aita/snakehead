@@ -5196,6 +5196,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
      is given by its place (a module variable, a field, an item) is read before: Hold.values_first *)
   let placed (x : expr) = match (unwiden x).e with Local v -> module_var fs v || v.boxed | Field _ | Index _ -> true | _ -> false in
   let runs (x : expr) = Runtime_calls.runs_text x.ty in
+  List.iteri (fun k x -> if k > 0 && runs x then Hold.any_text := true) vals;
   ignore (List.fold_left (fun before x -> if before && placed x then Hold.any_text := true; before || runs x) false vals);
   (* ... and one whose text is made before the call (a class's __str__, a union) comes after those before it:
      up to the last of these, all are made here *)

@@ -50,7 +50,8 @@ void f(Int c)
     e->value = py::stored<Any>(e, tmp_1);  SNK_CHECK(3);
     fn<Any()> rd = rd_closure_0{e};
             SNK_ROOTS(c, e, rd, (Any) result_1, (str) print_arg0, (str) print_text1, (Any) result_2,
-                    (str) print_arg0_2, (str) print_text1_2, (Any) result_3, (Any) result_4);
+                    (str) print_arg0_2, (str) print_text1_2, (Any) result_3, (Any) held17,
+                    (Any) result_4, (Any) held17_2);
 
     SNK_TRY {
         // L7: print(rd())
@@ -80,9 +81,14 @@ void f(Int c)
     } SNK_END_TRY
     e->value = py::stored<Any>(e, py::box(Int(6)));  SNK_GC();
     // L17: print(rd(), (lambda: e)())
+    // L17: print(rd(), (lambda: e)())
     Any result_3 = rd();  SNK_KEEP(result_3); SNK_DROP(rd); SNK_CHECK_GC(17);
+    Any held17 = result_3;  SNK_KEEP(held17); SNK_DROP(result_3);
+    // L17: print(rd(), (lambda: e)())
     Any result_4 = lambda_closure_1{e}();  SNK_KEEP(result_4); SNK_DROP(e); SNK_CHECK_GC(17);
-    py::print(result_3, result_4);  SNK_DROP(result_3, result_4); SNK_CHECK_GC(17);
+    Any held17_2 = result_4;  SNK_KEEP(held17_2); SNK_DROP(result_4);
+    py::print_with(" ", " ", held17);  SNK_DROP(held17); SNK_CHECK_GC(17);
+    py::print_with(" ", "\n", held17_2);  SNK_DROP(held17_2); SNK_CHECK_GC(17);
 }
 
 Any up_closure_2::operator()()

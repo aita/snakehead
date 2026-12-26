@@ -438,6 +438,57 @@ TEST(gc_mark_is_due_at_twice_what_is_live)
     snakehead::gc::remove_root_tracer(&trace_head, &kept);
 }
 
+namespace {
+
+struct Large : Object {
+    static const Type info;
+    char bytes[200'000];
+};
+const Type Large::info{sizeof(Large), nullptr, nullptr, false, 9};
+
+bool make_large() noexcept
+{
+    void *p = nullptr;
+    if (snakehead::gc::allocate(sizeof(Large), &p) != Status::ok)
+        return false;
+    const Type *type = &Large::info;
+    std::memcpy(p, &type, sizeof type);
+    return snakehead::gc::adopt(p, static_cast<Object *>(p)) == Status::ok;
+}
+
+}  // namespace
+
+/* A host that takes steps while the heap is over its limit comes to an end, whatever the limit: also below the
+ * three times what is live at which a mark starts by itself, and with freed large objects kept as spares. */
+TEST(gc_steps_bring_the_heap_under_its_limit)
+{
+    for (const int chain : {0, 3 * CHAIN})
+        for (const double limit : {1.0, 1.5, 2.5, 3.0, 4.0})
+            for (const bool large : {false, true}) {
+                Heap heap;
+                Heap::Scope here(heap);
+                Settings cfg = snakehead::gc::settings();
+                cfg.heap_limit = limit;
+                snakehead::gc::set_settings(cfg);
+                Node *kept = nullptr;
+                CHECK(snakehead::gc::add_root_tracer(&trace_head, &kept) == Status::ok);
+                CHECK(make_chain(&kept, chain));
+                for (int round = 0; round < 4; ++round) {
+                    while (!snakehead::gc::over_heap_limit()) {
+                        CHECK(make_node(0) != nullptr);
+                        CHECK(!large || make_large());
+                    }
+                    int steps = 0;
+                    while (snakehead::gc::over_heap_limit() && steps < 1'000'000) {
+                        CHECK(snakehead::gc::collect_step() == Status::ok);
+                        ++steps;
+                    }
+                    CHECK(steps < 1'000'000);
+                }
+                snakehead::gc::remove_root_tracer(&trace_head, &kept);
+            }
+}
+
 /* Over heap_limit times what is live (at least 1 MiB): over_heap_limit(), and
  * heap_pressure() above 1, until a collection. */
 TEST(gc_heap_limit_and_pressure)

@@ -77,7 +77,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_remove_1{"remove"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_x_5_0_item_1, (Any) _dyn_x_5_0_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Int) tmp_10);
+                    (Any) tmp_2, (Any) tmp_3, (Any) held8_2, (Any) held8_3, (Any) tmp_4,
+                    (Int) tmp_5);
     nan_elements_dynamic::x = py::stored_global<Any>(Any());  SNK_GC();
     nan_elements_dynamic::d = py::stored_global<Any>(Any());  SNK_GC();
     nan_elements_dynamic::s = py::stored_global<Any>(Any());  SNK_GC();
@@ -104,38 +105,41 @@ void snk_h_top()
                     SNK_KEEP(tmp_3); SNK_CHECK(7);
             nan_elements_dynamic::s = py::stored_global<Any>(tmp_3);  SNK_CHECK(7);
             // L8: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
-            bool tmp_4 = py::dyn::as_bool(
+            bool held8 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {nan_elements_dynamic::x, nan_elements_dynamic::d}));  SNK_CHECK(8);
-            Any tmp_5 = py::dyn::callmethod(site_get_1, nan_elements_dynamic::d,
+            Any held8_2 = py::dyn::callmethod(site_get_1, nan_elements_dynamic::d,
                     {nan_elements_dynamic::x, py::box(str("none"))});
-                    SNK_KEEP(tmp_5); SNK_CHECK(8);
-            Any tmp_6 = py::dyn::callmethod(site_pop_1, nan_elements_dynamic::d,
+                    SNK_KEEP(held8_2); SNK_CHECK(8);
+            Any held8_3 = py::dyn::callmethod(site_pop_1, nan_elements_dynamic::d,
                     {nan_elements_dynamic::x, py::box(str("gone"))});
-                    SNK_KEEP(tmp_6); SNK_CHECK(8);
-            bool tmp_7 = py::dyn::as_bool(
+                    SNK_KEEP(held8_3); SNK_CHECK(8);
+            bool held8_4 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {nan_elements_dynamic::x, nan_elements_dynamic::s}));  SNK_CHECK(8);
-            Any tmp_8 = py::dyn::callmethod(site_keys_1, nan_elements_dynamic::d, {});
-                    SNK_KEEP(tmp_8); SNK_CHECK(8);
-            bool tmp_9 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {nan_elements_dynamic::x, tmp_8}));
+            // L8: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
+            Any tmp_4 = py::dyn::callmethod(site_keys_1, nan_elements_dynamic::d, {});
+                    SNK_KEEP(tmp_4); SNK_CHECK(8);
+            bool held8_5 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(19), "", {nan_elements_dynamic::x, tmp_4}));
                     SNK_CHECK(8);
-            py::print(tmp_4, tmp_5, tmp_6, tmp_7, tmp_9);  SNK_CHECK(8);
+            py::print_with(" ", " ", held8);
+            py::print_with(" ", " ", held8_2);  SNK_CHECK(8);
+            py::print_with(" ", "\n", held8_3, held8_4, held8_5);  SNK_CHECK(8);
             py::dyn::callmethod(site_discard_1, nan_elements_dynamic::s, {nan_elements_dynamic::x});
                     SNK_CHECK(9);
             // L10: print(len(s), len(s & {1.0}))
-            Int tmp_10 = py::dyn::len(nan_elements_dynamic::s);  SNK_KEEP(tmp_10); SNK_CHECK(10);
-            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.0)});
-                    SNK_DROP(_dyn_x_5_0_1, tmp_2, tmp_3, tmp_5, tmp_6, tmp_8); SNK_CHECK(10);
-            Any tmp_12 = py::dyn::bit_and(nan_elements_dynamic::s, tmp_11);  SNK_CHECK(10);
-            Int tmp_13 = py::dyn::len(tmp_12);  SNK_CHECK(10);
-            py::print(tmp_10, tmp_13);  SNK_CHECK(10);
+            Int tmp_5 = py::dyn::len(nan_elements_dynamic::s);  SNK_KEEP(tmp_5); SNK_CHECK(10);
+            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.0)});
+                    SNK_DROP(_dyn_x_5_0_1, held8_2, held8_3, tmp_2, tmp_3, tmp_4); SNK_CHECK(10);
+            Any tmp_7 = py::dyn::bit_and(nan_elements_dynamic::s, tmp_6);  SNK_CHECK(10);
+            Int tmp_8 = py::dyn::len(tmp_7);  SNK_CHECK(10);
+            py::print(tmp_5, tmp_8);  SNK_CHECK(10);
             SNK_TRY {
                 // L12: print(d[x])
-                Any tmp_14 = py::dyn::getitem(nan_elements_dynamic::d, nan_elements_dynamic::x);
+                Any tmp_9 = py::dyn::getitem(nan_elements_dynamic::d, nan_elements_dynamic::x);
                         SNK_CHECK(12);
-                py::print(tmp_14);  SNK_CHECK(12);
+                py::print(tmp_9);  SNK_CHECK(12);
             } SNK_EXCEPT(KeyError, e) {
                 // L14: print("KeyError", e)
                 py::print_with(" ", " ", "KeyError");

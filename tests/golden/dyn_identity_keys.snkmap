@@ -143,12 +143,12 @@ g 484
 494 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
 495 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
 498 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
-518 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
-536 74 del d[c]
-539 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-556 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-569 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-598 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-631 94 print(churn())
-f 383 633 1 <module>
-637 0 
+529 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+549 74 del d[c]
+552 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
+573 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+586 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+615 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+648 94 print(churn())
+f 383 650 1 <module>
+654 0 

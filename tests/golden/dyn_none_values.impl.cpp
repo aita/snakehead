@@ -312,7 +312,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<S>) s_obj, (py::stack<T>) t_obj, (py::stack<U>) u_obj,
-            (py::stack<U>) u_obj_1, (Any) go_1, (Any) many_1, (Any) many_2);
+            (py::stack<U>) u_obj_1, (Any) held34_2, (Any) held52, (Any) held52_2);
 
     py::stack<S> s_obj;  SNK_KEEP(s_obj);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
@@ -320,15 +320,23 @@ void snk_h_top()
     py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
 
     // L34: print(S().loop(2), T().go([1]))
-    bool loop_1 = s_obj.make()->loop(2);  SNK_CHECK_GC(34);
-    Any go_1 = t_obj.make()->go(py::box(list<Any>{py::box(Int(1))}));
-            SNK_KEEP(go_1); SNK_CHECK_GC(34);
-    py::print(loop_1, go_1);  SNK_DROP(go_1); SNK_CHECK_GC(34);
+    bool held34 = s_obj.make()->loop(2);  SNK_CHECK_GC(34);
+
+    Any held34_2 = t_obj.make()->go(py::box(list<Any>{py::box(Int(1))}));
+            SNK_KEEP(held34_2); SNK_CHECK_GC(34);
+
+    py::print_with(" ", " ", held34);  SNK_GC();
+
+    py::print_with(" ", "\n", held34_2);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
 
     // L52: print(U().many(2), U().many(0))
-    Any many_1 = u_obj.make()->many(py::box(Int(2)));  SNK_KEEP(many_1); SNK_CHECK_GC(52);
-    Any many_2 = u_obj_1.make()->many(py::box(Int(0)));  SNK_KEEP(many_2); SNK_CHECK_GC(52);
-    py::print(many_1, many_2);  SNK_DROP(many_1, many_2); SNK_CHECK_GC(52);
+    Any held52 = u_obj.make()->many(py::box(Int(2)));  SNK_KEEP(held52); SNK_CHECK_GC(52);
+
+    Any held52_2 = u_obj_1.make()->many(py::box(Int(0)));  SNK_KEEP(held52_2); SNK_CHECK_GC(52);
+
+    py::print_with(" ", " ", held52);  SNK_DROP(held52); SNK_CHECK_GC(52);
+
+    py::print_with(" ", "\n", held52_2);  SNK_DROP(held52_2); SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (dyn_none_values.py's top): it runs once, at the first import of the

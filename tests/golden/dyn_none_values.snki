@@ -13,6 +13,6 @@ class T(S): heap
 def show(x: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 class U(T): heap
   def many(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes k
-def $init() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 cpp-interface 40433a201a205b479636aa61fbae8c90

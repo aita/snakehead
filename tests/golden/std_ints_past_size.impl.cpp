@@ -51,9 +51,9 @@ void t(Int k)
             (Iterator<tuple_of<Int>>*) combinations_with_replacement_1,
             (Iterator<tuple_of<Int>>*) generator_7, (::snk::collections::deque<Int>*) deque_5,
             (list<Int>) comp_8, (Int) elt_8, (::snk::itertools::repeat<Int>*) repeat_1,
-            (list<str>) _findall_texts_1, (list<::snk::re::Match<str>*>) comp_9,
-            (::snk::re::Match<str>*) elt_9, (Iterator<::snk::re::Match<str>*>*) generator_8,
-            (str) print_arg0, (str) print_text1);
+            (list<str>) held47, (::snk::re::Match<str>*) held47_2,
+            (list<::snk::re::Match<str>*>) comp_9, (::snk::re::Match<str>*) elt_9,
+            (Iterator<::snk::re::Match<str>*>*) generator_8, (str) print_arg0, (str) print_text1);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -256,11 +256,13 @@ void t(Int k)
             py::print(item_1);  SNK_CHECK_GC(45);
         } else if (k == 17) {
             // L47: print(p.findall("aa", b), p.fullmatch("a", b))
-            list<str> _findall_texts_1 = p->_findall_texts("aa", b,
-                    std::int64_t{4611686018427387903});  SNK_KEEP(_findall_texts_1); SNK_CHECK(47);
-            ::snk::re::Match<str>* fullmatch_1 =
-                    p->fullmatch("a", b, std::int64_t{4611686018427387903});  SNK_CHECK(47);
-            py::print(_findall_texts_1, fullmatch_1);  SNK_DROP(_findall_texts_1); SNK_CHECK_GC(47);
+            list<str> held47 = p->_findall_texts("aa", b, std::int64_t{4611686018427387903});
+                    SNK_KEEP(held47); SNK_CHECK(47);
+            ::snk::re::Match<str>* held47_2 =
+                    p->fullmatch("a", b, std::int64_t{4611686018427387903});
+                    SNK_KEEP(held47_2); SNK_CHECK(47);
+            py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
+            py::print_with(" ", "\n", held47_2);  SNK_DROP(held47_2); SNK_CHECK_GC(47);
         } else {
             // L49: print(list(p.finditer("aa", b)))
             list<::snk::re::Match<str>*> comp_9;  SNK_KEEP(comp_9);

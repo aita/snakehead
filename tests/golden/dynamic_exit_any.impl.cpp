@@ -36,23 +36,25 @@ Any V::exit_(tuple_of<Any> _dyn_a)
     SNK_DEF("__exit__", 9, Any);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, _dyn_a, (Any) a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4,
-                    (Any) tmp_6);
+            SNK_ROOTS(this, _dyn_a, (Any) a, (Int) held10, (Any) held10_2, (Any) tmp_1,
+                    (str) held10_3, (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L10: print(len(a), a[0], repr(a[1]))
-    Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK(10);
-    Any tmp_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    Any tmp_3 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, tmp_3); SNK_CHECK_GC(10);
-    py::print(tmp_1, tmp_2, tmp_4);  SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(10);
+    Int held10 = py::dyn::len(a);  SNK_KEEP(held10); SNK_CHECK(10);
+    Any held10_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(held10_2); SNK_CHECK_GC(10);
+    // L10: print(len(a), a[0], repr(a[1]))
+    Any tmp_1 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    str held10_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
+            SNK_KEEP(held10_3); SNK_DROP(_dyn_a, tmp_1); SNK_CHECK_GC(10);
+    py::print_with(" ", " ", held10);  SNK_CHECK_GC(10);
+    py::print_with(" ", "\n", held10_2, held10_3);  SNK_DROP(held10_2, held10_3); SNK_CHECK_GC(10);
     // L11: return len(a) == 3 and a[1] is not None
-    Int tmp_5 = py::dyn::len(a);  SNK_CHECK(11);
-    bool and_1 = tmp_5 == 3;
+    Int tmp_2 = py::dyn::len(a);  SNK_CHECK(11);
+    bool and_1 = tmp_2 == 3;
     if (and_1) {
-        Any tmp_6 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-        and_1 = !tmp_6.is_none();  SNK_DROP(tmp_6); SNK_GC();
+        Any tmp_3 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+        and_1 = !tmp_3.is_none();  SNK_DROP(tmp_3); SNK_GC();
     }
             SNK_DROP(a);
     return py::box(and_1);
@@ -196,8 +198,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1,
-                    (Any) quiet_1, (Any) quiet_2, (Any) quiet_3, (py::shadow::ErasedWide) held,
+            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1, (Any) held45,
+                    (Any) held45_2, (Any) held45_3, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1, (str) tmp_4);
 
     dynamic_exit_any::go(py::box(py::make<V>()));  SNK_CHECK_GC(42);
@@ -232,13 +234,15 @@ void snk_h_top()
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_got_43_5, _dyn_with_mgr_43_5); SNK_PASS();
     // L45: print(quiet(V()), quiet(M()), quiet(T()))
-    Any quiet_1 = dynamic_exit_any::quiet(py::box(py::make<V>()));
-            SNK_KEEP(quiet_1); SNK_CHECK_GC(45);
-    Any quiet_2 = dynamic_exit_any::quiet(py::box(py::make<M>()));
-            SNK_KEEP(quiet_2); SNK_CHECK_GC(45);
-    Any quiet_3 = dynamic_exit_any::quiet(py::box(py::make<T>()));
-            SNK_KEEP(quiet_3); SNK_CHECK_GC(45);
-    py::print(quiet_1, quiet_2, quiet_3);  SNK_DROP(quiet_1, quiet_2, quiet_3); SNK_CHECK_GC(45);
+    Any held45 = dynamic_exit_any::quiet(py::box(py::make<V>()));
+            SNK_KEEP(held45); SNK_CHECK_GC(45);
+    Any held45_2 = dynamic_exit_any::quiet(py::box(py::make<M>()));
+            SNK_KEEP(held45_2); SNK_CHECK_GC(45);
+    Any held45_3 = dynamic_exit_any::quiet(py::box(py::make<T>()));
+            SNK_KEEP(held45_3); SNK_CHECK_GC(45);
+    py::print_with(" ", " ", held45);  SNK_DROP(held45); SNK_CHECK_GC(45);
+    py::print_with(" ", " ", held45_2);  SNK_DROP(held45_2); SNK_CHECK_GC(45);
+    py::print_with(" ", "\n", held45_3);  SNK_DROP(held45_3); SNK_CHECK_GC(45);
     dynamic_exit_any::go(py::box(py::make<M>()));  SNK_CHECK_GC(46);
     {
         auto&& held = py::make<M>();  SNK_KEEP(held);

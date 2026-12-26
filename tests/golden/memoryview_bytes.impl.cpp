@@ -494,9 +494,9 @@ void answers()
             (::snk::snakehead_memoryview::memoryview*) _part_5,
             (::snk::snakehead_memoryview::memoryview*) toreadonly_1,
             (py::shadow::ErasedWide) held_2, (::snk::snakehead_memoryview::memoryview*) m,
-            (Int) nbytes_1, (Int) itemsize_1, (str) format_1, (Int) ndim_1, (tuple_of<Int>) shape_1,
-            (tuple_of<Int>) strides_1, (tuple_of<Int>) suboffsets_1,
-            (std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes>) obj_1);
+            (Int) held60, (Int) held60_2, (str) held60_3, (Int) held60_4, (tuple_of<Int>) held60_5,
+            (tuple_of<Int>) held60_6,
+            (std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes>) held60_9);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
@@ -602,23 +602,23 @@ void answers()
         for (::snk::snakehead_memoryview::memoryview* m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(59);
             // L60: print(m.nbytes, m.itemsize, m.format, m.ndim, m.shape, m.strides, m.suboffsets,
             //         m.readonly, m.obj, m.contiguous, m.c_contiguous, m.f_contiguous)
-            Int nbytes_1 = m->nbytes();  SNK_KEEP(nbytes_1); SNK_CHECK(60);
-            Int itemsize_1 = m->itemsize();  SNK_KEEP(itemsize_1); SNK_CHECK(60);
-            str format_1 = m->format();  SNK_KEEP(format_1); SNK_CHECK(60);
-            Int ndim_1 = m->ndim();  SNK_KEEP(ndim_1); SNK_CHECK(60);
-            tuple_of<Int> shape_1 = m->shape();  SNK_KEEP(shape_1); SNK_CHECK(60);
-            tuple_of<Int> strides_1 = m->strides();  SNK_KEEP(strides_1); SNK_CHECK(60);
-            tuple_of<Int> suboffsets_1 = m->suboffsets();  SNK_KEEP(suboffsets_1); SNK_CHECK(60);
-            bool readonly_1 = m->readonly();  SNK_CHECK(60);
-            std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes> obj_1 = m->obj();
-                    SNK_KEEP(obj_1); SNK_CHECK(60);
-            bool contiguous_1 = m->contiguous();  SNK_CHECK(60);
-            bool c_contiguous_1 = m->c_contiguous();  SNK_CHECK(60);
-            bool f_contiguous_1 = m->f_contiguous();  SNK_CHECK(60);
-            py::print(nbytes_1, itemsize_1, format_1, ndim_1, shape_1, strides_1, suboffsets_1,
-                    readonly_1, memoryview_bytes::union_text_(obj_1), contiguous_1, c_contiguous_1,
-                    f_contiguous_1);
-                    SNK_DROP(format_1, obj_1, shape_1, strides_1, suboffsets_1); SNK_CHECK(60);
+            Int held60 = m->nbytes();  SNK_KEEP(held60); SNK_CHECK(60);
+            Int held60_2 = m->itemsize();  SNK_KEEP(held60_2); SNK_CHECK(60);
+            str held60_3 = m->format();  SNK_KEEP(held60_3); SNK_CHECK(60);
+            Int held60_4 = m->ndim();  SNK_KEEP(held60_4); SNK_CHECK(60);
+            tuple_of<Int> held60_5 = m->shape();  SNK_KEEP(held60_5); SNK_CHECK(60);
+            tuple_of<Int> held60_6 = m->strides();  SNK_KEEP(held60_6); SNK_CHECK(60);
+            tuple_of<Int> held60_7 = m->suboffsets();  SNK_CHECK(60);
+            bool held60_8 = m->readonly();  SNK_CHECK(60);
+            std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes> held60_9 =
+                    m->obj();  SNK_KEEP(held60_9); SNK_CHECK(60);
+            bool held60_10 = m->contiguous();  SNK_CHECK(60);
+            bool held60_11 = m->c_contiguous();  SNK_CHECK(60);
+            bool held60_12 = m->f_contiguous();  SNK_CHECK(60);
+            py::print_with(" ", " ", held60, held60_2, held60_3, held60_4, held60_5, held60_6,
+                    held60_7, held60_8);  SNK_DROP(held60_3, held60_5, held60_6); SNK_CHECK(60);
+            py::print_with(" ", "\n", memoryview_bytes::union_text_(held60_9), held60_10, held60_11,
+                    held60_12);  SNK_DROP(held60_9); SNK_CHECK(60);
         }
     }
     py::print(true, py::type_attr_name(py::type_of(v)));  SNK_CHECK_GC(61);

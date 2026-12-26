@@ -105,14 +105,14 @@ f 248 270 94 lt
 f 274 281 104 taken
 284 0 
 298 47 for a in [A(1), A(2)]:
-309 48 print(div(a, 1), div(a, a), add(a, 1))
-322 51 print(less(T(), T()))
-326 52 print(A(1) / 2)
-334 86 for x in [M(1), M(2), 5]:
-350 87 print(eq(M(1), x))
-358 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-372 108 for o in [M(1)]:
-382 109 f = taken(o)
-387 110 print(f(3), f(M(1)))
-f 285 394 1 <module>
-398 0 
+310 48 print(div(a, 1), div(a, a), add(a, 1))
+329 51 print(less(T(), T()))
+333 52 print(A(1) / 2)
+341 86 for x in [M(1), M(2), 5]:
+357 87 print(eq(M(1), x))
+365 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+390 108 for o in [M(1)]:
+400 109 f = taken(o)
+405 110 print(f(3), f(M(1)))
+f 285 415 1 <module>
+419 0 

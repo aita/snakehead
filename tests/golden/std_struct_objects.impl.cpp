@@ -575,7 +575,7 @@ void made_again()
     static constinit const py::dyn::Site site_pack_1{"pack"};
     Any s = py::dyn::unbound();  SNK_CHECK(103);
             SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1, (py::shadow::ErasedWide) held,
-                    (str) bad, (Any) tmp_1, (Any) tmp_2);
+                    (str) bad, (Any) held110, (Any) held110_2, (Any) held110_3);
     // L103: s = struct.Struct(">h")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
@@ -593,11 +593,13 @@ void made_again()
                 py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY
             // L110: print(s.format, s.size, s.pack(1, 2))
-            Any tmp_1 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(110);
-            Any tmp_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_2); SNK_CHECK(110);
-            Any tmp_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
-                    SNK_CHECK(110);
-            py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(110);
+            Any held110 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(held110); SNK_CHECK(110);
+            Any held110_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held110_2); SNK_CHECK(110);
+            Any held110_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
+                    SNK_KEEP(held110_3); SNK_CHECK(110);
+            py::print_with(" ", " ", held110);  SNK_DROP(held110); SNK_CHECK(110);
+            py::print_with(" ", " ", held110_2);  SNK_DROP(held110_2); SNK_CHECK(110);
+            py::print_with(" ", "\n", held110_3);  SNK_DROP(held110_3); SNK_CHECK(110);
         }
     }
 }

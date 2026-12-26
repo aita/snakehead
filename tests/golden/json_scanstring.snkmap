@@ -1009,19 +1009,19 @@ l 37 42
 f 29 43 8 at
 46 16 def main():
 55 17 for n in list(range(-9, 9)) + [10 ** 20]:
-70 18 at('ab"cd"', n)
-71 19 at('é"日本"', n)
-72 20 at("", n)
-75 21 for n in range(-3, 9):
-79 22 try:
+69 18 at('ab"cd"', n)
+70 19 at('é"日本"', n)
+71 20 at("", n)
+74 21 for n in range(-3, 9):
+78 22 try:
 81 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-l 80 87
-89 25 print(n, type(e).__name__, e)
-l 88 93
-f 47 96 16 main
-99 4 from json import JSONDecoder, JSONDecodeError
-104 5 from json.decoder import scanstring
-f 100 105 1 <module>
-109 4 from json import JSONDecoder, JSONDecodeError
-123 16 def main():
-128 29 main()
+l 79 89
+91 25 print(n, type(e).__name__, e)
+l 90 95
+f 47 98 16 main
+101 4 from json import JSONDecoder, JSONDecodeError
+106 5 from json.decoder import scanstring
+f 102 107 1 <module>
+111 4 from json import JSONDecoder, JSONDecodeError
+125 16 def main():
+130 29 main()
