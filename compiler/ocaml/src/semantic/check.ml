@@ -14345,7 +14345,9 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
   let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
   let as_list (x : A.expr) =   (* (not list(): that asks an object for its length) *)
     if iterator_arg fs x then as_list_arg fs x else a_call (Hidden.builtin "list") [ x ] x.loc in
-  let ty () = (Option.get (lookup_local fs whole)).vty in
+  let ty () = match lookup_local fs whole with
+    | Some v -> v.vty
+    | None -> error value.loc "%s" Anys.cascade in   (* (the value's own error is told, and names an Any) *)
   let first = match value.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)
     | _ -> set value in
