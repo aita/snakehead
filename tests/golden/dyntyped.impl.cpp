@@ -120,12 +120,12 @@ SNK_SMALL void Holder::swap(Shape* shape)
 void main()
 {
     SNK_DEF("main", 77, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (str) print_text1,
-            (Any) make_1, (Box*) b, (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n,
-            (Node*) m, (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1,
-            (Int) snk_u_1, (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2,
-            (Int) snk_u_5, (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1,
-            (Any) deepcopy_3, (list<D*>) es, (Holder*) h, (Node*) node_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (Any) make_1, (Box*) b,
+            (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
+            (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,
+            (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2, (Int) snk_u_5,
+            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1, (Any) deepcopy_3,
+            (list<D*>) es, (Holder*) h, (Node*) node_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -135,10 +135,7 @@ void main()
         ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(true));
                 SNK_CHECK_GC(81);
     } SNK_EXCEPT(ValueError, e) {
-        // L83: print("left", e)
-        py::print_with(" ", " ", "left");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(83);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(83);
+        py::print("left", py::text_of_exception(e));  SNK_CHECK_GC(83);
     } SNK_END_TRY
     // L84: loose.show(loose.make(Bag))
     Any make_1 = ::snk::loose::make(py::box(&Bag::descriptor));  SNK_KEEP(make_1); SNK_CHECK_GC(84);

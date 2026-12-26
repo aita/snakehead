@@ -451,8 +451,8 @@ void main()
             (Iterator<Int>*) generator_9, (Int) b, (Count*) _iter_3, (Iterator<Int>*) generator_10,
             (Int) count81_16, (Int) counted81_16, (Iterator<Int>*) generator_11, (list<Int>) comp_5,
             (Int) elt_5, (Iterator<Int>*) generator_12,
-            (iterator_classes::Broken_Zusnk_iterate*) Broken_snk_iterate_1, (str) print_text1,
-            (Count*) shared, (list<Int>) comp_6, (Int) x_3, (Iterator<Int>*) generator_13);
+            (iterator_classes::Broken_Zusnk_iterate*) Broken_snk_iterate_1, (Count*) shared,
+            (list<Int>) comp_6, (Int) x_3, (Iterator<Int>*) generator_13);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     Count* c = py::init(py::make<Count>(), 6);  SNK_KEEP(c);
@@ -671,10 +671,7 @@ void main()
         }
                 SNK_KEEP(x); SNK_DROP(Broken_snk_iterate_1); SNK_CHECK(85);
     } SNK_EXCEPT(ValueError, e) {
-        // L88: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(88);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(88);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(88);
     } SNK_END_TRY
     Count* shared = py::init(py::make<Doubled>(), 2);  SNK_KEEP(shared);
     // L90: print([x for x in shared])

@@ -152,6 +152,11 @@ passed by its address, and `range_bounds`, `replace`, `ipow` and `delegate`. Eve
   (dynamic_genexp_reads) with GCC: 3,957 instructions, which are 118 fewer when both are linked by the system's linker and not lld. The 25 loads of
   `bench/host_frames` run the number they ran, churn's 0.4% being the directory it is built in: the compiler of step 4 gives the old number in another.
 - **The yardstick:** windows 44.2%, lines over 100 columns 832.
+- **`print` with an object last** is one statement: `py::print("caught", py::text_of_exception(e));`. Code of the program's may make the text, and may print or
+  raise, so what is before it is written first, which took three statements since `print()` has CPython's order. `print()` now asks such an argument
+  (`py::text_of(o)`) for its text when it comes to it. Of a program that prints exceptions 2.7% fewer instructions are run with clang, 2.9% with GCC.
+- **Typed and dynamic code are measured apart**: 46.7% and 25.2% of the windows (46.4% and 23.6% after step 4). An operation of dynamic code is a call with boxes
+  around it.
 - **The ratchet counts shares**, so that a new test program does not fail it: of 100,000 lines 22.8 are over 100 columns (35.0 before the next item).
 - **Comments, after step 4.** A comprehension's element is quoted without what follows it on its line, and not at all under a comment that has its
   text. A loop over unpacked tuples whose values are held beside the names stands under its line's comment. Only comments change.

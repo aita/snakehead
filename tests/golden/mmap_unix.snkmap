@@ -3288,66 +3288,66 @@ file mmap_unix.impl.cpp mmap_unix.py
 42 11 print(what, "raised nothing")
 l 41 43
 45 13 print(what, type(e).__name__, e)
-l 44 49
-f 37 50 8 error
-53 16 def put(m: mmap.mmap, i: int, x: int) -> int:
-57 17 m[i] = x
-60 18 return 0
-f 54 61 16 put
-63 22 error("longer", lambda: mmap.mmap(fd, 100))
-f 64 72 22 <lambda>
-74 23 error("offset", lambda: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
-f 75 83 23 <lambda>
-85 24 error("odd offset", lambda: mmap.mmap(fd, 3, offset=1))
-f 86 94 24 <lambda>
-96 25 error("empty", lambda: mmap.mmap(-1, 0))
-f 97 105 25 <lambda>
-107 26 error("access and flags", lambda: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
-f 108 116 26 <lambda>
-118 28 error("size", lambda: m.size())
-f 119 125 28 <lambda>
-128 21 def made(fd: int) -> None:
-132 22 error("longer", lambda: mmap.mmap(fd, 100))
-133 23 error("offset", lambda: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
-134 24 error("odd offset", lambda: mmap.mmap(fd, 3, offset=1))
-135 25 error("empty", lambda: mmap.mmap(-1, 0))
-136 26 error("access and flags", lambda: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
-139 27 with mmap.mmap(-1, 10) as m:
-144 28 error("size", lambda: m.size())
-l 142 145
-f 129 146 21 made
-149 31 def dropped(fd: int) -> None:
-160 32 parts = memoryview(mmap.mmap(fd, 0))   # (never closed: parts of it are let go of)
-169 33 parts[4:12].cast("I")[1] = 0x41424344
-176 34 print(parts.cast("b")[2], parts[:4].cast("I")[0])
-f 150 185 31 dropped
-187 48 error("store", lambda: put(p, 0, 1))
-f 188 194 48 <lambda>
-197 37 def main() -> None:
-226 38 with tempfile.TemporaryDirectory() as d:
-234 39 path = os.path.join(d, "x")
-241 40 with open(path, "wb") as out:
-253 41 out.write(b"hello\nworld\nabc")
-l 251 254
-267 42 with open(path, "r+b") as f:
-280 43 fd = f.fileno()
-281 44 made(fd)
-282 45 m = mmap.mmap(fd, 0)
-285 46 m.madvise(mmap.MADV_WILLNEED)
-286 47 p = mmap.mmap(fd, 0, flags=mmap.MAP_PRIVATE, prot=mmap.PROT_READ)
-290 48 error("store", lambda: put(p, 0, 1))
-291 49 p.close()
-292 50 dropped(fd)
-293 51 m[0] = 90
-297 52 print(m[0])
-303 53 m.close()
-l 278 304
-l 232 305
-f 198 306 37 main
-309 1 """mmap on Unix: flags and prot, madvise(), a map longer than its file, and a map let go of without a close()."""
-315 2 import mmap
-316 3 import os
-317 4 import tempfile
-319 56 main()
-f 310 320 1 <module>
-324 1 """mmap on Unix: flags and prot, madvise(), a map longer than its file, and a map let go of without a close()."""
+l 44 48
+f 37 49 8 error
+52 16 def put(m: mmap.mmap, i: int, x: int) -> int:
+56 17 m[i] = x
+59 18 return 0
+f 53 60 16 put
+62 22 error("longer", lambda: mmap.mmap(fd, 100))
+f 63 71 22 <lambda>
+73 23 error("offset", lambda: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
+f 74 82 23 <lambda>
+84 24 error("odd offset", lambda: mmap.mmap(fd, 3, offset=1))
+f 85 93 24 <lambda>
+95 25 error("empty", lambda: mmap.mmap(-1, 0))
+f 96 104 25 <lambda>
+106 26 error("access and flags", lambda: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
+f 107 115 26 <lambda>
+117 28 error("size", lambda: m.size())
+f 118 124 28 <lambda>
+127 21 def made(fd: int) -> None:
+131 22 error("longer", lambda: mmap.mmap(fd, 100))
+132 23 error("offset", lambda: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY))
+133 24 error("odd offset", lambda: mmap.mmap(fd, 3, offset=1))
+134 25 error("empty", lambda: mmap.mmap(-1, 0))
+135 26 error("access and flags", lambda: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE))
+138 27 with mmap.mmap(-1, 10) as m:
+143 28 error("size", lambda: m.size())
+l 141 144
+f 128 145 21 made
+148 31 def dropped(fd: int) -> None:
+159 32 parts = memoryview(mmap.mmap(fd, 0))   # (never closed: parts of it are let go of)
+168 33 parts[4:12].cast("I")[1] = 0x41424344
+175 34 print(parts.cast("b")[2], parts[:4].cast("I")[0])
+f 149 184 31 dropped
+186 48 error("store", lambda: put(p, 0, 1))
+f 187 193 48 <lambda>
+196 37 def main() -> None:
+225 38 with tempfile.TemporaryDirectory() as d:
+233 39 path = os.path.join(d, "x")
+240 40 with open(path, "wb") as out:
+252 41 out.write(b"hello\nworld\nabc")
+l 250 253
+266 42 with open(path, "r+b") as f:
+279 43 fd = f.fileno()
+280 44 made(fd)
+281 45 m = mmap.mmap(fd, 0)
+284 46 m.madvise(mmap.MADV_WILLNEED)
+285 47 p = mmap.mmap(fd, 0, flags=mmap.MAP_PRIVATE, prot=mmap.PROT_READ)
+289 48 error("store", lambda: put(p, 0, 1))
+290 49 p.close()
+291 50 dropped(fd)
+292 51 m[0] = 90
+296 52 print(m[0])
+302 53 m.close()
+l 277 303
+l 231 304
+f 197 305 37 main
+308 1 """mmap on Unix: flags and prot, madvise(), a map longer than its file, and a map let go of without a close()."""
+314 2 import mmap
+315 3 import os
+316 4 import tempfile
+318 56 main()
+f 309 319 1 <module>
+323 1 """mmap on Unix: flags and prot, madvise(), a map longer than its file, and a map let go of without a close()."""

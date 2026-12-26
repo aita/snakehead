@@ -262,7 +262,7 @@ void same(U* a, U* b)
 {
     SNK_DEF("same", 98, void);
     SNK_ROOTS(a, b, (Int) snk_u_1, (list<U*>) snk_u_2, (dict<U*, Int>) tmp_1, (Int) _add_1,
-            (list<U*>) tmp_2, (str) print_text1);
+            (list<U*>) tmp_2);
 
     SNK_TRY {
         // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
@@ -282,10 +282,7 @@ void same(U* a, U* b)
         py::print(eq_1, snk_u_1, snk_u_2, tmp_1, _lt_1, _add_1, tmp_2, _str_1);
                 SNK_DROP(snk_u_2, tmp_1, tmp_2); SNK_CHECK_GC(100);
     } SNK_EXCEPT(Bad, e) {
-        // L102: print("Bad", e)
-        py::print_with(" ", " ", "Bad");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(102);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(102);
+        py::print("Bad", py::text_of_exception(e));  SNK_CHECK_GC(102);
     } SNK_END_TRY
 }
 

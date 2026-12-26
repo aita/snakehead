@@ -100,8 +100,7 @@ SNK_SMALL Any Other::snk_u_ZuZuradd_Zu(Any other)
 // L45: def tried(what, f):
 void tried(Any what, Any f)
 {
-    SNK_DEF("tried", 45, void);
-    SNK_ROOTS(what, f, (Any) tmp_1, (str) print_text0, (str) print_text2);
+    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, f, (Any) tmp_1, (str) print_text0);
 
     SNK_TRY {
         // L47: print(what, f())
@@ -110,10 +109,8 @@ void tried(Any what, Any f)
     } SNK_EXCEPT(TypeError, e) {
         // L49: print(what, "TypeError", e)
         str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
-        py::print_with(" ", " ", print_text0, "TypeError");
+        py::print(print_text0, "TypeError", py::text_of_exception(e));
                 SNK_DROP(print_text0); SNK_CHECK_GC(49);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(49);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(49);
     } SNK_END_TRY
 }
 

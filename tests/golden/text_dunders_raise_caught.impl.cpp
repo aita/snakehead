@@ -191,7 +191,7 @@ void show(Int k)
 // L71: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 71, void);
+    SNK_DEF("main", 71, void);  SNK_ROOTS((str) print_arg1);
 
     for (std::int64_t k = 0; k < 19; ) {  SNK_GC_POLL(72);
         const std::int64_t k_end_1 = py::range_block_end(k, 19, 1);
@@ -201,10 +201,9 @@ void main()
             } SNK_EXCEPT(Exception, e) {
                 py::print();
                 // L77: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(77);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(77);
-                py::print(print_text2);  SNK_CHECK(77);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(77);
             } SNK_END_TRY
         }
     }

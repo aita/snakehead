@@ -467,7 +467,7 @@ l 1651 1672
 1794 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
 1796 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
 1798 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1806 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
-1862 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
-1879 525 loud()
-f 1363 1880 503 main
+1804 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
+1860 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
+1877 525 loud()
+f 1363 1878 503 main

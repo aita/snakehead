@@ -28,7 +28,7 @@ constexpr const char* snk_file_ = "std_chainmap.py";
 void show()
 {
     SNK_DEF("show", 6, void);
-    SNK_ROOTS((py::stack<::snk::collections::ChainMap<str, Int>>) chainmap_obj,
+    SNK_ROOTS_GROUPS(((py::stack<::snk::collections::ChainMap<str, Int>>) chainmap_obj,
             (py::stack<::snk::collections::ChainMap<Int, str>>) chainmap_obj_1,
             (py::stack<::snk::collections::ChainMap<Int, Int>>) chainmap_obj_2,
             (dict<str, Int>) low, (dict<str, Int>) high,
@@ -49,13 +49,14 @@ void show()
             (::snk::collections::ChainMap<str, Int>*) parents_1, (Int) print_arg0_2,
             (::snk::collections::ChainMap<str, Int>*) print_arg1_4,
             (::snk::collections::ChainMap<str, Int>*) copy, (Int) _getitem_5, (Int) _getitem_6,
-            (dict<str, Int>) item_1, (str) tmp_1, (list<str>) tmp_2, (Int) print_arg0_4,
-            (str) tmp_3, (dict<str, Int>) _as_dict_1, (dict<str, Int>) snk_u,
-            (dict<str, Int>) _as_dict_2, (dict<str, Int>) tmp_4,
-            (::snk::collections::ChainMap<str, Int>*) merged,
-            (::snk::collections::ChainMap<Int, str>*) empty, (Int) print_arg2_4, (list<Int>) comp_6,
-            (Int) elt_6, (Iterator<Int>*) generator_8,
-            (::snk::collections::ChainMap<Int, Int>*) print_arg1_9);
+            (dict<str, Int>) item_1, (Int) print_arg0_3, (Int) print_arg1_5, (str) tmp_1,
+            (list<str>) tmp_2, (Int) print_arg0_4, (Int) print_arg1_6,
+            (std::pair<str, Int>) print_arg0_5, (str) tmp_3, (dict<str, Int>) _as_dict_1,
+            (dict<str, Int>) snk_u, (dict<str, Int>) _as_dict_2, (dict<str, Int>) tmp_4,
+            (::snk::collections::ChainMap<str, Int>*) merged, (str) print_text0_5,
+            (::snk::collections::ChainMap<Int, str>*) empty, (Int) print_arg2_4,
+            (list<Int>) comp_6), ((Int) elt_6, (Iterator<Int>*) generator_8,
+            (::snk::collections::ChainMap<Int, Int>*) print_arg1_9, (str) print_text0_7));
 
     py::stack<::snk::collections::ChainMap<str, Int>> chainmap_obj;  SNK_KEEP(chainmap_obj);
     py::stack<::snk::collections::ChainMap<Int, str>> chainmap_obj_1;  SNK_KEEP(chainmap_obj_1);
@@ -231,9 +232,7 @@ void show()
     ::snk::collections::ChainMap<str, Int>* print_arg1_4 =
             py::init_rooted(chainmap_obj.make(), tuple_of<dict<str, Int>>{low})->parents();
             SNK_KEEP(print_arg1_4); SNK_DROP(low); SNK_CHECK_GC(26);
-    py::print_with(" ", " ", print_arg0_2);  SNK_CHECK_GC(26);
-    str print_text1_2 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(26);
-    py::print(print_text1_2);  SNK_CHECK_GC(26);
+    py::print(print_arg0_2, py::text_of(print_arg1_4));  SNK_DROP(print_arg1_4); SNK_CHECK_GC(26);
     ::snk::collections::ChainMap<str, Int>* copy = cm->copy();  SNK_KEEP(copy); SNK_CHECK(27);
     copy->snk_u_ZuZusetitem_Zu("a", -1);  SNK_CHECK(28);
     // L29: print(copy["a"], cm["a"], copy.maps[1] is high)
@@ -245,11 +244,9 @@ void show()
             SNK_DROP(high, item_1); SNK_CHECK_GC(29);
     cm->snk_u_ZuZudelitem_Zu("c");  SNK_CHECK(30);
     // L31: print(cm["c"], cm.pop("a"), cm)
-    Int print_arg0_3 = cm->snk_u_ZuZugetitem_Zu("c");  SNK_CHECK(31);
-    Int print_arg1_5 = cm->pop("a");  SNK_CHECK(31);
-    py::print_with(" ", " ", print_arg0_3, print_arg1_5);  SNK_CHECK_GC(31);
-    str print_text2_2 = cm->str_();  SNK_CHECK(31);
-    py::print(print_text2_2);  SNK_CHECK_GC(31);
+    Int print_arg0_3 = cm->snk_u_ZuZugetitem_Zu("c");  SNK_KEEP(print_arg0_3); SNK_CHECK(31);
+    Int print_arg1_5 = cm->pop("a");  SNK_KEEP(print_arg1_5); SNK_CHECK(31);
+    py::print(print_arg0_3, print_arg1_5, py::text_of(cm));  SNK_CHECK_GC(31);
     for (std::int64_t bad = 0; bad < 3; ) {  SNK_GC_POLL(32);
         const std::int64_t bad_end_1 = py::range_block_end(bad, 3, 1);
         for (; bad < bad_end_1; bad++) {  SNK_GC();
@@ -274,16 +271,12 @@ void show()
     }
     // L43: print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
     Int print_arg0_4 = cm->setdefault("c", 9);  SNK_KEEP(print_arg0_4); SNK_CHECK(43);
-    Int print_arg1_6 = cm->setdefault("e", 5);  SNK_CHECK(43);
-    py::print_with(" ", " ", print_arg0_4, print_arg1_6);  SNK_CHECK_GC(43);
-    str print_text2_3 = cm->str_();  SNK_CHECK(43);
-    py::print(print_text2_3);  SNK_CHECK_GC(43);
+    Int print_arg1_6 = cm->setdefault("e", 5);  SNK_KEEP(print_arg1_6); SNK_CHECK(43);
+    py::print(print_arg0_4, print_arg1_6, py::text_of(cm));  SNK_CHECK_GC(43);
     cm->update(dict<str, Int>{{"f", 6}});  SNK_CHECK(44);
     // L45: print(cm.popitem(), cm)
-    std::pair<str, Int> print_arg0_5 = cm->popitem();  SNK_CHECK(45);
-    py::print_with(" ", " ", print_arg0_5);  SNK_CHECK_GC(45);
-    str print_text1_3 = cm->str_();  SNK_CHECK(45);
-    py::print(print_text1_3);  SNK_CHECK_GC(45);
+    std::pair<str, Int> print_arg0_5 = cm->popitem();  SNK_KEEP(print_arg0_5); SNK_CHECK(45);
+    py::print(print_arg0_5, py::text_of(cm));  SNK_DROP(print_arg0_5); SNK_CHECK_GC(45);
     cm->clear();  SNK_CHECK(46);
     // L47: print(cm, len(cm))
     Int print_arg1_7 = cm->snk_u_ZuZulen_Zu();  SNK_CHECK(47);
@@ -311,10 +304,8 @@ void show()
             SNK_KEEP(merged); SNK_CHECK(53);
     cm = cm->snk_u_ZuZuior_Zu(dict<str, Int>{{"h", 8}});  SNK_KEEP(cm); SNK_CHECK(54);
     // L55: print(merged, cm)
-    str print_text0_5 = merged->str_();  SNK_DROP(merged); SNK_CHECK(55);
-    py::print_with(" ", " ", print_text0_5);  SNK_CHECK_GC(55);
-    str print_text1_4 = cm->str_();  SNK_DROP(cm); SNK_CHECK(55);
-    py::print(print_text1_4);  SNK_CHECK_GC(55);
+    str print_text0_5 = merged->str_();  SNK_KEEP(print_text0_5); SNK_DROP(merged); SNK_CHECK(55);
+    py::print(print_text0_5, py::text_of(cm));  SNK_DROP(cm, print_text0_5); SNK_CHECK_GC(55);
     ::snk::collections::ChainMap<Int, str>* empty =
             py::init_rooted(chainmap_obj_1.make(), tuple_of<dict<Int, str>>());
             SNK_KEEP(empty); SNK_GC();
@@ -342,10 +333,9 @@ void show()
     ::snk::collections::ChainMap<Int, Int>* print_arg1_9 =
             py::init_rooted(chainmap_obj_2.make(),
             tuple_of<dict<Int, Int>>{dict<Int, Int>{{1, 2}}});  SNK_KEEP(print_arg1_9); SNK_GC();
-    str print_text0_7 = empty->str_();  SNK_DROP(empty); SNK_CHECK(59);
-    py::print_with(" ", " ", print_text0_7);  SNK_CHECK_GC(59);
-    str print_text1_5 = print_arg1_9->str_();  SNK_DROP(print_arg1_9); SNK_CHECK(59);
-    py::print(print_text1_5);  SNK_CHECK_GC(59);
+    str print_text0_7 = empty->str_();  SNK_KEEP(print_text0_7); SNK_DROP(empty); SNK_CHECK(59);
+    py::print(print_text0_7, py::text_of(print_arg1_9));
+            SNK_DROP(print_arg1_9, print_text0_7); SNK_CHECK_GC(59);
 }
 
 // std_chainmap.py's top, which the initialisation runs.

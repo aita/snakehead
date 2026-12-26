@@ -241,9 +241,7 @@ void main()
     std::pair<Int, Int> item_1{};
     SNK_REQUIRE(most_common_1.item(0, item_1), 57);
     Int print_arg0 = std::get<0>(item_1);  SNK_KEEP(print_arg0); SNK_GC();
-    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(57);
-    str print_text1 = c->str_();  SNK_DROP(c); SNK_CHECK(57);
-    py::print(print_text1);  SNK_CHECK_GC(57);
+    py::print(print_arg0, py::text_of(c));  SNK_DROP(c); SNK_CHECK_GC(57);
 }
 
 // special_methods_truth.py's top, which the initialisation runs.

@@ -151,41 +151,41 @@ f 810 921 161 equality
 965 180 try:
 967 181 print((Cell(1, 1) + -1).col)
 l 966 974
-976 183 print("ValueError:", e)
-l 975 979
-f 925 980 178 numbers
-983 186 def unpacking() -> None:
-1010 187 x, y = Vec(1.5, 2.5)
-1032 188 print(x, y)
-1033 189 body = Body(Vec(3.0, 4.0))
-1039 190 bx, by = body.pos * 2.0
-1063 191 print(bx, by)
-1064 192 x, y = Vec(y, x)
-1086 193 print(x, y)
-1089 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1120 195 print(px * py, end=" ")
-1124 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-1158 197 row = Row()
-1159 198 a, b, c = row
-1185 199 print(a.row, b.row, c.row)
-1186 200 first, *rest = row
-1246 201 print(first.col, len(rest))
-1249 202 for n in (2, 5):
-1252 203 row.resize(n)
-1254 204 try:
-1255 205 a, b, c = row
-l 1255 1285
-1287 207 print("ValueError:", e)
-l 1286 1290
-1294 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 984 1403 186 unpacking
-1406 211 def main() -> None:
-1410 212 arithmetic()
-1411 213 in_place()
-1412 214 equality()
-1413 215 numbers()
-1414 216 unpacking()
-1415 217 tracks()
-1416 218 heading()
-1417 219 mixed()
-f 1407 1418 211 main
+975 183 print("ValueError:", e)
+l 975 976
+f 925 977 178 numbers
+980 186 def unpacking() -> None:
+1007 187 x, y = Vec(1.5, 2.5)
+1029 188 print(x, y)
+1030 189 body = Body(Vec(3.0, 4.0))
+1036 190 bx, by = body.pos * 2.0
+1060 191 print(bx, by)
+1061 192 x, y = Vec(y, x)
+1083 193 print(x, y)
+1086 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1117 195 print(px * py, end=" ")
+1121 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+1155 197 row = Row()
+1156 198 a, b, c = row
+1182 199 print(a.row, b.row, c.row)
+1183 200 first, *rest = row
+1243 201 print(first.col, len(rest))
+1246 202 for n in (2, 5):
+1249 203 row.resize(n)
+1251 204 try:
+1252 205 a, b, c = row
+l 1252 1282
+1283 207 print("ValueError:", e)
+l 1283 1284
+1288 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 981 1397 186 unpacking
+1400 211 def main() -> None:
+1404 212 arithmetic()
+1405 213 in_place()
+1406 214 equality()
+1407 215 numbers()
+1408 216 unpacking()
+1409 217 tracks()
+1410 218 heading()
+1411 219 mixed()
+f 1401 1412 211 main

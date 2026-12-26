@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "json_scanstring.py";
 // L8: def at(s, n):
 void at(str s, Int n)
 {
-    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1, (str) print_text2);
+    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1);
 
     SNK_TRY {
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
@@ -36,9 +36,7 @@ void at(str s, Int n)
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", n, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(13);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(13);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(13);
+        py::print(n, print_arg1, py::text_of_exception(e));  SNK_DROP(print_arg1); SNK_CHECK_GC(13);
     } SNK_END_TRY
 }
 
@@ -55,7 +53,7 @@ void main()
     list<Int> comp;
             SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
                     (::snk::json::decoder::JSONDecoder*) jsondecoder_1,
-                    (std::pair<Any, Int>) raw_decode_1);
+                    (std::pair<Any, Int>) raw_decode_1, (str) print_arg1);
     for (std::int64_t elt = -9; elt < 9; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
@@ -86,10 +84,9 @@ void main()
                 py::print(n, py::box(raw_decode_1));  SNK_DROP(raw_decode_1); SNK_CHECK(23);
             } SNK_EXCEPT_OF(ValueError, (::snk::json::decoder::JSONDecodeError, ValueError), e) {
                 // L25: print(n, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", n, print_arg1);  SNK_CHECK(25);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(25);
-                py::print(print_text2);  SNK_CHECK(25);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(n, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(25);
             } SNK_END_TRY
         }
     }

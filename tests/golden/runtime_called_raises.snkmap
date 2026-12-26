@@ -44,128 +44,128 @@ g 138
 149 57 try:
 151 58 return ks.index(k)
 l 150 153
-155 60 print("index", e)
-158 61 return -1
-l 154 159
-160 63 print("finally")
-l 160 161
-162 57 try:
-f 145 163 56 index
-166 66 def has(ks: list[K], k: K) -> bool:
-171 67 return k in ks
-f 167 173 66 has
-176 70 def text(ks: list[K]) -> str:
-181 71 return f"<{ks}>"
-f 177 183 70 text
-185 136 ks.sort()
-f 186 192 136 <lambda>
-194 140 print(min(ks))
-f 195 201 140 <lambda>
-204 74 def main() -> None:
-218 75 a = K(1)
-219 76 b = K(2, True)
-220 77 c = K(-3)
-221 78 try:
-223 79 print(a == b)
-l 222 225
-227 81 print("eq", e)
-l 226 230
-232 82 print(index([a], b), index([a], a))
-236 83 try:
-238 84 print(has([a, K(5)], b))
-l 237 241
-243 86 print("in", e)
-l 242 246
-247 87 d: dict[K, int] = {a: 1}
-248 88 try:
-249 89 d[b] = 2
+154 60 print("index", e)
+155 61 return -1
+l 154 156
+157 63 print("finally")
+l 157 158
+159 57 try:
+f 145 160 56 index
+163 66 def has(ks: list[K], k: K) -> bool:
+168 67 return k in ks
+f 164 170 66 has
+173 70 def text(ks: list[K]) -> str:
+178 71 return f"<{ks}>"
+f 174 180 70 text
+182 136 ks.sort()
+f 183 189 136 <lambda>
+191 140 print(min(ks))
+f 192 198 140 <lambda>
+201 74 def main() -> None:
+212 75 a = K(1)
+213 76 b = K(2, True)
+214 77 c = K(-3)
+215 78 try:
+217 79 print(a == b)
+l 216 219
+220 81 print("eq", e)
+l 220 221
+223 82 print(index([a], b), index([a], a))
+227 83 try:
+229 84 print(has([a, K(5)], b))
+l 228 232
+233 86 print("in", e)
+l 233 234
+235 87 d: dict[K, int] = {a: 1}
+236 88 try:
+237 89 d[b] = 2
+l 237 238
+241 91 print("set", e, len(d), d)
+l 239 247
+248 92 try:
+249 93 d[c] = 2
 l 249 250
-253 91 print("set", e, len(d), d)
-l 251 260
-261 92 try:
-262 93 d[c] = 2
-l 262 263
-266 95 print("hash", e, len(d))
-l 264 271
-272 96 try:
-274 97 print(d.get(b, 0))
-l 273 276
-278 99 print("get", e)
-l 277 281
-282 100 try:
-283 101 del d[b]
-l 283 284
-286 103 print("del", e, d)
-l 285 290
-291 104 s = {a}
-292 105 try:
-293 106 s.add(b)
+253 95 print("hash", e, len(d))
+l 251 258
+259 96 try:
+261 97 print(d.get(b, 0))
+l 260 263
+264 99 print("get", e)
+l 264 265
+266 100 try:
+267 101 del d[b]
+l 267 268
+270 103 print("del", e, d)
+l 269 274
+275 104 s = {a}
+276 105 try:
+277 106 s.add(b)
+l 277 278
+281 108 print("sadd", e, len(s))
+l 279 286
+287 109 try:
+288 110 t = {b, a}
+290 111 print(len(t))
+l 288 292
+293 113 print("setdisplay", e)
 l 293 294
-297 108 print("sadd", e, len(s))
-l 295 302
-303 109 try:
-304 110 t = {b, a}
-306 111 print(len(t))
-l 304 308
-310 113 print("setdisplay", e)
-l 309 313
-314 114 try:
-315 115 print([a, b])
-l 315 316
-318 117 print("repr", e)
-l 317 321
-322 118 try:
-324 119 print(text([a, b]))
-l 323 326
-328 121 print("fstr", e)
-l 327 331
-332 122 try:
-334 123 print(D(b, 1))
-l 333 337
-339 125 print("dc", e)
-l 338 342
-343 126 try:
-345 127 print([a] == [b], (a, 1) == (b, 1))
-l 344 349
-351 129 print("leq", e)
-l 350 354
-355 130 try:
-357 131 print(D(a, 1) == D(b, 1))
-l 356 360
-362 133 print("deq", e)
-l 361 365
-366 134 ks = [K(3), b, a]
-367 135 try:
-368 136 ks.sort()
-l 368 369
-372 138 print("sort", e, len(ks))
-l 370 377
-378 139 try:
-380 140 print(min(ks))
-l 379 383
-385 142 print("min", e)
-l 384 388
-389 143 try:
-390 144 ks.remove(b)
-l 390 391
-394 146 print("remove", e, len(ks))
-l 392 399
-400 147 try:
-401 148 print(V(1.0) + V(-1.0))
-l 401 402
-404 150 print("add", e)
-l 403 407
-408 151 for i in range(3):
-412 152 try:
-413 153 d[K(i, i == 1)] = i
-l 413 414
-416 155 print(i, e)
-419 156 continue
-l 415 420
-421 152 try:
-425 157 print(d)
-427 158 print(ks[0], end="; ")
-431 159 print([b])
-f 205 432 74 main
-435 162 main()
-f 436 440 1 <module>
+295 114 try:
+296 115 print([a, b])
+l 296 297
+298 117 print("repr", e)
+l 298 299
+300 118 try:
+302 119 print(text([a, b]))
+l 301 304
+305 121 print("fstr", e)
+l 305 306
+307 122 try:
+309 123 print(D(b, 1))
+l 308 312
+313 125 print("dc", e)
+l 313 314
+315 126 try:
+317 127 print([a] == [b], (a, 1) == (b, 1))
+l 316 321
+322 129 print("leq", e)
+l 322 323
+324 130 try:
+326 131 print(D(a, 1) == D(b, 1))
+l 325 329
+330 133 print("deq", e)
+l 330 331
+332 134 ks = [K(3), b, a]
+333 135 try:
+334 136 ks.sort()
+l 334 335
+338 138 print("sort", e, len(ks))
+l 336 343
+344 139 try:
+346 140 print(min(ks))
+l 345 349
+350 142 print("min", e)
+l 350 351
+352 143 try:
+353 144 ks.remove(b)
+l 353 354
+357 146 print("remove", e, len(ks))
+l 355 362
+363 147 try:
+364 148 print(V(1.0) + V(-1.0))
+l 364 365
+366 150 print("add", e)
+l 366 367
+368 151 for i in range(3):
+372 152 try:
+373 153 d[K(i, i == 1)] = i
+l 373 374
+375 155 print(i, e)
+376 156 continue
+l 375 377
+378 152 try:
+382 157 print(d)
+384 158 print(ks[0], end="; ")
+388 159 print([b])
+f 202 389 74 main
+392 162 main()
+f 393 397 1 <module>

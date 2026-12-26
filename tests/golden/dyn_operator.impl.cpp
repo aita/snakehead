@@ -278,14 +278,14 @@ void snk_h_top()
                     (Any) getitem_1, (Any) iconcat_1, (Any) tmp_24, (Any) tmp_25, (Any) xor_1,
                     (Any) tmp_26, (Any) tmp_27, (Any) or_1, (Any) invert_1, (Any) tmp_28,
                     (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33),
-                    ((py::shadow::ErasedWide) held, (Any) _dyn_g_47_0_item_1, (Any) abs_4,
-                    (Any) abs_5, (Any) abs_6, (Any) abs_7, (Any) index_1, (Any) index_2,
-                    (Any) tmp_36, (Any) fold_1, (Any) tmp_37, (Any) fold_2, (Any) tmp_38,
-                    (Any) fold_3, (Any) tmp_39, (Any) fold_4, (Any) local_1, (Any) tmp_40,
-                    (Any) tmp_41, (Any) iterable, (Any) tmp_42, (Any) reduce_1, (Any) tmp_43,
-                    (Any) iterable_1, (Any) tmp_44, (Any) reduce_2, (Any) tmp_45, (Any) tmp_46,
-                    (Any) tmp_47, (Any) iterable_2, (Any) tmp_48, (Any) reduce_3, (Any) tmp_49,
-                    (Any) tmp_51, (Any) tmp_52, (py::shadow::ErasedWide) held_2,
+                    ((py::shadow::ErasedWide) held, (Any) _dyn_g_47_0_item_1, (str) print_arg0,
+                    (Any) abs_4, (Any) abs_5, (Any) abs_6, (Any) abs_7, (Any) index_1,
+                    (Any) index_2, (Any) tmp_36, (Any) fold_1, (Any) tmp_37, (Any) fold_2,
+                    (Any) tmp_38, (Any) fold_3, (Any) tmp_39, (Any) fold_4, (Any) local_1,
+                    (Any) tmp_40, (Any) tmp_41, (Any) iterable, (Any) tmp_42, (Any) reduce_1,
+                    (Any) tmp_43, (Any) iterable_1, (Any) tmp_44, (Any) reduce_2, (Any) tmp_45,
+                    (Any) tmp_46, (Any) tmp_47, (Any) iterable_2, (Any) tmp_48, (Any) reduce_3,
+                    (Any) tmp_49, (Any) tmp_51, (Any) tmp_52, (py::shadow::ErasedWide) held_2,
                     (Any) _dyn_h_69_0_item_1, (Any) tmp_55, (Any) iterable_3, (Any) tmp_56,
                     (Any) reduce_4, (Int) tmp_57, (Any) tmp_58, (Any) reduce_5, (Any) tmp_59,
                     (Any) iterable_4, (Any) tmp_60, (Any) reduce_6, (list<Any>) comp, (Any) tmp_61,
@@ -556,10 +556,9 @@ void snk_h_top()
                 py::print(tmp_34);  SNK_CHECK(50);
             } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, ValueError), e) {
                 // L52: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(52);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(52);
-                py::print(print_text1);  SNK_CHECK(52);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(52);
             } SNK_END_TRY
         }
     }

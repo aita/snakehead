@@ -34,7 +34,7 @@ constexpr const char* snk_file_ = "memoryview_bytes.py";
 // L6: def error(what: str, f: Callable[[], object]) -> None:
 void error(str what, fn<Any()> f)
 {
-    SNK_DEF("error", 6, void);  SNK_ROOTS(what, f, (str) print_arg1, (str) print_text2);
+    SNK_DEF("error", 6, void);  SNK_ROOTS(what, f, (str) print_arg1);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(8);
@@ -42,9 +42,8 @@ void error(str what, fn<Any()> f)
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, IndexError), e) {
         // L11: print(what, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(11);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(11);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(11);
+        py::print(what, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 

@@ -65,7 +65,7 @@ f 104 189 33 show
 l 200 201
 202 76 print()
 204 77 print(k, type(e).__name__, e)
-l 202 208
-f 193 211 71 main
-214 80 main()
-f 215 219 1 <module>
+l 202 207
+f 193 210 71 main
+213 80 main()
+f 214 218 1 <module>

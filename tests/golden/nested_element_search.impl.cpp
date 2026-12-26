@@ -62,7 +62,7 @@ void nested()
 // L23: def long_text() -> None:
 void long_text()
 {
-    SNK_DEF("long_text", 23, void);  SNK_ROOTS((Int) tmp_1, (str) tmp_2, (str) print_text1);
+    SNK_DEF("long_text", 23, void);  SNK_ROOTS((Int) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L26: print(int("é" * 300))
@@ -73,9 +73,7 @@ void long_text()
         // L28: print(len(str(e)), e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
         std::int64_t print_arg0 = py::len(tmp_2).value();  SNK_DROP(tmp_2);
-        py::print_with(" ", " ", print_arg0);  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(28);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(28);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 

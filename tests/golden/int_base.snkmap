@@ -10,27 +10,27 @@ f 29 35 10 base_zero
 43 15 return int(s, base)
 f 39 45 14 parse
 48 18 def main() -> None:
-60 19 for s in ["ff", "FF", "0xff", "0X_1", "1_0", " f "]:
-65 20 print(repr(s), int(s, BASE))
-70 21 for s in ["101", "0b101", "0B_1_0", "0b1_0"]:
-75 22 print(repr(s), int(s, 2))
-81 23 print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
-87 24 print(int("0b1", 16))   # b is a hex digit, not a prefix
-89 25 for s in ["0x10", "0b10", "0o17", "10", "0", "00", "0_0", " 0x_1 "]:
-106 26 print(repr(s), base_zero(s))
-112 27 print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
-118 28 print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
-122 29 print(int("ff", base=BASE), int("0x10", base=0))
-126 30 print(parse("ff", 16), parse("0x10", 0))
-129 31 try:
-131 32 print(parse("10", 1))
-l 130 133
-135 34 print("value", e)
-l 134 138
-139 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
-155 36 try:
-157 37 print(int(s, 0) if s != "0o7" else int(s, 16))
-l 156 166
-168 39 print("value", e)
-l 167 171
-f 49 174 18 main
+59 19 for s in ["ff", "FF", "0xff", "0X_1", "1_0", " f "]:
+64 20 print(repr(s), int(s, BASE))
+69 21 for s in ["101", "0b101", "0B_1_0", "0b1_0"]:
+74 22 print(repr(s), int(s, 2))
+80 23 print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
+86 24 print(int("0b1", 16))   # b is a hex digit, not a prefix
+88 25 for s in ["0x10", "0b10", "0o17", "10", "0", "00", "0_0", " 0x_1 "]:
+105 26 print(repr(s), base_zero(s))
+111 27 print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
+117 28 print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
+121 29 print(int("ff", base=BASE), int("0x10", base=0))
+125 30 print(parse("ff", 16), parse("0x10", 0))
+128 31 try:
+130 32 print(parse("10", 1))
+l 129 132
+133 34 print("value", e)
+l 133 134
+135 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
+151 36 try:
+153 37 print(int(s, 0) if s != "0o7" else int(s, 16))
+l 152 162
+163 39 print("value", e)
+l 163 164
+f 49 167 18 main

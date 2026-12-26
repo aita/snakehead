@@ -42,15 +42,15 @@ l 121 124
 125 33 try:
 127 34 print(p.bad)
 l 126 129
-131 36 print("caught", e)
-l 130 134
-137 48 q = Q(5)
-140 49 print(q.double, q.triple, f(q))
-147 50 print(hasattr(q, "double"), getattr(q, "triple"))
-154 51 try:
-155 52 q.double = 1
-l 155 156
-158 54 print(e)
-l 157 160
-f 73 161 1 <module>
-165 0 
+130 36 print("caught", e)
+l 130 131
+134 48 q = Q(5)
+137 49 print(q.double, q.triple, f(q))
+144 50 print(hasattr(q, "double"), getattr(q, "triple"))
+151 51 try:
+152 52 q.double = 1
+l 152 153
+155 54 print(e)
+l 154 157
+f 73 158 1 <module>
+162 0 

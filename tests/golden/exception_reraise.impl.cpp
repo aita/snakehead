@@ -54,10 +54,9 @@ SNK_SMALL str handled()
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((str) tmp_1, (str) print_text1, (str) handled_1, (str) print_arg2,
-            (str) print_text1_2, (str) handled_2, (str) tmp_2, (list<str>) tmp_3, (Note*) n,
-            (list<str>) tmp_4, (str) print_text1_3, (list<str>) tmp_5, (list<str>) tmp_6,
-            (list<str>) tmp_7);
+    SNK_ROOTS((str) tmp_1, (str) handled_1, (str) print_arg2, (str) print_text1, (str) handled_2,
+            (str) tmp_2, (list<str>) tmp_3, (Note*) n, (list<str>) tmp_4, (list<str>) tmp_5,
+            (list<str>) tmp_6, (list<str>) tmp_7);
 
     SNK_TRY {
         SNK_TRY {
@@ -74,10 +73,7 @@ void main()
     SNK_TRY {
         exception_reraise::again();  SNK_CHECK(29);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L31: print("RuntimeError:", e)
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
+        py::print("RuntimeError:", py::text_of_exception(e));  SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -94,9 +90,8 @@ void main()
         // L39: print("again", e, handled())
         str print_arg2 = exception_reraise::handled();  SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
         py::print_with(" ", " ", "again");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(39);
-        py::print(print_text1_2, print_arg2);
-                SNK_DROP(print_arg2, print_text1_2); SNK_CHECK_GC(39);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
+        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
     // L40: print(handled())
     str handled_2 = exception_reraise::handled();  SNK_KEEP(handled_2); SNK_CHECK_GC(40);
@@ -152,10 +147,7 @@ void main()
         list<str> tmp_4 = py::exception_notes(n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
         py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(66);
     } SNK_EXCEPT(AttributeError, a) {
-        // L68: print("AttributeError:", a)
-        py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(a);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(68);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(68);
+        py::print("AttributeError:", py::text_of_exception(a));  SNK_CHECK_GC(68);
     } SNK_END_TRY
     py::exception_add_note(n, "first");  SNK_GC();
     py::exception_add_note(n, "second");  SNK_GC();

@@ -56,7 +56,7 @@ void show(Exception* e)
 {
     SNK_DEF("show", 23, void);
     SNK_ROOTS(e, (str) value_1, (str) tmp_1, (str) value_2, (str) value_3, (str) tmp_2,
-            (str) value_4, (str) tmp_3, (str) print_text1);
+            (str) value_4, (str) tmp_3);
 
     SNK_TRY {
         // L25: print(str(e), "|", repr(e), "|", f"{e}")
@@ -95,10 +95,7 @@ void show(Exception* e)
         py::print(value_1, "|", value_2, "|", py::format(value_4));
                 SNK_DROP(value_1, value_2, value_4); SNK_CHECK_GC(25);
     } SNK_EXCEPT(KeyError, k) {
-        // L27: print("KeyError", k)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_own_str(k);  SNK_KEEP(print_text1); SNK_CHECK_GC(27);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(27);
+        py::print("KeyError", py::own_text_of_exception(k));  SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 

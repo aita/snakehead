@@ -137,101 +137,101 @@ f 363 372 96 __repr__
 f 376 382 104 area
 385 108 def money():
 393 109 a = Money(150)
-406 110 b = Money(275, "EUR")
-408 111 print(a + b, a + 5, 5 + a, b - a, -a)
-417 112 print(repr(a + b), [a, b], str(a), f"{a}")
-430 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
-447 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-459 115 seen = {a: "a", b: "b"}
-464 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
-479 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-488 118 try:
-489 119 a.scaled()
-l 489 490
-492 121 print("TE", e)
-l 491 495
-496 122 try:
-497 123 a.scaled(1, 2)
-l 497 499
-501 125 print("TE", e)
-l 500 504
-505 126 try:
-506 127 a.scaled(1, mode="x")
-l 506 508
-510 129 print("TE", e)
-l 509 513
-514 130 try:
-515 131 a.scaled(1, k=2)
-l 515 517
-519 133 print("TE", e)
-l 518 522
-529 134 try:
-531 135 print(a < 3)
-l 530 533
-535 137 print("AE", e)
-l 534 538
-f 386 539 108 money
-542 140 def bags():
-550 141 g = Bag()
-552 142 g.add("x").add("y", times=2).add("z", 1)
-555 143 h = Bag()
-557 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
-569 145 g[1] = "w"
-570 146 del g[0]
-572 147 print(g.items, len(g))
-575 148 e = Empty()
-576 149 if e:
-577 150 print("empty is true")
-579 152 print("empty is false")
-582 153 print(not e, not g)
-f 543 586 140 bags
-589 156 def shapes():
-607 157 for s in [Shape(1), Square(3)]:
-624 158 print(s.describe(), s.area(), s.sides, s.name)
-634 159 sq = Square(2)
-636 160 m = sq.area
-638 161 print(m(), m)
-640 162 sq.size = 5
-642 163 print(m(), sq.describe())
-645 164 sq.color = "red"
-647 165 sq.size = sq.size + 1
-652 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
-663 167 setattr(sq, "weight", 9)
-666 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-673 169 try:
-675 170 print(Shape(1).color)
-l 674 679
-681 172 print("AE", e)
-l 680 684
-685 173 try:
-686 174 sq.missing()
-l 686 687
-689 176 print("AE", e)
-l 688 692
-693 177 try:
-694 178 sq.area(1)
-l 694 695
-697 180 print("TE", e)
-l 696 700
-701 181 try:
-702 182 sq()
-l 702 703
-705 184 print("TE", e)
-l 704 708
-709 185 try:
-710 186 len(sq)
-l 710 711
-713 188 print("TE", e)
-l 712 716
-f 590 717 156 shapes
-720 0 
-729 9 rate = 1
-731 84 sides = 0
-733 85 name = "shape"
-735 101 sides = 4
-737 102 name = "square"
-739 192 money()
-740 193 bags()
-741 194 shapes()
-f 721 742 1 <module>
-746 0 
+405 110 b = Money(275, "EUR")
+407 111 print(a + b, a + 5, 5 + a, b - a, -a)
+416 112 print(repr(a + b), [a, b], str(a), f"{a}")
+429 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
+446 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
+458 115 seen = {a: "a", b: "b"}
+463 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
+478 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
+487 118 try:
+488 119 a.scaled()
+l 488 489
+490 121 print("TE", e)
+l 490 491
+492 122 try:
+493 123 a.scaled(1, 2)
+l 493 495
+496 125 print("TE", e)
+l 496 497
+498 126 try:
+499 127 a.scaled(1, mode="x")
+l 499 501
+502 129 print("TE", e)
+l 502 503
+504 130 try:
+505 131 a.scaled(1, k=2)
+l 505 507
+508 133 print("TE", e)
+l 508 509
+516 134 try:
+518 135 print(a < 3)
+l 517 520
+521 137 print("AE", e)
+l 521 522
+f 386 523 108 money
+526 140 def bags():
+534 141 g = Bag()
+536 142 g.add("x").add("y", times=2).add("z", 1)
+539 143 h = Bag()
+541 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
+553 145 g[1] = "w"
+554 146 del g[0]
+556 147 print(g.items, len(g))
+559 148 e = Empty()
+560 149 if e:
+561 150 print("empty is true")
+563 152 print("empty is false")
+566 153 print(not e, not g)
+f 527 570 140 bags
+573 156 def shapes():
+591 157 for s in [Shape(1), Square(3)]:
+606 158 print(s.describe(), s.area(), s.sides, s.name)
+616 159 sq = Square(2)
+618 160 m = sq.area
+620 161 print(m(), m)
+622 162 sq.size = 5
+624 163 print(m(), sq.describe())
+627 164 sq.color = "red"
+629 165 sq.size = sq.size + 1
+634 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
+645 167 setattr(sq, "weight", 9)
+648 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
+655 169 try:
+657 170 print(Shape(1).color)
+l 656 661
+662 172 print("AE", e)
+l 662 663
+664 173 try:
+665 174 sq.missing()
+l 665 666
+667 176 print("AE", e)
+l 667 668
+669 177 try:
+670 178 sq.area(1)
+l 670 671
+672 180 print("TE", e)
+l 672 673
+674 181 try:
+675 182 sq()
+l 675 676
+677 184 print("TE", e)
+l 677 678
+679 185 try:
+680 186 len(sq)
+l 680 681
+682 188 print("TE", e)
+l 682 683
+f 574 684 156 shapes
+687 0 
+696 9 rate = 1
+698 84 sides = 0
+700 85 name = "shape"
+702 101 sides = 4
+704 102 name = "square"
+706 192 money()
+707 193 bags()
+708 194 shapes()
+f 688 709 1 <module>
+713 0 

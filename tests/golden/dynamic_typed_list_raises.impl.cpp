@@ -92,8 +92,7 @@ void go(Any a, Int k)
     SNK_DEF("go", 16, void);
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
-            SNK_ROOTS(a, k, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1, (str) print_arg0,
-                    (str) print_text1);
+            SNK_ROOTS(a, k, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
         if (k == 0) {
             // L19: a[1:3] = g()
@@ -121,9 +120,7 @@ void go(Any a, Int k)
     } SNK_EXCEPT(Exception, e) {
         // L27: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(27);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(27);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(27);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 

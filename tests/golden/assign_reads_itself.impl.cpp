@@ -80,7 +80,7 @@ void raises()
 {
     SNK_DEF("raises", 40, void);
 
-    bool r = true;  SNK_ROOTS((str) print_text1, (str) print_text1_2, (str) print_text1_3);
+    bool r = true;
     SNK_TRY {
         // L43: r = no() or bad("or")
         bool or_1 = assign_reads_itself::no();
@@ -90,10 +90,7 @@ void raises()
         }
         r = or_1;
     } SNK_EXCEPT(ValueError, e) {
-        // L45: print(r, e)
-        py::print_with(" ", " ", r);  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(45);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(45);
+        py::print(r, py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY
     bool s = false;
     SNK_TRY {
@@ -105,10 +102,7 @@ void raises()
         }
         s = and_1;
     } SNK_EXCEPT(ValueError, e) {
-        // L50: print(s, e)
-        py::print_with(" ", " ", s);  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(50);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(50);
+        py::print(s, py::text_of_exception(e));  SNK_CHECK_GC(50);
     } SNK_END_TRY
     std::int64_t i = 3;
     SNK_TRY {
@@ -121,10 +115,7 @@ void raises()
         }
         s = chain_1;
     } SNK_EXCEPT(ValueError, e) {
-        // L55: print(s, e)
-        py::print_with(" ", " ", s);  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(55);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(55);
+        py::print(s, py::text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 
@@ -155,8 +146,7 @@ void nested(bool r, bool s, Int n)
 // L78: def raised(r: bool, n: int) -> None:
 void raised(bool r, Int n)
 {
-    SNK_DEF("raised", 78, void);
-    SNK_ROOTS(n, (str) print_text1, (str) print_text1_2, (Optional<Int>) x, (str) print_text1_3);
+    SNK_DEF("raised", 78, void);  SNK_ROOTS(n, (Optional<Int>) x);
 
     SNK_TRY {
         // L80: n = int(r or bad("1"))
@@ -167,10 +157,7 @@ void raised(bool r, Int n)
         }
         n = Int(or_1);  SNK_KEEP(n);
     } SNK_EXCEPT(ValueError, e) {
-        // L82: print(n, e)
-        py::print_with(" ", " ", n);  SNK_CHECK_GC(82);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(82);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(82);
+        py::print(n, py::text_of_exception(e));  SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         // L84: r = (r or bad("2")) and no()
@@ -181,10 +168,7 @@ void raised(bool r, Int n)
         }
         r = or_2 && assign_reads_itself::no();
     } SNK_EXCEPT(ValueError, e) {
-        // L86: print(r, e)
-        py::print_with(" ", " ", r);  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(86);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(86);
+        py::print(r, py::text_of_exception(e));  SNK_CHECK_GC(86);
     } SNK_END_TRY
     Optional<Int> x = Optional<Int>{py::some, 5};  SNK_KEEP(x);
     SNK_TRY {
@@ -198,10 +182,7 @@ void raised(bool r, Int n)
         }
         x = value_1;  SNK_KEEP(x);
     } SNK_EXCEPT(ValueError, e) {
-        // L91: print(x, e)
-        py::print_with(" ", " ", assign_reads_itself::union_text_(x));  SNK_CHECK_GC(91);
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(91);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(91);
+        py::print(assign_reads_itself::union_text_(x), py::text_of_exception(e));  SNK_CHECK_GC(91);
     } SNK_END_TRY
 }
 

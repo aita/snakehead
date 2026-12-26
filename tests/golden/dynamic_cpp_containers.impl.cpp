@@ -50,7 +50,7 @@ void pairs()
                     (std::pair<Any, Any>) values_3, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_15, (std::pair<Any, Any>) values_4, (std::pair<Any, Any>) values_5,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (std::pair<Any, Any>) values_6,
-                    (str) print_text1, (std::tuple<Any, Any, Any>) values_7, (str) print_text1_2);
+                    (std::tuple<Any, Any, Any>) values_7);
     t = py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5)});
             SNK_KEEP(t); SNK_GC();
     // L9: a, b, c = t
@@ -140,10 +140,7 @@ void pairs()
         u = values_6.first;  SNK_KEEP(u);
         v = values_6.second;  SNK_KEEP(v); SNK_DROP(values_6);
     } SNK_EXCEPT(ValueError, e) {
-        // L20: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(20);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(20);
     } SNK_END_TRY
     SNK_TRY {
         // L22: u, v, w = (1,)
@@ -156,10 +153,7 @@ void pairs()
         v = std::get<1>(values_7);  SNK_KEEP(v); SNK_GC();
         w = std::get<2>(values_7);  SNK_KEEP(w); SNK_DROP(values_7); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
-        // L24: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(24);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(24);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 
@@ -191,8 +185,7 @@ void tables()
                     (Any) tmp_20, (list<Any>) comp, (Any) item42_28, (Any) tmp_22,
                     (Iterator<Any>*) tmp_23, (Iterator<Any>*) generator_2,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Any) tmp_30, (str) print_text1, (Any) tmp_31,
-                    (str) print_text1_2);
+                    (Any) tmp_28, (Any) tmp_30, (Any) tmp_31);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -301,10 +294,7 @@ void tables()
                 SNK_KEEP(tmp_30); SNK_CHECK_GC(44);
         py::print(tmp_30);  SNK_DROP(tmp_30); SNK_CHECK_GC(44);
     } SNK_EXCEPT(TypeError, e) {
-        // L46: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(46);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(46);
     } SNK_END_GUARD
             SNK_DROP(counts, generator_1, generator_2, k, keys, comp, item33_8, item42_28);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_18);
@@ -317,10 +307,7 @@ void tables()
                 SNK_KEEP(tmp_31); SNK_CHECK_GC(48);
         py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(48);
     } SNK_EXCEPT(KeyError, e) {
-        // L50: print("KeyError:", e)
-        py::print_with(" ", " ", "KeyError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(50);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(50);
+        py::print("KeyError:", py::text_of_exception(e));  SNK_CHECK_GC(50);
     } SNK_END_TRY
 }
 
@@ -344,8 +331,7 @@ void groups()
                     (list<Any>) comp, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_13, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_27, (Any) tmp_28,
-                    (str) print_text1);
+                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_27, (Any) tmp_28);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(5)), py::box(Int(1)), py::box(Int(9)), py::box(Int(33)), py::box(Int(17)),
             py::box(Int(1))});  SNK_KEEP(s); SNK_CHECK_GC(54);
@@ -427,10 +413,7 @@ void groups()
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "set_of", {py::box(list<Any>())});  SNK_CHECK_GC(66);
     } SNK_EXCEPT(TypeError, e) {
-        // L68: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(68);
     } SNK_END_TRY
 }
 
@@ -457,10 +440,10 @@ void walks()
                     (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (str) print_text1, (str) tmp_26,
-                    (list<str>) comp, (Any) w, (Iterator<Any>*) tmp_27,
-                    (Iterator<Any>*) generator_2, (str) snk_u, (list<Any>) comp_2, (Any) w_2,
-                    (Iterator<Any>*) tmp_30, (Iterator<Any>*) generator_3, (Any) snk_u_1);
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (str) tmp_26, (list<str>) comp,
+                    (Any) w, (Iterator<Any>*) tmp_27, (Iterator<Any>*) generator_2, (str) snk_u,
+                    (list<Any>) comp_2, (Any) w_2, (Iterator<Any>*) tmp_30,
+                    (Iterator<Any>*) generator_3, (Any) snk_u_1);
     r = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(Int(2)), py::box(Int(20)), py::box(Int(3))});  SNK_KEEP(r); SNK_CHECK_GC(72);
     // L73: print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)),
@@ -554,10 +537,7 @@ void walks()
         Any tmp_25 = py::dyn::bound(late, "late");  SNK_CHECK(85);
         py::print(tmp_25);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(UnboundLocalError, e) {
-        // L87: print("UnboundLocalError:", e)
-        py::print_with(" ", " ", "UnboundLocalError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(87);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(87);
+        py::print("UnboundLocalError:", py::text_of_exception(e));  SNK_CHECK_GC(87);
     } SNK_END_TRY
     words = py::dyn::box_copy(str("to be or not").split());  SNK_KEEP(words); SNK_CHECK_GC(88);
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w)

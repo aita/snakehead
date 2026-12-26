@@ -53,7 +53,7 @@ void t(Int k)
             (list<Int>) comp_8, (Int) elt_8, (::snk::itertools::repeat<Int>*) repeat_1,
             (list<str>) _findall_texts_1, (list<::snk::re::Match<str>*>) comp_9,
             (::snk::re::Match<str>*) elt_9, (Iterator<::snk::re::Match<str>*>*) generator_8,
-            (str) print_arg0, (str) print_text1);
+            (str) print_arg0);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -281,9 +281,7 @@ void t(Int k)
     } SNK_EXCEPT(Exception, e) {
         // L51: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(51);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(51);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(51);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(51);
     } SNK_END_TRY
 }
 
