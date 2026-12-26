@@ -119,14 +119,13 @@ SNK_SMALL bool Item::heavy(Int than)
 // L43: def __init__(self):
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 43, void);
-
     this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::nothing});
     this->d = py::stored<Optional<dict<str, Int>>>(this, Optional<dict<str, Int>>{py::nothing});
     this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
     this->m = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
     this->s = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
-    this->pt = py::stored<Any>(this, Any());
+    this->pt = py::stored<Optional<std::pair<Int, Int>>>(this,
+            Optional<std::pair<Int, Int>>{py::nothing});
     this->f = Optional<double>{py::nothing};
     this->item = nullptr;
     this->call = py::stored<fn<Any(Any)>>(this, nullptr);
@@ -145,12 +144,12 @@ void Box::fill()
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}});
     this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 7});
     this->m = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 2});
-    this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, "abc"});  SNK_ROOTS(this);
-    this->pt = py::stored<Any>(this,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
+    this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, "abc"});
+    this->pt = py::stored<Optional<std::pair<Int, Int>>>(this,
+            Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{1, 2}});
     this->f = Optional<double>{py::some, 1.5};
     this->item = py::init(py::make<Item>(), 4);
-    this->call = py::stored<fn<Any(Any)>>(this, lambda_closure_86{});
+    this->call = py::stored<fn<Any(Any)>>(this, lambda_closure_86{});  SNK_ROOTS(this);
     this->vec = py::init(py::make<Vec>(), py::box(Int(5)));  SNK_GC();
     this->b = py::stored<Optional<bytes>>(this,
             Optional<bytes>{py::some, py::bytes_literal<"xy">()});  SNK_GC();
@@ -663,14 +662,22 @@ void Box::e34()
 }
 
 // L174: def e35(self):
-SNK_SMALL void Box::e35()
+void Box::e35()
 {
-    SNK_DEF("e35", 174, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("e35", 174, void);
 
     // L175: print(self.pt + (3,))
-    Any tmp_1 = py::dyn::add(this->pt, py::box(std::tuple<Any>{py::box(Int(3))}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(175);
+    Optional<std::pair<Int, Int>> part_none_left = this->pt;
+    std::tuple<Int> part_none_right = std::tuple<Int>{3};
+            SNK_ROOTS(this, part_none_left, part_none_right, (Any) part_none_right_result);
+    SNK_REQUIRE(py::not_none_or(part_none_left,
+            "unsupported operand type(s) for +: 'NoneType' and 'tuple'"), 175);  SNK_GC();
+    Any part_none_right_result = py::dyn::add(py::box(py::not_none(part_none_left)),
+            py::box(part_none_right));
+            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_left, part_none_right);
+            SNK_CHECK_GC(175);
+    Any part_none_left_result = part_none_right_result;  SNK_DROP(part_none_right_result);
+    py::print(part_none_left_result);  SNK_CHECK_GC(175);
 }
 
 // L177: def e36(self):
@@ -1486,7 +1493,7 @@ void Box::show()
             this->m;
     Optional<str> snk_u_4 =
             this->s;
-    Any snk_u_5 =
+    Optional<std::pair<Int, Int>> snk_u_5 =
             this->pt;
     Optional<double> snk_u_6 =
             this->f;
@@ -1502,8 +1509,8 @@ void Box::show()
     }
     py::print(dynamic_none::union_text_(snk_u), dynamic_none::union_text_(snk_u_1),
             dynamic_none::union_text_(snk_u_2), dynamic_none::union_text_(snk_u_3),
-            dynamic_none::union_text_(snk_u_4), snk_u_5, dynamic_none::union_text_(snk_u_6),
-            dynamic_none::union_text_(snk_u_7), boolop);
+            dynamic_none::union_text_(snk_u_4), dynamic_none::union_text_(snk_u_5),
+            dynamic_none::union_text_(snk_u_6), dynamic_none::union_text_(snk_u_7), boolop);
             SNK_DROP(boolop, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
             SNK_DROP(snk_u_7); SNK_CHECK_GC(363);
 }
@@ -2512,14 +2519,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L466: full = Box()
-    Box* box_1 = py::init(py::make<Box>());  SNK_CHECK(466);
-    dynamic_none::full = py::stored_global<Box*>(box_1);  SNK_CHECK(466);
+    dynamic_none::full = py::stored_global<Box*>(py::init(py::make<Box>()));
     dynamic_none::full->fill();  SNK_CHECK_GC(467);
     dynamic_none::run(dynamic_none::full);  SNK_CHECK(468);
-    // L469: run(Box())
-    Box* box_2 = py::init(py::make<Box>());  SNK_CHECK(469);
-    dynamic_none::run(box_2);  SNK_CHECK(469);
+    dynamic_none::run(py::init(py::make<Box>()));  SNK_CHECK(469);
 }
 
 // The module's initialisation (dynamic_none.py's top): it runs once, at the first import of the

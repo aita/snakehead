@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dyn_compressed_files {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 Any snk_h_called_open_of_bz2(Any filename, Any mode, Any compresslevel, Any encoding, Any errors,
         Any newline);
@@ -36,7 +36,7 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
 export namespace snk::dyn_compressed_files {
 
 // L13: def attempt(what, call):
-void attempt(Any what, Any call);
+void attempt(str what, fn<Any()> call);
 
 // L40: lambda:
 struct lambda_closure_0 {

@@ -115,7 +115,7 @@ struct Box : Object {
     Optional<Int> n{};
     Optional<Int> m{};
     Optional<str> s{};
-    Any pt{};
+    Optional<std::pair<Int, Int>> pt{};
     Optional<double> f{};
     py::member<Item> item{};
     fn<Any(Any)> call{};
@@ -235,7 +235,7 @@ struct Box : Object {
     void e34();
 
     // L174: def e35(self):
-    SNK_SMALL void e35();
+    void e35();
 
     // L177: def e36(self):
     SNK_SMALL void e36();
@@ -1206,7 +1206,15 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
         static_cast<Box*>(o)->s = py::stored<Optional<str>>(o, x); }, true},
-    py::dyn::any_field("pt", [](Object* o) -> Any* { return &static_cast<Box*>(o)->pt; }),
+    {"pt", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->pt); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<std::pair<Int, Int>> { return o.is_none()
+        ? Optional<std::pair<Int, Int>>(std::monostate{})
+        : Optional<std::pair<Int, Int>>(
+        [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(o, 2, "tuple[int, int]")));
+        }(v); if (py::raised()) return;
+        static_cast<Box*>(o)->pt = py::stored<Optional<std::pair<Int, Int>>>(o, x); }, true},
     {"f", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->f); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<double>>(v, "float | None"); if (py::raised()) return;
