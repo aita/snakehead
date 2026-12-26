@@ -27,50 +27,54 @@ using py::Any, py::Exception, py::IndexError, py::Int, py::OverflowError, py::li
 constexpr const char* snk_file_ = "dynamic_error_texts.py";
 
 // L6: def g(o, n):
-Any snk_h_ov200_g(Any o, str n)
+Any snk_h_ov200_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_x_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov250_g(Any o, str n)
+Any snk_h_ov250_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_y_1{"y"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_y_1{"y"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_y_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov300_g(Any o, str n)
+Any snk_h_ov300_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_z_1{"z"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_z_1{"z"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_z_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_z_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov350_g(Any o, str n)
+Any snk_h_ov350_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_q_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_q_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
@@ -240,7 +244,7 @@ void tried(Int k)
             py::print(tmp_22);  SNK_CHECK_GC(26);
         } else if (k == 18) {
             // L27: a.y.w = 1
-            Any tmp_23 = py::dyn::getattr(site_y_1, dynamic_error_texts::a);
+            Any tmp_23 = py::dyn::getattr(site_y_1, py::box(dynamic_error_texts::a));
                     SNK_KEEP(tmp_23); SNK_CHECK_GC(27);
             py::dyn::setattr(site_w_1, tmp_23, py::box(Int(1)));
                     SNK_DROP(tmp_23); SNK_CHECK_GC(27);
@@ -312,12 +316,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_y_1{"y"};
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_q_1{"q"};
-    dynamic_error_texts::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_error_texts::a = py::stored_global<Any>(py::box(py::make<A>()));  SNK_GC();
-    py::dyn::setattr(site_x_1, dynamic_error_texts::a, Any());  SNK_CHECK_GC(8);
-    py::dyn::setattr(site_y_1, dynamic_error_texts::a, py::box(Int(5)));  SNK_CHECK_GC(8);
-    py::dyn::setattr(site_z_1, dynamic_error_texts::a, py::box(str("b")));  SNK_CHECK_GC(8);
-    py::dyn::setattr(site_q_1, dynamic_error_texts::a, py::box(py::bytes_literal<"a">()));
+    dynamic_error_texts::a = py::stored_global<A*>(py::make<A>());
+    py::dyn::setattr(site_x_1, py::box(dynamic_error_texts::a), Any());  SNK_CHECK_GC(8);
+    py::dyn::setattr(site_y_1, py::box(dynamic_error_texts::a), py::box(Int(5)));  SNK_CHECK_GC(8);
+    py::dyn::setattr(site_z_1, py::box(dynamic_error_texts::a), py::box(str("b")));
+            SNK_CHECK_GC(8);
+    py::dyn::setattr(site_q_1, py::box(dynamic_error_texts::a), py::box(py::bytes_literal<"a">()));
             SNK_CHECK_GC(8);
     for (std::int64_t i_i_1 = 0; i_i_1 < 20; ) {  SNK_GC_POLL(31);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 20, 1);
@@ -364,13 +368,12 @@ void snk_h_init()
     }
 }
 
-// L0: """CPython's errors for a value of the wrong type in code without hints: `in` on a str or a
-//         bytes, an attribute stored on a number or None, an index past 64 bits.""" def g(o, n):
+// L8: a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a" def tried(k):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_error_texts::snk_h_init();  SNK_CHECK(0);
+    dynamic_error_texts::snk_h_init();  SNK_CHECK(8);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

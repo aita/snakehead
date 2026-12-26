@@ -17,8 +17,8 @@ import _dyn_builtins;
 namespace snk::dynamic_generator_kwargs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::dict, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict,
+        py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_generator_kwargs.py";
 
@@ -373,8 +373,8 @@ bool S_where::snk_h_step(Any& out)
 
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2,
-                    (Any) value_1, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (Iterator<Any>*) tmp_2,
+                    (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) value_1, (Any) tmp_6);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -399,49 +399,51 @@ bool S_where::snk_h_step(Any& out)
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1);
+                Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+                        SNK_KEEP(tmp_2);
                 if (py::raised()) {
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                while (loop_1.next(snk_h_v_v_15_15)) {  SNK_GC();
+                Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
+                while (generator_1->next(snk_h_v_v_15_15)) {  SNK_GC();
                     if (!SNK_POLLED())
                         return;
                     snk_h_part_running_15_15 = true;
                     {
-                        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
-                                SNK_KEEP(tmp_2);
+                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
+                                SNK_KEEP(tmp_3);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        bool tmp_3 = py::dyn::truth(tmp_2);
+                        bool tmp_4 = py::dyn::truth(tmp_3);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
                         Any value_1;  SNK_KEEP(value_1);
-                        if (!tmp_3) {
-                            bool tmp_4 = py::dyn::eq(it, snk_h_v_v_15_15);
+                        if (!tmp_4) {
+                            bool tmp_5 = py::dyn::eq(it, snk_h_v_v_15_15);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = py::box(tmp_4);  SNK_KEEP(value_1);
+                            value_1 = py::box(tmp_5);  SNK_KEEP(value_1);
                         } else {
-                            Any tmp_5 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_5);
+                            Any tmp_6 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_6);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = tmp_5;  SNK_KEEP(value_1);
+                            value_1 = tmp_6;  SNK_KEEP(value_1);
                         }
-                        bool tmp_6 = py::dyn::truth(value_1);
+                        bool tmp_7 = py::dyn::truth(value_1);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        if (!tmp_6) {
+                        if (!tmp_7) {
                             snk_h_comp_15_15 = false;
                             break;
                         }

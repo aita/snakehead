@@ -109,15 +109,24 @@ void main()
             SNK_DROP(turned_1, turned_2, turned_3, turned_4); SNK_CHECK_GC(37);
     // L38: print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5],
     //         turned(list(range(40)), 39)[-3:])
-    list<Int> comp = py::range_list(0, 40, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 40; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     list<Int> turned_5 = list_slice_parts::turned(comp, 31);
             SNK_KEEP(turned_5); SNK_DROP(comp); SNK_CHECK(38);
     list<Int> snk_u = turned_5.slice(0, 5);  SNK_KEEP(snk_u); SNK_DROP(turned_5); SNK_GC();
-    list<Int> comp_2 = py::range_list(0, 40, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt_2 = 0; elt_2 < 40; elt_2++) {  SNK_GC();
+        comp_2.append(py::small(elt_2));
+    }
     list<Int> turned_6 = list_slice_parts::turned(comp_2, 32);
             SNK_KEEP(turned_6); SNK_DROP(comp_2); SNK_CHECK(38);
     list<Int> snk_u_1 = turned_6.slice(0, 5);  SNK_KEEP(snk_u_1); SNK_DROP(turned_6); SNK_GC();
-    list<Int> comp_3 = py::range_list(0, 40, 1);  SNK_KEEP(comp_3); SNK_GC();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t elt_3 = 0; elt_3 < 40; elt_3++) {  SNK_GC();
+        comp_3.append(py::small(elt_3));
+    }
     list<Int> turned_7 = list_slice_parts::turned(comp_3, 39);
             SNK_KEEP(turned_7); SNK_DROP(comp_3); SNK_CHECK(38);
     list<Int> snk_u_2 = turned_7.slice(-3, py::int_constant<std::int64_t{9223372036854775807}>());

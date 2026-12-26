@@ -132,7 +132,10 @@ void main()
     list<Int> STDIN_FILENO_{c_macro_names::EINVAL_, c_macro_names::SEEK_SET_};
             SNK_KEEP(STDIN_FILENO_);
     // L66: print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-    list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t M_PI_Zu66_24 = 0; M_PI_Zu66_24 < 3; M_PI_Zu66_24++) {  SNK_GC();
+        comp.append(py::small(M_PI_Zu66_24));
+    }
     py::print(STDIN_FILENO_, comp);  SNK_DROP(STDIN_FILENO_, comp); SNK_CHECK_GC(66);
 }
 

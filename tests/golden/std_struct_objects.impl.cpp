@@ -171,10 +171,11 @@ void main()
     SNK_DEF("main", 46, void);
 
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
-            SNK_ROOTS((list<Int>) comp, (bytes) b, (py::shadow::ErasedWide) held, (Any) off,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (bytearray) tmp_4,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_5, (str) c, (Any) v,
-                    (py::shadow::ErasedWide) held_2, (str) c_item_1,
+    // L47: b = bytes(range(16))
+    list<Int> comp;
+            SNK_ROOTS(comp, (bytes) b, (py::shadow::ErasedWide) held, (Any) off, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (bytearray) tmp_4, (::snk::struct_::Struct*) struct_1,
+                    (Any) tmp_5, (str) c, (Any) v, (py::shadow::ErasedWide) held_2, (str) c_item_1,
                     (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (py::shadow::ErasedWide) held_4, (str) c_item_2,
                     (py::shadow::ErasedWide) held_5, (Any) v_item_2, (Any) tmp_9, (Any) tmp_10,
@@ -182,8 +183,9 @@ void main()
                     (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_15,
                     (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18);
-    // L47: b = bytes(range(16))
-    list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_CHECK_GC(47);
     {
         auto&& held =

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -64,7 +65,12 @@ void snk_h_top()
     bytes tmp_5 = py::bytes_literal<"abcd">();  SNK_KEEP(tmp_5); SNK_GC();
     bytes tmp_6 = py::bytes_literal<"hello, world">();  SNK_KEEP(tmp_6); SNK_GC();
 
-    list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
+
+        comp.append(py::small(elt));
+    }
     bytes tmp_7 = bytes::of_ints(comp);  SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
     std_binascii::samples = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7});

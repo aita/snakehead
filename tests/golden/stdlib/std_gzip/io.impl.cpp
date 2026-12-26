@@ -4507,10 +4507,10 @@ Int TextIOWrapper::_line_end(Int start)
         if (cr == 0 || 0 < end && end < cr) {
             return py::small(end);
         }
-        return end == cr + 1 ? py::small(cr + 1) : py::small(cr);
+        return end == cr + 1 ? Int(cr + 1) : Int(cr);
     }
     Int i = this->_text.find(this->_end, start);
-    return i < 0 ? Int(0) : py::small(i.value() + py::len(this->_end).value());
+    return i < 0 ? Int(0) : Int(i.value() + py::len(this->_end).value());
 }
 
 // L2093: def readline(self, size: int = -1, /) -> str:

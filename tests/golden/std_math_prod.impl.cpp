@@ -7,6 +7,7 @@
 // math.prod of ints and of floats, with a start.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module std_math_prod;
@@ -49,7 +50,12 @@ void snk_h_top()
     double prod_2 = ::snk::math::prod<double>(py::iter_list(list<double>{1.5, 2.0}), 1.0);
             SNK_CHECK_GC(10);
 
-    list<Int> comp = py::range_list(1, 25, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t elt = 1; elt < 25; elt++) {  SNK_GC();
+
+        comp.append(py::small(elt));
+    }
     Int prod_3 = ::snk::math::prod<Int>(py::iter_list(comp), 1);
             SNK_KEEP(prod_3); SNK_DROP(comp); SNK_CHECK_GC(10);
     Int prod_4 = ::snk::math::prod<Int>(py::iter_list(list<Int>{2, 3}), 4);

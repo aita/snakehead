@@ -380,7 +380,11 @@ void main()
         }
         list<Int> by_result_1 = threads_futures::by_result(pool, comp_5);
                 SNK_KEEP(by_result_1); SNK_DROP(comp_5); SNK_CHECK(100);
-        list<Int> comp_6 = py::range_list(0, 41, 1);  SNK_KEEP(comp_6); SNK_GC();
+        list<Int> comp_6;  SNK_KEEP(comp_6);
+        const bool comp_own_1_2 = comp_6.unshared();
+        for (std::int64_t i_2 = 0; i_2 < 41; i_2++) {  SNK_GC();
+            comp_6.append(py::small(i_2), py::Asked{comp_own_1_2});
+        }
         py::print(py::py_eq(by_result_1, comp_6));  SNK_DROP(by_result_1, comp_6); SNK_GC();
         for (::snk::threading::Thread* t_item_4 : ts) {  SNK_KEEP(t_item_4); SNK_GC();
             t = t_item_4;  SNK_KEEP(t); SNK_POLL(101);

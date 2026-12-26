@@ -366,7 +366,11 @@ void main()
                 ::snk::concurrent::futures::thread::_none2<str, Int>(thread_pool_calls::note);
                 SNK_KEEP(_none2_2);
         Iterator<str>* xs = py::iter_list(list<str>{"x", "y"});  SNK_KEEP(xs); SNK_GC();
-        list<Int> comp_3 = py::range_list(5, 9, 1);  SNK_KEEP(comp_3); SNK_GC();
+        list<Int> comp_3;  SNK_KEEP(comp_3);
+        const bool comp_own_1 = comp_3.unshared();
+        for (std::int64_t elt_3 = 5; elt_3 < 9; elt_3++) {  SNK_GC();
+            comp_3.append(py::small(elt_3), py::Asked{comp_own_1});
+        }
         Iterator<Int>* ys = py::iter_list(comp_3);  SNK_KEEP(ys); SNK_DROP(comp_3); SNK_GC();
         Iterator<Any>* part_pool2_result =
                 ::snk::concurrent::futures::thread::_map2<str, Int, Any>(part_pool2, _none2_2, xs,

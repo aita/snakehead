@@ -29,33 +29,35 @@ constexpr const char* snk_file_ = "std_struct_array.py";
 void main()
 {
     SNK_DEF("main", 9, void);
-    SNK_ROOTS((list<Int>) comp, (py::array<Int>) a, (py::array<Int>) part_struct_buffer,
-            (Int) _start_1, (std::pair<Int, Int>) part_struct_struct,
-            (py::array<Int>) part_struct_buffer_2, (Int) _start_2,
-            (std::pair<Int, Int>) part_struct_struct_2, (py::array<Int>) part_struct_buffer_3,
-            (Int) _start_3, (bytes) tmp_5, (py::array<Int>) h,
-            (py::array<Int>) part_struct_buffer_4, (Int) part_struct_at_4,
-            (std::tuple<Int, Int, Int, Int>) part_struct_struct_4,
-            (py::array<Int>) part_struct_buffer_5, (Int) _start_4,
-            (std::tuple<Int>) part_struct_struct_5, (py::array<double>) d,
-            (py::array<double>) part_struct_buffer_6, (Int) part_struct_at_6,
-            (std::pair<double, double>) part_struct_struct_6,
-            (py::array<double>) part_struct_buffer_7, (Int) _start_5,
-            (py::array<double>) part_struct_buffer_8, (Int) _into_start_1,
-            (py::array<Int>) part_struct_buffer_9, (Int) _into_start_2,
-            (py::array<Int>) part_struct_buffer_10, (Int) _into_start_3,
-            (py::array<Int>) part_struct_buffer_11, (Int) _into_start_4,
-            (py::array<Int>) part_struct_buffer_12, (Int) _into_start_5, (py::array<Int>) empty,
-            (py::shadow::ErasedWide) held, (Int) f, (py::array<Int>) part_struct_buffer_13,
-            (py::array<Int>) part_struct_buffer_14, (py::array<Int>) part_struct_buffer_15,
-            (py::array<Int>) part_struct_buffer_16, (py::array<Int>) part_struct_buffer_17,
-            (py::array<Int>) part_struct_buffer_18, (py::array<Int>) tmp_18,
-            (py::array<Int>) value_1, (py::array<Int>) pixels,
-            (py::array<Int>) part_struct_buffer_19, (py::array<Int>) part_struct_buffer_20,
-            (Int) part_struct_at_20, (bytearray) b, (bytearray) part_struct_buffer_21);
 
     // L10: a = array("B", range(16))
-    list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;
+            SNK_ROOTS(comp, (py::array<Int>) a, (py::array<Int>) part_struct_buffer, (Int) _start_1,
+                    (std::pair<Int, Int>) part_struct_struct, (py::array<Int>) part_struct_buffer_2,
+                    (Int) _start_2, (std::pair<Int, Int>) part_struct_struct_2,
+                    (py::array<Int>) part_struct_buffer_3, (Int) _start_3, (bytes) tmp_5,
+                    (py::array<Int>) h, (py::array<Int>) part_struct_buffer_4,
+                    (Int) part_struct_at_4, (std::tuple<Int, Int, Int, Int>) part_struct_struct_4,
+                    (py::array<Int>) part_struct_buffer_5, (Int) _start_4,
+                    (std::tuple<Int>) part_struct_struct_5, (py::array<double>) d,
+                    (py::array<double>) part_struct_buffer_6, (Int) part_struct_at_6,
+                    (std::pair<double, double>) part_struct_struct_6,
+                    (py::array<double>) part_struct_buffer_7, (Int) _start_5,
+                    (py::array<double>) part_struct_buffer_8, (Int) _into_start_1,
+                    (py::array<Int>) part_struct_buffer_9, (Int) _into_start_2,
+                    (py::array<Int>) part_struct_buffer_10, (Int) _into_start_3,
+                    (py::array<Int>) part_struct_buffer_11, (Int) _into_start_4,
+                    (py::array<Int>) part_struct_buffer_12, (Int) _into_start_5,
+                    (py::array<Int>) empty, (py::shadow::ErasedWide) held, (Int) f,
+                    (py::array<Int>) part_struct_buffer_13, (py::array<Int>) part_struct_buffer_14,
+                    (py::array<Int>) part_struct_buffer_15, (py::array<Int>) part_struct_buffer_16,
+                    (py::array<Int>) part_struct_buffer_17, (py::array<Int>) part_struct_buffer_18,
+                    (py::array<Int>) tmp_18, (py::array<Int>) value_1, (py::array<Int>) pixels,
+                    (py::array<Int>) part_struct_buffer_19, (py::array<Int>) part_struct_buffer_20,
+                    (Int) part_struct_at_20, (bytearray) b, (bytearray) part_struct_buffer_21);
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     py::array<Int> a = py::array_of_list<Int, 'B'>(comp);
             SNK_KEEP(a); SNK_DROP(comp); SNK_CHECK_GC(10);
     // L11: print(struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7),

@@ -20,8 +20,8 @@ import tempfile;
 namespace snk::dynamic_path_open {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::FileNotFoundError, py::Optional, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::BaseException, py::FileNotFoundError, py::Iterator, py::Optional, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_path_open.py";
 
@@ -61,11 +61,12 @@ void go(Any p)
     Any f = py::dyn::unbound();
             SNK_ROOTS(p, f, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) tmp_1,
                     (Any) tmp_2, (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9,
-                    (list<Any>) comp, (Any) line_2, (py::dyn::Loop) loop_1, (Any) tmp_4,
-                    (Any) tmp_5, (Any) line, (py::dyn::Loop) loop_2, (Any) _dyn_with_mgr_16_9,
-                    (Any) _dyn_with_got_16_9, (Any) tmp_8, (Any) tmp_9,
+                    (list<Any>) comp, (Any) line_2, (Iterator<Any>*) tmp_4,
+                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_6, (Any) line,
+                    (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2, (Any) _dyn_with_mgr_16_9,
+                    (Any) _dyn_with_got_16_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (str) mode, (Any) _dyn_with_mgr_19_13,
-                    (Any) _dyn_with_got_19_13, (Any) tmp_12, (Any) held25, (Any) held25_2);
+                    (Any) _dyn_with_got_19_13, (Any) tmp_14, (Any) held25, (Any) held25_2);
     Any _dyn_with_mgr_8_9 = py::dyn::callmethod(site_open_1, p, {py::box(str("w"))});
             SNK_KEEP(_dyn_with_mgr_8_9); SNK_CHECK_GC(8);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
@@ -108,23 +109,25 @@ void go(Any p)
             // L11: print([line for line in f])
             list<Any> comp;  SNK_KEEP(comp);
             Any line_2;  SNK_KEEP(line_2);
-            py::dyn::Loop loop_1 = py::dyn::loop(f);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
-            while (loop_1.next(line_2)) {  SNK_KEEP(line_2); SNK_GC_POLL(11);
+            Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {f}));
+                    SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
+            Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
+            while (generator_1->next(line_2)) {  SNK_KEEP(line_2); SNK_GC_POLL(11);
                 comp.append(line_2);  SNK_CHECK(11);
             }
-                    SNK_DROP(loop_1, line_2); SNK_CHECK_GC(11);
+                    SNK_DROP(generator_1, line_2); SNK_CHECK(11);
             py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(11);
         } SNK_EXCEPT(BaseException, _dyn_with_e_10_9) {
             _dyn_with_left_10_9 = true;
             // L10: with p.open() as f:
             //          print([line for line in f])
-            Any tmp_4 = py::dyn::method_there(site_exit_4, _dyn_with_mgr_10_9);
-                    SNK_KEEP(tmp_4); SNK_CHECK(10);
-            Any tmp_5 = py::dyn::callmethod(site_exit_5, tmp_4,
+            Any tmp_5 = py::dyn::method_there(site_exit_4, _dyn_with_mgr_10_9);
+                    SNK_KEEP(tmp_5); SNK_CHECK(10);
+            Any tmp_6 = py::dyn::callmethod(site_exit_5, tmp_5,
                     {py::box(py::type_of(_dyn_with_e_10_9)), py::box(_dyn_with_e_10_9), Any()});
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(10);
-            bool tmp_6 = py::dyn::truth(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(10);
-            if (!tmp_6) {
+                    SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(10);
+            bool tmp_7 = py::dyn::truth(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(10);
+            if (!tmp_7) {
                 // L10: with p.open() as f:
                 //          print([line for line in f])
                 py::raise(_dyn_with_e_10_9);  SNK_PASS(); SNK_GC();
@@ -141,13 +144,15 @@ void go(Any p)
     Any line;  SNK_KEEP(line);
     // L13: for line in f:
     //          print(repr(line))
-    py::dyn::Loop loop_2 = py::dyn::loop(f);  SNK_KEEP(loop_2); SNK_CHECK_GC(13);
-    while (loop_2.next(line)) {  SNK_KEEP(line); SNK_GC_POLL(13);
+    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {f}));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(13);
+    Iterator<Any>* generator_2 = tmp_8;  SNK_KEEP(generator_2);
+    while (generator_2->next(line)) {  SNK_KEEP(line); SNK_GC_POLL(13);
         // L14: print(repr(line))
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {line}));  SNK_CHECK(14);
-        py::print(tmp_7);  SNK_CHECK(14);
+        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {line}));  SNK_CHECK(14);
+        py::print(tmp_9);  SNK_CHECK(14);
     }
-            SNK_KEEP(line); SNK_DROP(loop_2); SNK_CHECK_GC(13);
+            SNK_KEEP(line); SNK_DROP(generator_2, tmp_8); SNK_CHECK(13);
     py::dyn::callmethod(site_close_1, f, {});  SNK_CHECK(15);
     Any _dyn_with_mgr_16_9 = py::dyn::callmethod(site_open_3, p, {py::box(str("ab"))});
             SNK_KEEP(_dyn_with_mgr_16_9); SNK_CHECK_GC(16);
@@ -163,13 +168,13 @@ void go(Any p)
             _dyn_with_left_16_9 = true;
             // L16: with p.open("ab") as f:
             //          f.write(b"zz")
-            Any tmp_8 = py::dyn::method_there(site_exit_7, _dyn_with_mgr_16_9);
-                    SNK_KEEP(tmp_8); SNK_CHECK(16);
-            Any tmp_9 = py::dyn::callmethod(site_exit_8, tmp_8,
+            Any tmp_10 = py::dyn::method_there(site_exit_7, _dyn_with_mgr_16_9);
+                    SNK_KEEP(tmp_10); SNK_CHECK(16);
+            Any tmp_11 = py::dyn::callmethod(site_exit_8, tmp_10,
                     {py::box(py::type_of(_dyn_with_e_16_9)), py::box(_dyn_with_e_16_9), Any()});
-                    SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(16);
-            bool tmp_10 = py::dyn::truth(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(16);
-            if (!tmp_10) {
+                    SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(16);
+            bool tmp_12 = py::dyn::truth(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(16);
+            if (!tmp_12) {
                 // L16: with p.open("ab") as f:
                 //          f.write(b"zz")
                 py::raise(_dyn_with_e_16_9);  SNK_PASS(); SNK_GC();
@@ -193,19 +198,19 @@ void go(Any p)
                 SNK_TRY {
                     f = _dyn_with_got_19_13;  SNK_KEEP(f);
                     // L20: print(f.read())
-                    Any tmp_11 = py::dyn::callmethod(site_read_1, f, {});  SNK_CHECK(20);
-                    py::print(tmp_11);  SNK_CHECK(20);
+                    Any tmp_13 = py::dyn::callmethod(site_read_1, f, {});  SNK_CHECK(20);
+                    py::print(tmp_13);  SNK_CHECK(20);
                 } SNK_EXCEPT(BaseException, _dyn_with_e_19_13) {
                     _dyn_with_left_19_13 = true;
                     // L19: with p.open(mode) as f:
                     //          print(f.read())
-                    Any tmp_12 = py::dyn::method_there(site_exit_10, _dyn_with_mgr_19_13);
-                            SNK_KEEP(tmp_12); SNK_CHECK(19);
-                    Any tmp_13 = py::dyn::callmethod(site_exit_11, tmp_12,
+                    Any tmp_14 = py::dyn::method_there(site_exit_10, _dyn_with_mgr_19_13);
+                            SNK_KEEP(tmp_14); SNK_CHECK(19);
+                    Any tmp_15 = py::dyn::callmethod(site_exit_11, tmp_14,
                             {py::box(py::type_of(_dyn_with_e_19_13)), py::box(_dyn_with_e_19_13),
-                            Any()});  SNK_DROP(tmp_12); SNK_CHECK(19);
-                    bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(19);
-                    if (!tmp_14) {
+                            Any()});  SNK_DROP(tmp_14); SNK_CHECK(19);
+                    bool tmp_16 = py::dyn::truth(tmp_15);  SNK_CHECK(19);
+                    if (!tmp_16) {
                         // L19: with p.open(mode) as f:
                         //          print(f.read())
                         py::raise(_dyn_with_e_19_13);  SNK_PASS();

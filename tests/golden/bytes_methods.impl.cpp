@@ -7,6 +7,7 @@
 // bytes and bytearray methods: codecs, hex, searching, splitting, joining, stripping.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -217,9 +218,15 @@ void main()
             SNK_DROP(tmp_25);
     py::print(pieces, py::bytes_literal<"|">().join(pieces));  SNK_DROP(pieces); SNK_CHECK_GC(83);
     // L84: print(bytes(range(5)), bytearray(range(250, 256)))
-    list<Int> comp = py::range_list(0, 5, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 5; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     bytes tmp_26 = bytes::of_ints(comp);  SNK_KEEP(tmp_26); SNK_DROP(comp); SNK_CHECK_GC(84);
-    list<Int> comp_2 = py::range_list(250, 256, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt_2 = 250; elt_2 < 256; elt_2++) {  SNK_GC();
+        comp_2.append(py::small(elt_2));
+    }
     bytearray tmp_27 = bytearray::of_ints(comp_2);
             SNK_KEEP(tmp_27); SNK_DROP(comp_2); SNK_CHECK_GC(84);
     py::print(tmp_26, tmp_27);  SNK_DROP(tmp_26, tmp_27); SNK_GC();

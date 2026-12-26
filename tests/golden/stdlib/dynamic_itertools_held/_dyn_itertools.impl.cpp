@@ -562,20 +562,21 @@ bool zip_longest::snk_h_step(Any& out)
         value = py::dyn::unbound();
         snk_h_comp_119_10 = list<Any>();
         // L119: [iter(it) for it in iterables]
-        loop_1 = py::dyn::loop(iterables);  SNK_LEAVE_PASS();
-        while (loop_1.next(snk_h_v_it_119_10)) {
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterables}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_1;
+        while (generator_1->next(snk_h_v_it_119_10)) {
             // L119: [iter(it) for it in iterables]
-            tmp_1 = py::dyn::iterator_of(snk_h_v_it_119_10);  SNK_LEAVE_PASS();
-            snk_h_comp_119_10.append(tmp_1);  SNK_LEAVE_PASS();
+            tmp_2 = py::dyn::iterator_of(snk_h_v_it_119_10);  SNK_LEAVE_PASS();
+            snk_h_comp_119_10.append(tmp_2);  SNK_LEAVE_PASS();
         }
                 SNK_LEAVE_PASS();
         its = py::box(snk_h_comp_119_10);
         // L120: live = len(its)
-        tmp_2 = py::dyn::len(its);  SNK_LEAVE_PASS();
-        live = py::box(tmp_2);
+        tmp_3 = py::dyn::len(its);  SNK_LEAVE_PASS();
+        live = py::box(tmp_3);
         // L121: over = [False] * live
-        tmp_3 = py::dyn::mul(py::box(list<Any>{py::box(false)}), live);  SNK_LEAVE_PASS();
-        over = tmp_3;
+        tmp_4 = py::dyn::mul(py::box(list<Any>{py::box(false)}), live);  SNK_LEAVE_PASS();
+        over = tmp_4;
         // L122: while live:
         //           values = []
         //           for i in range(len(its)):
@@ -590,13 +591,13 @@ bool zip_longest::snk_h_step(Any& out)
         //           if live:
         //               yield tuple(values)
         while (true) {
-            tmp_4 = py::dyn::truth(live);  SNK_LEAVE_PASS();
-            if (!tmp_4)
+            tmp_5 = py::dyn::truth(live);  SNK_LEAVE_PASS();
+            if (!tmp_5)
                 break;
             values = py::box(list<Any>());
             _dyn_i_124_8_from_1 = Int(0);
-            tmp_5 = py::dyn::len(its);  SNK_LEAVE_PASS();
-            _dyn_i_124_8_to_1 = tmp_5;
+            tmp_6 = py::dyn::len(its);  SNK_LEAVE_PASS();
+            _dyn_i_124_8_to_1 = tmp_6;
             _dyn_i_124_8_range_1 = py::RangeLoop<true>(_dyn_i_124_8_from_1, _dyn_i_124_8_to_1, 1);
             for (; _dyn_i_124_8_range_1.next(_dyn_i_124_8); ) {
                 i = py::box(_dyn_i_124_8);
@@ -607,24 +608,24 @@ bool zip_longest::snk_h_step(Any& out)
                 //               over[i] = True
                 //               live -= 1
                 //               value = fillvalue
-                tmp_6 = py::dyn::getitem(over, i);  SNK_LEAVE_PASS();
-                tmp_7 = py::dyn::truth(tmp_6);  SNK_LEAVE_PASS();
-                if (!tmp_7) {
+                tmp_7 = py::dyn::getitem(over, i);  SNK_LEAVE_PASS();
+                tmp_8 = py::dyn::truth(tmp_7);  SNK_LEAVE_PASS();
+                if (!tmp_8) {
                     // L127: value = next(its[i], _missing)
-                    tmp_8 = py::dyn::getitem(its, i);  SNK_LEAVE_PASS();
-                    tmp_9 = py::dyn::run(py::dyn::Op(42), "", {tmp_8, _dyn_itertools::_missing});
+                    tmp_9 = py::dyn::getitem(its, i);  SNK_LEAVE_PASS();
+                    tmp_10 = py::dyn::run(py::dyn::Op(42), "", {tmp_9, _dyn_itertools::_missing});
                             SNK_LEAVE_PASS();
-                    value = tmp_9;
+                    value = tmp_10;
                     // L128: if value is _missing:
                     //           over[i] = True
                     //           live -= 1
                     //           value = fillvalue
-                    tmp_10 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
-                    if (tmp_10) {
+                    tmp_11 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
+                    if (tmp_11) {
                         py::dyn::setitem(over, i, py::box(true));  SNK_LEAVE_PASS();
                         // L130: live -= 1
-                        tmp_11 = py::dyn::isub(live, py::box(Int(1)));  SNK_LEAVE_PASS();
-                        live = tmp_11;
+                        tmp_12 = py::dyn::isub(live, py::box(Int(1)));  SNK_LEAVE_PASS();
+                        live = tmp_12;
                         value = fillvalue;
                     }
                 }
@@ -632,11 +633,11 @@ bool zip_longest::snk_h_step(Any& out)
             }
             // L133: if live:
             //           yield tuple(values)
-            tmp_12 = py::dyn::truth(live);  SNK_LEAVE_PASS();
-            if (tmp_12) {
+            tmp_13 = py::dyn::truth(live);  SNK_LEAVE_PASS();
+            if (tmp_13) {
                 // L134: yield tuple(values)
-                tmp_13 = py::dyn::run(py::dyn::Op(49), "tuple", {values});  SNK_LEAVE_PASS();
-                out = tmp_13;  SNK_KEEP(out);
+                tmp_14 = py::dyn::run(py::dyn::Op(49), "tuple", {values});  SNK_LEAVE_PASS();
+                out = tmp_14;  SNK_KEEP(out);
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_PASS();
@@ -972,16 +973,16 @@ void zip_longest::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_v_it_119_10);
     py::trace(t, this->snk_h_comp_119_10);
     py::trace(t, this->_dyn_i_124_8);
-    py::trace(t, this->loop_1);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->generator_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
-    py::trace(t, this->_dyn_i_124_8_from_1);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->_dyn_i_124_8_from_1);
+    py::trace(t, this->tmp_6);
     py::trace(t, this->_dyn_i_124_8_to_1);
     py::trace(t, this->_dyn_i_124_8_range_1);
-    py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
@@ -989,6 +990,7 @@ void zip_longest::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_11);
     py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_14);
 }
 
 SNK_GENERATOR_TABLES(zip_longest, "zip_longest");

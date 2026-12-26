@@ -21,7 +21,7 @@ import re;
 namespace snk::dynamic_re_lexer {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_re_lexer.py";
 
@@ -61,8 +61,9 @@ Any Lexer::run()
     Any out_ = py::dyn::unbound();
     Any m = py::dyn::unbound();
             SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_1, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (::snk::_dyn_collections::deque*) self_1, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) popleft_1);
+                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
+                    (::snk::_dyn_collections::deque*) self_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) popleft_1);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_m_15_8;  SNK_KEEP(_dyn_m_15_8);
     // L15: for m in self.rx.finditer(self.text):
@@ -72,29 +73,31 @@ Any Lexer::run()
     Any tmp_1 = py::dyn::method_there(site_finditer_1, this->rx);  SNK_KEEP(tmp_1); SNK_CHECK(15);
     Any tmp_2 = py::dyn::callmethod(site_finditer_2, tmp_1, {py::box(this->text)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(15);
-    while (loop_1.next(_dyn_m_15_8)) {  SNK_KEEP(_dyn_m_15_8); SNK_GC_POLL(15);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(_dyn_m_15_8)) {  SNK_KEEP(_dyn_m_15_8); SNK_GC_POLL(15);
         m = _dyn_m_15_8;  SNK_KEEP(m);
         this->m = py::stored<Any>(this, m);
         // L17: self.q.append(m.group())
         ::snk::_dyn_collections::deque* self_1 = this->q;  SNK_KEEP(self_1);
-        Any tmp_3 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_3); SNK_CHECK(17);
-        self_1->append(tmp_3);  SNK_CHECK(17);
+        Any tmp_4 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_4); SNK_CHECK(17);
+        self_1->append(tmp_4);  SNK_CHECK(17);
         // L18: out.append((m.group(1), m.group(2), m.start()))
-        Any tmp_4 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_4); SNK_CHECK(18);
-        Any tmp_5 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
-                SNK_KEEP(tmp_5); SNK_CHECK(18);
-        Any tmp_6 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
+        Any tmp_5 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_5); SNK_CHECK(18);
+        Any tmp_6 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
                 SNK_KEEP(tmp_6); SNK_CHECK(18);
-        Any tmp_7 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_7); SNK_CHECK(18);
-        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_4)
-                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_4)->append(
-                py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})) , Any())
-                : py::dyn::callmethod(site_append_2, tmp_4,
-                {py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})}));
-                SNK_DROP(self_1, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(18);
+        Any tmp_7 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
+                SNK_KEEP(tmp_7); SNK_CHECK(18);
+        Any tmp_8 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_8); SNK_CHECK(18);
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_5)
+                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_5)->append(
+                py::box(std::tuple<Any, Any, Any>{tmp_6, tmp_7, tmp_8})) , Any())
+                : py::dyn::callmethod(site_append_2, tmp_5,
+                {py::box(std::tuple<Any, Any, Any>{tmp_6, tmp_7, tmp_8})}));
+                SNK_DROP(self_1, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(18);
     }
-            SNK_DROP(_dyn_m_15_8, loop_1, m, tmp_1, tmp_2); SNK_CHECK_GC(15);
+            SNK_DROP(_dyn_m_15_8, generator_1, m, tmp_1, tmp_2, tmp_3); SNK_CHECK(15);
     // L19: while self.q:
     //          print(self.q.popleft(), len(self.q))
     while (true) {  SNK_GC();
@@ -103,9 +106,9 @@ Any Lexer::run()
             break;  SNK_POLL(19);
         // L20: print(self.q.popleft(), len(self.q))
         Any popleft_1 = this->q->popleft();  SNK_KEEP(popleft_1); SNK_CHECK(20);
-        Any tmp_8 = py::box(this->q);  SNK_CHECK(20);
-        Int tmp_9 = py::dyn::len(tmp_8);  SNK_CHECK(20);
-        py::print(popleft_1, tmp_9);  SNK_DROP(popleft_1); SNK_CHECK(20);
+        Any tmp_9 = py::box(this->q);  SNK_CHECK(20);
+        Int tmp_10 = py::dyn::len(tmp_9);  SNK_CHECK(20);
+        py::print(popleft_1, tmp_10);  SNK_DROP(popleft_1); SNK_CHECK(20);
     }
     return out_;
 }

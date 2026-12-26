@@ -231,32 +231,32 @@ f 30 37 13 change
 45 23 at_top = 1 << 45
 f 40 48 19 change_top
 51 8 def main() -> None:
-66 9 b = bytes(range(16))
-68 10 o = 0
-69 11 going = True
-71 13 def change() -> None:
-73 19 def change_top() -> None:
-76 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
-89 26 for t in threads:
-91 27 t.start()
-93 28 seen: set[int] = set()
-94 29 for _ in range(200_000):
-98 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
-102 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
-107 32 try:
-109 33 seen.add(struct.unpack_from("<I", b, o)[0])
-127 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
-l 108 145
-l 146 146
-150 37 going = False
-151 38 for t in threads:
-153 39 t.join()
-156 41 whole = int.from_bytes(b, "little")
-159 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
-f 52 171 8 main
-174 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
-179 2 import struct
-181 5 at_top = 0
-183 45 main()
-f 175 184 1 <module>
-188 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+58 9 b = bytes(range(16))
+71 10 o = 0
+72 11 going = True
+74 13 def change() -> None:
+76 19 def change_top() -> None:
+79 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
+92 26 for t in threads:
+94 27 t.start()
+96 28 seen: set[int] = set()
+97 29 for _ in range(200_000):
+101 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
+105 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
+110 32 try:
+112 33 seen.add(struct.unpack_from("<I", b, o)[0])
+130 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
+l 111 148
+l 149 149
+153 37 going = False
+154 38 for t in threads:
+156 39 t.join()
+159 41 whole = int.from_bytes(b, "little")
+162 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
+f 52 174 8 main
+177 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+182 2 import struct
+184 5 at_top = 0
+186 45 main()
+f 178 187 1 <module>
+191 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""

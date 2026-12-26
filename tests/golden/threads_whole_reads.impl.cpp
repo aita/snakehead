@@ -189,7 +189,7 @@ void look(::snk::threading::Event* done, list<str> torn)
         Int value_2;  SNK_KEEP(value_2);
         if (py::len(py::load_global(threads_whole_reads::ONES)) != 0) {
             str tmp_19 = str(repr_text(py::load_global(threads_whole_reads::ONES)));  SNK_CHECK(60);
-            value_2 = py::small(py::len(
+            value_2 = Int(py::len(
                     py::line_arg(tmp_19)).value() - 2 + 2);  SNK_KEEP(value_2);
         } else {
             value_2 = Int(0);  SNK_KEEP(value_2);

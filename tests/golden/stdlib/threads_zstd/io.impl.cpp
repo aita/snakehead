@@ -4451,7 +4451,7 @@ bytes BufferedReader::_long_line(Int limit)
     while (true) {
         std::int64_t end = py::load(this->_data).find(py::bytes_literal<"\012">(),
                 py::load(this->_pos)).value() + 1;
-        Int stop = end > 0 ? py::small(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
+        Int stop = end > 0 ? Int(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, py::load(this->_pos) + left);  SNK_KEEP(stop);
         }
@@ -5289,10 +5289,10 @@ Int TextIOWrapper::_line_end(Int start)
         if (cr == 0 || 0 < end && end < cr) {
             return py::small(end);
         }
-        return end == cr + 1 ? py::small(cr + 1) : py::small(cr);
+        return end == cr + 1 ? Int(cr + 1) : Int(cr);
     }
     Int i = py::load(this->_text).find(py::load(this->_end), start);
-    return i < 0 ? Int(0) : py::small(i.value() + py::len(py::load(this->_end)).value());
+    return i < 0 ? Int(0) : Int(i.value() + py::len(py::load(this->_end)).value());
 }
 
 // L2093: def readline(self, size: int = -1, /) -> str:

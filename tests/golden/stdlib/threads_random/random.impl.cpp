@@ -705,9 +705,10 @@ list<Int> Random::_sample_indices(Int n, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
     SNK_ROOTS_IN(py::ctx(), this, n, k, (list<Int>) result, (Int) setsize, (Int) ceil_1,
-            (Int) ipow_1, (Int) j, (list<Int>) pool, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected, (Int) i_from_2,
-            (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+            (Int) ipow_1, (Int) j, (list<Int>) comp, (Int) elt_from_1, (Int) elt_to_1,
+            (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (list<Int>) pool, (Int) i_from_1,
+            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected,
+            (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
 
     if (!(0 <= k && k <= n)) {
         // L305: raise ValueError("Sample larger than population or is negative")
@@ -731,8 +732,29 @@ list<Int> Random::_sample_indices(Int n, Int k)
     Int j;  SNK_KEEP(j);
     if (n <= setsize) {
         // L311: pool = list(range(n))
-        list<Int> comp = py::range_list(0, n, 1);
-        list<Int> pool = comp;  SNK_KEEP(pool);
+        list<Int> comp;  SNK_KEEP(comp);
+        const bool comp_own_1 = comp.unshared();
+        Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
+        Int elt_to_1 = n;  SNK_KEEP(elt_to_1);
+        std::int64_t elt_a_1 = 0;
+        std::int64_t elt_b_1 = 0;
+        bool elt_cut_1 = false;
+        py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
+                SNK_KEEP(elt_from_1, elt_to_1);
+        if (elt_cut_1) {
+            py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                    SNK_KEEP(elt_range_1);
+            Int elt_big_1;  SNK_KEEP(elt_big_1);
+            for (; elt_range_1.next(elt_big_1); ) {
+                        SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1);
+                comp.append(elt_big_1, py::Asked{comp_own_1});
+            }
+        } else {
+            for (std::int64_t elt = elt_a_1; elt < elt_b_1; elt++) {
+                comp.append(elt, py::Asked{comp_own_1});
+            }
+        }
+        list<Int> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
         // L312: for i in range(k):
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])

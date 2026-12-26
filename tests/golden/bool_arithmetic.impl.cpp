@@ -56,7 +56,7 @@ void main()
     n += Int(t).value();
     n -= Int(f).value();
     py::print(n, py::list_sum(list<Int>{Int(t), Int(f), Int(t)}),
-            2.0 == static_cast<double>(Int(t).value() + Int(t).value()));  SNK_CHECK_GC(16);
+            2.0 == Int(Int(t).value() + Int(t).value()));  SNK_CHECK_GC(16);
     list<bool> flags{true, false, true};  SNK_KEEP(flags);
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
     std::int64_t sum_of_comp = 0;

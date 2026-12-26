@@ -559,15 +559,15 @@ void main()
             (list<Int>) part_display_3, (list<Int>) part_display_4, (Int) grow_1,
             (list<Int>) part_display_5, (list<Int>) part_display_6, (list<Int>) ys,
             (list<Int>) part_display_7, (list<Int>) comp, (list<Int>) part_display_8,
-            (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) elt,
+            (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) elt_2,
             (list<str>) part_display_9, (list<str>) comp_3, (py::shadow::ErasedWide) held_2,
-            (str) elt_2, (list<str>) part_display_10, (list<str>) comp_4,
-            (py::shadow::ErasedWide) held_3, (str) elt_3, (list<Int>) part_display_11,
-            (list<Int>) comp_5, (Int) elt_4, (list_starred::count*) count_1, (list<Int>) comp_6,
-            (Int) elt_5, (list_starred::count*) count_2, (list<Int>) chain_1,
+            (str) elt_3, (list<str>) part_display_10, (list<str>) comp_4,
+            (py::shadow::ErasedWide) held_3, (str) elt_4, (list<Int>) part_display_11,
+            (list<Int>) comp_5, (Int) elt_5, (list_starred::count*) count_1, (list<Int>) comp_6,
+            (Int) elt_6, (list_starred::count*) count_2, (list<Int>) chain_1,
             (list<Int>) part_display_12, (list<Int>) comp_7, (Int) x,
             (list<std::variant<A*, B*>>) part_display_13, (list<std::variant<A*, B*>>) items,
-            (list<Optional<Int>>) part_display_14, (list<Optional<Int>>) comp_8, (Int) elt_6,
+            (list<Optional<Int>>) part_display_14, (list<Optional<Int>>) comp_8, (Int) elt_7,
             (list<Optional<Int>>) some, (list<list<Int>>) part_display_15,
             (list<Int>) part_display_16, (list<Int>) part_display_17, (Int) v);
 
@@ -604,15 +604,18 @@ void main()
     ys.append(5);
     // L210: print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
     list<Int> part_display_7;  SNK_KEEP(part_display_7);
-    list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 3; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     part_display_7.extend(comp);  SNK_DROP(comp); SNK_GC();
     part_display_7.extend(list<Int>{10});  SNK_GC();
     list<Int> part_display_8;  SNK_KEEP(part_display_8);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held = list<Int>{4, 5};  SNK_KEEP(held);
-        for (Int elt : held) {  SNK_KEEP(elt); SNK_GC_POLL(210);
-            comp_2.append(elt);
+        for (Int elt_2 : held) {  SNK_KEEP(elt_2); SNK_GC_POLL(210);
+            comp_2.append(elt_2);
         }
     }
     part_display_8.extend(comp_2);  SNK_DROP(comp_2); SNK_GC();
@@ -620,8 +623,8 @@ void main()
     list<str> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_2 = str("ab").chars();  SNK_KEEP(held_2); SNK_GC();
-        for (str elt_2 : held_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(210);
-            comp_3.append(elt_2);
+        for (str elt_3 : held_2) {  SNK_KEEP(elt_3); SNK_GC_POLL(210);
+            comp_3.append(elt_3);
         }
     }
     part_display_9.extend(comp_3);  SNK_DROP(comp_3); SNK_GC();
@@ -630,8 +633,8 @@ void main()
     list<str> comp_4;  SNK_KEEP(comp_4);
     {
         auto&& held_3 = dict<str, Int>{{"k", 1}, {"l", 2}};  SNK_KEEP(held_3);
-        for (str elt_3 : held_3) {  SNK_KEEP(elt_3); SNK_GC_POLL(210);
-            comp_4.append(elt_3);
+        for (str elt_4 : held_3) {  SNK_KEEP(elt_4); SNK_GC_POLL(210);
+            comp_4.append(elt_4);
         }
     }
     part_display_10.extend(comp_4);  SNK_DROP(comp_4); SNK_GC();
@@ -641,21 +644,21 @@ void main()
     // L211: print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
     list<Int> part_display_11;  SNK_KEEP(part_display_11);
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    Int elt_4;  SNK_KEEP(elt_4);
+    Int elt_5;  SNK_KEEP(elt_5);
     list_starred::count* count_1 = py::make<list_starred::count>(2);  SNK_KEEP(count_1);
-    while (count_1->snk_h_next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(211);
-        comp_5.append(elt_4);
+    while (count_1->snk_h_next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(211);
+        comp_5.append(elt_5);
     }
-            SNK_KEEP(elt_4); SNK_DROP(count_1); SNK_CHECK(211);
+            SNK_KEEP(elt_5); SNK_DROP(count_1); SNK_CHECK(211);
     part_display_11.extend(comp_5);  SNK_DROP(comp_5); SNK_GC();
     part_display_11.extend(list<Int>{7});  SNK_GC();
     list<Int> comp_6;  SNK_KEEP(comp_6);
-    Int elt_5;  SNK_KEEP(elt_5);
+    Int elt_6;  SNK_KEEP(elt_6);
     list_starred::count* count_2 = py::make<list_starred::count>(1);  SNK_KEEP(count_2);
-    while (count_2->snk_h_next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(211);
-        comp_6.append(elt_5);
+    while (count_2->snk_h_next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(211);
+        comp_6.append(elt_6);
     }
-            SNK_KEEP(elt_5); SNK_DROP(count_2); SNK_CHECK(211);
+            SNK_KEEP(elt_6); SNK_DROP(count_2); SNK_CHECK(211);
     part_display_11.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<Int> chain_1 = list_starred::chain(5);  SNK_KEEP(chain_1); SNK_CHECK(211);
     list<Int> part_display_12;  SNK_KEEP(part_display_12);
@@ -681,8 +684,8 @@ void main()
     // L213: some: list[int | None] = [None, *xs]
     list<Optional<Int>> part_display_14{Optional<Int>{py::nothing}};  SNK_KEEP(part_display_14);
     list<Optional<Int>> comp_8;  SNK_KEEP(comp_8);
-    for (Int elt_6 : xs) {  SNK_KEEP(elt_6); SNK_GC_POLL(213);
-        comp_8.append(Optional<Int>{py::some, elt_6});
+    for (Int elt_7 : xs) {  SNK_KEEP(elt_7); SNK_GC_POLL(213);
+        comp_8.append(Optional<Int>{py::some, elt_7});
     }
     part_display_14.extend(comp_8);  SNK_DROP(comp_8); SNK_GC();
     list<Optional<Int>> some = part_display_14;  SNK_KEEP(some); SNK_DROP(part_display_14);

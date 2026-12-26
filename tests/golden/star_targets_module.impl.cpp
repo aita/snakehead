@@ -89,7 +89,10 @@ bool g::snk_h_step(Int& out)
         }
         // L23: for x in list(range(2)):
         //          yield x
-        snk_h_comp_23_18 = py::range_list(0, 2, 1);  SNK_GC();
+        snk_h_comp_23_18 = list<Int>();  SNK_GC();
+        for (snk_h_elt_23_18 = 0; snk_h_elt_23_18 < 2; snk_h_elt_23_18++) {  SNK_GC();
+            snk_h_comp_23_18.append(py::small(snk_h_elt_23_18));
+        }
         x_seq_1 = snk_h_comp_23_18;
         x_it_1 = x_seq_1.begin();  SNK_GC();
         while (x_it_1 != x_seq_1.end()) {  SNK_GC();

@@ -165,26 +165,26 @@ l 271 273
 f 128 276 62 slices
 279 106 def main() -> None:
 285 107 for i in range(SIZE):
-309 108 MIDDLE.append(fresh(i))
-323 109 for k in range(3):
-327 110 OWN.append([fresh(i) for i in range(SIZE)])
-355 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-366 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
-381 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-395 114 for t in threads:
-397 115 t.start()
-399 116 for t in threads:
-401 117 t.join()
-405 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
-421 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
-f 280 436 106 main
-439 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
-445 15 SIZE = 600
-446 16 MIDDLE: list[Node] = []
-448 17 OWN: list[list[Node]] = []
-450 18 PAIRS: list[list[tuple[int, Node]]] = []
-453 19 TOTAL: list[int] = []
-455 20 LOCK = Lock()
-459 122 main()
-f 440 460 1 <module>
+310 108 MIDDLE.append(fresh(i))
+324 109 for k in range(3):
+328 110 OWN.append([fresh(i) for i in range(SIZE)])
+356 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
+367 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
+382 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
+396 114 for t in threads:
+398 115 t.start()
+400 116 for t in threads:
+402 117 t.join()
+406 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
+446 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
+f 280 461 106 main
 464 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+470 15 SIZE = 600
+471 16 MIDDLE: list[Node] = []
+473 17 OWN: list[list[Node]] = []
+475 18 PAIRS: list[list[tuple[int, Node]]] = []
+478 19 TOTAL: list[int] = []
+480 20 LOCK = Lock()
+484 122 main()
+f 465 485 1 <module>
+489 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through

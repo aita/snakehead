@@ -117,13 +117,14 @@ void snk_h_top()
                     (Any) x_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_2, (Int) x,
                     (Iterator<Int>*) keeper_2, (Iterator<Int>*) generator_3, (list<Int>) comp_3,
                     (Int) elt_2, (Iterator<Int>*) generator_4, (Any) tmp_2,
-                    (Iterator<Int>*) keeper_3, (Any) tmp_3, (py::dyn::Loop) loop_1, (Any) x_2,
-                    (list<Int>) comp_4, (Int) elt_3, (Iterator<Int>*) generator_5, (Int) count33_12,
-                    (Int) counted33_12, (Iterator<Int>*) keeper_4, (Iterator<Int>*) generator_6,
-                    (Int) _dyn_x_33_0_1, (list<Int>) comp_5, (Int) elt_4,
-                    (Iterator<Int>*) generator_7, (Any) item38_4, (Iterator<Int>*) keeper_5,
-                    (Any) snk_u, (Any) tmp_5, (py::dyn::Loop) loop_2, (list<Int>) comp_6,
-                    (Int) elt_5, (Iterator<Int>*) generator_8);
+                    (Iterator<Int>*) keeper_3, (Any) tmp_3, (Iterator<Any>*) tmp_4,
+                    (Iterator<Any>*) generator_5, (Any) x_2, (list<Int>) comp_4, (Int) elt_3,
+                    (Iterator<Int>*) generator_6, (Int) count33_12, (Int) counted33_12,
+                    (Iterator<Int>*) keeper_4, (Iterator<Int>*) generator_7, (Int) _dyn_x_33_0_1,
+                    (list<Int>) comp_5, (Int) elt_4, (Iterator<Int>*) generator_8, (Any) item38_4,
+                    (Iterator<Int>*) keeper_5, (Any) snk_u, (Any) tmp_6, (Iterator<Any>*) tmp_7,
+                    (Iterator<Any>*) generator_9, (list<Int>) comp_6, (Int) elt_5,
+                    (Iterator<Int>*) generator_10);
     // L21: for x in k.keeper():
     //          if x == 8:
     //              break
@@ -193,8 +194,10 @@ void snk_h_top()
             SNK_KEEP(keeper_3); SNK_CHECK(28);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_2, py::dyn::from_iterator(keeper_3)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(28);
-    while (loop_1.next(_dyn_x_28_0)) {  SNK_GC_POLL(28);
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    Iterator<Any>* generator_5 = tmp_4;  SNK_KEEP(generator_5);
+    while (generator_5->next(_dyn_x_28_0)) {  SNK_GC_POLL(28);
         dynamic_generator_kept::snk_h_set_Zudyn_x_28_0 = true;
         Any _dyn_x_28_0_1 = dynamic_generator_kept::_dyn_x_28_0;
         dynamic_generator_kept::x = py::stored_global<Any>(_dyn_x_28_0_1);
@@ -202,20 +205,20 @@ void snk_h_top()
         // L29: if x == "8":
         //          break
         Any x_2 = dynamic_generator_kept::x;  SNK_KEEP(x_2);
-        bool tmp_4 = py::dyn::eq(x_2, py::box(str("8")));  SNK_DROP(x_2); SNK_CHECK(29);
-        if (tmp_4) {
+        bool tmp_5 = py::dyn::eq(x_2, py::box(str("8")));  SNK_DROP(x_2); SNK_CHECK(29);
+        if (tmp_5) {
             break;
         }
     }
-            SNK_CHECK_GC(28);
+            SNK_CHECK(28);
     // L31: print(list(k.kept))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_3;  SNK_KEEP(elt_3);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 31);  SNK_GC();
-    Iterator<Int>* generator_5 = py::not_none(dynamic_generator_kept::k->kept);
-            SNK_KEEP(generator_5);
-    while (generator_5->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(31);
+    Iterator<Int>* generator_6 = py::not_none(dynamic_generator_kept::k->kept);
+            SNK_KEEP(generator_6);
+    while (generator_6->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(31);
         comp_4.append(elt_3);
     }
             SNK_KEEP(elt_3); SNK_CHECK(31);
@@ -229,8 +232,8 @@ void snk_h_top()
     //              break
     Iterator<Int>* keeper_4 = dynamic_generator_kept::k->keeper();
             SNK_KEEP(keeper_4); SNK_CHECK(33);
-    Iterator<Int>* generator_6 = keeper_4;  SNK_KEEP(generator_6);
-    while (generator_6->next(counted33_12)) {  SNK_KEEP(counted33_12); SNK_GC_POLL(33);
+    Iterator<Int>* generator_7 = keeper_4;  SNK_KEEP(generator_7);
+    while (generator_7->next(counted33_12)) {  SNK_KEEP(counted33_12); SNK_GC_POLL(33);
         // L33: for i, x in enumerate(k.keeper()):
         std::pair<Int, Int> values_1 = std::pair<Int, Int>{count33_12, counted33_12};
         dynamic_generator_kept::i = py::stored_global<Int>(values_1.first);
@@ -254,9 +257,9 @@ void snk_h_top()
     Int elt_4;  SNK_KEEP(elt_4);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 36);  SNK_GC();
-    Iterator<Int>* generator_7 = py::not_none(dynamic_generator_kept::k->kept);
-            SNK_KEEP(generator_7);
-    while (generator_7->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(36);
+    Iterator<Int>* generator_8 = py::not_none(dynamic_generator_kept::k->kept);
+            SNK_KEEP(generator_8);
+    while (generator_8->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(36);
         comp_5.append(elt_4);
     }
             SNK_KEEP(elt_4); SNK_CHECK(36);
@@ -269,15 +272,17 @@ void snk_h_top()
     Iterator<Int>* keeper_5 = dynamic_generator_kept::k->keeper();
             SNK_KEEP(keeper_5); SNK_CHECK(38);
     Any snk_u = py::dyn::from_iterator(keeper_5);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "zip",
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "zip",
             {snk_u, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_5);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
+    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
+            SNK_KEEP(tmp_7);
             SNK_DROP(generator_1, generator_2, generator_3, generator_4, generator_5, generator_6);
-            SNK_DROP(generator_7, keeper_1, keeper_2, keeper_3, keeper_4, keeper_5, loop_1, comp);
-            SNK_DROP(comp_3, comp_4, comp_5, snk_u, tmp_2, tmp_3); SNK_CHECK_GC(38);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);
-            SNK_KEEP(loop_2); SNK_DROP(tmp_5); SNK_CHECK_GC(38);
-    while (loop_2.next(item38_4)) {  SNK_KEEP(item38_4); SNK_GC_POLL(38);
+            SNK_DROP(generator_7, generator_8, keeper_1, keeper_2, keeper_3, keeper_4, keeper_5);
+            SNK_DROP(comp, comp_3, comp_4, comp_5, snk_u, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_6);
+            SNK_CHECK_GC(38);
+    Iterator<Any>* generator_9 = tmp_7;  SNK_KEEP(generator_9); SNK_DROP(tmp_7);
+    while (generator_9->next(item38_4)) {  SNK_KEEP(item38_4); SNK_GC_POLL(38);
         // L38: for x, y in zip(k.keeper(), [1, 2]):
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item38_4, 2));
                 SNK_CHECK(38);
@@ -289,18 +294,18 @@ void snk_h_top()
         dynamic_generator_kept::x = py::stored_global<Any>(_dyn_x_38_0_1);
         dynamic_generator_kept::snk_h_set_x = true;
     }
-            SNK_DROP(loop_2, item38_4); SNK_CHECK_GC(38);
+            SNK_DROP(generator_9, item38_4); SNK_CHECK(38);
     // L40: print(list(k.kept))
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_5;  SNK_KEEP(elt_5);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 40);  SNK_GC();
-    Iterator<Int>* generator_8 = py::not_none(dynamic_generator_kept::k->kept);
-            SNK_KEEP(generator_8);
-    while (generator_8->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(40);
+    Iterator<Int>* generator_10 = py::not_none(dynamic_generator_kept::k->kept);
+            SNK_KEEP(generator_10);
+    while (generator_10->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(40);
         comp_6.append(elt_5);
     }
-            SNK_KEEP(elt_5); SNK_DROP(generator_8); SNK_CHECK(40);
+            SNK_KEEP(elt_5); SNK_DROP(generator_10); SNK_CHECK(40);
     py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(40);
 }
 

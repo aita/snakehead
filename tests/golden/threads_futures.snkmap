@@ -188,14 +188,14 @@ l 321 322
 370 98 for t in ts:
 372 99 t.start()
 376 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-385 101 for t in ts:
-387 102 t.join()
-l 338 389
-390 95 with InterpreterPoolExecutor(2) as pool:
-l 390 391
-392 103 print(sorted(totals), len(made), sum(made))
-f 231 394 73 main
-397 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 398 402 1 <module>
-417 73 def main() -> None:
-422 107 main()
+389 101 for t in ts:
+391 102 t.join()
+l 338 393
+394 95 with InterpreterPoolExecutor(2) as pool:
+l 394 395
+396 103 print(sorted(totals), len(made), sum(made))
+f 231 398 73 main
+401 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 402 406 1 <module>
+421 73 def main() -> None:
+426 107 main()

@@ -210,12 +210,12 @@ SNK_SMALL bytes unhexlify(bytes hexstr)
 // Base64-code line of data.
 bytes b2a_base64(bytes data, bool newline)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, (bytearray) out_);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, (bytearray) out_, (Int) v);
 
     bytearray out_ = bytearray();  SNK_KEEP(out_);
     std::int64_t n = py::len(data).value();
     std::int64_t whole = n - py::mod64(n, 3);
-    std::int64_t v;
+    Int v;  SNK_KEEP(v);
     for (std::int64_t i = 0; i < whole; i += 3) {
         // L104: v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
         std::int64_t tmp_1 = py::lshift64(data.unchecked(i).value(), 16);
@@ -224,48 +224,50 @@ bytes b2a_base64(bytes data, bool newline)
         std::int64_t tmp_2 = tmp_1 | py::lshift64(item_1.value(), 8);
         Int item_2{};
         SNK_REQUIRE(data.item(i + 2, item_2), 104);
-        v = tmp_2 | item_2.value();
+        v = py::small(tmp_2 | item_2.value());  SNK_KEEP(v);
         // L105: out.append(_BASE64[v >> 18])
         Int item_3{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 18), item_3), 105);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 18), item_3), 105);
         out_.append(item_3);  SNK_CHECK(105);
         // L106: out.append(_BASE64[(v >> 12) & 63])
         Int item_4{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 12) & 63, item_4), 106);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 12) & 63, item_4), 106);
         out_.append(item_4);  SNK_CHECK(106);
         // L107: out.append(_BASE64[(v >> 6) & 63])
         Int item_5{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 6) & 63, item_5), 107);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 6) & 63, item_5), 107);
         out_.append(item_5);  SNK_CHECK(107);
         // L108: out.append(_BASE64[v & 63])
         Int item_6{};
-        SNK_REQUIRE(binascii::BASE64_.item(v & 63, item_6), 108);
+        SNK_REQUIRE(binascii::BASE64_.item(v.value() & 63, item_6), 108);
         out_.append(item_6);  SNK_CHECK(108);
     }
     if (py::mod64(n, 3) == 1) {
-        v = data.unchecked(whole).value();
+        v = data.unchecked(whole);  SNK_KEEP(v);
         // L111: out.append(_BASE64[v >> 2])
         Int item_7{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 2), item_7), 111);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 2), item_7), 111);
         out_.append(item_7);  SNK_CHECK(111);
         // L112: out.append(_BASE64[(v & 3) << 4])
         Int item_8{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v & 3, 4), item_8), 112);
+        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v.value() & 3, 4), item_8), 112);
         out_.append(item_8);  SNK_CHECK(112);
         out_.extend(py::bytes_literal<"==">());
     } else if (py::mod64(n, 3) == 2) {
-        v = py::lshift64(data.unchecked(whole).value(), 8) | data.unchecked(whole + 1).value();
+        v =
+                py::small(py::lshift64(data.unchecked(whole).value(),
+                8) | data.unchecked(whole + 1).value());  SNK_KEEP(v);
         // L116: out.append(_BASE64[v >> 10])
         Int item_9{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 10), item_9), 116);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 10), item_9), 116);
         out_.append(item_9);  SNK_CHECK(116);
         // L117: out.append(_BASE64[(v >> 4) & 63])
         Int item_10{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v, 4) & 63, item_10), 117);
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 4) & 63, item_10), 117);
         out_.append(item_10);  SNK_CHECK(117);
         // L118: out.append(_BASE64[(v & 15) << 2])
         Int item_11{};
-        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v & 15, 2), item_11), 118);
+        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v.value() & 15, 2), item_11), 118);
         out_.append(item_11);  SNK_CHECK(118);
         out_.extend(py::bytes_literal<"=">());
     }

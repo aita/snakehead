@@ -10,4 +10,4 @@ def _siftup_max(heap: Any, pos: Any) -> None: may raise TypeError, AttributeErro
 def _entry_less(a: Any, b: Any, reverse: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b, reverse
 def merge(_dyn_iterables: tuple[Any, ...], key: Any, reverse: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_iterables, key, reverse
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 04eb913866f23764a2739e7df28c65c0
+cpp-interface 1dd5aef6eb97e524b83e45c58c844549

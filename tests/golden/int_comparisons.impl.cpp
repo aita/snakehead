@@ -187,8 +187,7 @@ void fixed(Int top)
     py::print(static_cast<std::int64_t>(w) == -5, static_cast<std::int64_t>(w) < 0,
             -6 < static_cast<std::int64_t>(w),
             static_cast<std::int64_t>(w) > -std::int64_t{2147483648},
-            static_cast<double>(static_cast<std::int64_t>(w)) == -5.0,
-            static_cast<double>(static_cast<std::int64_t>(w)) < -4.5);
+            Int(static_cast<std::int64_t>(w)) == -5.0, Int(static_cast<std::int64_t>(w)) < -4.5);
 }
 
 // L80: def main() -> None:

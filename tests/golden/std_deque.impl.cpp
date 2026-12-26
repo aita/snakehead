@@ -304,7 +304,7 @@ void main()
             (::snk::collections::deque<Int>*) deque_5, (::snk::collections::deque<double>*) fs,
             (Iterator<double>*) generator_1, (Iterator<double>*) generator_2, (list<double>) comp_2,
             (Iterator<double>*) generator_3, (list<double>) print_arg3_3, (list<str>) comp_3,
-            (str) elt_4, (fn<str(double)>) snk_u, (Iterator<str>*) tmp_3,
+            (str) elt_5, (fn<str(double)>) snk_u, (Iterator<str>*) tmp_3,
             (Iterator<str>*) generator_4, (list<str>) print_arg4, (Int) count180_16,
             (str) counted180_16, (::snk::collections::deque<str>*) deque_6,
             (Iterator<str>*) generator_5, (Iterator<Int>*) it, (Int) tmp_4, (Int) tmp_5,
@@ -317,7 +317,10 @@ void main()
     py::stack<::snk::collections::deque<::snk::collections::deque<Int>*>> deque_obj_4;
             SNK_KEEP(deque_obj_4);
     // L122: d = deque(range(10))
-    list<Int> comp = py::range_list(0, 10, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 10; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     ::snk::collections::deque<Int>* d =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(comp),
             Optional<Int>{py::nothing});  SNK_KEEP(d); SNK_DROP(comp); SNK_CHECK_GC(122);
@@ -480,16 +483,16 @@ void main()
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
-    double elt;
+    double elt_2;
     Iterator<double>* _iter_1 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_GC_POLL(179);
-            double next_of_comp = sum_of_comp + elt;
-            if (py::abs(sum_of_comp) >= py::abs(elt)) {
-                low_of_comp += sum_of_comp - next_of_comp + elt;
+        while (generator_1->next(elt_2)) {  SNK_GC_POLL(179);
+            double next_of_comp = sum_of_comp + elt_2;
+            if (py::abs(sum_of_comp) >= py::abs(elt_2)) {
+                low_of_comp += sum_of_comp - next_of_comp + elt_2;
             } else {
-                low_of_comp += elt - next_of_comp + sum_of_comp;
+                low_of_comp += elt_2 - next_of_comp + sum_of_comp;
             }
             sum_of_comp = next_of_comp;
         }
@@ -503,16 +506,16 @@ void main()
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     double max_of_comp = 0.0;
     bool seen_of_comp = false;
-    double elt_2;
+    double elt_3;
     Iterator<double>* _iter_2 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_2->next(elt_2)) {  SNK_GC_POLL(179);
+        while (generator_2->next(elt_3)) {  SNK_GC_POLL(179);
             if (!seen_of_comp) {
-                max_of_comp = elt_2;
+                max_of_comp = elt_3;
                 seen_of_comp = true;
-            } else if (max_of_comp < elt_2) {
-                max_of_comp = elt_2;
+            } else if (max_of_comp < elt_3) {
+                max_of_comp = elt_3;
             }
         }
     } SNK_FINALLY {
@@ -524,12 +527,12 @@ void main()
     double print_arg2_3 = max_of_comp;
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<double> comp_2;  SNK_KEEP(comp_2);
-    double elt_3;
+    double elt_4;
     Iterator<double>* _iter_3 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {
-        while (generator_3->next(elt_3)) {  SNK_GC_POLL(179);
-            comp_2.append(elt_3);
+        while (generator_3->next(elt_4)) {  SNK_GC_POLL(179);
+            comp_2.append(elt_4);
         }
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
@@ -538,20 +541,20 @@ void main()
     list<double> print_arg3_3 = comp_2;  SNK_KEEP(print_arg3_3); SNK_DROP(comp_2);
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<str> comp_3;  SNK_KEEP(comp_3);
-    str elt_4;  SNK_KEEP(elt_4);
+    str elt_5;  SNK_KEEP(elt_5);
     fn<str(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* _iter_4 = fs->snk_u_ZuZuiter_Zu();
     Iterator<str>* tmp_3 = py::map_iter(snk_u, _iter_4);
             SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(179);
     Iterator<str>* generator_4 = tmp_3;  SNK_KEEP(generator_4); SNK_DROP(tmp_3);
     SNK_TRY {
-        while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(179);
-            comp_3.append(elt_4);
+        while (generator_4->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(179);
+            comp_3.append(elt_5);
         }
-                SNK_KEEP(elt_4);
+                SNK_KEEP(elt_5);
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_4, elt_4); SNK_CHECK(179);
+    } SNK_END_GUARD  SNK_DROP(generator_4, elt_5); SNK_CHECK(179);
     list<str> print_arg4 = comp_3;  SNK_KEEP(print_arg4); SNK_DROP(comp_3);
     py::print(py::text_of(fs), print_arg1_5, print_arg2_3, print_arg3_3, print_arg4);
             SNK_DROP(fs, print_arg3_3, print_arg4); SNK_CHECK_GC(179);

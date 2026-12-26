@@ -211,7 +211,7 @@ void main()
             bool_values::limit(Optional<Int>{py::some, 0}),
             bool_values::limit(Optional<Int>{py::some, 4}));  SNK_CHECK_GC(61);
     std::int64_t x = (0 != 0 ? Int(0) : Int(7)).value();
-    std::int64_t y = x != 0 ? x + 1 : x;
+    std::int64_t y = (x != 0 ? Int(x + 1) : Int(x)).value();
     py::print(x, y);  SNK_GC();
     Optional<list<Int>> empty = Optional<list<Int>>{py::nothing};  SNK_KEEP(empty);
     list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys); SNK_GC();

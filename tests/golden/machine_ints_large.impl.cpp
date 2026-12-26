@@ -38,14 +38,14 @@ SNK_SMALL Int Kept::greatest()
 // L16: def chosen(self, b: bool) -> int:
 SNK_SMALL Int Kept::chosen(bool b)
 {
-    Int x = b ? py::small(this->n) : py::int_constant<TOP>();
+    Int x = b ? Int(this->n) : py::int_constant<TOP>();
     return x;
 }
 
 // L20: def direct(self, b: bool) -> int:
 SNK_SMALL Int Kept::direct(bool b)
 {
-    return b ? py::small(this->n) : py::int_constant<LOW>();
+    return b ? Int(this->n) : py::int_constant<LOW>();
 }
 
 // L23: def again(self, b: bool) -> int:

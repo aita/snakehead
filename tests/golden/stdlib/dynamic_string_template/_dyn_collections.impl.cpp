@@ -29,7 +29,8 @@ import snakehead;
 namespace snk::_dyn_collections {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::KeyError, py::Object, py::TypeError, py::dict, py::str,
+        py::tuple_of;
 
 // L19: def __init__(self):
 SNK_SMALL void DictBase::init_()
@@ -352,8 +353,8 @@ SNK_SMALL void DictBase::clear()
 void DictBase::update(Any other, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, other, (Any) kwds, (Any) key, (Any) _dyn_key_85_8,
-            (py::dyn::Loop) loop_1, (Any) tmp_1);
+    SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) key, (Any) _dyn_key_85_8,
+            (Iterator<Any>*) generator_1, (Any) tmp_2);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     Any key = py::dyn::unbound();  SNK_KEEP(key);
@@ -363,18 +364,19 @@ void DictBase::update(Any other, dict<str, Any> _dyn_kwds)
         _dyn_collections::_fill(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
                 "_snk_d"), other);  SNK_CHECK(84);
     }
-            SNK_DROP(other);
     Any _dyn_key_85_8;  SNK_KEEP(_dyn_key_85_8);
     // L85: for key in kwds:
     //          self._snk_d[key] = kwds[key]
-    py::dyn::Loop loop_1 = py::dyn::loop(kwds);  SNK_KEEP(loop_1); SNK_CHECK(85);
-    while (loop_1.next(_dyn_key_85_8)) {  SNK_KEEP(_dyn_key_85_8);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kwds}));
+            SNK_DROP(_dyn_kwds, other); SNK_CHECK(85);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+    while (generator_1->next(_dyn_key_85_8)) {  SNK_KEEP(_dyn_key_85_8);
         key = _dyn_key_85_8;  SNK_KEEP(key);
         // L86: self._snk_d[key] = kwds[key]
-        Any tmp_1 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_1); SNK_CHECK(86);
+        Any tmp_2 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_2); SNK_CHECK(86);
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 86);
         py::dyn::setitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d"), key, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(86);
+                "_snk_d"), key, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(86);
     }
             SNK_KEEP(_dyn_key_85_8); SNK_CHECK(85);
 }
@@ -384,7 +386,7 @@ void defaultdict::init_(Any default_factory, Any iterable, dict<str, Any> _dyn_k
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, default_factory, iterable, _dyn_kwds, (Any) kwds, (Any) key,
-            (Any) _dyn_key_120_8, (py::dyn::Loop) loop_1, (Any) tmp_4);
+            (Any) tmp_3, (Any) _dyn_key_120_8, (Iterator<Any>*) generator_1, (Any) tmp_5);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     Any key = py::dyn::unbound();  SNK_KEEP(key);
@@ -400,10 +402,10 @@ void defaultdict::init_(Any default_factory, Any iterable, dict<str, Any> _dyn_k
         }
     }
     // L115: self._snk_d = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(_dyn_kwds); SNK_CHECK(115);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK(115);
     py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
             py::stored<Any>(this, tmp_3);
-    this->default_factory = py::stored<Any>(this, default_factory);  SNK_DROP(default_factory);
+    this->default_factory = py::stored<Any>(this, default_factory);
     this->_snk_in_repr = py::stored<Any>(this, py::box(false));
     if (!iterable.is_none()) {
         // L119: _fill(self._snk_d, iterable)
@@ -411,18 +413,19 @@ void defaultdict::init_(Any default_factory, Any iterable, dict<str, Any> _dyn_k
         _dyn_collections::_fill(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
                 "_snk_d"), iterable);  SNK_CHECK(119);
     }
-            SNK_DROP(iterable);
     Any _dyn_key_120_8;  SNK_KEEP(_dyn_key_120_8);
     // L120: for key in kwds:
     //           self._snk_d[key] = kwds[key]
-    py::dyn::Loop loop_1 = py::dyn::loop(kwds);  SNK_KEEP(loop_1); SNK_CHECK(120);
-    while (loop_1.next(_dyn_key_120_8)) {  SNK_KEEP(_dyn_key_120_8);
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kwds}));
+            SNK_DROP(_dyn_kwds, default_factory, iterable, tmp_3); SNK_CHECK(120);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    while (generator_1->next(_dyn_key_120_8)) {  SNK_KEEP(_dyn_key_120_8);
         key = _dyn_key_120_8;  SNK_KEEP(key);
         // L121: self._snk_d[key] = kwds[key]
-        Any tmp_4 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_4); SNK_CHECK(121);
+        Any tmp_5 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_5); SNK_CHECK(121);
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 121);
         py::dyn::setitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d"), key, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(121);
+                "_snk_d"), key, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(121);
     }
             SNK_KEEP(_dyn_key_120_8); SNK_CHECK(120);
 }

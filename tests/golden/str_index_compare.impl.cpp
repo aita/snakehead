@@ -178,103 +178,92 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
     std::uint64_t s_room = 0;
     s_room = 0;
     str s = "";
-    std::int64_t quotes = 0;
+    Int quotes = 0;
     Int same = 0;
-    std::int64_t word = 0;
-            SNK_ROOTS(piece, n, s, same, (Int) i_from_1, (Int) i_to_1,
+    Int word = 0;
+    // L72: for i in range(n):
+    //          s += piece
+    //          if s[-1] == "é":
+    //              quotes += 1
+    //          if s[i // 2] != "a":
+    //              same += 1
+    //          if s[i] in "ab€":
+    //              word += 1
+    //          if "é" == s[len(s) - 1] and s[0] == s[1]:
+    //              same += 100
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(piece, s, quotes, same, word, i_from_1, i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    // ints within these bounds: the loop in 64 bits; any other: the loop as written
-    if (py::within<55>(n) && py::within<55>(quotes) && py::within<55>(same) &&
-            py::within<55>(word)) {
-        std::int64_t n_2 = n.value();
-        std::int64_t quotes_2 = quotes;
-        std::int64_t same_2 = same.value();
-        std::int64_t word_2 = word;
-        for (std::int64_t i_2 = 0; i_2 < n_2; ) {  SNK_GC_POLL(72);
-            const std::int64_t i_end_1_2 = py::range_block_end(i_2, n_2, 1);
-            for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
-                // L74: if s[-1] == "é":
-                //          quotes += 1
-                char32_t code_1{};
-                SNK_REQUIRE(s.code(-1, code_1), 74);
-                if (code_1 == U'é') {
-                    quotes_2 += 1;
-                }
-                // L76: if s[i // 2] != "a":
-                //          same += 1
-                char32_t code_2{};
-                SNK_REQUIRE(s.code(py::floordiv64(i_2, 2), code_2), 76);
-                if (code_2 != U'a') {
-                    same_2 += 1;
-                }
-                // L78: if s[i] in "ab€":
-                //          word += 1
-                char32_t code_3{};
-                SNK_REQUIRE(s.code(i_2, code_3), 78);
-                if (py::text_has("ab€", code_3)) {
-                    word_2 += 1;
-                }
-                // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
-                //          same += 100
-                if (U'é' == s.code_unchecked(py::len(s).value() - 1)) {
-                    str tmp_1 = s.unchecked(0);
-                    str item_1{};
-                    SNK_REQUIRE(s.item(1, item_1), 80);
-                    if (tmp_1 == item_1) {
-                        same_2 += 100;
-                    }
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
+            s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
+            // L74: if s[-1] == "é":
+            //          quotes += 1
+            char32_t code_1{};
+            SNK_REQUIRE(s.code(-1, code_1), 74);
+            if (code_1 == U'é') {
+                quotes += 1;  SNK_KEEP(quotes);
+            }
+            // L76: if s[i // 2] != "a":
+            //          same += 1
+            char32_t code_2{};
+            SNK_REQUIRE(s.code(py::floordiv(i_big_1, Int(2)), code_2), 76);
+            if (code_2 != U'a') {
+                same += 1;  SNK_KEEP(same);
+            }
+            // L78: if s[i] in "ab€":
+            //          word += 1
+            char32_t code_3{};
+            SNK_REQUIRE(s.code(i_big_1, code_3), 78);
+            if (py::text_has("ab€", code_3)) {
+                word += 1;  SNK_KEEP(word);
+            }
+            // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
+            //          same += 100
+            if (U'é' == s.code_unchecked(py::len(s).value() - 1)) {
+                str tmp_1 = s.unchecked(0);
+                str item_1{};
+                SNK_REQUIRE(s.item(1, item_1), 80);
+                if (tmp_1 == item_1) {
+                    same += 100;  SNK_KEEP(same);
                 }
             }
         }
-        quotes = quotes_2;
-        same = py::small(same_2);  SNK_KEEP(same);
-        word = word_2;
+                SNK_GC();
     } else {
-        // L72: for i in range(n):
-        //          s += piece
-        //          if s[-1] == "é":
-        //              quotes += 1
-        //          if s[i // 2] != "a":
-        //              same += 1
-        //          if s[i] in "ab€":
-        //              word += 1
-        //          if "é" == s[len(s) - 1] and s[0] == s[1]:
-        //              same += 100
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(72);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
                 s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
                 // L74: if s[-1] == "é":
                 //          quotes += 1
                 char32_t code_4{};
                 SNK_REQUIRE(s.code(-1, code_4), 74);
                 if (code_4 == U'é') {
-                    quotes += 1;
+                    quotes += 1;  SNK_KEEP(quotes);
                 }
                 // L76: if s[i // 2] != "a":
                 //          same += 1
                 char32_t code_5{};
-                SNK_REQUIRE(s.code(py::floordiv(i_big_1, Int(2)), code_5), 76);
+                SNK_REQUIRE(s.code(py::floordiv(Int(i), Int(2)), code_5), 76);
                 if (code_5 != U'a') {
                     same += 1;  SNK_KEEP(same);
                 }
                 // L78: if s[i] in "ab€":
                 //          word += 1
                 char32_t code_6{};
-                SNK_REQUIRE(s.code(i_big_1, code_6), 78);
+                SNK_REQUIRE(s.code(i, code_6), 78);
                 if (py::text_has("ab€", code_6)) {
-                    word += 1;
+                    word += 1;  SNK_KEEP(word);
                 }
                 // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
                 //          same += 100
@@ -284,45 +273,6 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
                     SNK_REQUIRE(s.item(1, item_2), 80);
                     if (tmp_2 == item_2) {
                         same += 100;  SNK_KEEP(same);
-                    }
-                }
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(72);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {  SNK_GC();
-                    s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
-                    // L74: if s[-1] == "é":
-                    //          quotes += 1
-                    char32_t code_7{};
-                    SNK_REQUIRE(s.code(-1, code_7), 74);
-                    if (code_7 == U'é') {
-                        quotes += 1;
-                    }
-                    // L76: if s[i // 2] != "a":
-                    //          same += 1
-                    char32_t code_8{};
-                    SNK_REQUIRE(s.code(py::floordiv(Int(i), Int(2)), code_8), 76);
-                    if (code_8 != U'a') {
-                        same += 1;  SNK_KEEP(same);
-                    }
-                    // L78: if s[i] in "ab€":
-                    //          word += 1
-                    char32_t code_9{};
-                    SNK_REQUIRE(s.code(i, code_9), 78);
-                    if (py::text_has("ab€", code_9)) {
-                        word += 1;
-                    }
-                    // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
-                    //          same += 100
-                    if (U'é' == s.code_unchecked(py::len(s).value() - 1)) {
-                        str tmp_3 = s.unchecked(0);
-                        str item_3{};
-                        SNK_REQUIRE(s.item(1, item_3), 80);
-                        if (tmp_3 == item_3) {
-                            same += 100;  SNK_KEEP(same);
-                        }
                     }
                 }
             }

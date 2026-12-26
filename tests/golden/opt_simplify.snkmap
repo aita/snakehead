@@ -92,7 +92,7 @@ f 251 287 94 instances
 325 108 if DEBUG:
 326 109 print("debug")
 329 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 291 337 103 main
-340 5 DEBUG = False
-361 103 def main() -> None:
-366 114 main()
+f 291 340 103 main
+343 5 DEBUG = False
+364 103 def main() -> None:
+369 114 main()

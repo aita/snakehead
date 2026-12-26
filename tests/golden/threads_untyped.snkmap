@@ -134,47 +134,47 @@ f 108 122 25 pick
 184 45 seen = seen - 100
 186 46 if i % 500 == 0:
 189 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
-216 48 shared[i % 3] = [i, n]
-219 49 z = shared[(i + 1) % 3]
-225 50 if x == y or z is None:
-227 51 seen = seen + 1
-229 52 a, b = [i, n]
-247 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-268 40 for i in range(2000):
-272 41 x = box[0].step(i)
-277 42 y = box[0].v
-280 43 table[i % 5] = [n]
-284 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
-297 45 seen = seen - 100
-299 46 if i % 500 == 0:
-302 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
-331 48 shared[i % 3] = [i, n]
-334 49 z = shared[(i + 1) % 3]
-340 50 if x == y or z is None:
-342 51 seen = seen + 1
-345 52 a, b = [i, n]
-351 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-373 54 with lock:
-376 55 done.append(n)
-l 375 377
-379 54 with lock:
-380 56 return seen
-f 126 381 38 work
-384 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-399 0 
-402 8 kind = 1
-405 29 lock = Lock()
-408 30 done = []
-410 31 box = Box(1)
-413 32 box.v = "text"
-415 33 shared = [1, "two", 3.0]
-419 34 table = {"a": 1, 2: "b", None: 0.5}
-424 35 box = [box, Named("n"), {"k": [1, None]}]
-434 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-453 60 for t in ts:
-461 61 t.start()
-465 62 for t in ts:
-474 63 t.join()
-480 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 385 499 1 <module>
-503 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+217 48 shared[i % 3] = [i, n]
+220 49 z = shared[(i + 1) % 3]
+226 50 if x == y or z is None:
+228 51 seen = seen + 1
+231 52 a, b = [i, n]
+238 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
+259 40 for i in range(2000):
+263 41 x = box[0].step(i)
+268 42 y = box[0].v
+271 43 table[i % 5] = [n]
+275 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
+288 45 seen = seen - 100
+290 46 if i % 500 == 0:
+293 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
+322 48 shared[i % 3] = [i, n]
+325 49 z = shared[(i + 1) % 3]
+331 50 if x == y or z is None:
+333 51 seen = seen + 1
+336 52 a, b = [i, n]
+342 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
+364 54 with lock:
+367 55 done.append(n)
+l 366 368
+370 54 with lock:
+371 56 return seen
+f 126 372 38 work
+375 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+390 0 
+393 8 kind = 1
+396 29 lock = Lock()
+399 30 done = []
+401 31 box = Box(1)
+404 32 box.v = "text"
+406 33 shared = [1, "two", 3.0]
+410 34 table = {"a": 1, 2: "b", None: 0.5}
+415 35 box = [box, Named("n"), {"k": [1, None]}]
+425 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
+444 60 for t in ts:
+452 61 t.start()
+456 62 for t in ts:
+465 63 t.join()
+471 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 376 490 1 <module>
+494 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

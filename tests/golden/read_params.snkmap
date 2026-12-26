@@ -196,69 +196,69 @@ f 671 685 71 count
 731 101 total((3, 4)),
 733 102 total(numbers()),
 735 103 total(range(5)),
-738 104 total(d),
-740 105 total(d.keys()),
-742 106 total([]),
-743 99 print(
-744 100 total([1, 2]),
-745 101 total((3, 4)),
-746 102 total(numbers()),
-747 103 total(range(5)),
-748 104 total(d),
-749 105 total(d.keys()),
-750 106 total([]),
-752 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
-767 110 first("xyz", "none"),
-769 111 first([1], 0),
-770 112 first((2.5,), 0.0),
-772 113 first(d.values(), ""),
-774 114 first({"k": 1}, "z"),
-777 109 print(
-778 110 first("xyz", "none"),
-779 111 first([1], 0),
-780 112 first((2.5,), 0.0),
-781 113 first(d.values(), ""),
-782 114 first({"k": 1}, "z"),
-785 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
-799 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
-814 118 print(
-816 121 swapped({"a": 1}),
-818 122 price({"x": 3, "other": 9}, "x"),
-820 123 price({"other": 9}, "y"),
-822 118 print(
-823 121 swapped({"a": 1}),
+741 104 total(d),
+743 105 total(d.keys()),
+745 106 total([]),
+746 99 print(
+747 100 total([1, 2]),
+748 101 total((3, 4)),
+749 102 total(numbers()),
+750 103 total(range(5)),
+751 104 total(d),
+752 105 total(d.keys()),
+753 106 total([]),
+755 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
+770 110 first("xyz", "none"),
+772 111 first([1], 0),
+773 112 first((2.5,), 0.0),
+775 113 first(d.values(), ""),
+777 114 first({"k": 1}, "z"),
+780 109 print(
+781 110 first("xyz", "none"),
+782 111 first([1], 0),
+783 112 first((2.5,), 0.0),
+784 113 first(d.values(), ""),
+785 114 first({"k": 1}, "z"),
+788 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
+805 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
+820 118 print(
+822 121 swapped({"a": 1}),
 824 122 price({"x": 3, "other": 9}, "x"),
-825 123 price({"other": 9}, "y"),
-835 126 maybe(),
-837 127 maybe([1, 2]),
-839 128 maybe((5,)),
-841 129 maybe(range(4)),
-844 130 words("abc"),
-846 131 words(["x", "y"], sep="+"),
-847 132 words(xs=("p", "q")),
-849 125 print(
-850 126 maybe(),
-851 127 maybe([1, 2]),
-852 128 maybe((5,)),
-853 129 maybe(range(4)),
-854 130 words("abc"),
+826 123 price({"other": 9}, "y"),
+828 118 print(
+829 121 swapped({"a": 1}),
+830 122 price({"x": 3, "other": 9}, "x"),
+831 123 price({"other": 9}, "y"),
+841 126 maybe(),
+843 127 maybe([1, 2]),
+845 128 maybe((5,)),
+847 129 maybe(range(4)),
+853 130 words("abc"),
 855 131 words(["x", "y"], sep="+"),
 856 132 words(xs=("p", "q")),
-864 135 list(doubled([1, 2])),
-865 134 print(
-866 135 list(doubled([1, 2])),
-872 136 list(doubled((3,))),
-873 134 print(
-874 136 list(doubled((3,))),
-880 137 list(doubled(doubled(range(3)))),
-881 134 print(
-882 137 list(doubled(doubled(range(3)))),
-l 888 892
-l 893 894
-895 138 count(range(10), lambda n: n % 3 == 0),
-900 134 print(
-901 138 count(range(10), lambda n: n % 3 == 0),
-903 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
-915 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
-f 699 923 1 <module>
-927 98 d = {1: "one", 2: "two"}
+858 125 print(
+859 126 maybe(),
+860 127 maybe([1, 2]),
+861 128 maybe((5,)),
+862 129 maybe(range(4)),
+863 130 words("abc"),
+864 131 words(["x", "y"], sep="+"),
+865 132 words(xs=("p", "q")),
+873 135 list(doubled([1, 2])),
+874 134 print(
+875 135 list(doubled([1, 2])),
+881 136 list(doubled((3,))),
+882 134 print(
+883 136 list(doubled((3,))),
+889 137 list(doubled(doubled(range(3)))),
+890 134 print(
+891 137 list(doubled(doubled(range(3)))),
+l 900 904
+l 905 906
+907 138 count(range(10), lambda n: n % 3 == 0),
+915 134 print(
+916 138 count(range(10), lambda n: n % 3 == 0),
+918 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
+933 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
+f 699 941 1 <module>
+945 98 d = {1: "one", 2: "two"}

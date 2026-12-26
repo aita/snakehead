@@ -28,7 +28,8 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 // L37: def __init__(self, hits, misses, maxsize, currsize):
 SNK_SMALL void CacheInfo::init_(Any hits, Any misses, Any maxsize, Any currsize)
@@ -97,12 +98,13 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_wrapped_1{"__wrapped__"};
             SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) key,
-                    (Any) item, (Any) results, (Any) result, (Any) _dyn_item_62_12,
-                    (py::dyn::Loop) loop_1, (list<Any>) comp, (Any) a, (py::dyn::Loop) loop_2,
-                    (Any) tmp_5, (list<Any>) comp_2, (Any) v, (Any) tmp_7, (py::dyn::Loop) loop_3,
-                    (Int) tmp_10, (Any) tmp_11, (Any) tmp_13, (Any) aug_item73_12,
-                    (Any) aug_item78_8, (Any) tmp_16, (Any) tmp_17, (Int) tmp_20, (Any) snk_u,
-                    (Any) tmp_22, (Any) tmp_23);
+                    (Any) item, (Any) results, (Any) result, (Any) _dyn_item_62_12, (Any) tmp_2,
+                    (Iterator<Any>*) generator_1, (list<Any>) comp, (Any) a, (Iterator<Any>*) tmp_5,
+                    (Iterator<Any>*) generator_2, (Any) tmp_7, (list<Any>) comp_2, (Any) v,
+                    (Any) tmp_9, (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_3,
+                    (Int) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) aug_item73_12,
+                    (Any) aug_item78_8, (Any) tmp_19, (Any) tmp_20, (Int) tmp_23, (Any) snk_u,
+                    (Any) tmp_25, (Any) tmp_26);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
@@ -122,13 +124,15 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         Any _dyn_item_62_12;  SNK_KEEP(_dyn_item_62_12);
         // L62: for item in kwds.items():
         //          key = key + item
-        Any tmp_2 = py::dyn::callmethod(site_items_1, kwds, {});  SNK_CHECK(62);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(62);
-        while (loop_1.next(_dyn_item_62_12)) {  SNK_KEEP(_dyn_item_62_12);
+        Any tmp_2 = py::dyn::callmethod(site_items_1, kwds, {});  SNK_KEEP(tmp_2); SNK_CHECK(62);
+        Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
+                SNK_DROP(tmp_2); SNK_CHECK(62);
+        Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+        while (generator_1->next(_dyn_item_62_12)) {  SNK_KEEP(_dyn_item_62_12);
             item = _dyn_item_62_12;  SNK_KEEP(item);
             key = py::dyn::add(key, item);  SNK_KEEP(key); SNK_CHECK(63);
         }
-                SNK_DROP(_dyn_item_62_12, loop_1); SNK_CHECK(62);
+                SNK_DROP(_dyn_item_62_12, generator_1); SNK_CHECK(62);
     }
     // L64: if self._snk_typed:
     //          key = key + tuple([type(a) for a in args])
@@ -136,59 +140,63 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              key = key + tuple([type(v) for v in kwds.values()])
     //      elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
     //          key = key[0]
-    bool tmp_3 = py::dyn::truth(this->_snk_typed);  SNK_CHECK(64);
-    if (tmp_3) {
+    bool tmp_4 = py::dyn::truth(this->_snk_typed);  SNK_CHECK(64);
+    if (tmp_4) {
         // L65: key = key + tuple([type(a) for a in args])
         list<Any> comp;  SNK_KEEP(comp);
         Any a;  SNK_KEEP(a);
-        py::dyn::Loop loop_2 = py::dyn::loop(args);  SNK_KEEP(loop_2); SNK_CHECK(65);
-        while (loop_2.next(a)) {  SNK_KEEP(a);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(65);
-            comp.append(tmp_4);  SNK_CHECK(65);
+        Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
+                SNK_KEEP(tmp_5); SNK_CHECK(65);
+        Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
+        while (generator_2->next(a)) {  SNK_KEEP(a);
+            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(65);
+            comp.append(tmp_6);  SNK_CHECK(65);
         }
                 SNK_KEEP(a); SNK_CHECK(65);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-                SNK_KEEP(tmp_5); SNK_CHECK(65);
-        key = py::dyn::add(key, tmp_5);  SNK_KEEP(key); SNK_CHECK(65);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
+                SNK_KEEP(tmp_7); SNK_CHECK(65);
+        key = py::dyn::add(key, tmp_7);  SNK_KEEP(key); SNK_CHECK(65);
         // L66: if kwds:
         //          key = key + tuple([type(v) for v in kwds.values()])
-        bool tmp_6 = py::dyn::truth(kwds);  SNK_CHECK(66);
-        if (tmp_6) {
+        bool tmp_8 = py::dyn::truth(kwds);  SNK_CHECK(66);
+        if (tmp_8) {
             // L67: key = key + tuple([type(v) for v in kwds.values()])
             list<Any> comp_2;  SNK_KEEP(comp_2);
             Any v;  SNK_KEEP(v);
-            Any tmp_7 = py::dyn::callmethod(site_values_1, kwds, {});
-                    SNK_KEEP(tmp_7); SNK_CHECK(67);
-            py::dyn::Loop loop_3 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_3); SNK_CHECK(67);
-            while (loop_3.next(v)) {  SNK_KEEP(v);
-                Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_CHECK(67);
-                comp_2.append(tmp_8);  SNK_CHECK(67);
+            Any tmp_9 = py::dyn::callmethod(site_values_1, kwds, {});
+                    SNK_KEEP(tmp_9); SNK_CHECK(67);
+            Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_9}));
+                    SNK_KEEP(tmp_10); SNK_CHECK(67);
+            Iterator<Any>* generator_3 = tmp_10;  SNK_KEEP(generator_3);
+            while (generator_3->next(v)) {  SNK_KEEP(v);
+                Any tmp_11 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_CHECK(67);
+                comp_2.append(tmp_11);  SNK_CHECK(67);
             }
                     SNK_KEEP(v); SNK_CHECK(67);
-            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp_2)});
-                    SNK_DROP(loop_3, comp_2, v, tmp_7); SNK_CHECK(67);
-            key = py::dyn::add(key, tmp_9);  SNK_KEEP(key); SNK_CHECK(67);
+            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp_2)});
+                    SNK_DROP(generator_3, comp_2, v, tmp_10, tmp_9); SNK_CHECK(67);
+            key = py::dyn::add(key, tmp_12);  SNK_KEEP(key); SNK_CHECK(67);
         }
-                SNK_DROP(loop_2, comp, a, tmp_5);
+                SNK_DROP(generator_2, comp, a, tmp_5, tmp_7);
     } else {
         // L68: elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
         //          key = key[0]
-        Int tmp_10 = py::dyn::len(key);  SNK_KEEP(tmp_10); SNK_CHECK(68);
-        if (tmp_10 == 1) {
-            Any tmp_11 = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(tmp_11); SNK_CHECK(68);
-            bool tmp_12 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "typeis", {tmp_11, py::box(str("int"))}));
+        Int tmp_13 = py::dyn::len(key);  SNK_KEEP(tmp_13); SNK_CHECK(68);
+        if (tmp_13 == 1) {
+            Any tmp_14 = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(tmp_14); SNK_CHECK(68);
+            bool tmp_15 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(49), "typeis", {tmp_14, py::box(str("int"))}));
                     SNK_CHECK(68);
-            bool or_1 = tmp_12;
+            bool or_1 = tmp_15;
             if (!or_1) {
-                Any tmp_13 = py::dyn::getitem(key, py::box(Int(0)));
-                        SNK_KEEP(tmp_13); SNK_CHECK(68);
-                bool tmp_14 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "typeis", {tmp_13, py::box(str("str"))}));
-                        SNK_DROP(tmp_13); SNK_CHECK(68);
-                or_1 = tmp_14;
+                Any tmp_16 = py::dyn::getitem(key, py::box(Int(0)));
+                        SNK_KEEP(tmp_16); SNK_CHECK(68);
+                bool tmp_17 = py::dyn::as_bool(
+                        py::dyn::run(py::dyn::Op(49), "typeis", {tmp_16, py::box(str("str"))}));
+                        SNK_DROP(tmp_16); SNK_CHECK(68);
+                or_1 = tmp_17;
             }
-                    SNK_DROP(tmp_11);
+                    SNK_DROP(tmp_14);
             if (or_1) {
                 key = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(key); SNK_CHECK(69);
             }
@@ -203,8 +211,8 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              del results[key]
     //              results[key] = result
     //          return result
-    bool tmp_15 = py::dyn::is_not_same(result, _dyn_functools::_missing);  SNK_CHECK(72);
-    if (tmp_15) {
+    bool tmp_18 = py::dyn::is_not_same(result, _dyn_functools::_missing);  SNK_CHECK(72);
+    if (tmp_18) {
         Any aug_item73_12 = this->_snk_hits;  SNK_KEEP(aug_item73_12);
         aug_item73_12 = py::dyn::iadd(aug_item73_12, py::box(Int(1)));
                 SNK_KEEP(aug_item73_12); SNK_CHECK(73);
@@ -221,11 +229,11 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
             SNK_KEEP(aug_item78_8); SNK_CHECK(78);
     this->_snk_misses = py::stored<Any>(this, aug_item78_8);
     // L79: result = self.__wrapped__(*args, **kwds)
-    Any tmp_16 = py::dyn::method_there(site_wrapped_1, py::box(this));
-            SNK_KEEP(tmp_16); SNK_CHECK(79);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_17); SNK_CHECK(79);
-    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {tmp_16, args, tmp_17});
+    Any tmp_19 = py::dyn::method_there(site_wrapped_1, py::box(this));
+            SNK_KEEP(tmp_19); SNK_CHECK(79);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_20); SNK_CHECK(79);
+    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {tmp_19, args, tmp_20});
             SNK_KEEP(result); SNK_CHECK(79);
     if (this->_snk_maxsize.is_none()) {
         py::dyn::setitem(results, key, result);  SNK_CHECK(81);
@@ -234,23 +242,23 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         //          if key not in results and len(results) >= self._snk_maxsize:
         //              del results[next(iter(results))]
         //          results[key] = result
-        bool tmp_18 = py::dyn::gt(this->_snk_maxsize, py::box(Int(0)));  SNK_CHECK(82);
-        if (tmp_18) {
+        bool tmp_21 = py::dyn::gt(this->_snk_maxsize, py::box(Int(0)));  SNK_CHECK(82);
+        if (tmp_21) {
             // L83: if key not in results and len(results) >= self._snk_maxsize:
             //          del results[next(iter(results))]
-            bool tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
+            bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
                     SNK_CHECK(83);
-            if (tmp_19) {
-                Int tmp_20 = py::dyn::len(results);  SNK_KEEP(tmp_20); SNK_CHECK(83);
-                Any snk_u = py::box(tmp_20);  SNK_KEEP(snk_u);
-                bool tmp_21 = py::dyn::ge(snk_u, this->_snk_maxsize);  SNK_CHECK(83);
-                if (tmp_21) {
+            if (tmp_22) {
+                Int tmp_23 = py::dyn::len(results);  SNK_KEEP(tmp_23); SNK_CHECK(83);
+                Any snk_u = py::box(tmp_23);  SNK_KEEP(snk_u);
+                bool tmp_24 = py::dyn::ge(snk_u, this->_snk_maxsize);  SNK_CHECK(83);
+                if (tmp_24) {
                     // L84: del results[next(iter(results))]
-                    Any tmp_22 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_22); SNK_CHECK(84);
-                    Any tmp_23 = py::dyn::run(py::dyn::Op(42), "", {tmp_22});
-                            SNK_KEEP(tmp_23); SNK_CHECK(84);
-                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_23});
-                            SNK_DROP(tmp_22, tmp_23); SNK_CHECK(84);
+                    Any tmp_25 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_25); SNK_CHECK(84);
+                    Any tmp_26 = py::dyn::run(py::dyn::Op(42), "", {tmp_25});
+                            SNK_KEEP(tmp_26); SNK_CHECK(84);
+                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_26});
+                            SNK_DROP(tmp_25, tmp_26); SNK_CHECK(84);
                 }
                         SNK_DROP(snk_u);
             }

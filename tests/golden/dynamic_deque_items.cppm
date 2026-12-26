@@ -73,8 +73,9 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     Int _len_1;
     Any popleft_1;
     Any tmp_2;
-    py::dyn::Loop loop_1;
-    bool tmp_3;
+    Iterator<Any>* tmp_3 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    bool tmp_4;
 
     Q_bfs(Q* self, Any g, Int s);
 

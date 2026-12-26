@@ -326,11 +326,14 @@ void main()
         py::print("debug");  SNK_GC();
     }
     // L110: print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-    list<Int> comp_3 = py::range_list(0, 5, 1);  SNK_KEEP(comp_3); SNK_GC();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    for (std::int64_t x = 0; x < 5; x++) {  SNK_GC();
+        comp_3.append(py::small(x));
+    }
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    for (std::int64_t x = 0; x < 5; x++) {
-        if (x > 2) {  SNK_GC();
-            comp_4.append(py::small(x));
+    for (std::int64_t x_2 = 0; x_2 < 5; x_2++) {
+        if (x_2 > 2) {  SNK_GC();
+            comp_4.append(py::small(x_2));
         }
     }
     py::print(comp_3, comp_4);  SNK_DROP(comp_3, comp_4); SNK_CHECK_GC(110);

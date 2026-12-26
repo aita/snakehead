@@ -315,7 +315,7 @@ bytes DecompressReader::readline(Int limit)
     while (true) {
         std::int64_t end = py::load(this->_data).find(py::bytes_literal<"\012">(),
                 py::load(this->_at)).value() + 1;
-        Int stop = end > 0 ? py::small(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
+        Int stop = end > 0 ? Int(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, py::load(this->_at) + left);  SNK_KEEP(stop);
         }

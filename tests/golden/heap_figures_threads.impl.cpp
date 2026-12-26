@@ -143,15 +143,22 @@ void lambda_closure_0::operator()()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((list<Int>) comp, (list<str>) texts, (list<::snk::threading::Thread*>) comp_2,
-            (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call0_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (::snk::_snakehead_heap::HeapInfo) h, (Int) snk_u, (py::shadow::ErasedWide) held,
-            (Node*) n);
 
     // L43: LONG.extend([i for i in range(20000)])
-    list<Int> comp = py::range_list(0, 20000, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;
+    const bool comp_own_1 = comp.unshared();
+            SNK_ROOTS(comp, (list<str>) texts, (list<::snk::threading::Thread*>) comp_2,
+                    (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) comp_3,
+                    (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2, (::snk::_snakehead_heap::HeapInfo) h,
+                    (Int) snk_u, (py::shadow::ErasedWide) held, (Node*) n);
+    for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(43);
+        const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::small(i), py::Asked{comp_own_1});
+        }
+    }
     py::load_global(heap_figures_threads::LONG).extend(comp);  SNK_DROP(comp); SNK_GC();
     list<str> texts;  SNK_KEEP(texts);
     // L45: ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda:

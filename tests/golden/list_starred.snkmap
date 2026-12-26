@@ -47,11 +47,11 @@ f 261 552 55 many
 601 208 ys = [*xs]
 604 209 ys.append(5)
 606 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
-642 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
-671 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
-682 213 some: list[int | None] = [None, *xs]
-690 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
-698 215 for v in [*xs, 1000]:
-702 216 print(v, end=" ")
-705 217 print()
-f 556 706 203 main
+645 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
+674 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
+685 213 some: list[int | None] = [None, *xs]
+693 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+701 215 for v in [*xs, 1000]:
+705 216 print(v, end=" ")
+708 217 print()
+f 556 709 203 main

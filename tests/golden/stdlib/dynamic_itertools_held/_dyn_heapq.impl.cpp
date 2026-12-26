@@ -64,8 +64,9 @@ bool merge::snk_h_step(Any& out)
         //           value = next(it, _done)
         //           if value is not _done:
         //               heads.append((value if key is None else key(value), order, value, it))
-        loop_1 = py::dyn::loop(iterables);  SNK_LEAVE_PASS();
-        while (loop_1.next(snk_h_counted354_27)) {
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterables}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_1;
+        while (generator_1->next(snk_h_counted354_27)) {
             // L354: for order, iterable in enumerate(iterables):
             values_1 = std::pair<Any, Any>{py::box(snk_h_count354_27), snk_h_counted354_27};
             _dyn_order_354_4 = values_1.first;
@@ -74,24 +75,24 @@ bool merge::snk_h_step(Any& out)
             order = _dyn_order_354_4;
             iterable = _dyn_iterable_354_4;
             // L355: it = iter(iterable)
-            tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
-            it = tmp_1;
+            tmp_2 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
+            it = tmp_2;
             // L356: value = next(it, _done)
-            tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_heapq::_done});  SNK_LEAVE_PASS();
-            value = tmp_2;
+            tmp_3 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_heapq::_done});  SNK_LEAVE_PASS();
+            value = tmp_3;
             // L357: if value is not _done:
             //           heads.append((value if key is None else key(value), order, value, it))
-            tmp_3 = py::dyn::is_not_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
-            if (tmp_3) {
+            tmp_4 = py::dyn::is_not_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
+            if (tmp_4) {
                 // L358: heads.append((value if key is None else key(value), order, value, it))
-                tmp_4 = py::dyn::method_there(site_append_1, heads);  SNK_LEAVE_PASS();
+                tmp_5 = py::dyn::method_there(site_append_1, heads);  SNK_LEAVE_PASS();
                 if (key.is_none()) {
                     value_1 = value;
                 } else {
-                    tmp_5 = py::dyn::call(key, {value});  SNK_LEAVE_PASS();
-                    value_1 = tmp_5;
+                    tmp_6 = py::dyn::call(key, {value});  SNK_LEAVE_PASS();
+                    value_1 = tmp_6;
                 }
-                py::dyn::callmethod(site_append_2, tmp_4,
+                py::dyn::callmethod(site_append_2, tmp_5,
                         {py::box(std::tuple<Any, Any, Any, Any>{value_1, order, value, it})});
                         SNK_LEAVE_PASS();
             }
@@ -110,32 +111,32 @@ bool merge::snk_h_step(Any& out)
         //           else:
         //               heads[best] = (value if key is None else key(value), order, value, it)
         while (true) {
-            tmp_6 = py::dyn::truth(heads);  SNK_LEAVE_PASS();
-            if (!tmp_6)
+            tmp_7 = py::dyn::truth(heads);  SNK_LEAVE_PASS();
+            if (!tmp_7)
                 break;
             best = py::box(Int(0));
             _dyn_i_361_8_from_1 = Int(1);
-            tmp_10 = py::dyn::len(heads);  SNK_LEAVE_PASS();
-            _dyn_i_361_8_to_1 = tmp_10;
+            tmp_11 = py::dyn::len(heads);  SNK_LEAVE_PASS();
+            _dyn_i_361_8_to_1 = tmp_11;
             _dyn_i_361_8_range_1 = py::RangeLoop<true>(_dyn_i_361_8_from_1, _dyn_i_361_8_to_1, 1);
             for (; _dyn_i_361_8_range_1.next(_dyn_i_361_8); ) {
                 i = py::box(_dyn_i_361_8);
                 // L362: if _entry_less(heads[i], heads[best], reverse):
                 //           best = i
-                tmp_7 = py::dyn::getitem(heads, i);  SNK_LEAVE_PASS();
-                tmp_8 = py::dyn::getitem(heads, best);  SNK_LEAVE_PASS();
-                _entry_less_1 = _dyn_heapq::_entry_less(tmp_7, tmp_8, reverse);  SNK_LEAVE_PASS();
-                tmp_9 = py::dyn::truth(_entry_less_1);  SNK_LEAVE_PASS();
-                if (tmp_9) {
+                tmp_8 = py::dyn::getitem(heads, i);  SNK_LEAVE_PASS();
+                tmp_9 = py::dyn::getitem(heads, best);  SNK_LEAVE_PASS();
+                _entry_less_1 = _dyn_heapq::_entry_less(tmp_8, tmp_9, reverse);  SNK_LEAVE_PASS();
+                tmp_10 = py::dyn::truth(_entry_less_1);  SNK_LEAVE_PASS();
+                if (tmp_10) {
                     best = i;
                 }
             }
             // L364: _, order, value, it = heads[best]
-            tmp_11 = py::dyn::getitem(heads, best);  SNK_LEAVE_PASS();
+            tmp_12 = py::dyn::getitem(heads, best);  SNK_LEAVE_PASS();
             values_2 =
                     [](const Any& t) { return std::tuple<Any, Any, Any, Any>{py::dyn::item(t, 0),
                     py::dyn::item(t, 1), py::dyn::item(t, 2), py::dyn::item(t, 3)};
-                    }(py::dyn::unpacked(tmp_11, 4));  SNK_LEAVE_PASS();
+                    }(py::dyn::unpacked(tmp_12, 4));  SNK_LEAVE_PASS();
             _ = std::get<0>(values_2);
             order = std::get<1>(values_2);
             value = std::get<2>(values_2);
@@ -147,22 +148,22 @@ bool merge::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_PASS();
             sent = py::none_value<decltype(sent)>();
             // L366: value = next(it, _done)
-            tmp_12 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_heapq::_done});  SNK_LEAVE_PASS();
-            value = tmp_12;
+            tmp_13 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_heapq::_done});  SNK_LEAVE_PASS();
+            value = tmp_13;
             // L367: if value is _done:
             //           del heads[best]
             //       else:
             //           heads[best] = (value if key is None else key(value), order, value, it)
-            tmp_13 = py::dyn::is_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
-            if (tmp_13) {
+            tmp_14 = py::dyn::is_same(value, _dyn_heapq::_done);  SNK_LEAVE_PASS();
+            if (tmp_14) {
                 py::dyn::run(py::dyn::Op(46), "", {heads, best});  SNK_LEAVE_PASS();
             } else {
                 // L370: heads[best] = (value if key is None else key(value), order, value, it)
                 if (key.is_none()) {
                     value_2 = value;
                 } else {
-                    tmp_14 = py::dyn::call(key, {value});  SNK_LEAVE_PASS();
-                    value_2 = tmp_14;
+                    tmp_15 = py::dyn::call(key, {value});  SNK_LEAVE_PASS();
+                    value_2 = tmp_15;
                 }
                 py::dyn::setitem(heads, best,
                         py::box(std::tuple<Any, Any, Any, Any>{value_2, order, value, it}));
@@ -286,29 +287,30 @@ void merge::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_order_354_4);
     py::trace(t, this->_dyn_iterable_354_4);
     py::trace(t, this->_dyn_i_361_8);
-    py::trace(t, this->loop_1);
-    py::trace(t, this->values_1);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
-    py::trace(t, this->value_1);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->value_1);
     py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
     py::trace(t, this->_dyn_i_361_8_from_1);
-    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
     py::trace(t, this->_dyn_i_361_8_to_1);
     py::trace(t, this->_dyn_i_361_8_range_1);
-    py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
-    py::trace(t, this->_entry_less_1);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->values_2);
+    py::trace(t, this->_entry_less_1);
+    py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_12);
+    py::trace(t, this->values_2);
     py::trace(t, this->tmp_13);
-    py::trace(t, this->value_2);
     py::trace(t, this->tmp_14);
+    py::trace(t, this->value_2);
+    py::trace(t, this->tmp_15);
 }
 
 SNK_GENERATOR_TABLES(merge, "merge");

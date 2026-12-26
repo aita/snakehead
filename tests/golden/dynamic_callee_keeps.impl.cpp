@@ -23,7 +23,8 @@ import snakehead;
 namespace snk::dynamic_callee_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
 
@@ -126,9 +127,10 @@ list<Any> Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any
     static constinit const py::dyn::Site site_name_2{"name"};
     static constinit const py::dyn::Site site_name_3{"name"};
             SNK_ROOTS(this, first, _dyn_rest, last, _dyn_more, (Any) rest, (Any) more, (Any) tmp_1,
-                    (Any) tmp_2, (list<Any>) comp, (Any) r, (py::dyn::Loop) loop_1, (Any) tmp_4,
-                    (Any) tmp_5, (list<Any>) comp_2, (Any) k, (Any) tmp_6, (py::dyn::Loop) loop_2,
-                    (Any) tmp_7, (Any) tmp_9);
+                    (Any) tmp_2, (list<Any>) comp, (Any) r, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_6, (list<Any>) comp_2,
+                    (Any) k, (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2,
+                    (Any) tmp_9, (Any) tmp_11);
 
     Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
 
@@ -142,31 +144,34 @@ list<Any> Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any
             : py::dyn::getattr(site_name_1, first);  SNK_KEEP(tmp_2); SNK_CHECK(42);
     list<Any> comp;  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
-    py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);
-    while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(42);
-        Any tmp_3 = py::dyn::is_exactly<Node>(r) ? py::dyn::as_a<Node>(r)->name
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rest}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    while (generator_1->next(r)) {  SNK_KEEP(r); SNK_GC_POLL(42);
+        Any tmp_4 = py::dyn::is_exactly<Node>(r) ? py::dyn::as_a<Node>(r)->name
                 : py::dyn::getattr(site_name_2, r);  SNK_CHECK(42);
-        comp.append(tmp_3);  SNK_CHECK(42);
+        comp.append(tmp_4);  SNK_CHECK(42);
     }
-            SNK_KEEP(r); SNK_CHECK_GC(42);
-    Any tmp_4 = py::box(comp);  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+            SNK_KEEP(r); SNK_CHECK(42);
+    Any tmp_5 = py::box(comp);  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {more});
-            SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, rest, comp, r);
-            SNK_CHECK_GC(42);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);
-            SNK_KEEP(loop_2); SNK_DROP(tmp_6); SNK_CHECK_GC(42);
-    while (loop_2.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(42);
-        Any tmp_7 = py::dyn::getitem(more, k);  SNK_KEEP(tmp_7); SNK_CHECK(42);
-        Any tmp_8 = py::dyn::is_exactly<Node>(tmp_7) ? py::dyn::as_a<Node>(tmp_7)->name
-                : py::dyn::getattr(site_name_3, tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(42);
-        comp_2.append(tmp_8);  SNK_CHECK(42);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
+    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
+            SNK_KEEP(tmp_8);
+            SNK_DROP(_dyn_more, _dyn_rest, first, generator_1, rest, comp, r, tmp_3);
+            SNK_DROP(tmp_7); SNK_CHECK_GC(42);
+    Iterator<Any>* generator_2 = tmp_8;  SNK_KEEP(generator_2); SNK_DROP(tmp_8);
+    while (generator_2->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(42);
+        Any tmp_9 = py::dyn::getitem(more, k);  SNK_KEEP(tmp_9); SNK_CHECK(42);
+        Any tmp_10 = py::dyn::is_exactly<Node>(tmp_9) ? py::dyn::as_a<Node>(tmp_9)->name
+                : py::dyn::getattr(site_name_3, tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(42);
+        comp_2.append(tmp_10);  SNK_CHECK(42);
     }
-            SNK_DROP(loop_2, more, k); SNK_CHECK_GC(42);
-    Any tmp_9 = py::box(comp_2);  SNK_KEEP(tmp_9); SNK_DROP(comp_2); SNK_GC();
-    return list<Any>{tmp_1, tmp_2, tmp_4, last, tmp_5, tmp_9};
+            SNK_DROP(generator_2, more, k); SNK_CHECK(42);
+    Any tmp_11 = py::box(comp_2);  SNK_KEEP(tmp_11); SNK_DROP(comp_2); SNK_GC();
+    return list<Any>{tmp_1, tmp_2, tmp_5, last, tmp_6, tmp_11};
 }
 
 // L44: def defaulted(self, a, b=None, c="c"):
@@ -311,8 +316,9 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
             SNK_ROOTS(_dyn_args, _dyn_kw, (Any) args, (Any) kw, (Any) snk_u, (list<str>) comp,
-                    (Any) a, (py::dyn::Loop) loop_1, (Any) snk_u_1, (Any) tmp_2, (list<str>) comp_2,
-                    (Any) k, (Any) tmp_3, (py::dyn::Loop) loop_2, (Any) tmp_6);
+                    (Any) a, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1, (Any) snk_u_1,
+                    (Any) tmp_3, (list<str>) comp_2, (Any) k, (Any) tmp_4, (Iterator<Any>*) tmp_5,
+                    (Iterator<Any>*) generator_2, (Any) tmp_8);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
@@ -324,30 +330,33 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
     Any snk_u = node->name;  SNK_KEEP(snk_u);
     list<str> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK_GC(73);
-    while (loop_1.next(a)) {  SNK_KEEP(a); SNK_GC_POLL(73);
-        str tmp_1 = py::dyn::attr_as<str>(site_name_1, a);  SNK_CHECK(73);
-        comp.append(tmp_1);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+    while (generator_1->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(73);
+        str tmp_2 = py::dyn::attr_as<str>(site_name_1, a);  SNK_CHECK(73);
+        comp.append(tmp_2);
     }
-            SNK_KEEP(a); SNK_CHECK_GC(73);
+            SNK_KEEP(a); SNK_CHECK(73);
     Any snk_u_1 = py::box(str("").join(comp));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_2 = py::dyn::add(snk_u, snk_u_1);  SNK_KEEP(tmp_2); SNK_CHECK(73);
+    Any tmp_3 = py::dyn::add(snk_u, snk_u_1);  SNK_KEEP(tmp_3); SNK_CHECK(73);
     list<str> comp_2;  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {kw});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kw, args, loop_1, comp, a, snk_u, snk_u_1);
-            SNK_CHECK_GC(73);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_3);
-            SNK_KEEP(loop_2); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
-    while (loop_2.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(73);
-        Any tmp_4 = py::dyn::getitem(kw, k);  SNK_CHECK(73);
-        str tmp_5 = py::dyn::attr_as<str>(site_name_2, tmp_4);  SNK_CHECK(73);
-        comp_2.append(tmp_5);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {kw});  SNK_KEEP(tmp_4); SNK_CHECK_GC(73);
+    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
+            SNK_KEEP(tmp_5);
+            SNK_DROP(_dyn_args, _dyn_kw, args, generator_1, comp, a, snk_u, snk_u_1);
+            SNK_DROP(tmp_1, tmp_4); SNK_CHECK_GC(73);
+    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2); SNK_DROP(tmp_5);
+    while (generator_2->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(73);
+        Any tmp_6 = py::dyn::getitem(kw, k);  SNK_CHECK(73);
+        str tmp_7 = py::dyn::attr_as<str>(site_name_2, tmp_6);  SNK_CHECK(73);
+        comp_2.append(tmp_7);
     }
-            SNK_DROP(kw, loop_2, k); SNK_CHECK_GC(73);
-    Any tmp_6 = py::dyn::add(tmp_2, py::box(str("").join(comp_2)));
-            SNK_KEEP(tmp_6); SNK_DROP(comp_2, tmp_2); SNK_CHECK_GC(73);
-    return tmp_6;
+            SNK_DROP(generator_2, kw, k); SNK_CHECK(73);
+    Any tmp_8 = py::dyn::add(tmp_3, py::box(str("").join(comp_2)));
+            SNK_KEEP(tmp_8); SNK_DROP(comp_2, tmp_3); SNK_CHECK_GC(73);
+    return tmp_8;
 }
 
 // L67: def keeper(name):
@@ -556,7 +565,7 @@ void main()
                     (Any) tmp_46, (Node*) node_36, (Any) snk_u_9, (Any) tmp_47, (Any) tmp_48,
                     (Any) tmp_49, (Any) tmp_50, (list<Any>) comp, (Any) v, (Any) tmp_51,
                     (Node*) node_37, (Any) tmp_52, (Node*) node_38, (Any) tmp_53,
-                    (py::dyn::Loop) loop_1));
+                    (Iterator<Any>*) tmp_54, (Iterator<Any>*) generator_1));
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(122);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -877,17 +886,18 @@ void main()
     Node* node_38 = py::init_rooted(py::make<Node>(), "q");  SNK_KEEP(node_38); SNK_CHECK_GC(160);
     Any tmp_53 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_51, py::box(list<Any>{tmp_52, py::box(node_38)})});
-            SNK_KEEP(tmp_53);
+            SNK_KEEP(tmp_53); SNK_CHECK_GC(160);
+    Iterator<Any>* tmp_54 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_53}));
+            SNK_KEEP(tmp_54);
             SNK_DROP(h, node_35, node_36, node_37, node_38, snk_u_9, tmp_46, tmp_47);
-            SNK_DROP(tmp_48, tmp_49, tmp_50, tmp_51, tmp_52); SNK_CHECK_GC(160);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_53);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_53); SNK_CHECK_GC(160);
-    while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
-        Any tmp_54 = py::dyn::is_exactly<Node>(v) ? py::dyn::as_a<Node>(v)->name
+            SNK_DROP(tmp_48, tmp_49, tmp_50, tmp_51, tmp_52, tmp_53); SNK_CHECK_GC(160);
+    Iterator<Any>* generator_1 = tmp_54;  SNK_KEEP(generator_1); SNK_DROP(tmp_54);
+    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
+        Any tmp_55 = py::dyn::is_exactly<Node>(v) ? py::dyn::as_a<Node>(v)->name
                 : py::dyn::getattr(site_name_2, v);  SNK_CHECK(160);
-        comp.append(tmp_54);  SNK_CHECK(160);
+        comp.append(tmp_55);  SNK_CHECK(160);
     }
-            SNK_DROP(loop_1, v); SNK_CHECK_GC(160);
+            SNK_DROP(generator_1, v); SNK_CHECK(160);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(160);
 }
 

@@ -30,45 +30,45 @@ f 35 39 13 __init__
 f 43 47 17 ior
 50 29 def main() -> None:
 65 30 for name, f in CASES.items():
-72 31 z = Zoo()
-73 32 try:
-74 33 f(z)
-75 34 print(name, len(z.some))
-l 74 76
-77 36 print(name, "refused")
-l 77 78
-f 51 81 29 main
-83 22 "add": lambda z: z.some.add(None),
-f 84 95 22 <lambda>
-97 23 "update": lambda z: z.some.update([None]),
-f 98 110 23 <lambda>
-112 24 "ior": lambda z: ior(z.some, {None}),
-f 113 127 24 <lambda>
-129 25 "field": lambda z: setattr(z, "some", {None}),
-f 130 140 25 <lambda>
-142 23 "update": lambda z: z.some.update([None]),
-f 143 155 23 <lambda>
-157 24 "ior": lambda z: ior(z.some, {None}),
-f 158 172 24 <lambda>
-174 25 "field": lambda z: setattr(z, "some", {None}),
-f 175 185 25 <lambda>
-187 22 "add": lambda z: z.some.add(None),
-f 188 199 22 <lambda>
-201 23 "update": lambda z: z.some.update([None]),
-f 202 214 23 <lambda>
-216 24 "ior": lambda z: ior(z.some, {None}),
-f 217 231 24 <lambda>
-233 25 "field": lambda z: setattr(z, "some", {None}),
-f 234 244 25 <lambda>
-247 21 CASES = {
-g 265
-266 21 CASES = {
-g 272
-273 21 CASES = {
-g 279
-280 21 CASES = {
-g 286
-287 21 CASES = {
-f 248 293 1 <module>
-316 29 def main() -> None:
-321 40 main()
+73 31 z = Zoo()
+74 32 try:
+75 33 f(z)
+76 34 print(name, len(z.some))
+l 75 77
+78 36 print(name, "refused")
+l 78 79
+f 51 82 29 main
+84 22 "add": lambda z: z.some.add(None),
+f 85 96 22 <lambda>
+98 23 "update": lambda z: z.some.update([None]),
+f 99 111 23 <lambda>
+113 24 "ior": lambda z: ior(z.some, {None}),
+f 114 128 24 <lambda>
+130 25 "field": lambda z: setattr(z, "some", {None}),
+f 131 141 25 <lambda>
+143 23 "update": lambda z: z.some.update([None]),
+f 144 156 23 <lambda>
+158 24 "ior": lambda z: ior(z.some, {None}),
+f 159 173 24 <lambda>
+175 25 "field": lambda z: setattr(z, "some", {None}),
+f 176 186 25 <lambda>
+188 22 "add": lambda z: z.some.add(None),
+f 189 200 22 <lambda>
+202 23 "update": lambda z: z.some.update([None]),
+f 203 215 23 <lambda>
+217 24 "ior": lambda z: ior(z.some, {None}),
+f 218 232 24 <lambda>
+234 25 "field": lambda z: setattr(z, "some", {None}),
+f 235 245 25 <lambda>
+248 21 CASES = {
+g 266
+267 21 CASES = {
+g 273
+274 21 CASES = {
+g 280
+281 21 CASES = {
+g 287
+288 21 CASES = {
+f 249 294 1 <module>
+317 29 def main() -> None:
+322 40 main()

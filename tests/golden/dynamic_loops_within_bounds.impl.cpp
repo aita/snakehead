@@ -63,38 +63,10 @@ std::tuple<Int, Int, Int> after(Int n, Int k)
     Int i = 0;
     Int y = 0;
     Int t = k;
-    bool rest = true;
-    // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
-    if (py::within<30>(n) && py::within<31>(k) && py::within<30>(i) && py::within<61>(t)) {
-        rest = false;
-        std::int64_t n_2 = n.value();
-        std::int64_t k_2 = k.value();
-        std::int64_t i_2 = i.value();
-        std::int64_t t_2 = t.value();
-        while (i_2 < n_2) {  SNK_POLL(28);
-            if (!py::within<61>(t_2)) {
-                rest = true;
-                break;
-            }
-            std::int64_t new_y = i_2 * k_2 + 1;
-            if (!py::within<47>(new_y)) {
-                rest = true;
-                break;
-            }
-            std::int64_t y_2 = new_y;
-            y = py::small(y_2);
-            t_2 += new_y * 5 - py::rshift64(new_y, 2) + i_2 * i_2;
-            i_2 += 1;
-        }
-        i = py::small(i_2);
-        t = py::small(t_2);
-    }
-    if (rest) {
-        while (i < n) {  SNK_GC_WITH(n, k, i, y, t); SNK_POLL(28);
-            y = py::own::add<1>(i * k, Int(1));
-            t += py::own::add<3>(py::own::sub<3>(y * 5, py::rshift(y, Int(2))), i * i);
-            i += 1;
-        }
+    while (i < n) {  SNK_GC_WITH(n, k, i, y, t); SNK_POLL(28);
+        y = py::own::add<1>(i * k, Int(1));
+        t += py::own::add<3>(py::own::sub<3>(y * 5, py::rshift(y, Int(2))), i * i);
+        i += 1;
     }
     return {y, t, i};
 }
@@ -107,48 +79,20 @@ Int steps(Int n, Int k)
     Int i = n;
     Int acc = 1;
     bool broke38_4 = false;
-    bool rest = true;
-    // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
-    if (py::within<31>(k) && py::within<47>(i) && py::within<31>(acc)) {
-        rest = false;
-        std::int64_t k_2 = k.value();
-        std::int64_t i_2 = i.value();
-        std::int64_t acc_2 = acc.value();
-        while (i_2 > 0) {  SNK_POLL(38);
-            if (!py::within<31>(acc_2)) {
-                rest = true;
-                break;
-            }
-            acc_2 = acc_2 * k_2 + i_2 * 7 - py::rshift64(acc_2, 3);
-            if (acc_2 >
-                    (
-                    []() noexcept { static constexpr py::bigint::Constant<7> k{
-                    &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }())) {
-                broke38_4 = true;
-                break;
-            }
-            i_2 -= 1;
+    while (i > 0) {  SNK_GC_WITH(k, i, acc); SNK_POLL(38);
+        py::replace(acc, py::own::sub<3>(py::own::add<3>(acc * k, i * 7), py::rshift(acc, Int(3))));
+        if (acc >
+                (
+                []() noexcept { static constexpr py::bigint::Constant<7> k{
+                &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                return py::bigint::constant_int(k); }())) {
+            broke38_4 = true;
+            break;
         }
-        i = py::small(i_2);
-        acc = acc_2;
-    }
-    if (rest) {
-        while (i > 0) {  SNK_GC_WITH(k, i, acc); SNK_POLL(38);
-            acc = py::own::sub<3>(py::own::add<3>(acc * k, i * 7), py::rshift(acc, Int(3)));
-            if (acc >
-                    (
-                    []() noexcept { static constexpr py::bigint::Constant<7> k{
-                    &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }())) {
-                broke38_4 = true;
-                break;
-            }
-            i -= 1;
-        }
+        i -= 1;
     }
     if (!broke38_4) {
-        acc = -acc;
+        py::replace(acc, -acc);
     }
     return acc;
 }
@@ -159,27 +103,12 @@ void glob(Int n, Int k)
     SNK_DEF("glob", 48, void);
 
     Int i = 0;
-    // ints within these bounds: the loop in 64 bits; any other: the loop as written
-    if (py::within<31>(n) && py::within<31>(k) && py::within<31>(i)) {
-        std::int64_t n_2 = n.value();
-        std::int64_t k_2 = k.value();
-        std::int64_t i_2 = i.value();
-        while (i_2 < n_2) {  SNK_POLL(51);
-            dynamic_loops_within_bounds::total += i_2 * k_2 + py::rshift64(k_2, 1) * 3;
-                    SNK_GC_BIG_WITH(dynamic_loops_within_bounds::total, i);
-            dynamic_loops_within_bounds::total =
-                    py::stored_global<Int>(dynamic_loops_within_bounds::total);
-            i_2 += 1;
-        }
-        i = py::small(i_2);
-    } else {
-        while (i < n) {  SNK_GC_WITH(n, k, i); SNK_POLL(51);
-            dynamic_loops_within_bounds::total += py::own::add<3>(i * k,
-                    py::own::mul<1>(py::rshift(k, Int(1)), Int(3)));
-            dynamic_loops_within_bounds::total =
-                    py::stored_global<Int>(dynamic_loops_within_bounds::total);
-            i += 1;
-        }
+    while (i < n) {  SNK_GC_WITH(n, k, i); SNK_POLL(51);
+        dynamic_loops_within_bounds::total += py::own::add<3>(i * k,
+                py::own::mul<1>(py::rshift(k, Int(1)), Int(3)));
+        dynamic_loops_within_bounds::total =
+                py::stored_global<Int>(dynamic_loops_within_bounds::total);
+        i = py::own::add<1>(i, Int(1));
     }
 }
 
@@ -190,16 +119,28 @@ Int ranged(Int n, Int k)
 
     Int t = 0;
     Int y = 0;
-    // ints within these bounds: the loop in 64 bits; any other: the loop as written
-    if (py::within<31>(n) && py::within<30>(k) && py::within<61>(t)) {
-        std::int64_t n_2 = n.value();
-        std::int64_t k_2 = k.value();
-        Int t_2 = t;
-        for (std::int64_t i_2 = 0; i_2 < n_2; i_2++) {  SNK_POLL(59);
-            std::int64_t y_2 = i_2 * k_2 + 3;
-            y = py::small(y_2);
-            t_2 += y_2 * 2 - (y_2 & 31) + k_2 * 5;  SNK_GC_BIG_WITH(t_2, k, t, y, t_2);
-            if (t_2 >
+    // L59: for i in range(n):
+    //          y = i * k + 3
+    //          t += y * 2 - (y & 31) + k * 5
+    //          if t > 2**70:
+    //              break
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(k, t, y, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(k, t, y, i_range_1, i_big_1); SNK_POLL(59);
+            py::replace(y, py::own::add<1>(i_big_1 * k, Int(3)));
+            t =
+                    py::own::add<3>(t,
+                    py::own::add<3>(py::own::sub<1>(y * 2,
+                    py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5));
+            if (t >
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
@@ -207,49 +148,20 @@ Int ranged(Int n, Int k)
                 break;
             }
         }
-        t = t_2;
+                SNK_GC_WITH(t, y);
     } else {
-        // L59: for i in range(n):
-        //          y = i * k + 3
-        //          t += y * 2 - (y & 31) + k * 5
-        //          if t > 2**70:
-        //              break
-        Int i_from_1 = Int(0);
-        Int i_to_1 = n;
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_GC_WITH(k, t, y, i_range_1);
-            Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_GC_WITH(k, t, y, i_range_1, i_big_1); SNK_POLL(59);
-                y = py::own::add<1>(i_big_1 * k, Int(3));
-                t += py::own::add<3>(py::own::sub<1>(y * 2,
-                        py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5);
-                if (t >
-                        (
-                        []() noexcept { static constexpr py::bigint::Constant<3> k{
-                        &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                        return py::bigint::constant_int(k); }())) {
-                    break;
-                }
-            }
-                    SNK_GC_WITH(t, y);
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(k, t, y); SNK_POLL(59);
-                y = py::own::add<1>(Int(i) * k, Int(3));
-                t += py::own::add<3>(py::own::sub<1>(y * 2,
-                        py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5);
-                if (t >
-                        (
-                        []() noexcept { static constexpr py::bigint::Constant<3> k{
-                        &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                        return py::bigint::constant_int(k); }())) {
-                    break;
-                }
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(k, t, y); SNK_POLL(59);
+            py::replace(y, py::own::add<1>(Int(i) * k, Int(3)));
+            t =
+                    py::own::add<3>(t,
+                    py::own::add<3>(py::own::sub<1>(y * 2,
+                    py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5));
+            if (t >
+                    (
+                    []() noexcept { static constexpr py::bigint::Constant<3> k{
+                    &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                    return py::bigint::constant_int(k); }())) {
+                break;
             }
         }
     }
@@ -289,41 +201,14 @@ std::pair<Int, Int> made(Int n, double d)
     Int i = 0;
     Int t = 0;
     Int a = -1;
-    bool rest = true;
-    // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
-    if (py::within<31>(n) && py::within<31>(i) && py::within<47>(t)) {
-        rest = false;
-        std::int64_t n_2 = n.value();
-        std::int64_t i_2 = i.value();
-        std::int64_t t_2 = t.value();
-        while (i_2 < n_2) {  SNK_GC_WITH(n, i, t, a); SNK_POLL(83);
-            if (!py::within<47>(t_2)) {
-                rest = true;
-                break;
-            }
-            Int new_a = py::to_int(static_cast<double>(i_2) * d);  SNK_CHECK(84);
-            if (!py::within<30>(new_a)) {
-                rest = true;
-                break;
-            }
-            std::int64_t a_2 = new_a.value();
-            a = py::small(a_2);
-            t_2 += new_a.value() * 3 - (new_a.value() & 7) + i_2 * new_a.value();
-            i_2 += 1;
-        }
-        i = py::small(i_2);
-        t = py::small(t_2);
-    }
-    if (rest) {
-        while (i < n) {  SNK_GC_WITH(n, i, t, a); SNK_POLL(83);
-            // L84: a = int(i * d)
-            double value_1{};
-            SNK_REQUIRE(py::to_float(i, value_1), 84);
-            a = py::to_int(value_1 * d);  SNK_CHECK(84);
-            t += py::own::add<3>(py::own::sub<1>(a * 3,
-                    py::small(static_cast<std::int64_t>(a.low_bits() & 7ULL))), i * a);
-            i += 1;
-        }
+    while (i < n) {  SNK_GC_WITH(n, i, t, a); SNK_POLL(83);
+        // L84: a = int(i * d)
+        double value_1{};
+        SNK_REQUIRE(py::to_float(i, value_1), 84);
+        a = py::to_int(value_1 * d);  SNK_CHECK(84);
+        t += py::own::add<3>(py::own::sub<1>(a * 3,
+                py::small(static_cast<std::int64_t>(a.low_bits() & 7ULL))), i * a);
+        i += 1;
     }
     return {t, a};
 }
@@ -333,55 +218,21 @@ Int pixels(bytearray buf, bytes tex, Int y, Int end, Int v, Int dv, Int w, Int x
 {
     SNK_DEF("pixels", 90, Int);
 
-    bool rest = true;
-    // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
-    if (py::within<31>(end) && py::within<61>(dv) && py::within<31>(w) && py::within<61>(x) &&
-            py::within<47>(sh) && py::within<61>(y) && py::within<47>(v)) {
-        rest = false;
-        std::int64_t end_2 = end.value();
-        std::int64_t dv_2 = dv.value();
-        std::int64_t w_2 = w.value();
-        std::int64_t x_2 = x.value();
-        std::int64_t sh_2 = sh.value();
-        std::int64_t y_2 = y.value();
-        std::int64_t v_2 = v.value();
-        while (y_2 < end_2) {  SNK_POLL(91);
-            if (!py::within<47>(v_2)) {
-                rest = true;
-                break;
-            }
-            if (y_2 >= 0) {
-                // L93: buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
-                Int item_1{};
-                SNK_REQUIRE(tex.item(py::rshift64(v_2, 16) & 63, item_1), 93);
-                std::int64_t tmp_1 = py::rshift64(item_1.value() * sh_2, 8) & 255;
-                std::int64_t mod64_1{};
-                SNK_REQUIRE(py::mod64(y_2 * w_2 + x_2, py::len(buf).value(), mod64_1), 93);
-                SNK_REQUIRE(buf.put(mod64_1, py::small(tmp_1)), 93);
-            }
-            v_2 += dv_2;
-            y_2 += 1;
+    while (y < end) {  SNK_POLL(91);
+        if (y >= 0) {  SNK_GC_WITH(buf, tex, y, end, v, dv, w, x, sh);
+            // L93: buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+            Int item_1{};
+            SNK_REQUIRE(
+                    tex.item(static_cast<std::int64_t>(
+                    py::own::low_bits(py::rshift(v, Int(16))) & 63ULL), item_1), 93);
+            std::int64_t tmp_1 = static_cast<std::int64_t>(
+                    py::own::low_bits(py::rshift(item_1 * sh, Int(8))) & 255ULL);
+            Int mod_1{};
+            SNK_REQUIRE(py::own::mod<1>(py::own::add<1>(y * w, x), py::len(buf), mod_1), 93);
+            SNK_REQUIRE(buf.put(mod_1, py::small(tmp_1)), 93);
         }
-        y = py::small(y_2);
-        v = py::small(v_2);
-    }
-    if (rest) {
-        while (y < end) {  SNK_POLL(91);
-            if (y >= 0) {  SNK_GC_WITH(buf, tex, y, end, v, dv, w, x, sh);
-                // L93: buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
-                Int item_2{};
-                SNK_REQUIRE(
-                        tex.item(static_cast<std::int64_t>(
-                        py::own::low_bits(py::rshift(v, Int(16))) & 63ULL), item_2), 93);
-                std::int64_t tmp_2 = static_cast<std::int64_t>(
-                        py::own::low_bits(py::rshift(item_2 * sh, Int(8))) & 255ULL);
-                Int mod_1{};
-                SNK_REQUIRE(py::own::mod<1>(py::own::add<1>(y * w, x), py::len(buf), mod_1), 93);
-                SNK_REQUIRE(buf.put(mod_1, py::small(tmp_2)), 93);
-            }
-            v += dv;  SNK_GC_BIG_WITH(v, buf, tex, y, end, v, dv, w, x, sh);
-            y += 1;  SNK_GC_BIG_WITH(y, buf, tex, y, end, v, dv, w, x, sh);
-        }
+        v += dv;  SNK_GC_BIG_WITH(v, buf, tex, y, end, v, dv, w, x, sh);
+        y += 1;  SNK_GC_BIG_WITH(y, buf, tex, y, end, v, dv, w, x, sh);
     }
     return v;
 }
@@ -418,7 +269,10 @@ void snk_h_top()
     dynamic_loops_within_bounds::screen = py::stored_global<bytearray>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(100);
     // L101: print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
-    list<Int> comp = py::range_list(0, 64, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 64; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(101);
     Int pixels_1 = dynamic_loops_within_bounds::pixels(dynamic_loops_within_bounds::screen, tmp_2,
             -2, 8, 196608, 70000, 8, 1, 300);  SNK_KEEP(pixels_1); SNK_DROP(tmp_2); SNK_CHECK(101);
@@ -427,7 +281,10 @@ void snk_h_top()
     //           pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61),
     //         screen.hex()
     //       )
-    list<Int> comp_2 = py::range_list(0, 64, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt_2 = 0; elt_2 < 64; elt_2++) {  SNK_GC();
+        comp_2.append(py::small(elt_2));
+    }
     bytes tmp_3 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(103);
     Int pixels_2 = dynamic_loops_within_bounds::pixels(dynamic_loops_within_bounds::screen, tmp_3,
             -2, 8, std::int64_t{4611686018427387895}, std::int64_t{576460752303423488}, 8, 1,

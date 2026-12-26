@@ -153,7 +153,10 @@ void shared(Int seed)
     py::print(comp_5, comp_6, comp_7,
             py::line_arg(randrange_4));  SNK_DROP(comp_5, comp_6, comp_7); SNK_CHECK_GC(22);
     // L23: xs = list(range(20))
-    list<Int> comp_8 = py::range_list(0, 20, 1);  SNK_KEEP(comp_8); SNK_GC();
+    list<Int> comp_8;  SNK_KEEP(comp_8);
+    for (std::int64_t elt = 0; elt < 20; elt++) {  SNK_GC();
+        comp_8.append(py::small(elt));
+    }
     list<Int> xs = comp_8;  SNK_KEEP(xs); SNK_DROP(comp_8);
     ::snk::random::shuffle<Int>(xs);  SNK_CHECK(24);
     // L25: print(xs, choice(xs), choice(["a", "b", "c"]), choice([Card(1), Card(2)]).n)
@@ -169,17 +172,26 @@ void shared(Int seed)
     //         random.sample(list("abcdefgh"), 3),
     //            random.sample("snakehead", 4), random.sample(range(10), 0), random.sample((5, 6,
     //         7), 3))
-    list<Int> comp_9 = py::range_list(0, 100, 1);  SNK_KEEP(comp_9); SNK_GC();
+    list<Int> comp_9;  SNK_KEEP(comp_9);
+    for (std::int64_t elt_2 = 0; elt_2 < 100; elt_2++) {  SNK_GC();
+        comp_9.append(py::small(elt_2));
+    }
     list<Int> sample_1 = ::snk::random::sample<Int>(py::iter_list(comp_9), 5);
             SNK_KEEP(sample_1); SNK_DROP(comp_9); SNK_CHECK_GC(26);
-    list<Int> comp_10 = py::range_list(0, 30, 1);  SNK_KEEP(comp_10); SNK_GC();
+    list<Int> comp_10;  SNK_KEEP(comp_10);
+    for (std::int64_t elt_3 = 0; elt_3 < 30; elt_3++) {  SNK_GC();
+        comp_10.append(py::small(elt_3));
+    }
     list<Int> sample_2 = ::snk::random::sample<Int>(py::iter_list(comp_10), 25);
             SNK_KEEP(sample_2); SNK_DROP(comp_10); SNK_CHECK_GC(26);
     list<str> sample_3 = ::snk::random::sample<str>(py::iter_list(str("abcdefgh").chars()), 3);
             SNK_KEEP(sample_3); SNK_CHECK_GC(26);
     list<str> sample_4 = ::snk::random::sample<str>(py::iter_list(str("snakehead").chars()), 4);
             SNK_KEEP(sample_4); SNK_CHECK_GC(27);
-    list<Int> comp_11 = py::range_list(0, 10, 1);  SNK_KEEP(comp_11); SNK_GC();
+    list<Int> comp_11;  SNK_KEEP(comp_11);
+    for (std::int64_t elt_4 = 0; elt_4 < 10; elt_4++) {  SNK_GC();
+        comp_11.append(py::small(elt_4));
+    }
     list<Int> sample_5 = ::snk::random::sample<Int>(py::iter_list(comp_11), 0);
             SNK_KEEP(sample_5); SNK_DROP(comp_11); SNK_CHECK_GC(27);
     list<Int> sample_6 = ::snk::random::sample<Int>(py::iter_list(list<Int>{5, 6, 7}), 3);
@@ -376,7 +388,10 @@ void own(Int seed)
     r->shuffle<Int>(xs);  SNK_CHECK(60);
     // L61: print(xs, r.choice(xs), r.sample(range(50), 6), r.choices(xs, k=4), r.randbytes(5))
     Int choice_1 = r->choice<Int>(xs);  SNK_KEEP(choice_1); SNK_CHECK(61);
-    list<Int> comp_2 = py::range_list(0, 50, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt = 0; elt < 50; elt++) {  SNK_GC();
+        comp_2.append(py::small(elt));
+    }
     list<Int> sample_1 = r->sample<Int>(py::iter_list(comp_2), 6);
             SNK_KEEP(sample_1); SNK_DROP(comp_2); SNK_CHECK_GC(61);
     list<Int> choices_1 = r->choices<Int>(xs, nullptr, nullptr, 4);
@@ -437,7 +452,10 @@ void errors()
                     ::snk::random::randint(3, 2);  SNK_CHECK(83);
                 } else if (case_ == 4) {
                     // L85: random.sample(range(3), 4)
-                    list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp);
+                    list<Int> comp;  SNK_KEEP(comp);
+                    for (std::int64_t elt = 0; elt < 3; elt++) {  SNK_GC();
+                        comp.append(py::small(elt));
+                    }
                     ::snk::random::sample<Int>(py::iter_list(comp), 4);
                             SNK_DROP(comp); SNK_CHECK(85);
                 } else if (case_ == 5) {

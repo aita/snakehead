@@ -98,7 +98,7 @@ void main()
     Int find_2 = loop_else_print::find(list<Int>{3, 1, 4}, 9);  SNK_CHECK(29);
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<Int>) row,
                     (py::shadow::ErasedWide) held_2, (Int) a, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) none, (Int) x);
+                    (list<Int>) none, (Int) x, (Int) n);
     py::print(find_1, find_2);  SNK_CHECK_GC(29);
     // L30: print(first_square_above(10))
     Int first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
@@ -143,15 +143,15 @@ void main()
     }
             SNK_DROP(none);
     py::print("empty loop: else runs");  SNK_GC();
-    std::int64_t n = 0;
+    Int n = 0;  SNK_KEEP(n);
     while (n < 3) {  SNK_GC_POLL(52);
-        n += 1;
+        n += 1;  SNK_KEEP(n);
         if (n == 2) {
             continue;
         }
-        py::print("n", n);
+        py::print("n", n);  SNK_CHECK(56);
     }
-    py::print("while done", n);  SNK_GC();
+    py::print("while done", n);  SNK_CHECK_GC(58);
     py::print_with("-", "\n", "a", "b", "c");  SNK_GC();
     py::print_with(" ", "", "no newline");  SNK_GC();
     py::print(" ...then this");  SNK_GC();

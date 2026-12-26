@@ -48,7 +48,8 @@ void main()
             (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (bytes) tmp_15, (Int) tmp_16, (bytes) tmp_17,
             (Int) tmp_18, (str) order_1, (bytes) told_1, (Int) tmp_19,
             (py::shadow::ErasedWide) held_2, (Int) n, (Int) tmp_21, (bytes) tmp_22, (Int) tmp_23,
-            (str) tmp_24, (bytes) header, (Int) tmp_25, (Int) size, (list<Int>) comp_3);
+            (str) tmp_24, (bytes) header, (Int) tmp_25, (Int) size, (list<Int>) comp_3,
+            (Int) elt_from_1, (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1);
 
     // L17: for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8,
     //         b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
@@ -63,12 +64,18 @@ void main()
     bytes tmp_3 = py::bytes_literal<"\177">();  SNK_KEEP(tmp_3); SNK_GC();
     bytes tmp_4 = py::bytes_literal<"\200">();  SNK_KEEP(tmp_4); SNK_GC();
     bytes tmp_5 = py::bytes_literal<"\377\376">();  SNK_KEEP(tmp_5); SNK_GC();
-    list<Int> comp = py::range_list(1, 9, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 1; elt < 9; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     bytes tmp_6 = bytes::of_ints(comp);  SNK_KEEP(tmp_6); SNK_DROP(comp); SNK_CHECK_GC(17);
     bytes tmp_7 = py::bytes_literal<"\377">() * 8;  SNK_KEEP(tmp_7); SNK_GC();
     bytes tmp_8 = py::bytes_literal<"\200">() + py::bytes_literal<"\000">() * 7;
             SNK_KEEP(tmp_8); SNK_GC();
-    list<Int> comp_2 = py::range_list(200, 220, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t elt_2 = 200; elt_2 < 220; elt_2++) {  SNK_GC();
+        comp_2.append(py::small(elt_2));
+    }
     bytes tmp_9 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_9); SNK_DROP(comp_2); SNK_CHECK_GC(17);
     {
         auto&& held = list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};
@@ -156,7 +163,31 @@ void main()
             SNK_DROP(header);
     Int size = py::small(part_bytes_word);  SNK_KEEP(size);
     // L34: print(size, size + 1, list(range(size))[-1])
-    list<Int> comp_3 = py::range_list(0, size, 1);  SNK_KEEP(comp_3); SNK_GC();
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
+    Int elt_to_1 = size;  SNK_KEEP(elt_to_1);
+    std::int64_t elt_a_1 = 0;
+    std::int64_t elt_b_1 = 0;
+    bool elt_cut_1 = false;
+    py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
+            SNK_KEEP(elt_from_1, elt_to_1);
+    if (elt_cut_1) {
+        py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                SNK_KEEP(elt_range_1); SNK_GC();
+        Int elt_big_1;  SNK_KEEP(elt_big_1);
+        for (; elt_range_1.next(elt_big_1); ) {
+                    SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1); SNK_GC_POLL(34);
+            comp_3.append(elt_big_1);
+        }
+                SNK_GC();
+    } else {
+        for (std::int64_t elt_3 = elt_a_1; elt_3 < elt_b_1; ) {  SNK_GC_POLL(34);
+            const std::int64_t elt_end_1 = py::range_block_end(elt_3, elt_b_1, 1);
+            for (; elt_3 < elt_end_1; elt_3++) {  SNK_GC();
+                comp_3.append(elt_3);
+            }
+        }
+    }
     Int item_1{};
     SNK_REQUIRE(comp_3.item(-1, item_1), 34);  SNK_DROP(comp_3);
     py::print(size, size + 1, item_1);  SNK_CHECK_GC(34);

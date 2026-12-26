@@ -3891,68 +3891,68 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 530 177 raise ValueError(f"Invalid filter ID: {filter_id}")
 535 180 def _packed(spec: Any) -> bytes:
 542 181 """a filter as the runtime takes it: its id, a bit for each option that is given, and the nine options"""
-557 182 if not isinstance(spec, dict):
-566 183 raise TypeError("Filter specifier must be a dict or dict-like object")
-571 184 if "id" not in spec:
-575 185 raise ValueError('Filter specifier must have an "id" entry')
-579 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
-584 187 names = _options(filter_id)
-586 188 given = 0
-587 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-591 190 known = 1
-592 191 for i, name in enumerate(names):
-622 192 if name in spec:
-625 193 known += 1
-627 194 given |= 1 << i
-629 195 value = spec[name]
-636 196 if name == "preset":
-639 197 values[i] = _unsigned(value, 32, "uint32_t")
-647 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
-659 199 values[i] = value
-661 201 given |= _WRONG
-671 202 if known != len(spec):   # (a key that is no option of this filter's)
-674 203 given |= _WRONG
-678 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-698 207 def _packed_chain(filters: list[Any]) -> bytes:
-706 208 if len(filters) > 4:
-708 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
-712 210 return b"".join([_packed(spec) for spec in filters])
-731 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-737 370 """Compress a block of data.
-740 377 comp = LZMACompressor(format, check, preset, filters)
-745 378 return comp.compress(data) + comp.flush()
-757 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-764 383 """Decompress a block of data.
-766 390 results: list[bytes] = []
-768 391 while True:
-771 392 decomp = LZMADecompressor(format, memlimit, filters)
-775 393 try:
-777 394 res = decomp.decompress(data)
-l 776 780
-781 396 if results:
-782 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-786 398 raise  # Error on the first iteration; bail out.
-l 781 787
-788 393 try:
-791 399 results.append(res)
-796 400 if not decomp.eof:
-801 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-806 402 data = decomp.unused_data
-807 403 if not data:
-808 404 break
-812 405 return b"".join(results)
-819 408 def is_check_supported(check_id: int, /) -> bool:
-824 413 return _is_check_supported(_c_int(check_id))
-829 0 
-837 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-842 165 _DELTA_OPTIONS = ("dist",)
-843 166 _BCJ_OPTIONS = ("start_offset",)
-845 167 _WRONG = 1 << 9
-847 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-849 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-852 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-854 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-859 0 
+558 182 if not isinstance(spec, dict):
+567 183 raise TypeError("Filter specifier must be a dict or dict-like object")
+572 184 if "id" not in spec:
+576 185 raise ValueError('Filter specifier must have an "id" entry')
+580 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
+585 187 names = _options(filter_id)
+587 188 given = 0
+588 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+592 190 known = 1
+593 191 for i, name in enumerate(names):
+625 192 if name in spec:
+628 193 known += 1
+630 194 given |= 1 << i
+632 195 value = spec[name]
+639 196 if name == "preset":
+642 197 values[i] = _unsigned(value, 32, "uint32_t")
+650 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
+662 199 values[i] = value
+664 201 given |= _WRONG
+674 202 if known != len(spec):   # (a key that is no option of this filter's)
+677 203 given |= _WRONG
+681 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
+703 207 def _packed_chain(filters: list[Any]) -> bytes:
+711 208 if len(filters) > 4:
+713 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
+717 210 return b"".join([_packed(spec) for spec in filters])
+736 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+742 370 """Compress a block of data.
+745 377 comp = LZMACompressor(format, check, preset, filters)
+750 378 return comp.compress(data) + comp.flush()
+762 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+769 383 """Decompress a block of data.
+771 390 results: list[bytes] = []
+773 391 while True:
+776 392 decomp = LZMADecompressor(format, memlimit, filters)
+780 393 try:
+782 394 res = decomp.decompress(data)
+l 781 785
+786 396 if results:
+787 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+791 398 raise  # Error on the first iteration; bail out.
+l 786 792
+793 393 try:
+796 399 results.append(res)
+801 400 if not decomp.eof:
+806 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+811 402 data = decomp.unused_data
+812 403 if not data:
+813 404 break
+817 405 return b"".join(results)
+824 408 def is_check_supported(check_id: int, /) -> bool:
+829 413 return _is_check_supported(_c_int(check_id))
+834 0 
+842 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+847 165 _DELTA_OPTIONS = ("dist",)
+848 166 _BCJ_OPTIONS = ("start_offset",)
+850 167 _WRONG = 1 << 9
+852 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+854 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+857 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+859 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+864 0 
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):

@@ -124,9 +124,9 @@ file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):
 27 7 """Calculate the product of all the elements in the input iterable.
-31 14 for x in iterable:
-34 15 start = start * x
-37 16 return start
+32 14 for x in iterable:
+37 15 start = start * x
+40 16 return start
 file dynamic_math_prod.cppm dynamic_math_prod.py
 file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 28 4 def p(xs): return math.prod(xs)

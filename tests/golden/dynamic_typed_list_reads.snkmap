@@ -21,66 +21,66 @@ f 35 42 10 __repr__
 52 19 self.cs: list[C] = [C(1), C(2)]
 f 46 54 15 __init__
 57 22 def use(l, n):
-68 23 a, b = l
-70 24 print(a, b)
-73 25 if l:
-76 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
-91 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
-110 29 sum([len(str(x)) for x in l]),
-119 30 list(map(str, l)),
-125 31 list(zip(l, l)),
-128 32 l == l,
-129 33 l != [],
-130 34 l in [l],
-132 35 [l, l],
-133 28 print(
-142 38 sorted(l, key=str),
-146 39 min(l, key=str),
-150 40 any(l),
-152 41 all(l),
-154 42 tuple(l),
-155 43 {str(x): x for x in l},
-164 37 print(
-165 45 del l[0]
-167 46 print(l, len(l), bool(l))
-170 47 del l[0:]
-176 48 print(l, len(l), bool(l), not l)
-f 58 180 22 use
-183 51 def nums(l):
-187 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
-205 53 x, *rest = l
-211 54 print(x, rest)
-212 55 ys = [0] * 5
-213 56 ys[1:3] = l
-215 57 print(ys, isinstance(l, list), type(l).__name__)
-221 58 l[1:2] = l
-222 59 print(l)
-f 184 223 51 nums
-226 62 def fail(l):
-231 63 raise ValueError(l)
-f 227 232 62 fail
-235 66 t = T()
-248 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
-253 68 print("abc".startswith(tuple(t.ss)))
-262 69 nums(t.xs)
-266 70 use(t.ss, 1)
-270 71 use(t.fs, 1)
-274 72 use(t.cs, 1)
-277 73 try:
-279 74 print(t.xs[9])
-l 278 282
-284 76 print(e)
-l 283 286
-287 77 try:
-288 78 t.xs[9] = 1
-l 288 289
-291 80 print(e)
-l 290 293
-294 81 t.cs.append(C(5))
-295 82 try:
-297 83 fail(t.cs)
-l 296 300
-302 85 print(e, repr(e))
-l 301 305
-f 236 306 1 <module>
-310 66 t = T()
+61 23 a, b = l
+77 24 print(a, b)
+80 25 if l:
+83 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
+98 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
+117 29 sum([len(str(x)) for x in l]),
+128 30 list(map(str, l)),
+134 31 list(zip(l, l)),
+137 32 l == l,
+138 33 l != [],
+139 34 l in [l],
+141 35 [l, l],
+142 28 print(
+151 38 sorted(l, key=str),
+155 39 min(l, key=str),
+159 40 any(l),
+161 41 all(l),
+163 42 tuple(l),
+164 43 {str(x): x for x in l},
+175 37 print(
+176 45 del l[0]
+178 46 print(l, len(l), bool(l))
+181 47 del l[0:]
+187 48 print(l, len(l), bool(l), not l)
+f 58 191 22 use
+194 51 def nums(l):
+198 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
+216 53 x, *rest = l
+222 54 print(x, rest)
+223 55 ys = [0] * 5
+224 56 ys[1:3] = l
+226 57 print(ys, isinstance(l, list), type(l).__name__)
+232 58 l[1:2] = l
+233 59 print(l)
+f 195 234 51 nums
+237 62 def fail(l):
+242 63 raise ValueError(l)
+f 238 243 62 fail
+246 66 t = T()
+259 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
+264 68 print("abc".startswith(tuple(t.ss)))
+273 69 nums(t.xs)
+277 70 use(t.ss, 1)
+281 71 use(t.fs, 1)
+285 72 use(t.cs, 1)
+288 73 try:
+290 74 print(t.xs[9])
+l 289 293
+295 76 print(e)
+l 294 297
+298 77 try:
+299 78 t.xs[9] = 1
+l 299 300
+302 80 print(e)
+l 301 304
+305 81 t.cs.append(C(5))
+306 82 try:
+308 83 fail(t.cs)
+l 307 311
+313 85 print(e, repr(e))
+l 312 316
+f 247 317 1 <module>
+321 66 t = T()

@@ -122,7 +122,7 @@ SNK_SMALL Int one_value(Int a)
     std::int64_t low = static_cast<std::int64_t>(a.low_bits() & 255ULL);
     std::int64_t high = static_cast<std::int64_t>(
             py::own::low_bits(py::rshift(a, Int(8))) & 255ULL);
-    return py::small(low * 256 + high - (low > high ? low : Int(0).value()));
+    return py::small(low * 256 + high - (low > high ? Int(low) : Int(0)).value());
 }
 
 // L58: def main() -> None:

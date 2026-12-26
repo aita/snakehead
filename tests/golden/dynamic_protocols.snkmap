@@ -45,16 +45,16 @@ f 70 74 45 name
 79 57 return 3
 83 60 def f(x: HasArea, ys: list[HasArea] = []):
 88 61 return [y.area() for y in [x, *ys]]
-f 84 104 60 f
-107 64 def g(x: Sized) -> int:
-114 65 return x.size + len(x)
-f 108 120 64 g
-123 0 
-136 29 sides = 4
-138 54 size = 7
-141 60 def f(x: HasArea, ys: list[HasArea] = []):
-143 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
-154 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
-210 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
-f 124 219 1 <module>
-223 0 
+f 84 107 60 f
+110 64 def g(x: Sized) -> int:
+117 65 return x.size + len(x)
+f 111 123 64 g
+126 0 
+139 29 sides = 4
+141 54 size = 7
+144 60 def f(x: HasArea, ys: list[HasArea] = []):
+146 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
+157 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
+213 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
+f 127 222 1 <module>
+226 0 

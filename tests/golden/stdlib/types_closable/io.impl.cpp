@@ -2927,7 +2927,7 @@ bytes BytesIO::read(Optional<Int> size)
 
     _check();  SNK_CHECK(1539);
     std::int64_t n = py::len(this->_bytes).value();  SNK_ROOTS_IN(py::ctx(), this, size, (Int) end);
-    Int end = size == none || *size < 0 ? py::small(n) : py::min_of<Int>(n, this->_pos + *size);
+    Int end = size == none || *size < 0 ? Int(n) : py::min_of<Int>(n, this->_pos + *size);
             SNK_KEEP(end); SNK_DROP(size);
     if (this->_pos >= end) {
         return py::bytes_literal<"">();
@@ -3233,11 +3233,11 @@ str StringIO::readline(Int size)
         end = py::small(this->_text.find("\n", this->_at).value() + 1);  SNK_KEEP(end);
         std::int64_t cr = this->_text.find("\r", this->_at).value() + 1;
         if (cr > 0 && (end == 0 || py::small(cr) < end)) {
-            end = end == py::small(cr + 1) ? py::small(cr + 1) : py::small(cr);  SNK_KEEP(end);
+            end = end == py::small(cr + 1) ? Int(cr + 1) : Int(cr);  SNK_KEEP(end);
         }
     } else {
         Int i = this->_text.find(this->_end, this->_at);
-        end = i < 0 ? Int(0) : py::small(i.value() + py::len(this->_end).value());  SNK_KEEP(end);
+        end = i < 0 ? Int(0) : Int(i.value() + py::len(this->_end).value());  SNK_KEEP(end);
     }
     if (end == 0) {
         end = py::max_of<Int>(this->_size, this->_at);  SNK_KEEP(end);
@@ -5062,10 +5062,10 @@ Int TextIOWrapper::_line_end(Int start)
         if (cr == 0 || 0 < end && end < cr) {
             return py::small(end);
         }
-        return end == cr + 1 ? py::small(cr + 1) : py::small(cr);
+        return end == cr + 1 ? Int(cr + 1) : Int(cr);
     }
     Int i = this->_text.find(this->_end, start);
-    return i < 0 ? Int(0) : py::small(i.value() + py::len(this->_end).value());
+    return i < 0 ? Int(0) : Int(i.value() + py::len(this->_end).value());
 }
 
 // L2093: def readline(self, size: int = -1, /) -> str:

@@ -27,8 +27,8 @@ import re._constants;
 namespace snk::dynamic_re_values {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Optional, py::bytearray, py::bytes, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::bytearray, py::bytes, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_re_values.py";
 
@@ -419,18 +419,19 @@ Any lambda_closure_28::operator()()
     static constinit const py::dyn::Site site_span_1{"span"};
     // L22: [m.span() for m in p.finditer("a1 b")]
     list<Any> comp;
-    Any m;  SNK_ROOTS(comp, m, (Any) tmp_1, (py::dyn::Loop) loop_1);
+    Any m;  SNK_ROOTS(comp, m, (Any) tmp_1, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
     // L22: [m.span() for m in p.finditer("a1 b")]
     Any tmp_1 = py::dyn::callmethod(site_finditer_1, dynamic_re_values::p, {py::box(str("a1 b"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
-    while (loop_1.next(m)) {  SNK_KEEP(m); SNK_GC_POLL(22);
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(22);
         // L22: [m.span() for m in p.finditer("a1 b")]
-        Any tmp_2 = py::dyn::callmethod(site_span_1, m, {});  SNK_CHECK(22);
-        comp.append(tmp_2);  SNK_CHECK(22);
+        Any tmp_3 = py::dyn::callmethod(site_span_1, m, {});  SNK_CHECK(22);
+        comp.append(tmp_3);  SNK_CHECK(22);
     }
-            SNK_DROP(loop_1, m); SNK_CHECK_GC(22);
+            SNK_DROP(generator_1, m); SNK_CHECK(22);
     return py::box(comp);
 }
 

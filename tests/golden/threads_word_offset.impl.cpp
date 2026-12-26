@@ -54,16 +54,19 @@ void main()
 
     py::Cell<Int>* o = py::make<py::Cell<Int>>();
     py::Cell<bool>* going = py::make<py::Cell<bool>>();
-            SNK_ROOTS(o, going, (list<Int>) comp, (bytes) b, (fn<void()>) change,
-                    (fn<void()>) change_top, (fn<void()>) _call0_1,
-                    (::snk::threading::Thread*) thread_1, (fn<void()>) _call0_2,
-                    (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) threads,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (set<Int>) seen, (Int) part_struct_at, (Int) part_struct_at_2,
-                    (::snk::threading::Thread*) t_item_2, (Int) whole, (list<Int>) comp_2,
-                    (py::shadow::ErasedWide) held, (Int) x);
     // L9: b = bytes(range(16))
-    list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;
+    const bool comp_own_1 = comp.unshared();
+            SNK_ROOTS(o, going, comp, (bytes) b, (fn<void()>) change, (fn<void()>) change_top,
+                    (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
+                    (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_2,
+                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+                    (::snk::threading::Thread*) t_item_1, (set<Int>) seen, (Int) part_struct_at,
+                    (Int) part_struct_at_2, (::snk::threading::Thread*) t_item_2, (Int) whole,
+                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x);
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt), py::Asked{comp_own_1});
+    }
     bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_DROP(comp); SNK_CHECK_GC(9);
     py::store(o->value, 0);
     py::store(going->value, true);
@@ -157,12 +160,12 @@ void main()
             SNK_KEEP(whole); SNK_DROP(b); SNK_CHECK_GC(41);
     // L42: print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    const bool comp_own_1_2 = comp_2.unshared();
     {
         auto held = seen.sorted();  SNK_KEEP(held); SNK_GC();
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);
             if (x != 0 && x != 50462976 && x != whole) {
-                comp_2.append(x, py::Asked{comp_own_1});
+                comp_2.append(x, py::Asked{comp_own_1_2});
             }
         }
     }

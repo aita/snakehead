@@ -18,7 +18,7 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_yield_from_mixed.py";
 
@@ -329,7 +329,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((W*) w_1, (Generator<Any, Any, Any>*) run_1, (Any) g_1, (Any) held29,
-                    (Any) g_2, (Any) held29_2, (W*) w_2, (py::dyn::Loop) loop_1, (W*) w_3,
+                    (Any) g_2, (Any) held29_2, (Any) g_3, (W*) w_2, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (W*) w_3,
                     (dynamic_yield_from_mixed::W_run*) W_run_1);
     // L28: g = W(gen()).run()
 
@@ -342,29 +343,30 @@ void snk_h_top()
     dynamic_yield_from_mixed::snk_h_set_g = true;
     // L29: print(next(g), g.send(5))
     Any g_1 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_1);
-    Any held29 = py::dyn::run(py::dyn::Op(42), "", {g_1});
-            SNK_KEEP(held29); SNK_DROP(g_1, run_1, w_1); SNK_CHECK_GC(29);
+    Any held29 = py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_KEEP(held29); SNK_CHECK_GC(29);
     Any g_2 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_2);
     Any held29_2 = py::dyn::callmethod(site_send_1, g_2, {py::box(Int(5))});
-            SNK_KEEP(held29_2); SNK_DROP(g_2); SNK_CHECK_GC(29);
-    py::print_in_turn(held29, held29_2);  SNK_DROP(held29_2, held29); SNK_CHECK_GC(29);
+            SNK_KEEP(held29_2); SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2);  SNK_CHECK_GC(29);
     // L30: g.close()
-    Any g_3 = dynamic_yield_from_mixed::g;
+    Any g_3 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_3);
     py::dyn::callmethod(site_close_1, g_3, {});  SNK_CHECK(30);
     py::print("after");  SNK_GC();
     // L32: for x in W([1, 2]):
     //          print(x)
     W* w_2 = py::init(py::make<W>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(w_2); SNK_CHECK_GC(32);
-    py::dyn::Loop loop_1 = py::dyn::loop(py::box(w_2));
-            SNK_KEEP(loop_1); SNK_DROP(w_2); SNK_CHECK_GC(32);
-    while (loop_1.next(x)) {  SNK_GC_POLL(32);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(w_2)}));
+            SNK_KEEP(tmp_1); SNK_DROP(g_1, g_2, g_3, run_1, held29_2, held29, w_1, w_2);
+            SNK_CHECK_GC(32);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+    while (generator_1->next(x)) {  SNK_GC_POLL(32);
         dynamic_yield_from_mixed::snk_h_set_x = true;
         // L33: print(x)
         Any x_1 = dynamic_yield_from_mixed::x;
         py::print(x_1);  SNK_CHECK(33);
     }
-            SNK_DROP(loop_1); SNK_CHECK_GC(32);
+            SNK_DROP(generator_1); SNK_CHECK(32);
     // L34: for x in W("ab").run():
     //          print(x)
     W* w_3 = py::init(py::make<W>(), py::box(str("ab")));  SNK_KEEP(w_3); SNK_CHECK_GC(34);

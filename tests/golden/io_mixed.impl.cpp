@@ -592,7 +592,10 @@ void large()
     SNK_WITH(tmp_1, 127, ::snk::io::BufferedWriter* w) {
                 SNK_KEEP(w);
         // L128: w.write(bytes([i for i in range(253)]) * 2000)
-        list<Int> comp = py::range_list(0, 253, 1);  SNK_KEEP(comp); SNK_GC();
+        list<Int> comp;  SNK_KEEP(comp);
+        for (std::int64_t i = 0; i < 253; i++) {  SNK_GC();
+            comp.append(py::small(i));
+        }
         bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(128);
         bytes value_1 = tmp_2 * 2000;  SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(128);
         w->write(value_1);  SNK_DROP(value_1); SNK_CHECK(128);

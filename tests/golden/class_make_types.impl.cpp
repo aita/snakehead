@@ -94,7 +94,7 @@ SNK_SMALL str Tag::show()
     Int value_1;
     if (this->animal != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->animal, "legs"), 35);
-        value_1 = py::small(py::not_none(this->animal)->legs);
+        value_1 = Int(py::not_none(this->animal)->legs);
     } else {
         value_1 = Int(0);
     }
@@ -245,7 +245,7 @@ SNK_SMALL void Number::init_(Optional<Int> value, Bird* animal, Int scale)
 {
     SNK_DEF("__init__", 45, void);
 
-    std::int64_t wings = animal != none ? animal->wings : Int(0).value();
+    std::int64_t wings = (animal != none ? Int(animal->wings) : Int(0)).value();
     Tag::init_(value != none ? std::variant<Int, str, std::monostate>{std::in_place_index<0>,
             -*value} : std::variant<Int, str, std::monostate>{std::in_place_index<2>}, animal,
             scale + py::small(wings));

@@ -57,107 +57,107 @@ g 403
 g 406
 407 116 def bad():
 file dynamic_yield_from.impl.cpp dynamic_yield_from.py
-31 43 def __init__(self):
-33 44 self.n = 0
-37 46 def __iter__(self):
-39 47 return self
-43 49 def __next__(self):
-47 50 self.n += 1
-48 51 if self.n > 3:
-50 52 raise StopIteration("res", 1)
-52 53 return self.n
-f 44 53 49 __next__
-56 57 def send(self, v):
-60 58 return ["sent", v]
-f 57 61 57 send
-64 60 def throw(self, e):
-69 61 return ["thrown", repr(e)]
-f 65 74 60 throw
-77 63 def close(self):
-81 64 print("It2 closed")
-f 78 82 63 close
-98 9 while len(got) < 5:
-113 10 try:
-122 13 got.append(repr(e))
-141 10 try:
-c 88 149 6 gen
-159 11 got.append((yield len(got)))
-c 153 184 6 gen
-197 7 got = []
-202 8 try:
-210 15 print("closed", got)
-216 8 try:
-223 16 return got
-c 188 229 6 gen
-279 20 r = yield from g
-315 21 print("r", r)
-322 22 yield r
-c 270 335 19 outer
-375 26 yield from g
-c 365 411 25 drop
-447 89 for y in x:
-453 90 yield from flat(y)
-c 441 475 87 flat
-488 88 if isinstance(x, (list, tuple)):
-508 89 for y in x:
-528 92 yield x
-c 479 542 87 flat
-588 96 a = yield from flat(x)
-606 97 b = yield from x
-641 98 return a, b
-c 579 647 95 two
-686 102 print((yield from two(x)))
-c 677 712 101 three
-748 111 yield from x
-c 742 783 109 catches
-798 110 try:
-808 113 yield "caught", str(e), repr(e.__context__)
-c 787 839 109 catches
-887 117 yield 1
-896 118 try:
-897 119 int("z")
-l 897 902
-904 121 raise ValueError("mine")
-l 903 906
-c 877 910 116 bad
-937 29 def use(g, *vs):
-957 30 out = []
-959 31 try:
-961 32 out.append(next(g))
-967 33 for v in vs:
-970 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-l 960 985
-987 36 out.append(type(e).__name__)
-991 37 out.append(repr(e.__context__))
-l 986 996
-997 38 g.close()
-1000 39 return out
-f 938 1001 29 use
-1004 0 
-1041 67 for f in (outer, drop):
-g 1048
-1049 67 for f in (outer, drop):
-g 1057
-1058 67 for f in (outer, drop):
-1073 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
-1085 69 print(use(f(gen()), "a", ValueError("k"), 3))
-1096 70 print(use(f([1, 2, 3]), None, "x"))
-1103 71 print(use(f([1, 2, 3]), None, IndexError(1)))
-1113 72 print(use(f([1, 2]), None, None, None))
-1120 73 print(use(f({"a": 1}), None))
-1128 74 print(use(f(5)))
-1134 75 g = f(gen())
-1141 76 next(g)
-1144 77 print(g.close())
-1150 78 print(list(g))
-1160 79 for c in (It, It2):
-1168 80 print(use(outer(c()), None, None, None))
-1188 81 print(use(outer(c()), 1, KeyError(2)))
-1210 82 g = drop(c())
-1228 83 next(g)
-1231 84 g.close()
-1242 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-1252 106 print(list(three([1, [2]])))
-1260 124 print(list(catches(bad())))
-f 1005 1266 1 <module>
-1270 0 
+32 43 def __init__(self):
+34 44 self.n = 0
+38 46 def __iter__(self):
+40 47 return self
+44 49 def __next__(self):
+48 50 self.n += 1
+49 51 if self.n > 3:
+51 52 raise StopIteration("res", 1)
+53 53 return self.n
+f 45 54 49 __next__
+57 57 def send(self, v):
+61 58 return ["sent", v]
+f 58 62 57 send
+65 60 def throw(self, e):
+70 61 return ["thrown", repr(e)]
+f 66 75 60 throw
+78 63 def close(self):
+82 64 print("It2 closed")
+f 79 83 63 close
+99 9 while len(got) < 5:
+114 10 try:
+123 13 got.append(repr(e))
+142 10 try:
+c 89 150 6 gen
+160 11 got.append((yield len(got)))
+c 154 185 6 gen
+198 7 got = []
+203 8 try:
+211 15 print("closed", got)
+217 8 try:
+224 16 return got
+c 189 230 6 gen
+280 20 r = yield from g
+316 21 print("r", r)
+323 22 yield r
+c 271 336 19 outer
+376 26 yield from g
+c 366 412 25 drop
+448 89 for y in x:
+454 90 yield from flat(y)
+c 442 476 87 flat
+489 88 if isinstance(x, (list, tuple)):
+509 89 for y in x:
+529 92 yield x
+c 480 543 87 flat
+589 96 a = yield from flat(x)
+607 97 b = yield from x
+642 98 return a, b
+c 580 648 95 two
+687 102 print((yield from two(x)))
+c 678 713 101 three
+749 111 yield from x
+c 743 784 109 catches
+799 110 try:
+809 113 yield "caught", str(e), repr(e.__context__)
+c 788 840 109 catches
+888 117 yield 1
+897 118 try:
+898 119 int("z")
+l 898 903
+905 121 raise ValueError("mine")
+l 904 907
+c 878 911 116 bad
+938 29 def use(g, *vs):
+958 30 out = []
+960 31 try:
+962 32 out.append(next(g))
+968 33 for v in vs:
+973 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
+l 961 988
+990 36 out.append(type(e).__name__)
+994 37 out.append(repr(e.__context__))
+l 989 999
+1000 38 g.close()
+1003 39 return out
+f 939 1004 29 use
+1007 0 
+1044 67 for f in (outer, drop):
+g 1051
+1052 67 for f in (outer, drop):
+g 1060
+1061 67 for f in (outer, drop):
+1076 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
+1088 69 print(use(f(gen()), "a", ValueError("k"), 3))
+1099 70 print(use(f([1, 2, 3]), None, "x"))
+1106 71 print(use(f([1, 2, 3]), None, IndexError(1)))
+1116 72 print(use(f([1, 2]), None, None, None))
+1123 73 print(use(f({"a": 1}), None))
+1131 74 print(use(f(5)))
+1137 75 g = f(gen())
+1144 76 next(g)
+1147 77 print(g.close())
+1153 78 print(list(g))
+1163 79 for c in (It, It2):
+1171 80 print(use(outer(c()), None, None, None))
+1191 81 print(use(outer(c()), 1, KeyError(2)))
+1213 82 g = drop(c())
+1231 83 next(g)
+1234 84 g.close()
+1245 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1255 106 print(list(three([1, [2]])))
+1263 124 print(list(catches(bad())))
+f 1008 1269 1 <module>
+1273 0 

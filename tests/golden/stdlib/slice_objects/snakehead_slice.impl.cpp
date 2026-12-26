@@ -119,7 +119,7 @@ std::tuple<Int, Int, Int> slice::indices(Int length)
     Optional<Int> start = this->_start;
     Int first;
     if (start == none) {
-        first = step < 0 ? upper : py::small(lower);
+        first = step < 0 ? upper : Int(lower);
     } else if (*start < 0) {
         first = py::max_of<Int>(*start + length, lower);
     } else {
@@ -128,7 +128,7 @@ std::tuple<Int, Int, Int> slice::indices(Int length)
     Optional<Int> stop = this->_stop;
     Int last;
     if (stop == none) {
-        last = step < 0 ? py::small(lower) : upper;
+        last = step < 0 ? Int(lower) : upper;
     } else if (*stop < 0) {
         last = py::max_of<Int>(*stop + length, lower);
     } else {

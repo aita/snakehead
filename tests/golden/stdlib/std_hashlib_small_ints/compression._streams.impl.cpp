@@ -310,7 +310,7 @@ bytes DecompressReader::readline(Int limit)
     Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (Int) stop, (bytes) part);
     while (true) {
         std::int64_t end = this->_data.find(py::bytes_literal<"\012">(), this->_at).value() + 1;
-        Int stop = end > 0 ? py::small(end) : py::len(this->_data);  SNK_KEEP(stop);
+        Int stop = end > 0 ? Int(end) : py::len(this->_data);  SNK_KEEP(stop);
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, this->_at + left);  SNK_KEEP(stop);
         }

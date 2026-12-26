@@ -147,10 +147,13 @@ void main()
 
     py::Cell<Any>* big = py::make<py::Cell<Any>>();
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
+    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
+    static constinit const py::dyn::Site site_add_4{"add"};
+    static constinit const py::dyn::Site site_add_5{"add"};
+    static constinit const py::dyn::Site site_add_6{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
     big->value = py::stored<Any>(big, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::dyn::unbound());
@@ -161,12 +164,12 @@ void main()
                     (Int) tmp_3, (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (K*) x,
                     (Any) tmp_9);
-    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);
+    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(24);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            py::dyn::include(comp, py::box(py::init(py::make<K>(), py::small(i), py::small(i))));
-                    SNK_CHECK(24);
+            py::dyn::callmethod(site_add_1, comp,
+                    {py::box(py::init(py::make<K>(), py::small(i), py::small(i)))});  SNK_CHECK(24);
         }
     }
     big->value = py::stored<Any>(big, comp);
@@ -179,8 +182,8 @@ void main()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     py::dyn::callmethod(site_append_1, dynamic_set_changed_by_eq::ACT, {tmp_1});  SNK_CHECK(25);
     // L26: big.add(K(-1, 2900))
-    Any tmp_2 = py::dyn::method_there(site_add_1, big->value);  SNK_KEEP(tmp_2); SNK_CHECK(26);
-    py::dyn::callmethod(site_add_2, tmp_2, {py::box(py::init(py::make<K>(), -1, 2900))});
+    Any tmp_2 = py::dyn::method_there(site_add_2, big->value);  SNK_KEEP(tmp_2); SNK_CHECK(26);
+    py::dyn::callmethod(site_add_3, tmp_2, {py::box(py::init(py::make<K>(), -1, 2900))});
             SNK_CHECK_GC(26);
     // L27: print(big, len(big))
     Any snk_u = big->value;  SNK_KEEP(snk_u);
@@ -208,23 +211,27 @@ void main()
         for (std::int64_t act = 0; act < 4; ) {  SNK_GC_POLL(30);
             const std::int64_t act_end_1 = py::range_block_end(act, 4, 1);
             for (; act < act_end_1; act++) {  SNK_GC();
-                Any comp_2 = py::dyn::empty_set();  SNK_KEEP(comp_2); SNK_CHECK(31);
+                Any comp_2 = py::dyn::run(py::dyn::Op(49), "set", {});
+                        SNK_KEEP(comp_2); SNK_CHECK(31);
                 for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(31);
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
                     for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                        py::dyn::include(comp_2,
+                        py::dyn::callmethod(site_add_4, comp_2,
+                                {
                                 py::box(py::init(py::make<K>(), py::small(i_2),
-                                py::small(py::mod64(i_2, 3)))));  SNK_CHECK(31);
+                                py::small(py::mod64(i_2, 3))))});  SNK_CHECK(31);
                     }
                 }
                 s->value = py::stored<Any>(s, comp_2);
-                Any comp_3 = py::dyn::empty_set();  SNK_KEEP(comp_3); SNK_CHECK(32);
+                Any comp_3 = py::dyn::run(py::dyn::Op(49), "set", {});
+                        SNK_KEEP(comp_3); SNK_CHECK(32);
                 for (std::int64_t i_3 = 3; i_3 < 9; ) {  SNK_GC_POLL(32);
                     const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
                     for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-                        py::dyn::include(comp_3,
+                        py::dyn::callmethod(site_add_5, comp_3,
+                                {
                                 py::box(py::init(py::make<K>(), py::small(i_3),
-                                py::small(py::mod64(i_3, 3)))));  SNK_CHECK(32);
+                                py::small(py::mod64(i_3, 3))))});  SNK_CHECK(32);
                     }
                 }
                 t = comp_3;  SNK_KEEP(t);
@@ -265,7 +272,7 @@ void main()
                 r = Any();  SNK_KEEP(r);
                 SNK_TRY {
                     if (op == "add") {
-                        py::dyn::callmethod(site_add_3, s->value, {py::box(x)});  SNK_CHECK(39);
+                        py::dyn::callmethod(site_add_6, s->value, {py::box(x)});  SNK_CHECK(39);
                     } else if (op == "discard") {
                         py::dyn::callmethod(site_discard_1, s->value, {py::box(x)});  SNK_CHECK(41);
                     } else if (op == "in") {

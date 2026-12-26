@@ -10,6 +10,7 @@
 // field's; and methods with a format among their parameters, called in every way.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -664,7 +665,12 @@ void snk_h_top()
             SNK_GC();
 
     // L53: d = bytes(range(8))
-    list<Int> comp = py::range_list(0, 8, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t elt = 0; elt < 8; elt++) {  SNK_GC();
+
+        comp.append(py::small(elt));
+    }
 
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(53);
     dynamic_struct_known::d = py::stored_global<Any>(py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
@@ -713,7 +719,12 @@ void snk_h_top()
     dynamic_struct_known::snk_h_set_Zudyncls_ReaderZd_HEAD = true;
 
     // L91: long = bytes(range(16))
-    list<Int> comp_2 = py::range_list(0, 16, 1);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+
+    for (std::int64_t elt_2 = 0; elt_2 < 16; elt_2++) {  SNK_GC();
+
+        comp_2.append(py::small(elt_2));
+    }
 
     bytes tmp_2 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_2); SNK_DROP(comp_2); SNK_CHECK_GC(91);
     dynamic_struct_known::long_ = py::stored_global<Any>(py::box(tmp_2));

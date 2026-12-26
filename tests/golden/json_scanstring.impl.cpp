@@ -46,14 +46,17 @@ void main()
     SNK_DEF("main", 16, void);
 
     Int n;
-            SNK_ROOTS(n, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
-                    (::snk::json::decoder::JSONDecoder*) jsondecoder_1, (Any) held23,
-                    (str) print_arg1);
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
     //          at('ab"cd"', n)
     //          at('é"日本"', n)
     //          at("", n)
-    list<Int> comp = py::range_list(-9, 9, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp;
+            SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
+                    (::snk::json::decoder::JSONDecoder*) jsondecoder_1, (Any) held23,
+                    (str) print_arg1);
+    for (std::int64_t elt = -9; elt < 9; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
     {
         auto&& held = comp + list<Int>{
                 (

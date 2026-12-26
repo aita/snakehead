@@ -30,41 +30,41 @@ f 71 94 23 __eq__
 105 33 LOG.clear()
 f 98 106 31 show
 109 36 def main():
-122 37 a = {1: 2, "x": 3}
-141 38 b = {3: 4, 1: 5}
-145 39 print(a | b, b | a, a, b, a | a)
-150 40 try:
-152 41 print(a | 3)
-l 151 154
-156 43 print(err)
-l 155 158
-160 44 d = {K(1): 1, K(5): 5, K(2): 2}
-171 45 e = {K(5): 6, K(7): 7}
-178 46 show("made", d)
-180 47 show("|", d | e)
-183 48 show("pop", d.pop(K(5)))
-189 49 show("pop default", d.pop(K(9), None))
-195 50 show("setdefault", d.setdefault(K(6), 0))
-201 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-214 52 d.update(e)
-215 53 show("update", d)
-217 54 del d[K(7)]
-220 55 show("del", d)
-222 56 show("popitem", d.popitem())
-224 57 try:
-226 58 del {}[K(3)]
-l 225 232
-234 60 show("del of an empty dict", repr(err))
-l 233 237
-239 61 s = {K(1), K(5), K(9)}
-248 62 t = {K(9), K(2), K(1)}
-263 63 show("isdisjoint", s.isdisjoint(t))
-266 64 show("s == s", s == s)
-269 65 show("s != s", s != s)
-272 66 print({P(i, i) for i in range(9)})
-f 110 282 36 main
-285 0 
-291 28 LOG = []
-293 69 main()
-f 286 294 1 <module>
-298 0 
+123 37 a = {1: 2, "x": 3}
+142 38 b = {3: 4, 1: 5}
+146 39 print(a | b, b | a, a, b, a | a)
+151 40 try:
+153 41 print(a | 3)
+l 152 155
+157 43 print(err)
+l 156 159
+161 44 d = {K(1): 1, K(5): 5, K(2): 2}
+172 45 e = {K(5): 6, K(7): 7}
+179 46 show("made", d)
+181 47 show("|", d | e)
+184 48 show("pop", d.pop(K(5)))
+190 49 show("pop default", d.pop(K(9), None))
+196 50 show("setdefault", d.setdefault(K(6), 0))
+202 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+215 52 d.update(e)
+216 53 show("update", d)
+218 54 del d[K(7)]
+221 55 show("del", d)
+223 56 show("popitem", d.popitem())
+225 57 try:
+227 58 del {}[K(3)]
+l 226 233
+235 60 show("del of an empty dict", repr(err))
+l 234 238
+240 61 s = {K(1), K(5), K(9)}
+249 62 t = {K(9), K(2), K(1)}
+258 63 show("isdisjoint", s.isdisjoint(t))
+261 64 show("s == s", s == s)
+264 65 show("s != s", s != s)
+267 66 print({P(i, i) for i in range(9)})
+f 110 285 36 main
+288 0 
+294 28 LOG = []
+296 69 main()
+f 289 297 1 <module>
+301 0 

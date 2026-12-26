@@ -30,8 +30,8 @@ import random;
 namespace snk::_dyn_random {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Optional, py::TypeError, py::ValueError, py::list,
-        py::str;
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError,
+        py::list, py::str;
 
 // L16: def choice(seq):
 Any choice(Any seq)
@@ -222,7 +222,7 @@ Any sample(Any population, Any k)
             }
         }
     } else {
-        selected = py::dyn::empty_set();  SNK_KEEP(selected); SNK_CHECK(44);
+        selected = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(selected); SNK_CHECK(44);
         // L45: for i in range(k):
         //          j = random.randrange(n)
         //          while j in selected:
@@ -287,10 +287,10 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
             SNK_ROOTS_IN(py::ctx(), population, weights, cum_weights, k, n, total, w, hi,
                     (Int) tmp_1, (list<Any>) comp, (Int) i_from_1, (Any) tmp_2, (Int) tmp_3,
                     (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4,
-                    (Any) tmp_7, (str) value_1, (Any) _dyn_w_69_8, (py::dyn::Loop) loop_1,
-                    (Any) value_2, (Int) tmp_12, (Any) tmp_14, (list<Any>) comp_2, (Int) i_from_1_2,
+                    (Any) tmp_7, (str) value_1, (Any) _dyn_w_69_8, (Iterator<Any>*) generator_1,
+                    (Any) value_2, (Int) tmp_13, (Any) tmp_15, (list<Any>) comp_2, (Int) i_from_1_2,
                     (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (Any) tmp_19, (Any) tmp_21);
+                    (Any) tmp_20, (Any) tmp_22);
     // L60: n = len(population)
     Int tmp_1 = py::dyn::len(population);  SNK_KEEP(tmp_1); SNK_CHECK(60);
     n = py::box(tmp_1);  SNK_KEEP(n);
@@ -349,21 +349,23 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
         // L69: for w in weights:
         //          total = w if total is None else total + w
         //          cum_weights.append(total)
-        py::dyn::Loop loop_1 = py::dyn::loop(weights);  SNK_KEEP(loop_1); SNK_CHECK(69);
-        while (loop_1.next(_dyn_w_69_8)) {  SNK_KEEP(_dyn_w_69_8);
+        Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {weights}));
+                SNK_CHECK(69);
+        Iterator<Any>* generator_1 = tmp_11;  SNK_KEEP(generator_1);
+        while (generator_1->next(_dyn_w_69_8)) {  SNK_KEEP(_dyn_w_69_8);
             w = _dyn_w_69_8;  SNK_KEEP(w);
             // L70: total = w if total is None else total + w
             Any value_2;  SNK_KEEP(value_2);
             if (total.is_none()) {
                 value_2 = w;  SNK_KEEP(value_2);
             } else {
-                Any tmp_11 = py::dyn::add(total, w);  SNK_CHECK(70);
-                value_2 = tmp_11;  SNK_KEEP(value_2);
+                Any tmp_12 = py::dyn::add(total, w);  SNK_CHECK(70);
+                value_2 = tmp_12;  SNK_KEEP(value_2);
             }
             total = value_2;  SNK_KEEP(total); SNK_DROP(value_2);
             py::dyn::callmethod(site_append_1, cum_weights, {total});  SNK_CHECK(71);
         }
-                SNK_DROP(_dyn_w_69_8, loop_1); SNK_CHECK(69);
+                SNK_DROP(_dyn_w_69_8, generator_1); SNK_CHECK(69);
     } else if (!weights.is_none()) {
         // L73: raise TypeError("Cannot specify both weights and cumulative weights")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -372,28 +374,28 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
             SNK_DROP(w);
     // L74: if len(cum_weights) != n:
     //          raise ValueError("The number of weights does not match the population")
-    Int tmp_12 = py::dyn::len(cum_weights);  SNK_KEEP(tmp_12); SNK_CHECK(74);
-    bool tmp_13 = py::dyn::ne(py::box(tmp_12), n);  SNK_CHECK(74);
-    if (tmp_13) {
+    Int tmp_13 = py::dyn::len(cum_weights);  SNK_KEEP(tmp_13); SNK_CHECK(74);
+    bool tmp_14 = py::dyn::ne(py::box(tmp_13), n);  SNK_CHECK(74);
+    if (tmp_14) {
         // L75: raise ValueError("The number of weights does not match the population")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("The number of weights does not match the population"))), 75);
     }
     // L76: total = cum_weights[-1] + 0.0  # convert to float
-    Any tmp_14 = py::dyn::getitem(cum_weights, py::box(Int(-1)));  SNK_KEEP(tmp_14); SNK_CHECK(76);
-    total = py::dyn::add(tmp_14, py::box(0.0));  SNK_KEEP(total); SNK_DROP(tmp_14); SNK_CHECK(76);
+    Any tmp_15 = py::dyn::getitem(cum_weights, py::box(Int(-1)));  SNK_KEEP(tmp_15); SNK_CHECK(76);
+    total = py::dyn::add(tmp_15, py::box(0.0));  SNK_KEEP(total); SNK_DROP(tmp_15); SNK_CHECK(76);
     // L77: if total <= 0.0:
     //          raise ValueError("Total of weights must be greater than zero")
-    bool tmp_15 = py::dyn::le(total, py::box(0.0));  SNK_CHECK(77);
-    if (tmp_15) {
+    bool tmp_16 = py::dyn::le(total, py::box(0.0));  SNK_CHECK(77);
+    if (tmp_16) {
         // L78: raise ValueError("Total of weights must be greater than zero")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Total of weights must be greater than zero"))), 78);
     }
     // L79: if not math.isfinite(total):
     //          raise ValueError("Total of weights must be finite")
-    double tmp_16 = py::dyn::to_float(total);  SNK_CHECK(79);
-    if (!py::math::isfinite(tmp_16)) {
+    double tmp_17 = py::dyn::to_float(total);  SNK_CHECK(79);
+    if (!py::math::isfinite(tmp_17)) {
         // L80: raise ValueError("Total of weights must be finite")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Total of weights must be finite"))),
                 80);
@@ -403,9 +405,9 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
     list<Any> comp_2;  SNK_KEEP(comp_2);
     // L82: [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in range(k)]
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Any tmp_17 = py::box(py::dyn::index_value(k));  SNK_DROP(k); SNK_CHECK(82);
-    Int tmp_18 = py::dyn::to_int(tmp_17);  SNK_CHECK(82);
-    Int i_to_1_2 = tmp_18;  SNK_KEEP(i_to_1_2);
+    Any tmp_18 = py::box(py::dyn::index_value(k));  SNK_DROP(k); SNK_CHECK(82);
+    Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_CHECK(82);
+    Int i_to_1_2 = tmp_19;  SNK_KEEP(i_to_1_2);
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
@@ -418,23 +420,23 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
         for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
             // L82: [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in
             //         range(k)]
-            Any tmp_19 = py::dyn::mul(py::box(py::random::random()), total);
-                    SNK_KEEP(tmp_19); SNK_CHECK(82);
-            Any bisect_1 = ::snk::_dyn_bisect::bisect(cum_weights, tmp_19, py::box(Int(0)), hi,
-                    Any());  SNK_DROP(tmp_19); SNK_CHECK(82);
-            Any tmp_20 = py::dyn::getitem(population, bisect_1);  SNK_CHECK(82);
-            comp_2.append(tmp_20);  SNK_CHECK(82);
+            Any tmp_20 = py::dyn::mul(py::box(py::random::random()), total);
+                    SNK_KEEP(tmp_20); SNK_CHECK(82);
+            Any bisect_1 = ::snk::_dyn_bisect::bisect(cum_weights, tmp_20, py::box(Int(0)), hi,
+                    Any());  SNK_DROP(tmp_20); SNK_CHECK(82);
+            Any tmp_21 = py::dyn::getitem(population, bisect_1);  SNK_CHECK(82);
+            comp_2.append(tmp_21);  SNK_CHECK(82);
         }
     } else {
         for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; i_2++) {
             // L82: [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in
             //         range(k)]
-            Any tmp_21 = py::dyn::mul(py::box(py::random::random()), total);
-                    SNK_KEEP(tmp_21); SNK_CHECK(82);
-            Any bisect_2 = ::snk::_dyn_bisect::bisect(cum_weights, tmp_21, py::box(Int(0)), hi,
-                    Any());  SNK_DROP(tmp_21); SNK_CHECK(82);
-            Any tmp_22 = py::dyn::getitem(population, bisect_2);  SNK_CHECK(82);
-            comp_2.append(tmp_22);  SNK_CHECK(82);
+            Any tmp_22 = py::dyn::mul(py::box(py::random::random()), total);
+                    SNK_KEEP(tmp_22); SNK_CHECK(82);
+            Any bisect_2 = ::snk::_dyn_bisect::bisect(cum_weights, tmp_22, py::box(Int(0)), hi,
+                    Any());  SNK_DROP(tmp_22); SNK_CHECK(82);
+            Any tmp_23 = py::dyn::getitem(population, bisect_2);  SNK_CHECK(82);
+            comp_2.append(tmp_23);  SNK_CHECK(82);
         }
     }
             SNK_DROP(cum_weights, hi, population, total);

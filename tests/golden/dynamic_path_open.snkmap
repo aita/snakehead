@@ -4058,49 +4058,49 @@ file dynamic_path_open.cppm dynamic_path_open.py
 file dynamic_path_open.impl.cpp dynamic_path_open.py
 29 7 def go(p):
 61 8 with p.open("w") as f:
-77 9 f.write("ab\nc")
-l 76 78
-79 8 with p.open("w") as f:
-l 79 93
-l 75 94
-l 95 99
-100 10 with p.open() as f:
-109 11 print([line for line in f])
-l 107 117
-118 10 with p.open() as f:
-l 118 132
-l 106 133
-l 134 138
-139 12 f = p.open(encoding="utf-8")
-144 13 for line in f:
-147 14 print(repr(line))
-151 15 f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
-152 16 with p.open("ab") as f:
-160 17 f.write(b"zz")
-l 159 162
-163 16 with p.open("ab") as f:
-l 163 177
-l 158 178
-l 179 183
-184 18 for mode in ("r", "rb"):
-187 19 with p.open(mode) as f:
-196 20 print(f.read())
-l 194 198
-199 19 with p.open(mode) as f:
-l 199 213
-l 193 214
-l 215 219
-222 21 p.unlink()
-223 22 try:
-224 23 p.open()
-l 224 225
-227 25 print(e.errno, e.strerror)
-l 226 232
-f 30 233 7 go
-236 3 import pathlib
-246 4 import tempfile
-250 28 with tempfile.TemporaryDirectory() as d:
-261 29 go(pathlib.Path(d) / "x.txt")
-l 256 271
-f 237 272 1 <module>
-276 3 import pathlib
+78 9 f.write("ab\nc")
+l 77 79
+80 8 with p.open("w") as f:
+l 80 94
+l 76 95
+l 96 100
+101 10 with p.open() as f:
+110 11 print([line for line in f])
+l 108 120
+121 10 with p.open() as f:
+l 121 135
+l 107 136
+l 137 141
+142 12 f = p.open(encoding="utf-8")
+147 13 for line in f:
+152 14 print(repr(line))
+156 15 f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
+157 16 with p.open("ab") as f:
+165 17 f.write(b"zz")
+l 164 167
+168 16 with p.open("ab") as f:
+l 168 182
+l 163 183
+l 184 188
+189 18 for mode in ("r", "rb"):
+192 19 with p.open(mode) as f:
+201 20 print(f.read())
+l 199 203
+204 19 with p.open(mode) as f:
+l 204 218
+l 198 219
+l 220 224
+227 21 p.unlink()
+228 22 try:
+229 23 p.open()
+l 229 230
+232 25 print(e.errno, e.strerror)
+l 231 237
+f 30 238 7 go
+241 3 import pathlib
+251 4 import tempfile
+255 28 with tempfile.TemporaryDirectory() as d:
+266 29 go(pathlib.Path(d) / "x.txt")
+l 261 276
+f 242 277 1 <module>
+281 3 import pathlib

@@ -358,7 +358,10 @@ void main()
     }
     // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
     // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-    list<Int> comp_5 = py::range_list(0, 3, 1);  SNK_KEEP(comp_5); SNK_GC();
+    list<Int> comp_5;  SNK_KEEP(comp_5);
+    for (std::int64_t elt_5 = 0; elt_5 < 3; elt_5++) {  SNK_GC();
+        comp_5.append(py::small(elt_5));
+    }
     ::snk::collections::Counter<Int>* print_arg1_3 =
             py::init_rooted(counter_obj_12.make(), py::iter_list(comp_5),
             Optional<dict<Int, Int>>{py::nothing});

@@ -296,9 +296,10 @@ void main()
                     (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call1_2,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2, (Int) snk_u, (list<Int>) comp_5,
-                    (py::shadow::ErasedWide) held, (Node*) x, (list<Int>) comp_6, (Int) snk_u_2,
-                    (set<Int>) tmp_1, (Int) snk_u_3, (Int) item_1, (list<Int>) comp_7,
-                    (py::shadow::ErasedWide) held_2, (list<Node*>) x_2);
+                    (py::shadow::ErasedWide) held, (Node*) x, (list<Int>) comp_6, (Int) elt_from_1,
+                    (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1,
+                    (Int) snk_u_2, (set<Int>) tmp_1, (Int) snk_u_3, (Int) item_1,
+                    (list<Int>) comp_7, (py::shadow::ErasedWide) held_2, (list<Node*>) x_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -413,8 +414,32 @@ void main()
         }
     }
     comp_5.sort(false);  SNK_GC();
-    list<Int> comp_6 = py::range_list(0, py::load_own_global(threads_long_list::SIZE), 1);
-            SNK_KEEP(comp_6); SNK_GC();
+    list<Int> comp_6;  SNK_KEEP(comp_6);
+    const bool comp_own_1_2 = comp_6.unshared();
+    Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
+    Int elt_to_1 = py::load_own_global(threads_long_list::SIZE);  SNK_KEEP(elt_to_1);
+    std::int64_t elt_a_1 = 0;
+    std::int64_t elt_b_1 = 0;
+    bool elt_cut_1 = false;
+    py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
+            SNK_KEEP(elt_from_1, elt_to_1);
+    if (elt_cut_1) {
+        py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                SNK_KEEP(elt_range_1); SNK_GC();
+        Int elt_big_1;  SNK_KEEP(elt_big_1);
+        for (; elt_range_1.next(elt_big_1); ) {
+                    SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1); SNK_GC_POLL(118);
+            comp_6.append(elt_big_1, py::Asked{comp_own_1_2});
+        }
+                SNK_GC();
+    } else {
+        for (std::int64_t elt = elt_a_1; elt < elt_b_1; ) {  SNK_GC_POLL(118);
+            const std::int64_t elt_end_1 = py::range_block_end(elt, elt_b_1, 1);
+            for (; elt < elt_end_1; elt++) {  SNK_GC();
+                comp_6.append(elt, py::Asked{comp_own_1_2});
+            }
+        }
+    }
     bool snk_u_1 = py::py_eq(comp_5, comp_6);  SNK_DROP(comp_5, comp_6); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_GC();
     // L119: print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
@@ -425,11 +450,11 @@ void main()
     Int item_1{};
     SNK_REQUIRE(py::load_global(threads_long_list::TOTAL).item(0, item_1), 119);  SNK_KEEP(item_1);
     list<Int> comp_7;  SNK_KEEP(comp_7);
-    const bool comp_own_1_2 = comp_7.unshared();
+    const bool comp_own_1_3 = comp_7.unshared();
     {
         auto held_2 = py::load_global(threads_long_list::OWN);  SNK_KEEP(held_2);
         for (list<Node*> x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(119);
-            comp_7.append(py::len(x_2), py::Asked{comp_own_1_2});
+            comp_7.append(py::len(x_2), py::Asked{comp_own_1_3});
         }
     }
     py::print(snk_u_2, snk_u_3, item_1, comp_7);  SNK_DROP(comp_7); SNK_CHECK_GC(119);

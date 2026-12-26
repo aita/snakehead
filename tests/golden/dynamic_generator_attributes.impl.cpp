@@ -53,7 +53,7 @@ bool plain::snk_h_step(Any& out)
         n = 0;
         while (n < 3) {  SNK_GC(); SNK_LEAVE_POLL();
             // L9: yield n
-            out = py::box(Int(n));  SNK_KEEP(out);
+            out = py::box(n);  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(9);

@@ -377,16 +377,16 @@ Int rounds(list<Int> xs)
     SNK_DEF("rounds", 94, Int);
 
     Int total = 0;
-    std::int64_t k = 0;
+    Int k = 0;
     std::int64_t n = py::len(xs).value();
-    while (k < 2) {  SNK_GC_WITH(xs, total); SNK_POLL(99);
-        for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(xs, total); SNK_POLL(100);
+    while (k < 2) {  SNK_GC_WITH(xs, total, k); SNK_POLL(99);
+        for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(xs, total, k); SNK_POLL(100);
             const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total, k);
                 total = py::own::add<1>(total, xs.unchecked(i));
             }
         }
-        k += 1;
+        k = py::own::add<1>(k, Int(1));
     }
     return total;
 }

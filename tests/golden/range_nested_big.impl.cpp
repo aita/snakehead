@@ -40,32 +40,16 @@ list<Int> up(Int a, Int b, Int c)
                 Int j;
                 for (; j_range_1.next(j); ) {
                             SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j); SNK_POLL(6);
-                    // ints within these bounds: the loop in 64 bits; any other: the loop as written
-                    if (py::within<56>(c) && py::within<56>(i) && py::within<56>(j)) {
-                        std::int64_t c_2 = c.value();
-                        std::int64_t i_2 = i.value();
-                        std::int64_t j_2 = j.value();
-                        for (std::int64_t k_2 = c_2; k_2 < c_2 + 2; ) {
-                                    SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j);
+                    Int k_from_1 = c;
+                    Int k_to_1 = c + 2;
+                    py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                    {
+                        Int k;
+                        for (; k_range_1.next(k); ) {
+                                    SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j, k_range_1,
+                                            k);
                                     SNK_POLL(7);
-                            const std::int64_t k_end_1 = py::range_block_end(k_2, c_2 + 2, 1);
-                            for (; k_2 < k_end_1; k_2++) {
-                                        SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j);
-                                out_.append(i_2 * 100 + j_2 * 10 + k_2);
-                            }
-                        }
-                    } else {
-                        Int k_from_1 = c;
-                        Int k_to_1 = c + 2;
-                        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        {
-                            Int k;
-                            for (; k_range_1.next(k); ) {
-                                        SNK_GC_WITH(b, c, out_, i_range_1, i, j_range_1, j,
-                                                k_range_1, k);
-                                        SNK_POLL(7);
-                                out_.append(py::own::add<1>(py::own::add<3>(i * 100, j * 10), k));
-                            }
+                            out_.append(py::own::add<1>(py::own::add<3>(i * 100, j * 10), k));
                         }
                     }
                     out_.append(j);

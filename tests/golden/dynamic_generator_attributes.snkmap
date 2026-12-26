@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
-30 34 class It:
-46 6 def plain():
-70 60 def values():
-98 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-134 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-182 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-189 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-g 208
-209 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-g 211
-212 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+29 34 class It:
+45 6 def plain():
+69 60 def values():
+97 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+133 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+181 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+188 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+g 207
+208 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+g 210
+211 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
 29 35 def __iter__(self):
 31 36 return self

@@ -242,8 +242,8 @@ Piece* _set(str stuff)
         for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
             str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
-            std::int64_t end = k < py::small(py::len(chunks).value() - 1)
-                    ? py::len(chunk).value() - 1 : py::len(chunk).value();
+            std::int64_t end = (k < py::small(py::len(chunks).value() - 1)
+                    ? Int(py::len(chunk).value() - 1) : py::len(chunk)).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
                         SNK_KEEP(chars);

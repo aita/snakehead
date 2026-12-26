@@ -1877,7 +1877,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
         Int close;  SNK_KEEP(close);
         if (c == "'") {
             close = name.find("'", i + 1);  SNK_KEEP(close);
-            end = close < 0 ? n : close.value() + 1;
+            end = (close < 0 ? Int(n) : Int(close.value() + 1)).value();
         } else if (c == "%") {
             if (name.slice(i + 1, i + 2) == "%") {
                 parts.append(c);

@@ -124,7 +124,7 @@ import json.encoder;
 namespace snk::json {
 
 namespace py = snakehead;
-using py::Any, py::dict, py::fn, py::str;
+using py::Any, py::Iterator, py::dict, py::fn, py::str;
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,
@@ -140,7 +140,7 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
     Any iterable = py::dyn::unbound();
     Any chunk = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), obj, fp, cls, indent, separators, default_, kw, iterable, chunk,
-                    (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (py::dyn::Loop) loop_1);
+                    (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (Iterator<Any>*) generator_1);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
@@ -167,13 +167,13 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
         iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
                 SNK_KEEP(iterable); SNK_CHECK(182);
     }
-            SNK_DROP(cls, default_, indent, kw, obj, separators);
     Any _dyn_chunk_188_4;  SNK_KEEP(_dyn_chunk_188_4);
     // L188: for chunk in iterable:
     //           fp.write(chunk)
-    py::dyn::Loop loop_1 = py::dyn::loop(iterable);
-            SNK_KEEP(loop_1); SNK_DROP(iterable); SNK_CHECK(188);
-    while (loop_1.next(_dyn_chunk_188_4)) {  SNK_KEEP(_dyn_chunk_188_4);
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));
+            SNK_DROP(cls, default_, indent, iterable, kw, obj, separators); SNK_CHECK(188);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    while (generator_1->next(_dyn_chunk_188_4)) {  SNK_KEEP(_dyn_chunk_188_4);
         chunk = _dyn_chunk_188_4;  SNK_KEEP(chunk);
         py::dyn::callmethod(site_write_1, fp, {chunk});  SNK_CHECK(189);
     }

@@ -22,9 +22,9 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 52 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
 62 359 def __repr__(self):
 73 360 args = [repr(self._snk_name)]
-83 361 args.extend([repr(a) for a in self._snk_args])
-95 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
-114 363 return f"operator.methodcaller({', '.join(args)})"
+84 361 args.extend([repr(a) for a in self._snk_args])
+98 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+119 363 return f"operator.methodcaller({', '.join(args)})"
 file dynamic_named_only.cppm dynamic_named_only.py
 29 7 class Tool:
 79 58 class Sub(Tool):

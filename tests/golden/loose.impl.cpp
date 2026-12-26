@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::loose {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "loose.py";
 
@@ -149,13 +149,15 @@ void reads(Any o)
                     (Any) held25_5, (Any) held25_6, (Any) held25_8, (Any) held25_9, (Any) held25_11,
                     (Any) held25_12, (Any) held25_13, (Any) held25_14, (Any) tmp_1, (Any) tmp_3,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9, (str) tmp_12, (str) tmp_13,
-                    (str) tmp_14, (str) snk_u_1, (Any) x, (py::dyn::Loop) loop_1,
-                    (Any) unpacked29_4, (std::pair<Any, Any>) items29_4, (Any) a, (Any) b,
-                    (Any) held30, (Any) held30_2, (Any) held30_3, (Any) held30_4, (list<Any>) comp,
-                    (Any) x_2, (py::dyn::Loop) loop_2, (Any) held30_5, (Any) snk_u_2, (Any) tmp_16,
-                    (str) held30_6, (Any) tmp_17, (Any) held30_7, (Any) held30_8, (Any) held30_9,
-                    (Any) held30_10, (Any) ys, (Any) zs, (Any) held35, (Any) tmp_18, (Any) tmp_19,
-                    (Any) held38, (Any) held38_2, (Any) snk_u_3);
+                    (str) tmp_14, (str) snk_u_1, (Any) x, (Iterator<Any>*) tmp_15,
+                    (Iterator<Any>*) generator_1, (Any) unpacked29_4,
+                    (std::pair<Any, Any>) items29_4, (Any) a, (Any) b, (Any) held30, (Any) held30_2,
+                    (Any) held30_3, (Any) held30_4, (list<Any>) comp, (Any) x_2,
+                    (Iterator<Any>*) tmp_16, (Iterator<Any>*) generator_2, (Any) held30_5,
+                    (Any) snk_u_2, (Any) tmp_18, (str) held30_6, (Any) tmp_19, (Any) held30_7,
+                    (Any) held30_8, (Any) held30_9, (Any) held30_10, (Any) ys, (Any) zs,
+                    (Any) held35, (Any) tmp_20, (Any) tmp_21, (Any) held38, (Any) held38_2,
+                    (Any) snk_u_3);
     xs = py::dyn::getattr(site_xs_1, o);  SNK_KEEP(xs); SNK_CHECK_GC(24);
     // L25: print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3
     //         in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
@@ -213,11 +215,13 @@ void reads(Any o)
     Any x;  SNK_KEEP(x);
     // L27: for x in xs:
     //          print(x, end=" ")
-    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
-    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
+    Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {xs}));
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(27);
+    Iterator<Any>* generator_1 = tmp_15;  SNK_KEEP(generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
         py::print_with(" ", " ", x);  SNK_CHECK(28);
     }
-            SNK_KEEP(x); SNK_CHECK_GC(27);
+            SNK_KEEP(x); SNK_CHECK(27);
     Any unpacked29_4 = xs;  SNK_KEEP(unpacked29_4);
     std::pair<Any, Any> items29_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked29_4}));
@@ -234,19 +238,21 @@ void reads(Any o)
             SNK_KEEP(held30_4); SNK_CHECK_GC(30);
     list<Any> comp;  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
-    py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(30);
-    while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);
-        Any tmp_15 = py::dyn::add(x_2, py::box(Int(1)));  SNK_CHECK(30);
-        comp.append(tmp_15);  SNK_CHECK(30);
+    Iterator<Any>* tmp_16 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {xs}));
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(30);
+    Iterator<Any>* generator_2 = tmp_16;  SNK_KEEP(generator_2);
+    while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);
+        Any tmp_17 = py::dyn::add(x_2, py::box(Int(1)));  SNK_CHECK(30);
+        comp.append(tmp_17);  SNK_CHECK(30);
     }
-            SNK_KEEP(x_2); SNK_CHECK_GC(30);
+            SNK_KEEP(x_2); SNK_CHECK(30);
     Any held30_5 = py::box(comp);  SNK_KEEP(held30_5); SNK_GC();
     Any snk_u_2 = py::box(str(","));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_16 = py::dyn::getattr(site_ss_1, o);  SNK_KEEP(tmp_16); SNK_CHECK(30);
-    str held30_6 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u_2, {tmp_16}));
+    Any tmp_18 = py::dyn::getattr(site_ss_1, o);  SNK_KEEP(tmp_18); SNK_CHECK(30);
+    str held30_6 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u_2, {tmp_18}));
             SNK_KEEP(held30_6); SNK_CHECK(30);
-    Any tmp_17 = py::dyn::getattr(site_ps_1, o);  SNK_KEEP(tmp_17); SNK_CHECK(30);
-    Any held30_7 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_17});
+    Any tmp_19 = py::dyn::getattr(site_ps_1, o);  SNK_KEEP(tmp_19); SNK_CHECK(30);
+    Any held30_7 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_19});
             SNK_KEEP(held30_7); SNK_CHECK_GC(30);
     Any held30_8 = py::dyn::getattr(site_ps_2, o);  SNK_KEEP(held30_8); SNK_CHECK(30);
     Any held30_9 = py::dyn::callmethod(site_copy_1, xs, {});  SNK_KEEP(held30_9); SNK_CHECK(30);
@@ -255,12 +261,13 @@ void reads(Any o)
     py::print_in_turn(held30, held30_2, held30_3, held30_4, held30_5, held30_6, held30_7, held30_8,
             held30_9, held30_10);  SNK_CHECK_GC(30);
     Any ys = py::dyn::run(py::dyn::Op(49), "list", {xs});
-            SNK_KEEP(ys); SNK_DROP(a, b, loop_1, loop_2, comp, held25_11, held25, held25_12);
+            SNK_KEEP(ys);
+            SNK_DROP(a, b, generator_1, generator_2, comp, held25_11, held25, held25_12);
             SNK_DROP(held25_13, held25_14, held25_3, held25_4, held25_5, held25_6, held25_8);
             SNK_DROP(held25_9, held30_10, held30, held30_2, held30_3, held30_4, held30_5, held30_6);
             SNK_DROP(held30_7, held30_8, held30_9, items29_4, unpacked29_4, x_2, snk_u_1, snk_u_2);
-            SNK_DROP(tmp_1, tmp_12, tmp_13, tmp_14, tmp_16, tmp_17, tmp_3, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_9, x); SNK_CHECK_GC(31);
+            SNK_DROP(tmp_1, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_18, tmp_19);
+            SNK_DROP(tmp_3, tmp_5, tmp_6, tmp_7, tmp_9, x); SNK_CHECK_GC(31);
     py::dyn::callmethod(site_append_1, ys, {py::box(Int(7))});  SNK_CHECK_GC(32);
     Any zs = py::dyn::callmethod(site_copy_2, xs, {});  SNK_KEEP(zs); SNK_CHECK(33);
     py::dyn::callmethod(site_append_2, zs, {py::box(Int(8))});  SNK_CHECK_GC(34);
@@ -268,10 +275,10 @@ void reads(Any o)
     Any held35 = py::dyn::getattr(site_xs_4, o);  SNK_KEEP(held35); SNK_CHECK(35);
     py::print_in_turn(ys, zs, held35);  SNK_DROP(held35, zs); SNK_CHECK_GC(35);
     // L36: o.xs = o.xs + [4]
-    Any tmp_18 = py::dyn::getattr(site_xs_5, o);  SNK_KEEP(tmp_18); SNK_CHECK(36);
-    Any tmp_19 = py::dyn::add(tmp_18, py::box(list<Any>{py::box(Int(4))}));
-            SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK_GC(36);
-    py::dyn::setattr(site_xs_6, o, tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(36);
+    Any tmp_20 = py::dyn::getattr(site_xs_5, o);  SNK_KEEP(tmp_20); SNK_CHECK(36);
+    Any tmp_21 = py::dyn::add(tmp_20, py::box(list<Any>{py::box(Int(4))}));
+            SNK_KEEP(tmp_21); SNK_DROP(tmp_20); SNK_CHECK_GC(36);
+    py::dyn::setattr(site_xs_6, o, tmp_21);  SNK_DROP(tmp_21); SNK_CHECK(36);
     py::dyn::setattr(site_ys_3, o, ys);  SNK_DROP(ys); SNK_CHECK(37);
     // L38: print(o.xs, o.ys)
     Any held38 = py::dyn::getattr(site_xs_7, o);  SNK_KEEP(held38); SNK_CHECK(38);
@@ -280,11 +287,11 @@ void reads(Any o)
     list<Any> t{xs, xs};
     // L40: print(t, xs < [4], [1] < xs, bool(xs), not xs)
     Any snk_u_3 = py::box(t);  SNK_KEEP(snk_u_3); SNK_GC();
-    bool tmp_20 = py::dyn::lt(xs, py::box(list<Any>{py::box(Int(4))}));  SNK_CHECK_GC(40);
-    bool tmp_21 = py::dyn::lt(py::box(list<Any>{py::box(Int(1))}), xs);  SNK_CHECK_GC(40);
-    bool tmp_22 = py::dyn::truth(xs);  SNK_CHECK(40);
-    bool tmp_23 = py::dyn::truth(xs);  SNK_DROP(xs); SNK_CHECK(40);
-    py::print(snk_u_3, tmp_20, tmp_21, tmp_22, !tmp_23);  SNK_DROP(snk_u_3); SNK_CHECK_GC(40);
+    bool tmp_22 = py::dyn::lt(xs, py::box(list<Any>{py::box(Int(4))}));  SNK_CHECK_GC(40);
+    bool tmp_23 = py::dyn::lt(py::box(list<Any>{py::box(Int(1))}), xs);  SNK_CHECK_GC(40);
+    bool tmp_24 = py::dyn::truth(xs);  SNK_CHECK(40);
+    bool tmp_25 = py::dyn::truth(xs);  SNK_DROP(xs); SNK_CHECK(40);
+    py::print(snk_u_3, tmp_22, tmp_23, tmp_24, !tmp_25);  SNK_DROP(snk_u_3); SNK_CHECK_GC(40);
 }
 
 }  // namespace snk::loose
