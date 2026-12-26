@@ -109,8 +109,8 @@ inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1
         [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, snk_dyn_L_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<L>(), a0_))); }, "L.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<L>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<L>(), a0_))); },
+        "L.__init__", 0, nullptr, 0, &py::dyn::clone_object<L>};
 inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 // the names of class Odd for dynamic code (snakehead::dyn::ClassTable)

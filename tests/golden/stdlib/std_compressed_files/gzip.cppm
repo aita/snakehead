@@ -343,8 +343,8 @@ inline const py::dyn::ClassTable snk_dyn_DeflateDecoder_p_{&DeflateDecoder_::des
         snk_dyn_DeflateDecoder_p_fields_, 1, snk_dyn_DeflateDecoder_p_methods_, 6, nullptr, 0,
         nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<DeflateDecoder_>()))); },
-        "_DeflateDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<DeflateDecoder_>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<DeflateDecoder_>())));
+        }, "_DeflateDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<DeflateDecoder_>};
 inline const bool snk_dyn_DeflateDecoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_DeflateDecoder_p_);
 
@@ -413,8 +413,8 @@ inline const py::dyn::ClassTable snk_dyn_GzipReader_p_{&GzipReader_::descriptor,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<GzipReader_>(), a0_))); },
-        "_GzipReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<GzipReader_>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<GzipReader_>(), a0_)));
+        }, "_GzipReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<GzipReader_>};
 inline const bool snk_dyn_GzipReader_p_registered_ =
         py::dyn::register_class(&snk_dyn_GzipReader_p_);
 

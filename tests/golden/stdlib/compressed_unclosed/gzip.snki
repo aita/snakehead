@@ -61,4 +61,4 @@ class GzipFile(compression._streams.CompressedFile): heap
   def $get4__ENOUGH() -> int: noalloc
 def open(filename: PathLike | _BinaryBase | str, mode: str, compresslevel: int, encoding: str | None, errors: str | None, newline: str | None) -> GzipFile | TextIOWrapper: may raise ValueError, TypeError, IndexError, OverflowError, Exception, zlib.error, MemoryError, UnicodeEncodeError, LookupError, RuntimeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, BaseException, struct.error, _gzip.BadGzipFile, EOFError; may allocate; escapes filename, compresslevel, encoding, errors, newline
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 6bc37a1bf64db73bc9b332bc425ddf62
+cpp-interface 9c6e393060a92331ed9a3b6dd4eedeea

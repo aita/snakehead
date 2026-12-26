@@ -240,8 +240,8 @@ inline const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1
         snk_dyn_W_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<W>(), a[0]))); }, "W.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<W>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
+        "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};
 inline const bool snk_dyn_W_registered_ = py::dyn::register_class(&snk_dyn_W_);
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
@@ -256,8 +256,8 @@ inline const py::dyn::Param snk_dyn_V_init_[] = {{"r", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, nullptr, 0, snk_dyn_V_methods_, 1,
         nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "W.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 // the names of class Mixed for dynamic code (snakehead::dyn::ClassTable)
@@ -339,8 +339,8 @@ inline const py::dyn::ClassTable snk_dyn_Keep_{&Keep::descriptor, snk_dyn_Keep_f
         snk_dyn_Keep_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Keep*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Keep>()))); }, "Keep.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Keep>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Keep>()))); },
+        "Keep.__init__", 0, nullptr, 0, &py::dyn::clone_object<Keep>};
 inline const bool snk_dyn_Keep_registered_ = py::dyn::register_class(&snk_dyn_Keep_);
 
 }  // namespace snk::dynamic_exit

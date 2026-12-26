@@ -242,7 +242,7 @@ inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_f
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Node>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a1_))); },
         "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
@@ -264,7 +264,7 @@ inline const py::dyn::ClassTable snk_dyn_Leaf_{&Leaf::descriptor, snk_dyn_Leaf_f
         snk_dyn_Leaf_methods_, 1, nullptr, 0, nullptr, snk_dyn_Leaf_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Leaf>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Leaf>(), a0_))); },
         "Leaf.__init__", 0, nullptr, 0, &py::dyn::clone_object<Leaf>};
 inline const bool snk_dyn_Leaf_registered_ = py::dyn::register_class(&snk_dyn_Leaf_);
 
@@ -293,7 +293,7 @@ inline const py::dyn::ClassTable snk_dyn_Counted_{&Counted::descriptor, snk_dyn_
         snk_dyn_Counted_methods_, 3, nullptr, 0, nullptr, snk_dyn_Counted_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Counted>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Counted>(), a0_))); },
         "Counted.__init__", 0, nullptr, 0, &py::dyn::clone_object<Counted>};
 inline const bool snk_dyn_Counted_registered_ = py::dyn::register_class(&snk_dyn_Counted_);
 
@@ -323,8 +323,8 @@ inline const py::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Fr
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Frozen>(), a0_, a1_))); },
-        "Frozen.__init__", 39, snk_dyn_Frozen_data_, 2, &py::dyn::clone_object<Frozen>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Frozen>(), a0_, a1_)));
+        }, "Frozen.__init__", 39, snk_dyn_Frozen_data_, 2, &py::dyn::clone_object<Frozen>};
 inline const bool snk_dyn_Frozen_registered_ = py::dyn::register_class(&snk_dyn_Frozen_);
 
 }  // namespace snk::std_copy

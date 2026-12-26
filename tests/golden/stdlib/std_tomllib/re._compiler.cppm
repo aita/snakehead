@@ -244,7 +244,7 @@ inline const py::dyn::Method snk_dyn_Prefix_p_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_,
         3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Prefix_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Prefix_>()))); },
         "_Prefix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prefix_>};
 inline const bool snk_dyn_Prefix_p_registered_ = py::dyn::register_class(&snk_dyn_Prefix_p_);
 
@@ -302,7 +302,7 @@ inline const py::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Dis_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dis_>(), a0_))); },
         "_Dis.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dis_>};
 inline const bool snk_dyn_Dis_p_registered_ = py::dyn::register_class(&snk_dyn_Dis_p_);
 

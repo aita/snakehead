@@ -168,8 +168,8 @@ inline const py::dyn::ClassTable snk_dyn_PatternError_{&PatternError::descriptor
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[2], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<PatternError>(), a0_, a1_, a2_))); }, "PatternError.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<PatternError>};
+        py::init_rooted(py::make<PatternError>(), a0_, a1_, a2_))); }, "PatternError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<PatternError>};
 inline const bool snk_dyn_PatternError_registered_ =
         py::dyn::register_class(&snk_dyn_PatternError_);
 

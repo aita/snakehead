@@ -274,8 +274,8 @@ inline const py::dyn::Method snk_dyn_Lock_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1,
         snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Lock>()))); }, "Lock.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Lock>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lock>()))); },
+        "Lock.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = py::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)

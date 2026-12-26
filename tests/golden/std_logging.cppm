@@ -126,7 +126,7 @@ inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         snk_dyn_Point_methods_, 2, nullptr, 0, nullptr, snk_dyn_Point_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_))); },
         "Point.__init__", 0, nullptr, 0, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 

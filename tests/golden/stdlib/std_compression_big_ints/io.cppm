@@ -1751,7 +1751,7 @@ inline const py::dyn::Field snk_dyn_IOBase_attrs_[] = {
 inline const py::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, snk_dyn_IOBase_fields_, 3,
         snk_dyn_IOBase_methods_, 15, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<IOBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<IOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<IOBase>};
 inline const bool snk_dyn_IOBase_registered_ = py::dyn::register_class(&snk_dyn_IOBase_);
 
@@ -1837,7 +1837,7 @@ inline const py::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_BinaryBase_p_{&BinaryBase_::descriptor, nullptr, 0,
         snk_dyn_BinaryBase_p_methods_, 16, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<BinaryBase_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<BinaryBase_>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<BinaryBase_>};
 inline const bool snk_dyn_BinaryBase_p_registered_ =
         py::dyn::register_class(&snk_dyn_BinaryBase_p_);
@@ -1851,7 +1851,7 @@ inline const py::dyn::Method snk_dyn_RawIOBase_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_RawIOBase_{&RawIOBase::descriptor, nullptr, 0,
         snk_dyn_RawIOBase_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<RawIOBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<RawIOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<RawIOBase>};
 inline const bool snk_dyn_RawIOBase_registered_ = py::dyn::register_class(&snk_dyn_RawIOBase_);
 
@@ -1883,7 +1883,7 @@ inline const py::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_BufferedIOBase_{&BufferedIOBase::descriptor, nullptr, 0,
         snk_dyn_BufferedIOBase_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<BufferedIOBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<BufferedIOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedIOBase>};
 inline const bool snk_dyn_BufferedIOBase_registered_ =
         py::dyn::register_class(&snk_dyn_BufferedIOBase_);
@@ -2137,8 +2137,9 @@ inline const py::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BufferedFile>(), a0_, a1_))); },
-        "BufferedFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedFile>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BufferedFile>(), a0_, a1_))); }, "BufferedFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<BufferedFile>};
 inline const bool snk_dyn_BufferedFile_registered_ =
         py::dyn::register_class(&snk_dyn_BufferedFile_);
 
@@ -2254,8 +2255,9 @@ inline const py::dyn::ClassTable snk_dyn_BufferedReader_{&BufferedReader::descri
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
         : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BufferedReader>(), a0_, a1_)));
-        }, "BufferedReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedReader>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BufferedReader>(), a0_, a1_))); }, "BufferedReader.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<BufferedReader>};
 inline const bool snk_dyn_BufferedReader_registered_ =
         py::dyn::register_class(&snk_dyn_BufferedReader_);
 
@@ -2313,8 +2315,9 @@ inline const py::dyn::ClassTable snk_dyn_BufferedWriter_{&BufferedWriter::descri
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(131072)
         : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BufferedWriter>(), a0_, a1_)));
-        }, "BufferedWriter.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedWriter>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BufferedWriter>(), a0_, a1_))); }, "BufferedWriter.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<BufferedWriter>};
 inline const bool snk_dyn_BufferedWriter_registered_ =
         py::dyn::register_class(&snk_dyn_BufferedWriter_);
 
@@ -2404,7 +2407,7 @@ inline const py::dyn::Field snk_dyn_TextIOBase_attrs_[] = {
 inline const py::dyn::ClassTable snk_dyn_TextIOBase_{&TextIOBase::descriptor, nullptr, 0,
         snk_dyn_TextIOBase_methods_, 16, snk_dyn_TextIOBase_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<TextIOBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<TextIOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextIOBase>};
 inline const bool snk_dyn_TextIOBase_registered_ = py::dyn::register_class(&snk_dyn_TextIOBase_);
 
@@ -2673,7 +2676,7 @@ inline const py::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::descript
         (py::dyn::missing(a[5]) ? static_cast<bool>(false) : py::dyn::to_bool(a[5]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<TextIOWrapper>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        py::init_rooted(py::make<TextIOWrapper>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
         "TextIOWrapper.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextIOWrapper>};
 inline const bool snk_dyn_TextIOWrapper_registered_ =
         py::dyn::register_class(&snk_dyn_TextIOWrapper_);
@@ -2718,7 +2721,7 @@ inline const py::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor,
         nullptr, snk_dyn_Standard_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Standard_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Standard_>(), a0_))); },
         "_Standard.__init__", 0, nullptr, 0, &py::dyn::clone_object<Standard_>};
 inline const bool snk_dyn_Standard_p_registered_ = py::dyn::register_class(&snk_dyn_Standard_p_);
 

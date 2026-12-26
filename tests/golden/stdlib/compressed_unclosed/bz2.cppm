@@ -212,7 +212,7 @@ inline const py::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor,
         snk_dyn_Bz2Decoder_p_fields_, 1, snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr,
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Bz2Decoder_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bz2Decoder_>()))); },
         "_Bz2Decoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bz2Decoder_>};
 inline const bool snk_dyn_Bz2Decoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_Bz2Decoder_p_);

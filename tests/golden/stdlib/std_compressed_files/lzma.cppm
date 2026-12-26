@@ -244,8 +244,9 @@ inline const py::dyn::ClassTable snk_dyn_LzmaDecoder_p_{&LzmaDecoder_::descripto
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_union<Optional<list<Any>>>(a[1], "list[Any] | None");
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<LzmaDecoder_>(), a0_, a1_))); },
-        "_LzmaDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<LzmaDecoder_>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LzmaDecoder_>(), a0_, a1_))); }, "_LzmaDecoder.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<LzmaDecoder_>};
 inline const bool snk_dyn_LzmaDecoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_LzmaDecoder_p_);
 

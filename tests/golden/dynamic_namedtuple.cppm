@@ -204,7 +204,7 @@ inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<F>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a[0], a1_))); },
         "F.__init__", 39, snk_dyn_F_data_, 2, &py::dyn::clone_object<F>};
 inline const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
@@ -240,7 +240,7 @@ inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<M>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<M>(), a[0], a1_))); },
         "M.__new__", 51, snk_dyn_M_data_, 2, &py::dyn::clone_object<M>};
 inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
 
@@ -273,8 +273,8 @@ inline const py::dyn::DataField snk_dyn_Q_data_[] = {
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
         snk_dyn_Q_methods_, 3, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0]))); }, "Q.__new__",
-        51, snk_dyn_Q_data_, 1, &py::dyn::clone_object<Q>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0]))); },
+        "Q.__new__", 51, snk_dyn_Q_data_, 1, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple

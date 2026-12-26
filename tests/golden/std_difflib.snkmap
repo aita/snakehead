@@ -70,68 +70,68 @@ g 1950
 1951 1872 def _line_wrapper(self,diffs):
 g 1953
 1954 1872 def _line_wrapper(self,diffs):
-g 1989
-1990 1872 def _line_wrapper(self,diffs):
-g 1997
-1998 1872 def _line_wrapper(self,diffs):
-g 2000
-2001 1872 def _line_wrapper(self,diffs):
-g 2003
-2004 1872 def _line_wrapper(self,diffs):
-g 2006
-2007 1872 def _line_wrapper(self,diffs):
-g 2009
-2010 1872 def _line_wrapper(self,diffs):
-g 2021
-2022 1872 def _line_wrapper(self,diffs):
-g 2024
-2025 1872 def _line_wrapper(self,diffs):
-g 2028
-2029 1872 def _line_wrapper(self,diffs):
-g 2032
-2033 1872 def _line_wrapper(self,diffs):
-g 2035
-2036 1872 def _line_wrapper(self,diffs):
-g 2041
-2042 1872 def _line_wrapper(self,diffs):
-g 2044
-2045 1872 def _line_wrapper(self,diffs):
-g 2047
-2048 1872 def _line_wrapper(self,diffs):
-g 2093
-2094 1872 def _line_wrapper(self,diffs):
-g 2098
-2099 1872 def _line_wrapper(self,diffs):
-g 2101
-2102 1872 def _line_wrapper(self,diffs):
-g 2104
-2105 1872 def _line_wrapper(self,diffs):
-g 2108
-2109 1872 def _line_wrapper(self,diffs):
-g 2112
-2113 1872 def _line_wrapper(self,diffs):
-g 2116
-2117 1872 def _line_wrapper(self,diffs):
-g 2166
-2167 1872 def _line_wrapper(self,diffs):
-g 2177
-2178 1872 def _line_wrapper(self,diffs):
-g 2188
-2189 1872 def _line_wrapper(self,diffs):
-g 2191
-2192 1872 def _line_wrapper(self,diffs):
-g 2194
-2195 1872 def _line_wrapper(self,diffs):
-g 2197
-2198 1872 def _line_wrapper(self,diffs):
-g 2200
-2201 1872 def _line_wrapper(self,diffs):
-g 2203
-2204 1872 def _line_wrapper(self,diffs):
-g 2206
-2207 1872 def _line_wrapper(self,diffs):
-g 2209
-2210 1872 def _line_wrapper(self,diffs):
+g 1990
+1991 1872 def _line_wrapper(self,diffs):
+g 1998
+1999 1872 def _line_wrapper(self,diffs):
+g 2001
+2002 1872 def _line_wrapper(self,diffs):
+g 2004
+2005 1872 def _line_wrapper(self,diffs):
+g 2007
+2008 1872 def _line_wrapper(self,diffs):
+g 2010
+2011 1872 def _line_wrapper(self,diffs):
+g 2022
+2023 1872 def _line_wrapper(self,diffs):
+g 2025
+2026 1872 def _line_wrapper(self,diffs):
+g 2029
+2030 1872 def _line_wrapper(self,diffs):
+g 2033
+2034 1872 def _line_wrapper(self,diffs):
+g 2036
+2037 1872 def _line_wrapper(self,diffs):
+g 2042
+2043 1872 def _line_wrapper(self,diffs):
+g 2045
+2046 1872 def _line_wrapper(self,diffs):
+g 2048
+2049 1872 def _line_wrapper(self,diffs):
+g 2094
+2095 1872 def _line_wrapper(self,diffs):
+g 2099
+2100 1872 def _line_wrapper(self,diffs):
+g 2102
+2103 1872 def _line_wrapper(self,diffs):
+g 2105
+2106 1872 def _line_wrapper(self,diffs):
+g 2109
+2110 1872 def _line_wrapper(self,diffs):
+g 2113
+2114 1872 def _line_wrapper(self,diffs):
+g 2117
+2118 1872 def _line_wrapper(self,diffs):
+g 2167
+2168 1872 def _line_wrapper(self,diffs):
+g 2178
+2179 1872 def _line_wrapper(self,diffs):
+g 2189
+2190 1872 def _line_wrapper(self,diffs):
+g 2192
+2193 1872 def _line_wrapper(self,diffs):
+g 2195
+2196 1872 def _line_wrapper(self,diffs):
+g 2198
+2199 1872 def _line_wrapper(self,diffs):
+g 2201
+2202 1872 def _line_wrapper(self,diffs):
+g 2204
+2205 1872 def _line_wrapper(self,diffs):
+g 2207
+2208 1872 def _line_wrapper(self,diffs):
+g 2210
+2211 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 69
 75 54 def __init__(self, a: int, b: int, size: int) -> None:

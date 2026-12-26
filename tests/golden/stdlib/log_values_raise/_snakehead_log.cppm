@@ -544,7 +544,7 @@ inline const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Re
         const auto a9_ = py::dyn::to_str(a[9]); const auto a10_ = py::dyn::to_str(a[10]);
         const auto a11_ = py::dyn::to_str(a[11]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Record>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
+        py::init_rooted(py::make<Record>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
         a11_))); }, "Record.__init__", 39, snk_dyn_Record_data_, 12,
         &py::dyn::clone_object<Record>};
 inline const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
@@ -598,7 +598,7 @@ inline const py::dyn::ClassTable snk_dyn_Planned_p_{&Planned_::descriptor,
         snk_dyn_Planned_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Planned_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Planned_>(), a0_))); },
         "_Planned.__init__", 0, nullptr, 0, &py::dyn::clone_object<Planned_>};
 inline const bool snk_dyn_Planned_p_registered_ = py::dyn::register_class(&snk_dyn_Planned_p_);
 
@@ -658,7 +658,7 @@ inline const py::dyn::ClassTable snk_dyn_Std_p_{&Std_::descriptor, snk_dyn_Std_p
         snk_dyn_Std_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Std_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Std_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Std_>(), a0_))); },
         "_Std.__init__", 0, nullptr, 0, &py::dyn::clone_object<Std_>};
 inline const bool snk_dyn_Std_p_registered_ = py::dyn::register_class(&snk_dyn_Std_p_);
 
@@ -679,7 +679,7 @@ inline const py::dyn::Method snk_dyn_State_p_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_State_p_{&State_::descriptor, snk_dyn_State_p_fields_, 2,
         snk_dyn_State_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<State_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State_>()))); },
         "_State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State_>};
 inline const bool snk_dyn_State_p_registered_ = py::dyn::register_class(&snk_dyn_State_p_);
 
@@ -746,8 +746,8 @@ inline const py::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Lo
         snk_dyn_Logger_methods_, 9, snk_dyn_Logger_attrs_, 1, nullptr, snk_dyn_Logger_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Logger>(), a0_, a1_))); },
-        "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Logger>(), a0_, a1_)));
+        }, "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
 inline const bool snk_dyn_Logger_registered_ = py::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::_snakehead_log

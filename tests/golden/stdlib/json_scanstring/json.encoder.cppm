@@ -291,7 +291,7 @@ inline const py::dyn::ClassTable snk_dyn_JSONEncoder_{&JSONEncoder::descriptor,
         const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<Any>(Any()) : a[7]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<JSONEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_))); },
+        py::init_rooted(py::make<JSONEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_))); },
         "JSONEncoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<JSONEncoder>};
 inline const bool snk_dyn_JSONEncoder_registered_ = py::dyn::register_class(&snk_dyn_JSONEncoder_);
 
@@ -345,7 +345,7 @@ inline const py::dyn::ClassTable snk_dyn_Writer_p_{&Writer_::descriptor, snk_dyn
         [](Object* o) -> Any* { return &static_cast<Writer_*>(o)->dyn_attrs_; },
         snk_dyn_Writer_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Writer_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Writer_>(), a[0]))); },
         "_Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer_>};
 inline const bool snk_dyn_Writer_p_registered_ = py::dyn::register_class(&snk_dyn_Writer_p_);
 

@@ -174,8 +174,8 @@ inline const py::dyn::ClassTable snk_dyn_Canvas_{&Canvas::descriptor, snk_dyn_Ca
         (py::dyn::missing(a[1])
         ? static_cast<Int>(dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h)
         : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Canvas>(), a0_, a1_))); },
-        "Canvas.__init__", 0, nullptr, 0, &py::dyn::clone_object<Canvas>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Canvas>(), a0_, a1_)));
+        }, "Canvas.__init__", 0, nullptr, 0, &py::dyn::clone_object<Canvas>};
 inline const bool snk_dyn_Canvas_registered_ = py::dyn::register_class(&snk_dyn_Canvas_);
 
 }  // namespace snk::dynamic_canvas

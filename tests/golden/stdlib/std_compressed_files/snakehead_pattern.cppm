@@ -187,8 +187,9 @@ inline const py::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piec
          return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
         py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
         }); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Piece>(), a0_, a1_, a2_))); },
-        "Piece.__init__", 0, nullptr, 0, &py::dyn::clone_object<Piece>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Piece>(), a0_, a1_, a2_))); }, "Piece.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Piece>};
 inline const bool snk_dyn_Piece_registered_ = py::dyn::register_class(&snk_dyn_Piece_);
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
@@ -234,8 +235,9 @@ inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_
         const auto a1_ = py::dyn::to_bool(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Pattern>(), a0_, a1_, a2_))); },
-        "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Pattern>(), a0_, a1_, a2_))); }, "Pattern.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Pattern>};
 inline const bool snk_dyn_Pattern_registered_ = py::dyn::register_class(&snk_dyn_Pattern_);
 
 // the names of class Segment for dynamic code (snakehead::dyn::ClassTable)
@@ -268,8 +270,9 @@ inline const py::dyn::ClassTable snk_dyn_Segment_{&Segment::descriptor, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Segment>(), a0_, a1_, a2_))); },
-        "Segment.__init__", 0, nullptr, 0, &py::dyn::clone_object<Segment>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Segment>(), a0_, a1_, a2_))); }, "Segment.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Segment>};
 inline const bool snk_dyn_Segment_registered_ = py::dyn::register_class(&snk_dyn_Segment_);
 
 }  // namespace snk::snakehead_pattern

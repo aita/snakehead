@@ -49,4 +49,4 @@ class DictWriter: heap
 def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def DictReader__snk_iterate(self: DictReader) -> Iterator[dict[str, str]]: generator; may raise RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface b7aa6ec9052dceac240f33e280ad1dbf
+cpp-interface c14386b419932e6e28bd2a1c705ec04e

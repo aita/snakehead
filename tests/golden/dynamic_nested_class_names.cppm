@@ -177,8 +177,8 @@ inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItemZpDeep_{
         snk_dyn_snk_u_OuterZpItemZpDeep_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpItemZpDeep>(), a[0]))); }, "Outer.Item.Deep.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpItemZpDeep>};
+        py::init_rooted(py::make<snk_u_OuterZpItemZpDeep>(), a[0]))); }, "Outer.Item.Deep.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpItemZpDeep>};
 inline const bool snk_dyn_snk_u_OuterZpItemZpDeep_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpItemZpDeep_);
 
@@ -212,7 +212,7 @@ inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 3,
+        py::init_rooted(py::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 3,
         snk_dyn_snk_u_OuterZpItem_data_, 2, &py::dyn::clone_object<snk_u_OuterZpItem>};
 inline const bool snk_dyn_snk_u_OuterZpItem_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpItem_);
@@ -240,8 +240,8 @@ inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpColor_{&snk_u_OuterZpColor
         snk_dyn_snk_u_OuterZpColor_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpColor>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<snk_u_OuterZpColor>};
+        py::init_rooted(py::make<snk_u_OuterZpColor>(), a[0], a[1]))); }, "Enum.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpColor>};
 inline const bool snk_dyn_snk_u_OuterZpColor_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpColor_);
 
@@ -267,8 +267,8 @@ inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpNum_{&snk_u_OuterZpNum::de
         2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpNum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<snk_u_OuterZpNum>};
+        py::init_rooted(py::make<snk_u_OuterZpNum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<snk_u_OuterZpNum>};
 inline const bool snk_dyn_snk_u_OuterZpNum_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpNum_);
 
@@ -329,8 +329,8 @@ inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fiel
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(5) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Sub>(), a0_, a1_, a2_))); },
-        "Sub.__init__", 3, snk_dyn_Sub_data_, 3, &py::dyn::clone_object<Sub>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sub>(), a0_, a1_, a2_)));
+        }, "Sub.__init__", 3, snk_dyn_Sub_data_, 3, &py::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_nested_class_names

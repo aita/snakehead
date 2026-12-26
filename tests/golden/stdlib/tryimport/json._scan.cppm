@@ -144,8 +144,9 @@ inline const py::dyn::ClassTable snk_dyn_ScanError_{&ScanError::descriptor,
         snk_dyn_ScanError_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_ScanError_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ScanError>(), a0_, a1_))); },
-        "ScanError.__init__", 0, nullptr, 0, &py::dyn::clone_object<ScanError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ScanError>(), a0_, a1_))); }, "ScanError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<ScanError>};
 inline const bool snk_dyn_ScanError_registered_ = py::dyn::register_class(&snk_dyn_ScanError_);
 
 // the names of class Scanner for dynamic code (snakehead::dyn::ClassTable)
@@ -260,8 +261,8 @@ inline const py::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_
         snk_dyn_Scanner_methods_, 15, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Scanner>(), a0_, a1_))); },
-        "Scanner.__init__", 0, nullptr, 0, &py::dyn::clone_object<Scanner>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Scanner>(), a0_, a1_)));
+        }, "Scanner.__init__", 0, nullptr, 0, &py::dyn::clone_object<Scanner>};
 inline const bool snk_dyn_Scanner_registered_ = py::dyn::register_class(&snk_dyn_Scanner_);
 
 }  // namespace snk::json::_scan

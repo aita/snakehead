@@ -84,4 +84,4 @@ def Differ__fancy_helper(self: Differ, a: Any, alo: Any, ahi: Any, b: Any, blo: 
 def Differ__qformat(self: Differ, aline: Any, bline: Any, atags: Any, btags: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnboundLocalError; may allocate; escapes self, aline, bline, atags, btags
 def HtmlDiff__line_wrapper(self: HtmlDiff, diffs: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnboundLocalError; may allocate; escapes self, diffs
 def $init() -> None: may allocate
-cpp-interface c5858d54b66e2b16a6d7f0049d980b1b
+cpp-interface bbf68384fa337d55d815886908270523

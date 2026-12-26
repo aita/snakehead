@@ -181,8 +181,8 @@ inline const py::dyn::ClassTable snk_dyn_BZ2Compressor_{&BZ2Compressor::descript
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(9) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BZ2Compressor>(), a0_))); },
-        "BZ2Compressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Compressor>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<BZ2Compressor>(), a0_)));
+        }, "BZ2Compressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Compressor>};
 inline const bool snk_dyn_BZ2Compressor_registered_ =
         py::dyn::register_class(&snk_dyn_BZ2Compressor_);
 
@@ -222,8 +222,8 @@ inline const py::dyn::ClassTable snk_dyn_BZ2Decompressor_{&BZ2Decompressor::desc
         snk_dyn_BZ2Decompressor_fields_, 5, snk_dyn_BZ2Decompressor_methods_, 2, nullptr, 0,
         nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<BZ2Decompressor>()))); },
-        "BZ2Decompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Decompressor>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<BZ2Decompressor>())));
+        }, "BZ2Decompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Decompressor>};
 inline const bool snk_dyn_BZ2Decompressor_registered_ =
         py::dyn::register_class(&snk_dyn_BZ2Decompressor_);
 

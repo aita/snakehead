@@ -109,7 +109,7 @@ inline const py::dyn::ClassTable snk_dyn_Body_{&Body::descriptor, snk_dyn_Body_f
         [](Object* o) -> Any* { return &static_cast<Body*>(o)->dyn_attrs_; }, snk_dyn_Body_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         const auto a1_ = py::dyn::to_float(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Body>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Body>(), a0_, a1_))); },
         "Body.__init__", 0, nullptr, 0, &py::dyn::clone_object<Body>};
 inline const bool snk_dyn_Body_registered_ = py::dyn::register_class(&snk_dyn_Body_);
 
@@ -141,8 +141,8 @@ inline const py::dyn::ClassTable snk_dyn_Sys_{&Sys::descriptor, snk_dyn_Sys_fiel
         snk_dyn_Sys_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Sys*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Sys>()))); }, "Sys.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Sys>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sys>()))); },
+        "Sys.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sys>};
 inline const bool snk_dyn_Sys_registered_ = py::dyn::register_class(&snk_dyn_Sys_);
 
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)

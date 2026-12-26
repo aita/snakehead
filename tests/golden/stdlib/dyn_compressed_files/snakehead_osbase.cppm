@@ -738,7 +738,7 @@ inline const py::dyn::ClassTable snk_dyn_stat_result_{&stat_result::descriptor,
         snk_dyn_stat_result_fields_, 15, snk_dyn_stat_result_methods_, 5, nullptr, 0, nullptr,
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<stat_result>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<stat_result>()))); },
         "stat_result.__init__", 0, nullptr, 0, &py::dyn::clone_object<stat_result>};
 inline const bool snk_dyn_stat_result_registered_ = py::dyn::register_class(&snk_dyn_stat_result_);
 
@@ -825,7 +825,7 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, snk_dyn_Environ_fields_, 1,
         snk_dyn_Environ_methods_, 17, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Environ>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Environ>()))); },
         "Environ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Environ>};
 inline const bool snk_dyn_Environ_registered_ = py::dyn::register_class(&snk_dyn_Environ_);
 

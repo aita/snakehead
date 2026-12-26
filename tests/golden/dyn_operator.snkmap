@@ -48,18 +48,18 @@ g 225
 226 341 class methodcaller:
 g 228
 229 341 class methodcaller:
-g 253
-254 341 class methodcaller:
-g 257
-258 341 class methodcaller:
-g 260
-261 341 class methodcaller:
-g 289
-290 341 class methodcaller:
-g 294
-295 341 class methodcaller:
-g 297
-298 341 class methodcaller:
+g 254
+255 341 class methodcaller:
+g 258
+259 341 class methodcaller:
+g 261
+262 341 class methodcaller:
+g 291
+292 341 class methodcaller:
+g 296
+297 341 class methodcaller:
+g 299
+300 341 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 32 299 def __init__(self, item, /, *items):
 38 300 self._items = (item,) + items

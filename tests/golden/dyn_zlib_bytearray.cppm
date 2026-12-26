@@ -168,8 +168,8 @@ inline const py::dyn::ClassTable snk_dyn_Png_{&Png::descriptor, snk_dyn_Png_fiel
         snk_dyn_Png_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Png*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Png>()))); }, "Png.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Png>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Png>()))); },
+        "Png.__init__", 0, nullptr, 0, &py::dyn::clone_object<Png>};
 inline const bool snk_dyn_Png_registered_ = py::dyn::register_class(&snk_dyn_Png_);
 
 }  // namespace snk::dyn_zlib_bytearray

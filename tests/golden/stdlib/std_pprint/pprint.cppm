@@ -318,7 +318,7 @@ inline const py::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Tex
         snk_dyn_Text_p_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Text_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text_>()))); },
         "_Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text_>};
 inline const bool snk_dyn_Text_p_registered_ = py::dyn::register_class(&snk_dyn_Text_p_);
 
@@ -342,8 +342,8 @@ inline const py::dyn::ClassTable snk_dynp_safe_key_{&_safe_key::descriptor,
         [](Object* o) -> Any* { return &static_cast<_safe_key*>(o)->dyn_attrs_; },
         snk_dynp_safe_key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<_safe_key>(), a[0]))); },
-        "_safe_key.__init__", 0, nullptr, 0, &py::dyn::clone_object<_safe_key>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<_safe_key>(), a[0])));
+        }, "_safe_key.__init__", 0, nullptr, 0, &py::dyn::clone_object<_safe_key>};
 inline const bool snk_dynp_safe_key_registered_ = py::dyn::register_class(&snk_dynp_safe_key_);
 
 // the names of class PrettyPrinter for dynamic code (snakehead::dyn::ClassTable)
@@ -493,7 +493,7 @@ inline const py::dyn::ClassTable snk_dyn_PrettyPrinter_{&PrettyPrinter::descript
         const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[6])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<PrettyPrinter>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
+        py::init_rooted(py::make<PrettyPrinter>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
         "PrettyPrinter.__init__", 0, nullptr, 0, &py::dyn::clone_object<PrettyPrinter>};
 inline const bool snk_dyn_PrettyPrinter_registered_ =
         py::dyn::register_class(&snk_dyn_PrettyPrinter_);

@@ -137,8 +137,8 @@ inline const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, snk_dyn_I_fields_, 1
         snk_dyn_I_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, snk_dyn_I_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<I>(), a[0]))); }, "I.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<I>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0]))); },
+        "I.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
 inline const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
 
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
@@ -200,8 +200,8 @@ inline const py::dyn::ClassTable snk_dyn_Grow_{&Grow::descriptor, snk_dyn_Grow_f
         snk_dyn_Grow_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Grow*>(o)->dyn_attrs_; }, snk_dyn_Grow_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Grow>(), a[0], a[1]))); },
-        "Grow.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grow>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grow>(), a[0], a[1])));
+        }, "Grow.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grow>};
 inline const bool snk_dyn_Grow_registered_ = py::dyn::register_class(&snk_dyn_Grow_);
 
 }  // namespace snk::std_struct_objects

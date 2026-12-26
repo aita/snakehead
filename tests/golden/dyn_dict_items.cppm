@@ -119,7 +119,7 @@ inline const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fiel
         snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Key>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a[0]))); },
         "Key.__init__", 0, nullptr, 0, &py::dyn::clone_object<Key>};
 inline const bool snk_dyn_Key_registered_ = py::dyn::register_class(&snk_dyn_Key_);
 

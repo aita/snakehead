@@ -143,7 +143,7 @@ inline const py::dyn::ClassTable snk_dyn_float_info_{&float_info::descriptor,
         snk_dyn_float_info_fields_, 11, snk_dyn_float_info_methods_, 2, nullptr, 0, nullptr,
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<float_info>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<float_info>()))); },
         "float_info.__init__", 0, nullptr, 0, &py::dyn::clone_object<float_info>};
 inline const bool snk_dyn_float_info_registered_ = py::dyn::register_class(&snk_dyn_float_info_);
 

@@ -482,8 +482,8 @@ inline const py::dyn::Method snk_dyn_Lock_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1,
         snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Lock>()))); }, "Lock.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Lock>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lock>()))); },
+        "Lock.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = py::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class RLock for dynamic code (snakehead::dyn::ClassTable)
@@ -544,7 +544,7 @@ inline const py::dyn::Method snk_dyn_RLock_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3,
         snk_dyn_RLock_methods_, 9, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<RLock>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<RLock>()))); },
         "RLock.__init__", 0, nullptr, 0, &py::dyn::clone_object<RLock>};
 inline const bool snk_dyn_RLock_registered_ = py::dyn::register_class(&snk_dyn_RLock_);
 
@@ -639,7 +639,7 @@ inline const py::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor,
         std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>})
         : py::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0],
         "Lock | RLock | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Condition>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Condition>(), a0_))); },
         "Condition.__init__", 0, nullptr, 0, &py::dyn::clone_object<Condition>};
 inline const bool snk_dyn_Condition_registered_ = py::dyn::register_class(&snk_dyn_Condition_);
 
@@ -678,7 +678,7 @@ inline const py::dyn::Method snk_dyn_Event_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2,
         snk_dyn_Event_methods_, 5, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Event>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Event>()))); },
         "Event.__init__", 0, nullptr, 0, &py::dyn::clone_object<Event>};
 inline const bool snk_dyn_Event_registered_ = py::dyn::register_class(&snk_dyn_Event_);
 

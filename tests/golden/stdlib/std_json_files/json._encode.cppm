@@ -230,7 +230,7 @@ inline const py::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor
         const auto a4_ = py::dyn::to_str(a[4]); const auto a5_ = py::dyn::to_str(a[5]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<PlainEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        py::init_rooted(py::make<PlainEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
         "PlainEncoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<PlainEncoder>};
 inline const bool snk_dyn_PlainEncoder_registered_ =
         py::dyn::register_class(&snk_dyn_PlainEncoder_);

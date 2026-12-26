@@ -285,8 +285,8 @@ inline const py::dyn::ClassTable snk_dyn_FrameSummary_{&FrameSummary::descriptor
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<FrameSummary>(), a0_, a1_, a2_, a3_))); }, "FrameSummary.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<FrameSummary>};
+        py::init_rooted(py::make<FrameSummary>(), a0_, a1_, a2_, a3_))); }, "FrameSummary.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<FrameSummary>};
 inline const bool snk_dyn_FrameSummary_registered_ =
         py::dyn::register_class(&snk_dyn_FrameSummary_);
 

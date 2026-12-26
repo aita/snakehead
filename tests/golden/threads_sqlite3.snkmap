@@ -336,32 +336,30 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 403 783 class Connection:
 524 479 def __iter__(self) -> Iterator[Any]:
 562 745 def __iter__(self) -> Iterator[Any]:
-g 890
-891 745 def __iter__(self) -> Iterator[Any]:
-g 927
-928 745 def __iter__(self) -> Iterator[Any]:
+g 895
+896 745 def __iter__(self) -> Iterator[Any]:
 g 932
 933 745 def __iter__(self) -> Iterator[Any]:
-g 935
-936 745 def __iter__(self) -> Iterator[Any]:
-g 938
-939 745 def __iter__(self) -> Iterator[Any]:
-g 941
-942 745 def __iter__(self) -> Iterator[Any]:
-g 944
-945 745 def __iter__(self) -> Iterator[Any]:
-g 947
-948 745 def __iter__(self) -> Iterator[Any]:
-g 1022
-1023 745 def __iter__(self) -> Iterator[Any]:
-g 1026
-1027 745 def __iter__(self) -> Iterator[Any]:
-g 1029
-1030 745 def __iter__(self) -> Iterator[Any]:
-g 1032
-1033 745 def __iter__(self) -> Iterator[Any]:
-g 1035
-1036 745 def __iter__(self) -> Iterator[Any]:
+g 937
+938 745 def __iter__(self) -> Iterator[Any]:
+g 940
+941 745 def __iter__(self) -> Iterator[Any]:
+g 943
+944 745 def __iter__(self) -> Iterator[Any]:
+g 946
+947 745 def __iter__(self) -> Iterator[Any]:
+g 949
+950 745 def __iter__(self) -> Iterator[Any]:
+g 952
+953 745 def __iter__(self) -> Iterator[Any]:
+g 1027
+1028 745 def __iter__(self) -> Iterator[Any]:
+g 1031
+1032 745 def __iter__(self) -> Iterator[Any]:
+g 1034
+1035 745 def __iter__(self) -> Iterator[Any]:
+g 1037
+1038 745 def __iter__(self) -> Iterator[Any]:
 g 1040
 1041 745 def __iter__(self) -> Iterator[Any]:
 g 1045
@@ -370,64 +368,66 @@ g 1050
 1051 745 def __iter__(self) -> Iterator[Any]:
 g 1055
 1056 745 def __iter__(self) -> Iterator[Any]:
-g 1062
-1063 745 def __iter__(self) -> Iterator[Any]:
-g 1066
-1067 745 def __iter__(self) -> Iterator[Any]:
-g 1070
-1071 745 def __iter__(self) -> Iterator[Any]:
-g 1073
-1074 745 def __iter__(self) -> Iterator[Any]:
-g 1077
-1078 745 def __iter__(self) -> Iterator[Any]:
-g 1080
-1081 745 def __iter__(self) -> Iterator[Any]:
-g 1086
-1087 745 def __iter__(self) -> Iterator[Any]:
-g 1089
-1090 745 def __iter__(self) -> Iterator[Any]:
-g 1092
-1093 745 def __iter__(self) -> Iterator[Any]:
-g 1095
-1096 745 def __iter__(self) -> Iterator[Any]:
-g 1098
-1099 745 def __iter__(self) -> Iterator[Any]:
-g 1101
-1102 745 def __iter__(self) -> Iterator[Any]:
-g 1169
-1170 745 def __iter__(self) -> Iterator[Any]:
-g 1182
-1183 745 def __iter__(self) -> Iterator[Any]:
-g 1185
-1186 745 def __iter__(self) -> Iterator[Any]:
-g 1188
-1189 745 def __iter__(self) -> Iterator[Any]:
-g 1192
-1193 745 def __iter__(self) -> Iterator[Any]:
+g 1060
+1061 745 def __iter__(self) -> Iterator[Any]:
+g 1067
+1068 745 def __iter__(self) -> Iterator[Any]:
+g 1071
+1072 745 def __iter__(self) -> Iterator[Any]:
+g 1075
+1076 745 def __iter__(self) -> Iterator[Any]:
+g 1078
+1079 745 def __iter__(self) -> Iterator[Any]:
+g 1082
+1083 745 def __iter__(self) -> Iterator[Any]:
+g 1085
+1086 745 def __iter__(self) -> Iterator[Any]:
+g 1091
+1092 745 def __iter__(self) -> Iterator[Any]:
+g 1094
+1095 745 def __iter__(self) -> Iterator[Any]:
+g 1097
+1098 745 def __iter__(self) -> Iterator[Any]:
+g 1100
+1101 745 def __iter__(self) -> Iterator[Any]:
+g 1103
+1104 745 def __iter__(self) -> Iterator[Any]:
+g 1106
+1107 745 def __iter__(self) -> Iterator[Any]:
+g 1174
+1175 745 def __iter__(self) -> Iterator[Any]:
+g 1187
+1188 745 def __iter__(self) -> Iterator[Any]:
+g 1190
+1191 745 def __iter__(self) -> Iterator[Any]:
+g 1193
+1194 745 def __iter__(self) -> Iterator[Any]:
 g 1197
 1198 745 def __iter__(self) -> Iterator[Any]:
-g 1200
-1201 745 def __iter__(self) -> Iterator[Any]:
-g 1208
-1209 745 def __iter__(self) -> Iterator[Any]:
-g 1212
-1213 745 def __iter__(self) -> Iterator[Any]:
-g 1216
-1217 745 def __iter__(self) -> Iterator[Any]:
-g 1219
-1220 745 def __iter__(self) -> Iterator[Any]:
-g 1222
-1223 745 def __iter__(self) -> Iterator[Any]:
-g 1225
-1226 745 def __iter__(self) -> Iterator[Any]:
-g 1228
-1229 745 def __iter__(self) -> Iterator[Any]:
-g 1232
-1233 745 def __iter__(self) -> Iterator[Any]:
+g 1202
+1203 745 def __iter__(self) -> Iterator[Any]:
+g 1205
+1206 745 def __iter__(self) -> Iterator[Any]:
+g 1213
+1214 745 def __iter__(self) -> Iterator[Any]:
+g 1217
+1218 745 def __iter__(self) -> Iterator[Any]:
+g 1221
+1222 745 def __iter__(self) -> Iterator[Any]:
+g 1224
+1225 745 def __iter__(self) -> Iterator[Any]:
+g 1227
+1228 745 def __iter__(self) -> Iterator[Any]:
+g 1230
+1231 745 def __iter__(self) -> Iterator[Any]:
+g 1233
+1234 745 def __iter__(self) -> Iterator[Any]:
 g 1237
 1238 745 def __iter__(self) -> Iterator[Any]:
-g 1240
-1241 745 def __iter__(self) -> Iterator[Any]:
+g 1242
+1243 745 def __iter__(self) -> Iterator[Any]:
+g 1245
+1246 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 62 370 super().__init__(message)

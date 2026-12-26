@@ -205,8 +205,9 @@ inline const py::dyn::ClassTable snk_dyn_HMAC_{&HMAC::descriptor, snk_dyn_HMAC_f
         : py::dyn::to_union<Optional<bytes>>(a[1], "bytes | None"));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<HMAC>(), a0_, a1_, a2_))); },
-        "HMAC.__init__", 0, nullptr, 0, &py::dyn::clone_object<HMAC>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<HMAC>(), a0_, a1_, a2_))); }, "HMAC.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<HMAC>};
 inline const bool snk_dyn_HMAC_registered_ = py::dyn::register_class(&snk_dyn_HMAC_);
 
 }  // namespace snk::hmac

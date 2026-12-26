@@ -737,8 +737,9 @@ inline const py::dyn::ClassTable snk_dyn_FrameInfo_{&FrameInfo::descriptor,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<FrameInfo>(), a0_, a1_))); },
-        "FrameInfo.__init__", 0, nullptr, 0, &py::dyn::clone_object<FrameInfo>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<FrameInfo>(), a0_, a1_))); }, "FrameInfo.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<FrameInfo>};
 inline const bool snk_dyn_FrameInfo_registered_ = py::dyn::register_class(&snk_dyn_FrameInfo_);
 
 // the names of class ZstdDict for dynamic code (snakehead::dyn::ClassTable)
@@ -789,8 +790,8 @@ inline const py::dyn::ClassTable snk_dyn_ZstdDict_{&ZstdDict::descriptor, snk_dy
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ZstdDict>(), a0_, a1_))); },
-        "ZstdDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ZstdDict>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<ZstdDict>(), a0_, a1_)));
+        }, "ZstdDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ZstdDict>};
 inline const bool snk_dyn_ZstdDict_registered_ = py::dyn::register_class(&snk_dyn_ZstdDict_);
 
 // the names of class ZstdCompressor for dynamic code (snakehead::dyn::ClassTable)

@@ -114,8 +114,8 @@ inline const py::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Wr
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Writer>(), a[0], a1_))); },
-        "Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Writer>(), a[0], a1_)));
+        }, "Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer>};
 inline const bool snk_dyn_Writer_registered_ = py::dyn::register_class(&snk_dyn_Writer_);
 
 }  // namespace snk::csv::_writer

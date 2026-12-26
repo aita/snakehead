@@ -526,8 +526,8 @@ inline const py::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_f
         snk_dyn_Enum_methods_, 8, snk_dyn_Enum_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Enum>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Enum>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>};
 inline const bool snk_dyn_Enum_registered_ = py::dyn::register_class(&snk_dyn_Enum_);
 
 // the names of class IntEnum for dynamic code (snakehead::dyn::ClassTable)
@@ -747,8 +747,9 @@ inline const py::dyn::Param snk_dyn_IntEnum_init_[] =
 inline const py::dyn::ClassTable snk_dyn_IntEnum_{&IntEnum::descriptor, nullptr, 0,
         snk_dyn_IntEnum_methods_, 53, snk_dyn_IntEnum_attrs_, 4, nullptr, snk_dyn_IntEnum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<IntEnum>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IntEnum>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<IntEnum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<IntEnum>};
 inline const bool snk_dyn_IntEnum_registered_ = py::dyn::register_class(&snk_dyn_IntEnum_);
 
 // the names of class StrEnum for dynamic code (snakehead::dyn::ClassTable)
@@ -1104,8 +1105,9 @@ inline const py::dyn::Param snk_dyn_StrEnum_init_[] =
 inline const py::dyn::ClassTable snk_dyn_StrEnum_{&StrEnum::descriptor, nullptr, 0,
         snk_dyn_StrEnum_methods_, 64, nullptr, 0, nullptr, snk_dyn_StrEnum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<StrEnum>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<StrEnum>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<StrEnum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<StrEnum>};
 inline const bool snk_dyn_StrEnum_registered_ = py::dyn::register_class(&snk_dyn_StrEnum_);
 
 }  // namespace snk::_enum

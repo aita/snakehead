@@ -355,8 +355,8 @@ inline const py::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::desc
         const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<TOMLDecodeError>(), a0_, a1_, a2_))); }, "TOMLDecodeError.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<TOMLDecodeError>};
+        py::init_rooted(py::make<TOMLDecodeError>(), a0_, a1_, a2_))); },
+        "TOMLDecodeError.__init__", 0, nullptr, 0, &py::dyn::clone_object<TOMLDecodeError>};
 inline const bool snk_dyn_TOMLDecodeError_registered_ =
         py::dyn::register_class(&snk_dyn_TOMLDecodeError_);
 
@@ -409,7 +409,7 @@ inline const py::dyn::ClassTable snk_dyn_Flags_{&Flags::descriptor, snk_dyn_Flag
         snk_dyn_Flags_methods_, 6, snk_dyn_Flags_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<Flags*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Flags>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Flags>()))); },
         "Flags.__init__", 0, nullptr, 0, &py::dyn::clone_object<Flags>};
 inline const bool snk_dyn_Flags_registered_ = py::dyn::register_class(&snk_dyn_Flags_);
 
@@ -439,7 +439,7 @@ inline const py::dyn::ClassTable snk_dyn_NestedDict_{&NestedDict::descriptor,
         snk_dyn_NestedDict_fields_, 1, snk_dyn_NestedDict_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<NestedDict*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<NestedDict>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NestedDict>()))); },
         "NestedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<NestedDict>};
 inline const bool snk_dyn_NestedDict_registered_ = py::dyn::register_class(&snk_dyn_NestedDict_);
 
@@ -457,7 +457,7 @@ inline const py::dyn::ClassTable snk_dyn_Output_{&Output::descriptor, snk_dyn_Ou
         snk_dyn_Output_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Output*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Output>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Output>()))); },
         "Output.__init__", 0, nullptr, 0, &py::dyn::clone_object<Output>};
 inline const bool snk_dyn_Output_registered_ = py::dyn::register_class(&snk_dyn_Output_);
 

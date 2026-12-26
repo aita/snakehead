@@ -105,7 +105,7 @@ inline const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Ho
         snk_dyn_Holder_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Holder>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
 inline const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
@@ -132,8 +132,8 @@ inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1
         snk_dyn_V_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_inplace

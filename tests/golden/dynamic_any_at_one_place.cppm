@@ -307,8 +307,8 @@ inline const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_
         [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Ix>(), a0_))); }, "Ix.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Ix>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
+        "Ix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_);
 
 // the names of class Buf for dynamic code (snakehead::dyn::ClassTable)
@@ -387,7 +387,7 @@ inline const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fiel
         [](Object* o) -> Any* { return &static_cast<Buf*>(o)->dyn_attrs_; }, snk_dyn_Buf_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Buf>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Buf>(), a0_))); },
         "Buf.__init__", 0, nullptr, 0, &py::dyn::clone_object<Buf>};
 inline const bool snk_dyn_Buf_registered_ = py::dyn::register_class(&snk_dyn_Buf_);
 

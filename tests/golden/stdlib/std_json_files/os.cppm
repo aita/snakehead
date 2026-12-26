@@ -792,8 +792,9 @@ inline const py::dyn::ClassTable snk_dyn_DirEntry_{&DirEntry::descriptor, snk_dy
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<DirEntry>(), a0_, a1_, a2_)));
-        }, "DirEntry.__init__", 0, nullptr, 0, &py::dyn::clone_object<DirEntry>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DirEntry>(), a0_, a1_, a2_))); }, "DirEntry.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<DirEntry>};
 inline const bool snk_dyn_DirEntry_registered_ = py::dyn::register_class(&snk_dyn_DirEntry_);
 
 // the names of class ScandirIterator for dynamic code (snakehead::dyn::ClassTable)
@@ -855,8 +856,9 @@ inline const py::dyn::ClassTable snk_dyn_ScandirIterator_{&ScandirIterator::desc
          return py::dyn::to_list_by<DirEntry*>(v, "list[DirEntry]",
         [](const Any& x) -> DirEntry* { return py::dyn::to_object<DirEntry>(x, false); }); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ScandirIterator>(), a0_))); },
-        "ScandirIterator.__init__", 0, nullptr, 0, &py::dyn::clone_object<ScandirIterator>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ScandirIterator>(), a0_))); }, "ScandirIterator.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ScandirIterator>};
 inline const bool snk_dyn_ScandirIterator_registered_ =
         py::dyn::register_class(&snk_dyn_ScandirIterator_);
 

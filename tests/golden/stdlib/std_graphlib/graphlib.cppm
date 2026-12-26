@@ -193,8 +193,8 @@ inline const py::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor,
         [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; },
         snk_dyn_NodeInfo_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<NodeInfo_>(), a[0]))); },
-        "_NodeInfo.__init__", 0, nullptr, 0, &py::dyn::clone_object<NodeInfo_>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NodeInfo_>(), a[0])));
+        }, "_NodeInfo.__init__", 0, nullptr, 0, &py::dyn::clone_object<NodeInfo_>};
 inline const bool snk_dyn_NodeInfo_p_registered_ = py::dyn::register_class(&snk_dyn_NodeInfo_p_);
 
 // the names of class CycleError for dynamic code (snakehead::dyn::ClassTable)
@@ -265,8 +265,9 @@ inline const py::dyn::ClassTable snk_dyn_TopologicalSorter_{&TopologicalSorter::
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<TopologicalSorter>(), a0_))); },
-        "TopologicalSorter.__init__", 0, nullptr, 0, &py::dyn::clone_object<TopologicalSorter>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<TopologicalSorter>(), a0_))); }, "TopologicalSorter.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<TopologicalSorter>};
 inline const bool snk_dyn_TopologicalSorter_registered_ =
         py::dyn::register_class(&snk_dyn_TopologicalSorter_);
 

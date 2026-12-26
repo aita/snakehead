@@ -172,8 +172,9 @@ inline const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fiel
         : py::dyn::to_union<Optional<bytes>>(a[2], "bytes | None"));
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Rec>(), a0_, a1_, a2_, a3_)));
-        }, "Rec.__init__", 3, snk_dyn_Rec_data_, 4, &py::dyn::clone_object<Rec>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Rec>(), a0_, a1_, a2_, a3_))); }, "Rec.__init__", 3,
+        snk_dyn_Rec_data_, 4, &py::dyn::clone_object<Rec>};
 inline const bool snk_dyn_Rec_registered_ = py::dyn::register_class(&snk_dyn_Rec_);
 
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
@@ -192,7 +193,7 @@ inline const py::dyn::ClassTable snk_dyn_Free_{&Free::descriptor, snk_dyn_Free_f
         snk_dyn_Free_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Free*>(o)->dyn_attrs_; }, snk_dyn_Free_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Free>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Free>(), a[0]))); },
         "Free.__init__", 0, nullptr, 0, &py::dyn::clone_object<Free>};
 inline const bool snk_dyn_Free_registered_ = py::dyn::register_class(&snk_dyn_Free_);
 
@@ -214,7 +215,7 @@ inline const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_
         snk_dyn_Ix_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Ix>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a[0]))); },
         "Ix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_);
 

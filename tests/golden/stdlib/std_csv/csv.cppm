@@ -746,7 +746,7 @@ inline const py::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Parser_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser_>(), a0_))); },
         "_Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser_>};
 inline const bool snk_dyn_Parser_p_registered_ = py::dyn::register_class(&snk_dyn_Parser_p_);
 

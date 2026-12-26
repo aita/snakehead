@@ -306,8 +306,9 @@ inline const py::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Has
         snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Hash_>(), a0_, a[1], a2_))); },
-        "_Hash.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hash_>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Hash_>(), a0_, a[1], a2_))); }, "_Hash.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Hash_>};
 inline const bool snk_dyn_Hash_p_registered_ = py::dyn::register_class(&snk_dyn_Hash_p_);
 
 }  // namespace snk::hashlib

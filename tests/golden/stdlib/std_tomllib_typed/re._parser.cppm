@@ -493,7 +493,7 @@ inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_f
         ? Optional<list<Int>>(std::monostate{}) : Optional<list<Int>>(py::dyn::to_list_int(o));
         }(v); })); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Item>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
+        py::init_rooted(py::make<Item>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
         "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
 inline const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
 
@@ -567,7 +567,7 @@ inline const py::dyn::Method snk_dyn_State_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_, 6,
         snk_dyn_State_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<State>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State>()))); },
         "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
 inline const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
 
@@ -628,8 +628,9 @@ inline const py::dyn::ClassTable snk_dyn_SubPattern_{&SubPattern::descriptor,
          return py::dyn::to_list_by<Item*>(v, "list[Item]",
         [](const Any& x) -> Item* { return py::dyn::to_object<Item>(x, false); }); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<SubPattern>(), a0_, a1_))); },
-        "SubPattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<SubPattern>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<SubPattern>(), a0_, a1_))); }, "SubPattern.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<SubPattern>};
 inline const bool snk_dyn_SubPattern_registered_ = py::dyn::register_class(&snk_dyn_SubPattern_);
 
 // the names of class Tokenizer for dynamic code (snakehead::dyn::ClassTable)
@@ -719,8 +720,9 @@ inline const py::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
         snk_dyn_Tokenizer_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Tokenizer>(), a0_, a1_))); },
-        "Tokenizer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tokenizer>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Tokenizer>(), a0_, a1_))); }, "Tokenizer.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Tokenizer>};
 inline const bool snk_dyn_Tokenizer_registered_ = py::dyn::register_class(&snk_dyn_Tokenizer_);
 
 }  // namespace snk::re::_parser

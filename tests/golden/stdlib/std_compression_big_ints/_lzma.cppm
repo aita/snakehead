@@ -350,8 +350,8 @@ inline const py::dyn::ClassTable snk_dyn_LZMACompressor_{&LZMACompressor::descri
         : py::dyn::to_union<Optional<list<Any>>>(a[3], "list[Any] | None"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<LZMACompressor>(), a0_, a1_, a2_, a3_))); }, "LZMACompressor.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<LZMACompressor>};
+        py::init_rooted(py::make<LZMACompressor>(), a0_, a1_, a2_, a3_))); },
+        "LZMACompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMACompressor>};
 inline const bool snk_dyn_LZMACompressor_registered_ =
         py::dyn::register_class(&snk_dyn_LZMACompressor_);
 
@@ -418,8 +418,8 @@ inline const py::dyn::ClassTable snk_dyn_LZMADecompressor_{&LZMADecompressor::de
         : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<LZMADecompressor>(), a0_, a1_, a2_))); }, "LZMADecompressor.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<LZMADecompressor>};
+        py::init_rooted(py::make<LZMADecompressor>(), a0_, a1_, a2_))); },
+        "LZMADecompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMADecompressor>};
 inline const bool snk_dyn_LZMADecompressor_registered_ =
         py::dyn::register_class(&snk_dyn_LZMADecompressor_);
 

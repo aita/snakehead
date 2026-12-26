@@ -86,7 +86,7 @@ inline const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_f
         [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Same>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_))); },
         "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
 inline const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
 

@@ -129,8 +129,8 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         snk_dyn_Box_methods_, 1, snk_dyn_Box_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Box>()))); }, "Box.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Box>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
@@ -144,8 +144,8 @@ inline const py::dyn::Field snk_dyn_Loud_attrs_[] = {
 inline const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_Loud_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Loud>()))); }, "Box.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Loud>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Loud>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Loud>};
 inline const bool snk_dyn_Loud_registered_ = py::dyn::register_class(&snk_dyn_Loud_);
 
 }  // namespace snk::box

@@ -214,14 +214,14 @@ g 214
 215 69 class Holder:
 g 217
 218 69 class Holder:
-g 320
-321 69 class Holder:
-g 376
-377 69 class Holder:
-g 448
-449 69 class Holder:
-g 452
-453 69 class Holder:
+g 321
+322 69 class Holder:
+g 377
+378 69 class Holder:
+g 449
+450 69 class Holder:
+g 453
+454 69 class Holder:
 file dyntyped.impl.cpp dyntyped.py
 28 14 def __init__(self, n: int) -> None:
 30 15 self.n = n

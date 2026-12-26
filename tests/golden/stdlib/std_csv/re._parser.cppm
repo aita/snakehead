@@ -208,8 +208,9 @@ inline const py::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
         snk_dyn_Tokenizer_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Tokenizer>(), a0_, a1_))); },
-        "Tokenizer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tokenizer>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Tokenizer>(), a0_, a1_))); }, "Tokenizer.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Tokenizer>};
 inline const bool snk_dyn_Tokenizer_registered_ = py::dyn::register_class(&snk_dyn_Tokenizer_);
 
 }  // namespace snk::re::_parser

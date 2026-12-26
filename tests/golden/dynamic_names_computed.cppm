@@ -88,7 +88,7 @@ inline const py::dyn::ClassTable snk_dyn_Board_{&Board::descriptor, snk_dyn_Boar
         snk_dyn_Board_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Board*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Board>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Board>()))); },
         "Board.__init__", 0, nullptr, 0, &py::dyn::clone_object<Board>};
 inline const bool snk_dyn_Board_registered_ = py::dyn::register_class(&snk_dyn_Board_);
 

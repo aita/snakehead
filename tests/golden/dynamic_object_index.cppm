@@ -109,8 +109,8 @@ inline const py::dyn::ClassTable snk_dyn_At_{&At::descriptor, snk_dyn_At_fields_
         [](Object* o) -> Any* { return &static_cast<At*>(o)->dyn_attrs_; }, snk_dyn_At_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<At>(), a0_))); }, "At.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<At>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<At>(), a0_))); },
+        "At.__init__", 0, nullptr, 0, &py::dyn::clone_object<At>};
 inline const bool snk_dyn_At_registered_ = py::dyn::register_class(&snk_dyn_At_);
 
 }  // namespace snk::dynamic_object_index

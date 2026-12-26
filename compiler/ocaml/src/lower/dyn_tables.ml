@@ -259,7 +259,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.mapi (fun i (x : string) -> if String.starts_with ~prefix:"a[" x then x else Printf.sprintf "a%d_" i) (List.filter_map Fun.id cargs)) in
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
                 Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt f.fname given)) c.fields))
-          else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
+          else if init_two_phase c then
+            (* (nothing but the call holds the object while its __init__ runs: Lexpr.ctor_call) *)
+            Printf.sprintf "%s(snakehead::make<%s>()%s)" (if Shadow.enabled () then "snakehead::init_rooted" else "snakehead::init") cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
     let clone =

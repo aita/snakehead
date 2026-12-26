@@ -102,8 +102,8 @@ inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 1
         snk_dyn_T_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<T>()))); }, "T.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<T>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>()))); },
+        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_typed_list_raises

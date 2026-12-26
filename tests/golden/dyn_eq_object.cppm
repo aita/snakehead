@@ -126,7 +126,7 @@ inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Name
         [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, snk_dyn_Named_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Named>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>(), a0_))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
 inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
 
@@ -145,7 +145,7 @@ inline const py::dyn::ClassTable snk_dyn_Louder_{&Louder::descriptor, nullptr, 0
         snk_dyn_Louder_methods_, 2, nullptr, 0, nullptr, snk_dyn_Louder_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Louder>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Louder>(), a0_))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Louder>};
 inline const bool snk_dyn_Louder_registered_ = py::dyn::register_class(&snk_dyn_Louder_);
 

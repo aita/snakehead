@@ -218,7 +218,7 @@ inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_f
         snk_dyn_Node_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Node>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0]))); },
         "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
@@ -242,7 +242,7 @@ inline const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Ho
         snk_dyn_Holder_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Holder>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
 inline const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 

@@ -402,8 +402,8 @@ inline const py::dyn::ClassTable snk_dyn_Compress_p_{&Compress_::descriptor,
         snk_dyn_Compress_p_fields_, 1, snk_dyn_Compress_p_methods_, 6, nullptr, 0, nullptr,
         snk_dyn_Compress_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Compress_>(), a[0]))); },
-        "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Compress_>(), a[0])));
+        }, "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};
 inline const bool snk_dyn_Compress_p_registered_ = py::dyn::register_class(&snk_dyn_Compress_p_);
 
 // the names of class _Decompress for dynamic code (snakehead::dyn::ClassTable)
@@ -470,8 +470,9 @@ inline const py::dyn::ClassTable snk_dyn_Decompress_p_{&Decompress_::descriptor,
         snk_dyn_Decompress_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_bytes(a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Decompress_>(), a[0], a1_))); },
-        "_Decompress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Decompress_>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Decompress_>(), a[0], a1_))); }, "_Decompress.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Decompress_>};
 inline const bool snk_dyn_Decompress_p_registered_ =
         py::dyn::register_class(&snk_dyn_Decompress_p_);
 
@@ -526,8 +527,8 @@ inline const py::dyn::ClassTable snk_dyn_ZlibDecompressor_p_{&ZlibDecompressor_:
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bytes>(py::bytes_literal<"">())
         : py::dyn::to_bytes(a[1])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<ZlibDecompressor_>(), a0_, a1_))); }, "_ZlibDecompressor.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<ZlibDecompressor_>};
+        py::init_rooted(py::make<ZlibDecompressor_>(), a0_, a1_))); }, "_ZlibDecompressor.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<ZlibDecompressor_>};
 inline const bool snk_dyn_ZlibDecompressor_p_registered_ =
         py::dyn::register_class(&snk_dyn_ZlibDecompressor_p_);
 

@@ -72,8 +72,8 @@ inline const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_f
         snk_dyn_Cell_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Cell>()))); }, "Cell.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Cell>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>()))); },
+        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
 inline const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
 
 }  // namespace snk::threads_setattr_names

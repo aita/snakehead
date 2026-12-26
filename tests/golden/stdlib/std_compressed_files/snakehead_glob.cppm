@@ -279,8 +279,8 @@ inline const py::dyn::ClassTable snk_dyn_Globber_{&Globber::descriptor, snk_dyn_
         const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
         const auto a3_ = py::dyn::to_bool(a[3]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Globber>(), a0_, a1_, a2_, a3_))); }, "Globber.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Globber>};
+        py::init_rooted(py::make<Globber>(), a0_, a1_, a2_, a3_))); }, "Globber.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Globber>};
 inline const bool snk_dyn_Globber_registered_ = py::dyn::register_class(&snk_dyn_Globber_);
 
 }  // namespace snk::snakehead_glob

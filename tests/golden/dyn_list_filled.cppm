@@ -82,7 +82,7 @@ inline const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_
         snk_dyn_Counter_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Counter>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Counter>()))); },
         "Counter.__init__", 0, nullptr, 0, &py::dyn::clone_object<Counter>};
 inline const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn_Counter_);
 

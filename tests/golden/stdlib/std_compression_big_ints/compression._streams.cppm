@@ -387,8 +387,8 @@ inline const py::dyn::ClassTable snk_dyn_DecompressReader_{&DecompressReader::de
          const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
         const auto a1_ = py::dyn::to_object<Decoder>(a[1], false); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<DecompressReader>(), a0_, a1_))); }, "DecompressReader.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<DecompressReader>};
+        py::init_rooted(py::make<DecompressReader>(), a0_, a1_))); }, "DecompressReader.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<DecompressReader>};
 inline const bool snk_dyn_DecompressReader_registered_ =
         py::dyn::register_class(&snk_dyn_DecompressReader_);
 
@@ -523,8 +523,9 @@ inline const py::dyn::ClassTable snk_dyn_CompressedFile_{&CompressedFile::descri
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<CompressedFile>(), a0_, a1_)));
-        }, "CompressedFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<CompressedFile>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<CompressedFile>(), a0_, a1_))); }, "CompressedFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<CompressedFile>};
 inline const bool snk_dyn_CompressedFile_registered_ =
         py::dyn::register_class(&snk_dyn_CompressedFile_);
 

@@ -223,7 +223,7 @@ inline const py::dyn::ClassTable snk_dyn_Guard_{&Guard::descriptor, snk_dyn_Guar
         snk_dyn_Guard_methods_, 3, nullptr, 0, nullptr, snk_dyn_Guard_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Guard>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Guard>(), a0_))); },
         "Guard.__init__", 0, nullptr, 0, &py::dyn::clone_object<Guard>};
 inline const bool snk_dyn_Guard_registered_ = py::dyn::register_class(&snk_dyn_Guard_);
 
@@ -271,8 +271,9 @@ inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fiel
         : py::dyn::given<py::dyn::Given::Keep>(a[3],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Bag>(), a0_, a1_, a2_, a3_)));
-        }, "Bag.__init__", 3, snk_dyn_Bag_data_, 4, &py::dyn::clone_object<Bag>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Bag>(), a0_, a1_, a2_, a3_))); }, "Bag.__init__", 3,
+        snk_dyn_Bag_data_, 4, &py::dyn::clone_object<Bag>};
 inline const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
@@ -323,8 +324,8 @@ inline const py::dyn::Method snk_dyn_Box_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 4,
         snk_dyn_Box_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Box>()))); }, "Box.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Box>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
@@ -385,7 +386,7 @@ inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_f
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Node*>(nullptr)
         : py::dyn::to_object<Node>(a[1], true)); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Node>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a1_))); },
         "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
@@ -432,8 +433,8 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 3
         : py::dyn::given<py::dyn::Given::Keep>(a[2],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<D>(), a0_, a1_, a2_))); },
-        "D.__init__", 3, snk_dyn_D_data_, 3, &py::dyn::clone_object<D>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_, a1_, a2_)));
+        }, "D.__init__", 3, snk_dyn_D_data_, 3, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)
@@ -457,7 +458,7 @@ inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Sq
         snk_dyn_Square_methods_, 2, nullptr, 0, nullptr, snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
 inline const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
 

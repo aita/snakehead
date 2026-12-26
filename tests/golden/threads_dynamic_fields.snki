@@ -14,4 +14,4 @@ def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError,
 def main() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface e985822a99209b2eede330f0aa993846
+cpp-interface 081bc00c481369ca73ec45cf774c22b3

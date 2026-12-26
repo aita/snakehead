@@ -179,7 +179,7 @@ inline const py::dyn::ClassTable snk_dyn_Tool_{&Tool::descriptor, snk_dyn_Tool_f
         snk_dyn_Tool_methods_, 11, snk_dyn_Tool_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Tool*>(o)->dyn_attrs_; }, snk_dyn_Tool_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Tool>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tool>(), a[0]))); },
         "Tool.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tool>};
 inline const bool snk_dyn_Tool_registered_ = py::dyn::register_class(&snk_dyn_Tool_);
 
@@ -193,7 +193,7 @@ inline const py::dyn::Param snk_dyn_Sub_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1,
         nullptr, 0, nullptr, snk_dyn_Sub_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Sub>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sub>(), a[0]))); },
         "Tool.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 

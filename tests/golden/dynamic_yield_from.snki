@@ -21,4 +21,4 @@ def catches(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError,
 def bad() -> Iterator[int]: generator; may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError, StopIteration; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError, StopIteration; may allocate
-cpp-interface 9179fb5579ab1e6c28edef2e0443acea
+cpp-interface 56f61cd311f3f1f3120f4b5ec405b8c3

@@ -369,8 +369,8 @@ inline const py::dyn::ClassTable snk_dyn_LogRecord_{&LogRecord::descriptor,
         const auto a1_ = py::dyn::to_int(a[1]); const auto a4_ = py::dyn::to_str(a[4]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<LogRecord>(), a0_, a1_, a[2], a[3], a4_))); }, "LogRecord.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<LogRecord>};
+        py::init_rooted(py::make<LogRecord>(), a0_, a1_, a[2], a[3], a4_))); },
+        "LogRecord.__init__", 0, nullptr, 0, &py::dyn::clone_object<LogRecord>};
 inline const bool snk_dyn_LogRecord_registered_ = py::dyn::register_class(&snk_dyn_LogRecord_);
 
 // the names of class Formatter for dynamic code (snakehead::dyn::ClassTable)
@@ -424,8 +424,9 @@ inline const py::dyn::ClassTable snk_dyn_Formatter_{&Formatter::descriptor,
         : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("%") : py::dyn::to_str(a[2]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Formatter>(), a0_, a1_, a2_)));
-        }, "Formatter.__init__", 0, nullptr, 0, &py::dyn::clone_object<Formatter>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Formatter>(), a0_, a1_, a2_))); }, "Formatter.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Formatter>};
 inline const bool snk_dyn_Formatter_registered_ = py::dyn::register_class(&snk_dyn_Formatter_);
 
 // the names of class Handler for dynamic code (snakehead::dyn::ClassTable)
@@ -474,7 +475,7 @@ inline const py::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Handler>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Handler>(), a0_))); },
         "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<Handler>};
 inline const bool snk_dyn_Handler_registered_ = py::dyn::register_class(&snk_dyn_Handler_);
 
@@ -502,8 +503,8 @@ inline const py::dyn::ClassTable snk_dyn_StreamHandler_{&StreamHandler::descript
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<StreamHandler>(), a0_))); },
-        "StreamHandler.__init__", 0, nullptr, 0, &py::dyn::clone_object<StreamHandler>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<StreamHandler>(), a0_)));
+        }, "StreamHandler.__init__", 0, nullptr, 0, &py::dyn::clone_object<StreamHandler>};
 inline const bool snk_dyn_StreamHandler_registered_ =
         py::dyn::register_class(&snk_dyn_StreamHandler_);
 
@@ -525,8 +526,8 @@ inline const py::dyn::ClassTable snk_dyn_NullHandler_{&NullHandler::descriptor, 
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<NullHandler>(), a0_))); },
-        "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<NullHandler>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<NullHandler>(), a0_)));
+        }, "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<NullHandler>};
 inline const bool snk_dyn_NullHandler_registered_ = py::dyn::register_class(&snk_dyn_NullHandler_);
 
 // the names of class Logger for dynamic code (snakehead::dyn::ClassTable)
@@ -662,8 +663,8 @@ inline const py::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Lo
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Any>(logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Logger>(), a0_, a1_))); },
-        "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Logger>(), a0_, a1_)));
+        }, "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
 inline const bool snk_dyn_Logger_registered_ = py::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::logging

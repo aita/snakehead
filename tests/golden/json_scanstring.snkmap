@@ -2,36 +2,36 @@ snakehead-sourcemap 1
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 193
-194 56 class Scanner:
-g 197
-198 56 class Scanner:
-g 201
-202 56 class Scanner:
-g 205
-206 56 class Scanner:
-g 210
-211 56 class Scanner:
-g 214
-215 56 class Scanner:
-g 219
-220 56 class Scanner:
-g 223
-224 56 class Scanner:
-g 227
-228 56 class Scanner:
-g 231
-232 56 class Scanner:
-g 236
-237 56 class Scanner:
-g 241
-242 56 class Scanner:
-g 246
-247 56 class Scanner:
-g 250
-251 56 class Scanner:
-g 254
-255 56 class Scanner:
+g 194
+195 56 class Scanner:
+g 198
+199 56 class Scanner:
+g 202
+203 56 class Scanner:
+g 206
+207 56 class Scanner:
+g 211
+212 56 class Scanner:
+g 215
+216 56 class Scanner:
+g 220
+221 56 class Scanner:
+g 224
+225 56 class Scanner:
+g 228
+229 56 class Scanner:
+g 232
+233 56 class Scanner:
+g 237
+238 56 class Scanner:
+g 242
+243 56 class Scanner:
+g 247
+248 56 class Scanner:
+g 251
+252 56 class Scanner:
+g 255
+256 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
 39 40 def __init__(self, msg: str, pos: int) -> None:
 43 41 super().__init__(msg)

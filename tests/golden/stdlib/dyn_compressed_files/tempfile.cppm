@@ -655,8 +655,8 @@ inline const py::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn
         1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Doomed_>(), a0_, a1_))); },
-        "_Doomed.__init__", 0, nullptr, 0, &py::dyn::clone_object<Doomed_>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Doomed_>(), a0_, a1_)));
+        }, "_Doomed.__init__", 0, nullptr, 0, &py::dyn::clone_object<Doomed_>};
 inline const bool snk_dyn_Doomed_p_registered_ = py::dyn::register_class(&snk_dyn_Doomed_p_);
 
 // the names of class TemporaryDirectory for dynamic code (snakehead::dyn::ClassTable)

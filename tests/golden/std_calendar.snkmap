@@ -1661,84 +1661,84 @@ file calendar.cppm ../../stdlib/calendar.py
 821 439 headers = (header for k in months)
 g 1027
 1028 439 headers = (header for k in months)
-g 1050
-1051 439 headers = (header for k in months)
-g 1074
-1075 439 headers = (header for k in months)
-g 1077
-1078 439 headers = (header for k in months)
-g 1080
-1081 439 headers = (header for k in months)
-g 1083
-1084 439 headers = (header for k in months)
-g 1122
-1123 439 headers = (header for k in months)
-g 1126
-1127 439 headers = (header for k in months)
-g 1129
-1130 439 headers = (header for k in months)
-g 1133
-1134 439 headers = (header for k in months)
-g 1136
-1137 439 headers = (header for k in months)
-g 1141
-1142 439 headers = (header for k in months)
-g 1144
-1145 439 headers = (header for k in months)
-g 1149
-1150 439 headers = (header for k in months)
-g 1154
-1155 439 headers = (header for k in months)
-g 1159
-1160 439 headers = (header for k in months)
-g 1164
-1165 439 headers = (header for k in months)
-g 1169
-1170 439 headers = (header for k in months)
-g 1174
-1175 439 headers = (header for k in months)
-g 1179
-1180 439 headers = (header for k in months)
-g 1185
-1186 439 headers = (header for k in months)
-g 1191
-1192 439 headers = (header for k in months)
-g 1231
-1232 439 headers = (header for k in months)
-g 1235
-1236 439 headers = (header for k in months)
-g 1240
-1241 439 headers = (header for k in months)
-g 1244
-1245 439 headers = (header for k in months)
-g 1249
-1250 439 headers = (header for k in months)
-g 1253
-1254 439 headers = (header for k in months)
-g 1260
-1261 439 headers = (header for k in months)
-g 1267
-1268 439 headers = (header for k in months)
-g 1274
-1275 439 headers = (header for k in months)
-g 1283
-1284 439 headers = (header for k in months)
-g 1318
-1319 439 headers = (header for k in months)
-g 1323
-1324 439 headers = (header for k in months)
-g 1326
-1327 439 headers = (header for k in months)
-g 1330
-1331 439 headers = (header for k in months)
-g 1333
-1334 439 headers = (header for k in months)
-g 1339
-1340 439 headers = (header for k in months)
-g 1345
-1346 439 headers = (header for k in months)
-g 1351
-1352 439 headers = (header for k in months)
+g 1051
+1052 439 headers = (header for k in months)
+g 1075
+1076 439 headers = (header for k in months)
+g 1078
+1079 439 headers = (header for k in months)
+g 1081
+1082 439 headers = (header for k in months)
+g 1084
+1085 439 headers = (header for k in months)
+g 1123
+1124 439 headers = (header for k in months)
+g 1127
+1128 439 headers = (header for k in months)
+g 1130
+1131 439 headers = (header for k in months)
+g 1134
+1135 439 headers = (header for k in months)
+g 1137
+1138 439 headers = (header for k in months)
+g 1142
+1143 439 headers = (header for k in months)
+g 1145
+1146 439 headers = (header for k in months)
+g 1150
+1151 439 headers = (header for k in months)
+g 1155
+1156 439 headers = (header for k in months)
+g 1160
+1161 439 headers = (header for k in months)
+g 1165
+1166 439 headers = (header for k in months)
+g 1170
+1171 439 headers = (header for k in months)
+g 1175
+1176 439 headers = (header for k in months)
+g 1180
+1181 439 headers = (header for k in months)
+g 1186
+1187 439 headers = (header for k in months)
+g 1192
+1193 439 headers = (header for k in months)
+g 1232
+1233 439 headers = (header for k in months)
+g 1236
+1237 439 headers = (header for k in months)
+g 1241
+1242 439 headers = (header for k in months)
+g 1245
+1246 439 headers = (header for k in months)
+g 1250
+1251 439 headers = (header for k in months)
+g 1254
+1255 439 headers = (header for k in months)
+g 1261
+1262 439 headers = (header for k in months)
+g 1268
+1269 439 headers = (header for k in months)
+g 1275
+1276 439 headers = (header for k in months)
+g 1284
+1285 439 headers = (header for k in months)
+g 1319
+1320 439 headers = (header for k in months)
+g 1324
+1325 439 headers = (header for k in months)
+g 1327
+1328 439 headers = (header for k in months)
+g 1331
+1332 439 headers = (header for k in months)
+g 1334
+1335 439 headers = (header for k in months)
+g 1340
+1341 439 headers = (header for k in months)
+g 1346
+1347 439 headers = (header for k in months)
+g 1352
+1353 439 headers = (header for k in months)
 file calendar.impl.cpp ../../stdlib/calendar.py
 49 43 def __init__(self, month: int) -> None:
 53 44 super().__init__(month)

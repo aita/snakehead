@@ -153,8 +153,8 @@ inline const py::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_f
         snk_dyn_Bad2_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Bad2>()))); }, "Bad2.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Bad2>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bad2>()))); },
+        "Bad2.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bad2>};
 inline const bool snk_dyn_Bad2_registered_ = py::dyn::register_class(&snk_dyn_Bad2_);
 
 }  // namespace snk::dynamic_slices_raise
