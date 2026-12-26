@@ -1,79 +1,75 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-44 87 def _log(x: float, /) -> float: ...
-56 90 def _ln(x: int | float) -> float:
-59 93 if isinstance(x, int):
-61 94 return _log_int(x, 0)
-66 95 return _log(x)
-72 99 def _log2(x: float, /) -> float: ...
-82 103 def _log10(x: float, /) -> float: ...
-93 106 def _log_by(x: float, which: int) -> float:
-97 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-121 111 def _log_int(x: int, which: int) -> float:
-124 114 if x <= 0:
-126 115 raise ValueError("expected a positive input")
-129 116 e = _bit_length(x)
-130 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+48 87 def _log(x: float, /) -> float: ...
+60 90 def _ln(x: int | float) -> float:
+64 93 if isinstance(x, int):
+66 94 return _log_int(x, 0)
+70 95 return _log(x)
+75 99 def _log2(x: float, /) -> float: ...
+85 103 def _log10(x: float, /) -> float: ...
+96 106 def _log_by(x: float, which: int) -> float:
+101 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+122 111 def _log_int(x: int, which: int) -> float:
+126 114 if x <= 0:
+128 115 raise ValueError("expected a positive input")
+130 116 e = _bit_length(x)
+131 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
 133 118 return _log_by(float(x), which)
-139 119 m = x >> (e - 64)
-140 120 if m << (e - 64) != x:
-141 121 m |= 1   # (what is cut off, for the rounding of float(m))
-144 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-168 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-172 144 if base is None:
-174 145 return _ln(x)
-179 146 return _ln(x) / _ln(base)
-191 153 def log2(x: int | float, /) -> float:
-194 155 if isinstance(x, int):
-196 156 return _log_int(x, 1)
-201 157 return _log2(x)
-208 164 def log10(x: int | float, /) -> float:
-211 166 if isinstance(x, int):
-213 167 return _log_int(x, 2)
-218 168 return _log10(x)
-229 712 def _bit_length(n: int) -> int:
-231 714 return n.bit_length()
-239 46 inf: Final = float("inf")
-248 47 nan: Final = float("nan")
-255 46 inf: Final = float("inf")
+138 119 m = x >> (e - 64)
+139 120 if m << (e - 64) != x:
+140 121 m |= 1   # (what is cut off, for the rounding of float(m))
+143 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+165 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+169 144 if base is None:
+171 145 return _ln(x)
+175 146 return _ln(x) / _ln(base)
+184 153 def log2(x: int | float, /) -> float:
+188 155 if isinstance(x, int):
+190 156 return _log_int(x, 1)
+194 157 return _log2(x)
+200 164 def log10(x: int | float, /) -> float:
+204 166 if isinstance(x, int):
+206 167 return _log_int(x, 2)
+210 168 return _log10(x)
+220 712 def _bit_length(n: int) -> int:
+222 714 return n.bit_length()
+230 46 inf: Final = float("inf")
+238 47 nan: Final = float("nan")
+244 46 inf: Final = float("inf")
 file math_log_bigint.cppm math_log_bigint.py
-26 23 logs: list[Callable[[float], float]] = [math.log2, log10]
+33 23 logs: list[Callable[[float], float]] = [math.log2, log10]
 file math_log_bigint.impl.cpp math_log_bigint.py
-19 23 logs: list[Callable[[float], float]] = [math.log2, log10]
-f 20 29 23 <lambda>
-f 34 43 23 <lambda>
-48 3 import math
-59 7 for k in (1, 7, 2**53 + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309, 10**1000, 3**2000):
-78 8 print(math.log(k), math.log2(k), math.log10(k), math.log(k, 7), math.log(k, 2.5))
-108 9 print(math.log2(8.0), math.log10(1000.0), math.log2(True))
-119 10 for bad in (0, -5, -(10**400)):
-129 11 try:
-133 12 print(math.log(bad))
-l 130 140
-144 14 print("log", e)
-l 141 148
-149 11 try:
-150 15 try:
-154 16 print(math.log2(bad))
-l 151 159
-163 18 print("log2", e)
-l 160 167
-168 15 try:
-169 19 try:
-173 20 print(math.log10(bad))
-l 170 178
-182 22 print("log10", e)
-l 179 186
-187 19 try:
-191 23 logs: list[Callable[[float], float]] = [math.log2, log10]
-195 24 for f in logs:
-205 25 print(f(8.0), f(1000.0))
-218 26 try:
-222 27 print(logs[0](-1.0))
-l 219 231
-235 29 print(e)
-l 232 244
+24 23 logs: list[Callable[[float], float]] = [math.log2, log10]
+f 25 33 23 <lambda>
+f 36 44 23 <lambda>
+47 3 import math
+58 7 for k in (1, 7, 2**53 + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309, 10**1000, 3**2000):
+153 8 print(math.log(k), math.log2(k), math.log10(k), math.log(k, 7), math.log(k, 2.5))
+175 9 print(math.log2(8.0), math.log10(1000.0), math.log2(True))
+182 10 for bad in (0, -5, -(10**400)):
+196 11 try:
+198 12 print(math.log(bad))
+l 197 204
+205 14 print("log", e)
+l 205 206
+207 15 try:
+209 16 print(math.log2(bad))
+l 208 213
+214 18 print("log2", e)
+l 214 215
+216 19 try:
+218 20 print(math.log10(bad))
+l 217 222
+223 22 print("log10", e)
+l 223 224
+228 23 logs: list[Callable[[float], float]] = [math.log2, log10]
+232 24 for f in logs:
+238 25 print(f(8.0), f(1000.0))
 245 26 try:
-f 49 246 1 <module>
-249 3 import math
+247 27 print(logs[0](-1.0))
+l 246 251
+253 29 print(e)
+l 252 255
+f 48 256 1 <module>
+260 3 import math

@@ -2,13 +2,16 @@
 (* The hand-written lexer: indentation (INDENT, DEDENT, NEWLINE), implicit line
    joining inside brackets, numbers, strings with their escapes, and f-strings,
    whose replacement fields are parsed as expressions by the [parse_expr] Parse gives
-   (Parse.expr_of_string) on the same source text, so their locations are right. *)
+   (Parse.expr_of_string) on the same source text, so their locations are right. Its tokens are
+   the parser's own (Pygram.token), made by Token.make; the formatter reads them by name ([tok]). *)
 
-open Parser
+open Token
+module G = Pygram
 
 type pos = { pline : int; pcol : int }
 
-type tok = { t : token; s : pos; e : pos }
+(* A token as the formatter reads it *)
+type tok = { t : Token.t; s : pos; e : pos }
 
 (* A comment, kept as trivia for the formatter (snakehead fmt): the parser never sees it. [ctext]
    is the comment from its # to the end of the line. *)
@@ -26,37 +29,45 @@ type st = {
   mutable depth : int;
   mutable indents : (int * int) list;  (** columns: a tab to a multiple of 8, a tab as one *)
   mutable at_bol : bool;
-  mutable toks : tok list;
-  mutable last_end : pos;
+  mutable toks : G.token list;  (** the last first *)
+  mutable last_end : G.pos;
   mutable line_has_tokens : bool;
   mutable comments : comment list;  (** the comments seen, last first *)
 }
 
-let pos st = { pline = st.line; pcol = st.i - st.bol }
+let pos st : G.pos = { offset = 0; line = st.line; col = st.i - st.bol }
 
 let loc_of a b = { Ast.line = a.pline; col = a.pcol; end_line = b.pline; end_col = b.pcol }
+let seen (p : G.pos) = { pline = p.line; pcol = p.col }
 
-let err st start msg = raise (Diag.Error (loc_of start (pos st), msg))
+(* The tokens as the formatter reads them *)
+let named toks =
+  Array.of_list (List.map (fun (t : G.token) -> { t = Token.of_parser t; s = seen t.loc.start; e = seen t.loc.end_ }) toks)
+
+let err st (start : G.pos) msg = raise (Diag.Error (loc_of (seen start) (seen (pos st)), msg))
 
 let peek st k = if st.i + k < st.stop then st.src.[st.i + k] else '\000'
 
 let emit st t s =
   let e = pos st in
-  st.toks <- { t; s; e } :: st.toks;
+  st.toks <- Token.make t { G.start = s; end_ = e } :: st.toks;
   st.last_end <- e;
   st.line_has_tokens <- true
 
-let emit_synthetic st t = st.toks <- { t; s = st.last_end; e = st.last_end } :: st.toks
+let emit_synthetic st t = st.toks <- Token.make t { G.start = st.last_end; end_ = st.last_end } :: st.toks
 
-let keywords =
-  [ ("False", FALSE); ("None", NONE); ("True", TRUE); ("and", AND); ("as", AS);
-    ("assert", ASSERT); ("async", ASYNC); ("await", AWAIT); ("break", BREAK);
-    ("class", CLASS); ("continue", CONTINUE); ("def", DEF); ("del", DEL); ("elif", ELIF);
-    ("else", ELSE); ("except", EXCEPT); ("finally", FINALLY); ("for", FOR); ("from", FROM);
-    ("global", GLOBAL); ("if", IF); ("import", IMPORT); ("in", IN); ("is", IS);
-    ("lambda", LAMBDA); ("nonlocal", NONLOCAL); ("not", NOT); ("or", OR); ("pass", PASS);
-    ("raise", RAISE); ("return", RETURN); ("try", TRY); ("while", WHILE); ("with", WITH);
-    ("yield", YIELD) ]
+(* A word: a keyword, or a name *)
+let word_token = function
+  | "False" -> FALSE | "None" -> NONE | "True" -> TRUE | "and" -> AND | "as" -> AS | "assert" -> ASSERT
+  | "async" -> ASYNC | "await" -> AWAIT | "break" -> BREAK | "class" -> CLASS | "continue" -> CONTINUE
+  | "def" -> DEF | "del" -> DEL | "elif" -> ELIF | "else" -> ELSE | "except" -> EXCEPT | "finally" -> FINALLY
+  | "for" -> FOR | "from" -> FROM | "global" -> GLOBAL | "if" -> IF | "import" -> IMPORT | "in" -> IN
+  | "is" -> IS | "lambda" -> LAMBDA | "nonlocal" -> NONLOCAL | "not" -> NOT | "or" -> OR | "pass" -> PASS
+  | "raise" -> RAISE | "return" -> RETURN | "try" -> TRY | "while" -> WHILE | "with" -> WITH
+  | "yield" -> YIELD
+  | word -> NAME word
+
+let is_keyword word = match word_token word with NAME _ -> false | _ -> true
 
 let is_ident_start c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '_' || Char.code c >= 0x80
 let is_ident_char c = is_ident_start c || (c >= '0' && c <= '9')
@@ -420,7 +431,7 @@ let field_extent src ~start ~stop qt ~raw =
   let expr_stop = ref start in
   let parse_expr _ a b _ _ = if a = start then expr_stop := b; fconst "" in
   let st = { src; stop; expr_mode = false; parse_expr; i = start; line = 1; bol = 0; depth = 0; indents = [ (0, 0) ];
-             at_bol = false; toks = []; last_end = { pline = 1; pcol = 0 }; line_has_tokens = false; comments = [] } in
+             at_bol = false; toks = []; last_end = { offset = 0; line = 1; col = 0 }; line_has_tokens = false; comments = [] } in
   ignore (replacement_field st (pos st) qt ~raw);
   (!expr_stop, st.i)
 
@@ -432,34 +443,44 @@ let read_fstring st start ~raw =
 
 (* -- operators -------------------------------------------------------------------- *)
 
-let operators =
-  [ ("**=", AUGASSIGN Ast.Pow); ("//=", AUGASSIGN Ast.FloorDiv); (">>=", AUGASSIGN Ast.RShift);
-    ("<<=", AUGASSIGN Ast.LShift); ("...", ELLIPSIS); ("**", DSTAR); ("//", DSLASH);
-    (">>", RSHIFT); ("<<", LSHIFT); ("<=", LESSEQ); (">=", GREATEREQ); ("==", EQEQ);
-    ("!=", NOTEQ); ("->", ARROW); (":=", COLONEQUAL); ("+=", AUGASSIGN Ast.Add);
-    ("-=", AUGASSIGN Ast.Sub); ("*=", AUGASSIGN Ast.Mult); ("/=", AUGASSIGN Ast.Div);
-    ("%=", AUGASSIGN Ast.Mod); ("&=", AUGASSIGN Ast.BitAnd); ("|=", AUGASSIGN Ast.BitOr);
-    ("^=", AUGASSIGN Ast.BitXor); ("@=", AUGASSIGN Ast.MatMult); ("+", PLUS); ("-", MINUS);
-    ("*", STAR); ("/", SLASH); ("%", PERCENT); ("&", AMPER); ("|", VBAR); ("^", CIRCUMFLEX);
-    ("~", TILDE); ("<", LESS); (">", GREATER); ("(", LPAR); (")", RPAR); ("[", LSQB);
-    ("]", RSQB); ("{", LBRACE); ("}", RBRACE); (",", COMMA); (":", COLON); (";", SEMI);
-    (".", DOT); ("=", EQUAL); ("@", AT) ]
+(* The operator that starts with these characters (\000: the end of what is read), the longest, and its length *)
+let operator c c2 c3 =
+  let assign op one = if c2 = '=' then (AUGASSIGN op, 2) else (one, 1) in
+  let twice op2 two op one =
+    if c2 = c then (if c3 = '=' then (AUGASSIGN op2, 3) else (two, 2)) else assign op one in
+  match c with
+  | '(' -> (LPAR, 1) | ')' -> (RPAR, 1) | '[' -> (LSQB, 1) | ']' -> (RSQB, 1) | '{' -> (LBRACE, 1) | '}' -> (RBRACE, 1)
+  | ',' -> (COMMA, 1) | ';' -> (SEMI, 1) | '~' -> (TILDE, 1)
+  | '.' -> if c2 = '.' && c3 = '.' then (ELLIPSIS, 3) else (DOT, 1)
+  | ':' -> if c2 = '=' then (COLONEQUAL, 2) else (COLON, 1)
+  | '=' -> if c2 = '=' then (EQEQ, 2) else (EQUAL, 1)
+  | '-' when c2 = '>' -> (ARROW, 2)
+  | '!' when c2 = '=' -> (NOTEQ, 2)
+  | '<' when c2 = '=' -> (LESSEQ, 2)
+  | '>' when c2 = '=' -> (GREATEREQ, 2)
+  | '<' -> if c2 <> '<' then (LESS, 1) else if c3 = '=' then (AUGASSIGN Ast.LShift, 3) else (LSHIFT, 2)
+  | '>' -> if c2 <> '>' then (GREATER, 1) else if c3 = '=' then (AUGASSIGN Ast.RShift, 3) else (RSHIFT, 2)
+  | '*' -> twice Ast.Pow DSTAR Ast.Mult STAR
+  | '/' -> twice Ast.FloorDiv DSLASH Ast.Div SLASH
+  | '+' -> assign Ast.Add PLUS
+  | '-' -> assign Ast.Sub MINUS
+  | '%' -> assign Ast.Mod PERCENT
+  | '&' -> assign Ast.BitAnd AMPER
+  | '|' -> assign Ast.BitOr VBAR
+  | '^' -> assign Ast.BitXor CIRCUMFLEX
+  | '@' -> assign Ast.MatMult AT
+  | _ -> (EOF, 0)
 
 let read_operator st =
   let start = pos st in
-  let matches (s, _) =
-    let n = String.length s in
-    st.i + n <= st.stop && String.sub st.src st.i n = s
-  in
-  match List.find_opt matches operators with
-  | None -> err st start (Printf.sprintf "invalid character %C" (peek st 0))
-  | Some (s, t) ->
-    st.i <- st.i + String.length s;
-    (match t with
-     | LPAR | LSQB | LBRACE -> st.depth <- st.depth + 1
-     | RPAR | RSQB | RBRACE -> st.depth <- max 0 (st.depth - 1)
-     | _ -> ());
-    emit st t start
+  let t, n = operator (peek st 0) (peek st 1) (peek st 2) in
+  if n = 0 then err st start (Printf.sprintf "invalid character %C" (peek st 0));
+  st.i <- st.i + n;
+  (match t with
+   | LPAR | LSQB | LBRACE -> st.depth <- st.depth + 1
+   | RPAR | RSQB | RBRACE -> st.depth <- max 0 (st.depth - 1)
+   | _ -> ());
+  emit st t start
 
 (* -- the main loop ---------------------------------------------------------------- *)
 
@@ -535,7 +556,7 @@ let rec scan st =
        while st.i < st.stop && newline_at st = None do st.i <- st.i + 1 done;
        let text = String.sub st.src i0 (st.i - i0) in
        type_comment st start text;
-       st.comments <- { cs = start; ce = pos st; ctext = text } :: st.comments
+       st.comments <- { cs = seen start; ce = seen (pos st); ctext = text } :: st.comments
      | '\\' when newline_at { st with i = st.i + 1 } <> None ->
        st.i <- st.i + 1;
        (match newline_at st with Some n -> consume_newline st n | None -> ())
@@ -555,7 +576,7 @@ let rec scan st =
        let word = String.sub st.src i0 (st.i - i0) in
        if String.exists (fun c -> Char.code c >= 0x80) word then
          err st start "non-ASCII identifiers are not supported";
-       let emit_word () = emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start in
+       let emit_word () = emit st (word_token word) start in
        let q = peek st 0 in
        if (q = '\'' || q = '"') && String.length word <= 2 then begin
          match String.lowercase_ascii word with
@@ -575,7 +596,16 @@ let rec scan st =
 let make ~parse_expr src ~start ~stop ~line ~bol ~expr_mode =
   { src; stop; expr_mode; parse_expr; i = start; line; bol; depth = (if expr_mode then 1 else 0);
     indents = [ (0, 0) ]; at_bol = not expr_mode; toks = [];
-    last_end = { pline = line; pcol = start - bol }; line_has_tokens = false; comments = [] }
+    last_end = { offset = 0; line; col = start - bol }; line_has_tokens = false; comments = [] }
+
+(* What cannot follow `match` or `case` where it heads a statement, by the token's number *)
+let not_headed =
+  let a = Array.make (Array.length Token.by_number) false in
+  List.iter (fun t -> a.(Token.number t) <- true)
+    [ COLON; EQUAL; AUGASSIGN Ast.Add; DOT; COMMA; RPAR; RSQB; RBRACE; SEMI; NEWLINE; EOF; IF; ELSE; AND; OR; IN; IS; AS;
+      COLONEQUAL; VBAR; AMPER; CIRCUMFLEX; LSHIFT; RSHIFT; SLASH; DSLASH; PERCENT; AT; LESS; GREATER; LESSEQ; GREATEREQ;
+      EQEQ; NOTEQ; ARROW ];
+  a
 
 let rec finish st =
   if not st.expr_mode then begin
@@ -583,43 +613,47 @@ let rec finish st =
     List.iter (fun (n, _) -> if n > 0 then emit_synthetic st DEDENT) st.indents
   end;
   emit_synthetic st EOF;
-  soft_keywords (Array.of_list (List.rev st.toks))
+  soft_keywords st.toks
 
 (* `match` and `case` are keywords only where they head a match statement or a case clause
    (PEP 634's soft keywords): first in a statement, followed by something that can start an
    expression or a pattern, with a colon later on the line outside brackets and no `=` before
    it (`match = 1`, `match: int`, `match.x = lambda: 0` keep the names). *)
-and soft_keywords (toks : tok array) =
-  let n = Array.length toks in
-  let starts_statement i = i = 0 || (match toks.(i - 1).t with NEWLINE | INDENT | DEDENT -> true | _ -> false) in
-  let heads i =
-    i + 1 < n
-    && (match toks.(i + 1).t with
-        | COLON | EQUAL | AUGASSIGN _ | DOT | COMMA | RPAR | RSQB | RBRACE | SEMI | NEWLINE | EOF
-        | IF | ELSE | AND | OR | IN | IS | AS | COLONEQUAL | VBAR | AMPER | CIRCUMFLEX | LSHIFT | RSHIFT
-        | SLASH | DSLASH | PERCENT | AT | LESS | GREATER | LESSEQ | GREATEREQ | EQEQ | NOTEQ | ARROW -> false
-        | _ -> true)
-    &&
-    let rec scan j depth =
-      if j >= n then false
-      else
-        match toks.(j).t with
-        | NEWLINE | EOF -> false
-        | LPAR | LSQB | LBRACE -> scan (j + 1) (depth + 1)
-        | RPAR | RSQB | RBRACE -> scan (j + 1) (max 0 (depth - 1))
-        (* a match statement's colon ends its line (`match[0]: int = 1` annotates an item) *)
-        | COLON when depth = 0 && (toks.(i).t = NAME "case" || (j + 1 < n && toks.(j + 1).t = NEWLINE)) -> true
-        | (EQUAL | AUGASSIGN _) when depth = 0 -> false
-        | _ -> scan (j + 1) depth in
-    scan (i + 1) 0
-  in
-  Array.mapi (fun i (tk : tok) ->
-      match tk.t with
-      | NAME "match" when starts_statement i && heads i -> { tk with t = MATCH }
-      | NAME "case" when starts_statement i && heads i -> { tk with t = CASE }
-      (* `type Name =`, `type Name[T] =`: no two names stand side by side elsewhere *)
-      | NAME "type" when i + 2 < n && (match toks.(i + 1).t, toks.(i + 2).t with NAME _, (EQUAL | LSQB) -> true | _ -> false) -> { tk with t = TYPE }
-      | _ -> tk) toks
+and soft_keywords (last_first : G.token list) : G.token list =
+  let is k (t : G.token) = t.kind = k in
+  (* whether a colon comes later on the line, outside brackets, with no `=` before it *)
+  let rec has_colon ~case (toks : G.token list) depth =
+    match toks with
+    | [] -> false
+    | t :: rest ->
+      let k = t.kind in
+      if k = G.tok_newline || k = G.tok_eof then false
+      else if k = G.tok_lpar || k = G.tok_lsqb || k = G.tok_lbrace then has_colon ~case rest (depth + 1)
+      else if k = G.tok_rpar || k = G.tok_rsqb || k = G.tok_rbrace then has_colon ~case rest (max 0 (depth - 1))
+      (* a match statement's colon ends its line (`match[0]: int = 1` annotates an item) *)
+      else if k = G.tok_colon && depth = 0 && (case || (match rest with n :: _ -> is G.tok_newline n | [] -> false)) then true
+      else if (k = G.tok_equal || k = G.tok_augassign) && depth = 0 then false
+      else has_colon ~case rest depth in
+  let heads ~case (after : G.token list) =
+    match after with [] -> false | t :: _ -> (not not_headed.(t.kind)) && has_colon ~case after 0 in
+  let starts_statement (before : G.token list) =
+    match before with [] -> true | t :: _ -> is G.tok_newline t || is G.tok_indent t || is G.tok_dedent t in
+  let rec go (before : G.token list) (after : G.token list) =
+    match before with
+    | [] -> after
+    | t :: before ->
+      let t =
+        if not (is G.tok_name t) then t
+        else
+          match Token.of_parser t with
+          | NAME "match" when starts_statement before && heads ~case:false after -> Token.make MATCH t.loc
+          | NAME "case" when starts_statement before && heads ~case:true after -> Token.make CASE t.loc
+          (* `type Name =`, `type Name[T] =`: no two names stand side by side elsewhere *)
+          | NAME "type" when (match after with a :: b :: _ -> is G.tok_name a && (is G.tok_equal b || is G.tok_lsqb b) | _ -> false) ->
+            Token.make TYPE t.loc
+          | _ -> t in
+      go before (t :: after) in
+  go last_first []
 
 (* A source encoding other than UTF-8 (PEP 263) is not supported. *)
 let check_coding src =

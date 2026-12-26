@@ -7,7 +7,8 @@
 // Host classes with operators (vectors.hpp): + - * and unary -, the reflected forms, += on names,
 // fields, items and properties, ==, unpacking. (What lists and dicts make of == is cells.py's.)
 //
-// Under tests/corpus_test.py --stress every safe point collects: the objects made in the middle of an
+// Under tests/corpus_test.py --stress every safe point collects: the objects made in the middle of
+//         an
 // expression have to be in roots.
 #pragma once
 
@@ -24,11 +25,14 @@
 
 namespace snk::motion {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +44,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,16 +52,12 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace snk::motion
-
-namespace snk::motion {
-
 // L27: class Ship:
-struct Ship : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<vectors::Vec> pos{};
-    snakehead::member<vectors::Vec> vel{};
+struct Ship : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<vectors::Vec> pos{};
+    py::member<vectors::Vec> vel{};
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -65,58 +65,58 @@ struct Ship : snakehead::Object {
     // L32: def step(self, dt: float) -> None:
     SNK_SMALL void step(double dt);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Probe(Marker):
 // A script class deriving from a host class with operators, with none of its own.
 struct Probe : vectors::Marker {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     using snk_host_ = vectors::Marker;
 
     // L39: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L43: def shifted(self, by: Vec) -> Vec:
     SNK_SMALL vectors::Vec* shifted(vectors::Vec* by);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: class Lap(Track):
 // Its base's init() makes an object.
 struct Lap : vectors::Track {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int laps{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int laps{};
     using snk_host_ = vectors::Track;
 
     // L50: def __init__(self, laps: int) -> None:
-    SNK_SMALL void init_(snakehead::Int laps);
+    SNK_SMALL void init_(Int laps);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: class Loop(Track):
 struct Loop : vectors::Track {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     using vectors::Track::Track;   // the host class's constructors (its __init__)
     using snk_host_ = vectors::Track;
 
     // L56: def twice(self) -> Vec:
     SNK_SMALL vectors::Vec* twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L90: class Matrix:
 // A class of the script's that a host's vector does not know: v * m asks its __rmul__.
-struct Matrix : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Matrix : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double a{};
     double d{};
 
@@ -132,14 +132,14 @@ struct Matrix : snakehead::Object {
     // L103: def __rtruediv__(self, v: Vec) -> Vec:
     SNK_SMALL vectors::Vec* snk_u_ZuZurtruediv_Zu(vectors::Vec* v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def text(v: Vec) -> str:
-SNK_SMALL snakehead::str text(vectors::Vec* v);
+SNK_SMALL str text(vectors::Vec* v);
 
 // L14: def garbage(n: int) -> float:
-double garbage(snakehead::Int n);
+double garbage(Int n);
 
 // L18: def made(x: float) -> Vec:
 SNK_SMALL vectors::Vec* made(double x);

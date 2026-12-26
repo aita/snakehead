@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file int_constants_long.cppm int_constants_long.py
 file int_constants_long.impl.cpp int_constants_long.py
-20 8 def shifted() -> int:
-22 9 return 1 << 4611686018427387903
-26 12 def raised() -> int:
-28 13 return 3 ** 4611686018427387903 + (-2) ** 2305843009213693952
-33 16 def main() -> None:
-38 17 if len(sys.argv) > 5:
-39 18 print(shifted(), raised())
-42 19 print(0 << 4611686018427387903, (-1) ** 4611686018427387903, 1 ** 4611686018427387902, -5 >> 4611686018427387903)
-f 34 43 16 main
-46 22 main()
-f 47 53 1 <module>
+27 8 def shifted() -> int:
+29 9 return 1 << 4611686018427387903
+33 12 def raised() -> int:
+35 13 return 3 ** 4611686018427387903 + (-2) ** 2305843009213693952
+40 16 def main() -> None:
+44 17 if len(sys.argv) > 5:
+45 18 print(shifted(), raised())
+47 19 print(0 << 4611686018427387903, (-1) ** 4611686018427387903, 1 ** 4611686018427387902, -5 >> 4611686018427387903)
+f 41 48 16 main
+51 22 main()
+f 52 56 1 <module>

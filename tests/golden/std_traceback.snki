@@ -17,4 +17,4 @@ class Watch: heap
 def main() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
-cpp-interface 9a743e293650a01c1c4145579a978074
+cpp-interface 8f6a815ed49d20abf7115698581b141d

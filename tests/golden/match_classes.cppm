@@ -17,84 +17,90 @@ export module match_classes;
 
 import snakehead;
 
+namespace snk::match_classes {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::str;
+
+}  // namespace snk::match_classes
+
 export namespace snk::match_classes {
 
 // L8: @dataclass
 // L9: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name);
+    void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double r{};
 
     // L14: def __init__(self, r: float) -> None:
     SNK_SMALL void init_(double r);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: @dataclass
 // L20: class Rect(Shape):
 struct Rect : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double w{};
     double h{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, double w, double h);
+    void init_(str name, double w, double h);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class Square(Rect):
 struct Square : Rect {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L26: def __init__(self, side: float) -> None:
     SNK_SMALL void init_(double side);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class Pair(NamedTuple):
-struct Pair : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int left{};
-    snakehead::str right{};
+struct Pair : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int left{};
+    str right{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int left, snakehead::str right);
+    void init_(Int left, str right);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Pair* o) { return {o->left,
-                                                                                    o->right}; }
-inline std::uint64_t hash_key(const Pair* o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<Int, str> as_tuple_(const Pair* o) { return {o->left, o->right}; }
+inline std::uint64_t hash_key(const Pair* o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Pair* a,
-                      const Pair* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Pair* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L35: def pair_text(p: Pair) -> str:
-SNK_SMALL snakehead::str pair_text(Pair* p);
+SNK_SMALL str pair_text(Pair* p);
 
 // L45: def area(s: Shape) -> float:
 double area(Shape* s);
 
 // L62: def describe(x: Any) -> str:
-snakehead::str describe(snakehead::Any x);
+str describe(Any x);
 
 // L90: def main() -> None:
 void main();

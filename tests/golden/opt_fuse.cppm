@@ -16,204 +16,203 @@ export module opt_fuse;
 
 import snakehead;
 
+namespace snk::opt_fuse {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::opt_fuse
+
 export namespace snk::opt_fuse {
+
+inline constexpr const char* snk_file_ = "opt_fuse.py";
 
 // L105: @dataclass
 // L106: class Row:
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> cells{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> cells{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::Int> cells);
+    void init_(list<Int> cells);
 
     // L109: def total(self) -> int:
-    snakehead::Int total();
+    Int total();
 
     // L112: def widest(self) -> int:
-    snakehead::Int widest();
+    Int widest();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int TOTAL{};
-inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> LOG = list<str>::of_object(nullptr);
+inline Int TOTAL{};
+inline list<str> WORDS = list<str>::of_object(nullptr);
 
 // L124: def running(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct running final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct running final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<snakehead::Int> xs;
+    list<Int> xs;
     std::int64_t k = 0;
-    snakehead::Int snk_h_v_x_126_18;
-    snakehead::Int snk_h_v_x_127_17;
-    snakehead::Int snk_h_v_x_128_14;
-    snakehead::Int snk_h_sum_of_comp_126_18;
-    snakehead::Int snk_h_max_of_comp_127_17;
+    Int snk_h_v_x_126_18;
+    Int snk_h_v_x_127_17;
+    Int snk_h_v_x_128_14;
+    Int snk_h_sum_of_comp_126_18;
+    Int snk_h_max_of_comp_127_17;
     bool snk_h_seen_of_comp_127_17;
     std::int64_t snk_h_len_of_comp_128_14 = 0;
-    snakehead::Int k_from_1;
-    snakehead::Int k_to_1;
+    Int k_from_1;
+    Int k_to_1;
     std::int64_t k_a_1;
     std::int64_t k_b_1;
     bool k_cut_1;
-    snakehead::list<snakehead::Int> snk_h_v_x_126_18_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_x_126_18_it_1;
-    snakehead::list<snakehead::Int> snk_h_v_x_127_17_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_x_127_17_it_1;
-    snakehead::Int tmp_1;
-    snakehead::Int value_1;
-    snakehead::list<snakehead::Int> snk_h_v_x_128_14_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_x_128_14_it_1;
+    list<Int> snk_h_v_x_126_18_seq_1;
+    py::iterator_of<list<Int>> snk_h_v_x_126_18_it_1;
+    list<Int> snk_h_v_x_127_17_seq_1;
+    py::iterator_of<list<Int>> snk_h_v_x_127_17_it_1;
+    Int tmp_1;
+    Int value_1;
+    list<Int> snk_h_v_x_128_14_seq_1;
+    py::iterator_of<list<Int>> snk_h_v_x_128_14_it_1;
 
-    explicit running(snakehead::list<snakehead::Int> xs);
+    explicit running(list<Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def noted(x: int) -> int:
-snakehead::Int noted(snakehead::Int x);
+Int noted(Int x);
 
 // L18: def shown(what: str) -> None:
-SNK_SMALL void shown(snakehead::str what);
+SNK_SMALL void shown(str what);
 
 // L27: lambda x:
 struct lambda_closure_0 {
-    std::pair<snakehead::Int, snakehead::Int> operator()(snakehead::Int x);
+    std::pair<Int, Int> operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: def ints(xs: list[int]) -> None:
-void ints(snakehead::list<snakehead::Int> xs);
+void ints(list<Int> xs);
 
 // L33: def big(n: int) -> None:
-void big(snakehead::Int n);
+void big(Int n);
 
 // L38: def kept(n: int) -> None:
 // Large results that outlive the local the comprehension gives (which the next round assigns).
-void kept(snakehead::Int n);
+void kept(Int n);
 
 // L52: def floats(xs: list[float]) -> None:
-void floats(snakehead::list<double> xs);
+void floats(list<double> xs);
 
 // L58: def strs(xs: list[str]) -> None:
-void strs(snakehead::list<snakehead::str> xs);
+void strs(list<str> xs);
 
 // L64: def later() -> int:
-SNK_SMALL snakehead::Int later();
+SNK_SMALL Int later();
 
 // L69: def effects() -> None:
 void effects();
 
 // L93: def empty(xs: list[int]) -> None:
-void empty(snakehead::list<snakehead::Int> xs);
+void empty(list<Int> xs);
 
 // L116: def nested(rows: list[Row]) -> None:
-void nested(snakehead::list<Row*> rows);
+void nested(list<Row*> rows);
 
 // L134: def add(x: int) -> int:
 struct add_closure_1 {
-    snakehead::Cell<snakehead::Int>* total;
-    snakehead::Int operator()(snakehead::Int x);
+    py::Cell<Int>* total;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L131: def shared(xs: list[int]) -> int:
-snakehead::Int shared(snakehead::list<snakehead::Int> xs);
+Int shared(list<Int> xs);
 
-template <class T> T largest(snakehead::list<T> xs);
+template <class T> T largest(list<T> xs);
 
-template <> inline snakehead::Int largest<snakehead::Int>(snakehead::list<snakehead::Int> xs)
+template <> inline Int largest<Int>(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "opt_fuse.py", 142};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("largest", 142, Int);
+
     // L143: return max([x for x in xs])
-    snakehead::Int snk_h_max_of_comp_143_15 = 0;
-    bool snk_h_seen_of_comp_143_15 = false;
-    for (snakehead::Int snk_h_v_x_143_15 : xs) {
-        SNK_SAFEPOINT(143);
-        if (!snk_h_seen_of_comp_143_15) {
-            snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
-            snk_h_seen_of_comp_143_15 = true;
-        } else if (snk_h_max_of_comp_143_15 < snk_h_v_x_143_15) {
-            snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
+    Int max_of_comp = 0;
+    bool seen_of_comp = false;
+    for (Int x : xs) {  SNK_POLL(143);
+        if (!seen_of_comp) {
+            max_of_comp = x;
+            seen_of_comp = true;
+        } else if (max_of_comp < x) {
+            max_of_comp = x;
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_143_15);
-    if (!snk_h_seen_of_comp_143_15) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::Int>()));
-        SNK_CHECK(143);
-        snakehead::shadow::safe_point();
+            SNK_ROOTS(max_of_comp);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
     }
-    return snk_h_max_of_comp_143_15;
+    return max_of_comp;
 }
 
-template <> inline snakehead::str largest<snakehead::str>(snakehead::list<snakehead::str> xs)
+template <> inline str largest<str>(list<str> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "opt_fuse.py", 142};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("largest", 142, str);
+
     // L143: return max([x for x in xs])
-    snakehead::str snk_h_max_of_comp_143_15 = "";
-    bool snk_h_seen_of_comp_143_15 = false;
-    for (snakehead::str snk_h_v_x_143_15 : xs) {
-        SNK_SAFEPOINT(143);
-        if (!snk_h_seen_of_comp_143_15) {
-            snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
-            snk_h_seen_of_comp_143_15 = true;
-        } else if (snk_h_max_of_comp_143_15 < snk_h_v_x_143_15) {
-            snk_h_max_of_comp_143_15 = snk_h_v_x_143_15;
+    str max_of_comp = "";
+    bool seen_of_comp = false;
+    for (str x : xs) {  SNK_POLL(143);
+        if (!seen_of_comp) {
+            max_of_comp = x;
+            seen_of_comp = true;
+        } else if (max_of_comp < x) {
+            max_of_comp = x;
         }
     }
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_143_15);
-    if (!snk_h_seen_of_comp_143_15) {
-        snakehead::shadow::root<0>(snk_roots_,
-                                   snk_h_max_of_comp_143_15 = snakehead::list_max(snakehead::list<snakehead::str>()));
-        SNK_CHECK(143);
-        snakehead::shadow::safe_point();
+            SNK_ROOTS(max_of_comp);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
     }
-    return snk_h_max_of_comp_143_15;
+    return max_of_comp;
 }
 
 // L150: def named(xs: list[int]) -> None:
 // Assignment expressions: in the elements, and of the list itself.
-void named(snakehead::list<snakehead::Int> xs);
+void named(list<Int> xs);
 
 // L158: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
-    snakehead::trace(snk_h_tracer, TOTAL);
-    snakehead::trace(snk_h_tracer, WORDS);
+    py::trace(tracer, LOG);
+    py::trace(tracer, TOTAL);
+    py::trace(tracer, WORDS);
 }
 
 // opt_fuse.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (opt_fuse.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L158: def main() -> None:

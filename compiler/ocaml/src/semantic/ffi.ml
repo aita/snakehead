@@ -51,7 +51,7 @@ type cmod = {
   consts : Cdef.const list;  (** its integer constants: #define's, enumerators *)
   enums : Cdef.enum_ list;
   env : Cdef.env;  (** the cdef's names, which the C types the program writes are read with *)
-  csource : string;  (** set_source's C source *)
+  csource : string option;  (** set_source's C source; None: cffi's ABI mode, whose program opens a library with ffi.dlopen *)
   keys : (string * A.loc) list;  (** set_source's libraries=: keys of snakehead.build's ffi_library *)
   include_dirs : string list;  (** set_source's include_dirs=, absolute (against the build file's directory) *)
   sloc : A.loc;  (** the set_source call *)
@@ -106,7 +106,11 @@ let read_build_file path : cmod =
   let file_text = Syntax.Parse.read_file path in
   let m = Syntax.Parse.module_ file_text in
   let imported = ref false and builder = ref None in
-  let env = Cdef.new_env () in   (* one for the file's cdef() calls, as cffi's FFI() has *)
+  (* set_source("module", None), known before the declarations are read *)
+  let no_source = List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Expr { desc = A.Call ({ desc = A.Attribute (_, "set_source"); _ }, [ _; { desc = A.Constant A.None_; _ } ], _); _ } -> true
+      | _ -> false) m.body in
+  let env = Cdef.new_env ~no_source () in   (* one for the file's cdef() calls, as cffi's FFI() has *)
   let cdefs = ref [] and source = ref None in
   let is_builder n = !builder = Some n in
   let none_yet loc = if !builder = None then error loc "the build file makes its FFI() first: ffibuilder = FFI()" in
@@ -134,8 +138,11 @@ let read_build_file path : cmod =
       | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name b; _ }, "set_source"); _ }, args, kws); loc } when is_builder b ->
         if !source <> None then error loc "a build file calls set_source once";
         let mname, csource = match args with
-          | [ n; c ] -> (lit_str "set_source's module name" n, lit_str "set_source's C source" c)
-          | _ -> error loc "set_source(...) takes the module's name and the C source (literal strings), then keywords" in
+          | [ n; { desc = A.Constant A.None_; _ } ] ->
+            if kws <> [] then error loc "set_source(\"module\", None) takes no keywords: the program chooses the library, with ffi.dlopen(path)";
+            (lit_str "set_source's module name" n, None)
+          | [ n; c ] -> (lit_str "set_source's module name" n, Some (lit_str "set_source's C source" c))
+          | _ -> error loc "set_source(...) takes the module's name and the C source (literal strings; None for a library the program opens with ffi.dlopen), then keywords" in
         let ident p = p <> "" && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) p
                       && not (p.[0] >= '0' && p.[0] <= '9') in
         if not (List.for_all ident (String.split_on_char '.' mname)) then error loc "%S is not a module name" mname;
@@ -183,6 +190,15 @@ let read_build_file path : cmod =
       List.iter (fun (t : Cdef.ctype) -> match t.d with
           | Cdef.Rec r when Cdef.unsized t -> error f.floc "cdef: %s passes or returns %s by value, whose members the cdef does not declare" f.name r.rname
           | _ -> ()) (f.ret :: f.args)) (fns @ List.map (fun (c : Cdef.callback) -> c.cfn) callbacks);
+  (* without a C source no header says what the cdef leaves out *)
+  if no_source then begin
+    List.iter (fun (c : Cdef.const) ->
+        if c.value = None then error c.cloc "cdef: the value of %s has to be written here: set_source(\"%s\", None) has no C source to take it from" c.cname mname) consts;
+    List.iter (fun (r : Cdef.record) ->
+        if r.partial then error r.rloc "cdef: %s leaves members out (...;): set_source(\"%s\", None) has no C source to take them from" r.rname mname) env.defined;
+    List.iter (fun (c : Cdef.callback) ->
+        error c.cfn.floc "cdef: extern \"Python\" needs set_source's C source, which calls %s: set_source(\"%s\", None) has none" c.cfn.name mname) callbacks
+  end;
   let owned (r : Cdef.record) = r.rmod <- mname in
   Hashtbl.iter (fun _ r -> owned r) env.records;
   Hashtbl.iter (fun _ (t : Cdef.ctype) -> match t.d with Cdef.Rec r -> owned r | _ -> ()) env.typedefs;
@@ -281,6 +297,9 @@ let libs (m : cmod) =
    code). *)
 let looked_up (m : cmod) = (not !web) && m.keys <> []
 
+(* Whether the program chooses [m]'s library while it runs: ffi.dlopen *)
+let by_dlopen (m : cmod) = m.csource = None
+
 (* The library files the program loads on desktop (snakehead build copies them next to the
    executable) or links on the web, each once. *)
 let files () =
@@ -299,6 +318,8 @@ let scan ~cname (body : A.stmt list) =
      | A.ImportFrom (Some m, names, 0) when is_module m ->
        if not top then error s.sloc "from %s import ... inside a function: import a generated module at the top of the module" m;
        List.iter (fun (a : A.alias) ->
+           if a.aname = "lib" && by_dlopen (find m) then
+             error a.alias_loc "the module %s has no lib: its build file's set_source(\"%s\", None) names no C source: write `from %s import ffi`, then lib = ffi.dlopen(path)" m m m;
            if a.aname <> "lib" && a.aname <> "ffi" then
              error a.alias_loc "the module %s that cffi generates has ffi and lib: write `from %s import ffi, lib`" m m) names;
        if not (List.mem m !found) then found := !found @ [ m ]
@@ -308,13 +329,13 @@ let scan ~cname (body : A.stmt list) =
            if a.aname = "snakehead.ffi" then
              error a.alias_loc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)";
            if a.aname = "cffi" then
-             error a.alias_loc "cffi is imported by a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates (ABI mode, ffi.dlopen, is not supported)") names
+             error a.alias_loc "cffi is imported by a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates") names
      | A.ImportFrom (Some "snakehead.ffi", _, 0) ->
        error s.sloc "snakehead.ffi follows cffi's API mode (D6): write a build file with cdef and set_source, name it in snakehead.build's cffi_modules(...), and import the module it generates, `from _mod import ffi, lib`"
      | A.ImportFrom (Some "snakehead", names, 0) when List.exists (fun (a : A.alias) -> a.aname = "ffi") names ->
        error s.sloc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)"
      | A.ImportFrom (Some "cffi", _, 0) ->
-       error s.sloc "cffi's FFI is used in a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates, `from _mod import ffi, lib` (ABI mode, ffi.dlopen, is not supported)"
+       error s.sloc "cffi's FFI is used in a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates, `from _mod import ffi, lib` (for ffi.dlopen: set_source(\"_mod\", None) there)"
      | _ -> ());
     List.iter (List.iter (stmt false)) (W.blocks s);
     match s.s with
@@ -445,6 +466,17 @@ let python_decl ~cpp (f : Cdef.fn) name =
                @ List.mapi (fun i t -> if is_record t then Printf.sprintf "const void* a%d" i else Cdef.declare_as ~cpp t (Printf.sprintf "a%d" i)) f.args in
   Printf.sprintf "%s(%s)" (Cdef.declare_as ~cpp (if is_record f.ret then Cdef.void else f.ret) name) (if params = [] then "void" else String.concat ", " params)
 
+(* What calls the functions of a library opened by ffi.dlopen: a wrapper for each type of function the cdef
+   declares, which takes the function first, a cdata of its pointer type. [callers]: those types, each as a
+   function whose name is made of the type (mangle_type); [with_callee]: with that first parameter *)
+let caller (f : Cdef.fn) = { f with name = mangle_type (Cdef.show (Cdef.plain (Cdef.Fn (f.ret, f.args)))) }
+let callers (m : cmod) =
+  List.fold_left (fun acc f -> let c = caller f in if List.exists (fun (d : Cdef.fn) -> d.name = c.name) acc then acc else c :: acc) [] m.fns
+  |> List.rev
+let with_callee (f : Cdef.fn) = { f with args = fn_ptr f :: f.args }
+(* The module's functions, for ffi.dlopen (snakehead::ffi::LibraryType) *)
+let library_cpp (m : cmod) = Printf.sprintf "ffi_library_%s_" (mangle m)
+
 (* Whether [f] passes or returns a struct by value: its call goes through a C function of the
    module's unit ([by_value_c]), since the generated C++ does not know the struct. That function
    takes the function to call, where to write a struct result, and the arguments, each struct by
@@ -458,6 +490,13 @@ let by_value_decl ~cpp (m : cmod) (f : Cdef.fn) =
     (if is_record f.ret then ", void* result" else "")
     (String.concat "" (List.mapi (fun i t ->
          ", " ^ if is_record t then Printf.sprintf "const void* a%d" i else Cdef.declare_as ~cpp t (Printf.sprintf "a%d" i)) f.args))
+
+let by_value_def (m : cmod) (f : Cdef.fn) =
+  let spell = Cdef.c_name in
+  let call = Printf.sprintf "((%s)fn)(%s)" (fn_type ~cpp:false f "")
+      (String.concat ", " (List.mapi (fun i t -> if is_record t then Printf.sprintf "*(const %s*)a%d" (spell t) i else Printf.sprintf "a%d" i) f.args)) in
+  Printf.sprintf "%s { %s%s; }" (by_value_decl ~cpp:false m f)
+    (match f.ret.d with Cdef.Rec _ -> Printf.sprintf "*(%s*)result = " (spell f.ret) | Cdef.Void -> "" | _ -> "return ") call
 
 (* The C type [t], noted in types_made for the module [cname]. *)
 let rec note_type cname (t : Cdef.ctype) =
@@ -518,7 +557,7 @@ let const_variants (m : cmod) (f : Cdef.fn) : Cdef.fn list =
    a library, where Linux's dlsym does). For the rest the slot is null on ELF and Mach-O (a
    weak reference) and a stand-in on Windows (/alternatename, the linker's fallback for a
    symbol nothing defines), which raises the same AttributeError. *)
-let c_unit (m : cmod) =
+let c_unit_of (m : cmod) csource =
   let b = Buffer.create 1024 in
   let p fmt = Printf.bprintf b fmt in
   let spell = Cdef.c_name in
@@ -537,7 +576,7 @@ let c_unit (m : cmod) =
   p "/* set_source's code */
 %s
 
-" m.csource;
+" csource;
   p "/* the cdef, checked against the declarations above */
 ";
   List.iter (fun (t : Cdef.tdef) ->
@@ -626,14 +665,8 @@ const unsigned char %s = 0;
         f.name (String.concat ", " (List.map (fun v -> fn_type ~cpp:false v "" ^ ": 1") (const_variants m f)))
         file f.floc.line (fn_type ~cpp:false f f.name)) m.fns;
   List.iter (fun (f : Cdef.fn) ->
-      if by_value f then begin
-        let is_record (t : Cdef.ctype) = match t.d with Cdef.Rec _ -> true | _ -> false in
-        let call = Printf.sprintf "((%s)fn)(%s)" (fn_type ~cpp:false f "")
-            (String.concat ", " (List.mapi (fun i t -> if is_record t then Printf.sprintf "*(const %s*)a%d" (spell t) i else Printf.sprintf "a%d" i) f.args)) in
-        p "%s { %s%s; }
-" (by_value_decl ~cpp:false m f)
-          (match f.ret.d with Cdef.Rec _ -> Printf.sprintf "*(%s*)result = " (spell f.ret) | Cdef.Void -> "" | _ -> "return ") call
-      end) m.fns;
+      if by_value f then p "%s
+" (by_value_def m f)) m.fns;
   if defines_callbacks m then begin
     p "
 /* the functions of extern \"Python\": each calls the program's */
@@ -736,3 +769,37 @@ const void* const %s = (const void*)&%s;
 "
   end;
   Buffer.contents b
+
+(* The C translation unit of a module without C source (by_dlopen): the structs as the cdef declares
+   them, whose layout the C compiler gives, and the calls that pass one by value. No header says
+   whether the library has them so. *)
+let c_unit_no_source (m : cmod) =
+  let b = Buffer.create 1024 in
+  let p fmt = Printf.bprintf b fmt in
+  let fns = List.map (fun (f : Cdef.fn) -> { f with ret = Cdef.bare f.ret; args = List.map Cdef.bare f.args }) (List.filter by_value (callers m)) in
+  p "/* The C of %s, which cffi reads from %s: written by snakehead; do not edit. */\n" m.mname m.build_file;
+  p "#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n/* the cdef's structs, those members name first */\n";
+  let seen = Hashtbl.create 8 in
+  let tag (r : Cdef.record) =
+    let word = if r.union then "union" else "struct" in
+    if String.starts_with ~prefix:(word ^ " ") r.rname then r.rname else word ^ " snakehead_ffi_tag_" ^ mangle_type r.rname in
+  let rec declare (t : Cdef.ctype) = match t.d with
+    | Cdef.Rec r when not (Hashtbl.mem seen r.rname) ->
+      Hashtbl.replace seen r.rname ();
+      p "%s;\n" (tag r);
+      if tag r <> r.rname then p "typedef %s %s;\n" (tag r) r.rname;
+      List.iter (fun (f : Cdef.member) -> declare f.mty) (Option.value r.members ~default:[])
+    | Cdef.Ptr t | Cdef.Arr (t, _) -> declare t
+    | Cdef.Fn (r, xs) -> List.iter declare (r :: xs)
+    | Cdef.Rec _ | Cdef.Void | Cdef.Scalar _ -> () in
+  List.iter (fun r -> declare (Cdef.plain (Cdef.Rec r))) m.records;
+  List.iter (fun (f : Cdef.fn) -> List.iter declare (f.ret :: f.args)) fns;
+  List.iter (fun (r : Cdef.record) ->
+      let ms = Option.value r.members ~default:[] in
+      p "%s { %s };\n" (tag r) (String.concat " " (List.map (fun (f : Cdef.member) -> Cdef.declare_as ~cpp:false (Cdef.bare f.mty) f.mname ^ ";") ms));
+      p "const size_t %s[] = { sizeof(%s)%s };\n" (layout_c r) r.rname
+        (String.concat "" (List.map (fun (f : Cdef.member) -> Printf.sprintf ", offsetof(%s, %s)" r.rname f.mname) ms))) m.records;
+  List.iter (fun (f : Cdef.fn) -> p "%s\n" (by_value_def m f)) fns;
+  Buffer.contents b
+
+let c_unit (m : cmod) = match m.csource with Some c -> c_unit_of m c | None -> c_unit_no_source m

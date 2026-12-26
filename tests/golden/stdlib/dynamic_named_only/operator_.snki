@@ -1,0 +1,4 @@
+snakehead-interface 1
+module operator_ (../../stdlib/operator.py)
+imports 
+cpp-interface ea9aa0c416c184c031788346cfeced52

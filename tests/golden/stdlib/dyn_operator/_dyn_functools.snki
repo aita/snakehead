@@ -3,4 +3,4 @@ module _dyn_functools (../../stdlib/_dyn_functools.py)
 imports 
 def reduce(function: Any, iterable: Any, initial: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes function, iterable, initial
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface d41eb71517903f6c40fb30f5511cd0d0
+cpp-interface 629ff40c1d63ea4e5e19e396d40f8b22

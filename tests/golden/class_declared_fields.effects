@@ -1,0 +1,15 @@
+Own.__init__: noraise; noalloc
+Point.__init__: noraise; noalloc
+Point.total: noraise; may allocate: line 47 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Named.__init__: noraise; may allocate: line 56 allocates a list
+Box.__init__: noraise; noalloc
+Failure.__init__: noraise; may allocate: line 77 allocates a str
+Shape.shown: noraise; may allocate: line 90 allocates a str
+Shape.$get0_sides: noraise; noalloc
+Square.$get0_sides: noraise; noalloc
+where: may raise AttributeError; noalloc
+try_where: noraise; may allocate: line 103 allocates a str
+listed: may raise TypeError, OverflowError; may allocate: line 110 reflects on an object by name, which may allocate
+main: may raise AttributeError, TypeError, OverflowError; may allocate: line 116 allocates a Num object (it escapes: passed to Add(), which keeps it at line 116)
+$init: noraise; noalloc
+$start: may raise AttributeError, TypeError, OverflowError; may allocate: line 154 calls main, which allocates a Num object (it escapes: passed to Add(), which keeps it at line 116) (line 116)

@@ -8,5 +8,5 @@ Key2.__eq__: noraise; noalloc
 Key2.__hash__: noraise; noalloc
 main: may raise KeyError; may allocate: line 54 allocates a str
 signs: noraise; may allocate: line 77 allocates a list
-$init: may raise KeyError, ValueError; may allocate: line 9 allocates a Box object (it escapes: stored in a module variable at line 9)
-$start: may raise KeyError, ValueError; may allocate: line 9 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 9) (line 9)
+$init: may raise KeyError; may allocate: line 9 allocates a Box object (it escapes: stored in a module variable at line 9)
+$start: may raise KeyError; may allocate: line 9 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 9) (line 9)

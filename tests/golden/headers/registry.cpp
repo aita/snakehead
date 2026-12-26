@@ -9,84 +9,80 @@
 
 namespace snk::registry {
 
-void Player::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Player::gc_type{sizeof(Player), &snakehead::trace_object<Player>, nullptr,
-                                        false, 0, &Player::descriptor};
-const snakehead::Descriptor Player::descriptor{"registry.Player", nullptr, &Player::gc_type,
-                                               "registry", snakehead::type_id("registry", "Player"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Player>};
+constexpr const char* snk_file_ = "registry.py";
 
 // L5: def __init__(self, name: str) -> None:
-void Player::init_(snakehead::str name)
+void Player::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    ::snk::registry::REGISTRY.append(this);
+    this->name = py::stored<str>(this, name);
+    registry::REGISTRY.append(this);
 }
 
 // L10: def log(what: str) -> int:
-SNK_SMALL snakehead::Int log(snakehead::str what)
+SNK_SMALL Int log(str what)
 {
-    ::snk::registry::EVENTS.append(what);
-    return snakehead::len(::snk::registry::EVENTS);
+    registry::EVENTS.append(what);
+    return py::len(registry::EVENTS);
 }
 
 // L23: def bump() -> None:
 SNK_SMALL void bump()
 {
-    static constexpr snakehead::Function fn_{"bump", "registry.py", 23};
-    SNK_FRAME(void);
+    SNK_DEF_LEAF("bump", 23, void);
+
     // L24: items.append(len(items) + LEVELS[2])
-    snakehead::Int tmp_1 = snakehead::len(::snk::registry::items);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::registry::LEVELS.item(2, item_1), 24);
-    ::snk::registry::items.append(tmp_1 + item_1);
+    Int tmp_1 = py::len(registry::items);
+    Int item_1{};
+    SNK_REQUIRE(registry::LEVELS.item(2, item_1), 24);
+    registry::items.append(tmp_1 + item_1);
 }
 
 // registry.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "registry.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::registry::EVENTS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
-    snakehead::shadow::safe_point();
-    ::snk::registry::REGISTRY = snakehead::stored_global<snakehead::list<Player*>>(snakehead::list<Player*>());
-    snakehead::shadow::safe_point();
-    ::snk::registry::LEVELS = snakehead::stored_global<snakehead::tuple_of<snakehead::Int>>(snakehead::tuple_of<snakehead::Int>{1,
-                                                                                                                                2,
-                                                                                                                                3});
-    ::snk::registry::items = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                       2});
-    ::snk::registry::HERO = snakehead::stored_global<Player*>(snakehead::init_rooted(snakehead::make<Player>(),
-                                                                                     "hero"));
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    registry::EVENTS = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    registry::REGISTRY = py::stored_global<list<Player*>>(list<Player*>());  SNK_GC();
+    registry::LEVELS = py::stored_global<tuple_of<Int>>(tuple_of<Int>{1, 2, 3});
+    registry::items = py::stored_global<list<Int>>(list<Int>{1, 2});
+    registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));
+            SNK_GC();
     // L20: FIRST = log("registry")
-    snakehead::Int log_1 = ::snk::registry::log("registry");
-    ::snk::registry::FIRST = snakehead::stored_global<snakehead::Int>(log_1);
+    Int log_1 = registry::log("registry");
+    registry::FIRST = py::stored_global<Int>(log_1);
 }
 
-// The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (registry.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Player::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+const py::GcType Player::gc_type{sizeof(Player), &py::trace_object<Player>, nullptr, false, 0,
+        &Player::descriptor};
+const py::Descriptor Player::descriptor{"registry.Player", nullptr, &Player::gc_type, "registry",
+        py::type_id("registry", "Player"), py::Kind::Class, 0, py::object_offset_of<Player>};
 
 }  // namespace snk::registry

@@ -16,75 +16,82 @@ export module super_calls;
 
 import snakehead;
 
+namespace snk::super_calls {
+
+namespace py = snakehead;
+using py::Generator, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::super_calls
+
 export namespace snk::super_calls {
 
 struct Mover;
 struct Entity;
 
 // L8: class Entity:
-struct Entity : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::list<snakehead::str> log{};
+struct Entity : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    list<str> log{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     virtual double update(double dt);
 
-    virtual snakehead::str describe();
+    virtual str describe();
 
     SNK_SMALL void tick();
 
-    virtual snakehead::str str_();
+    virtual str str_();
 
-    virtual snakehead::Iterator<snakehead::str>* parts();
+    virtual Iterator<str>* parts();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class Mover(Entity):
 struct Mover : Entity {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double speed{};
 
-    SNK_SMALL void init_(snakehead::str name, double speed);
+    SNK_SMALL void init_(str name, double speed);
 
     double update(double dt) override;
 
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* parts() override;
+    SNK_SMALL Iterator<str>* parts() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class Player(Mover):
 struct Player : Mover {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L50: def update(self, dt: float) -> float:
     SNK_SMALL double update(double dt) override;
 
     // L55: def describe(self) -> str:
-    SNK_SMALL snakehead::str describe() override;
+    SNK_SMALL str describe() override;
 
     // L59: def lines(self) -> list[str]:
-    snakehead::list<snakehead::str> lines();
+    list<str> lines();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def parts(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Entity_parts final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Entity* self = nullptr;
@@ -92,40 +99,42 @@ struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::None
     explicit Entity_parts(Entity* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: def parts(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Mover_parts final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     Mover* self = nullptr;
-    snakehead::Iterator<snakehead::str>* inner_1 = nullptr;
+    Iterator<str>* inner_1 = nullptr;
 
     explicit Mover_parts(Mover* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: def main() -> None:

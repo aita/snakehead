@@ -1,1 +1,2 @@
-main: noraise; may allocate: line 15 allocates a list
+single: noraise; noalloc
+main: noraise; may allocate: line 19 allocates a list

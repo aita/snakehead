@@ -2,4 +2,4 @@ snakehead-interface 1
 module template_ (template.py)
 imports 
 def number() -> int: noalloc
-cpp-interface ac087909e856504c127c92a1262c4f3d
+cpp-interface f8982182a7857521d06a89b9f8ccb1d6

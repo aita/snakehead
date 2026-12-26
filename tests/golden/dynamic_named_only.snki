@@ -1,0 +1,27 @@
+snakehead-interface 1
+module dynamic_named_only (dynamic_named_only.py)
+imports operator_ _dyn_operator
+class Tool: heap
+  field n: Any
+  field log: Any
+  def __init__(n: Any) -> None: may raise RecursionError; may allocate; escapes n
+  def by_str(x: Any) -> str: noalloc; escapes x
+  def by_caller(x: Any) -> str: noalloc; escapes x
+  def size() -> Any: noalloc
+  def $set_size(v: Any) -> None: noalloc; escapes v
+  def key(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def __len__() -> int: may raise RecursionError; noalloc
+  def __contains__(x: Any) -> bool: may raise RecursionError; noalloc
+  def hook() -> str: virtual; noalloc; overridden in dynamic_named_only.Sub
+  def run_hook() -> str: may raise RecursionError; noalloc
+  def never(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def nor_this(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
+  def nor_that(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
+class Sub(Tool): heap
+  def hook() -> str: may raise RecursionError; noalloc
+def unused(x: Any) -> None: may raise RecursionError; may allocate; escapes x
+def handler(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def last(xs: list[int]) -> int: noalloc
+def $init() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 9e9b3214b532b797e669920c1b534fef

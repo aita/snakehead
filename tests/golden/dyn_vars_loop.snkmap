@@ -1,65 +1,62 @@
 snakehead-sourcemap 1
 file dyn_vars_loop.cppm dyn_vars_loop.py
-18 6 class N:
-30 12 class M:
-44 20 class K(M):
-60 30 class P:
-g 116
-117 30 class P:
-g 128
-129 30 class P:
-g 141
-g 142
-143 30 class P:
+30 6 class N:
+52 12 class M:
+87 20 class K(M):
+120 30 class P:
+g 195
+196 30 class P:
+g 216
+217 30 class P:
+g 239
+240 30 class P:
+g 242
+243 30 class P:
 file dyn_vars_loop.impl.cpp dyn_vars_loop.py
-18 7 def __init__(self, **kw):
+25 7 def __init__(self, **kw):
 32 8 for k in kw:
-53 9 setattr(self, k, kw[k])
-64 8 for k in kw:
-f 19 65 7 __init__
-80 15 def __init__(self):
-85 16 self.a = 1
-87 17 self.xs = [1, 2]
-f 81 90 15 __init__
-107 21 def __init__(self):
-114 22 super().__init__()
-117 23 self.late = None
-f 108 119 21 __init__
-122 25 def shown(self):
-128 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
-f 123 187 25 shown
-223 35 def pairs(o):
-230 36 out = []
-250 37 for k, v in vars(o).items():
-279 38 out.append((k, v))
-284 37 for k, v in vars(o).items():
-285 39 return out
-f 224 286 35 pairs
-289 0 
-319 13 z = 1
-322 42 n = N(a=1, b="x")
-330 43 n.c = 3
-334 44 print(pairs(n), pairs(N()))
-353 45 m = M()
-360 46 m.q = 2
-363 47 setattr(m, "r", [3])
-367 48 m.a = "changed"
-372 49 print(pairs(m), pairs(M()))
-390 50 k = K()
-397 51 k.extra = (1, 2)
-402 52 print(k.shown(), pairs(P(1)))
-418 53 for name in vars(n):
-438 54 print(name)
-441 53 for name in vars(n):
-444 55 for v in vars(k).values():
-484 56 print(v)
-488 55 for v in vars(k).values():
-489 57 for bad in (3, "s", [1], None):
-505 58 try:
-508 59 pairs(bad)
-l 506 510
-514 61 print(e)
-l 511 518
-519 58 try:
-f 290 522 1 <module>
-525 0 
+42 9 setattr(self, k, kw[k])
+f 26 48 7 __init__
+51 15 def __init__(self):
+55 16 self.a = 1
+56 17 self.xs = [1, 2]
+f 52 58 15 __init__
+61 21 def __init__(self):
+65 22 super().__init__()
+66 23 self.late = None
+f 62 67 21 __init__
+70 25 def shown(self):
+75 26 return [f"{k}={v!r}" for k, v in vars(self).items()]
+f 71 99 25 shown
+109 35 def pairs(o):
+115 36 out = []
+122 37 for k, v in vars(o).items():
+130 38 out.append((k, v))
+134 39 return out
+f 110 135 35 pairs
+138 0 
+158 13 z = 1
+161 42 n = N(a=1, b="x")
+165 43 n.c = 3
+167 44 print(pairs(n), pairs(N()))
+172 45 m = M()
+174 46 m.q = 2
+175 47 setattr(m, "r", [3])
+178 48 m.a = "changed"
+180 49 print(pairs(m), pairs(M()))
+185 50 k = K()
+189 51 k.extra = (1, 2)
+194 52 print(k.shown(), pairs(P(1)))
+201 53 for name in vars(n):
+209 54 print(name)
+212 53 for name in vars(n):
+215 55 for v in vars(k).values():
+226 56 print(v)
+235 57 for bad in (3, "s", [1], None):
+243 58 try:
+245 59 pairs(bad)
+l 244 247
+249 61 print(e)
+l 248 251
+f 139 254 1 <module>
+258 0 

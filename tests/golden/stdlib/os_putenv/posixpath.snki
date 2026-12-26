@@ -5,4 +5,4 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface be7d92b2cf21bf5475aedfde7ef4805f
+cpp-interface 584b31973b6e335bcfd04be6b172e388

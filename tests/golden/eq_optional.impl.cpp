@@ -16,60 +16,32 @@ import snakehead;
 
 namespace snk::eq_optional {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "eq_optional.py";
+
 // L8: def __init__(self, n: int = 0) -> None:
-SNK_SMALL void T::init_(snakehead::Int n)
+SNK_SMALL void T::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L11: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool T::eq_(T* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "eq_optional.py", 11};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::print("eq", n);
-    SNK_CHECK(14);
-    return n == other->n;
+    SNK_DEF("__eq__", 11, bool);
+
+    py::print("eq", this->n);  SNK_CHECK(14);
+    return this->n == other->n;
 }
-
-void T::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType T::gc_type{sizeof(T), &snakehead::trace_object<T>, nullptr, false, 0,
-                                   &T::descriptor};
-const snakehead::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "T"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<T>};
-
-void U::trace_fields(snakehead::Tracer& t) const
-{
-    T::trace_fields(t);
-}
-
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, T::gc_type.finalize,
-                                   false, 0, &U::descriptor};
-const snakehead::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "U"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<U>,
-                                          1, snakehead::ancestors<T>};
 
 // L26: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool V::eq_(const V& other) const
 {
-    return x % 10 == other.x % 10;
+    return this->x % 10 == other.x % 10;
 }
-
-void V::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-}
-const snakehead::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__",
-                                          snakehead::type_id("__main__", "V"),
-                                          snakehead::Kind::Value};
 
 // L31: def __init__(self, t: T | None) -> None:
 SNK_SMALL void Holder::init_(T* t)
@@ -80,508 +52,347 @@ SNK_SMALL void Holder::init_(T* t)
 // L34: def same(self, other: "Holder") -> bool:
 bool Holder::same(Holder* other)
 {
-    static constexpr snakehead::Function fn_{"same", "eq_optional.py", 34};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("same", 34, bool);
+
     // L35: return self.t == other.t
-    T* snk_h_part_compared_0_35_15 = t;
-    T* snk_h_part_compared_1_35_15 = other->t;
-    // L35: self.t == other.t
-    bool value_1;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), T*, T*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_compared_0_35_15);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_compared_1_35_15);
-    if (snk_h_part_compared_0_35_15 == nullptr || snk_h_part_compared_1_35_15 == nullptr) {
-        value_1 = snk_h_part_compared_0_35_15 == nullptr == (snk_h_part_compared_1_35_15 == nullptr);
+    T* part_compared_0 = this->t;
+    T* part_compared_1 = other->t;
+    bool value_1;  SNK_ROOTS(this, other, part_compared_0, part_compared_1);
+    if (part_compared_0 == none || part_compared_1 == none) {
+        value_1 = part_compared_0 == none == (part_compared_1 == none);
     } else {
-        bool eq_1 = snakehead::reflected(snk_h_part_compared_0_35_15, snk_h_part_compared_1_35_15,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<2>(snk_roots_, snk_h_part_compared_0_35_15);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_compared_1_35_15);
-        SNK_CHECK(35);
-        snakehead::shadow::safe_point();
+        bool eq_1 = py::reflected(part_compared_0, part_compared_1,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(35);
         value_1 = eq_1;
     }
-    bool snk_h_part_compared_2_35_15 = value_1;
-    return snk_h_part_compared_2_35_15;
+    bool part_compared_2 = value_1;
+    return part_compared_2;
 }
-
-void Holder::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->t);
-}
-
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
 
 // L38: def make(n: int) -> T | None:
-SNK_SMALL T* make(snakehead::Int n)
+SNK_SMALL T* make(Int n)
 {
-    static constexpr snakehead::Function fn_{"make", "eq_optional.py", 38};
-    SNK_FRAME(T*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::print("make", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
+    SNK_DEF("make", 38, T*);  SNK_ROOTS(n);
+
+    py::print("make", n);  SNK_CHECK_GC(39);
     if (n < 0) {
         return nullptr;
     }
-    return snakehead::init(snakehead::make<T>(), n);
+    return py::init(py::make<T>(), n);
 }
 
 // L45: def compare(x: T | None, y: T | None, u: U | None) -> None:
 void compare(T* x, T* y, U* u)
 {
-    static constexpr snakehead::Function fn_{"compare", "eq_optional.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), decltype(u), snakehead::stack<T>,
-              snakehead::stack<T>, snakehead::stack<T>, T*, T*, T*, T*, T*, T*, T*, T*, T*, T*, T*,
-              U*, U*, T*);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, y);
-    snakehead::shadow::root<2>(snk_roots_, u);
-    snakehead::stack<T> t_obj;
-    snakehead::shadow::root<3>(snk_roots_, t_obj);
-    snakehead::stack<T> t_obj_1;
-    snakehead::shadow::root<4>(snk_roots_, t_obj_1);
-    snakehead::stack<T> t_obj_2;
-    snakehead::shadow::root<5>(snk_roots_, t_obj_2);
+    SNK_DEF("compare", 45, void);
+    SNK_ROOTS(x, y, u, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (py::stack<T>) t_obj_2,
+            (T*) part_compared_0, (T*) part_compared_1, (T*) part_compared_0_2,
+            (T*) part_compared_1_2, (T*) part_compared_0_3, (T*) part_compared_1_3,
+            (T*) part_compared_0_4, (T*) part_compared_1_4, (T*) part_compared_0_5,
+            (T*) part_compared_1_5, (T*) part_compared_0_6, (U*) part_compared_1_6,
+            (U*) part_compared_0_7, (T*) part_compared_1_7);
+
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<T> t_obj_2;  SNK_KEEP(t_obj_2);
     // L46: print(x == T(), T() == x, x != T(1), x == y, x != y)
-    T* snk_h_part_compared_0_46_10 = x;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_compared_0_46_10);
-    T* snk_h_part_compared_1_46_10 = snakehead::init(t_obj.make(), 0);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_compared_1_46_10);
-    snakehead::shadow::safe_point();
-    // L46: x == T(), T() == x, x != T(1), x == y, x != y)
+    T* part_compared_0 = x;  SNK_KEEP(part_compared_0);
+    T* part_compared_1 = py::init(t_obj.make(), 0);  SNK_KEEP(part_compared_1); SNK_GC();
     bool value_1;
-    if (snk_h_part_compared_0_46_10 == nullptr) {
-        value_1 = snk_h_part_compared_0_46_10 == nullptr == false;
+    if (part_compared_0 == none) {
+        value_1 = part_compared_0 == none == false;
     } else {
-        bool eq_1 = snakehead::reflected(snk_h_part_compared_0_46_10, snk_h_part_compared_1_46_10,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_compared_0_46_10);
-        snakehead::shadow::root<7>(snk_roots_, snk_h_part_compared_1_46_10);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        bool eq_1 = py::reflected(part_compared_0, part_compared_1,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(46);
         value_1 = eq_1;
     }
-    bool snk_h_part_compared_2_46_10 = value_1;
-    T* snk_h_part_compared_0_46_20 = snakehead::init(t_obj_1.make(), 0);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_compared_0_46_20);
-    snakehead::shadow::safe_point();
-    T* snk_h_part_compared_1_46_20 = x;
-    snakehead::shadow::root<9>(snk_roots_, snk_h_part_compared_1_46_20);
-    // L46: T() == x, x != T(1), x == y, x != y)
+    bool part_compared_2 = value_1;
+    T* part_compared_0_2 = py::init(t_obj_1.make(), 0);  SNK_KEEP(part_compared_0_2); SNK_GC();
+    T* part_compared_1_2 = x;  SNK_KEEP(part_compared_1_2);
     bool value_2;
-    if (snk_h_part_compared_1_46_20 == nullptr) {
-        value_2 = false == (snk_h_part_compared_1_46_20 == nullptr);
+    if (part_compared_1_2 == none) {
+        value_2 = false == (part_compared_1_2 == none);
     } else {
-        bool eq_2 = snakehead::reflected(snk_h_part_compared_0_46_20, snk_h_part_compared_1_46_20,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<8>(snk_roots_, snk_h_part_compared_0_46_20);
-        snakehead::shadow::root<9>(snk_roots_, snk_h_part_compared_1_46_20);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        bool eq_2 = py::reflected(part_compared_0_2, part_compared_1_2,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(46);
         value_2 = eq_2;
     }
-    bool snk_h_part_compared_2_46_20 = value_2;
-    T* snk_h_part_compared_0_46_30 = x;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_part_compared_0_46_30);
-    T* snk_h_part_compared_1_46_30 = snakehead::init(t_obj_2.make(), 1);
-    snakehead::shadow::root<11>(snk_roots_, snk_h_part_compared_1_46_30);
-    snakehead::shadow::safe_point();
-    // L46: x != T(1), x == y, x != y)
+    bool part_compared_2_2 = value_2;
+    T* part_compared_0_3 = x;  SNK_KEEP(part_compared_0_3);
+    T* part_compared_1_3 = py::init(t_obj_2.make(), 1);  SNK_KEEP(part_compared_1_3); SNK_GC();
     bool value_3;
-    if (snk_h_part_compared_0_46_30 == nullptr) {
-        value_3 = snk_h_part_compared_0_46_30 == nullptr != false;
+    if (part_compared_0_3 == none) {
+        value_3 = part_compared_0_3 == none != false;
     } else {
-        bool ne_1 = snakehead::reflected(snk_h_part_compared_0_46_30, snk_h_part_compared_1_46_30,
-                                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-        snakehead::shadow::root<10>(snk_roots_, snk_h_part_compared_0_46_30);
-        snakehead::shadow::root<11>(snk_roots_, snk_h_part_compared_1_46_30);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        bool ne_1 = py::reflected(part_compared_0_3, part_compared_1_3,
+                [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(46);
         value_3 = ne_1;
     }
-    bool snk_h_part_compared_2_46_30 = value_3;
-    T* snk_h_part_compared_0_46_41 = x;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_part_compared_0_46_41);
-    T* snk_h_part_compared_1_46_41 = y;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_part_compared_1_46_41);
-    // L46: x == y, x != y)
+    bool part_compared_2_3 = value_3;
+    T* part_compared_0_4 = x;  SNK_KEEP(part_compared_0_4);
+    T* part_compared_1_4 = y;  SNK_KEEP(part_compared_1_4);
     bool value_4;
-    if (snk_h_part_compared_0_46_41 == nullptr || snk_h_part_compared_1_46_41 == nullptr) {
-        value_4 = snk_h_part_compared_0_46_41 == nullptr == (snk_h_part_compared_1_46_41 == nullptr);
+    if (part_compared_0_4 == none || part_compared_1_4 == none) {
+        value_4 = part_compared_0_4 == none == (part_compared_1_4 == none);
     } else {
-        bool eq_3 = snakehead::reflected(snk_h_part_compared_0_46_41, snk_h_part_compared_1_46_41,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<12>(snk_roots_, snk_h_part_compared_0_46_41);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_part_compared_1_46_41);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        bool eq_3 = py::reflected(part_compared_0_4, part_compared_1_4,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(46);
         value_4 = eq_3;
     }
-    bool snk_h_part_compared_2_46_41 = value_4;
-    T* snk_h_part_compared_0_46_49 = x;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_part_compared_0_46_49);
-    T* snk_h_part_compared_1_46_49 = y;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_1_46_49);
-    // L46: x != y)
+    bool part_compared_2_4 = value_4;
+    T* part_compared_0_5 = x;  SNK_KEEP(part_compared_0_5);
+    T* part_compared_1_5 = y;  SNK_KEEP(part_compared_1_5);
     bool value_5;
-    if (snk_h_part_compared_0_46_49 == nullptr || snk_h_part_compared_1_46_49 == nullptr) {
-        value_5 = snk_h_part_compared_0_46_49 == nullptr != (snk_h_part_compared_1_46_49 == nullptr);
+    if (part_compared_0_5 == none || part_compared_1_5 == none) {
+        value_5 = part_compared_0_5 == none != (part_compared_1_5 == none);
     } else {
-        bool ne_2 = snakehead::reflected(snk_h_part_compared_0_46_49, snk_h_part_compared_1_46_49,
-                                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-        snakehead::shadow::root<14>(snk_roots_, snk_h_part_compared_0_46_49);
-        snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_1_46_49);
-        SNK_CHECK(46);
-        snakehead::shadow::safe_point();
+        bool ne_2 = py::reflected(part_compared_0_5, part_compared_1_5,
+                [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(46);
         value_5 = ne_2;
     }
-    bool snk_h_part_compared_2_46_49 = value_5;
-    snakehead::print(snk_h_part_compared_2_46_10, snk_h_part_compared_2_46_20,
-                     snk_h_part_compared_2_46_30, snk_h_part_compared_2_46_41,
-                     snk_h_part_compared_2_46_49);
-    snakehead::shadow::safe_point();
+    bool part_compared_2_5 = value_5;
+    py::print(part_compared_2, part_compared_2_2, part_compared_2_3, part_compared_2_4,
+            part_compared_2_5);  SNK_GC();
     // L47: print(x == u, u == y)
-    T* snk_h_part_compared_0_47_10 = x;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_part_compared_0_47_10);
-    U* snk_h_part_compared_1_47_10 = u;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_1_47_10);
-    // L47: x == u, u == y)
+    T* part_compared_0_6 = x;  SNK_KEEP(part_compared_0_6);
+    U* part_compared_1_6 = u;  SNK_KEEP(part_compared_1_6);
     bool value_6;
-    if (snk_h_part_compared_0_47_10 == nullptr || snk_h_part_compared_1_47_10 == nullptr) {
-        value_6 = snk_h_part_compared_0_47_10 == nullptr == (snk_h_part_compared_1_47_10 == nullptr);
+    if (part_compared_0_6 == none || part_compared_1_6 == none) {
+        value_6 = part_compared_0_6 == none == (part_compared_1_6 == none);
     } else {
-        bool eq_4 = snakehead::reflected(snk_h_part_compared_0_47_10,
-                                         static_cast<T*>(snk_h_part_compared_1_47_10),
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<16>(snk_roots_, snk_h_part_compared_0_47_10);
-        SNK_CHECK(47);
-        snakehead::shadow::safe_point();
+        bool eq_4 = py::reflected(part_compared_0_6, static_cast<T*>(part_compared_1_6),
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(47);
         value_6 = eq_4;
     }
-    bool snk_h_part_compared_2_47_10 = value_6;
-    U* snk_h_part_compared_0_47_18 = u;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_part_compared_0_47_18);
-    T* snk_h_part_compared_1_47_18 = y;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_1_47_18);
-    // L47: u == y)
+    bool part_compared_2_6 = value_6;
+    U* part_compared_0_7 = u;  SNK_KEEP(part_compared_0_7);
+    T* part_compared_1_7 = y;  SNK_KEEP(part_compared_1_7);
     bool value_7;
-    if (snk_h_part_compared_0_47_18 == nullptr || snk_h_part_compared_1_47_18 == nullptr) {
-        value_7 = snk_h_part_compared_0_47_18 == nullptr == (snk_h_part_compared_1_47_18 == nullptr);
+    if (part_compared_0_7 == none || part_compared_1_7 == none) {
+        value_7 = part_compared_0_7 == none == (part_compared_1_7 == none);
     } else {
-        bool eq_5 = snakehead::reflected(static_cast<T*>(snk_h_part_compared_0_47_18),
-                                         snk_h_part_compared_1_47_18,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_1_47_18);
-        SNK_CHECK(47);
-        snakehead::shadow::safe_point();
+        bool eq_5 = py::reflected(static_cast<T*>(part_compared_0_7), part_compared_1_7,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(47);
         value_7 = eq_5;
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    bool snk_h_part_compared_2_47_18 = value_7;
-    snakehead::print(snk_h_part_compared_2_47_10, snk_h_part_compared_2_47_18);
-    snakehead::shadow::safe_point();
+            SNK_DROP(part_compared_0, part_compared_0_2, part_compared_0_3, part_compared_0_4);
+            SNK_DROP(part_compared_0_5, part_compared_0_6, part_compared_0_7, part_compared_1);
+            SNK_DROP(part_compared_1_2, part_compared_1_3, part_compared_1_4, part_compared_1_5);
+            SNK_DROP(part_compared_1_6, part_compared_1_7, u, x, y);
+    bool part_compared_2_7 = value_7;
+    py::print(part_compared_2_6, part_compared_2_7);  SNK_GC();
 }
 
 // L64: def values(a: V | None, b: V | None) -> None:
-void values(std::variant<V, std::monostate> a, std::variant<V, std::monostate> b)
+void values(Optional<V> a, Optional<V> b)
 {
-    static constexpr snakehead::Function fn_{"values", "eq_optional.py", 64};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("values", 64, void);
+
     // L65: print(a == b, a != b, a == V(12), a == None)
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_10 = a;
-    std::variant<V, std::monostate> snk_h_part_compared_1_65_10 = b;
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), std::variant<V, std::monostate>,
-              std::variant<V, std::monostate>, std::variant<V, std::monostate>, std::variant<V,
-              std::monostate>, std::variant<V, std::monostate>, V);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_compared_0_65_10);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_compared_1_65_10);
-    bool snk_h_part_compared_2_65_10 = snk_h_part_compared_0_65_10.index() == 1 ||
-                                       snk_h_part_compared_1_65_10.index() == 1 ? snk_h_part_compared_0_65_10.index() == 1 == (snk_h_part_compared_1_65_10.index() == 1) : (*std::get_if<0>(&snk_h_part_compared_0_65_10)).eq_(*std::get_if<0>(&snk_h_part_compared_1_65_10));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_compared_0_65_10);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_compared_1_65_10);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_18 = a;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_compared_0_65_18);
-    std::variant<V, std::monostate> snk_h_part_compared_1_65_18 = b;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_compared_1_65_18);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    bool snk_h_part_compared_2_65_18 = snk_h_part_compared_0_65_18.index() == 1 ||
-                                       snk_h_part_compared_1_65_18.index() == 1 ? snk_h_part_compared_0_65_18.index() == 1 != (snk_h_part_compared_1_65_18.index() == 1) : !(*std::get_if<0>(&snk_h_part_compared_0_65_18)).eq_(*std::get_if<0>(&snk_h_part_compared_1_65_18));
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_compared_0_65_18);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_part_compared_1_65_18);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_26 = a;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_compared_0_65_26);
-    V snk_h_part_compared_1_65_26{12};
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_compared_1_65_26);
-    bool snk_h_part_compared_2_65_26 = snk_h_part_compared_0_65_26.index() == 1 ? snk_h_part_compared_0_65_26.index() == 1 == false : (*std::get_if<0>(&snk_h_part_compared_0_65_26)).eq_(snk_h_part_compared_1_65_26);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_compared_0_65_26);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_compared_1_65_26);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_38 = a;
-    snakehead::shadow::unroot<0>(snk_roots_);
-    bool snk_h_part_compared_2_65_38 = snk_h_part_compared_0_65_38.index() == 1 == true;
-    snakehead::print(snk_h_part_compared_2_65_10, snk_h_part_compared_2_65_18,
-                     snk_h_part_compared_2_65_26, snk_h_part_compared_2_65_38);
-    snakehead::shadow::safe_point();
+    Optional<V> part_compared_0 = a;
+    Optional<V> part_compared_1 = b;
+            SNK_ROOTS(a, b, part_compared_0, part_compared_1, (Optional<V>) part_compared_0_2,
+                    (Optional<V>) part_compared_1_2, (Optional<V>) part_compared_0_3,
+                    (V) part_compared_1_3);
+    bool part_compared_2 = part_compared_0 == none || part_compared_1 == none
+            ? part_compared_0 == none == (part_compared_1 == none)
+            : (*part_compared_0).eq_(*part_compared_1);
+            SNK_DROP(part_compared_0, part_compared_1); SNK_GC();
+    Optional<V> part_compared_0_2 = a;  SNK_KEEP(part_compared_0_2);
+    Optional<V> part_compared_1_2 = b;  SNK_KEEP(part_compared_1_2); SNK_DROP(b);
+    bool part_compared_2_2 = part_compared_0_2 == none || part_compared_1_2 == none
+            ? part_compared_0_2 == none != (part_compared_1_2 == none)
+            : !(*part_compared_0_2).eq_(*part_compared_1_2);
+            SNK_DROP(part_compared_0_2, part_compared_1_2); SNK_GC();
+    Optional<V> part_compared_0_3 = a;  SNK_KEEP(part_compared_0_3);
+    V part_compared_1_3{12};  SNK_KEEP(part_compared_1_3);
+    bool part_compared_2_3 = part_compared_0_3 == none ? part_compared_0_3 == none == false
+            : (*part_compared_0_3).eq_(part_compared_1_3);
+            SNK_DROP(part_compared_0_3, part_compared_1_3); SNK_GC();
+    Optional<V> part_compared_0_4 = a;  SNK_DROP(a);
+    bool part_compared_2_4 = part_compared_0_4 == none == true;
+    py::print(part_compared_2, part_compared_2_2, part_compared_2_3, part_compared_2_4);  SNK_GC();
 }
 
 // eq_optional.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "eq_optional.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<T>, snakehead::stack<T>, snakehead::stack<T>,
-              snakehead::stack<T>, snakehead::stack<T>, snakehead::stack<T>, snakehead::stack<T>,
-              snakehead::stack<U>, snakehead::stack<Holder>, snakehead::stack<Holder>,
-              snakehead::stack<Holder>, snakehead::stack<Holder>, snakehead::stack<Holder>,
-              snakehead::stack<Holder>, snakehead::stack<T>, T*, T*, T*, T*, T*, T*, T*, T*);
-    snakehead::stack<T> t_obj;
-    snakehead::shadow::root<0>(snk_roots_, t_obj);
-    snakehead::stack<T> t_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, t_obj_1);
-    snakehead::stack<T> t_obj_2;
-    snakehead::shadow::root<2>(snk_roots_, t_obj_2);
-    snakehead::stack<T> t_obj_3;
-    snakehead::shadow::root<3>(snk_roots_, t_obj_3);
-    snakehead::stack<T> t_obj_4;
-    snakehead::shadow::root<4>(snk_roots_, t_obj_4);
-    snakehead::stack<T> t_obj_5;
-    snakehead::shadow::root<5>(snk_roots_, t_obj_5);
-    snakehead::stack<T> t_obj_6;
-    snakehead::shadow::root<6>(snk_roots_, t_obj_6);
-    snakehead::stack<U> u_obj;
-    snakehead::shadow::root<7>(snk_roots_, u_obj);
-    snakehead::stack<Holder> holder_obj;
-    snakehead::shadow::root<8>(snk_roots_, holder_obj);
-    snakehead::stack<Holder> holder_obj_1;
-    snakehead::shadow::root<9>(snk_roots_, holder_obj_1);
-    snakehead::stack<Holder> holder_obj_2;
-    snakehead::shadow::root<10>(snk_roots_, holder_obj_2);
-    snakehead::stack<Holder> holder_obj_3;
-    snakehead::shadow::root<11>(snk_roots_, holder_obj_3);
-    snakehead::stack<Holder> holder_obj_4;
-    snakehead::shadow::root<12>(snk_roots_, holder_obj_4);
-    snakehead::stack<Holder> holder_obj_5;
-    snakehead::shadow::root<13>(snk_roots_, holder_obj_5);
-    snakehead::stack<T> t_obj_7;
-    snakehead::shadow::root<14>(snk_roots_, t_obj_7);
-    ::snk::eq_optional::compare(snakehead::init(t_obj.make(), 0),
-                                snakehead::init(t_obj_1.make(), 0), nullptr);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    ::snk::eq_optional::compare(nullptr, snakehead::init(t_obj_2.make(), 0), nullptr);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
-    ::snk::eq_optional::compare(snakehead::init(t_obj_3.make(), 1), nullptr, nullptr);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    ::snk::eq_optional::compare(nullptr, nullptr, nullptr);
-    SNK_CHECK(53);
-    ::snk::eq_optional::compare(snakehead::init(t_obj_4.make(), 1),
-                                snakehead::init(t_obj_5.make(), 1), nullptr);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
-    ::snk::eq_optional::compare(snakehead::init(t_obj_6.make(), 2), nullptr,
-                                snakehead::init(u_obj.make(), 2));
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (py::stack<T>) t_obj_2,
+            (py::stack<T>) t_obj_3, (py::stack<T>) t_obj_4, (py::stack<T>) t_obj_5,
+            (py::stack<T>) t_obj_6, (py::stack<U>) u_obj, (py::stack<Holder>) holder_obj,
+            (py::stack<Holder>) holder_obj_1, (py::stack<Holder>) holder_obj_2,
+            (py::stack<Holder>) holder_obj_3, (py::stack<Holder>) holder_obj_4,
+            (py::stack<Holder>) holder_obj_5, (py::stack<T>) t_obj_7, (T*) part_compared_0,
+            (T*) part_compared_1, (T*) part_compared_0_2, (T*) part_compared_1_2,
+            (T*) part_compared_0_3, (T*) part_compared_1_3, (T*) part_compared_0_4,
+            (T*) part_compared_1_4);
+
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<T> t_obj_2;  SNK_KEEP(t_obj_2);
+    py::stack<T> t_obj_3;  SNK_KEEP(t_obj_3);
+    py::stack<T> t_obj_4;  SNK_KEEP(t_obj_4);
+    py::stack<T> t_obj_5;  SNK_KEEP(t_obj_5);
+    py::stack<T> t_obj_6;  SNK_KEEP(t_obj_6);
+    py::stack<U> u_obj;  SNK_KEEP(u_obj);
+    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
+    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
+    py::stack<Holder> holder_obj_3;  SNK_KEEP(holder_obj_3);
+    py::stack<Holder> holder_obj_4;  SNK_KEEP(holder_obj_4);
+    py::stack<Holder> holder_obj_5;  SNK_KEEP(holder_obj_5);
+    py::stack<T> t_obj_7;  SNK_KEEP(t_obj_7);
+
+    eq_optional::compare(py::init(t_obj.make(), 0), py::init(t_obj_1.make(), 0), nullptr);
+            SNK_CHECK_GC(50);
+    eq_optional::compare(nullptr, py::init(t_obj_2.make(), 0), nullptr);  SNK_CHECK_GC(51);
+    eq_optional::compare(py::init(t_obj_3.make(), 1), nullptr, nullptr);  SNK_CHECK_GC(52);
+    eq_optional::compare(nullptr, nullptr, nullptr);  SNK_CHECK(53);
+    eq_optional::compare(py::init(t_obj_4.make(), 1), py::init(t_obj_5.make(), 1), nullptr);
+            SNK_CHECK_GC(54);
+    eq_optional::compare(py::init(t_obj_6.make(), 2), nullptr, py::init(u_obj.make(), 2));
+            SNK_CHECK_GC(55);
     // L56: print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
-    T* snk_h_part_compared_0_56_6 = ::snk::eq_optional::make(1);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_0_56_6);
-    SNK_CHECK(56);
-    T* snk_h_part_compared_1_56_6 = ::snk::eq_optional::make(1);
-    snakehead::shadow::root<16>(snk_roots_, snk_h_part_compared_1_56_6);
-    SNK_CHECK(56);
-    // L56: make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
+    T* part_compared_0 = eq_optional::make(1);  SNK_KEEP(part_compared_0); SNK_CHECK(56);
+    T* part_compared_1 = eq_optional::make(1);  SNK_KEEP(part_compared_1); SNK_CHECK(56);
     bool value_1;
-    if (snk_h_part_compared_0_56_6 == nullptr || snk_h_part_compared_1_56_6 == nullptr) {
-        value_1 = snk_h_part_compared_0_56_6 == nullptr == (snk_h_part_compared_1_56_6 == nullptr);
+    if (part_compared_0 == none || part_compared_1 == none) {
+        value_1 = part_compared_0 == none == (part_compared_1 == none);
     } else {
-        bool eq_1 = snakehead::reflected(snk_h_part_compared_0_56_6, snk_h_part_compared_1_56_6,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<15>(snk_roots_, snk_h_part_compared_0_56_6);
-        snakehead::shadow::root<16>(snk_roots_, snk_h_part_compared_1_56_6);
-        SNK_CHECK(56);
-        snakehead::shadow::safe_point();
+        bool eq_1 = py::reflected(part_compared_0, part_compared_1,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(56);
         value_1 = eq_1;
     }
-    bool snk_h_part_compared_2_56_6 = value_1;
-    T* snk_h_part_compared_0_56_26 = ::snk::eq_optional::make(-1);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_0_56_26);
-    SNK_CHECK(56);
-    T* snk_h_part_compared_1_56_26 = ::snk::eq_optional::make(2);
-    snakehead::shadow::root<18>(snk_roots_, snk_h_part_compared_1_56_26);
-    SNK_CHECK(56);
-    // L56: make(-1) != make(2), make(-1) == make(-1))
+    bool part_compared_2 = value_1;
+    T* part_compared_0_2 = eq_optional::make(-1);  SNK_KEEP(part_compared_0_2); SNK_CHECK(56);
+    T* part_compared_1_2 = eq_optional::make(2);  SNK_KEEP(part_compared_1_2); SNK_CHECK(56);
     bool value_2;
-    if (snk_h_part_compared_0_56_26 == nullptr || snk_h_part_compared_1_56_26 == nullptr) {
-        value_2 = snk_h_part_compared_0_56_26 == nullptr != (snk_h_part_compared_1_56_26 == nullptr);
+    if (part_compared_0_2 == none || part_compared_1_2 == none) {
+        value_2 = part_compared_0_2 == none != (part_compared_1_2 == none);
     } else {
-        bool ne_1 = snakehead::reflected(snk_h_part_compared_0_56_26, snk_h_part_compared_1_56_26,
-                                         [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-        snakehead::shadow::root<17>(snk_roots_, snk_h_part_compared_0_56_26);
-        snakehead::shadow::root<18>(snk_roots_, snk_h_part_compared_1_56_26);
-        SNK_CHECK(56);
-        snakehead::shadow::safe_point();
+        bool ne_1 = py::reflected(part_compared_0_2, part_compared_1_2,
+                [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(56);
         value_2 = ne_1;
     }
-    bool snk_h_part_compared_2_56_26 = value_2;
-    T* snk_h_part_compared_0_56_47 = ::snk::eq_optional::make(-1);
-    snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_0_56_47);
-    SNK_CHECK(56);
-    T* snk_h_part_compared_1_56_47 = ::snk::eq_optional::make(-1);
-    snakehead::shadow::root<20>(snk_roots_, snk_h_part_compared_1_56_47);
-    SNK_CHECK(56);
-    // L56: make(-1) == make(-1))
+    bool part_compared_2_2 = value_2;
+    T* part_compared_0_3 = eq_optional::make(-1);  SNK_KEEP(part_compared_0_3); SNK_CHECK(56);
+    T* part_compared_1_3 = eq_optional::make(-1);  SNK_KEEP(part_compared_1_3); SNK_CHECK(56);
     bool value_3;
-    if (snk_h_part_compared_0_56_47 == nullptr || snk_h_part_compared_1_56_47 == nullptr) {
-        value_3 = snk_h_part_compared_0_56_47 == nullptr == (snk_h_part_compared_1_56_47 == nullptr);
+    if (part_compared_0_3 == none || part_compared_1_3 == none) {
+        value_3 = part_compared_0_3 == none == (part_compared_1_3 == none);
     } else {
-        bool eq_2 = snakehead::reflected(snk_h_part_compared_0_56_47, snk_h_part_compared_1_56_47,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<19>(snk_roots_, snk_h_part_compared_0_56_47);
-        snakehead::shadow::root<20>(snk_roots_, snk_h_part_compared_1_56_47);
-        SNK_CHECK(56);
-        snakehead::shadow::safe_point();
+        bool eq_2 = py::reflected(part_compared_0_3, part_compared_1_3,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(56);
         value_3 = eq_2;
     }
-    bool snk_h_part_compared_2_56_47 = value_3;
-    snakehead::print(snk_h_part_compared_2_56_6, snk_h_part_compared_2_56_26,
-                     snk_h_part_compared_2_56_47);
-    snakehead::shadow::safe_point();
+    bool part_compared_2_3 = value_3;
+    py::print(part_compared_2, part_compared_2_2, part_compared_2_3);  SNK_GC();
     // L57: print(
     //          Holder(None).same(Holder(None)),
     //          Holder(T(3)).same(Holder(T(3))),
     //          Holder(T(3)).same(Holder(None)),
     //      )
-    bool same_1 = snakehead::init(holder_obj_1.make(),
-                                  nullptr)->same(snakehead::init(holder_obj.make(), nullptr));
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    bool same_2 = snakehead::init(holder_obj_3.make(),
-                                  snakehead::init(snakehead::make<T>(), 3))->same(snakehead::init(holder_obj_2.make(), snakehead::init(snakehead::make<T>(), 3)));
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    bool same_3 = snakehead::init(holder_obj_5.make(),
-                                  snakehead::init(snakehead::make<T>(), 3))->same(snakehead::init(holder_obj_4.make(), nullptr));
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
-    snakehead::print(
-            snakehead::line_arg(same_1),
-            snakehead::line_arg(same_2),
-            snakehead::line_arg(same_3));
-    snakehead::shadow::safe_point();
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<0>, V{2}},
-                               std::variant<V, std::monostate>{std::in_place_index<0>, V{12}});
-    SNK_CHECK(68);
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<1>},
-                               std::variant<V, std::monostate>{std::in_place_index<0>, V{2}});
-    SNK_CHECK(69);
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<1>},
-                               std::variant<V, std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(70);
+    bool same_1 = py::init(holder_obj_1.make(),
+            nullptr)->same(py::init(holder_obj.make(), nullptr));  SNK_CHECK_GC(58);
+    bool same_2 = py::init(holder_obj_3.make(),
+            py::init(py::make<T>(), 3))->same(
+            py::init(holder_obj_2.make(), py::init(py::make<T>(), 3)));  SNK_CHECK_GC(59);
+    bool same_3 = py::init(holder_obj_5.make(),
+            py::init(py::make<T>(), 3))->same(py::init(holder_obj_4.make(), nullptr));
+            SNK_CHECK_GC(60);
+    py::print(
+            py::line_arg(same_1),
+            py::line_arg(same_2),
+            py::line_arg(same_3));  SNK_GC();
+
+    eq_optional::values(Optional<V>{py::some, V{2}}, Optional<V>{py::some, V{12}});  SNK_CHECK(68);
+    eq_optional::values(Optional<V>{py::nothing}, Optional<V>{py::some, V{2}});  SNK_CHECK(69);
+    eq_optional::values(Optional<V>{py::nothing}, Optional<V>{py::nothing});  SNK_CHECK(70);
     // L71: if make(5) == T(5) and make(-1) == None:
     //          print("done")
-    T* snk_h_part_compared_0_71_3 = ::snk::eq_optional::make(5);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_part_compared_0_71_3);
-    SNK_CHECK(71);
-    T* snk_h_part_compared_1_71_3 = snakehead::init(t_obj_7.make(), 5);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_part_compared_1_71_3);
-    snakehead::shadow::safe_point();
-    // L71: make(5) == T(5) and make(-1) == None:
+    T* part_compared_0_4 = eq_optional::make(5);  SNK_KEEP(part_compared_0_4); SNK_CHECK(71);
+    T* part_compared_1_4 = py::init(t_obj_7.make(), 5);  SNK_KEEP(part_compared_1_4); SNK_GC();
     bool value_4;
-    if (snk_h_part_compared_0_71_3 == nullptr) {
-        value_4 = snk_h_part_compared_0_71_3 == nullptr == false;
+    if (part_compared_0_4 == none) {
+        value_4 = part_compared_0_4 == none == false;
     } else {
-        bool eq_3 = snakehead::reflected(snk_h_part_compared_0_71_3, snk_h_part_compared_1_71_3,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-        snakehead::shadow::root<21>(snk_roots_, snk_h_part_compared_0_71_3);
-        snakehead::shadow::root<22>(snk_roots_, snk_h_part_compared_1_71_3);
-        SNK_CHECK(71);
-        snakehead::shadow::safe_point();
+        bool eq_3 = py::reflected(part_compared_0_4, part_compared_1_4,
+                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(71);
         value_4 = eq_3;
     }
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    bool snk_h_part_compared_2_71_3 = value_4;
-    if (snk_h_part_compared_2_71_3) {
-        T* snk_h_part_compared_0_71_23 = ::snk::eq_optional::make(-1);
-        SNK_CHECK(71);
-        bool snk_h_part_compared_2_71_23 = snk_h_part_compared_0_71_23 == nullptr == true;
-        if (snk_h_part_compared_2_71_23) {
-            snakehead::print("done");
-            snakehead::shadow::safe_point();
+            SNK_DROP(part_compared_0_2, part_compared_0_3, part_compared_0, part_compared_0_4);
+            SNK_DROP(part_compared_1_2, part_compared_1_3, part_compared_1, part_compared_1_4);
+    bool part_compared_2_4 = value_4;
+    if (part_compared_2_4) {
+        T* part_compared_0_5 = eq_optional::make(-1);  SNK_CHECK(71);
+        bool part_compared_2_5 = part_compared_0_5 == none == true;
+        if (part_compared_2_5) {
+            py::print("done");  SNK_GC();
         }
     }
 }
 
-// The module's initialisation (eq_optional.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_optional.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L50: compare(T(), T(), None) compare(None, T(), None) compare(T(1), None, None) compare(None, None, None) compare(T(1), T(1), None) compare(T(2), None, U(2)) print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1)) print(Holder(None).same(Holder(None)), Holder(T(3)).same(Holder(T(3))), Holder(T(3)).same(Holder(None)),) def values(a: V | None, b: V | None) -> None:
+// L50: compare(T(), T(), None) compare(None, T(), None) compare(T(1), None, None) compare(None,
+//         None, None) compare(T(1), T(1), None) compare(T(2), None, U(2)) print(make(1) == make(1),
+//         make(-1) != make(2), make(-1) == make(-1)) print(Holder(None).same(Holder(None)),
+//         Holder(T(3)).same(Holder(T(3))), Holder(T(3)).same(Holder(None)),) def values(a: V |
+//         None, b: V | None) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::eq_optional::snk_h_init();
-    SNK_CHECK(50);
+
+    eq_optional::snk_h_init();  SNK_CHECK(50);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void T::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(T, "T", "__main__");
+
+void U::trace_fields(py::Tracer& t) const
+{
+    T::trace_fields(t);
+}
+
+const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, T::gc_type.finalize, false, 0,
+        &U::descriptor};
+const py::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>, 1,
+        py::ancestors<T>};
+
+void V::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+const py::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__", py::type_id("__main__", "V"),
+        py::Kind::Value};
+
+void Holder::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->t);
+}
+
+SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
 }  // namespace snk::eq_optional

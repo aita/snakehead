@@ -2,4 +2,4 @@ snakehead-interface 1
 module _snakehead_heap (../../stdlib/_snakehead_heap.py)
 imports 
 def collect_for(us: int) -> bool: may raise KeyboardInterrupt; noalloc
-cpp-interface e19488a61bd4934b7f6ae98ab987d832
+cpp-interface fa7d39b565bdb4ef5e903f8d1f0d364c

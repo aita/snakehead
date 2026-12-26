@@ -479,10 +479,10 @@ l 640 641
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
-45 45 def collect(generation: int = 2) -> None:
-49 47 if generation < 0 or generation > 2:
-51 48 raise ValueError("invalid generation")
-54 49 _collect()
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1576 48 def check_signals() -> None:
@@ -1016,17 +1016,17 @@ file struct_pack_into_mmap.impl.cpp struct_pack_into_mmap.py
 78 11 struct.pack_into("<HBH", v, 2, 7, n, 9)
 l 106 129
 l 130 132
-l 77 134
-136 13 print(e)
-l 135 138
-140 14 print(bytes(v))
-144 15 b = bytearray(b"\xff" * 8)
-146 16 try:
-148 17 struct.pack_into("<HBH", b, 1, 7, 300, 9)
-l 147 180
-182 19 print(e)
-l 181 184
-185 20 print(b)
-186 21 v.release()
-f 33 187 1 <module>
-191 1 """struct.pack_into() of a mapped file writes the items before one that does not fit."""
+l 77 133
+135 13 print(e)
+l 134 137
+139 14 print(bytes(v))
+143 15 b = bytearray(b"\xff" * 8)
+145 16 try:
+147 17 struct.pack_into("<HBH", b, 1, 7, 300, 9)
+l 146 179
+181 19 print(e)
+l 180 183
+184 20 print(b)
+185 21 v.release()
+f 33 186 1 <module>
+190 1 """struct.pack_into() of a mapped file writes the items before one that does not fit."""

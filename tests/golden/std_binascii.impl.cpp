@@ -16,39 +16,26 @@ import binascii;
 
 namespace snk::std_binascii {
 
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytes, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_binascii.py";
+
 // L5: def show(data: bytes) -> None:
-void show(snakehead::bytes data)
+void show(bytes data)
 {
-    static constexpr snakehead::Function fn_{"show", "std_binascii.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(data), snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, data);
+    SNK_DEF("show", 5, void);  SNK_ROOTS(data, (py::shadow::ErasedWide) held);
+
     {
-        auto&& snk_held_1 = snakehead::list<bool>{false, true};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
-        for (bool strict : snk_held_1) {
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(6);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L8: print(data, binascii.a2b_base64(data, strict_mode=strict))
-                    snakehead::bytes a2b_base64_1 = ::snk::binascii::a2b_base64(data, strict);
-                    SNK_CHECK(8);
-                    snakehead::print(data, a2b_base64_1);
-                    snakehead::shadow::root<0>(snk_roots_, data);
-                },
-                snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    SNK_FRAME(void);
-                    // L10: print(data, e)
-                    snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(10);
-                    snakehead::print(data, tmp_1);
-                    snakehead::shadow::root<0>(snk_roots_, data);
-                    SNK_CHECK(10);
-                }));
-            SNK_PASS
+        auto&& held = list<bool>{false, true};  SNK_KEEP(held);
+        for (bool strict : held) {  SNK_GC_POLL(6);
+            SNK_TRY {
+                // L8: print(data, binascii.a2b_base64(data, strict_mode=strict))
+                bytes a2b_base64_1 = ::snk::binascii::a2b_base64(data, strict);  SNK_CHECK(8);
+                py::print(data, a2b_base64_1);
+            } SNK_EXCEPT(::snk::binascii::Error, e) {
+                py::print(data, py::text_of_exception(e));  SNK_CHECK(10);
+            } SNK_END_TRY
         }
     }
 }
@@ -56,373 +43,237 @@ void show(snakehead::bytes data)
 // std_binascii.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_binascii.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::list<snakehead::Int>,
-              snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::bytes,
-              snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::shadow::ErasedWide,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
-              snakehead::bytes, snakehead::Int, snakehead::Int);
-    ::snk::binascii::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+            (bytes) tmp_6, (list<Int>) comp, (bytes) tmp_7, (py::shadow::ErasedWide) held,
+            (bytes) data_item_1, (bytes) coded_1, (bytes) b2a_base64_2, (bytes) a2b_base64_1,
+            (bytes) data_3, (bytes) hexlify_1, (bytes) b2a_hex_1, (bytes) hexlify_2,
+            (bytes) hexlify_3, (bytes) a2b_hex_1, (bytes) data_10, (bytes) hexlify_6,
+            (bytes) unhexlify_1, (bytes) data_12, (Int) crc32_1, (Int) crc32_2,
+            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (py::shadow::ErasedWide) held_3,
+            (bytes) bad_item_1, (py::shadow::ErasedWide) held_4, (bytes) text_item_2,
+            (bytes) a2b_hex_2, (bytes) hexlify_7, (py::shadow::ErasedWide) held_5,
+            (bytes) bad_item_2, (Int) crc32_4, (Int) crc32_5);
+
+    ::snk::binascii::snk_h_init();  SNK_GC();
+
     // L13: samples = [b"", b"a", b"ab", b"abc", b"abcd", b"hello, world", bytes(range(256))]
-    snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_2 = snakehead::bytes_literal<"a">();
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = snakehead::bytes_literal<"ab">();
-    snakehead::shadow::root<2>(snk_roots_, tmp_3);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_4 = snakehead::bytes_literal<"abc">();
-    snakehead::shadow::root<3>(snk_roots_, tmp_4);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_5 = snakehead::bytes_literal<"abcd">();
-    snakehead::shadow::root<4>(snk_roots_, tmp_5);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_6 = snakehead::bytes_literal<"hello, world">();
-    snakehead::shadow::root<5>(snk_roots_, tmp_6);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_13_69;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_13_69);
-    for (std::int64_t snk_h_elt_13_69 = 0; snk_h_elt_13_69 < 256; snk_h_elt_13_69++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_13_69.append(snakehead::small(snk_h_elt_13_69));
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
+    bytes tmp_2 = py::bytes_literal<"a">();  SNK_KEEP(tmp_2); SNK_GC();
+    bytes tmp_3 = py::bytes_literal<"ab">();  SNK_KEEP(tmp_3); SNK_GC();
+    bytes tmp_4 = py::bytes_literal<"abc">();  SNK_KEEP(tmp_4); SNK_GC();
+    bytes tmp_5 = py::bytes_literal<"abcd">();  SNK_KEEP(tmp_5); SNK_GC();
+    bytes tmp_6 = py::bytes_literal<"hello, world">();  SNK_KEEP(tmp_6); SNK_GC();
+
+    list<Int> comp;  SNK_KEEP(comp);
+
+    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
+
+        comp.append(py::small(elt));
     }
-    snakehead::bytes tmp_7 = snakehead::bytes::of_ints(snk_h_comp_13_69);
-    snakehead::shadow::root<7>(snk_roots_, tmp_7);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_13_69);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    ::snk::std_binascii::samples = snakehead::stored_global<snakehead::list<snakehead::bytes>>(snakehead::list<snakehead::bytes>{tmp_1,
-                                                                                                                                 tmp_2,
-                                                                                                                                 tmp_3,
-                                                                                                                                 tmp_4,
-                                                                                                                                 tmp_5,
-                                                                                                                                 tmp_6,
-                                                                                                                                 tmp_7});
+    bytes tmp_7 = bytes::of_ints(comp);  SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
+    std_binascii::samples = py::stored_global<list<bytes>>(
+            list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7});
     {
-        auto&& snk_held_2 = ::snk::std_binascii::samples;
-        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
-        for (snakehead::bytes data_item_1 : snk_held_2) {
-            snakehead::shadow::root<9>(snk_roots_, data_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_binascii::data = data_item_1;
-            SNK_SAFEPOINT(14);
-            ::snk::std_binascii::snk_h_set_data = true;
+        auto&& held = std_binascii::samples;  SNK_KEEP(held);
+        for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
+            std_binascii::data = data_item_1;  SNK_POLL(14);
+            std_binascii::snk_h_set_data = true;
             // L15: coded = binascii.b2a_base64(data)
-            snakehead::bytes data_1 = ::snk::std_binascii::data;
-            snakehead::bytes b2a_base64_1 = ::snk::binascii::b2a_base64(data_1, true);
-            SNK_CHECK(15);
-            ::snk::std_binascii::coded = snakehead::stored_global<snakehead::bytes>(b2a_base64_1);
-            SNK_CHECK(15);
-            ::snk::std_binascii::snk_h_set_coded = true;
-            // L16: print(coded, binascii.b2a_base64(data, newline=False), binascii.a2b_base64(coded) == data)
-            snakehead::bytes coded_1 = ::snk::std_binascii::coded;
-            snakehead::shadow::root<10>(snk_roots_, coded_1);
-            snakehead::bytes data_2 = ::snk::std_binascii::data;
-            snakehead::bytes b2a_base64_2 = ::snk::binascii::b2a_base64(data_2, false);
-            snakehead::shadow::root<11>(snk_roots_, b2a_base64_2);
-            SNK_CHECK(16);
-            snakehead::bytes coded_2 = ::snk::std_binascii::coded;
-            snakehead::bytes a2b_base64_1 = ::snk::binascii::a2b_base64(coded_2, false);
-            snakehead::shadow::root<12>(snk_roots_, a2b_base64_1);
-            SNK_CHECK(16);
-            snakehead::bytes data_3 = ::snk::std_binascii::data;
-            snakehead::shadow::root<13>(snk_roots_, data_3);
-            snakehead::print(coded_1, b2a_base64_2, a2b_base64_1 == data_3);
-            snakehead::shadow::root<11>(snk_roots_, b2a_base64_2);
-            snakehead::shadow::root<10>(snk_roots_, coded_1);
-            // L17: print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
+            bytes data_1 = std_binascii::data;
+            bytes b2a_base64_1 = ::snk::binascii::b2a_base64(data_1, true);  SNK_CHECK(15);
+            std_binascii::coded = py::stored_global<bytes>(b2a_base64_1);  SNK_CHECK(15);
+            std_binascii::snk_h_set_coded = true;
+            // L16: print(coded, binascii.b2a_base64(data, newline=False),
+            //         binascii.a2b_base64(coded) == data)
+            bytes coded_1 = std_binascii::coded;  SNK_KEEP(coded_1);
+            bytes data_2 = std_binascii::data;
+            bytes b2a_base64_2 = ::snk::binascii::b2a_base64(data_2, false);
+                    SNK_KEEP(b2a_base64_2); SNK_CHECK(16);
+            bytes coded_2 = std_binascii::coded;
+            bytes a2b_base64_1 = ::snk::binascii::a2b_base64(coded_2, false);
+                    SNK_KEEP(a2b_base64_1); SNK_CHECK(16);
+            bytes data_3 = std_binascii::data;  SNK_KEEP(data_3);
+            py::print(coded_1, b2a_base64_2, a2b_base64_1 == data_3);
+            // L17: print(binascii.hexlify(data), binascii.b2a_hex(data, ":"),
+            //         binascii.hexlify(data, "-", 4),
             //            binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
-            snakehead::bytes data_4 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_1 = ::snk::binascii::hexlify(data_4, "", 1);
-            snakehead::shadow::root<14>(snk_roots_, hexlify_1);
-            SNK_CHECK(17);
-            snakehead::bytes data_5 = ::snk::std_binascii::data;
-            snakehead::bytes b2a_hex_1 = ::snk::binascii::b2a_hex(data_5, ":", 1);
-            snakehead::shadow::root<15>(snk_roots_, b2a_hex_1);
-            SNK_CHECK(17);
-            snakehead::bytes data_6 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_2 = ::snk::binascii::hexlify(data_6, "-", 4);
-            snakehead::shadow::root<16>(snk_roots_, hexlify_2);
-            SNK_CHECK(17);
-            snakehead::bytes data_7 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_3 = ::snk::binascii::hexlify(data_7, "_", -3);
-            snakehead::shadow::root<17>(snk_roots_, hexlify_3);
-            SNK_CHECK(18);
-            snakehead::bytes data_8 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);
-            SNK_CHECK(18);
-            snakehead::print(hexlify_1, b2a_hex_1, hexlify_2,
-                    snakehead::line_arg(hexlify_3), hexlify_4);
-            snakehead::shadow::root<15>(snk_roots_, b2a_hex_1);
-            snakehead::shadow::root<14>(snk_roots_, hexlify_1);
-            snakehead::shadow::root<16>(snk_roots_, hexlify_2);
-            // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data, binascii.unhexlify(binascii.hexlify(data).upper()) == data)
-            snakehead::bytes data_9 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_5 = ::snk::binascii::hexlify(data_9, "", 1);
-            SNK_CHECK(19);
-            snakehead::bytes a2b_hex_1 = ::snk::binascii::a2b_hex(hexlify_5);
-            snakehead::shadow::root<18>(snk_roots_, a2b_hex_1);
-            SNK_CHECK(19);
-            snakehead::bytes data_10 = ::snk::std_binascii::data;
-            snakehead::shadow::root<19>(snk_roots_, data_10);
-            snakehead::bytes data_11 = ::snk::std_binascii::data;
-            snakehead::bytes hexlify_6 = ::snk::binascii::hexlify(data_11, "", 1);
-            snakehead::shadow::root<20>(snk_roots_, hexlify_6);
-            SNK_CHECK(19);
-            snakehead::bytes unhexlify_1 = ::snk::binascii::unhexlify(hexlify_6.upper());
-            snakehead::shadow::root<21>(snk_roots_, unhexlify_1);
-            SNK_CHECK(19);
-            snakehead::bytes data_12 = ::snk::std_binascii::data;
-            snakehead::shadow::root<22>(snk_roots_, data_12);
-            snakehead::print(a2b_hex_1 == data_10, unhexlify_1 == data_12);
-            // L20: print(binascii.crc32(data), binascii.crc32(data, 12345), binascii.crc32(data, -1))
-            snakehead::bytes data_13 = ::snk::std_binascii::data;
-            snakehead::Int crc32_1 = ::snk::binascii::crc32(data_13, 0);
-            snakehead::shadow::root<23>(snk_roots_, crc32_1);
-            SNK_CHECK(20);
-            snakehead::bytes data_14 = ::snk::std_binascii::data;
-            snakehead::Int crc32_2 = ::snk::binascii::crc32(data_14, 12345);
-            snakehead::shadow::root<24>(snk_roots_, crc32_2);
-            SNK_CHECK(20);
-            snakehead::bytes data_15 = ::snk::std_binascii::data;
-            snakehead::Int crc32_3 = ::snk::binascii::crc32(data_15, -1);
-            SNK_CHECK(20);
-            snakehead::print(crc32_1, crc32_2, crc32_3);
-            snakehead::shadow::root<23>(snk_roots_, crc32_1);
-            snakehead::shadow::root<24>(snk_roots_, crc32_2);
-            SNK_CHECK(20);
+            bytes data_4 = std_binascii::data;
+            bytes hexlify_1 = ::snk::binascii::hexlify(data_4, "", 1);
+                    SNK_KEEP(hexlify_1); SNK_CHECK(17);
+            bytes data_5 = std_binascii::data;
+            bytes b2a_hex_1 = ::snk::binascii::b2a_hex(data_5, ":", 1);
+                    SNK_KEEP(b2a_hex_1); SNK_CHECK(17);
+            bytes data_6 = std_binascii::data;
+            bytes hexlify_2 = ::snk::binascii::hexlify(data_6, "-", 4);
+                    SNK_KEEP(hexlify_2); SNK_CHECK(17);
+            bytes data_7 = std_binascii::data;
+            bytes hexlify_3 = ::snk::binascii::hexlify(data_7, "_", -3);
+                    SNK_KEEP(hexlify_3); SNK_CHECK(18);
+            bytes data_8 = std_binascii::data;
+            bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);  SNK_CHECK(18);
+            py::print(hexlify_1, b2a_hex_1, hexlify_2,
+                    py::line_arg(hexlify_3), hexlify_4);
+            // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data,
+            //         binascii.unhexlify(binascii.hexlify(data).upper()) == data)
+            bytes data_9 = std_binascii::data;
+            bytes hexlify_5 = ::snk::binascii::hexlify(data_9, "", 1);  SNK_CHECK(19);
+            bytes a2b_hex_1 = ::snk::binascii::a2b_hex(hexlify_5);
+                    SNK_KEEP(a2b_hex_1); SNK_CHECK(19);
+            bytes data_10 = std_binascii::data;  SNK_KEEP(data_10);
+            bytes data_11 = std_binascii::data;
+            bytes hexlify_6 = ::snk::binascii::hexlify(data_11, "", 1);
+                    SNK_KEEP(hexlify_6); SNK_CHECK(19);
+            bytes unhexlify_1 = ::snk::binascii::unhexlify(hexlify_6.upper());
+                    SNK_KEEP(unhexlify_1); SNK_CHECK(19);
+            bytes data_12 = std_binascii::data;  SNK_KEEP(data_12);
+            py::print(a2b_hex_1 == data_10, unhexlify_1 == data_12);
+            // L20: print(binascii.crc32(data), binascii.crc32(data, 12345), binascii.crc32(data,
+            //         -1))
+            bytes data_13 = std_binascii::data;
+            Int crc32_1 = ::snk::binascii::crc32(data_13, 0);  SNK_KEEP(crc32_1); SNK_CHECK(20);
+            bytes data_14 = std_binascii::data;
+            Int crc32_2 = ::snk::binascii::crc32(data_14, 12345);  SNK_KEEP(crc32_2); SNK_CHECK(20);
+            bytes data_15 = std_binascii::data;
+            Int crc32_3 = ::snk::binascii::crc32(data_15, -1);  SNK_CHECK(20);
+            py::print(crc32_1, crc32_2, crc32_3);  SNK_CHECK(20);
         }
     }
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"QQ==">(),
-                                                              snakehead::bytes_literal<"QQ">(),
-                                                              snakehead::bytes_literal<"Q">(),
-                                                              snakehead::bytes_literal<"QUJD=">(),
-                                                              snakehead::bytes_literal<"QQ=">(),
-                                                              snakehead::bytes_literal<"=QQ==">(),
-                                                              snakehead::bytes_literal<"QQ===">(),
-                                                              snakehead::bytes_literal<"QQ==QQ==">(),
-                                                              snakehead::bytes_literal<"QQ=Q">(),
-                                                              snakehead::bytes_literal<"QU!JD">(),
-                                                              snakehead::bytes_literal<"QUI==">(),
-                                                              snakehead::bytes_literal<"QUJD QUJD">(),
-                                                              snakehead::bytes_literal<"QUI=x">(),
-                                                              snakehead::bytes_literal<"====">(),
-                                                              snakehead::bytes_literal<"Q=">(),
-                                                              snakehead::bytes_literal<"QUJDQ">(),
-                                                              snakehead::bytes_literal<"QUJDQ==">()};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_3);
-        snakehead::shadow::safe_point();
-        for (snakehead::bytes text_item_1 : snk_held_3) {
-            snakehead::shadow::root<26>(snk_roots_, text_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_binascii::text = text_item_1;
-            SNK_SAFEPOINT(21);
-            ::snk::std_binascii::snk_h_set_text = true;
+        auto&& held_2 = list<bytes>{py::bytes_literal<"QQ==">(), py::bytes_literal<"QQ">(),
+                py::bytes_literal<"Q">(), py::bytes_literal<"QUJD=">(), py::bytes_literal<"QQ=">(),
+                py::bytes_literal<"=QQ==">(), py::bytes_literal<"QQ===">(),
+                py::bytes_literal<"QQ==QQ==">(), py::bytes_literal<"QQ=Q">(),
+                py::bytes_literal<"QU!JD">(), py::bytes_literal<"QUI==">(),
+                py::bytes_literal<"QUJD QUJD">(), py::bytes_literal<"QUI=x">(),
+                py::bytes_literal<"====">(), py::bytes_literal<"Q=">(),
+                py::bytes_literal<"QUJDQ">(), py::bytes_literal<"QUJDQ==">()};
+                SNK_KEEP(held_2); SNK_GC();
+        for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
+            std_binascii::text = text_item_1;  SNK_POLL(21);
+            std_binascii::snk_h_set_text = true;
             // L23: show(text)
-            snakehead::bytes text_1 = ::snk::std_binascii::text;
-            ::snk::std_binascii::show(text_1);
-            SNK_CHECK(23);
+            bytes text_1 = std_binascii::text;
+            std_binascii::show(text_1);  SNK_CHECK(23);
         }
     }
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"a">(),
-                                                              snakehead::bytes_literal<"zz">(),
-                                                              snakehead::bytes_literal<"0g">()};
-        snakehead::shadow::root<27>(snk_roots_, snk_held_4);
-        snakehead::shadow::safe_point();
-        for (snakehead::bytes bad_item_1 : snk_held_4) {
-            snakehead::shadow::root<28>(snk_roots_, bad_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_binascii::bad = bad_item_1;
-            SNK_SAFEPOINT(24);
-            ::snk::std_binascii::snk_h_set_bad = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L26: print(binascii.unhexlify(bad))
-                    snakehead::bytes bad_1 = ::snk::std_binascii::bad;
-                    snakehead::bytes unhexlify_2 = ::snk::binascii::unhexlify(bad_1);
-                    SNK_CHECK(26);
-                    snakehead::print(unhexlify_2);
-                },
-                snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    SNK_FRAME(void);
-                    // L28: print(e)
-                    snakehead::str tmp_8 = snakehead::exception_str(e);
-                    SNK_CHECK(28);
-                    snakehead::print(tmp_8);
-                    SNK_CHECK(28);
-                }),
-                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-                    snakehead::print("not an Error");
-                }));
-            SNK_PASS
+        auto&& held_3 = list<bytes>{py::bytes_literal<"a">(), py::bytes_literal<"zz">(),
+                py::bytes_literal<"0g">()};  SNK_KEEP(held_3); SNK_GC();
+        for (bytes bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
+            std_binascii::bad = bad_item_1;  SNK_POLL(24);
+            std_binascii::snk_h_set_bad = true;
+            SNK_TRY {
+                // L26: print(binascii.unhexlify(bad))
+                bytes bad_1 = std_binascii::bad;
+                bytes unhexlify_2 = ::snk::binascii::unhexlify(bad_1);  SNK_CHECK(26);
+                py::print(unhexlify_2);
+            } SNK_EXCEPT(::snk::binascii::Error, e) {
+                // L28: print(e)
+                str tmp_8 = py::exception_str(e);  SNK_CHECK(28);
+                py::print(tmp_8);  SNK_CHECK(28);
+            } SNK_EXCEPT(ValueError) {
+                py::print("not an Error");
+            } SNK_END_TRY
         }
     }
+
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"ab===">(),
-                                                              snakehead::bytes_literal<"ab====">(),
-                                                              snakehead::bytes_literal<"ab==:">(),
-                                                              snakehead::bytes_literal<"abc=a">(),
-                                                              snakehead::bytes_literal<"abc=:">(),
-                                                              snakehead::bytes_literal<"ab==\012">(),
-                                                              snakehead::bytes_literal<"abc==">(),
-                                                              snakehead::bytes_literal<"abc===">(),
-                                                              snakehead::bytes_literal<"abc====">(),
-                                                              snakehead::bytes_literal<"abc=====">(),
-                                                              snakehead::bytes_literal<"\012ab==">(),
-                                                              snakehead::bytes_literal<"ab:(){:|:&};:==">(),
-                                                              snakehead::bytes_literal<"a\012b==">(),
-                                                              snakehead::bytes_literal<"a\000b==">(),
-                                                              snakehead::bytes_literal<"=">(),
-                                                              snakehead::bytes_literal<"==">(),
-                                                              snakehead::bytes_literal<"===">(),
-                                                              snakehead::bytes_literal<"====">(),
-                                                              snakehead::bytes_literal<"=====">(),
-                                                              snakehead::bytes_literal<"ab=c=">(),
-                                                              snakehead::bytes_literal<"ab=ab==">(),
-                                                              snakehead::bytes_literal<"abcd=">(),
-                                                              snakehead::bytes_literal<"abcd==">(),
-                                                              snakehead::bytes_literal<"abcd===">(),
-                                                              snakehead::bytes_literal<"abcd====">(),
-                                                              snakehead::bytes_literal<"abcd=====">(),
-                                                              snakehead::bytes_literal<"ab==c=">(),
-                                                              snakehead::bytes_literal<"ab==cd">(),
-                                                              snakehead::bytes_literal<"abc=d">(),
-                                                              snakehead::bytes_literal<"ab">(),
-                                                              snakehead::bytes_literal<"ab=">(),
-                                                              snakehead::bytes_literal<"abc">(),
-                                                              snakehead::bytes_literal<"abcdef">(),
-                                                              snakehead::bytes_literal<"abcdef=">(),
-                                                              snakehead::bytes_literal<"abcdefg">(),
-                                                              snakehead::bytes_literal<"a=b=">(),
-                                                              snakehead::bytes_literal<"a\012b=">(),
-                                                              snakehead::bytes_literal<"a">(),
-                                                              snakehead::bytes_literal<"a=">(),
-                                                              snakehead::bytes_literal<"a==">(),
-                                                              snakehead::bytes_literal<"a===">(),
-                                                              snakehead::bytes_literal<"a">() * 5,
-                                                              snakehead::bytes_literal<"a">() * (4 * 87 + 1),
-                                                              snakehead::bytes_literal<"A\011B\012C \?\?DE">()};
-        snakehead::shadow::root<29>(snk_roots_, snk_held_5);
-        snakehead::shadow::safe_point();
-        for (snakehead::bytes text_item_2 : snk_held_5) {
-            snakehead::shadow::root<30>(snk_roots_, text_item_2);
-            snakehead::shadow::safe_point();
-            ::snk::std_binascii::text = text_item_2;
-            SNK_SAFEPOINT(34);
-            ::snk::std_binascii::snk_h_set_text = true;
+        auto&& held_4 = list<bytes>{py::bytes_literal<"ab===">(), py::bytes_literal<"ab====">(),
+                py::bytes_literal<"ab==:">(), py::bytes_literal<"abc=a">(),
+                py::bytes_literal<"abc=:">(), py::bytes_literal<"ab==\012">(),
+                py::bytes_literal<"abc==">(), py::bytes_literal<"abc===">(),
+                py::bytes_literal<"abc====">(), py::bytes_literal<"abc=====">(),
+                py::bytes_literal<"\012ab==">(), py::bytes_literal<"ab:(){:|:&};:==">(),
+                py::bytes_literal<"a\012b==">(), py::bytes_literal<"a\000b==">(),
+                py::bytes_literal<"=">(), py::bytes_literal<"==">(), py::bytes_literal<"===">(),
+                py::bytes_literal<"====">(), py::bytes_literal<"=====">(),
+                py::bytes_literal<"ab=c=">(), py::bytes_literal<"ab=ab==">(),
+                py::bytes_literal<"abcd=">(), py::bytes_literal<"abcd==">(),
+                py::bytes_literal<"abcd===">(), py::bytes_literal<"abcd====">(),
+                py::bytes_literal<"abcd=====">(), py::bytes_literal<"ab==c=">(),
+                py::bytes_literal<"ab==cd">(), py::bytes_literal<"abc=d">(),
+                py::bytes_literal<"ab">(), py::bytes_literal<"ab=">(), py::bytes_literal<"abc">(),
+                py::bytes_literal<"abcdef">(), py::bytes_literal<"abcdef=">(),
+                py::bytes_literal<"abcdefg">(), py::bytes_literal<"a=b=">(),
+                py::bytes_literal<"a\012b=">(), py::bytes_literal<"a">(), py::bytes_literal<"a=">(),
+                py::bytes_literal<"a==">(), py::bytes_literal<"a===">(),
+                py::bytes_literal<"a">() * 5, py::bytes_literal<"a">() * (4 * 87 + 1),
+                py::bytes_literal<"A\011B\012C \?\?DE">()};  SNK_KEEP(held_4); SNK_GC();
+
+        for (bytes text_item_2 : held_4) {  SNK_KEEP(text_item_2); SNK_GC();
+            std_binascii::text = text_item_2;  SNK_POLL(34);
+
+
+            std_binascii::snk_h_set_text = true;
             // L39: show(text)
-            snakehead::bytes text_2 = ::snk::std_binascii::text;
-            ::snk::std_binascii::show(text_2);
-            SNK_CHECK(39);
+            bytes text_2 = std_binascii::text;
+            std_binascii::show(text_2);  SNK_CHECK(39);
         }
     }
-    ::snk::std_binascii::packed = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"{s\005\000\000\000worldi\002\000\000\000s\005\000\000\000helloi\001\000\000\0000">());
-    snakehead::shadow::safe_point();
+    std_binascii::packed = py::stored_global<bytes>(
+            py::bytes_literal<"{s\005\000\000\000worldi\002\000\000\000s\005\000\000\000helloi\001\000\000\0000">(
+            ));  SNK_GC();
     // L41: hexed = binascii.b2a_hex(packed)
-    snakehead::bytes b2a_hex_2 = ::snk::binascii::b2a_hex(::snk::std_binascii::packed, "", 1);
-    SNK_CHECK(41);
-    ::snk::std_binascii::hexed = snakehead::stored_global<snakehead::bytes>(b2a_hex_2);
-    SNK_CHECK(41);
+    bytes b2a_hex_2 = ::snk::binascii::b2a_hex(std_binascii::packed, "", 1);  SNK_CHECK(41);
+    std_binascii::hexed = py::stored_global<bytes>(b2a_hex_2);  SNK_CHECK(41);
     // L42: print(hexed, binascii.a2b_hex(hexed) == packed)
-    snakehead::bytes a2b_hex_2 = ::snk::binascii::a2b_hex(::snk::std_binascii::hexed);
-    snakehead::shadow::root<31>(snk_roots_, a2b_hex_2);
-    SNK_CHECK(42);
-    snakehead::print(::snk::std_binascii::hexed, a2b_hex_2 == ::snk::std_binascii::packed);
-    snakehead::shadow::safe_point();
+    bytes a2b_hex_2 = ::snk::binascii::a2b_hex(std_binascii::hexed);
+            SNK_KEEP(a2b_hex_2); SNK_CHECK(42);
+    py::print(std_binascii::hexed, a2b_hex_2 == std_binascii::packed);  SNK_GC();
     // L43: print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
-    snakehead::bytes hexlify_7 = ::snk::binascii::hexlify(::snk::std_binascii::packed, ".", 8);
-    snakehead::shadow::root<32>(snk_roots_, hexlify_7);
-    SNK_CHECK(43);
-    snakehead::bytes b2a_hex_3 = ::snk::binascii::b2a_hex(::snk::std_binascii::packed, ":", 1);
-    SNK_CHECK(43);
-    snakehead::print(hexlify_7, b2a_hex_3);
-    snakehead::shadow::root<32>(snk_roots_, hexlify_7);
-    snakehead::shadow::safe_point();
+    bytes hexlify_7 = ::snk::binascii::hexlify(std_binascii::packed, ".", 8);
+            SNK_KEEP(hexlify_7); SNK_CHECK(43);
+    bytes b2a_hex_3 = ::snk::binascii::b2a_hex(std_binascii::packed, ":", 1);  SNK_CHECK(43);
+    py::print(hexlify_7, b2a_hex_3);  SNK_GC();
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::bytes>{::snk::std_binascii::hexed.slice(0, -1),
-                                                              ::snk::std_binascii::hexed.slice(0, -1) + snakehead::bytes_literal<"q">(),
-                                                              snakehead::bytes_literal<"\377\377">(),
-                                                              snakehead::bytes_literal<"0G">(),
-                                                              snakehead::bytes_literal<"0g">(),
-                                                              snakehead::bytes_literal<"G0">(),
-                                                              snakehead::bytes_literal<"g0">()};
-        snakehead::shadow::root<33>(snk_roots_, snk_held_6);
-        snakehead::shadow::safe_point();
-        for (snakehead::bytes bad_item_2 : snk_held_6) {
-            snakehead::shadow::root<34>(snk_roots_, bad_item_2);
-            snakehead::shadow::safe_point();
-            ::snk::std_binascii::bad = bad_item_2;
-            SNK_SAFEPOINT(44);
-            ::snk::std_binascii::snk_h_set_bad = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L46: print(binascii.a2b_hex(bad))
-                    snakehead::bytes bad_2 = ::snk::std_binascii::bad;
-                    snakehead::bytes a2b_hex_3 = ::snk::binascii::a2b_hex(bad_2);
-                    SNK_CHECK(46);
-                    snakehead::print(a2b_hex_3);
-                },
-                snakehead::except<::snk::binascii::Error>([&](::snk::binascii::Error* e) {
-                    SNK_FRAME(void);
-                    // L48: print(e)
-                    snakehead::str tmp_9 = snakehead::exception_str(e);
-                    SNK_CHECK(48);
-                    snakehead::print(tmp_9);
-                    SNK_CHECK(48);
-                }));
-            SNK_PASS
+        auto&& held_5 = list<bytes>{std_binascii::hexed.slice(0, -1),
+                std_binascii::hexed.slice(0, -1) + py::bytes_literal<"q">(),
+                py::bytes_literal<"\377\377">(), py::bytes_literal<"0G">(),
+                py::bytes_literal<"0g">(), py::bytes_literal<"G0">(), py::bytes_literal<"g0">()};
+                SNK_KEEP(held_5); SNK_GC();
+        for (bytes bad_item_2 : held_5) {  SNK_KEEP(bad_item_2); SNK_GC();
+            std_binascii::bad = bad_item_2;  SNK_POLL(44);
+            std_binascii::snk_h_set_bad = true;
+            SNK_TRY {
+                // L46: print(binascii.a2b_hex(bad))
+                bytes bad_2 = std_binascii::bad;
+                bytes a2b_hex_3 = ::snk::binascii::a2b_hex(bad_2);  SNK_CHECK(46);
+                py::print(a2b_hex_3);
+            } SNK_EXCEPT(::snk::binascii::Error, e) {
+                // L48: print(e)
+                str tmp_9 = py::exception_str(e);  SNK_CHECK(48);
+                py::print(tmp_9);  SNK_CHECK(48);
+            } SNK_END_TRY
         }
     }
     // L49: crc = binascii.crc32(b"Test the CRC-32 of")
-    snakehead::Int crc32_4 = ::snk::binascii::crc32(snakehead::bytes_literal<"Test the CRC-32 of">(),
-                                                    0);
-    snakehead::shadow::root<35>(snk_roots_, crc32_4);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    ::snk::std_binascii::crc = snakehead::stored_global<snakehead::Int>(crc32_4);
-    SNK_CHECK(49);
+    Int crc32_4 = ::snk::binascii::crc32(py::bytes_literal<"Test the CRC-32 of">(), 0);
+            SNK_KEEP(crc32_4); SNK_CHECK_GC(49);
+    std_binascii::crc = py::stored_global<Int>(crc32_4);  SNK_CHECK(49);
     // L50: print(binascii.crc32(b" this string.", crc))
-    snakehead::Int crc32_5 = ::snk::binascii::crc32(snakehead::bytes_literal<" this string.">(),
-                                                    ::snk::std_binascii::crc);
-    snakehead::shadow::root<36>(snk_roots_, crc32_5);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    snakehead::print(crc32_5);
-    snakehead::shadow::root<36>(snk_roots_, crc32_5);
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
+    Int crc32_5 = ::snk::binascii::crc32(py::bytes_literal<" this string.">(), std_binascii::crc);
+            SNK_KEEP(crc32_5); SNK_CHECK_GC(50);
+    py::print(crc32_5);  SNK_CHECK_GC(50);
 }
 
-// The module's initialisation (std_binascii.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_binascii.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -430,8 +281,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_binascii::snk_h_init();
-    SNK_CHECK(2);
+
+    std_binascii::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_binascii

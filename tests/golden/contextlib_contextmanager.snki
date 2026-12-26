@@ -5,7 +5,7 @@ def _contextmanager_tag_2(name: str) -> Generator[str, None, None]: generator; m
 def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
 def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes kinds
 def swallow(kinds: tuple[str, ...]) -> _GeneratorContextManagerNone: may raise RecursionError; may allocate; escapes kinds
-def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
+def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise RecursionError, UnicodeEncodeError, ValueError; may allocate
 def reraise() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_replace() -> Generator[int, None, None]: generator; may raise KeyError, RecursionError; noalloc
 def replace() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
@@ -43,4 +43,4 @@ def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may ra
 def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes prefix, n
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-cpp-interface d066accd410295981b457100d69a4677
+cpp-interface 8a02f10a644629aaf73d1a393831a3d9

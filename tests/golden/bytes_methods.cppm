@@ -14,10 +14,17 @@ export module bytes_methods;
 
 import snakehead;
 
+namespace snk::bytes_methods {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::bytes_methods
+
 export namespace snk::bytes_methods {
 
 // L4: def describe(data: bytes) -> str:
-SNK_SMALL snakehead::str describe(snakehead::bytes data);
+SNK_SMALL str describe(bytes data);
 
 // L8: def main() -> None:
 void main();

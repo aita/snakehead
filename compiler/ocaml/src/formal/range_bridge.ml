@@ -129,6 +129,9 @@ let cmp : A.cmpop -> F.cmp option = function
 
 let is_int (x : expr) = Ranges.is_int_ty x.ty
 
+(* so many bytes, signed or not, are an int of the program's size *)
+let read_whole n = Int64.compare n 1L >= 0 && Int64.compare n (if Syntax.Int_mode.narrow () then 2L else 7L) <= 0
+
 (* the runtime's functions a rule looks into *)
 let ruled (x : expr) =
   match x.e with
@@ -138,6 +141,9 @@ let ruled (x : expr) =
     | "snakehead::min_of<snakehead::Int>", [ a; b ] -> Some (`Two (F.OMin, a, b))
     | "snakehead::max_of<snakehead::Int>", [ a; b ] -> Some (`Two (F.OMax, a, b))
     | "snakehead::Int", [ ({ ty = TBool; _ } as a) ] -> Some (`Bool a)
+    (* [n] bytes read as an int; more than an int of the program's size holds are left alone *)
+    | "snakehead::structs::read_uint", [ _; _; { e = Int n; _ }; _ ] when read_whole n -> Some (`Bytes (false, Int64.to_int n))
+    | "snakehead::structs::read_int", [ _; _; { e = Int n; _ }; _ ] when read_whole n -> Some (`Bytes (true, Int64.to_int n))
     | _ -> None)
   | _ -> None
 [@@warning "-4"]   (* any other expression: no rule *)
@@ -190,6 +196,10 @@ and exp_ st (x : expr) : F.exp =
     | Some (`Abs a) -> F.EUn (F.UAbs, exp st a)
     | Some (`Two (o, a, b)) -> F.EOp (o, exp st a, exp st b)
     | Some (`Bool a) -> F.EFrom (use st a, { F.lo = F.Fin0 Z.zero; hi = F.Fin0 Z.one })
+    | Some (`Bytes (signed, n)) ->
+      let half = Z.shift_left Z.one ((8 * n) - 1) in
+      within (if signed then { F.lo = F.Fin0 (Z.neg half); hi = F.Fin0 (Z.pred half) }
+              else { F.lo = F.Fin0 Z.zero; hi = F.Fin0 (Z.pred (Z.shift_left half 1)) })
     | None -> within (of_type x.ty))
 [@@warning "-4"]   (* any other expression: its parts, and a value its type says *)
 

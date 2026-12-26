@@ -21,4 +21,4 @@ const _MAXBINSIZE: int = 57
 def encodebytes(s: bytes) -> bytes: may raise IndexError, ValueError; may allocate; escapes s
 def decodebytes(s: bytes) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
 def $init() -> None: may allocate
-cpp-interface 19315849fa9d364b69345a30cd6858d7
+cpp-interface 89e8c5202b7b61f270111ee2867a1dee

@@ -176,11 +176,11 @@ class State: heap
   def again(text: Any, begin: i64, start: i64, end: i64) -> None: noalloc; escapes text, begin, start, end
   def reset() -> None: noalloc
   def advance() -> None: may allocate
-  def match() -> bool: may raise Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate
-  def search() -> bool: may raise Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate
+  def match() -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate
+  def search() -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
 def _save_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
 def _restore_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
-def _drop_marks(st: State, lastmark: i64) -> None: may raise IndexError, KeyError, ValueError; may allocate
+def _drop_marks(st: State, lastmark: i64) -> None: may raise IndexError, KeyError; may allocate
 def _is_word(st: State, at: i64, category: i64) -> bool: may allocate
 def _at(st: State, ptr: i64, at: i64) -> bool: may allocate
 def _one(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError; may allocate
@@ -192,6 +192,6 @@ def _same_group(st: State, node: _Node, ptr: i64) -> i64: may raise IndexError; 
 def _stands(st: State, node: _Node, ptr: i64) -> bool: may raise IndexError; may allocate; escapes ptr
 def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame: may allocate; escapes jump, node, ptr, toplevel
 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
-def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, ValueError; may allocate; escapes node, toplevel
-def _search(st: State) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError; may allocate
-cpp-interface 73c483ccd2b78efeeaeb576b49ed359d
+def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate; escapes node, toplevel
+def _search(st: State) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
+cpp-interface 0859c3c3649a5b959d6db60eff0a041a

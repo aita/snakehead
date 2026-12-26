@@ -43,6 +43,6 @@ class X(bases.T): heap
   def $own_5_names_X() -> Any: may raise RecursionError; may allocate
   def off() -> int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
   def $own_3_off_X() -> Any: may raise RecursionError; noalloc
-def $init() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, KeyboardInterrupt; may allocate
-cpp-interface da54b516d05148fc56d172f8101a5ed1
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 77cc21f3f563d0c2887b856ea74a1bec

@@ -15,90 +15,101 @@ export module eq_other_types;
 
 import snakehead;
 
+namespace snk::eq_other_types {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::eq_other_types
+
 export namespace snk::eq_other_types {
 
+inline constexpr const char* snk_file_ = "eq_other_types.py";
+
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L12: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(A* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L19: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L22: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(B* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L27: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(C* other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L33: @dataclass
 // L34: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n);
+    void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline A* a{};
 inline B* b{};
 
 // L38: def say[T](text: str, x: T) -> T:
-template <class T> T say(snakehead::str text, T x)
+template <class T> T say(str text, T x)
 {
-    static constexpr snakehead::Function fn_{"say", "eq_other_types.py", 38};
-    SNK_FRAME(T);
-    SNK_ENTER();
-    snakehead::print(text);
-    SNK_CHECK(39);
+    SNK_DEF("say", 38, T);
+
+    py::print(text);  SNK_CHECK(39);
     return x;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
 }
 
 // eq_other_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_other_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_other_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L43: a = A(1) b = B(1) print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2)) print(a == b, b == a, b != C(), C() == C(), C() == 1.5) print(D(1) == a, a == D(1), a == [1], (1, 2) != b) print(say("left", a) == say("right", 3)) print(say("left", 3) != say("right", b)) if a == b or a != b:
+// L43: a = A(1) b = B(1) print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2)) print(a ==
+//         b, b == a, b != C(), C() == C(), C() == 1.5) print(D(1) == a, a == D(1), a == [1], (1, 2)
+//         != b) print(say("left", a) == say("right", 3)) print(say("left", 3) != say("right", b))
+//         if a == b or a != b:
 void snk_h_start();
 
 }  // namespace snk::eq_other_types

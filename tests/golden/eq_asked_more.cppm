@@ -14,108 +14,123 @@ export module eq_asked_more;
 
 import snakehead;
 
+namespace snk::eq_asked_more {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::eq_asked_more
+
 export namespace snk::eq_asked_more {
 
 struct Num;
-Num* convert(snakehead::Any x);
+Num* convert(Any x);
 
 // L3: class Num:
 // Answers for an int, a float, another Num and a Str.
-struct Num : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
-    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+struct Num : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
+    static constexpr bool snk_reflects_eq_ = true;  
+            // (snakehead::py_eq: CPython's reflected operand)
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L9: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Num* other);
 
     // L16: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    virtual Int hash_();
 
     // L9: def __eq__(self, other: object) -> bool:
-    virtual std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    virtual Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Num* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Num* a, Num* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Num* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Num* a, Num* b) { return py::py_eq(a, b); }
 
 // L20: class Sub(Num):
 struct Sub : Num {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L21: def __eq__(self, other: object) -> bool:
     bool eq_(Num* other) override;
 
     // L21: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other) override;
+    SNK_SMALL Optional<bool> snk_h_eq_object(Any other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    // L21: def __eq__(self, other: object) -> bool:
+    Int hash_() override;
+
+    void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(Sub* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Sub* a, Sub* b) { return py::py_eq(a, b); }
 
 // L28: class Below(Num):
 struct Below : Num {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class Text:
-struct Text : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
+struct Text : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
 
     // L33: def __init__(self, s: str) -> None:
-    SNK_SMALL void init_(snakehead::str s);
+    SNK_SMALL void init_(str s);
 
     // L36: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Text* other);
 
     // L36: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: class Never:
-struct Never : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Never : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L48: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Never* other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L52: class Raises:
-struct Raises : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)
+struct Raises : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool snk_eq_declines_ = true;  
+            // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L53: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Raises* other);
 
     // L53: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L111: class Counts:
-struct Counts : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int asked{};
+struct Counts : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int asked{};
 
     // L112: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -124,68 +139,68 @@ struct Counts : snakehead::Object {
     SNK_SMALL bool eq_(Counts* other);
 
     // L115: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    SNK_SMALL Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L122: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L126: class Always:
-struct Always : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Always : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L127: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Always* other);
 
     // L127: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    SNK_SMALL Optional<bool> snk_h_eq_object(Any other);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Num* n{};
 inline Sub* s{};
 inline Text* t{};
-inline snakehead::list<Num*> nums = snakehead::list<Num*>::of_object(nullptr);
+inline list<Num*> nums = list<Num*>::of_object(nullptr);
 inline Counts* c{};
 inline Plain* p{};
 
 // L59: def convert(x: object) -> Num | None:
-Num* convert(snakehead::Any x);
+Num* convert(Any x);
 
 // L69: def either(x: Num | int, y: Num | int) -> bool:
-bool either(std::variant<Num*, snakehead::Int> x, std::variant<Num*, snakehead::Int> y);
+bool either(std::variant<Num*, Int> x, std::variant<Num*, Int> y);
 
 // L73: def maybe(x: Num | str | None, y: int | None) -> bool:
-bool maybe(std::variant<Num*, snakehead::str, std::monostate> x, std::variant<snakehead::Int,
-           std::monostate> y);
+bool maybe(std::variant<Num*, str, std::monostate> x, Optional<Int> y);
 
 // L131: def same(a: Always | Plain, b: Always | Plain) -> bool:
 bool same(std::variant<Always*, Plain*> a, std::variant<Always*, Plain*> b);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, nums);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, p);
+    py::trace(tracer, n);
+    py::trace(tracer, s);
+    py::trace(tracer, t);
+    py::trace(tracer, nums);
+    py::trace(tracer, c);
+    py::trace(tracer, p);
 }
 
 // eq_asked_more.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (eq_asked_more.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (eq_asked_more.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L77: n

@@ -5,4 +5,4 @@ def show(c: Counter[str]) -> None: may raise ValueError, KeyboardInterrupt, Recu
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError, UnicodeEncodeError; may allocate
-cpp-interface a87706d575f9c98320c78b376e3c28fb
+cpp-interface adc4b6dcf9c313446cbdaeef0eb8ca75

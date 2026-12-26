@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file function_values_in_comprehension.cppm function_values_in_comprehension.py
-17 16 class Task:
-41 35 tasks = [Task(lambda: index(xs, 2))]
-49 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+25 16 class Task:
+49 35 tasks = [Task(lambda: index(xs, 2))]
+57 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
 file function_values_in_comprehension.impl.cpp function_values_in_comprehension.py
-18 17 def __init__(self, work: Callable[[], int]) -> None:
-20 18 self.work = work
-24 20 def run(self) -> int:
-31 21 return self.work()
-f 25 36 20 run
-51 8 def index(xs: list[int], n: int) -> int:
-56 9 return xs[n]
-f 52 59 8 index
-62 12 def parse(text: str) -> int:
-68 13 return int(text)
-f 63 71 12 parse
-74 24 def result(task: Task) -> str:
-83 25 try:
-87 26 return str(task.run())
-l 84 97
-99 28 return "no item"
-l 98 100
-102 30 return "no number"
-l 101 103
-104 25 try:
-f 75 106 24 result
-108 35 tasks = [Task(lambda: index(xs, 2))]
-f 109 117 35 <lambda>
+24 17 def __init__(self, work: Callable[[], int]) -> None:
+26 18 self.work = work
+30 20 def run(self) -> int:
+35 21 return self.work()
+f 31 37 20 run
+40 8 def index(xs: list[int], n: int) -> int:
+45 9 return xs[n]
+f 41 48 8 index
+51 12 def parse(text: str) -> int:
+56 13 return int(text)
+f 52 58 12 parse
+61 24 def result(task: Task) -> str:
+66 25 try:
+68 26 return str(task.run())
+l 67 71
+72 28 return "no item"
+l 72 73
+74 30 return "no number"
+l 74 75
+76 25 try:
+f 62 77 24 result
+79 35 tasks = [Task(lambda: index(xs, 2))]
+f 80 86 35 <lambda>
+88 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+f 89 95 36 <lambda>
+f 98 104 36 <lambda>
+f 107 113 36 <lambda>
+116 33 def main() -> None:
+120 34 xs = [4, 5]
+121 35 tasks = [Task(lambda: index(xs, 2))]
 124 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-f 125 133 36 <lambda>
-f 141 149 36 <lambda>
-f 154 162 36 <lambda>
-167 33 def main() -> None:
-172 34 xs = [4, 5]
-173 35 tasks = [Task(lambda: index(xs, 2))]
-175 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-203 37 print([result(t) for t in tasks])
-f 168 220 33 main
-223 40 main()
-f 224 231 1 <module>
+139 37 print([result(t) for t in tasks])
+f 117 146 33 main
+149 40 main()
+f 150 154 1 <module>

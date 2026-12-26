@@ -14,6 +14,12 @@ export module launch.snk_u_main;
 
 import snakehead;
 
+namespace snk::launch::snk_u_main {
+
+namespace py = snakehead;
+
+}  // namespace snk::launch::snk_u_main
+
 export namespace snk::launch::snk_u_main {
 
 // L6: def main() -> None:
@@ -22,7 +28,8 @@ SNK_SMALL void main();
 // launch/__main__.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L6: def main() -> None:

@@ -14,41 +14,48 @@ export module recursion;
 
 import snakehead;
 
+namespace snk::recursion {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::recursion
+
 export namespace snk::recursion {
 
-bool is_odd(snakehead::Int n);
+bool is_odd(Int n);
 
 // L5: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int depth{};
-    snakehead::member<Tree> left{};
-    snakehead::member<Tree> right{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int depth{};
+    py::member<Tree> left{};
+    py::member<Tree> right{};
 
     // L6: def __init__(self, depth: int) -> None:
-    SNK_SMALL void init_(snakehead::Int depth);
+    SNK_SMALL void init_(Int depth);
 
     // L11: def size(self) -> int:
-    snakehead::Int size();
+    Int size();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def build(depth: int) -> Tree:
-Tree* build(snakehead::Int depth);
+Tree* build(Int depth);
 
 // L30: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n);
+Int fib(Int n);
 
 // L36: def is_even(n: int) -> bool:
-bool is_even(snakehead::Int n);
+bool is_even(Int n);
 
 // L42: def is_odd(n: int) -> bool:
-bool is_odd(snakehead::Int n);
+bool is_odd(Int n);
 
 // L48: def square(n: int) -> int:
-SNK_SMALL snakehead::Int square(snakehead::Int n);
+SNK_SMALL Int square(Int n);
 
 // L52: def main() -> None:
 SNK_SMALL void main();

@@ -1,36 +1,36 @@
 snakehead-sourcemap 1
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-33 23 def perf_counter() -> float:
+36 23 def perf_counter() -> float:
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
-21 8 class Known:
-36 14 class Fields:
-54 18 class Hashed:
+29 8 class Known:
+46 14 class Fields:
+64 18 class Hashed:
 file set_of_objects_hashes.impl.cpp set_of_objects_hashes.py
-22 9 def __init__(self, n: int) -> None:
-24 10 self.n = n
+28 9 def __init__(self, n: int) -> None:
+30 10 self.n = n
+g 34
 g 40
-g 46
-60 19 def __init__(self, n: int) -> None:
-62 20 self.n = n
-66 22 def __hash__(self) -> int:
-71 23 return hash(self.n)
-f 67 72 22 __hash__
-75 25 def __eq__(self, o: object) -> bool:
-77 26 return isinstance(o, Hashed) and o.n == self.n
-93 29 def main() -> None:
-108 30 n = 50000
-109 31 start = time.perf_counter()
-111 32 items = [Known(i) for i in range(n)]
-127 33 known = {k for k in items}
-139 34 fields = {Fields(i % 40000) for i in range(n)}
-155 35 hashed = {Hashed(i % 30000) for i in range(n)}
-172 36 keys = {k: k.n for k in items}
-185 37 print(len(known), len(fields), len(hashed), len(keys))
-198 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-208 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 94 225 29 main
-228 4 import time
-233 42 main()
-f 229 236 1 <module>
-239 4 import time
+46 19 def __init__(self, n: int) -> None:
+48 20 self.n = n
+52 22 def __hash__(self) -> int:
+56 23 return hash(self.n)
+f 53 57 22 __hash__
+60 25 def __eq__(self, o: object) -> bool:
+62 26 return isinstance(o, Hashed) and o.n == self.n
+66 29 def main() -> None:
+77 30 n = 50000
+78 31 start = time.perf_counter()
+79 32 items = [Known(i) for i in range(n)]
+87 33 known = {k for k in items}
+92 34 fields = {Fields(i % 40000) for i in range(n)}
+100 35 hashed = {Hashed(i % 30000) for i in range(n)}
+109 36 keys = {k: k.n for k in items}
+116 37 print(len(known), len(fields), len(hashed), len(keys))
+121 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+126 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 67 135 29 main
+138 4 import time
+142 42 main()
+f 139 143 1 <module>
+147 4 import time

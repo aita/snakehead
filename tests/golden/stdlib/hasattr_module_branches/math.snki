@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const tau: float
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 83cfa853f68d8835178d533ae1fad1c5

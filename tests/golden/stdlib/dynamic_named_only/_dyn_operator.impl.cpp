@@ -46,16 +46,17 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
 // L356: def __call__(self, obj, /):
 SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L357: return getattr(obj, self._name)(*self._args, **self._kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_name});
             SNK_KEEP(tmp_1); SNK_CHECK(357);
-    Any snk_u = this->_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {this->_args});
             SNK_KEEP(tmp_2); SNK_CHECK(357);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(357);
-    return tmp_3;
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
+            SNK_KEEP(tmp_3); SNK_CHECK(357);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(357);
+    return tmp_4;
 }
 
 // L359: def __repr__(self):
@@ -68,7 +69,7 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any args = py::dyn::unbound();  SNK_CHECK(360);
+    Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (list<Any>) comp, (Any) a,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_3,
                     (list<Any>) comp_2, (Any) item362_38, (Any) tmp_4, (Iterator<Any>*) tmp_5,

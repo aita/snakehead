@@ -70,7 +70,7 @@ let region_resume fx sx (s : stmt) k ~what (lower_body : fctx -> sctx -> C.stmt 
   add_member fx k (C.MField ("snakehead::BaseException*", hexc, C.Eq (C.Id "nullptr")));
   add_member fx k ~machine:true
     (C.MFunc { comment = [ Printf.sprintf "L%d: %s the body, to its next yield (false when it ends)" s.sloc.line what ];
-               ret = "bool"; name = fn; params = [ g.shared.elt_ty ^ "& out" ]; qual = ""; inits = []; prefix = ""; fsrc = None;
+               ret = "bool"; name = fn; params = [ g.shared.elt_ty ^ "& out" ]; qual = ""; inits = []; prefix = ""; fields = []; fsrc = None;
                body = [ C.s (C.Switch (C.Id tstate, C.s (C.Case "case 0:") :: body));
                         C.s (C.ExprS (C.Bin ("=", C.Id tstate, C.Id "0")));
                         C.s (C.Return (Some (C.Id "false"))) ] });

@@ -11,7 +11,7 @@
  * the same nodes each held by a root table as well (the root scan marks every
  * node, the worst case). One node in 16 has a finalizer, one object in 1000 is
  * large (512 bytes). Between boxes the "game" makes garbage and moves a few
- * references through the barrier; each collection starts once as much was
+ * references through the barrier; each collection starts once twice as much was
  * allocated as is live, made at once after the last one ended.
  *
  * Not part of the test runners; build it optimized with the collector alone,
@@ -186,8 +186,8 @@ Result run(std::size_t live, bool table) noexcept
         res.ok = false;
     std::uint64_t serial = 0;
     for (int c = 0; c < cycles && res.ok; ++c) {
-        /* as much garbage as is live: a mark is due */
-        const std::uint64_t due = snakehead::gc::stats().live_bytes;
+        /* twice as much garbage as is live: a mark is due */
+        const std::uint64_t due = 2 * snakehead::gc::stats().live_bytes;
         const std::uint64_t at = snakehead::gc::allocated_bytes();
         while (snakehead::gc::allocated_bytes() - at < due)
             if (make_object(serial++) == nullptr)

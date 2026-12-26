@@ -17,50 +17,44 @@ import snakehead;
 
 namespace snk::totals {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "totals.py";
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Tally::init_(snakehead::str name)
+SNK_SMALL void Tally::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    added = 0;
+    this->name = py::stored<str>(this, name);
+    this->added = 0;
 }
 
 // L10: def add_all(self, xs: list[int]) -> int:
-snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
+Int Tally::add_all(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"add_all", "totals.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, xs);
-    for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(11);
-        snakehead::host_call(counter::add, snakehead::host_int(x));
-        snakehead::shadow::root<2>(snk_roots_, x);
-        SNK_CHECK(12);
-        added += x;
+    SNK_DEF("add_all", 10, Int);  SNK_ROOTS(this, xs, (Int) x);
+
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(11);
+        py::host_call(counter::add, py::host_int(x));  SNK_CHECK(12);
+        this->added += x;
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_DROP(xs);
     // L14: return total()
-    std::int64_t total_1 = snakehead::host_call(counter::total);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    std::int64_t total_1 = py::host_call(counter::total);  SNK_CHECK_GC(14);
     return total_1;
 }
 
-void Tally::trace_fields(snakehead::Tracer& t) const
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Tally::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->added);
+    py::trace(t, this->name);
+    py::trace(t, this->added);
 }
 
-const snakehead::GcType Tally::gc_type{sizeof(Tally), &snakehead::trace_object<Tally>, nullptr,
-                                       false, 0, &Tally::descriptor};
-const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
-                                              snakehead::type_id("totals", "Tally"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Tally>};
+const py::GcType Tally::gc_type{sizeof(Tally), &py::trace_object<Tally>, nullptr, false, 0,
+        &Tally::descriptor};
+const py::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
+        py::type_id("totals", "Tally"), py::Kind::Class, 0, py::object_offset_of<Tally>};
 
 }  // namespace snk::totals

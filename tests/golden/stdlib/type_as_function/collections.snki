@@ -12,15 +12,15 @@ class defaultdict: heap
   def __len__() -> int: noalloc
   def __iter__() -> Iterator[K]: may allocate
   def __reversed__() -> Iterator[K]: may allocate
-  def __contains__(key: K) -> bool: may raise ValueError; noalloc
-  def __getitem__(key: K) -> V: may raise ValueError, KeyError; may allocate; escapes key
-  def __setitem__(key: K, value: V) -> None: may raise ValueError; may allocate; escapes key, value
-  def __delitem__(key: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes key
+  def __contains__(key: K) -> bool: noalloc
+  def __getitem__(key: K) -> V: may raise KeyError; may allocate; escapes key
+  def __setitem__(key: K, value: V) -> None: may allocate; escapes key, value
+  def __delitem__(key: K) -> None: may raise IndexError, KeyError; noalloc; escapes key
   def __repr__() -> str: may raise ValueError; may allocate
   def popitem() -> tuple[K, V]: may raise KeyError; noalloc
   def copy() -> defaultdict[K, V]: may raise ValueError; may allocate
   def __copy__() -> defaultdict[K, V]: may raise ValueError; may allocate
   def __eq__(other: defaultdict[K, V]) -> bool: noalloc
   def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes value
-  def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes self, value
-cpp-interface ca019eb83b90bfe4fb03456dfffdc74f
+  def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may allocate; escapes self, value
+cpp-interface 6e962d101d88d1dcceaa014eb5f0f369

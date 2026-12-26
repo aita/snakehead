@@ -18,6 +18,6 @@ def blocks() -> None: may raise ValueError, RuntimeError, RecursionError, Keyboa
 def raising() -> None: may raise ValueError, TypeError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
 def later(f: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, RuntimeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError; may allocate
-cpp-interface 408887cf5b9601dc1608e82f12bc5900
+cpp-interface ff735a8f04942ebcefd2c27c0025a78c

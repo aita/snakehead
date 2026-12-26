@@ -51,10 +51,16 @@ let root f =
   in_root := true;
   Fun.protect ~finally:(fun () -> in_root := was) (fun () -> noting (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed))
 
+(* How many classes of the program name a class of this name as a base, and whether each module's are declared:
+   a method that says nothing of its result waits for those that do (Check.given_by_family) *)
+let based_on : (string, int) Hashtbl.t = Hashtbl.create 16
+let all_declared = ref false
+
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
    modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
 let last_chance = ref false
 let rec run_postponed ?(last = true) ~go_on () =
+  all_declared := true;
   match List.rev !postponed with
   | [] -> ()
   | fs ->
@@ -94,6 +100,9 @@ type inst = {
 
 (* A recursive instance's result, from its returns that did not wait on it: key -> type text *)
 let ret_guess : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* ... and what a part of one that waits gives, in this run: key -> type *)
+let parts : (string, ty) Hashtbl.t = Hashtbl.create 8
 
 (* A local's or a field's partial type, settled by its first use: key -> type text *)
 let partial_res : (string, string) Hashtbl.t = Hashtbl.create 8
@@ -278,9 +287,9 @@ let rec run_unseen () =
 let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
 
 let reset_run () =
-  unseen := []; Hashtbl.reset partial_vars;
+  unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
-  Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
+  Hashtbl.reset instances; Hashtbl.reset parts; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)
