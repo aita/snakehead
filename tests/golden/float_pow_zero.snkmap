@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+42 46 inf: Final = float("inf")
+51 47 nan: Final = float("nan")
+58 46 inf: Final = float("inf")
+file float_pow_zero.cppm float_pow_zero.py
+file float_pow_zero.impl.cpp float_pow_zero.py
+18 5 def power(a: float, b: float) -> str:
+26 6 try:
+30 7 return str(a ** b)
+l 27 35
+39 9 return str(e)
+l 36 44
+45 6 try:
+f 19 47 5 power
+50 2 import math
+58 12 for a in (0.0, -0.0):
+66 13 for b in (-math.inf, math.inf, math.nan, 0.0, 2.0, -1.0, -0.5, -3.0):
+77 14 print(a, b, power(a, b))
+f 51 89 1 <module>
+92 2 import math

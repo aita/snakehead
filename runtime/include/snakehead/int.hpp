@@ -1605,7 +1605,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
 // math.sqrt keep CPython's ValueError).
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fpow(double a, double b, double& out)
 {
-    if (a == 0.0 && b < 0.0) [[unlikely]]
+    if (a == 0.0 && b < 0.0 && std::isfinite(b)) [[unlikely]]   // (to minus infinity: inf)
         return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
     const double r = std::pow(a, b);
     if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
