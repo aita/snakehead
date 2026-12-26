@@ -8,7 +8,8 @@ def attempt(f, *a):
     try:
         return f(*a)
     except (TypeError, ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError) as e:
-        return type(e).__name__, str(e)
+        # (of a power out of a float's range the errno alone: its text is the C library's, in CPython too)
+        return type(e).__name__, e.args[0] if len(e.args) == 2 else str(e)
 
 
 def fill(n, step):

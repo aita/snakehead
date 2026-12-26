@@ -1661,7 +1661,13 @@ void detail::request_refused(std::uint64_t cpython_bytes)
 void raise_float_range()
 {
     // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
-    // range" on glibc, "Result too large" on Windows)
+    // range" on glibc, "Result too large" on Windows and macOS), and its number, but on WebAssembly Linux's, as
+    // every errno of the program there (stdlib/errno.py), not the C library's own (68)
+#if defined(__EMSCRIPTEN__)
+    constexpr int number = 34;
+#else
+    constexpr int number = ERANGE;
+#endif
 #if defined(_WIN32)
     char why[96];
     strerror_s(why, sizeof why, ERANGE);
@@ -1669,7 +1675,7 @@ void raise_float_range()
     const char* why = std::strerror(ERANGE);
 #endif
     char text[128];
-    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
+    const std::size_t n = detail::message(text, "(", number, ", '", why, "')");
     raise_kind(FaultKind::OverflowError, text, n);
 }
 
