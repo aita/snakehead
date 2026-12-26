@@ -158,7 +158,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_k_1{"k"};
     static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_format_1{"format"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS_GROUPS(((C*) c_1, (Any) held8, (C*) c_2, (Any) f_1, (Any) tmp_1,
                     (Any) held8_2, (Any) held8_3, (Any) item9_4, (Any) object_dict_1, (Any) tmp_2,
                     (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) k_1, (Any) v_1,
@@ -172,10 +174,10 @@ void snk_h_top()
                     (Any) tmp_10, (Any) b_5, (Any) held21_4, (Any) b_6, (Any) object_dict_2,
                     (Int) held21_5, (Any) tmp_11, (Any) tmp_12, (Any) b_7),
                     ((Any) object_dict_3, (Any) tmp_13, (Any) held23, (Any) snk_u_3, (Any) b_8,
-                    (Any) object_dict_4, (Any) held23_2, (Any) snk_u_4, (Any) tmp_14, (Any) b_9,
-                    (Any) object_dict_5, (Any) tmp_15, (Any) held23_3, (Any) b_10,
-                    (Any) object_dict_6, (Any) tmp_16, (Any) held23_4, (Bag*) bag_4, (Any) tmp_17,
-                    (Any) object_dict_7));
+                    (Any) object_dict_4, (Any) held23_2, (Any) tmp_14, (Any) tmp_15, (Any) b_9,
+                    (Any) object_dict_5, (Any) tmp_16, (Any) held23_3, (Any) b_10,
+                    (Any) object_dict_6, (Any) tmp_17, (Any) held23_4, (Bag*) bag_4, (Any) tmp_18,
+                    (Any) tmp_19));
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_object_dict::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::b = py::stored_global<Any>(py::dyn::unbound());
@@ -337,29 +339,30 @@ void snk_h_top()
     Any b_8 = dynamic_object_dict::b;  SNK_KEEP(b_8);
     Any object_dict_4 = ::snk::_dyn_vars::object_dict(b_8);  SNK_KEEP(object_dict_4); SNK_CHECK(23);
     Any held23_2 = py::dyn::mod(snk_u_3, object_dict_4);  SNK_KEEP(held23_2); SNK_CHECK(23);
-    Any snk_u_4 = py::box(str("{x}{y}"));  SNK_KEEP(snk_u_4); SNK_GC();
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(23);
+    Any tmp_14 = py::dyn::method_there(site_format_1, py::box(str("{x}{y}")));
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(23);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_15); SNK_CHECK_GC(23);
     Any b_9 = dynamic_object_dict::b;  SNK_KEEP(b_9);
     Any object_dict_5 = ::snk::_dyn_vars::object_dict(b_9);  SNK_KEEP(object_dict_5); SNK_CHECK(23);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_5});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(23);
-    Any held23_3 = py::dyn::run(py::dyn::Op(36), "format/*", {snk_u_4, tmp_14, tmp_15});
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_5});
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(23);
+    Any held23_3 = py::dyn::run(py::dyn::Op(36), "format/*", {tmp_14, tmp_15, tmp_16});
             SNK_KEEP(held23_3); SNK_CHECK_GC(23);
     Any b_10 = dynamic_object_dict::b;  SNK_KEEP(b_10);
     Any object_dict_6 = ::snk::_dyn_vars::object_dict(b_10);
             SNK_KEEP(object_dict_6); SNK_CHECK(23);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
-            SNK_KEEP(tmp_16); SNK_DROP(b_1, b_10, b_2, b_3, b_4, b_5, b_6, b_7);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
+            SNK_KEEP(tmp_17); SNK_DROP(b_1, b_10, b_2, b_3, b_4, b_5, b_6, b_7);
             SNK_DROP(b_8, b_9, bag_1, bag_2, bag_3, c_1, c_2, d_1);
             SNK_DROP(d_10, d_12, d_13, d_2, d_3, d_4, d_5, d_6);
             SNK_DROP(d_7, d_8, d_9, f_1, f_2, generator_1, object_dict_1, object_dict_2);
             SNK_DROP(object_dict_3, object_dict_4, object_dict_5, held12_2, held12_11, held12_5);
             SNK_DROP(held12_6, held12_7, held12_8, held12, held13_2, held13, held21_4, held21);
             SNK_DROP(held8_2, held8_3, held8, item9_4, snk_u, snk_u_1, snk_u_2, snk_u_3);
-            SNK_DROP(snk_u_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(23);
-    Any held23_4 = py::dyn::bit_or(object_dict_6, tmp_16);
-            SNK_KEEP(held23_4); SNK_DROP(object_dict_6, tmp_16); SNK_CHECK(23);
+    Any held23_4 = py::dyn::bit_or(object_dict_6, tmp_17);
+            SNK_KEEP(held23_4); SNK_DROP(object_dict_6, tmp_17); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2, held23_3, held23_4);
             SNK_DROP(held23_2, held23_3, held23, held23_4); SNK_CHECK_GC(23);
     // L24: e2 = Bag(); e2.__dict__.update(b.__dict__)
@@ -368,13 +371,13 @@ void snk_h_top()
     dynamic_object_dict::e2 = py::stored_global<Bag*>(bag_4);  SNK_DROP(bag_4); SNK_CHECK(24);
     dynamic_object_dict::snk_h_set_e2 = true;
     Bag* e2_1 = dynamic_object_dict::e2;
-    Any tmp_17 = py::box(e2_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
-    Any object_dict_7 = ::snk::_dyn_vars::object_dict(tmp_17);
-            SNK_KEEP(object_dict_7); SNK_DROP(tmp_17); SNK_CHECK(24);
+    Any tmp_18 = py::box(e2_1);  SNK_KEEP(tmp_18); SNK_CHECK_GC(24);
+    Any object_dict_7 = ::snk::_dyn_vars::object_dict(tmp_18);  SNK_DROP(tmp_18); SNK_CHECK(24);
+    Any tmp_19 = py::dyn::method_there(site_update_1, object_dict_7);
+            SNK_KEEP(tmp_19); SNK_CHECK(24);
     Any b_11 = dynamic_object_dict::b;
     Any object_dict_8 = ::snk::_dyn_vars::object_dict(b_11);  SNK_CHECK(24);
-    py::dyn::callmethod(site_update_1, object_dict_7, {object_dict_8});
-            SNK_DROP(object_dict_7); SNK_CHECK(24);
+    py::dyn::callmethod(site_update_2, tmp_19, {object_dict_8});  SNK_DROP(tmp_19); SNK_CHECK(24);
     // L25: print(e2)
     Bag* e2_2 = dynamic_object_dict::e2;
     str _str_1 = e2_2->str_();  SNK_CHECK(25);

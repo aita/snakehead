@@ -318,15 +318,17 @@ SNK_SMALL Any DictWriter::writeheader()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
-            SNK_ROOTS_IN(py::ctx(), this);
+    static constinit const py::dyn::Site site_writerow_2{"writerow"};
+            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
     // L109: return self.writer.writerow(self.fieldnames)
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->writer)
-            ? py::dyn::as_a<_writer>(this->writer)->writerow(this->fieldnames)
-            : py::dyn::is_exactly_plainly<DictWriter>(this->writer)
-            ? py::dyn::as_a<DictWriter>(this->writer)->writerow(this->fieldnames)
-            : py::dyn::callmethod(site_writerow_1, this->writer, {this->fieldnames});
-            SNK_CHECK(109);
-    return tmp_1;
+    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(109);
+    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? py::dyn::as_a<_writer>(tmp_1)->writerow(this->fieldnames)
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(this->fieldnames)
+            : py::dyn::callmethod(site_writerow_2, tmp_1, {this->fieldnames});  SNK_CHECK(109);
+    return tmp_2;
 }
 
 // L111: def _dict_to_list(self, rowdict):
@@ -336,6 +338,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_get_1{"get"};
+    static constinit const py::dyn::Site site_get_2{"get"};
     Any wrong_fields = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, rowdict, wrong_fields, (list<Any>) comp, (Any) x,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_4, (str) tmp_6,
@@ -385,8 +388,9 @@ Any DictWriter::_dict_to_list(Any rowdict)
     Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
     while (generator_2->next(key)) {  SNK_KEEP(key);
         // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
-        Any tmp_8 = py::dyn::callmethod(site_get_1, rowdict, {key, this->restval});  SNK_CHECK(116);
-        comp_2.append(tmp_8);  SNK_CHECK(116);
+        Any tmp_8 = py::dyn::method_there(site_get_1, rowdict);  SNK_CHECK(116);
+        Any tmp_9 = py::dyn::callmethod(site_get_2, tmp_8, {key, this->restval});  SNK_CHECK(116);
+        comp_2.append(tmp_9);  SNK_CHECK(116);
     }
             SNK_DROP(generator_2, key); SNK_CHECK(116);
     return py::box(comp_2);
@@ -398,16 +402,19 @@ SNK_SMALL Any DictWriter::writerow(Any rowdict)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
+    static constinit const py::dyn::Site site_writerow_2{"writerow"};
+            SNK_ROOTS_IN(py::ctx(), this, rowdict, (Any) tmp_1, (Any) _dict_to_list_1);
     // L119: return self.writer.writerow(self._dict_to_list(rowdict))
-    Any snk_u = this->writer;  SNK_ROOTS_IN(py::ctx(), this, rowdict, snk_u, (Any) _dict_to_list_1);
+    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(119);
     Any _dict_to_list_1 = _dict_to_list(rowdict);  SNK_KEEP(_dict_to_list_1); SNK_CHECK(119);
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(snk_u)
-            ? py::dyn::as_a<_writer>(snk_u)->writerow(_dict_to_list_1)
-            : py::dyn::is_exactly_plainly<DictWriter>(snk_u)
-            ? py::dyn::as_a<DictWriter>(snk_u)->writerow(_dict_to_list_1)
-            : py::dyn::callmethod(site_writerow_1, snk_u, {_dict_to_list_1});
+    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? py::dyn::as_a<_writer>(tmp_1)->writerow(_dict_to_list_1)
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(_dict_to_list_1)
+            : py::dyn::callmethod(site_writerow_2, tmp_1, {_dict_to_list_1});
             SNK_KEEP(_dict_to_list_1); SNK_CHECK(119);
-    return tmp_1;
+    return tmp_2;
 }
 
 // L121: def writerows(self, rowdicts):

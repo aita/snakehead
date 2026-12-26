@@ -44,6 +44,7 @@ inline std::uint64_t hash_key(Never* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
 
 inline Any nan{};
+inline Never* one{};
 inline Any old{};
 inline Generator<Any, Any, Any>* both{};
 inline Any k{};
@@ -65,6 +66,7 @@ struct lambda_closure_0 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, nan);
+    py::trace(tracer, one);
     py::trace(tracer, old);
     py::trace(tracer, both);
     py::trace(tracer, k);

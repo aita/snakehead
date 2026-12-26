@@ -64,41 +64,43 @@ Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more)
     SNK_DEF("named", 10, Any);
 
     static constinit const py::dyn::Site site_join_1{"join"};
+    static constinit const py::dyn::Site site_join_2{"join"};
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (str) tmp_1,
-                    (list<str>) tmp_2, (list<str>) comp, (Any) r, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (str) tmp_9, (Any) tmp_10);
+            SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (Any) tmp_1,
+                    (str) tmp_2, (list<str>) tmp_3, (list<str>) comp, (Any) r,
+                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11);
 
     Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
 
     Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
     // L11: return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {first}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    list<str> tmp_2 = list<str>{tmp_1};  SNK_KEEP(tmp_2);
+    Any tmp_1 = py::dyn::method_there(site_join_1, sep);  SNK_KEEP(tmp_1); SNK_CHECK(11);
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {first}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+    list<str> tmp_3 = list<str>{tmp_2};  SNK_KEEP(tmp_3);
     list<str> comp;  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rest}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rest}));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
     while (generator_1->next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
-        comp.append(tmp_4);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
+        comp.append(tmp_5);
     }
             SNK_KEEP(r); SNK_CHECK(11);
-    Any tmp_5 = py::dyn::box_copy(tmp_2 + comp);  SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
-    Any tmp_6 = py::dyn::callmethod(site_join_1, sep, {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(11);
-    Any tmp_7 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_7); SNK_CHECK(11);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
-            SNK_KEEP(tmp_9);
+    Any tmp_6 = py::dyn::box_copy(tmp_3 + comp);  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
+    Any tmp_7 = py::dyn::callmethod(site_join_2, tmp_1, {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK(11);
+    Any tmp_8 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_8); SNK_CHECK(11);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
+    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
+            SNK_KEEP(tmp_10);
             SNK_DROP(_dyn_more, _dyn_rest, first, generator_1, more, rest, sep, comp);
-            SNK_DROP(r, tmp_1, tmp_2, tmp_3, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(11);
-    Any tmp_10 = py::dyn::add(tmp_6, py::box(tmp_9));
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_6, tmp_9); SNK_CHECK_GC(11);
-    return tmp_10;
+            SNK_DROP(r, tmp_1, tmp_2, tmp_3, tmp_4, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(11);
+    Any tmp_11 = py::dyn::add(tmp_7, py::box(tmp_10));
+            SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_7); SNK_CHECK_GC(11);
+    return tmp_11;
 }
 
 // L14: def total(n, *xs: int) -> int:

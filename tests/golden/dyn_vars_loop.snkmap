@@ -1,150 +1,153 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-41 16 class DictBase:
-g 151
-152 16 class DictBase:
-g 154
-155 16 class DictBase:
-g 157
-158 16 class DictBase:
-g 160
-161 16 class DictBase:
-g 163
-164 16 class DictBase:
-g 166
-167 16 class DictBase:
-g 169
-170 16 class DictBase:
-g 172
-173 16 class DictBase:
-g 175
-176 16 class DictBase:
-g 178
-179 16 class DictBase:
-g 181
-182 16 class DictBase:
-g 184
-185 16 class DictBase:
-g 187
-188 16 class DictBase:
-g 190
-191 16 class DictBase:
-g 193
-194 16 class DictBase:
-g 198
-199 16 class DictBase:
+42 16 class DictBase:
+g 167
+168 16 class DictBase:
+g 170
+171 16 class DictBase:
+g 173
+174 16 class DictBase:
+g 176
+177 16 class DictBase:
+g 179
+180 16 class DictBase:
+g 182
+183 16 class DictBase:
+g 185
+186 16 class DictBase:
+g 188
+189 16 class DictBase:
+g 191
+192 16 class DictBase:
+g 194
+195 16 class DictBase:
+g 197
+198 16 class DictBase:
+g 200
+201 16 class DictBase:
 g 203
 204 16 class DictBase:
-g 207
-208 16 class DictBase:
-g 210
-211 16 class DictBase:
-g 213
-214 16 class DictBase:
+g 206
+207 16 class DictBase:
+g 209
+210 16 class DictBase:
+g 214
+215 16 class DictBase:
+g 219
+220 16 class DictBase:
+g 223
+224 16 class DictBase:
+g 226
+227 16 class DictBase:
+g 229
+230 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-34 19 def __init__(self):
-39 20 self._snk_d = {}
-45 22 def _snk_held(self):
-50 23 return self._snk_d
-55 25 def __len__(self):
-60 26 return len(self._snk_d)
-69 28 def __iter__(self):
-74 29 return iter(self._snk_d)
-83 31 def __reversed__(self):
-88 32 return reversed(self._snk_d)
-97 34 def __contains__(self, key):
-102 35 return key in self._snk_d
-112 37 def __getitem__(self, key):
-117 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-141 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-146 41 raise KeyError(key)
-150 43 def __setitem__(self, key, value):
-155 44 self._snk_d[key] = value
-162 46 def __delitem__(self, key):
-167 47 del self._snk_d[key]
-175 49 def __eq__(self, other):
-180 50 if isinstance(other, DictBase):
-182 51 return self._snk_d == other._snk_held()
-193 52 if isinstance(other, dict):
-202 53 return self._snk_d == other
-209 54 return NotImplemented
-214 56 def keys(self):
-220 57 return self._snk_d.keys()
-229 59 def values(self):
-235 60 return self._snk_d.values()
-244 62 def items(self):
-250 63 return self._snk_d.items()
-259 65 def get(self, key, default=None):
-265 66 return self._snk_d.get(key, default)
-274 68 def setdefault(self, key, default=None):
-280 69 return self._snk_d.setdefault(key, default)
-289 71 def pop(self, key, *default):
-299 72 if default:
-302 73 return self._snk_d.pop(key, default[0])
-313 74 return self._snk_d.pop(key)
-321 76 def popitem(self):
-327 77 return self._snk_d.popitem()
-336 79 def clear(self):
-342 80 self._snk_d.clear()
-350 82 def update(self, other=None, /, **kwds):
-357 83 if other is not None:
-360 84 _fill(self._snk_d, other)
-367 85 for key in kwds:
-373 86 self._snk_d[key] = kwds[key]
-387 89 def _fill(d, other):
-393 91 if isinstance(other, DictBase):
-395 92 d.update(other._snk_held())
-403 94 d.update(other)
+35 19 def __init__(self):
+40 20 self._snk_d = {}
+46 22 def _snk_held(self):
+51 23 return self._snk_d
+56 25 def __len__(self):
+61 26 return len(self._snk_d)
+70 28 def __iter__(self):
+75 29 return iter(self._snk_d)
+84 31 def __reversed__(self):
+89 32 return reversed(self._snk_d)
+98 34 def __contains__(self, key):
+103 35 return key in self._snk_d
+113 37 def __getitem__(self, key):
+118 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+142 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+147 41 raise KeyError(key)
+151 43 def __setitem__(self, key, value):
+156 44 self._snk_d[key] = value
+163 46 def __delitem__(self, key):
+168 47 del self._snk_d[key]
+176 49 def __eq__(self, other):
+181 50 if isinstance(other, DictBase):
+183 51 return self._snk_d == other._snk_held()
+194 52 if isinstance(other, dict):
+203 53 return self._snk_d == other
+210 54 return NotImplemented
+215 56 def keys(self):
+221 57 return self._snk_d.keys()
+230 59 def values(self):
+236 60 return self._snk_d.values()
+245 62 def items(self):
+251 63 return self._snk_d.items()
+260 65 def get(self, key, default=None):
+266 66 return self._snk_d.get(key, default)
+275 68 def setdefault(self, key, default=None):
+281 69 return self._snk_d.setdefault(key, default)
+290 71 def pop(self, key, *default):
+301 72 if default:
+304 73 return self._snk_d.pop(key, default[0])
+315 74 return self._snk_d.pop(key)
+323 76 def popitem(self):
+329 77 return self._snk_d.popitem()
+338 79 def clear(self):
+344 80 self._snk_d.clear()
+352 82 def update(self, other=None, /, **kwds):
+359 83 if other is not None:
+362 84 _fill(self._snk_d, other)
+369 85 for key in kwds:
+375 86 self._snk_d[key] = kwds[key]
+389 89 def _fill(d, other):
+396 91 if isinstance(other, DictBase):
+398 92 d.update(other._snk_held())
+406 94 d.update(other)
+415 0 
+420 792 def update(self, other=(), /, **kwds):
+426 0 
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 31 10 class ObjectDict(DictBase):
-g 139
-140 10 class ObjectDict(DictBase):
-g 142
-143 10 class ObjectDict(DictBase):
-g 145
-146 10 class ObjectDict(DictBase):
-g 148
-149 10 class ObjectDict(DictBase):
-g 151
-152 10 class ObjectDict(DictBase):
-g 154
-155 10 class ObjectDict(DictBase):
-g 157
-158 10 class ObjectDict(DictBase):
-g 160
-161 10 class ObjectDict(DictBase):
-g 163
-164 10 class ObjectDict(DictBase):
-g 166
-167 10 class ObjectDict(DictBase):
-g 169
-170 10 class ObjectDict(DictBase):
+g 146
+147 10 class ObjectDict(DictBase):
+g 149
+150 10 class ObjectDict(DictBase):
+g 152
+153 10 class ObjectDict(DictBase):
+g 155
+156 10 class ObjectDict(DictBase):
+g 158
+159 10 class ObjectDict(DictBase):
+g 161
+162 10 class ObjectDict(DictBase):
+g 164
+165 10 class ObjectDict(DictBase):
+g 167
+168 10 class ObjectDict(DictBase):
+g 170
+171 10 class ObjectDict(DictBase):
 g 173
 174 10 class ObjectDict(DictBase):
 g 176
 177 10 class ObjectDict(DictBase):
-g 179
-180 10 class ObjectDict(DictBase):
-g 182
-183 10 class ObjectDict(DictBase):
-g 185
-186 10 class ObjectDict(DictBase):
-g 188
-189 10 class ObjectDict(DictBase):
-g 191
-192 10 class ObjectDict(DictBase):
-g 194
-195 10 class ObjectDict(DictBase):
-g 197
-198 10 class ObjectDict(DictBase):
-g 202
-203 10 class ObjectDict(DictBase):
-g 206
-207 10 class ObjectDict(DictBase):
+g 180
+181 10 class ObjectDict(DictBase):
+g 183
+184 10 class ObjectDict(DictBase):
+g 186
+187 10 class ObjectDict(DictBase):
+g 189
+190 10 class ObjectDict(DictBase):
+g 192
+193 10 class ObjectDict(DictBase):
+g 195
+196 10 class ObjectDict(DictBase):
+g 198
+199 10 class ObjectDict(DictBase):
+g 201
+202 10 class ObjectDict(DictBase):
+g 204
+205 10 class ObjectDict(DictBase):
 g 209
 210 10 class ObjectDict(DictBase):
-g 212
-213 10 class ObjectDict(DictBase):
+g 213
+214 10 class ObjectDict(DictBase):
+g 216
+217 10 class ObjectDict(DictBase):
+g 219
+220 10 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 28 11 def __init__(self, of):
 32 12 self._snk_of = of
@@ -205,13 +208,13 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 357 87 return d[key]
 362 89 def popitem(self):
 367 90 d = self._snk_held()
-373 91 key, value = d.popitem()
-381 92 del self[key]
-382 93 return key, value
-386 95 def clear(self):
-390 96 for key in self._snk_held():
-402 97 del self[key]
-408 99 def update(self, other=None, /, **kwds):
+372 91 key, value = d.popitem()
+380 92 del self[key]
+381 93 return key, value
+385 95 def clear(self):
+389 96 for key in self._snk_held():
+401 97 del self[key]
+407 99 def update(self, other=None, /, **kwds):
 418 100 d = {}
 421 101 if other is not None:
 423 102 d.update(other._snk_held() if isinstance(other, DictBase) else other)
@@ -225,19 +228,20 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 474 112 if hasattr(type(of), "__slots__"):
 481 113 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
 490 114 return ObjectDict(of)
+497 7 from _dyn_collections import DictBase
 file dyn_vars_loop.cppm dyn_vars_loop.py
 25 6 class N:
 37 12 class M:
 51 20 class K(M):
 67 30 class P:
-g 126
-127 30 class P:
-g 147
-148 30 class P:
+g 123
+124 30 class P:
+g 144
+145 30 class P:
+g 167
+168 30 class P:
 g 170
 171 30 class P:
-g 173
-174 30 class P:
 file dyn_vars_loop.impl.cpp dyn_vars_loop.py
 24 7 def __init__(self, **kw):
 31 8 for k in kw:
@@ -256,33 +260,33 @@ f 61 66 21 __init__
 f 70 99 25 shown
 109 35 def pairs(o):
 115 36 out = []
-125 37 for k, v in vars(o).items():
-136 38 out.append((k, v))
-140 39 return out
-f 110 141 35 pairs
-144 0 
-167 13 z = 1
-170 42 n = N(a=1, b="x")
-174 43 n.c = 3
-176 44 print(pairs(n), pairs(N()))
-181 45 m = M()
-183 46 m.q = 2
-184 47 setattr(m, "r", [3])
-187 48 m.a = "changed"
-193 49 print(pairs(m), pairs(M()))
-198 50 k = K()
-200 51 k.extra = (1, 2)
-203 52 print(k.shown(), pairs(P(1)))
-212 53 for name in vars(n):
-221 54 print(name)
-223 53 for name in vars(n):
-226 55 for v in vars(k).values():
-240 56 print(v)
-243 57 for bad in (3, "s", [1], None):
-252 58 try:
-253 59 pairs(bad)
-l 253 254
-256 61 print(e)
-l 255 258
-f 145 261 1 <module>
-265 0 
+123 37 for k, v in vars(o).items():
+132 38 out.append((k, v))
+136 39 return out
+f 110 137 35 pairs
+140 0 
+163 13 z = 1
+166 42 n = N(a=1, b="x")
+173 43 n.c = 3
+177 44 print(pairs(n), pairs(N()))
+183 45 m = M()
+187 46 m.q = 2
+191 47 setattr(m, "r", [3])
+195 48 m.a = "changed"
+202 49 print(pairs(m), pairs(M()))
+208 50 k = K()
+212 51 k.extra = (1, 2)
+217 52 print(k.shown(), pairs(P(1)))
+225 53 for name in vars(n):
+233 54 print(name)
+236 53 for name in vars(n):
+239 55 for v in vars(k).values():
+252 56 print(v)
+261 57 for bad in (3, "s", [1], None):
+269 58 try:
+271 59 pairs(bad)
+l 270 273
+275 61 print(e)
+l 274 277
+f 141 280 1 <module>
+284 0 

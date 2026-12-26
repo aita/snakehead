@@ -364,9 +364,11 @@ Any o()
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(result, (Any) _dyn_with_mgr_33_9, (Any) _dyn_with_got_33_9, (Any) tmp_1);
+            SNK_ROOTS(result, (Any) _dyn_with_mgr_33_9, (Any) _dyn_with_got_33_9, (Any) tmp_1,
+                    (Any) tmp_2);
     Any _dyn_with_mgr_33_9 = py::box(py::make<C>());  SNK_KEEP(_dyn_with_mgr_33_9); SNK_GC();
     Any _dyn_with_got_33_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_33_9, {});
             SNK_KEEP(_dyn_with_got_33_9); SNK_CHECK(33);
@@ -382,11 +384,13 @@ Any o()
             returning = false;
             _dyn_with_left_33_9 = true;
             // L33: with C() as F: return rd(D, F)
-            Any tmp_1 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_33_9,
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_33_9);
+                    SNK_KEEP(tmp_1); SNK_CHECK(33);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_33_9)), py::box(_dyn_with_e_33_9), Any()});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-            bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(33);
-            if (!tmp_2) {
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(33);
+            if (!tmp_3) {
                 // L33: with C() as F: return rd(D, F)
                 py::raise(_dyn_with_e_33_9);  SNK_PASS(); SNK_GC();
             }
@@ -395,7 +399,7 @@ Any o()
             return;
     } SNK_FINALLY {
         if (!_dyn_with_left_33_9) {
-            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_33_9, {Any(), Any(), Any()});
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_33_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(33);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_got_33_9, _dyn_with_mgr_33_9); SNK_PASS();

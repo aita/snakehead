@@ -117,7 +117,7 @@ struct DictBase : Object {
     SNK_SMALL Any setdefault(Any key, Any default_ = Any());
 
     // L71: def pop(self, key, *default):
-    SNK_SMALL Any pop(Any key, tuple_of<Any> _dyn_default);
+    Any pop(Any key, tuple_of<Any> _dyn_default);
 
     // L76: def popitem(self):
     SNK_SMALL Any popitem();
@@ -235,7 +235,7 @@ struct deque : Object {
 
     void extendleft(Any iterable);
 
-    SNK_SMALL Any _snk_items();
+    Any _snk_items();
 
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
@@ -281,15 +281,15 @@ struct deque : Object {
 
     Any snk_u_ZuZuimul_Zu(Any value);
 
-    bool eq_(Any other);
+    SNK_SMALL bool eq_(Any other);
 
-    bool snk_u_ZuZult_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    bool snk_u_ZuZule_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
 
-    bool snk_u_ZuZugt_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
 
-    bool snk_u_ZuZuge_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -125,6 +125,7 @@ struct Cells : Object {
 
 inline Cells* c{};
 inline Cells* g{};
+inline list<Any> tree = list<Any>::of_object(nullptr);
 
 // L41: def table(n):
 list<Optional<str>> table(Int n);
@@ -135,11 +136,15 @@ void early(Int n);
 // L51: def leaf(n):
 SNK_SMALL list<Any> leaf(Int n);
 
+// L62: def build(depth):
+list<Any> build(Int depth);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, c);
     py::trace(tracer, g);
+    py::trace(tracer, tree);
 }
 
 // dynamic_none_lists.py's top, which the initialisation runs.

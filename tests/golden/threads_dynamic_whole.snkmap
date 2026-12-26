@@ -20,74 +20,68 @@ file threading.cppm ../../stdlib/threading.py
 467 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 469 670 def run() -> None:
 470 672 return run
-g 498
-499 672 return run
-g 501
-502 672 return run
-g 508
-509 672 return run
-g 511
-512 672 return run
-g 514
-515 672 return run
-g 517
-518 672 return run
+g 493
+494 672 return run
+g 496
+497 672 return run
+g 503
+504 672 return run
+g 506
+507 672 return run
+g 509
+510 672 return run
+g 512
+513 672 return run
+g 530
+531 672 return run
+g 533
+534 672 return run
+g 540
+541 672 return run
+g 543
+544 672 return run
+g 546
+547 672 return run
 g 549
 550 672 return run
-g 552
-553 672 return run
-g 559
-560 672 return run
-g 562
-563 672 return run
-g 565
-566 672 return run
-g 568
-569 672 return run
-g 572
-573 672 return run
-g 577
-578 672 return run
-g 580
-581 672 return run
-g 626
-627 672 return run
-g 634
-635 672 return run
-g 641
-642 672 return run
-g 644
-645 672 return run
-g 647
-648 672 return run
-g 650
-651 672 return run
-g 654
-655 672 return run
-g 657
-658 672 return run
+g 591
+592 672 return run
+g 599
+600 672 return run
+g 606
+607 672 return run
+g 609
+610 672 return run
+g 612
+613 672 return run
+g 615
+616 672 return run
+g 619
+620 672 return run
+g 622
+623 672 return run
+g 629
+630 672 return run
+g 633
+634 672 return run
 g 664
 665 672 return run
-g 668
-669 672 return run
-g 699
-700 672 return run
-g 702
-703 672 return run
-g 705
-706 672 return run
-g 708
-709 672 return run
+g 667
+668 672 return run
+g 670
+671 672 return run
+g 673
+674 672 return run
+g 676
+677 672 return run
 g 711
 712 672 return run
-g 749
-750 672 return run
-g 752
-753 672 return run
-g 755
-756 672 return run
-g 761
-762 672 return run
+g 714
+715 672 return run
+g 717
+718 672 return run
+g 723
+724 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -334,79 +328,79 @@ file threads_dynamic_whole.cppm threads_dynamic_whole.py
 45 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
 file threads_dynamic_whole.impl.cpp threads_dynamic_whole.py
 31 6 def add(start, ba, xs):
-38 7 start.wait()
-39 8 for i in range(2000):
-40 9 ba.append(i % 256)
-41 10 xs.append(i)
-f 32 43 6 add
-46 12 def repeat(start, ba, xs):
-51 13 start.wait()
-52 14 for _ in range(300):
-53 15 ba *= 1
-54 16 xs *= 1
-f 47 56 12 repeat
-59 18 def main():
-69 19 ba = bytearray()
-70 20 xs = []
-71 21 start = Event()
-73 22 ts = [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
-88 23 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-105 24 for t in ts:
-107 25 t.start()
-109 26 start.set()
-110 27 for t in ts:
-112 28 t.join()
-115 29 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-f 60 125 18 main
-128 36 def change(done):
-137 37 more = [1] * 64
-139 38 for k in range(1500):
-142 39 ONES.extend(more)
-144 40 for i in range(64):
-145 41 TABLE[i + k] = 1
-148 42 if k % 5 == 4:
-149 43 ONES.reverse()
-151 44 ONES.clear()
-153 45 TABLE.clear()
-159 46 done.set()
-f 129 160 36 change
-162 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-f 163 170 54 <lambda>
-f 173 180 54 <lambda>
-f 183 193 54 <lambda>
-196 49 def look(done, torn):
-218 50 while not done.is_set():
-225 51 sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES), ONES.count(1), len([*ONES]), len(sorted(ONES))]
-257 52 if any([n % 64 for n in sizes]):
-271 53 torn.append(sizes)
-276 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 288
-289 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 299
-300 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 308
-309 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 315
-316 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-g 322
-323 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-332 55 read(TABLE)
-f 197 338 49 look
-341 58 def whole():
-350 59 done = Event()
-352 60 torn = []
-355 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-376 62 for t in ts:
-378 63 t.start()
-380 64 for t in ts:
-382 65 t.join()
-385 66 print(torn)
-f 342 386 58 whole
-389 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
-394 0 
-397 32 ONES = []
-400 33 TABLE = {}
-404 69 main()
-405 70 whole()
-f 390 406 1 <module>
-410 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+39 7 start.wait()
+40 8 for i in range(2000):
+42 9 ba.append(i % 256)
+45 10 xs.append(i)
+f 32 47 6 add
+50 12 def repeat(start, ba, xs):
+55 13 start.wait()
+56 14 for _ in range(300):
+57 15 ba *= 1
+58 16 xs *= 1
+f 51 60 12 repeat
+63 18 def main():
+73 19 ba = bytearray()
+74 20 xs = []
+75 21 start = Event()
+77 22 ts = [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
+92 23 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
+109 24 for t in ts:
+111 25 t.start()
+113 26 start.set()
+114 27 for t in ts:
+116 28 t.join()
+119 29 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
+f 64 129 18 main
+132 36 def change(done):
+141 37 more = [1] * 64
+143 38 for k in range(1500):
+146 39 ONES.extend(more)
+148 40 for i in range(64):
+149 41 TABLE[i + k] = 1
+152 42 if k % 5 == 4:
+153 43 ONES.reverse()
+155 44 ONES.clear()
+157 45 TABLE.clear()
+163 46 done.set()
+f 133 164 36 change
+166 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+f 167 174 54 <lambda>
+f 177 184 54 <lambda>
+f 187 197 54 <lambda>
+200 49 def look(done, torn):
+222 50 while not done.is_set():
+229 51 sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES), ONES.count(1), len([*ONES]), len(sorted(ONES))]
+261 52 if any([n % 64 for n in sizes]):
+275 53 torn.append(sizes)
+280 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 292
+293 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 303
+304 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 312
+313 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 319
+320 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+g 326
+327 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
+336 55 read(TABLE)
+f 201 342 49 look
+345 58 def whole():
+354 59 done = Event()
+356 60 torn = []
+359 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+380 62 for t in ts:
+382 63 t.start()
+384 64 for t in ts:
+386 65 t.join()
+389 66 print(torn)
+f 346 390 58 whole
+393 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+398 0 
+401 32 ONES = []
+404 33 TABLE = {}
+408 69 main()
+409 70 whole()
+f 394 410 1 <module>
+414 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the

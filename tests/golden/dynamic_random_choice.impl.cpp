@@ -50,9 +50,10 @@ void go(Any xs)
 
     static constinit const py::dyn::Site site_choice_1{"choice"};
     static constinit const py::dyn::Site site_sample_1{"sample"};
+    static constinit const py::dyn::Site site_sample_2{"sample"};
     Any r = py::dyn::unbound();
             SNK_ROOTS(xs, r, (::snk::random::Random*) random_1, (Any) held9, (Any) held9_2,
-                    (Any) tmp_1, (Any) held9_3);
+                    (Any) tmp_1, (Any) tmp_2, (Any) held9_3);
     // L7: r = random.Random(4)
     ::snk::random::Random* random_1 =
             py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 4});
@@ -63,9 +64,10 @@ void go(Any xs)
         Any held9 = py::dyn::callmethod(site_choice_1, r, {xs});  SNK_KEEP(held9); SNK_CHECK(9);
         Any held9_2 = py::dyn::run(py::dyn::Op(36), "choices/k", {r, xs, py::box(Int(3))});
                 SNK_KEEP(held9_2); SNK_CHECK_GC(9);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        Any held9_3 = py::dyn::callmethod(site_sample_1, r, {tmp_1, py::box(Int(2))});
-                SNK_KEEP(held9_3); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        Any tmp_1 = py::dyn::method_there(site_sample_1, r);  SNK_KEEP(tmp_1); SNK_CHECK(9);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+        Any held9_3 = py::dyn::callmethod(site_sample_2, tmp_1, {tmp_2, py::box(Int(2))});
+                SNK_KEEP(held9_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(9);
         py::print_in_turn(held9, held9_2, held9_3);
                 SNK_DROP(held9, held9_2, held9_3); SNK_CHECK_GC(9);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, KeyError, ValueError), e) {

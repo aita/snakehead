@@ -86,32 +86,34 @@ SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a)
 Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
-    SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
+    static constinit const py::dyn::Site site_twice_1{"twice"};
+            SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L20: return getattr(o, n)(*a)
-    Any snk_u = py::box(o);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "twice/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, n, o, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(20);
-    return tmp_3;
+    Any tmp_1 = py::dyn::method_there(site_twice_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "twice/*", {tmp_1, tmp_2, tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
+    return tmp_4;
 }
 
 // L19: def call(o, n, *a):
 Any snk_h_ov250_call(P* o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
-    SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
+    static constinit const py::dyn::Site site_wide_1{"wide"};
+            SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L20: return getattr(o, n)(*a)
-    Any snk_u = py::box(o);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "wide/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, n, o, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(20);
-    return tmp_3;
+    Any tmp_1 = py::dyn::method_there(site_wide_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_2, tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
+    return tmp_4;
 }
 
 // L21: def fib(n):

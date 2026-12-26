@@ -34,11 +34,15 @@ void add(Any start, Any ba, Any xs)
 
     static constinit const py::dyn::Site site_wait_1{"wait"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(ba, xs);
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};  SNK_ROOTS(ba, xs, (Any) tmp_1);
     py::dyn::callmethod(site_wait_1, start, {});  SNK_CHECK_GC(7);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
-        py::dyn::callmethod(site_append_1, ba, {py::box(Int(py::mod64(i, 256)))});  SNK_CHECK(9);
-        py::dyn::callmethod(site_append_2, xs, {py::box(Int(i))});  SNK_CHECK(10);
+        // L9: ba.append(i % 256)
+        Any tmp_1 = py::dyn::method_there(site_append_1, ba);  SNK_KEEP(tmp_1); SNK_CHECK(9);
+        py::dyn::callmethod(site_append_2, tmp_1, {py::box(Int(py::mod64(i, 256)))});
+                SNK_DROP(tmp_1); SNK_CHECK(9);
+        py::dyn::callmethod(site_append_3, xs, {py::box(Int(i))});  SNK_CHECK(10);
     }
 }
 

@@ -65,11 +65,12 @@ struct It2 : It {
 
 inline Any f{};
 inline Any g{};
-inline Any c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
-inline const py::Descriptor* _dyn_c_79_0{};
-inline bool snk_h_set_Zudyn_c_79_0{};
+inline bool snk_h_set_f{};
+inline bool snk_h_set_g{};
+inline const py::Descriptor* c{};
+inline bool snk_h_set_c{};
 
 // L6: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -85,12 +86,10 @@ struct gen final : Generator<Any, Any, Any> {
     Any got;
     Any sent_1;
     KeyError* e = nullptr;
-    Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    Any tmp_5;
-    str tmp_6;
-    Int tmp_4;
+    Int tmp_1;
+    Any tmp_3;
+    str tmp_4;
+    Int tmp_2;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;
@@ -129,29 +128,16 @@ struct outer final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
+    static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any g;
-    Any _dyn_from_result_20_8;
-    Any _dyn_from_it_20_8;
-    Int _dyn_from_kind_20_8;
-    Any _dyn_from_value_20_8;
-    Any _dyn_from_sent_20_8;
     Any r;
+    Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     explicit outer(Any g);
-
-    // L20: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -162,9 +148,6 @@ struct outer final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -175,27 +158,15 @@ struct drop final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
+    static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any g;
-    Any _dyn_from_it_26_4;
-    Int _dyn_from_kind_26_4;
-    Any _dyn_from_value_26_4;
-    Any _dyn_from_sent_26_4;
+    Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     explicit drop(Any g);
-
-    // L26: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -206,9 +177,6 @@ struct drop final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -224,10 +192,9 @@ struct flat final : Generator<Any, Any, Any> {
     Any x;
     Any y;
     Any _dyn_y_89_8;
-    Any tmp_1;
     bool or_1;
-    bool tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
+    bool tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     dynamic_yield_from::flat* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -260,33 +227,18 @@ struct two final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
+    static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any x;
-    Any a;
     Any b;
-    Any _dyn_from_result_97_8;
-    Any _dyn_from_it_97_8;
-    Int _dyn_from_kind_97_8;
-    Any _dyn_from_value_97_8;
-    Any _dyn_from_sent_97_8;
+    Any a;
+    Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Int tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
+    bool tmp_2;
     dynamic_yield_from::flat* inner_1 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
     Generator<Any, Any, Any>* inner_2 = nullptr;
 
     explicit two(Any x);
-
-    // L97: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -297,9 +249,6 @@ struct two final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -314,7 +263,6 @@ struct three final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any returned_1;
-    Any tmp_1;
     dynamic_yield_from::two* inner_1 = nullptr;
 
     explicit three(Any x);
@@ -340,36 +288,24 @@ struct catches final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any x;
-    Any _dyn_from_it_111_8;
-    Int _dyn_from_kind_111_8;
-    Any _dyn_from_value_111_8;
-    Any _dyn_from_sent_111_8;
+    Any snk_h_from_it;
     ValueError* e = nullptr;
-    Any tmp_7;
-    str tmp_5;
-    Any tmp_8;
-    str tmp_6;
+    Any tmp_5;
+    str tmp_3;
+    Any tmp_6;
+    str tmp_4;
     Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
+    bool tmp_2;
+    Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_2 = 0;
-    BaseException* hexc_2 = nullptr;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
 
     explicit catches(Any x);
 
     // L110: try (except): the body, to its next yield (false when it ends)
     bool body_1(Any& out);
-
-    // L111: for: the body, to its next yield (false when it ends)
-    bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -418,7 +354,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
     py::trace(tracer, g);
-    py::trace(tracer, c);
     py::trace(tracer, _dyn_f_67_0);
 }
 

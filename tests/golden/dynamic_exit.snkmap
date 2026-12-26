@@ -7,35 +7,35 @@ file dynamic_exit.cppm dynamic_exit.py
 86 98 class Bools:
 101 108 class Nones:
 116 128 class Keep:
-141 59 def gen(m: W):
-g 210
-211 59 def gen(m: W):
-g 229
-230 59 def gen(m: W):
-g 232
-233 59 def gen(m: W):
-g 235
-236 59 def gen(m: W):
-g 252
-253 59 def gen(m: W):
-g 268
-269 59 def gen(m: W):
-g 271
-272 59 def gen(m: W):
-g 288
-289 59 def gen(m: W):
-g 291
-292 59 def gen(m: W):
-g 307
-308 59 def gen(m: W):
-g 310
-311 59 def gen(m: W):
-g 329
-330 59 def gen(m: W):
-g 332
-333 59 def gen(m: W):
-g 335
-336 59 def gen(m: W):
+142 59 def gen(m: W):
+g 211
+212 59 def gen(m: W):
+g 230
+231 59 def gen(m: W):
+g 233
+234 59 def gen(m: W):
+g 236
+237 59 def gen(m: W):
+g 253
+254 59 def gen(m: W):
+g 269
+270 59 def gen(m: W):
+g 272
+273 59 def gen(m: W):
+g 289
+290 59 def gen(m: W):
+g 292
+293 59 def gen(m: W):
+g 308
+309 59 def gen(m: W):
+g 311
+312 59 def gen(m: W):
+g 330
+331 59 def gen(m: W):
+g 333
+334 59 def gen(m: W):
+g 336
+337 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 30 5 def __bool__(self):
 34 6 print("asked")
@@ -162,23 +162,23 @@ l 503 508
 512 78 print(w.__exit__(None, None, None))
 517 85 print(callit(W(7)), callit(V("s")))
 525 116 with Mixed() as three:
-532 117 print(three)
-534 118 raise OSError(2, "no")
-l 528 535
-537 116 with Mixed() as three:
-538 119 with Bools():
-542 120 raise KeyError(1)
-l 540 543
-545 119 with Bools():
-546 121 try:
-547 122 with Bools(), Nones():
-554 123 raise IndexError("i")
-l 552 555
-557 122 with Bools(), Nones():
-l 549 558
-l 547 561
-563 125 print(e)
-l 562 565
-568 154 keep(Keep())
-f 414 570 1 <module>
-574 0 
+535 117 print(three)
+538 118 raise OSError(2, "no")
+l 528 539
+541 116 with Mixed() as three:
+542 119 with Bools():
+546 120 raise KeyError(1)
+l 544 547
+549 119 with Bools():
+550 121 try:
+551 122 with Bools(), Nones():
+558 123 raise IndexError("i")
+l 556 559
+561 122 with Bools(), Nones():
+l 553 562
+l 551 565
+567 125 print(e)
+l 566 569
+572 154 keep(Keep())
+f 414 574 1 <module>
+578 0 

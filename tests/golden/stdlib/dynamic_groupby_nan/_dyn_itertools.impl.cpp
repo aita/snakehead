@@ -16,6 +16,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -80,14 +81,17 @@ Any Groups_::in_group()
 {
     SNK_LIB_FRAME(Any);
 
-    // L79: return self.more and (self.same or self.target == self.now)
+    // L79: return self.more and (self.same or self.now in (self.target,))   # (one object equals
+    //         itself, and a nan one of its bits)
     Any boolop = this->more;  SNK_ROOTS_IN(py::ctx(), this, boolop, (Any) boolop_2);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(79);
     if (tmp_1) {
         Any boolop_2 = this->same;  SNK_KEEP(boolop_2);
         bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(79);
         if (!tmp_2) {
-            bool tmp_3 = py::dyn::eq(this->target, this->now);  SNK_CHECK(79);
+            bool tmp_3 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(19), "",
+                    {this->now, py::box(std::tuple<Any>{this->target})}));  SNK_CHECK(79);
             boolop_2 = py::box(tmp_3);  SNK_KEEP(boolop_2);
         }
         boolop = boolop_2;  SNK_KEEP(boolop);

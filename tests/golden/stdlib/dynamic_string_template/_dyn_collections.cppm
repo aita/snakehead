@@ -100,7 +100,7 @@ struct DictBase : Object {
     SNK_SMALL Any setdefault(Any key, Any default_ = Any());
 
     // L71: def pop(self, key, *default):
-    SNK_SMALL Any pop(Any key, tuple_of<Any> _dyn_default);
+    Any pop(Any key, tuple_of<Any> _dyn_default);
 
     // L76: def popitem(self):
     SNK_SMALL Any popitem();
@@ -154,7 +154,7 @@ struct defaultdict : DictBase {
     Any snk_u_ZuZuror_Zu(Any other);
 
     // L163: def __ior__(self, other):
-    SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
+    Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

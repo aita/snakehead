@@ -353,6 +353,28 @@ SNK_SMALL list<Any> leaf(Int n)
     return value_1;
 }
 
+// L62: def build(depth):
+list<Any> build(Int depth)
+{
+    SNK_DEF_RECURSIVE("build", 62, list<Any>);
+    SNK_ROOTS(depth, (list<Any>) arr, (list<Any>) build_1);
+
+    if (depth == 1) {
+        return list<Any>{Any()} * 3;
+    }
+    list<Any> arr = list<Any>{Any()} * 4;  SNK_KEEP(arr); SNK_GC();
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(66);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            // L67: arr[i] = build(depth - 1)
+            list<Any> build_1 = dynamic_none_lists::build(depth - 1);
+                    SNK_KEEP(build_1); SNK_CHECK(67);
+            arr.set_unchecked(i, py::box(build_1));  SNK_DROP(build_1); SNK_CHECK(66);
+        }
+    }
+    return arr;
+}
+
 // dynamic_none_lists.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -360,7 +382,7 @@ void snk_h_top()
     SNK_ROOTS((std::pair<Int, bool>) go_1, (Cells*) cells_1, (std::pair<Int, Int>) fill_1,
             (list<Optional<Int>>) snk_u, (Optional<dict<str, list<Int>>>) snk_u_1,
             (list<Optional<str>>) table_1, (Int) snk_u_2, (list<Any>) leaf_2, (Cells*) cells_2,
-            (str) tmp_1);
+            (str) tmp_1, (Any) snk_u_3, (Int) tmp_2, (Any) item_3, (Any) tmp_3);
 
     // L24: print(Piles().go())
     std::pair<Int, bool> go_1 = py::init(py::make<Piles>())->go();
@@ -399,6 +421,21 @@ void snk_h_top()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(57);
     } SNK_END_TRY
     dynamic_none_lists::early(2);  SNK_CHECK(58);
+
+    // L71: tree = build(3)
+    list<Any> build_1 = dynamic_none_lists::build(3);  SNK_CHECK(71);
+    dynamic_none_lists::tree = py::stored_global<list<Any>>(build_1);  SNK_CHECK(71);
+    // L72: print(tree, len(tree[0]), tree[1][2] is None)
+    Any snk_u_3 = py::box(dynamic_none_lists::tree);  SNK_KEEP(snk_u_3); SNK_GC();
+    Any item_2{};
+    SNK_REQUIRE(dynamic_none_lists::tree.item(0, item_2), 72);
+    Int tmp_2 = py::dyn::len(item_2);  SNK_KEEP(tmp_2); SNK_CHECK(72);
+    Any item_3{};
+    SNK_REQUIRE(dynamic_none_lists::tree.item(1, item_3), 72);  SNK_KEEP(item_3);
+    Any tmp_3 = py::dyn::getitem(item_3, py::box(Int(2)));
+            SNK_KEEP(tmp_3); SNK_DROP(item_3); SNK_CHECK_GC(72);
+    bool snk_u_4 = tmp_3.is_none();  SNK_DROP(tmp_3); SNK_GC();
+    py::print(snk_u_3, tmp_2, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(72);
 }
 
 // The module's initialisation (dynamic_none_lists.py's top): it runs once, at the first import of

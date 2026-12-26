@@ -3576,40 +3576,40 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 31 21 self._snk_file = f
 32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
-43 25 """Construct and write a CSV record from an iterable of fields."""
-53 26 how = self._snk_dialect.quoting
-54 27 fields: list[str] = []
-61 28 if how == 0 or how == 1 or how == 3:
-76 30 for value in row:
-83 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-102 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
-112 33 quoted: list[bool] = []
-113 34 nulls: list[bool] = []
-129 35 for value in row:
-134 36 null = value is None
-136 37 text = "" if null else str(value)
-154 38 if how == 2:
-156 39 wrap = not isinstance(value, (int, float))
-164 40 elif how == 4:
-166 41 wrap = isinstance(value, str)
-172 42 elif how == 5:
-175 43 wrap = not null
-178 45 wrap = False
-183 46 fields.append(text)
-186 47 quoted.append(wrap)
-189 48 nulls.append(null)
-194 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
-206 51 def writerows(self, rows: list[list[str]]) -> None:
-211 52 """Write a list of rows of strs (a row of other values: writerow())."""
-216 53 write = self._snk_file.write
-217 54 dialect = self._snk_dialect
-218 55 for row in rows:
-221 56 write(join_strs(row, dialect))
-237 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-247 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-254 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-257 0 
-262 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+45 25 """Construct and write a CSV record from an iterable of fields."""
+56 26 how = self._snk_dialect.quoting
+57 27 fields: list[str] = []
+64 28 if how == 0 or how == 1 or how == 3:
+79 30 for value in row:
+86 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+105 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
+116 33 quoted: list[bool] = []
+117 34 nulls: list[bool] = []
+133 35 for value in row:
+138 36 null = value is None
+140 37 text = "" if null else str(value)
+158 38 if how == 2:
+160 39 wrap = not isinstance(value, (int, float))
+168 40 elif how == 4:
+170 41 wrap = isinstance(value, str)
+176 42 elif how == 5:
+179 43 wrap = not null
+182 45 wrap = False
+187 46 fields.append(text)
+190 47 quoted.append(wrap)
+193 48 nulls.append(null)
+198 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+210 51 def writerows(self, rows: list[list[str]]) -> None:
+215 52 """Write a list of rows of strs (a row of other values: writerow())."""
+220 53 write = self._snk_file.write
+221 54 dialect = self._snk_dialect
+222 55 for row in rows:
+225 56 write(join_strs(row, dialect))
+241 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+251 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+258 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+261 0 
+266 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 80 45 class _Parser:
 108 210 class Reader:
@@ -3902,21 +3902,21 @@ l 156 156
 305 104 self.extrasaction = extrasaction
 310 105 self.writer = writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
 316 108 def writeheader(self):
-323 109 return self.writer.writerow(self.fieldnames)
-333 111 def _dict_to_list(self, rowdict):
-339 112 if self.extrasaction == "raise":
-350 113 wrong_fields = [repr(x) for x in rowdict if x not in self.fieldnames]
-369 114 if wrong_fields:
-373 115 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong_fields))
-380 116 return [rowdict.get(key, self.restval) for key in self.fieldnames]
-396 118 def writerow(self, rowdict):
-402 119 return self.writer.writerow(self._dict_to_list(rowdict))
-414 121 def writerows(self, rowdicts):
-418 122 for rowdict in rowdicts:
-429 123 self.writerow(rowdict)
-439 29 def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-450 33 return _writer(csv.writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
-457 12 import csv
+324 109 return self.writer.writerow(self.fieldnames)
+335 111 def _dict_to_list(self, rowdict):
+342 112 if self.extrasaction == "raise":
+353 113 wrong_fields = [repr(x) for x in rowdict if x not in self.fieldnames]
+372 114 if wrong_fields:
+376 115 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong_fields))
+383 116 return [rowdict.get(key, self.restval) for key in self.fieldnames]
+400 118 def writerow(self, rowdict):
+408 119 return self.writer.writerow(self._dict_to_list(rowdict))
+421 121 def writerows(self, rowdicts):
+425 122 for rowdict in rowdicts:
+436 123 self.writerow(rowdict)
+446 29 def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+457 33 return _writer(csv.writer(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar, doublequote=doublequote,
+464 12 import csv
 file dynamic_csv_writer.cppm dynamic_csv_writer.py
 42 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
 file dynamic_csv_writer.impl.cpp dynamic_csv_writer.py
@@ -3930,18 +3930,18 @@ f 158 201 12 rd
 203 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
 f 204 208 9 _genexpr_9_69
 211 3 import csv, io
-243 4 b = io.StringIO(); w = csv.writer(b)
-254 6 row(["a", 1, None, 2.5, 'q"x']); row((1, 2)); print(repr(b.getvalue()))
-263 8 b = io.StringIO(); w = csv.writer(b, delimiter=";")
-276 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
-312 11 b = io.StringIO(); w = csv.DictWriter(b, fieldnames=["a", "b"], extrasaction="ignore"); w.writeheader(); w.writerow({"a": 1, "b": None}); w.writerows([{"a": 2, "b": "x", "c": 0}]); print(repr(b.getvalue()))
-350 13 print(rd("a,b\n1,2\n"), rd("x\n"))
-353 14 try: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
-l 354 372
-374 15 except ValueError as e: print(e)
-l 373 376
-379 16 b = io.StringIO(); w = csv.writer(b, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n"); w.writerows([[1, "a", 2.5, None, True]]); print(repr(b.getvalue()))
-409 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
-431 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
-f 212 449 1 <module>
-453 3 import csv, io
+248 4 b = io.StringIO(); w = csv.writer(b)
+259 6 row(["a", 1, None, 2.5, 'q"x']); row((1, 2)); print(repr(b.getvalue()))
+268 8 b = io.StringIO(); w = csv.writer(b, delimiter=";")
+281 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
+318 11 b = io.StringIO(); w = csv.DictWriter(b, fieldnames=["a", "b"], extrasaction="ignore"); w.writeheader(); w.writerow({"a": 1, "b": None}); w.writerows([{"a": 2, "b": "x", "c": 0}]); print(repr(b.getvalue()))
+359 13 print(rd("a,b\n1,2\n"), rd("x\n"))
+362 14 try: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
+l 363 381
+383 15 except ValueError as e: print(e)
+l 382 385
+388 16 b = io.StringIO(); w = csv.writer(b, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n"); w.writerows([[1, "a", 2.5, None, True]]); print(repr(b.getvalue()))
+418 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
+440 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
+f 212 458 1 <module>
+462 3 import csv, io

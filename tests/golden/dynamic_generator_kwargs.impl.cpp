@@ -808,8 +808,9 @@ void go(Any o)
     SNK_DEF("go", 33, void);
 
     static constinit const py::dyn::Site site_g_1{"g"};
+    static constinit const py::dyn::Site site_g_2{"g"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) held34, (Any) tmp_2, (Any) held34_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) held34_3, (Any) tmp_7,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) held34_3, (Any) tmp_8,
                     (Any) held34_4);
     // L34: print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})],
     //         list(o.g(1)))
@@ -822,22 +823,23 @@ void go(Any o)
             SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
     Any held34_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*00", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("b")), py::box(Int(3)), py::box(str("u")), py::box(Int(4))});
+    Any tmp_3 = py::dyn::method_there(site_g_1, o);  SNK_KEEP(tmp_3); SNK_CHECK(34);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*00", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_4});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("b")), py::box(Int(3)), py::box(str("u")), py::box(Int(4))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(36), "g/*", {o, tmp_3, tmp_5});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_5});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
-    Any held34_3 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_6});
-            SNK_KEEP(held34_3); SNK_CHECK_GC(34);
-    Any tmp_7 = py::dyn::callmethod(site_g_1, o, {py::box(Int(1))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(36), "g/*", {tmp_3, tmp_4, tmp_6});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(34);
-    Any held34_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+    Any held34_3 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_7});
+            SNK_KEEP(held34_3); SNK_CHECK_GC(34);
+    Any tmp_8 = py::dyn::callmethod(site_g_2, o, {py::box(Int(1))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
+    Any held34_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_8});
             SNK_KEEP(held34_4); SNK_DROP(o, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_CHECK_GC(34);
+            SNK_DROP(tmp_8); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2, held34_3, held34_4);
             SNK_DROP(held34, held34_2, held34_3, held34_4); SNK_CHECK_GC(34);
 }

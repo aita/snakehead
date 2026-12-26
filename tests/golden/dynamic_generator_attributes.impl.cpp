@@ -106,14 +106,7 @@ bool values::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L61: yield 1
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 61);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        sent_1 = tmp_1;
+        sent_1 = py::dyn::unbound();
         // L61: yield 1
         out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
         state = 1;
@@ -417,7 +410,7 @@ Any sends(Any g)
     static constinit const py::dyn::Site site_append_9{"append"};
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_append_10{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(15);
+    Any out_ = py::dyn::unbound();
             SNK_ROOTS(g, out_, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
@@ -497,7 +490,7 @@ void bound(Any x)
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_close_2{"close"};
-    Any s = py::dyn::unbound();  SNK_CHECK(53);
+    Any s = py::dyn::unbound();
             SNK_ROOTS(x, s, (Any) held54, (Any) held54_2, (Any) tmp_1, (Any) held54_3, (Any) c,
                     (Any) tmp_2);
     s = py::dyn::getattr(site_send_1, x);  SNK_KEEP(s); SNK_CHECK_GC(53);
@@ -635,7 +628,6 @@ void values::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->sent_1);
-    py::trace(t, this->tmp_1);
 }
 
 SNK_GENERATOR_TABLES(values, "values");

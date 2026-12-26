@@ -46,7 +46,7 @@ void LogRecord::init_(str name, Int level, Any msg, Any args, str exc_text)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_microsecond_1{"microsecond"};
-    Any now = py::dyn::unbound();  SNK_CHECK(75);
+    Any now = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, level, msg, args, exc_text, now,
                     (Any) getLevelName_1, (Int) tmp_1, (Any) tmp_2, (Any) tmp_6);
     this->name = py::stored<Any>(this, py::box(name));
@@ -93,7 +93,7 @@ SNK_SMALL str LogRecord::getMessage()
 {
     SNK_LIB_FRAME(str);
 
-    Any msg = py::dyn::unbound();  SNK_CHECK(90);  SNK_ROOTS_IN(py::ctx(), this, msg);
+    Any msg = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, msg);
     // L91: msg = str(self.msg)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->msg}));  SNK_CHECK(91);
     msg = py::box(tmp_1);  SNK_KEEP(msg);
@@ -123,10 +123,10 @@ void Formatter::init_(Optional<str> fmt, Optional<str> datefmt, str style)
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
-    Any rest = py::dyn::unbound();  SNK_CHECK(104);
-    Any parts = py::dyn::unbound();  SNK_CHECK(104);
-    Any part = py::dyn::unbound();  SNK_CHECK(104);
-    Any field = py::dyn::unbound();  SNK_CHECK(104);
+    Any rest = py::dyn::unbound();
+    Any parts = py::dyn::unbound();
+    Any part = py::dyn::unbound();
+    Any field = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, fmt, datefmt, style, rest, parts, part, field,
                     (Any) _dyn_part_111_8, (Any) tmp_1, (Iterator<Any>*) tmp_2,
                     (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_5);
@@ -238,8 +238,8 @@ str Formatter::format(Any record)
     static constinit const py::dyn::Site site_message_2{"message"};
     static constinit const py::dyn::Site site_exc_text_1{"exc_text"};
     static constinit const py::dyn::Site site_exc_text_2{"exc_text"};
-    Any values = py::dyn::unbound();  SNK_CHECK(125);
-    Any s = py::dyn::unbound();  SNK_CHECK(125);
+    Any values = py::dyn::unbound();
+    Any s = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, values, s, (Any) tmp_1, (Any) snk_u, (Any) tmp_2,
                     (Any) snk_u_1, (Any) tmp_3, (Any) snk_u_2, (Any) tmp_4, (Any) snk_u_3,
                     (Any) tmp_5, (Any) snk_u_4, (Any) tmp_10);
@@ -349,7 +349,7 @@ str Handler::format(Any record)
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_format_1{"format"};
-    Any fmt = py::dyn::unbound();  SNK_CHECK(156);  SNK_ROOTS_IN(py::ctx(), this, record, fmt);
+    Any fmt = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, record, fmt);
     fmt = !this->formatter.is_none() ? this->formatter : logging::_defaultFormatter;  SNK_KEEP(fmt);
     // L157: return fmt.format(record)
     Any tmp_1 = py::dyn::is_exactly_plainly<Formatter>(fmt)
@@ -421,8 +421,7 @@ void StreamHandler::emit(Any record)
 
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_write_2{"write"};
-    Any msg = py::dyn::unbound();  SNK_CHECK(180);
-            SNK_ROOTS_IN(py::ctx(), this, record, msg, (Any) tmp_1);
+    Any msg = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, record, msg, (Any) tmp_1);
     SNK_TRY {
         // L181: msg = self.format(record)
         str format_1 = format(record);  SNK_CHECK(181);
@@ -588,14 +587,20 @@ bool Logger::hasHandlers()
 // L248: def getChild(self, suffix: str) -> Any:
 Any Logger::getChild(str suffix)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, suffix, (Any) tmp_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, suffix, (Any) snk_u, (Any) tmp_1);
 
-    if (!py::any_is(py::box(this), logging::root)) {
+    // L249: if self is not root:
+    //           suffix = self.name + "." + suffix
+    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+            "name 'root' is not defined"), 249);
+    if (!py::any_is(snk_u, logging::root)) {
         // L250: suffix = self.name + "." + suffix
         Any tmp_1 = py::dyn::add(this->name, py::box(str(".")));  SNK_KEEP(tmp_1); SNK_CHECK(250);
         Any tmp_2 = py::dyn::add(tmp_1, py::box(suffix));  SNK_DROP(tmp_1); SNK_CHECK(250);
         suffix = py::dyn::to_str(tmp_2);  SNK_KEEP(suffix); SNK_CHECK(250);
     }
+            SNK_DROP(snk_u);
     // L251: return getLogger(suffix)
     Logger* getLogger_1 = logging::getLogger(Optional<str>{py::some, suffix});
             SNK_DROP(suffix); SNK_CHECK(251);
@@ -607,9 +612,9 @@ void Logger::_log(Int level, Any msg, Any args, Any kwargs)
 {
     SNK_LIB_FRAME(void);
 
-    Any exc_text = py::dyn::unbound();  SNK_CHECK(254);
-    Any key = py::dyn::unbound();  SNK_CHECK(254);
-    Any record = py::dyn::unbound();  SNK_CHECK(254);
+    Any exc_text = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any record = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, level, msg, args, kwargs, exc_text, key, record,
                     (Any) _dyn_key_255_8, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
                     (str) format_exc_1, (Any) tmp_9, (Any) tmp_11, (str) tmp_13, (str) tmp_14);
@@ -723,8 +728,8 @@ void Logger::handle(Any record)
     static constinit const py::dyn::Site site_getMessage_1{"getMessage"};
     static constinit const py::dyn::Site site_exc_text_1{"exc_text"};
     static constinit const py::dyn::Site site_exc_text_2{"exc_text"};
-    Any found = py::dyn::unbound();  SNK_CHECK(269);
-    Any hdlr = py::dyn::unbound();  SNK_CHECK(269);
+    Any found = py::dyn::unbound();
+    Any hdlr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_274_12,
                     (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
                     (Any) tmp_5, (Any) value_1, (Any) tmp_11, (Any) tmp_13, (Any) value_2,
@@ -1061,12 +1066,12 @@ Logger* getLogger(Optional<str> name)
     static constinit const py::dyn::Site site_parent_4{"parent"};
     static constinit const py::dyn::Site site_name_3{"name"};
     static constinit const py::dyn::Site site_parent_5{"parent"};
-    Any logger = py::dyn::unbound();  SNK_CHECK(332);
-    Any i = py::dyn::unbound();  SNK_CHECK(332);
-    Any above = py::dyn::unbound();  SNK_CHECK(332);
-    Any prefix = py::dyn::unbound();  SNK_CHECK(332);
-    Any other = py::dyn::unbound();  SNK_CHECK(332);
-    Any child = py::dyn::unbound();  SNK_CHECK(332);
+    Any logger = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any above = py::dyn::unbound();
+    Any prefix = py::dyn::unbound();
+    Any other = py::dyn::unbound();
+    Any child = py::dyn::unbound();
     // L333: if name is None or name == "" or name == root.name:
     //           return root
     bool or_1 = name == none;
@@ -1079,6 +1084,8 @@ Logger* getLogger(Optional<str> name)
     }
     if (!or_1) {
         Any snk_u = py::box(*name);  SNK_KEEP(snk_u);
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+                "name 'root' is not defined"), 333);
         Any tmp_1 = py::dyn::is_exactly<::snk::traceback::FrameSummary>(logging::root)
                 ? py::box(py::dyn::as_a<::snk::traceback::FrameSummary>(logging::root)->name)
                 : py::dyn::is_exactly<LogRecord>(logging::root)
@@ -1091,11 +1098,19 @@ Logger* getLogger(Optional<str> name)
     }
     if (or_1) {
         // L334: return root
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+                "name 'root' is not defined"), 334);
         Logger* tmp_3 = py::dyn::to_object<Logger>(logging::root, false);  SNK_CHECK(334);
         return tmp_3;
     }
+    // L335: if name in _loggers:
+    //           return _loggers[name]
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 335);
     if (logging::_loggers.contains(*name)) {
         // L336: return _loggers[name]
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                "name '_loggers' is not defined"), 336);
         Any item_1{};
         SNK_REQUIRE(logging::_loggers.item(*name, item_1), 336);  SNK_KEEP(item_1);
         Logger* tmp_4 = py::dyn::to_object<Logger>(item_1, false);
@@ -1107,7 +1122,13 @@ Logger* getLogger(Optional<str> name)
             logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
             SNK_KEEP(logger_1); SNK_CHECK(337);
     logger = py::box(logger_1);  SNK_KEEP(logger);
+    // L338: _loggers[name] = logger
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 338);
     logging::_loggers.set(*name, logger);
+    // L340: logger.parent = root
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+            "name 'root' is not defined"), 340);
     static_cast<void>(py::dyn::is_exactly<Logger>(logger)
             ? static_cast<void>(py::dyn::as_a<Logger>(logger)->parent =
             py::stored<Any>(py::dyn::as_a<Logger>(logger), logging::root))
@@ -1142,8 +1163,12 @@ Logger* getLogger(Optional<str> name)
         //           logger.parent = _loggers[above]
         //           break
         str tmp_9 = py::dyn::to_str(above);  SNK_KEEP(tmp_9); SNK_CHECK(344);
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                "name '_loggers' is not defined"), 344);
         if (logging::_loggers.contains(tmp_9)) {
             // L345: logger.parent = _loggers[above]
+            SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                    "name '_loggers' is not defined"), 345);
             str tmp_10 = py::dyn::to_str(above);  SNK_CHECK(345);
             Any item_2{};
             SNK_REQUIRE(logging::_loggers.item(tmp_10, item_2), 345);  SNK_KEEP(item_2);
@@ -1160,11 +1185,20 @@ Logger* getLogger(Optional<str> name)
     }
             SNK_DROP(above, i, logger_1);
     prefix = py::box(*name + ".");  SNK_KEEP(prefix);
+    // L349: for other in _loggers:
+    //           child = _loggers[other]
+    //           if other.startswith(prefix) and not child.parent.name.startswith(prefix) and
+    //         child.parent.name != name:
+    //               child.parent = logger
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 349);
     {
         auto&& held = logging::_loggers;  SNK_KEEP(held);
         for (str _dyn_other_349_4 : held) {  SNK_KEEP(_dyn_other_349_4);
             other = py::box(_dyn_other_349_4);  SNK_KEEP(other);
             // L350: child = _loggers[other]
+            SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                    "name '_loggers' is not defined"), 350);
             str tmp_11 = py::dyn::to_str(other);  SNK_CHECK(350);
             Any item_3{};
             SNK_REQUIRE(logging::_loggers.item(tmp_11, item_3), 350);
@@ -1240,10 +1274,10 @@ void basicConfig(dict<str, Any> kwargs)
     static constinit const py::dyn::Site site_addHandler_1{"addHandler"};
     static constinit const py::dyn::Site site_setLevel_1{"setLevel"};
     static constinit const py::dyn::Site site_setLevel_2{"setLevel"};
-    Any key = py::dyn::unbound();  SNK_CHECK(362);
-    Any handlers = py::dyn::unbound();  SNK_CHECK(362);
-    Any fmt = py::dyn::unbound();  SNK_CHECK(362);
-    Any h = py::dyn::unbound();  SNK_CHECK(362);
+    Any key = py::dyn::unbound();
+    Any handlers = py::dyn::unbound();
+    Any fmt = py::dyn::unbound();
+    Any h = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), kwargs, key, handlers, fmt, h, (str) _dyn_key_366_4,
                     (Any) tmp_7, (Any) tmp_17, (Any) value_1, (Any) value_2,
                     (StreamHandler*) streamhandler_1, (Any) tmp_19, (Optional<str>) tmp_20,
@@ -1258,6 +1292,8 @@ void basicConfig(dict<str, Any> kwargs)
         bool tmp_1 = py::dyn::truth(item_1);  SNK_CHECK(364);
         if (tmp_1) {
             // L365: root.handlers.clear()
+            SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+                    "name 'root' is not defined"), 365);
             Any tmp_2 = py::dyn::is_exactly<Logger>(logging::root)
                     ? py::box(py::dyn::as_a<Logger>(logging::root)->handlers)
                     : py::dyn::getattr(site_handlers_1, logging::root);  SNK_CHECK(365);
@@ -1325,6 +1361,8 @@ void basicConfig(dict<str, Any> kwargs)
     }
     // L371: if root.handlers:
     //           return
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+            "name 'root' is not defined"), 371);
     Any tmp_17 = py::dyn::is_exactly<Logger>(logging::root)
             ? py::box(py::dyn::as_a<Logger>(logging::root)->handlers)
             : py::dyn::getattr(site_handlers_2, logging::root);  SNK_KEEP(tmp_17); SNK_CHECK(371);
@@ -1401,6 +1439,9 @@ void basicConfig(dict<str, Any> kwargs)
                     : py::dyn::callmethod(site_setFormatter_1, h, {fmt}));
                     SNK_KEEP(fmt); SNK_CHECK(379);
         }
+        // L380: root.addHandler(h)
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+                "name 'root' is not defined"), 380);
         static_cast<void>(py::dyn::is_exactly_plainly<Logger>(logging::root)
                 ? (py::dyn::as_a<Logger>(logging::root)->addHandler(h) , Any())
                 : py::dyn::callmethod(site_addHandler_1, logging::root, {h}));
@@ -1409,6 +1450,8 @@ void basicConfig(dict<str, Any> kwargs)
             SNK_KEEP(_dyn_h_377_4); SNK_CHECK(377);
     if (kwargs.contains("level")) {
         // L382: root.setLevel(kwargs["level"])
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+                "name 'root' is not defined"), 382);
         Any tmp_26 = py::dyn::method_there(site_setLevel_1, logging::root);
                 SNK_KEEP(tmp_26); SNK_CHECK(382);
         Any item_4{};
@@ -1434,6 +1477,8 @@ SNK_SMALL Any _ready()
     static constinit const py::dyn::Site site_handlers_1{"handlers"};
     // L387: if not root.handlers:
     //           basicConfig()
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+            "name 'root' is not defined"), 387);
     Any tmp_1 = py::dyn::is_exactly<Logger>(logging::root)
             ? py::box(py::dyn::as_a<Logger>(logging::root)->handlers)
             : py::dyn::getattr(site_handlers_1, logging::root);  SNK_CHECK(387);
@@ -1441,6 +1486,9 @@ SNK_SMALL Any _ready()
     if (!tmp_2) {
         logging::basicConfig(dict<str, Any>());  SNK_CHECK(388);
     }
+    // L389: return root
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
+            "name 'root' is not defined"), 389);
     return logging::root;
 }
 
@@ -1600,14 +1648,14 @@ void snk_h_top()
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(19);
     ::snk::traceback::snk_h_init();
-    logging::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    logging::BASIC_FORMAT = py::stored_global<Any>(Any());
-    logging::_names = py::stored_global<Any>(Any());
-    logging::_levels = py::stored_global<Any>(Any());
-    logging::_fields = py::stored_global<Any>(Any());
-    logging::_defaultFormatter = py::stored_global<Any>(Any());
-    logging::_disable = py::stored_global<Any>(Any());
-    logging::root = py::stored_global<Any>(Any());
+    logging::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    logging::BASIC_FORMAT = py::stored_global<Any>(py::dyn::unbound());
+    logging::_names = py::stored_global<Any>(py::dyn::unbound());
+    logging::_levels = py::stored_global<Any>(py::dyn::unbound());
+    logging::_fields = py::stored_global<Any>(py::dyn::unbound());
+    logging::_defaultFormatter = py::stored_global<Any>(py::dyn::unbound());
+    logging::_disable = py::stored_global<Any>(py::dyn::unbound());
+    logging::root = py::stored_global<Any>(py::dyn::unbound());
 
     logging::CRITICAL = 50;
     logging::FATAL = 50;
@@ -1665,9 +1713,14 @@ void snk_h_top()
     Logger* logger_1 = py::init_rooted(py::make<Logger>(), "root", py::box(logging::WARNING));
             SNK_KEEP(logger_1); SNK_CHECK(327);
     logging::root = py::stored_global<Any>(py::box(logger_1));  SNK_DROP(logger_1);
+
+    logging::snk_h_set_root = true;
     logging::_loggers = py::stored_global<dict<str, Any>>(dict<str, Any>());
+    logging::snk_h_set_Zuloggers = true;
 
     logging::snk_h_default_disableZd_level = py::stored_global<Int>(logging::CRITICAL);
+
+    logging::snk_h_set_Zddefault_disableZd_level = true;
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first

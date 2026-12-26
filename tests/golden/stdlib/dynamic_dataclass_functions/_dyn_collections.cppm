@@ -102,7 +102,7 @@ struct DictBase : Object {
     virtual Any setdefault(Any key, Any default_ = Any());
 
     // L71: def pop(self, key, *default):
-    SNK_SMALL Any pop(Any key, tuple_of<Any> _dyn_default);
+    Any pop(Any key, tuple_of<Any> _dyn_default);
 
     // L76: def popitem(self):
     SNK_SMALL Any popitem();
@@ -156,7 +156,7 @@ struct defaultdict : DictBase {
     Any snk_u_ZuZuror_Zu(Any other);
 
     // L163: def __ior__(self, other):
-    SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
+    Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -170,7 +170,7 @@ namespace snk::_dyn_collections {
 struct View_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _mapping{};
+    Any _snk_mapping{};
     Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
@@ -544,8 +544,8 @@ inline const bool snk_dyn_defaultdict_registered_ = py::dyn::register_class(&snk
 
 // the names of class _View for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_View_p_fields_[] = {
-    py::dyn::any_field("_mapping",
-        [](Object* o) -> Any* { return &static_cast<View_*>(o)->_mapping; }),
+    py::dyn::any_field("_snk_mapping",
+        [](Object* o) -> Any* { return &static_cast<View_*>(o)->_snk_mapping; }),
 };
 inline const py::dyn::Param snk_dyn_View_p_params0_[] = {{"mapping", 0, false}};
 inline const py::dyn::Param snk_dyn_View_p_params3_[] = {{"item", 0, false}};

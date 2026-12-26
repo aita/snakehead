@@ -113,16 +113,20 @@ SNK_SMALL bool L::snk_u_ZuZucontains_Zu(Any a0)
 SNK_SMALL Any L::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("__call__", 13, Any);
-    SNK_ROOTS(this, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
+    static constinit const py::dyn::Site site_snk_special_call_1{"_snk_special___call__"};
+            SNK_ROOTS(this, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L13: __call__ = lambda self, x: x + 1
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "_snk_special___call__/*", {tmp_1, a, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1, tmp_2); SNK_CHECK_GC(13);
-    return tmp_3;
+    Any tmp_2 = py::dyn::method_there(site_snk_special_call_1, tmp_1);
+            SNK_KEEP(tmp_2); SNK_CHECK(13);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "_snk_special___call__/*", {tmp_2, a, tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
+    return tmp_4;
 }
 
 // L14: __bool__ = lambda self:

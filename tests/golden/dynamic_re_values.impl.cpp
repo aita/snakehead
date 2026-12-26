@@ -263,15 +263,18 @@ Any lambda_closure_15::operator()()
     SNK_DEF("<lambda>", 19, Any);
 
     static constinit const py::dyn::Site site_sub_1{"sub"};
-            SNK_ROOTS((Any) compile_1, (Any) tmp_1);
+    static constinit const py::dyn::Site site_sub_2{"sub"};
+            SNK_ROOTS((Any) compile_1, (Any) tmp_1, (Any) tmp_2);
     // L19: re.compile(b"a").sub(b"x", bytearray(b"aba"))
     Any compile_1 = ::snk::_dyn_re::compile(py::box(py::bytes_literal<"a">()), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(19);
-    Any tmp_1 = py::dyn::callmethod(site_sub_1, compile_1,
+    Any tmp_1 = py::dyn::method_there(site_sub_1, compile_1);
+            SNK_KEEP(tmp_1); SNK_DROP(compile_1); SNK_CHECK(19);
+    Any tmp_2 = py::dyn::callmethod(site_sub_2, tmp_1,
             {py::box(py::bytes_literal<"x">()),
             py::box(bytearray::of_view(py::bytes_literal<"aba">()))});
-            SNK_KEEP(tmp_1); SNK_DROP(compile_1); SNK_CHECK_GC(19);
-    return tmp_1;
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+    return tmp_2;
 }
 
 Any lambda_closure_16::operator()()

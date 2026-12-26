@@ -165,41 +165,41 @@ file loose.cppm loose.py
 file loose.impl.cpp loose.py
 25 7 def use(cm: Any, fail: Any) -> None:
 34 8 with cm as c:
-45 9 print("in", c.n)
-49 10 if fail:
-52 11 raise ValueError("no")
-l 43 54
-55 8 with cm as c:
-l 55 73
-l 42 74
-l 75 79
-80 12 print("after")
-f 26 81 7 use
-84 15 def make(cls: Any) -> Any:
+44 9 print("in", c.n)
+48 10 if fail:
+51 11 raise ValueError("no")
+l 42 53
+54 8 with cm as c:
+l 54 72
+l 41 73
+l 74 78
+79 12 print("after")
+f 26 80 7 use
+83 15 def make(cls: Any) -> Any:
 91 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
-f 85 111 15 make
+f 84 111 15 make
 114 19 def show(x: Any) -> None:
 118 20 print(x)
 f 115 119 19 show
 122 23 def reads(o: Any) -> None:
 147 24 xs = o.xs
-169 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-197 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-225 27 for x in xs:
-230 28 print(x, end=" ")
-233 29 a, *b = xs
-241 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-271 31 ys = list(xs)
-279 32 ys.append(7)
-280 33 zs = xs.copy()
-281 34 zs.append(8)
-283 35 print(ys, zs, o.xs)
-286 36 o.xs = o.xs + [4]
-290 37 o.ys = ys
-292 38 print(o.xs, o.ys)
-295 39 t = [xs, xs]
-297 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 123 302 23 reads
+164 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+192 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+220 27 for x in xs:
+224 28 print(x, end=" ")
+227 29 a, *b = xs
+235 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+265 31 ys = list(xs)
+273 32 ys.append(7)
+274 33 zs = xs.copy()
+275 34 zs.append(8)
+277 35 print(ys, zs, o.xs)
+280 36 o.xs = o.xs + [4]
+284 37 o.ys = ys
+286 38 print(o.xs, o.ys)
+289 39 t = [xs, xs]
+291 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 123 297 23 reads
 file dyntyped.cppm dyntyped.py
 28 13 class Guard:
 47 26 class Bag:

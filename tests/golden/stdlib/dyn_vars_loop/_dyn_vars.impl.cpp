@@ -42,7 +42,7 @@ Any ObjectDict::_snk_held()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_removeprefix_1{"removeprefix"};
-    Any d = py::dyn::unbound();  SNK_CHECK(16);
+    Any d = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, d, (Any) comp, (Any) name, (Iterator<Any>*) generator_1,
                     (Any) tmp_2);
     d = py::dyn::run(py::dyn::Op(49), "vars", {this->_snk_of});  SNK_KEEP(d); SNK_CHECK(16);
@@ -309,7 +309,7 @@ SNK_SMALL Any ObjectDict::setdefault(Any key, Any default_)
 {
     SNK_LIB_FRAME(Any);
 
-    Any d = py::dyn::unbound();  SNK_CHECK(74);  SNK_ROOTS_IN(py::ctx(), this, key, default_, d);
+    Any d = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, key, default_, d);
     d = _snk_held();  SNK_KEEP(d); SNK_CHECK(74);
     // L75: if key not in d:
     //          self[key] = default
@@ -331,7 +331,7 @@ Any ObjectDict::pop(Any key, tuple_of<Any> _dyn_default)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, _dyn_default, (Any) default_, (Any) d);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
-    Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(81);
+    Any d = py::dyn::unbound();  SNK_KEEP(d);
     d = _snk_held();  SNK_KEEP(d); SNK_CHECK(81);
     // L82: if key not in d:
     //          if default:
@@ -364,10 +364,9 @@ Any ObjectDict::popitem()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_popitem_1{"popitem"};
-    Any d = py::dyn::unbound();  SNK_CHECK(90);
-    Any key = py::dyn::unbound();  SNK_CHECK(90);
-    Any value = py::dyn::unbound();  SNK_CHECK(90);
-            SNK_ROOTS_IN(py::ctx(), this, d, key, value, (Any) tmp_1);
+    Any d = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, d, key, value, (Any) tmp_1);
     d = _snk_held();  SNK_KEEP(d); SNK_CHECK(90);
     // L91: key, value = d.popitem()
     Any tmp_1 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(d)
@@ -387,7 +386,7 @@ void ObjectDict::clear()
 {
     SNK_LIB_FRAME(void);
 
-    Any key = py::dyn::unbound();  SNK_CHECK(96);
+    Any key = py::dyn::unbound();
     Any _dyn_key_96_8;
             SNK_ROOTS_IN(py::ctx(), this, key, _dyn_key_96_8, (Any) _snk_held_1,
                     (Iterator<Any>*) generator_1);
@@ -410,18 +409,19 @@ void ObjectDict::update(Any other, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) d, (Any) key,
                     (Any) attribute_of_5, (Any) value_1, (::snk::_dyn_collections::DictBase*) tmp_1,
                     (Any) _dyn_key_104_8, (Iterator<Any>*) generator_1);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(100);
-    Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(100);
+    Any d = py::dyn::unbound();  SNK_KEEP(d);
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK(100);
     if (!other.is_none()) {
         // L102: d.update(other._snk_held() if isinstance(other, DictBase) else other)
-        Any attribute_of_5 = py::dyn::run(py::dyn::Op(49), "method_held",
-                {d, py::box(str("update"))});  SNK_KEEP(attribute_of_5); SNK_CHECK(102);
+        Any attribute_of_5 = py::dyn::method_held(site_update_1, d);
+                SNK_KEEP(attribute_of_5); SNK_CHECK(102);
         // L102: d.update(other._snk_held() if isinstance(other, DictBase) else other)
         Any value_1;  SNK_KEEP(value_1);
         if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
@@ -436,7 +436,7 @@ void ObjectDict::update(Any other, dict<str, Any> _dyn_kwds)
         Any attribute_value_5 = py::dyn::call(attribute_of_5, {value_1});
                 SNK_DROP(attribute_of_5, value_1); SNK_CHECK(102);
     }
-    py::dyn::callmethod(site_update_1, d, {kwds});  SNK_CHECK(103);
+    py::dyn::callmethod(site_update_2, d, {kwds});  SNK_CHECK(103);
     Any _dyn_key_104_8;  SNK_KEEP(_dyn_key_104_8);
     // L104: for key in d:
     //           self[key] = d[key]
@@ -491,6 +491,27 @@ Any object_dict(Any of)
             SNK_DROP(of); SNK_CHECK(114);
     Any tmp_6 = py::box(objectdict_1);  SNK_CHECK(114);
     return tmp_6;
+}
+
+// ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    ::snk::_dyn_collections::snk_h_init();
+}
+
+// The module's initialisation (../../stdlib/_dyn_vars.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
