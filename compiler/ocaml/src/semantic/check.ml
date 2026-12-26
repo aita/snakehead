@@ -16746,6 +16746,26 @@ let cmp_dunders (o : A.cmpop) =
    [cyclic]: the module is in an import cycle, where a read of this module's variable from
    another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
    Front.cycle_guards). *)
+(* Whether a statement of a module's top runs no code of a program's: it gives names, or imports a module of the standard library.
+   No guess about the others: any call, operator or import may come to code that loads a module *)
+let rec runs_nothing (s : stmt) =
+  let basic t = match t with TInt | TFloat | TFixed _ | TBool | TStr | TBytes | TNone -> true | _ -> false in
+  let rec quiet (x : expr) =
+    let parts () = List.for_all quiet (children x) in
+    match x.e with
+    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | EnumMember _ | FuncRef _ | GenericRef _ | Closure _ | TypeRef _ -> true
+    | Neg y | Truth y -> basic y.ty && quiet y
+    | Arith (_, a, b) | Compare (_, a, b) -> basic a.ty && basic b.ty && quiet a && quiet b
+    | Not _ | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | IsNone _ -> parts ()
+    | Call (Builtin { bk = AnyBox | Dyn "builtin:unbound"; _ }, _, _) -> parts ()
+    | Call (Builtin { bk = DictLit; _ }, xs, _) -> parts () && List.for_all (fun (k, (y : expr)) -> k mod 2 = 1 || basic y.ty) (List.mapi (fun k y -> (k, y)) xs)
+    | Call (Func f, [], _) -> f.name = Names.hidden "init" && f.extern = None && Stdmods.is_std_module f.fmod
+    | _ -> false in
+  match s.s with
+  | Assign (_, x) | ExprStmt x -> quiet x
+  | If (c, a, b) -> quiet c && List.for_all runs_nothing (a @ b)
+  | _ -> false
+
 let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
@@ -16870,11 +16890,9 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
         (match x.e with
-         (* (a module that is loaded here may import this one, and call any function of it) *)
-         | Call (Func { name = "import_module" | "_import_module"; fmod = "importlib"; _ }, _, _) when Hashtbl.mem Early_reads.open_to_loaded mod_name -> List.iter (fun v -> if not (definite v) then v.vmaybe <- true) vars
          (* (an operation of dynamic code may call any function that was made a value, or a method) *)
          | Call (Builtin { bk = Dyn op; _ }, _, _) when not (String.starts_with ~prefix:"builtin:unbound" op) ->
-           List.iter (fun (v : var) -> if not (definite v || v.vmaybe) && (Hashtbl.mem Early_reads.open_to_loaded mod_name || read_later ~line v.vname) then v.vmaybe <- true) vars
+           List.iter (fun (v : var) -> if not (definite v || v.vmaybe) && read_later ~line v.vname then v.vmaybe <- true) vars
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && unbound v -> v.vmaybe <- true
@@ -16973,6 +16991,9 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
                 end) c.subclasses in
           subs m.mcls
         end in
+      (* (a module that a loaded one may come to: whatever this statement calls or imports may load one, which calls any function here) *)
+      if Hashtbl.mem Early_reads.open_to_loaded mod_name && not (runs_nothing s) then
+        List.iter (fun v -> if not (definite v) then v.vmaybe <- true) vars;
       (* the statement's uses, its own expressions (its reads of this module's variables are
          Defassign's), then the code it calls *)
       (* (a default's variable is assigned by the def statement, whose scope is its own) *)

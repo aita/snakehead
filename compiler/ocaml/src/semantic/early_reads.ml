@@ -8,8 +8,8 @@
 
    A name counts as in Unreached: as a name, an attribute, or a str that is it. Where a name may be computed, or the module's
    names listed, every function counts. The other modules of an import cycle may run while this one's top does: what they
-   mention counts from its start ([beside]). Where the program loads modules as it runs, any
-   function may be called of a module that they may come to ([open_to_loaded]). *)
+   mention counts from its start ([beside]). Where the program loads modules as it runs, any function may be called of a module
+   that they may come to ([open_to_loaded]), from the first statement of its top that runs any code. *)
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
