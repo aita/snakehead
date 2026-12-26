@@ -1,0 +1,13 @@
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 5 allocates a str
+Mine.__str__: noraise; noalloc
+Two.__init__: noraise; may allocate: line 13 allocates the exception's args
+R.__repr__: noraise; noalloc
+t: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 34 calls a function value, which may do anything
+Ob.__repr__: noraise; noalloc
+MyOs2.__str__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 59 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 18 allocates a OSError
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 18 calls $init, which allocates a OSError (line 18)
+lambda (line 36): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Mine, Two, R, MyOs, MyOs2, K2; may allocate: line 36 runs a dynamic operation, which may do anything
+lambda (line 37): may raise ValueError; may allocate: line 37 makes an int that has no range (`int("x")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 38): may raise IndexError; may allocate: line 38 allocates a list
+lambda (line 39): may raise ZeroDivisionError; noalloc

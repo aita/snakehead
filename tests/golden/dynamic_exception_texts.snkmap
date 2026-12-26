@@ -1,0 +1,132 @@
+snakehead-sourcemap 1
+file dynamic_exception_texts.cppm dynamic_exception_texts.py
+32 8 class Mine(Exception):
+43 12 class Two(ValueError):
+55 16 class R(Exception):
+66 44 class Ob:
+78 55 class MyOs(OSError): pass
+86 58 class MyOs2(OSError):
+97 71 class K2(KeyError): pass
+106 4 def show(e):
+116 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 107 159 4 show
+161 4 def show(e):
+169 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 162 182 4 show
+184 4 def show(e):
+192 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 185 205 4 show
+207 4 def show(e):
+215 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 208 228 4 show
+230 4 def show(e):
+238 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 231 249 4 show
+251 4 def show(e):
+259 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 252 272 4 show
+274 4 def show(e):
+280 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 275 295 4 show
+297 4 def show(e):
+305 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 298 318 4 show
+320 4 def show(e):
+328 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 321 341 4 show
+343 4 def show(e):
+350 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 344 429 4 show
+431 4 def show(e):
+439 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 432 452 4 show
+454 4 def show(e):
+462 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 455 475 4 show
+477 4 def show(e):
+485 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 478 498 4 show
+500 4 def show(e):
+508 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 501 521 4 show
+523 4 def show(e):
+531 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 524 544 4 show
+546 4 def show(e):
+554 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 547 567 4 show
+573 36 t(lambda: {}["z"])
+580 37 t(lambda: int("x"))
+587 38 t(lambda: [][1])
+594 39 t(lambda: 1 / 0)
+g 617
+618 39 t(lambda: 1 / 0)
+g 645
+646 39 t(lambda: 1 / 0)
+g 658
+659 39 t(lambda: 1 / 0)
+g 679
+680 39 t(lambda: 1 / 0)
+file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
+26 9 def __str__(self): return "mine!"
+32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a
+f 33 38 13 __init__
+41 17 def __repr__(self): return "RR"
+47 45 def __repr__(self): return "ob"
+53 59 def __str__(self): return "own " + str(self.args)
+f 54 65 59 __str__
+68 33 def t(f):
+72 34 try: f()
+l 73 74
+75 35 except Exception as e: show(e)
+l 75 76
+f 69 77 33 t
+79 36 t(lambda: {}["z"])
+f 80 88 36 <lambda>
+90 37 t(lambda: int("x"))
+f 91 97 37 <lambda>
+99 38 t(lambda: [][1])
+f 100 107 38 <lambda>
+109 39 t(lambda: 1 / 0)
+f 110 117 39 <lambda>
+120 18 show(OSError(2, "No such file", "a"))
+127 19 show(OSError(2, "x"))
+129 20 show(OSError("one"))
+131 21 show(FileNotFoundError(2, "No", "f"))
+134 22 show(KeyError("k"))
+136 23 show(KeyError("a", 1))
+138 24 show(KeyError())
+139 25 show(ValueError())
+140 26 show(ValueError("v"))
+142 27 show(ValueError(1, "b"))
+144 28 show(Mine("m"))
+147 29 show(Two(1, 2))
+149 30 show(R("q"))
+150 31 show(StopIteration(3))
+152 32 show(SystemExit(4))
+154 36 t(lambda: {}["z"])
+155 37 t(lambda: int("x"))
+156 38 t(lambda: [][1])
+157 39 t(lambda: 1 / 0)
+158 40 show(SyntaxError("bad"))
+160 41 show(AttributeError("aa"))
+162 46 show(OSError(2, Ob()))
+165 47 show(OSError(2, [1], Ob()))
+168 48 show(OSError(Ob(), 2))
+171 49 show(OSError(2, "x", "a", None, "b"))
+174 50 show(OSError((1, 2)))
+177 51 show(OSError(1, 2, 3))
+180 52 show(PermissionError(13, "p", b"q"))
+183 60 show(MyOs(2, "x", "y"))
+186 61 show(MyOs2(2, "x", "y"))
+189 62 show(KeyError((1, 2)))
+192 63 show(KeyError(Ob()))
+194 64 show(KeyError(["a"]))
+196 65 show(ValueError(OSError(2, "in", "f")))
+200 66 show(ValueError(KeyError("z")))
+203 67 show(ValueError(Mine("d")))
+206 68 show(ValueError([Mine(1), R(2)]))
+210 72 show(K2("q"))
+212 73 show(K2(("a",)))
+f 121 214 1 <module>
+218 18 show(OSError(2, "No such file", "a"))

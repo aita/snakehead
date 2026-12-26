@@ -3597,6 +3597,16 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
     if (e->args_ == nullptr)
         return false;
+    if (!as_repr && e->os_error_ != nullptr) {   // OSError.__str__: its file names are not in its args
+        const snakehead::Any win = os_error_attribute(e, 4), file = os_error_attribute(e, 2), file2 = os_error_attribute(e, 3);
+        *out = (win.is_none() ? "[Errno " + any_text(from_any(os_error_attribute(e, 0)), true) : "[WinError " + any_text(from_any(win), true)) + "] ";
+        *out += any_text(from_any(os_error_attribute(e, 1)), true);
+        if (!file.is_none())
+            *out += ": " + any_text(from_any(file), false);
+        if (!file.is_none() && !file2.is_none())
+            *out += " -> " + any_text(from_any(file2), false);
+        return true;
+    }
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
