@@ -79,17 +79,13 @@ Any lambda_closure_16::operator()(Any self, Any k)
 
     // L45: (k, len(self.fs))
     fn<Any(Any, Any)> tmp_1 = lambda_closure_15{};
-            SNK_ROOTS(self, k, tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {self, tmp_2}));
-            SNK_CHECK_GC(45);
-    Any tmp_4 = tmp_3 ? _dyn_default_45_25_0 : self;  SNK_KEEP(tmp_4);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {k, tmp_5}));
-            SNK_DROP(self, tmp_2, tmp_5); SNK_CHECK_GC(45);
-    Any tmp_7 = tmp_6 ? _dyn_default_45_25_1 : k;  SNK_DROP(k);
-    Any result_1 = tmp_1(tmp_4, tmp_7);
-            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_4); SNK_CHECK_GC(45);
+            SNK_ROOTS(self, k, tmp_1, (Any) tmp_3, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(self);  SNK_CHECK_GC(45);
+    Any tmp_3 = tmp_2 ? _dyn_default_45_25_0 : self;  SNK_KEEP(tmp_3); SNK_DROP(self);
+    bool tmp_4 = py::dyn::is_omitted(k);  SNK_CHECK_GC(45);
+    Any tmp_5 = tmp_4 ? _dyn_default_45_25_1 : k;  SNK_DROP(k);
+    Any result_1 = tmp_1(tmp_3, tmp_5);
+            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(45);
     return result_1;
 }
 
@@ -133,12 +129,10 @@ Any lambda_closure_19::operator()(Any v, Any n)
     SNK_DEF_RECURSIVE("<lambda>", 46, Any);
 
     // L46: (v % n, v)
-    fn<Any(Any)> tmp_1 = lambda_closure_18{v};  SNK_ROOTS(v, n, tmp_1, (Any) tmp_2, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {n, tmp_2}));
-            SNK_DROP(tmp_2, v); SNK_CHECK_GC(46);
-    Any tmp_4 = tmp_3 ? _dyn_default_46_42_0 : n;  SNK_DROP(n);
-    Any result_1 = tmp_1(tmp_4);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
+    fn<Any(Any)> tmp_1 = lambda_closure_18{v};  SNK_ROOTS(n, tmp_1, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(n);  SNK_CHECK_GC(46);
+    Any tmp_3 = tmp_2 ? _dyn_default_46_42_0 : n;  SNK_DROP(n);
+    Any result_1 = tmp_1(tmp_3);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
     return result_1;
 }
 
@@ -175,12 +169,10 @@ Any lambda_closure_4::operator()(Any j)
     SNK_DEF_RECURSIVE("<lambda>", 9, Any);
 
     // L9: j * 10
-    fn<Any(Any)> tmp_1 = lambda_closure_3{};  SNK_ROOTS(j, tmp_1, (Any) tmp_2, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {j, tmp_2}));
-            SNK_DROP(tmp_2); SNK_CHECK_GC(9);
-    Any tmp_4 = tmp_3 ? _dyn_default_9_18_0 : j;  SNK_DROP(j);
-    Any result_1 = tmp_1(tmp_4);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+    fn<Any(Any)> tmp_1 = lambda_closure_3{};  SNK_ROOTS(j, tmp_1, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(j);  SNK_CHECK_GC(9);
+    Any tmp_3 = tmp_2 ? _dyn_default_9_18_0 : j;  SNK_DROP(j);
+    Any result_1 = tmp_1(tmp_3);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     return result_1;
 }
 
@@ -293,16 +285,13 @@ Any lambda_closure_7::operator()(Any x, Any v, Any name)
 
     // L19: f"{name}:{v}:{x}"
     fn<Any(Any, Any)> tmp_1 = lambda_closure_6{x};
-            SNK_ROOTS(x, v, name, tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v, tmp_2}));  SNK_CHECK_GC(19);
-    Any tmp_4 = tmp_3 ? _dyn_default_19_20_0 : v;  SNK_KEEP(tmp_4);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {name, tmp_5}));
-            SNK_DROP(tmp_2, tmp_5, v, x); SNK_CHECK_GC(19);
-    Any tmp_7 = tmp_6 ? _dyn_default_19_20_1 : name;  SNK_DROP(name);
-    Any result_1 = tmp_1(tmp_4, tmp_7);
-            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_4); SNK_CHECK_GC(19);
+            SNK_ROOTS(v, name, tmp_1, (Any) tmp_3, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(v);  SNK_CHECK_GC(19);
+    Any tmp_3 = tmp_2 ? _dyn_default_19_20_0 : v;  SNK_KEEP(tmp_3); SNK_DROP(v);
+    bool tmp_4 = py::dyn::is_omitted(name);  SNK_CHECK_GC(19);
+    Any tmp_5 = tmp_4 ? _dyn_default_19_20_1 : name;  SNK_DROP(name);
+    Any result_1 = tmp_1(tmp_3, tmp_5);
+            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(19);
     return result_1;
 }
 
@@ -379,17 +368,13 @@ Any lambda_closure_10::operator()(Any x, Any acc, Any k)
 
     // L28: [acc.append(x), len(acc), k][1:]
     fn<Any(Any, Any)> tmp_1 = lambda_closure_9{x};
-            SNK_ROOTS(x, acc, k, tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {acc, tmp_2}));
-            SNK_CHECK_GC(28);
-    Any tmp_4 = tmp_3 ? _dyn_default_28_8_0 : acc;  SNK_KEEP(tmp_4);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {k, tmp_5}));
-            SNK_DROP(acc, tmp_2, tmp_5, x); SNK_CHECK_GC(28);
-    Any tmp_7 = tmp_6 ? _dyn_default_28_8_1 : k;  SNK_DROP(k);
-    Any result_1 = tmp_1(tmp_4, tmp_7);
-            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_4); SNK_CHECK_GC(28);
+            SNK_ROOTS(acc, k, tmp_1, (Any) tmp_3, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(acc);  SNK_CHECK_GC(28);
+    Any tmp_3 = tmp_2 ? _dyn_default_28_8_0 : acc;  SNK_KEEP(tmp_3); SNK_DROP(acc);
+    bool tmp_4 = py::dyn::is_omitted(k);  SNK_CHECK_GC(28);
+    Any tmp_5 = tmp_4 ? _dyn_default_28_8_1 : k;  SNK_DROP(k);
+    Any result_1 = tmp_1(tmp_3, tmp_5);
+            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(28);
     return result_1;
 }
 
@@ -436,17 +421,13 @@ Any lambda_closure_13::operator()(Any x, Any acc, Any k)
 
     // L29: [acc.append(x), len(acc), k][1:]
     fn<Any(Any, Any)> tmp_1 = lambda_closure_12{x};
-            SNK_ROOTS(x, acc, k, tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {acc, tmp_2}));
-            SNK_CHECK_GC(29);
-    Any tmp_4 = tmp_3 ? _dyn_default_29_8_0 : acc;  SNK_KEEP(tmp_4);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {k, tmp_5}));
-            SNK_DROP(acc, tmp_2, tmp_5, x); SNK_CHECK_GC(29);
-    Any tmp_7 = tmp_6 ? _dyn_default_29_8_1 : k;  SNK_DROP(k);
-    Any result_1 = tmp_1(tmp_4, tmp_7);
-            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_4); SNK_CHECK_GC(29);
+            SNK_ROOTS(acc, k, tmp_1, (Any) tmp_3, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(acc);  SNK_CHECK_GC(29);
+    Any tmp_3 = tmp_2 ? _dyn_default_29_8_0 : acc;  SNK_KEEP(tmp_3); SNK_DROP(acc);
+    bool tmp_4 = py::dyn::is_omitted(k);  SNK_CHECK_GC(29);
+    Any tmp_5 = tmp_4 ? _dyn_default_29_8_1 : k;  SNK_DROP(k);
+    Any result_1 = tmp_1(tmp_3, tmp_5);
+            SNK_KEEP(result_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(29);
     return result_1;
 }
 
@@ -507,12 +488,10 @@ Any lambda_closure_1::operator()(Any x, Any y)
     SNK_DEF_RECURSIVE("<lambda>", 52, Any);
 
     // L52: x + y
-    fn<Any(Any)> tmp_1 = lambda_closure_0{x};  SNK_ROOTS(x, y, tmp_1, (Any) tmp_2, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {y, tmp_2}));
-            SNK_DROP(tmp_2, x); SNK_CHECK_GC(52);
-    Any tmp_4 = tmp_3 ? _dyn_default_52_6_0 : y;  SNK_DROP(y);
-    Any result_1 = tmp_1(tmp_4);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    fn<Any(Any)> tmp_1 = lambda_closure_0{x};  SNK_ROOTS(y, tmp_1, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(y);  SNK_CHECK_GC(52);
+    Any tmp_3 = tmp_2 ? _dyn_default_52_6_0 : y;  SNK_DROP(y);
+    Any result_1 = tmp_1(tmp_3);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
     return result_1;
 }
 

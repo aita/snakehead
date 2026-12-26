@@ -67,51 +67,51 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 356 72 lineno = len(lines)
 361 73 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
 367 75 def substitute(self, mapping=_nothing, /, **kws):
-398 76 out = []
-400 77 for text, name, valid in self._snk_pieces():
-413 78 if not valid:
-415 79 self._invalid(text)
-417 80 if name is None:
-418 81 out.append(text)
-424 82 elif name in kws:
-428 83 out.append(str(kws[name]))
-435 85 out.append(str(mapping[name]))
-446 86 return "".join(out)
-452 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-486 89 out = []
-488 90 for text, name, valid in self._snk_pieces():
-510 91 if not valid:
-512 92 out.append("$")
-513 93 elif name is None:
-514 94 out.append(text)
-523 95 elif name in kws:
-527 96 out.append(str(kws[name]))
-533 98 try:
-535 99 out.append(str(mapping[name]))
-l 534 540
-541 101 out.append(text)
-l 541 542
-549 102 return "".join(out)
-555 104 def is_valid(self):
-559 105 for _, _, valid in self._snk_pieces():
-578 106 if not valid:
-580 107 return False
-584 108 return True
-588 110 def get_identifiers(self):
-593 111 ids = []
-602 112 for _, name, _ in self._snk_pieces():
-615 113 if name is not None and name not in ids:
-619 114 ids.append(name)
-624 115 return ids
-632 12 def _is_start(c):
-640 13 return c == "_" or c.isascii() and c.isalpha()
-657 16 def _is_id(c):
-665 17 return c == "_" or c.isascii() and c.isalnum()
-686 0 
-696 20 _nothing = {}
-699 75 def substitute(self, mapping=_nothing, /, **kws):
-702 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-708 0 
+396 76 out = []
+398 77 for text, name, valid in self._snk_pieces():
+411 78 if not valid:
+413 79 self._invalid(text)
+415 80 if name is None:
+416 81 out.append(text)
+422 82 elif name in kws:
+426 83 out.append(str(kws[name]))
+433 85 out.append(str(mapping[name]))
+444 86 return "".join(out)
+450 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+482 89 out = []
+484 90 for text, name, valid in self._snk_pieces():
+506 91 if not valid:
+508 92 out.append("$")
+509 93 elif name is None:
+510 94 out.append(text)
+519 95 elif name in kws:
+523 96 out.append(str(kws[name]))
+529 98 try:
+531 99 out.append(str(mapping[name]))
+l 530 536
+537 101 out.append(text)
+l 537 538
+545 102 return "".join(out)
+551 104 def is_valid(self):
+555 105 for _, _, valid in self._snk_pieces():
+574 106 if not valid:
+576 107 return False
+580 108 return True
+584 110 def get_identifiers(self):
+589 111 ids = []
+598 112 for _, name, _ in self._snk_pieces():
+611 113 if name is not None and name not in ids:
+615 114 ids.append(name)
+620 115 return ids
+628 12 def _is_start(c):
+636 13 return c == "_" or c.isascii() and c.isalpha()
+653 16 def _is_id(c):
+661 17 return c == "_" or c.isascii() and c.isalnum()
+682 0 
+692 20 _nothing = {}
+695 75 def substitute(self, mapping=_nothing, /, **kws):
+698 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+704 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 42 16 class DictBase:
 124 102 class defaultdict(DictBase):
@@ -291,9 +291,9 @@ f 53 66 8 <lambda>
 f 69 82 8 <lambda>
 f 86 109 8 s
 112 3 import string, collections
-127 0 
-130 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
-148 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
-190 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
-f 113 214 1 <module>
-218 3 import string, collections
+125 0 
+128 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
+144 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
+186 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
+f 113 206 1 <module>
+210 3 import string, collections

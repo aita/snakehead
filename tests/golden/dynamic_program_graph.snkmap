@@ -696,24 +696,24 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 165 16 def reduce(function, iterable, initial=_missing, /):
 169 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
 176 16 def reduce(function, iterable, initial=_missing, /):
-182 18 try:
-184 19 it = iter(iterable)
-l 183 186
-188 21 raise TypeError("reduce() arg 2 must support iteration") from None
-l 187 191
-198 22 if initial is _missing:
-202 23 value = next(it, _missing)
-206 24 if value is _missing:
-211 25 raise TypeError("reduce() of empty iterable with no initial value")
-215 27 value = initial
-220 28 for element in it:
-225 29 value = function(value, element)
-228 30 return value
-232 0 
-241 13 _missing = object()
-244 16 def reduce(function, iterable, initial=_missing, /):
-248 33 _kwd_mark = (object(),)
-255 0 
+180 18 try:
+182 19 it = iter(iterable)
+l 181 184
+186 21 raise TypeError("reduce() arg 2 must support iteration") from None
+l 185 189
+196 22 if initial is _missing:
+200 23 value = next(it, _missing)
+204 24 if value is _missing:
+209 25 raise TypeError("reduce() of empty iterable with no initial value")
+213 27 value = initial
+218 28 for element in it:
+223 29 value = function(value, element)
+226 30 return value
+230 0 
+239 13 _missing = object()
+242 16 def reduce(function, iterable, initial=_missing, /):
+246 33 _kwd_mark = (object(),)
+253 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -757,14 +757,14 @@ f 181 212 17 path
 f 224 237 26 _make
 f 242 253 26 __repr__
 256 3 import collections, heapq, functools, operator
-281 0 
-287 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
-299 22 print(g.dijkstra("a")[0], g.path("a", "d"))
-311 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
-352 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-g 358
-359 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-388 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
-405 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 257 430 1 <module>
-434 3 import collections, heapq, functools, operator
+280 0 
+286 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+298 22 print(g.dijkstra("a")[0], g.path("a", "d"))
+310 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
+351 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+g 357
+358 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+384 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
+401 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 257 426 1 <module>
+430 3 import collections, heapq, functools, operator
