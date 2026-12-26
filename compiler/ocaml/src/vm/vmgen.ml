@@ -154,6 +154,9 @@ let private_link : (string -> string) ref = ref Fun.id
    instruction alone does not. [typed]: the type of the new list or dict in register r, in a NOP after it;
    [set]: that a variable or a field of an object holds one, as it does once the module's code has set it. *)
 let verified = ref false
+
+(* Whether the iterator of dynamic code being compiled is the one a for loop walks itself (Dyn "iter") *)
+let walked_here = ref false
 let emitted : (string, unit) Hashtbl.t = Hashtbl.create 64   (* the functions such an image has *)
 
 let funcref name = let name = !private_link name in intern !img.funcrefs name (fun () -> name)
@@ -2587,10 +2590,20 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 30) *)
+  | Dyn "iter" when !verified && not !walked_here && base_ty ty = TIter TAny ->
+    (* given to typed code, in an image that is verified: a generator that walks it (an iterator of dynamic code is none there) *)
+    walked_here := true;
+    let base = temp loc fc in
+    into fc { e = Call (Builtin b, args, order); ty; loc } base;
+    let link = !request_iter loc "each" [ TAny ] [ false ] TAny in
+    abc fc "CALL" base 1 0;
+    word fc (funcref link);
+    if base <> d then abc fc "MOV" d base 0
   | Dyn "reflist" ->
     let r = expr fc (arg 0) in
     abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)
   | Dyn op ->
+    walked_here := false;
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
     let args = match op, args with
       | "builtin:enum_twin", ({ e = Call (f, [ ({ e = Str md; _ } as s) ], o); _ } as x) :: rest ->
@@ -3600,6 +3613,7 @@ and stmt fc (s : stmt) =
        | Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false)
        | _ -> (e, Semantic.Let_go.made e) in
      let g = temp loc fc in
+     walked_here := (match e.e with Call (Builtin { bk = Dyn "iter"; _ }, _, _) -> true | _ -> false);
      into fc e g;
      let sent = temp loc fc in
      abc fc "LOADNIL" sent 0 0;
@@ -4331,8 +4345,13 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
+  if op = "each" then (abc fc "DYN" (p 0) (p 0) 1; word fc (List.assoc "iter" dyn_ops));
   let top = here fc in
   (match op, tys with
+   | "each", _ ->
+     let t = next_of (p 0) in
+     abc fc "YIELD" t 0 0;
+     jump_to fc "LOOP" 0 top
    | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
      let w = temps loc fc 4 in
      abc fc "MOV" w (p 0) 0;
