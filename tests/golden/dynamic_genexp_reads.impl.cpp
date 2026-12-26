@@ -3964,7 +3964,6 @@ void after()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(12);
     n->value = 1;
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Any,
               snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::fn<snakehead::Any()>)>,
@@ -4960,55 +4959,48 @@ void later()
     SNK_ENTER();
     snakehead::Cell<snakehead::Any>* late = snakehead::make<snakehead::Cell<snakehead::Any>>();
     snakehead::Any g = snakehead::dyn::unbound();
-    SNK_CHECK(87);
-    // L87: g = (x + late for x in [1])
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();
-    SNK_CHECK(87);
-    late->value = snakehead::stored<snakehead::Any>(late, tmp_1);
-    SNK_CHECK(87);
+    late->value = snakehead::stored<snakehead::Any>(late, snakehead::dyn::unbound());
     // L87: g = (x + late for x in [1])
     snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any,
                                                        snakehead::fn<snakehead::Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_29{};
     // L87: (x + late for x in [1])
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Any, snakehead::Any,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Any,
               snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::fn<snakehead::Any()>)>,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, late);
     snakehead::shadow::root<1>(snk_roots_, g);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, _genexpr_87_8);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
+    snakehead::shadow::root<2>(snk_roots_, _genexpr_87_8);
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter",
                                                {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_87_8(tmp_2, lambda_closure_30{late});
-    snakehead::shadow::root<5>(snk_roots_, result_1);
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::Iterator<snakehead::Any>* result_1 = _genexpr_87_8(tmp_1, lambda_closure_30{late});
+    snakehead::shadow::root<4>(snk_roots_, result_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     snakehead::Any genexpr_87_8 = snakehead::dyn::from_iterator(result_1);
-    snakehead::shadow::root<6>(snk_roots_, genexpr_87_8);
-    snakehead::shadow::root<5>(snk_roots_, result_1);
+    snakehead::shadow::root<5>(snk_roots_, genexpr_87_8);
+    snakehead::shadow::root<4>(snk_roots_, result_1);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_, g = genexpr_87_8);
     late->value = snakehead::stored<snakehead::Any>(late, snakehead::box(snakehead::Int(5)));
     snakehead::shadow::safe_point();
     // L89: print(list(g))
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
-    snakehead::shadow::root<7>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_3);
-    snakehead::shadow::root<7>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::print(tmp_2);
+    snakehead::shadow::root<6>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
 }

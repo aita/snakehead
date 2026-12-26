@@ -227,6 +227,8 @@ JOBS = [
     corpus("clang-no-opt", TURN[1], LLVM, "--cc", "clang", "--no-opt", machines=3),
     Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
+    # the tests' programs without their hints: every one on the VM, and some compiled, others in each run
+    Job("hints-out", NIGHT, LLVM, [py("tests/hints_out_test.py", "--native", "60")]),
     Job("vm-asan", NIGHT, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", TURN[1], LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", TURN[2], LLVM, "--cc", "clang", "--store-entry"),

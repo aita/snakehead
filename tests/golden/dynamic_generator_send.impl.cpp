@@ -31,24 +31,8 @@ bool echo::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L7: x = yield 1
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 7);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        x = tmp_1;
-        // L7: x = yield 1
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 7);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        y = tmp_2;
+        x = snakehead::dyn::unbound();
+        y = snakehead::dyn::unbound();
         // L7: x = yield 1
         snakehead::shadow::root<1>(snk_roots_, out = snakehead::box(snakehead::Int(1)));
         snakehead::shadow::safe_point();
@@ -131,8 +115,6 @@ void echo::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Any, snakehead::Any, snakehead::Any>::trace_fields(t);
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->y);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
 }
 
 const snakehead::GcType echo::gc_type{sizeof(echo), &snakehead::trace_object<echo>, nullptr, true,
@@ -152,9 +134,7 @@ void main()
     static constinit const snakehead::dyn::Site site_send_3{"send"};
     static constinit const snakehead::dyn::Site site_send_4{"send"};
     snakehead::Any g = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     snakehead::Any h = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
               snakehead::Any, snakehead::Any, ::snk::dynamic_generator_send::echo*, snakehead::Any,
               snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any,

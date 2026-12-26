@@ -94,9 +94,20 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
       else C.Call (C.Id "snakehead::get_field_d", [ obj; member; bits; bit; words; attr ])
     else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; attr ])
   | None ->
-    let place = match objh.e with
-      | Self -> self_member fx n
-      | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n)) in
+    (* a method of the name below the class that has the field (dynamic code) hides it in C++ *)
+    let hidden_in = match objh.ty with
+      | TClass c when not c.value ->
+        let own (k : cls) = List.exists (fun (g : field) -> g.fname = f.fname) k.fields in
+        let rec up hidden (k : cls) =
+          if own k then (if hidden then Some k else None)
+          else Option.bind k.base (up (hidden || List.exists (fun (m : meth) -> m.mname = f.fname) k.methods)) in
+        up false c
+      | _ -> None in
+    let place = match objh.e, hidden_in with
+      | Self, Some k -> C.Arrow (self_expr fx, cls_cpp (seen_by objh k) ^ "::" ^ n)
+      | _, Some k -> C.Arrow (obj, cls_cpp (seen_by objh k) ^ "::" ^ n)
+      | Self, None -> self_member fx n
+      | _, None -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n)) in
     Keep.note place (match f.fty, objh.ty with
         | _, TClass c when c.value -> Keep.Other
         | (TInt | TFloat | TBool | TFixed _), _ -> Keep.Number
@@ -370,6 +381,7 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
   | _ -> by_eval ()
@@ -898,12 +910,14 @@ let box_value (x : expr) ((c : C.expr), k) =
       | FuncRef f | Closure f -> Some (Semantic.Given.func_lents f)
       | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
       | _ -> None in
+    (* (a decorated function by its own name: Syntax.Decorate) *)
+    let written modname name line shown = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files modname) name line) ~default:shown in
     let name, params = match x.e with
-      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
+      | FuncRef f -> (written f.fmod f.name f.floc_.line @@ (if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
-      | BoundMethod (_, m) -> (m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
+      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1113,7 +1127,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, ExecutorNew -> C.Call (C.Id "snakehead::make_executor", cargs)
   (* dynamic code (docs/design/microcontroller.md 9.8): snakehead::dyn::eval of the operation's
      number, its name part and the operands boxed; a typed result read back *)
-  | CForm, Dyn (("builtin:bound" | "builtin:free") as spec) ->
+  | CForm, Dyn (("builtin:bound" | "builtin:free" | "builtin:defined") as spec) ->
     (match (args, cargs) with
      | [ _; { e = Str n; _ } ], [ c; _ ] ->
        C.Call (C.Id ("snakehead::dyn::" ^ String.sub spec 8 (String.length spec - 8)), [ c; C.Id (c_string n) ])
@@ -1345,7 +1359,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
     let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
-    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
+    lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if v.vglobal <> None then "builtin:defined" else if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)

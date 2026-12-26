@@ -181,7 +181,6 @@ SNK_SMALL snakehead::Any N::_make(snakehead::Any iterable)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any made = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -309,11 +308,8 @@ void main()
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     static constinit const snakehead::dyn::Site site_name_2{"__name__"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(68);
     snakehead::Any args = snakehead::dyn::unbound();
-    SNK_CHECK(68);
     snakehead::Any kw = snakehead::dyn::unbound();
-    SNK_CHECK(68);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -461,10 +457,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_class_call_errors.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
     ::snk::dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::pair<snakehead::Any,

@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def repr_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
+cpp-interface ddfde4a4eca37dca2bf9f7d539d21e90

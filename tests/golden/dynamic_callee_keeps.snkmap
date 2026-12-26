@@ -64,127 +64,127 @@ f 354 380 44 defaulted
 f 384 408 49 __call__
 411 10 def churn(n):
 416 11 t = 0
-435 12 for i in range(n):
-471 13 xs = [i, str(i), [i]]
-480 14 t = t + len(xs)
-492 12 for i in range(n):
-500 13 xs = [i, str(i), [i]]
-509 14 t = t + len(xs)
-519 15 return t
-f 412 520 10 churn
-523 18 def pick(v):
-525 19 return v
-528 59 def run(x, y=5):
-541 60 box.clear()
-544 61 churn(40)
-548 62 return str(words) + node.name + x.name + str(y)
-f 529 589 59 run
-598 55 def closure(name):
-606 56 words = [name + "?", [name]]
-632 57 node = Node(name)
-639 59 def run(x, y=5):
-642 64 return run
-g 644
-645 64 return run
-f 599 657 55 closure
-659 70 def run(*args, **kw):
-685 71 box.clear()
-687 72 churn(40)
-691 73 return node.name + "".join([a.name for a in args]) + "".join([kw[k].name for k in sorted(kw)])
-f 661 780 70 run
-788 67 def keeper(name):
-795 68 node = Node(name)
-814 70 def run(*args, **kw):
-819 75 return run
-g 821
-822 75 return run
-f 789 831 67 keeper
-833 95 def run(holder, x):
-843 96 holder.f = None
-846 97 churn(40)
-850 98 return str(words) + x.name
-f 834 867 95 run
-875 92 def lets_go(name):
-882 93 words = [name, name + name]
-900 95 def run(holder, x):
-903 100 return run
-g 905
-906 100 return run
-f 876 915 92 lets_go
-918 103 def armed(name):
-924 105 h = pick(Holder())
-939 106 h.f = lets_go(name)
-944 107 return h
-f 919 945 103 armed
-947 113 def run(x):
-957 114 box.clear()
-960 115 churn(40)
-964 116 raise ValueError(node.name + x.name)
-f 948 974 113 run
-982 110 def raises(name):
-989 111 node = Node(name)
-1006 113 def run(x):
-1009 118 return run
-g 1011
-1012 118 return run
-f 983 1021 110 raises
-1023 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-f 1024 1041 159 <lambda>
-1045 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-f 1046 1058 160 <lambda>
-1063 121 def main():
-1076 122 for r in range(3):
-1117 123 box["n"] = Node("recv" + str(r))
-1132 124 print(box["n"].alone())
-1143 125 box["n"] = Node("recv" + str(r))
-1158 126 print(box["n"].swap(Node("other" + str(r))))
-1179 127 box["n"] = Node("args" + str(r))
-1194 128 print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"), j=Node("j")))
-1243 129 box["n"] = Node("spread" + str(r))
-1258 130 print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j": Node("j")}))
-1314 131 box["n"] = Node("dflt" + str(r))
-1329 132 print(box["n"].defaulted(Node("a")))
-1346 133 box["n"] = Node("dflt" + str(r))
-1361 134 print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
-1386 135 box["n"] = Node("call" + str(r))
-1401 136 print(box["n"](Node("x")))
-1417 137 box["n"] = Node("bound" + str(r)).alone
-g 1427
-1428 137 box["n"] = Node("bound" + str(r)).alone
-1434 138 print(box["n"]())
-1445 139 box["n"] = Node("bound" + str(r)).swap
-g 1455
-1456 139 box["n"] = Node("bound" + str(r)).swap
-1462 140 print(box["n"](Node("x")))
-1478 141 box["n"] = closure("clo" + str(r))
-1489 142 print(box["n"](Node("x")))
-1505 143 box["n"] = closure("clo" + str(r))
-1516 144 print(box["n"](y=[r], x=Node("x")))
-1537 145 box["n"] = keeper("keep" + str(r))
-1548 146 print(box["n"](Node("a"), Node("b"), k=Node("k")))
-1581 147 box["n"] = keeper("keep" + str(r))
-1592 148 print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
-1639 149 print(armed("fire" + str(r)).fire())
-1653 150 h = armed("self" + str(r))
-1661 151 print(h.f(h, Node("y")))
-1674 152 print(h.drop(Node("z")))
-1687 153 box["n"] = raises("up" + str(r))
-1821 154 try:
-1825 155 box["n"](Node("x"))
-l 1822 1838
-1841 157 churn(40)
-1844 158 print(e)
-l 1839 1848
-1849 154 try:
-1853 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-g 1876
-1877 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-1897 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-g 1904
-1905 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-f 1064 1976 121 main
-1979 0 
-1988 7 box = {}
-1995 163 main()
-f 1980 1997 1 <module>
-2000 0 
+432 12 for i in range(n):
+468 13 xs = [i, str(i), [i]]
+477 14 t = t + len(xs)
+489 12 for i in range(n):
+497 13 xs = [i, str(i), [i]]
+506 14 t = t + len(xs)
+516 15 return t
+f 412 517 10 churn
+520 18 def pick(v):
+522 19 return v
+525 59 def run(x, y=5):
+538 60 box.clear()
+541 61 churn(40)
+545 62 return str(words) + node.name + x.name + str(y)
+f 526 586 59 run
+595 55 def closure(name):
+602 56 words = [name + "?", [name]]
+619 57 node = Node(name)
+626 59 def run(x, y=5):
+629 64 return run
+g 631
+632 64 return run
+f 596 642 55 closure
+644 70 def run(*args, **kw):
+670 71 box.clear()
+672 72 churn(40)
+676 73 return node.name + "".join([a.name for a in args]) + "".join([kw[k].name for k in sorted(kw)])
+f 646 765 70 run
+773 67 def keeper(name):
+779 68 node = Node(name)
+793 70 def run(*args, **kw):
+798 75 return run
+g 800
+801 75 return run
+f 774 809 67 keeper
+811 95 def run(holder, x):
+821 96 holder.f = None
+824 97 churn(40)
+828 98 return str(words) + x.name
+f 812 845 95 run
+853 92 def lets_go(name):
+859 93 words = [name, name + name]
+872 95 def run(holder, x):
+875 100 return run
+g 877
+878 100 return run
+f 854 886 92 lets_go
+889 103 def armed(name):
+895 105 h = pick(Holder())
+909 106 h.f = lets_go(name)
+914 107 return h
+f 890 915 103 armed
+917 113 def run(x):
+927 114 box.clear()
+930 115 churn(40)
+934 116 raise ValueError(node.name + x.name)
+f 918 944 113 run
+952 110 def raises(name):
+958 111 node = Node(name)
+971 113 def run(x):
+974 118 return run
+g 976
+977 118 return run
+f 953 985 110 raises
+987 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+f 988 1005 159 <lambda>
+1009 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+f 1010 1022 160 <lambda>
+1027 121 def main():
+1040 122 for r in range(3):
+1079 123 box["n"] = Node("recv" + str(r))
+1094 124 print(box["n"].alone())
+1105 125 box["n"] = Node("recv" + str(r))
+1120 126 print(box["n"].swap(Node("other" + str(r))))
+1141 127 box["n"] = Node("args" + str(r))
+1156 128 print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"), j=Node("j")))
+1205 129 box["n"] = Node("spread" + str(r))
+1220 130 print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j": Node("j")}))
+1276 131 box["n"] = Node("dflt" + str(r))
+1291 132 print(box["n"].defaulted(Node("a")))
+1308 133 box["n"] = Node("dflt" + str(r))
+1323 134 print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
+1348 135 box["n"] = Node("call" + str(r))
+1363 136 print(box["n"](Node("x")))
+1379 137 box["n"] = Node("bound" + str(r)).alone
+g 1389
+1390 137 box["n"] = Node("bound" + str(r)).alone
+1396 138 print(box["n"]())
+1407 139 box["n"] = Node("bound" + str(r)).swap
+g 1417
+1418 139 box["n"] = Node("bound" + str(r)).swap
+1424 140 print(box["n"](Node("x")))
+1440 141 box["n"] = closure("clo" + str(r))
+1451 142 print(box["n"](Node("x")))
+1467 143 box["n"] = closure("clo" + str(r))
+1478 144 print(box["n"](y=[r], x=Node("x")))
+1499 145 box["n"] = keeper("keep" + str(r))
+1510 146 print(box["n"](Node("a"), Node("b"), k=Node("k")))
+1543 147 box["n"] = keeper("keep" + str(r))
+1554 148 print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
+1601 149 print(armed("fire" + str(r)).fire())
+1615 150 h = armed("self" + str(r))
+1623 151 print(h.f(h, Node("y")))
+1636 152 print(h.drop(Node("z")))
+1649 153 box["n"] = raises("up" + str(r))
+1783 154 try:
+1787 155 box["n"](Node("x"))
+l 1784 1800
+1803 157 churn(40)
+1806 158 print(e)
+l 1801 1810
+1811 154 try:
+1815 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+g 1838
+1839 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+1859 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 1866
+1867 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+f 1028 1938 121 main
+1941 0 
+1949 7 box = {}
+1956 163 main()
+f 1942 1958 1 <module>
+1961 0 

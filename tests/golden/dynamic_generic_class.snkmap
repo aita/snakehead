@@ -1,0 +1,15 @@
+snakehead-sourcemap 1
+file dynamic_generic_class.cppm dynamic_generic_class.py
+17 7 class Box[T]:
+33 8 def __init__(self, v: T) -> None:
+35 9 self.v = v
+39 11 def get(self) -> T:
+41 12 return self.v
+file dynamic_generic_class.impl.cpp dynamic_generic_class.py
+17 15 def second(box: Box[Any], y: Any) -> Any:
+19 16 return y
+23 19 def inside(box: Box[Any]) -> Any:
+28 20 return box.get()
+f 24 29 19 inside
+32 23 print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
+f 33 63 1 <module>

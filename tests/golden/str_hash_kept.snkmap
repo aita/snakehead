@@ -1265,23 +1265,23 @@ f 47 66 24 __eq__
 f 83 170 6 grown
 173 28 def main() -> None:
 179 29 s = "alphabet"
-193 30 first = hash(s)
-199 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
-240 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
-270 33 print(grown(10))
-277 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
-287 36 h = hash(t)
-293 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
-313 38 d = {}
-317 39 for i, w in enumerate("one two three two one naïve naïve".split()):
-332 40 d[w] = d.get(w, 0) + i
-345 41 print(d)
-350 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
-360 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-393 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
-441 45 sys.stdout.flush()
-f 174 446 28 main
-449 3 import sys
-455 48 main()
-f 450 458 1 <module>
-461 3 import sys
+192 30 first = hash(s)
+198 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
+239 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
+269 33 print(grown(10))
+276 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
+286 36 h = hash(t)
+292 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
+312 38 d = {}
+316 39 for i, w in enumerate("one two three two one naïve naïve".split()):
+331 40 d[w] = d.get(w, 0) + i
+344 41 print(d)
+349 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
+359 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+392 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
+440 45 sys.stdout.flush()
+f 174 445 28 main
+448 3 import sys
+454 48 main()
+f 449 457 1 <module>
+460 3 import sys

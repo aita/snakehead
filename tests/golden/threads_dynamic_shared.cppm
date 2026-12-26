@@ -37,8 +37,10 @@ inline snakehead::Any bad{};
 inline snakehead::Any out_{};
 inline snakehead::Any ts{};
 inline snakehead::Any t{};
+inline bool snk_h_set_bad{};
 inline snakehead::Any _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
+inline bool snk_h_set_t{};
 inline snakehead::Any _dyn_t_89_0{};
 inline bool snk_h_set_Zudyn_t_89_0{};
 

@@ -1848,6 +1848,40 @@ let named_call (m : meth) =
 
 let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
 
+(* A method of dynamic code that an attribute of its name may hide in an object (`self.run = self.quick`,
+   `p.run = f`), in CPython as here: from the load after the one that saw such a store, its calls look the name
+   up in the object, too. Names; lifetime: one program (Front.load_program). *)
+let replaced_names : (string, unit) Hashtbl.t = Hashtbl.create 4
+let hideable (m : meth) =
+  (* (an override that typed code gives a class of dynamic code's too) *)
+  let rec dynamic (c : cls) = Hashtbl.mem Types.dynamic_mods c.cmod || (match c.base with Some b -> dynamic b | None -> false) in
+  dynamic m.mcls && not (is_property m) && m.mast.type_params = [] && m.mhost = None
+  && not (String.starts_with ~prefix:"__" m.mname) && not (Names.is_hidden m.mname)
+let replaced (m : meth) = Hashtbl.mem replaced_names m.mname && hideable m
+let () = Types.replaced_method := replaced
+(* Whether the load found some that were not known *)
+let found_replaced () =
+  let rec derives (c : cls) (d : cls) = c == d || (match c.base with Some b -> derives b d | None -> false) in
+  let hidden (of_, n) = not (Hashtbl.mem replaced_names n) && List.exists (fun (k : cls) ->
+      List.exists (fun (m : meth) -> m.mname = n && hideable m) k.methods
+      && (match of_ with None -> true | Some c -> derives k c || derives c k)) !all_classes in
+  (* a field, a class attribute or a class of a subclass that has the name of a method above it *)
+  let below = List.concat_map (fun (d : cls) ->
+      if not (Hashtbl.mem Types.dynamic_mods d.cmod) then []
+      else
+        let attribute n = match Hashtbl.find_opt pctx.module_globals d.cmod with
+          | Some g -> Hashtbl.mem g (Dynamic.class_attr_global d.cname n)
+          | None -> false in
+        let rec up (k : cls) = match k.base with
+          | Some b -> List.filter_map (fun (m : meth) ->
+              if hideable m && not (Hashtbl.mem replaced_names m.mname) && not (List.exists (fun (o : meth) -> o.mname = m.mname) d.methods)
+                 && (List.exists (fun (f : field) -> f.fname = m.mname) d.fields || attribute m.mname) then Some (None, m.mname) else None) b.methods @ up b
+          | None -> [] in
+        up d) !all_classes in
+  match below @ List.filter hidden !Types.attribute_stores with
+  | [] -> false
+  | found -> List.iter (fun (_, n) -> Hashtbl.replace replaced_names n ()) found; true
+
 let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 
 (* [bm] and those it overrides itself: each may be the one a call finds *)
@@ -2302,7 +2336,10 @@ let make_trampoline (m : meth) =
 let add_default_trampolines classes =
   let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
-    | Some b -> (match plain_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | Some b -> (match plain_method b x.mname with
+        (* (one that dynamic code calls by name is not of its overrides' family: loose_methods) *)
+        | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not (by_name bm && not (List.memq x bm.moverrides)) -> Some bm
+        | _ -> None)
     | None -> None in
   let same_defaults (a : meth) (b : meth) =
     List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in

@@ -28,11 +28,8 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any it = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any element = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     // L16: _missing, /):
     SNK_ROOTS(snakehead::ctx(), decltype(function), decltype(iterable), decltype(initial),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -124,11 +121,11 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any);
-    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L13: _missing = object()
+    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(13);

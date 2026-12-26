@@ -206,6 +206,7 @@ void LZMAFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                      std::monostate> filters)
 {
     SNK_LIB_FRAME(void);
+    static constinit const snakehead::dyn::Site site_reader_1{"_reader"};
     ::snk::_lzma::LZMACompressor* compressor = nullptr;
     LzmaDecoder_* decoder = nullptr;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), decltype(mode),
@@ -242,12 +243,16 @@ void LZMAFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid mode: ", snakehead::repr(mode)))),
                   137);
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     // L138: super().__init__(underlying(filename, mode[:1] + "b"), not isinstance(filename, _BinaryBase))
     ::snk::io::BinaryBase_* underlying_1 = ::snk::compression::_streams::underlying(filename,
                                                                                     mode.slice(0, 1) + "b");
     snakehead::shadow::root<9>(snk_roots_, underlying_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(138);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(filename.index() == 1));
+    snakehead::shadow::unroot<9>(snk_roots_);
     _compressor = compressor;
     if (compressor == nullptr) {
         snakehead::try_(
@@ -270,8 +275,8 @@ void LZMAFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                 SNK_PASS
             }));
         SNK_PASS
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                            {snakehead::box(this), snakehead::box(snakehead::str("_reader")), snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(), _fp, decoder))});
+        snakehead::dyn::setattr(site_reader_1, snakehead::box(this),
+                                snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(), _fp, decoder)));
         SNK_CHECK(146);
     }
 }
@@ -366,9 +371,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(174);
     snakehead::Any file = snakehead::dyn::unbound();
-    SNK_CHECK(174);
     // L196: text = check_text(mode, encoding, errors, newline, "'")
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
                                                                  "'");
@@ -437,7 +440,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::_lzma::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    ::snk::lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of the module (again after one that raised).

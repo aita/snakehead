@@ -62,11 +62,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_except_as_global.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_except_as_global::e = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
               snakehead::Any);
-    ::snk::dynamic_except_as_global::e = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_except_as_global::snk_h_set_e = true;
     ::snk::dynamic_except_as_global::e = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_except_as_global::snk_h_set_e = true;

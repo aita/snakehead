@@ -1,0 +1,4 @@
+snakehead-interface 1
+module collections (../../stdlib/collections.py)
+imports 
+cpp-interface 7ada81e3140a9ce935ac8883311bd359

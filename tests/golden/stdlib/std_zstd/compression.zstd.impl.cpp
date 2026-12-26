@@ -126,13 +126,12 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                      snakehead::Int>, std::monostate> options, snakehead::Any zstd_dict)
 {
     SNK_LIB_FRAME(void);
+    static constinit const snakehead::dyn::Site site_reader_1{"_reader"};
     snakehead::Any kind = snakehead::dyn::unbound();
-    SNK_CHECK(71);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(file), decltype(mode), decltype(level),
               decltype(options), decltype(zstd_dict), snakehead::Any, ::snk::_zstd::ZstdCompressor*,
-              snakehead::str, snakehead::Any, snakehead::str, ::snk::io::BinaryBase_*,
-              snakehead::Any, snakehead::Any, ::snk::io::BinaryBase_*, ZstdDecoder_*,
-              snakehead::Any);
+              snakehead::str, ::snk::io::BinaryBase_*, snakehead::Any, ::snk::io::BinaryBase_*,
+              ZstdDecoder_*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, file);
     snakehead::shadow::root<2>(snk_roots_, mode);
@@ -190,17 +189,18 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                       97);
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     // L98: super().__init__(underlying(file, kind + "b"), not isinstance(file, _BinaryBase))
     snakehead::Any tmp_6 = snakehead::dyn::add(kind, snakehead::box(snakehead::str("b")));
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
     SNK_CHECK(98);
     snakehead::str tmp_7 = snakehead::dyn::to_str(tmp_6);
-    snakehead::shadow::root<10>(snk_roots_, tmp_7);
     SNK_CHECK(98);
     ::snk::io::BinaryBase_* underlying_1 = ::snk::compression::_streams::underlying(file, tmp_7);
-    snakehead::shadow::root<11>(snk_roots_, underlying_1);
+    snakehead::shadow::root<9>(snk_roots_, underlying_1);
     SNK_CHECK(98);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(file.index() == 1));
+    snakehead::shadow::unroot<9>(snk_roots_);
     _compressor = compressor;
     if (compressor == nullptr) {
         snakehead::try_(
@@ -208,19 +208,18 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                 SNK_LIB_FRAME(void);
                 // L102: self._reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
                 snakehead::Any snk_u = snakehead::box(this);
-                snakehead::shadow::root<12>(snk_roots_, snk_u);
-                snakehead::Any snk_u_1 = snakehead::box(snakehead::str("_reader"));
-                snakehead::shadow::root<13>(snk_roots_, snk_u_1);
+                snakehead::shadow::root<10>(snk_roots_, snk_u);
                 ::snk::io::BinaryBase_* fp = _fp;
-                snakehead::shadow::root<14>(snk_roots_, fp);
+                snakehead::shadow::root<11>(snk_roots_, fp);
                 ZstdDecoder_* _zstddecoder_1 = snakehead::init_rooted(snakehead::make<ZstdDecoder_>(),
                                                                       zstd_dict, options);
-                snakehead::shadow::root<15>(snk_roots_, _zstddecoder_1);
+                snakehead::shadow::root<12>(snk_roots_, _zstddecoder_1);
                 SNK_CHECK(102);
-                snakehead::Any snk_u_2 = snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(),
+                snakehead::Any snk_u_1 = snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(),
                                                                         fp, _zstddecoder_1));
-                snakehead::shadow::root<16>(snk_roots_, snk_u_2);
-                snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {snk_u, snk_u_1, snk_u_2});
+                snakehead::shadow::unroot<12>(snk_roots_);
+                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::dyn::setattr(site_reader_1, snk_u, snk_u_1);
                 SNK_CHECK(102);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, ::snk::_zstd::ZstdError, snakehead::TypeError, snakehead::OverflowError>([&](snakehead::Exception*) {
@@ -272,7 +271,6 @@ snakehead::bytes ZstdFile::_rest()
     static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const snakehead::dyn::Site site_flush_1{"flush"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(115);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, c);
@@ -349,7 +347,6 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(snakehead::Int mode)
     static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const snakehead::dyn::Site site_flush_1{"flush"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(126);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(mode), snakehead::Any, snakehead::Any,
               ::snk::io::BinaryBase_*, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -453,9 +450,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
 {
     SNK_LIB_FRAME(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(163);
     snakehead::Any binary = snakehead::dyn::unbound();
-    SNK_CHECK(163);
     // L191: text = check_text(mode, encoding, errors, newline, '"')
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
                                                                  "\"");
@@ -521,7 +516,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    ::snk::compression::zstd::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::compression::zstd::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first import of the module (again after one that raised).

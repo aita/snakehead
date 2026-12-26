@@ -479,7 +479,6 @@ snakehead::Any noexc(W* m)
     snakehead::Any result = {};
     bool returning = false;
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(40);
     SNK_ROOTS(depth_.context(), decltype(m), snakehead::Any, snakehead::Any, W*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, result);
@@ -664,10 +663,8 @@ void snk_h_top()
               snakehead::shadow::ErasedWide, snakehead::str, Keep*);
     snakehead::stack<Mixed> mixed_obj;
     snakehead::shadow::root<0>(snk_roots_, mixed_obj);
-    ::snk::dynamic_exit::w = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_exit::w = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))
     //          go(V(r))
@@ -838,7 +835,10 @@ void snk_h_top()
             snakehead::shadow::root<24>(snk_roots_, _dyn_as_116_16);
             ::snk::dynamic_exit::three = snakehead::stored_global<snakehead::Any>(snakehead::box(_dyn_as_116_16));
             snakehead::shadow::safe_point();
-            snakehead::print(::snk::dynamic_exit::three);
+            ::snk::dynamic_exit::snk_h_set_three = true;
+            // L117: print(three)
+            snakehead::Any three_1 = ::snk::dynamic_exit::three;
+            snakehead::print(three_1);
             SNK_CHECK(117);
             snakehead::shadow::safe_point();
             // L118: raise OSError(2, "no")

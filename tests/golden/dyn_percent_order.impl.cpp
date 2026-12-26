@@ -159,6 +159,14 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dyn_percent_order.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dyn_percent_order::t = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dyn_percent_order::g = 65;
+    ::snk::dyn_percent_order::shown = 0;
+    ::snk::dyn_percent_order::a = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
+                                                                               0));
+    ::snk::dyn_percent_order::b = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
+                                                                               1));
+    // L28: print("%s %s %s" % (a, g, [b]))
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::str, snakehead::str,
               snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
@@ -167,18 +175,10 @@ void snk_h_top()
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::str, snakehead::str, snakehead::str, snakehead::Any, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::Any, snakehead::Any);
-    ::snk::dyn_percent_order::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dyn_percent_order::g = 65;
-    ::snk::dyn_percent_order::shown = 0;
-    ::snk::dyn_percent_order::a = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
-                                                                               0));
-    ::snk::dyn_percent_order::b = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
-                                                                               1));
-    // L28: print("%s %s %s" % (a, g, [b]))
     snakehead::str _str_1 = ::snk::dyn_percent_order::a->str_();
     snakehead::shadow::root<0>(snk_roots_, _str_1);
     SNK_CHECK(28);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::int_text(::snk::dyn_percent_order::g);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(28);

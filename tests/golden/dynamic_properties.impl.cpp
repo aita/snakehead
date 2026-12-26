@@ -110,14 +110,13 @@ void snk_h_top()
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     static constinit const snakehead::dyn::Site site_double_1{"double"};
-    static constinit const snakehead::dyn::Site site_bad_1{"bad"};
     static constinit const snakehead::dyn::Site site_double_2{"double"};
-    static constinit const snakehead::dyn::Site site_triple_1{"triple"};
+    static constinit const snakehead::dyn::Site site_bad_1{"bad"};
     static constinit const snakehead::dyn::Site site_double_3{"double"};
-    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    static constinit const snakehead::dyn::Site site_triple_1{"triple"};
+    static constinit const snakehead::dyn::Site site_double_4{"double"};
+    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L19: print(f(P(4)))
     snakehead::Any f_1 = ::snk::dynamic_properties::f(snakehead::box(snakehead::init(snakehead::make<P>(),
                                                                                      4)));
@@ -195,8 +194,8 @@ void snk_h_top()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                                {::snk::dynamic_properties::p, snakehead::box(snakehead::str("double")), snakehead::box(snakehead::Int(5))});
+            snakehead::dyn::setattr(site_double_2, ::snk::dynamic_properties::p,
+                                    snakehead::box(snakehead::Int(5)));
             SNK_CHECK(30);
             snakehead::shadow::safe_point();
         },
@@ -247,7 +246,7 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, q_1);
     snakehead::shadow::safe_point();
     // L49: print(q.double, q.triple, f(q))
-    snakehead::Any tmp_9 = snakehead::dyn::getattr(site_double_2, ::snk::dynamic_properties::q);
+    snakehead::Any tmp_9 = snakehead::dyn::getattr(site_double_3, ::snk::dynamic_properties::q);
     snakehead::shadow::root<10>(snk_roots_, tmp_9);
     SNK_CHECK(49);
     snakehead::Any tmp_10 = snakehead::dyn::getattr(site_triple_1, ::snk::dynamic_properties::q);
@@ -292,7 +291,7 @@ void snk_h_top()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::dyn::setattr(site_double_3, ::snk::dynamic_properties::q,
+            snakehead::dyn::setattr(site_double_4, ::snk::dynamic_properties::q,
                                     snakehead::box(snakehead::Int(1)));
             SNK_CHECK(52);
             snakehead::shadow::safe_point();

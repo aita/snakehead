@@ -224,9 +224,7 @@ snakehead::Any work(snakehead::Any n)
     static constinit const snakehead::dyn::Site site_v_1{"v"};
     static constinit const snakehead::dyn::Site site_kind_1{"kind"};
     snakehead::Any seen = snakehead::dyn::unbound();
-    SNK_CHECK(39);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(39);
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
@@ -443,11 +441,9 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_untyped::snk_u_Zudyncls_BoxZd_kind,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_untyped::box,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_untyped::snk_u_Zudyncls_BoxZd_kind,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1))));
     snakehead::shadow::safe_point();

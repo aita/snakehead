@@ -131,20 +131,7 @@ bool TopologicalSorter_static_order::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L254: """Returns an iterable of nodes in a topological order.
-        //
-        //       The particular order that is returned may depend on the specific
-        //       order in which the items were inserted in the graph.
-        //
-        //       Using this method does not require to call "prepare" or "done". If any
-        //       cycle is detected, :exc:`CycleError` will be raised.
-        //       """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        node_group = tmp_1;
+        node_group = snakehead::dyn::unbound();
         self->prepare();
         if (snakehead::raised()) {
             state = -1;
@@ -170,13 +157,13 @@ bool TopologicalSorter_static_order::snk_h_step(snakehead::Any& out)
             }
             node_group = snakehead::box(get_ready_1);
             // L265: yield from node_group
-            tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+            tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                                 {node_group}));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            generator_1 = tmp_2;
+            generator_1 = tmp_1;
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
@@ -188,17 +175,17 @@ bool TopologicalSorter_static_order::snk_h_step(snakehead::Any& out)
             }
             // L266: self.done(*node_group)
             snk_u = snakehead::box(self);
-            tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {node_group});
+            tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {node_group});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
+            tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::dyn::run(snakehead::dyn::Op(36), "done/*", {snk_u, tmp_3, tmp_4});
+            snakehead::dyn::run(snakehead::dyn::Op(36), "done/*", {snk_u, tmp_2, tmp_3});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -240,13 +227,12 @@ void TopologicalSorter_static_order::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->node_group);
     snakehead::trace(t, this->_dyn_from_265_12);
-    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->is_active_1);
     snakehead::trace(t, this->get_ready_1);
-    snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->snk_u);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -271,9 +257,7 @@ void TopologicalSorter::init_(snakehead::Any graph)
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     snakehead::Any node = snakehead::dyn::unbound();
-    SNK_CHECK(59);
     snakehead::Any predecessors = snakehead::dyn::unbound();
-    SNK_CHECK(59);
     // L59: self._node2info = {}
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(graph), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
@@ -340,7 +324,6 @@ snakehead::Any TopologicalSorter::_get_nodeinfo(snakehead::Any node)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_get_1{"get"};
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(69);
     // L69: if (result := self._node2info.get(node)) is None:
     //          self._node2info[node] = result = _NodeInfo(node)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(node), snakehead::Any, NodeInfo_*);
@@ -371,11 +354,8 @@ void TopologicalSorter::add(snakehead::Any node, snakehead::tuple_of<snakehead::
     static constinit const snakehead::dyn::Site site_successors_1{"successors"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any nodeinfo = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     snakehead::Any pred = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     snakehead::Any pred_info = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(node), decltype(predecessors),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -422,7 +402,6 @@ void TopologicalSorter::prepare()
     static constinit const snakehead::dyn::Site site_npredecessors_1{"npredecessors"};
     static constinit const snakehead::dyn::Site site_node_1{"node"};
     snakehead::Any cycle = snakehead::dyn::unbound();
-    SNK_CHECK(101);
     // L111: if self._npassedout > 0:
     //           raise ValueError("cannot prepare() after starting sort")
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::list<snakehead::Any>,
@@ -506,11 +485,8 @@ snakehead::tuple_of<snakehead::Any> TopologicalSorter::get_ready()
     static constinit const snakehead::dyn::Site site_npredecessors_1{"npredecessors"};
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     snakehead::Any n2i = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     snakehead::Any node = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -628,17 +604,11 @@ void TopologicalSorter::done(snakehead::tuple_of<snakehead::Any> nodes)
     static constinit const snakehead::dyn::Site site_npredecessors_5{"npredecessors"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any n2i = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     snakehead::Any node = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     snakehead::Any nodeinfo = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     snakehead::Any stat = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     snakehead::Any successor = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     snakehead::Any successor_info = snakehead::dyn::unbound();
-    SNK_CHECK(170);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(nodes), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
@@ -820,17 +790,11 @@ snakehead::Any TopologicalSorter::_find_cycle()
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     static constinit const snakehead::dyn::Site site_pop_2{"pop"};
     snakehead::Any n2i = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     snakehead::Any stack = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     snakehead::Any itstack = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     snakehead::Any seen = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     snakehead::Any node2stacki = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     snakehead::Any node = snakehead::dyn::unbound();
-    SNK_CHECK(217);
     n2i = _node2info;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1042,9 +1006,9 @@ snakehead::Iterator<snakehead::Any>* TopologicalSorter::static_order()
 // ../../stdlib/graphlib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::graphlib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::graphlib::NODE_OUT_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::graphlib::NODE_DONE_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::graphlib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::graphlib::NODE_OUT_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::graphlib::NODE_DONE_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::graphlib::NODE_OUT_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(-1)));
     ::snk::graphlib::NODE_DONE_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(-2)));
 }

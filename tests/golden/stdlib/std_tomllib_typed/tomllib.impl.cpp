@@ -18,7 +18,7 @@ namespace snk::tomllib {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    ::snk::tomllib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::tomllib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::tomllib::_parser::snk_h_init();
     SNK_CHECK(8);
 }

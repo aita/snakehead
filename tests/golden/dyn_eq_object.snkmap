@@ -41,14 +41,14 @@ f 176 204 30 __eq__
 226 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
 f 221 345 36 ask
 348 0 
-367 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-404 41 x = Named("one")
-411 42 ask(x, values)
-414 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
-439 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
-500 45 ask(Louder("one"), ["one", 3, None])
-510 46 print(Louder("two") in ["one", "two"])
-542 47 d = Declines()
-549 48 ask(d, ["yes", "no", 1, None, d])
-f 349 553 1 <module>
-556 0 
+364 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+401 41 x = Named("one")
+408 42 ask(x, values)
+411 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+436 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+497 45 ask(Louder("one"), ["one", 3, None])
+507 46 print(Louder("two") in ["one", "two"])
+539 47 d = Declines()
+546 48 ask(d, ["yes", "no", 1, None, d])
+f 349 550 1 <module>
+553 0 

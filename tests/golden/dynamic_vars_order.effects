@@ -1,0 +1,11 @@
+Base.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 6 runs a dynamic operation, which may do anything
+D.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 9 calls Base.__init__, which runs a dynamic operation, which may do anything (line 6)
+Root.__init__: noraise; noalloc
+Mid.__init__: noraise; noalloc
+Lazy.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 22 runs a dynamic operation, which may do anything
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 24 allocates a list
+N.__init__: noraise; noalloc
+D2.__init__: noraise; noalloc
+E.__init__: noraise; may allocate: line 47 allocates the exception's args
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, E; may allocate: line 25 allocates a D object (its __init__ keeps self)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, E; may allocate: line 0 calls $init, which allocates a D object (its __init__ keeps self) (line 25)

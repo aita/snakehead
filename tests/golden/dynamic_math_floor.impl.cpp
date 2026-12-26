@@ -261,7 +261,6 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(43);
     // L43: fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::list<snakehead::Any>,

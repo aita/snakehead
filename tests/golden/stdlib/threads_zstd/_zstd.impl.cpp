@@ -102,7 +102,6 @@ void ZstdDict::init_(snakehead::bytes dict_content, bool is_raw)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(227);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(dict_content), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, dict_content);
@@ -227,11 +226,8 @@ void ZstdCompressor::init_(std::variant<snakehead::Int, std::monostate> level,
 {
     SNK_LIB_FRAME(void);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(459);
     snakehead::Any lowest = snakehead::dyn::unbound();
-    SNK_CHECK(459);
     snakehead::Any highest = snakehead::dyn::unbound();
-    SNK_CHECK(459);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(level), decltype(options),
               decltype(zstd_dict), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Int, snakehead::Int>, std::pair<snakehead::Any, snakehead::Any>,
@@ -315,7 +311,6 @@ SNK_SMALL snakehead::bytes ZstdCompressor::_run(snakehead::bytes data, snakehead
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(476);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), decltype(mode), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, data);
@@ -483,7 +478,6 @@ void ZstdDecompressor::init_(snakehead::Any zstd_dict, std::variant<snakehead::d
 {
     SNK_LIB_FRAME(void);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(548);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(zstd_dict), decltype(options),
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -520,17 +514,11 @@ snakehead::bytes ZstdDecompressor::decompress(snakehead::bytes data, snakehead::
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any limit = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     snakehead::Any given = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     snakehead::Any left = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     snakehead::Any rest = snakehead::dyn::unbound();
-    SNK_CHECK(561);
     // L584: limit = _c_size(max_length)
     snakehead::Int _c_size_1 = ::snk::_zstd::_c_size(max_length);
     SNK_CHECK(584);
@@ -886,7 +874,6 @@ void snk_u_Zuraise(snakehead::Any reply)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any failure = snakehead::dyn::unbound();
-    SNK_CHECK(140);
     // L141: failure = _failure(reply)
     SNK_ROOTS(snakehead::ctx(), decltype(reply), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, reply);
@@ -938,9 +925,7 @@ FrameInfo* get_frame_info(snakehead::bytes frame_buffer)
 {
     SNK_LIB_FRAME(FrameInfo*);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(180);
     snakehead::Any size = snakehead::dyn::unbound();
-    SNK_CHECK(180);
     SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any, std::variant<snakehead::Int,
               std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, reply);
@@ -978,7 +963,6 @@ SNK_SMALL snakehead::Int get_frame_size(snakehead::bytes frame_buffer)
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(201);
     SNK_ROOTS(snakehead::ctx(), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, reply);
     snakehead::shadow::root<0>(snk_roots_, reply = snakehead::zstd::frame_size(frame_buffer));
@@ -1004,9 +988,7 @@ std::pair<snakehead::bytes, snakehead::bytes> _samples(snakehead::Iterator<snake
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const snakehead::dyn::Site site_join_2{"join"};
     snakehead::Any each = snakehead::dyn::unbound();
-    SNK_CHECK(290);
     snakehead::Any chunks = snakehead::dyn::unbound();
-    SNK_CHECK(290);
     snakehead::list<snakehead::Any> snk_h_comp_291_11;
     snakehead::bytes snk_h_v_sample_291_11;
     // L291: [sample for sample in samples]
@@ -1104,11 +1086,8 @@ ZstdDict* train_dict(snakehead::Iterator<snakehead::bytes>* samples, snakehead::
 {
     SNK_LIB_FRAME(ZstdDict*);
     snakehead::Any chunks = snakehead::dyn::unbound();
-    SNK_CHECK(299);
     snakehead::Any sizes = snakehead::dyn::unbound();
-    SNK_CHECK(299);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(299);
     // L306: chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
     SNK_ROOTS(snakehead::ctx(), decltype(samples), decltype(dict_size), snakehead::Any,
               snakehead::Any, snakehead::Any, std::pair<snakehead::bytes, snakehead::bytes>,
@@ -1170,11 +1149,8 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, snakehead::Iterator<snakehead::byte
 {
     SNK_LIB_FRAME(ZstdDict*);
     snakehead::Any chunks = snakehead::dyn::unbound();
-    SNK_CHECK(315);
     snakehead::Any sizes = snakehead::dyn::unbound();
-    SNK_CHECK(315);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(315);
     // L333: chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
     SNK_ROOTS(snakehead::ctx(), decltype(zstd_dict), decltype(samples), decltype(dict_size),
               decltype(level), snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1251,7 +1227,6 @@ SNK_SMALL std::pair<snakehead::Int, snakehead::Int> _bounds(snakehead::Int param
 {
     SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     snakehead::Any lowest = snakehead::dyn::unbound();
-    SNK_CHECK(408);
     SNK_ROOTS(snakehead::ctx(), decltype(parameter), snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, parameter);
     snakehead::shadow::root<1>(snk_roots_, lowest);
@@ -1301,9 +1276,7 @@ void _set_options(snakehead::Any stream, snakehead::dict<snakehead::Int, snakehe
 {
     SNK_LIB_FRAME(void);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     SNK_ROOTS(snakehead::ctx(), decltype(stream), decltype(options), snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, stream);
@@ -1342,7 +1315,6 @@ void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int h
 {
     SNK_LIB_FRAME(void);
     snakehead::Any given = snakehead::dyn::unbound();
-    SNK_CHECK(431);
     given = zstd_dict;
     // L432: if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
     //           given = zstd_dict[0]
@@ -1418,7 +1390,6 @@ SNK_SMALL snakehead::bytes compress(snakehead::bytes data, std::variant<snakehea
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any comp = snakehead::dyn::unbound();
-    SNK_CHECK(607);
     // L618: comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
     SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(level), decltype(options),
               decltype(zstd_dict), snakehead::Any, ZstdCompressor*);
@@ -1457,7 +1428,6 @@ snakehead::bytes decompress(snakehead::bytes data, snakehead::Any zstd_dict,
     static constinit const snakehead::dyn::Site site_eof_1{"eof"};
     static constinit const snakehead::dyn::Site site_unused_data_1{"unused_data"};
     snakehead::Any decomp = snakehead::dyn::unbound();
-    SNK_CHECK(623);
     snakehead::list<snakehead::bytes> results;
     SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(zstd_dict), decltype(options),
               snakehead::Any, snakehead::list<snakehead::bytes>);
@@ -1536,9 +1506,9 @@ std::pair<snakehead::Int, snakehead::Int> DecompressionParameter_bounds(Decompre
 // ../../stdlib/_zstd.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
     snakehead::store_global(::snk::_zstd::snk_u_ZuZuall_Zu,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
+    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
     snakehead::store_global(::snk::_zstd::zstd_version,
                             snakehead::stored_global<snakehead::str>(snakehead::zstd::version()));
     // L153: zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)

@@ -520,8 +520,7 @@ struct Row_ZuZuiter_Zu final : snakehead::Generator<snakehead::Any, snakehead::N
     Row* self = nullptr;
     snakehead::Any value;
     snakehead::Any _dyn_value_480_8;
-    snakehead::Any tmp_1;
-    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

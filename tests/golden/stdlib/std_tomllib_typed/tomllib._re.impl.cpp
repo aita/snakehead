@@ -22,41 +22,23 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
 {
     SNK_LIB_FRAME(std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>);
     snakehead::Any year_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any month_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any day_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any hour_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any minute_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any sec_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any micros_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any zulu_time = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any offset_sign_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any offset_hour_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any offset_minute_str = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any year = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any month = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any day = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any hour = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any minute = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any sec = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     snakehead::Any micros = snakehead::dyn::unbound();
-    SNK_CHECK(55);
     // L60: (
     //          year_str,
     //          month_str,
@@ -347,7 +329,6 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any sign = snakehead::dyn::unbound();
-    SNK_CHECK(93);
     // L93: sign = 1 if sign_str == "+" else -1
     SNK_ROOTS(snakehead::ctx(), decltype(hour_str), decltype(minute_str), decltype(sign_str),
               snakehead::Any, snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any,
@@ -431,15 +412,10 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
 {
     SNK_LIB_FRAME(::snk::datetime::snk_h_type_time*);
     snakehead::Any hour_str = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     snakehead::Any minute_str = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     snakehead::Any sec_str = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     snakehead::Any micros_str = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     snakehead::Any micros = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
     SNK_ROOTS(snakehead::ctx(), decltype(match), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::tuple_of<std::variant<snakehead::str,
@@ -568,7 +544,7 @@ void snk_h_top()
     ::snk::datetime::snk_h_init();
     SNK_CHECK(8);
     ::snk::re::snk_h_init();
-    ::snk::tomllib::_re::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::tomllib::_re::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::tomllib::_re::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::box(false));
     // L12: if TYPE_CHECKING:
     //          from typing import Any

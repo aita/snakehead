@@ -76,9 +76,7 @@ void main()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     snakehead::Any h = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     snakehead::Any args = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     // L15: h, two, ten = [math.log, math.log2, math.log10]
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>,

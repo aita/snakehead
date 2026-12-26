@@ -43,6 +43,8 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_find_1{"find"};
     static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     static constinit const snakehead::dyn::Site site_hex_1{"hex"};
+    ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Any,
@@ -52,10 +54,6 @@ void snk_h_top()
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Any, snakehead::Any, snakehead::bytes, snakehead::bytes,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_basics::ba = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_basics::name = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::bytes_literal<"POSS">()));
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_bytes_basics::name);

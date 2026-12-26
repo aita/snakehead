@@ -56,11 +56,8 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check, std::var
 {
     SNK_LIB_FRAME(void);
     snakehead::Any level = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     snakehead::Any chain = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(format), decltype(check), decltype(preset),
               decltype(filters), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
               snakehead::str, snakehead::bytes, snakehead::Int, snakehead::bytes);
@@ -160,7 +157,6 @@ SNK_SMALL snakehead::bytes LZMACompressor::compress(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(261);
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::root<1>(snk_roots_, reply);
@@ -181,7 +177,6 @@ SNK_SMALL snakehead::bytes LZMACompressor::flush()
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(273);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, reply);
@@ -219,9 +214,7 @@ void LZMADecompressor::init_(snakehead::Int format, std::variant<snakehead::Int,
 {
     SNK_LIB_FRAME(void);
     snakehead::Any limit = snakehead::dyn::unbound();
-    SNK_CHECK(307);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(307);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(format), decltype(memlimit),
               decltype(filters), snakehead::Any, snakehead::Any, snakehead::str, snakehead::Int,
               snakehead::bytes);
@@ -310,15 +303,10 @@ snakehead::bytes LZMADecompressor::decompress(snakehead::bytes data, snakehead::
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::Any given = snakehead::dyn::unbound();
-    SNK_CHECK(329);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(329);
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(329);
     snakehead::Any left = snakehead::dyn::unbound();
-    SNK_CHECK(329);
     snakehead::Any rest = snakehead::dyn::unbound();
-    SNK_CHECK(329);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(data), decltype(max_length),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::bytes, snakehead::Int, snakehead::bytes, snakehead::Int,
@@ -596,7 +584,6 @@ void snk_u_Zuraise(snakehead::Any reply)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any failure = snakehead::dyn::unbound();
-    SNK_CHECK(132);
     // L133: failure = _failure(reply)
     SNK_ROOTS(snakehead::ctx(), decltype(reply), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, reply);
@@ -767,21 +754,13 @@ snakehead::bytes _packed(snakehead::Any spec)
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any filter_id = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any names = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any given = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any values = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any known = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     SNK_ROOTS(snakehead::ctx(), decltype(spec), snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1063,7 +1042,6 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int format, snakehea
     static constinit const snakehead::dyn::Site site_compress_1{"compress"};
     static constinit const snakehead::dyn::Site site_flush_1{"flush"};
     snakehead::Any comp = snakehead::dyn::unbound();
-    SNK_CHECK(370);
     // L377: comp = LZMACompressor(format, check, preset, filters)
     SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(format), decltype(check), decltype(preset),
               decltype(filters), snakehead::Any, snakehead::Any);
@@ -1107,9 +1085,7 @@ snakehead::bytes decompress(snakehead::bytes data, snakehead::Int format,
     static constinit const snakehead::dyn::Site site_eof_1{"eof"};
     static constinit const snakehead::dyn::Site site_unused_data_1{"unused_data"};
     snakehead::Any decomp = snakehead::dyn::unbound();
-    SNK_CHECK(383);
     snakehead::Any res = snakehead::dyn::unbound();
-    SNK_CHECK(383);
     snakehead::list<snakehead::bytes> results;
     SNK_ROOTS(snakehead::ctx(), decltype(data), decltype(format), decltype(memlimit),
               decltype(filters), snakehead::Any, snakehead::Any, snakehead::list<snakehead::bytes>);
@@ -1201,11 +1177,11 @@ SNK_SMALL bool is_check_supported(snakehead::Int check_id)
 // ../../stdlib/_lzma.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::_lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_lzma::LZMA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_lzma::DELTA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_lzma::BCJ_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_lzma::WRONG_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::_lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_lzma::LZMA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_lzma::DELTA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_lzma::BCJ_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_lzma::WRONG_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::_lzma::LZMA_OPTIONS_ = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any,
                                                                                           snakehead::Any,
                                                                                           snakehead::Any,

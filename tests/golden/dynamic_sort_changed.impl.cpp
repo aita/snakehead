@@ -140,9 +140,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any make = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     // L25: for make in [grow, clear]:
     //          xs = [3, 1, 2]
     //          try:

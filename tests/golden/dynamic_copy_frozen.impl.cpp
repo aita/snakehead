@@ -33,7 +33,6 @@ SNK_SMALL snakehead::Any P::_make(snakehead::Any iterable)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any made = snakehead::dyn::unbound();
-    SNK_CHECK(9);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(iterable), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -184,25 +183,15 @@ void main()
     static constinit const snakehead::dyn::Site site_v_3{"v"};
     static constinit const snakehead::dyn::Site site_v_4{"v"};
     snakehead::Any held = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any p = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any f = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any g = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any o = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(30);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, std::pair<snakehead::Any,
@@ -485,8 +474,8 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::copy::snk_h_init();
-    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
+    ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any,
                                                                                                                       snakehead::Any,
                                                                                                                       snakehead::Any,

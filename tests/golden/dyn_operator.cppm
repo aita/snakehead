@@ -56,10 +56,14 @@ inline snakehead::Any _dyn_k_32_0{};
 inline snakehead::Any _dyn_f_32_0{};
 inline bool snk_h_set_Zudyn_k_32_0{};
 inline bool snk_h_set_Zudyn_f_32_0{};
+inline bool snk_h_set_k{};
+inline bool snk_h_set_f{};
 inline snakehead::Any _dyn_g_47_0{};
 inline bool snk_h_set_Zudyn_g_47_0{};
+inline bool snk_h_set_g{};
 inline snakehead::Any _dyn_h_69_0{};
 inline bool snk_h_set_Zudyn_h_69_0{};
+inline bool snk_h_set_h{};
 inline snakehead::Int total{};
 
 // L56: def fold(f, xs, *start):

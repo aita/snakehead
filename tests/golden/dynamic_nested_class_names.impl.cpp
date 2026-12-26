@@ -259,73 +259,80 @@ void main()
     snakehead::Cell<snakehead::Any>* color = snakehead::make<snakehead::Cell<snakehead::Any>>();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*,
               snakehead::stack<snk_u_OuterZpItemZpDeep>, snakehead::stack<snk_u_OuterZpItemZpDeep>,
-              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::str, snakehead::Any, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, color);
     snakehead::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;
     snakehead::shadow::root<1>(snk_roots_, outer_item_deep_obj);
     static constinit const snakehead::dyn::Site site_qualname_1{"__qualname__"};
     snakehead::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;
     snakehead::shadow::root<2>(snk_roots_, outer_item_deep_obj_1);
+    color->value = snakehead::stored<snakehead::Any>(color, snakehead::dyn::unbound());
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
     //          print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();
+    snakehead::Any tmp_1 = snakehead::box(snakehead::init_rooted(snakehead::make<snk_u_OuterZpItem>(),
+                                                                 1, 0));
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    SNK_CHECK(42);
-    color->value = snakehead::stored<snakehead::Any>(color, tmp_1);
-    SNK_CHECK(42);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::box(snakehead::init_rooted(snakehead::make<Sub>(), 1, 0, 5));
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED, snakehead::FaultKind::NameError, "name '_dyncls_Outer.Color$_RED' is not defined"),
+                42);
+    snakehead::shadow::safe_point();
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpNumZd_ONE, snakehead::FaultKind::NameError, "name '_dyncls_Outer.Num$_ONE' is not defined"),
+                42);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::init_rooted(snakehead::make<snk_u_OuterZpItem>(), 1, 0)),
-                                                            snakehead::box(snakehead::init_rooted(snakehead::make<Sub>(), 1, 0, 5)),
+        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_1, tmp_2,
                                                             ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED,
                                                             ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE,
                                                             snakehead::box(snakehead::exception_with<snk_u_OuterZpError>(snakehead::box(snakehead::str("q")))),
                                                             snakehead::init(outer_item_deep_obj.make(), snakehead::box(snakehead::Int(1)))->v};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::Any x : snk_held_1) {
-            snakehead::shadow::root<5>(snk_roots_, x);
+            snakehead::shadow::root<6>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(42);
             // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{x});
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+            snakehead::shadow::root<7>(snk_roots_, snk_u);
+            snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
                                                                               "", {x}));
-            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
             SNK_CHECK(43);
-            snakehead::str snk_u_1 = snakehead::format(tmp_2);
-            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-            snakehead::shadow::root<7>(snk_roots_, tmp_2);
-            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
-            snakehead::shadow::root<9>(snk_roots_, tmp_3);
+            snakehead::str snk_u_1 = snakehead::format(tmp_3);
+            snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
+            snakehead::shadow::root<10>(snk_roots_, tmp_4);
             SNK_CHECK(43);
-            snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
+            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                               "typename", {x}));
-            snakehead::shadow::root<10>(snk_roots_, tmp_4);
+            snakehead::shadow::root<11>(snk_roots_, tmp_5);
             SNK_CHECK(43);
-            snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
-            snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(43);
-            snakehead::Any tmp_6 = snakehead::dyn::getattr(site_qualname_1, tmp_5);
-            SNK_CHECK(43);
-            snakehead::str tmp_7 = snakehead::dyn::to_str(tmp_6);
-            SNK_CHECK(43);
-            snakehead::print(x, snk_u, snk_u_1, tmp_3, tmp_4, tmp_7);
-            snakehead::shadow::root<6>(snk_roots_, snk_u);
-            snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-            snakehead::shadow::root<9>(snk_roots_, tmp_3);
-            snakehead::shadow::root<10>(snk_roots_, tmp_4);
-            snakehead::shadow::root<5>(snk_roots_, x);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
             snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(43);
+            snakehead::Any tmp_7 = snakehead::dyn::getattr(site_qualname_1, tmp_6);
+            SNK_CHECK(43);
+            snakehead::str tmp_8 = snakehead::dyn::to_str(tmp_7);
+            SNK_CHECK(43);
+            snakehead::print(x, snk_u, snk_u_1, tmp_4, tmp_5, tmp_8);
+            snakehead::shadow::root<7>(snk_roots_, snk_u);
+            snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<10>(snk_roots_, tmp_4);
+            snakehead::shadow::root<11>(snk_roots_, tmp_5);
+            snakehead::shadow::root<6>(snk_roots_, x);
+            snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(43);
         }
     }
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snakehead::type_attr_qualname(snakehead::type_of(snakehead::init(outer_item_deep_obj_1.make(),
                                                                                       snakehead::box(snakehead::Int(1))))));
     SNK_CHECK(44);
@@ -351,22 +358,22 @@ void main()
             SNK_FRAME(void);
             // L52: print(type(e).__name__, type(e).__qualname__, e)
             snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
-            snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+            snakehead::shadow::root<12>(snk_roots_, snk_u_2);
             snakehead::shadow::safe_point();
             snakehead::str snk_u_3 = snakehead::type_attr_qualname(snakehead::type_of(e));
-            snakehead::shadow::root<12>(snk_roots_, snk_u_3);
+            snakehead::shadow::root<13>(snk_roots_, snk_u_3);
             snakehead::shadow::safe_point();
-            snakehead::str tmp_8 = snakehead::exception_str(e);
-            snakehead::shadow::root<13>(snk_roots_, tmp_8);
+            snakehead::str tmp_9 = snakehead::exception_str(e);
+            snakehead::shadow::root<14>(snk_roots_, tmp_9);
             SNK_CHECK(52);
             snakehead::shadow::safe_point();
-            snakehead::print(snk_u_2, snk_u_3, tmp_8);
-            snakehead::shadow::root<11>(snk_roots_, snk_u_2);
-            snakehead::shadow::root<12>(snk_roots_, snk_u_3);
-            snakehead::shadow::root<13>(snk_roots_, tmp_8);
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::print(snk_u_2, snk_u_3, tmp_9);
+            snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+            snakehead::shadow::root<13>(snk_roots_, snk_u_3);
+            snakehead::shadow::root<14>(snk_roots_, tmp_9);
             snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(52);
             snakehead::shadow::safe_point();
         }));
@@ -379,26 +386,17 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_nested_class_names.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Num = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::Any, snk_u_OuterZpColor*, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any);
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Num = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep = snakehead::stored_global<snakehead::Any>(snakehead::box(&snk_u_OuterZpItemZpDeep::descriptor));
     snakehead::shadow::safe_point();
     // L19: class Color(Enum):
@@ -425,6 +423,7 @@ void snk_h_top()
     SNK_CHECK(20);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED = snakehead::stored_global<snakehead::Any>(_add_1);
     SNK_CHECK(20);
+    ::snk::dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED = true;
     // L22: class Num(IntEnum):
     //          ONE = 1
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
@@ -453,6 +452,7 @@ void snk_h_top()
     SNK_CHECK(23);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE = snakehead::stored_global<snakehead::Any>(_add_2);
     SNK_CHECK(23);
+    ::snk::dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpNumZd_ONE = true;
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item = snakehead::stored_global<snakehead::Any>(snakehead::box(&snk_u_OuterZpItem::descriptor));
     snakehead::shadow::safe_point();
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color = snakehead::stored_global<snakehead::Any>(snakehead::box(&snk_u_OuterZpColor::descriptor));

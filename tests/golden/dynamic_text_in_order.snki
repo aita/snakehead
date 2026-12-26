@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynamic_text_in_order (dynamic_text_in_order.py)
+imports _enum
+def boom() -> None: may raise KeyError, RecursionError; noalloc
+def g(m: Any) -> None: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes m
+class Color(_enum.StrEnum): heap
+def f(x: Any, s: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, s
+def $init() -> None: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, ValueError, KeyError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, ValueError, KeyError; may allocate
+cpp-interface 95f683012b8ab77d92d037d92bb05342

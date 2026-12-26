@@ -877,8 +877,12 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
+let replaced_method : (meth -> bool) ref = ref (fun _ -> false)   (* (Decl.replaced) *)
 let rec conform_error (c : cls) (p : cls) : string option =
+  let replaced () = List.find_opt (fun (m : meth) -> match find_method c m.mname with Some own -> !replaced_method own | None -> false) p.methods in
   if c == p then None
+  else if replaced () <> None then
+    Some (Printf.sprintf "the program sets an attribute %s on its objects, which would hide the method, and a call through a Protocol does not look for one" (Option.get (replaced ())).mname)
   else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
   else if c.chost <> None || c.cbuiltin then Some (c.cname ^ " is a host or built-in class, which cannot be used as a Protocol yet")
   else begin
@@ -1232,7 +1236,13 @@ let rec hinted_number (e : expr) = hinted_value e || match e.e with
   | Neg x -> hinted_number x
   | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
+(* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
+   tuple there: `a is b`), and how many took it *)
+let one_box : (var * var * int ref) option ref = ref None
 let to_any loc (e : expr) =
+  match (e.e, !one_box) with
+  | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
+  | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
@@ -1280,7 +1290,10 @@ let to_any loc (e : expr) =
       | _ -> x))
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
+let attribute_stores : (cls option * string) list ref = ref []   (* ... and what `o.x = v` of dynamic code sets by name, and on which class's objects (Decl.note_replaced) *)
 let note_reach op (args : expr list) =
+  if String.starts_with ~prefix:"setattr:" op then
+    attribute_stores := ((match args with { ty = TClass c | TOptional (TClass c); _ } :: _ -> Some c | _ -> None), String.sub op 8 (String.length op - 8)) :: !attribute_stores;
   if Hashtbl.length mixed_mods > 0 then begin
     let after p = if String.starts_with ~prefix:p op then
         let n = String.sub op (String.length p) (String.length op - String.length p) in

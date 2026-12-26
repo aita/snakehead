@@ -24,8 +24,6 @@ struct echo final : snakehead::Generator<snakehead::Any, snakehead::Any, snakehe
     static constexpr bool holds_exc = false;
     snakehead::Any x;
     snakehead::Any y;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
 
     echo();
 

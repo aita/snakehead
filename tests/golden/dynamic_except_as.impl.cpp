@@ -24,7 +24,6 @@ void after_clause()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(7);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snakehead::Int(1)));
@@ -55,12 +54,7 @@ void after_clause()
                     snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
-                    SNK_FRAME(void);
-                    // L10: except ValueError as e:
-                    //          print("caught", e)
-                    snakehead::Any tmp_2 = snakehead::dyn::unbound();
-                    SNK_CHECK(10);
-                    snakehead::shadow::root<0>(snk_roots_, e = tmp_2);
+                    snakehead::shadow::root<0>(snk_roots_, e = snakehead::dyn::unbound());
                 }));
             SNK_PASS
         }));
@@ -69,21 +63,21 @@ void after_clause()
         [&] {
             SNK_FRAME(void);
             // L13: print(e)
-            snakehead::Any tmp_3 = snakehead::dyn::bound(e, "e");
+            snakehead::Any tmp_2 = snakehead::dyn::bound(e, "e");
             SNK_CHECK(13);
-            snakehead::print(tmp_3);
+            snakehead::print(tmp_2);
             SNK_CHECK(13);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnboundLocalError>([&](snakehead::UnboundLocalError* x) {
             SNK_FRAME(void);
             // L15: print("unbound:", x)
-            snakehead::str tmp_4 = snakehead::exception_str(x);
-            snakehead::shadow::root<2>(snk_roots_, tmp_4);
+            snakehead::str tmp_3 = snakehead::exception_str(x);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
-            snakehead::print("unbound:", tmp_4);
-            snakehead::shadow::root<2>(snk_roots_, tmp_4);
+            snakehead::print("unbound:", tmp_3);
+            snakehead::shadow::root<2>(snk_roots_, tmp_3);
             snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
@@ -98,9 +92,7 @@ snakehead::Any in_loop()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(19);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(19);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<1>(snk_roots_, i);
@@ -166,13 +158,7 @@ snakehead::Any in_loop()
                         }
                     },
                     snakehead::finally([&] {
-                        SNK_FRAME(void);
-                        // L29: except ValueError as e:
-                        //          if i == 2:
-                        //              break
-                        snakehead::Any tmp_6 = snakehead::dyn::unbound();
-                        SNK_CHECK(29);
-                        snakehead::shadow::root<0>(snk_roots_, e = tmp_6);
+                        snakehead::shadow::root<0>(snk_roots_, e = snakehead::dyn::unbound());
                     }));
                 SNK_PASS
                 if (breaking)
@@ -185,9 +171,9 @@ snakehead::Any in_loop()
             continue;
     }
     // L32: return i
-    snakehead::Any tmp_7 = snakehead::dyn::bound(i, "i");
+    snakehead::Any tmp_6 = snakehead::dyn::bound(i, "i");
     SNK_CHECK(32);
-    return tmp_7;
+    return tmp_6;
 }
 
 // L35: def left_by_raise():
@@ -197,7 +183,6 @@ void left_by_raise()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snakehead::Int(1)));
@@ -225,12 +210,7 @@ void left_by_raise()
                                       41);
                         },
                         snakehead::finally([&] {
-                            SNK_FRAME(void);
-                            // L40: except ValueError as e:
-                            //          raise KeyError("k")
-                            snakehead::Any tmp_1 = snakehead::dyn::unbound();
-                            SNK_CHECK(40);
-                            snakehead::shadow::root<0>(snk_roots_, e = tmp_1);
+                            snakehead::shadow::root<0>(snk_roots_, e = snakehead::dyn::unbound());
                         }));
                     SNK_PASS
                 }));
@@ -242,21 +222,21 @@ void left_by_raise()
                 [&] {
                     SNK_FRAME(void);
                     // L44: print(e)
-                    snakehead::Any tmp_2 = snakehead::dyn::bound(e, "e");
+                    snakehead::Any tmp_1 = snakehead::dyn::bound(e, "e");
                     SNK_CHECK(44);
-                    snakehead::print(tmp_2);
+                    snakehead::print(tmp_1);
                     SNK_CHECK(44);
                     snakehead::shadow::safe_point();
                 },
                 snakehead::except<snakehead::UnboundLocalError>([&](snakehead::UnboundLocalError* x) {
                     SNK_FRAME(void);
                     // L46: print("unbound:", x)
-                    snakehead::str tmp_3 = snakehead::exception_str(x);
-                    snakehead::shadow::root<1>(snk_roots_, tmp_3);
+                    snakehead::str tmp_2 = snakehead::exception_str(x);
+                    snakehead::shadow::root<1>(snk_roots_, tmp_2);
                     SNK_CHECK(46);
                     snakehead::shadow::safe_point();
-                    snakehead::print("unbound:", tmp_3);
-                    snakehead::shadow::root<1>(snk_roots_, tmp_3);
+                    snakehead::print("unbound:", tmp_2);
+                    snakehead::shadow::root<1>(snk_roots_, tmp_2);
                     snakehead::shadow::unroot<1>(snk_roots_);
                     SNK_CHECK(46);
                     snakehead::shadow::safe_point();
@@ -273,7 +253,6 @@ snakehead::Any not_run()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(50);
     SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snakehead::Int(1)));
@@ -282,27 +261,23 @@ snakehead::Any not_run()
         [&] {
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* snk_h_v_e_53_4) {
-            SNK_FRAME(void);
             snakehead::try_(
                 [&] {
                     snakehead::shadow::root<0>(snk_roots_, e = snakehead::box(snk_h_v_e_53_4));
                     snakehead::shadow::safe_point();
                 },
                 snakehead::finally([&] {
-                    SNK_FRAME(void);
-                    // L53: except ValueError as e:
-                    //          pass
-                    snakehead::Any tmp_1 = snakehead::dyn::unbound();
-                    SNK_CHECK(53);
-                    snakehead::shadow::root<0>(snk_roots_, e = tmp_1);
+                    snakehead::shadow::root<0>(snk_roots_, e = snakehead::dyn::unbound());
                 }));
-            SNK_PASS
+            snakehead::expect_none_left();
+            snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
     // L55: return e
-    snakehead::Any tmp_2 = snakehead::dyn::bound(e, "e");
+    snakehead::Any tmp_1 = snakehead::dyn::bound(e, "e");
     SNK_CHECK(55);
-    return tmp_2;
+    return tmp_1;
 }
 
 // dynamic_except_as.py's top, which the initialisation runs.

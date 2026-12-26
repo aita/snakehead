@@ -127,7 +127,6 @@ void tr(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a)
     snakehead::shadow::safe_point();
     snakehead::Any r = snakehead::dyn::unbound();
     snakehead::shadow::root<3>(snk_roots_, r);
-    SNK_CHECK(32);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -432,31 +431,18 @@ void run(snakehead::Any b)
     static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any r = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any f = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any z = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any p = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any q = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any ba = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     snakehead::Any it = snakehead::dyn::unbound();
-    SNK_CHECK(102);
     // L102: tr(seti, bytearray(b), 0, 65)
     SNK_ROOTS(depth_.context(), decltype(b), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1540,14 +1526,13 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const snakehead::dyn::Site site_to_bytes_2{"to_bytes"};
-    ::snk::copy::snk_h_init();
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Any, snakehead::str, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::bytes,
               snakehead::bytearray, snakehead::Any, snakehead::Any, snakehead::Any);
-    ::snk::dynamic_bytes::h = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::copy::snk_h_init();
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes::n = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_bytes::h = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_bytes::n = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_bytes::run(snakehead::box(snakehead::bytes_literal<"abcd">()));
     SNK_CHECK(161);
     snakehead::shadow::safe_point();

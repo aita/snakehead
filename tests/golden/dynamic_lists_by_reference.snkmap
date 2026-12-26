@@ -3,19 +3,19 @@ file dynamic_lists_by_reference.cppm dynamic_lists_by_reference.py
 22 7 class C:
 38 15 class T:
 55 123 class Q:
-84 72 l.sort(key=lambda v: -v)
-91 70 def srt(l):
-98 77 def walk(l):
-105 87 def back(l):
-112 103 def clear(l):
-g 150
-g 151
-152 103 def clear(l):
-g 166
-167 103 def clear(l):
-g 178
-g 179
-180 103 def clear(l):
+86 72 l.sort(key=lambda v: -v)
+93 70 def srt(l):
+100 77 def walk(l):
+107 87 def back(l):
+114 103 def clear(l):
+g 152
+g 153
+154 103 def clear(l):
+g 168
+169 103 def clear(l):
+g 180
+g 181
+182 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 23 8 def __init__(self, n):
 25 9 self.n = n
@@ -104,49 +104,49 @@ f 340 465 87 back
 f 470 486 103 clear
 491 50 def main():
 506 51 t = T()
-513 52 xs: list[int] = [1, 2]
-516 53 r = grow(xs, 7)
-525 54 print(xs, r, r is xs, id(r) == id(xs))
-552 55 xs.append(8)
-554 56 print(r, len(r))
-563 57 grow(t.xs, 9)
-570 58 print(t.xs)
-574 59 all_ways(t.xs, 5)
-581 60 print(t.xs)
-585 61 all_ways(t.fs, 1.5)
-593 62 all_ways(t.ss, "q")
-600 63 c = C(3)
-603 64 all_ways(t.cs, c)
-612 65 print(t.cs, t.cs[0] is c)
-622 66 grow(t.os, None)
-630 67 grow(t.os, c)
-638 68 print(t.os)
-641 70 def srt(l):
-643 74 srt(t.xs)
-646 75 print(t.xs)
-649 77 def walk(l):
-652 85 print(walk(t.xs), t.xs)
-660 87 def back(l):
-663 101 print(back(xs))
-698 103 def clear(l):
-700 107 clear(xs)
-705 108 print(xs)
-f 492 710 50 main
-713 115 def pairs(xs):
-718 116 return [(i, x) for i, x in enumerate(xs)]
-f 714 757 115 pairs
-760 119 def ints(n):
-765 120 return [i for i in range(n)]
-f 761 825 119 ints
-828 0 
-841 111 main()
-844 131 p = pairs("ab")
-851 132 p.append(3)
-856 133 n = ints(3)
+512 52 xs: list[int] = [1, 2]
+515 53 r = grow(xs, 7)
+524 54 print(xs, r, r is xs, id(r) == id(xs))
+551 55 xs.append(8)
+553 56 print(r, len(r))
+562 57 grow(t.xs, 9)
+569 58 print(t.xs)
+573 59 all_ways(t.xs, 5)
+580 60 print(t.xs)
+584 61 all_ways(t.fs, 1.5)
+592 62 all_ways(t.ss, "q")
+599 63 c = C(3)
+602 64 all_ways(t.cs, c)
+611 65 print(t.cs, t.cs[0] is c)
+621 66 grow(t.os, None)
+629 67 grow(t.os, c)
+637 68 print(t.os)
+640 70 def srt(l):
+642 74 srt(t.xs)
+645 75 print(t.xs)
+648 77 def walk(l):
+651 85 print(walk(t.xs), t.xs)
+659 87 def back(l):
+662 101 print(back(xs))
+697 103 def clear(l):
+699 107 clear(xs)
+704 108 print(xs)
+f 492 709 50 main
+712 115 def pairs(xs):
+717 116 return [(i, x) for i, x in enumerate(xs)]
+f 713 756 115 pairs
+759 119 def ints(n):
+764 120 return [i for i in range(n)]
+f 760 824 119 ints
+827 0 
+838 111 main()
+842 131 p = pairs("ab")
+849 132 p.append(3)
+854 133 n = ints(3)
 863 134 n.append("x")
-868 135 q = Q(1)
-875 136 q.add(7)
-877 137 q.items[0] = None
-881 138 print(p, n, q.items)
-f 829 897 1 <module>
-900 0 
+870 135 q = Q(1)
+879 136 q.add(7)
+885 137 q.items[0] = None
+893 138 print(p, n, q.items)
+f 828 915 1 <module>
+918 0 

@@ -352,18 +352,15 @@ void snk_h_top()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_index_1{"index"};
     static constinit const snakehead::dyn::Site site_count_1{"count"};
+    ::snk::dyn_eq_object::values = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dyn_eq_object::x = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dyn_eq_object::d = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    // L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any);
-    ::snk::dyn_eq_object::values = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dyn_eq_object::x = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dyn_eq_object::d = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    // L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
     snakehead::Any tmp_1 = snakehead::box(snakehead::str("one"));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();

@@ -319,9 +319,7 @@ void main()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_unpack_from_1{"unpack_from"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(47);
     snakehead::Any off = snakehead::dyn::unbound();
-    SNK_CHECK(47);
     // L47: b = bytes(range(16))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -638,7 +636,6 @@ void resized()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any vals = snakehead::dyn::unbound();
-    SNK_CHECK(88);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::shadow::ErasedWide, snakehead::bytearray,
               snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, vals);
@@ -719,7 +716,6 @@ void made_again()
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     static constinit const snakehead::dyn::Site site_pack_1{"pack"};
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(103);
     // L103: s = struct.Struct(">h")
     SNK_ROOTS(depth_.context(), snakehead::Any, ::snk::struct_::Struct*,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::Any);

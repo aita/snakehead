@@ -147,7 +147,6 @@ snakehead::Any Writer_::mark(snakehead::Any o)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any markerid = snakehead::dyn::unbound();
-    SNK_CHECK(203);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, o);
@@ -199,17 +198,11 @@ void Writer_::array(snakehead::Any lst, snakehead::Any level)
     static constinit const snakehead::dyn::Site site_append_5{"append"};
     static constinit const snakehead::dyn::Site site_append_6{"append"};
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     snakehead::Any markerid = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     snakehead::Any separator = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     snakehead::Any newline_indent = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(216);
     out_ = this->out_;
     // L217: if not lst:
     //           out.append('[]')
@@ -391,21 +384,13 @@ void Writer_::object(snakehead::Any dct, snakehead::Any level)
     static constinit const snakehead::dyn::Site site_append_7{"append"};
     static constinit const snakehead::dyn::Site site_append_8{"append"};
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any markerid = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any item_separator = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any newline_indent = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any first = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any items = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(241);
     out_ = this->out_;
     // L242: if not dct:
     //           out.append('{}')
@@ -751,9 +736,7 @@ void Writer_::value(snakehead::Any o, snakehead::Any level)
     static constinit const snakehead::dyn::Site site_default_2{"_default"};
     static constinit const snakehead::dyn::Site site_default_3{"default"};
     snakehead::Any markerid = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     snakehead::Any newobj = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), decltype(level), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str);
@@ -1050,12 +1033,12 @@ bool JSONEncoder_iterencode::body_1(snakehead::str& out)
         while (generator_1->next(_dyn_chunk_178_8)) {
             chunk = _dyn_chunk_178_8;
             // L179: yield chunk
-            tmp_3 = snakehead::dyn::to_str(chunk);
+            tmp_2 = snakehead::dyn::to_str(chunk);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_3;
+            out = tmp_2;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -1085,35 +1068,20 @@ bool JSONEncoder_iterencode::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L168: """Encode the given object and yield each string
-        //       representation as available.
-        //
-        //       For example::
-        //
-        //           for chunk in JSONEncoder().iterencode(bigobject):
-        //               mysocket.write(chunk)
-        //
-        //       Snakehead: the whole object is encoded when the first chunk is taken.
-        //       """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        chunk = tmp_1;
+        chunk = snakehead::dyn::unbound();
         // L178: for chunk in self._chunks(o):
         _chunks_1 = self->_chunks(o);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                             {_chunks_1}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -1161,10 +1129,9 @@ void JSONEncoder_iterencode::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_one_shot);
     snakehead::trace(t, this->chunk);
     snakehead::trace(t, this->_dyn_chunk_178_8);
-    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->_chunks_1);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -1189,9 +1156,7 @@ void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, b
 {
     SNK_LIB_FRAME(void);
     snakehead::Any item_separator = snakehead::dyn::unbound();
-    SNK_CHECK(57);
     snakehead::Any key_separator = snakehead::dyn::unbound();
-    SNK_CHECK(57);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(indent), decltype(separators),
               decltype(default_), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1279,7 +1244,6 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any option = snakehead::dyn::unbound();
-    SNK_CHECK(144);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, snakehead::Any, snakehead::Any, std::variant<snakehead::str,
@@ -1362,7 +1326,6 @@ snakehead::str JSONEncoder::encode(snakehead::Any o)
     SNK_LIB_FRAME(snakehead::str);
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(155);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any, snakehead::Any,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1403,7 +1366,6 @@ snakehead::Any JSONEncoder::_chunks(snakehead::Any o)
     static constinit const snakehead::dyn::Site site_value_1{"value"};
     static constinit const snakehead::dyn::Site site_out_1{"out"};
     snakehead::Any writer = snakehead::dyn::unbound();
-    SNK_CHECK(182);
     // L182: writer = _Writer(self)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1424,7 +1386,7 @@ snakehead::Any JSONEncoder::_chunks(snakehead::Any o)
 void snk_h_top()
 {
     ::snk::json::_encode::snk_h_init();
-    ::snk::json::encoder::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::json::encoder::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/json/encoder.py's top): it runs once, at the first import of the module (again after one that raised).

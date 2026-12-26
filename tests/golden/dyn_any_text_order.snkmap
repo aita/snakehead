@@ -18,13 +18,13 @@ f 44 59 12 __repr__
 92 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
 f 63 145 18 show
 148 0 
-159 4 g = None
-160 5 seen = []
-162 24 g = A(1)
-166 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
-192 26 show(v, g)
-197 27 seen.append(g)
-201 28 seen.append("t")
-206 29 print(seen[0], g, seen[1])
-f 149 227 1 <module>
-230 0 
+156 4 g = None
+159 5 seen = []
+161 24 g = A(1)
+165 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
+191 26 show(v, g)
+196 27 seen.append(g)
+200 28 seen.append("t")
+205 29 print(seen[0], g, seen[1])
+f 149 226 1 <module>
+229 0 

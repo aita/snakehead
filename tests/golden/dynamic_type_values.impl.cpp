@@ -87,8 +87,7 @@ void snk_h_top()
               snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::stack<Q> q_obj;
     snakehead::shadow::root<0>(snk_roots_, q_obj);
-    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_type_values::t = snakehead::stored_global<snakehead::Any>(snakehead::box(&Q::descriptor));
     snakehead::shadow::safe_point();
     // L16: print(t.__name__, t)

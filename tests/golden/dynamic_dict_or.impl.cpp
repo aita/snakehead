@@ -165,15 +165,10 @@ void main()
     static constinit const snakehead::dyn::Site site_popitem_1{"popitem"};
     static constinit const snakehead::dyn::Site site_isdisjoint_1{"isdisjoint"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::str, K*, snakehead::Any, snakehead::Any, K*,
@@ -629,8 +624,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_dict_or.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_dict_or::LOG = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_dict_or::LOG = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_dict_or::LOG = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     ::snk::dynamic_dict_or::main();

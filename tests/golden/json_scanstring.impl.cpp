@@ -79,7 +79,6 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any _dyn_n_17_4;
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
     //          at('ab"cd"', n)

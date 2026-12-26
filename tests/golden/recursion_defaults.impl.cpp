@@ -267,8 +267,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "recursion_defaults.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::recursion_defaults::snk_u_Zudyndef_grownZd_acc = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::recursion_defaults::snk_u_Zudyndef_grownZd_acc = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::recursion_defaults::snk_u_Zudyndef_grownZd_acc = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<>{}));
     snakehead::shadow::safe_point();
 }

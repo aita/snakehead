@@ -26,8 +26,8 @@ f 142 172 15 swapped
 187 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
 f 176 262 26 main
 265 0 
-272 11 def grown(xs, acc=()):
-f 266 274 1 <module>
-277 0 
-296 26 def main():
-301 31 main()
+271 11 def grown(xs, acc=()):
+f 266 273 1 <module>
+276 0 
+295 26 def main():
+300 31 main()

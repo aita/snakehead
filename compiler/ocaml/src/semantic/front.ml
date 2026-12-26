@@ -2029,6 +2029,8 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
             List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
             match s.s with
             | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
+            (* (the line of ours that says that a variable of dynamic code is unbound binds nothing) *)
+            | A.AnnAssign (_, _, Some { desc = A.Name v; _ }, _) when v = Dynamic.unbound_name -> ()
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
             | _ -> ()) u.parsed.body;
         Hashtbl.replace assigned_at u.cname t;
@@ -2812,7 +2814,7 @@ let forget_sources () =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
-  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Hashtbl.reset Dynamic.unordered; Hashtbl.reset Decl.replaced_names;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; Hashtbl.reset Types.hinted_sites;
@@ -2827,6 +2829,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Decl.found_replaced () -> go true
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
@@ -3030,7 +3033,7 @@ and load_program_once ~again ~project source : program =
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
-    Anys.start_run ();
+    Anys.start_run (); Types.attribute_stores := [];
     Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
@@ -3128,6 +3131,7 @@ and load_program_once ~again ~project source : program =
   Hold.program p;
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
   Anys.finish_run ();
+  if Decl.found_replaced () then raise Class_consts.Load_again;
   enter_mod root_m.mod_name;
   p
 

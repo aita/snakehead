@@ -111,9 +111,7 @@ void main()
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     static constinit const snakehead::dyn::Site site_clear_3{"clear"};
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(22);
     snakehead::Any d2 = snakehead::dyn::unbound();
-    SNK_CHECK(22);
     // L22: d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1): 1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -352,8 +350,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_dict_probes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_dict_probes::LOG = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     ::snk::dynamic_dict_probes::main();

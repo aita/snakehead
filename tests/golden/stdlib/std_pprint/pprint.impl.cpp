@@ -358,7 +358,6 @@ snakehead::str PrettyPrinter::pformat(snakehead::Any object)
     SNK_LIB_FRAME(snakehead::str);
     static constinit const snakehead::dyn::Site site_getvalue_1{"getvalue"};
     snakehead::Any sio = snakehead::dyn::unbound();
-    SNK_CHECK(197);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(object), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -417,11 +416,8 @@ bool PrettyPrinter::isreadable(snakehead::Any object)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(205);
     snakehead::Any readable = snakehead::dyn::unbound();
-    SNK_CHECK(205);
     snakehead::Any recursive = snakehead::dyn::unbound();
-    SNK_CHECK(205);
     // L205: s, readable, recursive = self.format(object, {}, 0, 0)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(object), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, std::tuple<snakehead::Any,
@@ -481,15 +477,10 @@ void PrettyPrinter::_format(snakehead::Any object, snakehead::Any stream, snakeh
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     static constinit const snakehead::dyn::Site site_write_2{"write"};
     snakehead::Any objid = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any rep = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any max_width = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any typ = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any p = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(object), decltype(stream),
               decltype(indent), decltype(allowance), decltype(context), decltype(level),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -753,11 +744,8 @@ void PrettyPrinter::_pprint_dict(snakehead::Any object, snakehead::Any stream,
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     static constinit const snakehead::dyn::Site site_items_2{"items"};
     snakehead::Any write = snakehead::dyn::unbound();
-    SNK_CHECK(230);
     snakehead::Any length = snakehead::dyn::unbound();
-    SNK_CHECK(230);
     snakehead::Any items = snakehead::dyn::unbound();
-    SNK_CHECK(230);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(object), decltype(stream),
               decltype(indent), decltype(allowance), decltype(context), decltype(level),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -920,7 +908,6 @@ void PrettyPrinter::_pprint_tuple(snakehead::Any object, snakehead::Any stream,
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     static constinit const snakehead::dyn::Site site_write_2{"write"};
     snakehead::Any endchar = snakehead::dyn::unbound();
-    SNK_CHECK(251);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(object), decltype(stream),
               decltype(indent), decltype(allowance), decltype(context), decltype(level),
               snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any);
@@ -978,9 +965,7 @@ void PrettyPrinter::_pprint_set(snakehead::Any object, snakehead::Any stream, sn
     static constinit const snakehead::dyn::Site site_name_2{"__name__"};
     static constinit const snakehead::dyn::Site site_write_4{"write"};
     snakehead::Any typ = snakehead::dyn::unbound();
-    SNK_CHECK(258);
     snakehead::Any endchar = snakehead::dyn::unbound();
-    SNK_CHECK(258);
     // L258: if not len(object):
     //           stream.write(repr(object))
     //           return
@@ -1107,33 +1092,19 @@ void PrettyPrinter::_pprint_str(snakehead::Any object, snakehead::Any stream, sn
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     static constinit const snakehead::dyn::Site site_append_3{"append"};
     snakehead::Any write = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any chunks = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any lines = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any max_width1 = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any max_width = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any line = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any rep = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any parts = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any max_width2 = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any current = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any part = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     snakehead::Any candidate = snakehead::dyn::unbound();
-    SNK_CHECK(275);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(object), decltype(stream),
               decltype(indent), decltype(allowance), decltype(context), decltype(level),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1532,21 +1503,13 @@ void PrettyPrinter::_format_dict_items(snakehead::Any items, snakehead::Any stre
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     snakehead::Any write = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any delimnl = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any last_index = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any ent = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any last = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     snakehead::Any rep = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(stream), decltype(indent),
               decltype(allowance), decltype(context), decltype(level), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1691,27 +1654,16 @@ void PrettyPrinter::_format_items(snakehead::Any items, snakehead::Any stream,
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     bool returning = false;
     snakehead::Any write = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any delimnl = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any delim = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any width = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any max_width = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any it = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any next_ent = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any last = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any ent = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any rep = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     snakehead::Any w = snakehead::dyn::unbound();
-    SNK_CHECK(337);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(stream), decltype(indent),
               decltype(allowance), decltype(context), decltype(level), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1944,11 +1896,8 @@ snakehead::Any PrettyPrinter::_repr(snakehead::Any object, snakehead::Any contex
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_copy_1{"copy"};
     snakehead::Any repr = snakehead::dyn::unbound();
-    SNK_CHECK(378);
     snakehead::Any readable = snakehead::dyn::unbound();
-    SNK_CHECK(378);
     snakehead::Any recursive = snakehead::dyn::unbound();
-    SNK_CHECK(378);
     // L378: repr, readable, recursive = self.format(object, context.copy(),
     //                                               self._depth, level)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(object), decltype(context),
@@ -2037,47 +1986,26 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
     static constinit const snakehead::dyn::Site site_join_2{"join"};
     static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     snakehead::Any typ = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any objid = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any readable = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any recursive = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any components = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any append = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any items = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any krepr = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any kreadable = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any krecur = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any vrepr = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any vreadable = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any vrecur = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any format = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any o = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any orepr = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any oreadable = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any orecur = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any rep = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(object), decltype(context),
               decltype(maxlevels), decltype(level), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -2802,7 +2730,6 @@ SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream, snakehead::I
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_pprint_1{"pprint"};
     snakehead::Any printer = snakehead::dyn::unbound();
-    SNK_CHECK(67);
     // L68: printer = PrettyPrinter(
     //          stream=stream, indent=indent, width=width, depth=depth,
     //          compact=compact, sort_dicts=sort_dicts,
@@ -3006,11 +2933,8 @@ snakehead::Any _words(snakehead::Any line)
     static constinit const snakehead::dyn::Site site_isspace_2{"isspace"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any parts = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     snakehead::Any start = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(127);
     SNK_ROOTS(snakehead::ctx(), decltype(line), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, line);
@@ -3155,7 +3079,7 @@ namespace snk::pprint {
 // ../../stdlib/pprint.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::pprint::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::pprint::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/pprint.py's top): it runs once, at the first import of the module (again after one that raised).

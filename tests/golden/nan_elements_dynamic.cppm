@@ -23,6 +23,9 @@ inline snakehead::Any d{};
 inline snakehead::Any s{};
 inline snakehead::Any _dyn_x_6_0{};
 inline bool snk_h_set_Zudyn_x_6_0{};
+inline bool snk_h_set_x{};
+inline bool snk_h_set_d{};
+inline bool snk_h_set_s{};
 
 // L22: def store(x):
 void store(snakehead::Any x);

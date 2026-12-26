@@ -25,10 +25,8 @@ void snk_h_top()
               ::snk::difflib::diff_bytes*);
     ::snk::difflib::snk_h_init();
     snakehead::shadow::safe_point();
-    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"one\012">()),
                                                                                                                           snakehead::box(snakehead::bytes_literal<"two\012">()),
                                                                                                                           snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),

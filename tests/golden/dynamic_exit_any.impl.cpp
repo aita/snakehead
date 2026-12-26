@@ -186,7 +186,6 @@ void go(snakehead::Any m)
     static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
     static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(32);
     snakehead::Any _dyn_with_mgr_32_9 = m;
     SNK_ROOTS(depth_.context(), decltype(m), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any);

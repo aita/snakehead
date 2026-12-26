@@ -62,7 +62,6 @@ void main()
     static constinit const snakehead::dyn::Site site_y_2{"y"};
     static constinit const snakehead::dyn::Site site_init_2{"__init__"};
     snakehead::Any o = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::shadow::ErasedWide,
               const snakehead::Descriptor*, A*, const snakehead::Descriptor*, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any);

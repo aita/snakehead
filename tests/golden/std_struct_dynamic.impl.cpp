@@ -26,13 +26,9 @@ void t0()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(10);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(10);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(10);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(10);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -323,13 +319,9 @@ void t1()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -620,13 +612,9 @@ void t2()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(62);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(62);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(62);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(62);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -917,13 +905,9 @@ void t3()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(88);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(88);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(88);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(88);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -1214,13 +1198,9 @@ void t4()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(114);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(114);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(114);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(114);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -1511,13 +1491,9 @@ void t5()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(140);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(140);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(140);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(140);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -1808,13 +1784,9 @@ void t6()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -2105,13 +2077,9 @@ void t7()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(192);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(192);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(192);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(192);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -2402,13 +2370,9 @@ void t8()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(218);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(218);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(218);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(218);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -2699,13 +2663,9 @@ void t9()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(244);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -2996,13 +2956,9 @@ void t10()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(270);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(270);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(270);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(270);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -3293,13 +3249,9 @@ void t11()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(296);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -3590,13 +3542,9 @@ void t12()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(322);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(322);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(322);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(322);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -3887,13 +3835,9 @@ void t13()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(348);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(348);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(348);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(348);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -4184,13 +4128,9 @@ void t14()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(374);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(374);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(374);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(374);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -4481,13 +4421,9 @@ void t15()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(400);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(400);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(400);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(400);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::bytes, snakehead::Any,
               std::variant<snakehead::bytearray, snakehead::bytes>,
@@ -4805,13 +4741,9 @@ void t16()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -5102,13 +5034,9 @@ void t17()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(452);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(452);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(452);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(452);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -5399,13 +5327,9 @@ void t18()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(478);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(478);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(478);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(478);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -5696,13 +5620,9 @@ void t19()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(504);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(504);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(504);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(504);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -5993,13 +5913,9 @@ void t20()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(530);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(530);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(530);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(530);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -6290,13 +6206,9 @@ void t21()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(556);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(556);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(556);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(556);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -6587,13 +6499,9 @@ void t22()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(582);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(582);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(582);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(582);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,
@@ -6884,13 +6792,9 @@ void t23()
     static constinit const snakehead::dyn::Site site_unpack_1{"unpack"};
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any buf = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::bytes, snakehead::Any, std::variant<snakehead::bytearray,
               snakehead::bytes>, snakehead::tuple_of<snakehead::Any>, ::snk::struct_::Struct*,

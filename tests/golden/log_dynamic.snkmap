@@ -229,29 +229,29 @@ l 210 232
 f 132 240 26 work
 243 34 def main():
 261 35 log.configure(sink=log.Json(Out()))
-287 36 work(1, 0)
-290 37 work(4, 2.5)
-298 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-340 39 try:
-343 40 log.info("x", v=v)
-l 341 363
-367 42 print("TypeError:", e)
-l 364 371
-372 39 try:
-375 43 d = {"n": 1}
-379 44 d["self"] = [d]
-383 45 log.info("a cycle", d=d)
-405 46 f = None
-407 47 for _ in range(200):
-411 48 f = {"f": f}
-415 49 log.info("deep", f=f)
-438 50 x: log.Logger = log.bind(who=P(1))
-448 51 x.warning("bound", more={"a": [P(2)]})
-485 52 log.configure(sink=keep, values={"v": P(9)})
-497 53 x.info("kept", n=1)
-518 54 x.debug("off")
-f 244 539 34 main
-542 5 from snakehead import log
-550 57 main()
-f 543 552 1 <module>
-555 5 from snakehead import log
+283 36 work(1, 0)
+286 37 work(4, 2.5)
+294 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+336 39 try:
+339 40 log.info("x", v=v)
+l 337 359
+363 42 print("TypeError:", e)
+l 360 367
+368 39 try:
+371 43 d = {"n": 1}
+375 44 d["self"] = [d]
+379 45 log.info("a cycle", d=d)
+401 46 f = None
+403 47 for _ in range(200):
+407 48 f = {"f": f}
+411 49 log.info("deep", f=f)
+434 50 x: log.Logger = log.bind(who=P(1))
+444 51 x.warning("bound", more={"a": [P(2)]})
+481 52 log.configure(sink=keep, values={"v": P(9)})
+493 53 x.info("kept", n=1)
+514 54 x.debug("off")
+f 244 535 34 main
+538 5 from snakehead import log
+546 57 main()
+f 539 548 1 <module>
+551 5 from snakehead import log

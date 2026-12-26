@@ -93,9 +93,7 @@ void use(snakehead::Any l, snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(23);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(23);
     // L23: a, b = l
     SNK_ROOTS(depth_.context(), decltype(l), decltype(n), snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
@@ -450,7 +448,6 @@ void nums(snakehead::Any l)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any ys = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     // L52: print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
     SNK_ROOTS(depth_.context(), decltype(l), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

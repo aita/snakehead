@@ -121,33 +121,19 @@ void main()
     static constinit const snakehead::dyn::Site site_x_1{"x"};
     static constinit const snakehead::dyn::Site site_x_2{"x"};
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any ys = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any q = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any r = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any h = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any w = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any bad = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(4);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -454,7 +440,6 @@ void main()
                     SNK_CHECK(45);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* snk_h_v_e_46_8) {
-                    SNK_FRAME(void);
                     snakehead::try_(
                         [&] {
                             snakehead::shadow::root<3>(snk_roots_,
@@ -462,14 +447,9 @@ void main()
                             snakehead::print("TypeError");
                         },
                         snakehead::finally([&] {
-                            SNK_FRAME(void);
-                            // L46: except TypeError as e:
-                            //          print("TypeError")
-                            snakehead::Any tmp_22 = snakehead::dyn::unbound();
-                            SNK_CHECK(46);
-                            snakehead::shadow::root<3>(snk_roots_, e = tmp_22);
+                            snakehead::shadow::root<3>(snk_roots_, e = snakehead::dyn::unbound());
                         }));
-                    SNK_PASS
+                    snakehead::expect_none_left();
                 }));
             SNK_PASS
         }

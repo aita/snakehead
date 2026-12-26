@@ -363,7 +363,6 @@ void Connection::init_(snakehead::str database, double timeout, std::variant<sna
 {
     SNK_LIB_FRAME(void);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(788);
     // L788: self._level: str | None = _level_of(isolation_level)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(database), decltype(cached_statements),
               snakehead::Any);
@@ -441,11 +440,8 @@ Statement_* Connection::_statement_of(snakehead::str sql)
 {
     SNK_LIB_FRAME(Statement_*);
     snakehead::Any kept = snakehead::dyn::unbound();
-    SNK_CHECK(812);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(812);
     snakehead::Any flags = snakehead::dyn::unbound();
-    SNK_CHECK(812);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -526,7 +522,6 @@ void Connection::_give_back(Statement_* statement)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any oldest = snakehead::dyn::unbound();
-    SNK_CHECK(828);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::dict<snakehead::str,
               snakehead::Any>, snakehead::str);
@@ -584,7 +579,6 @@ void Connection::snk_h_set_isolation_level(std::variant<snakehead::str, std::mon
 {
     SNK_LIB_FRAME(void);
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(846);
     // L846: new = _level_of(level)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(level), snakehead::Any,
               std::variant<snakehead::str, std::monostate>);
@@ -676,7 +670,6 @@ SNK_SMALL Cursor* Connection::cursor()
     SNK_LIB_FRAME(Cursor*);
     static constinit const snakehead::dyn::Site site_row_factory_1{"row_factory"};
     snakehead::Any cursor = snakehead::dyn::unbound();
-    SNK_CHECK(874);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, cursor);
@@ -850,7 +843,6 @@ snakehead::Int Connection::setlimit(snakehead::Int category, snakehead::Int limi
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Any old = snakehead::dyn::unbound();
-    SNK_CHECK(938);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(category), decltype(limit), snakehead::Any,
               snakehead::Int, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1016,22 +1008,15 @@ bool Row_ZuZuiter_Zu::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
+        value = snakehead::dyn::unbound();
         // L480: for value in self._data:
-        //           yield value
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        value = tmp_1;
-        // L480: for value in self._data:
-        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                             {snakehead::load(self->_data)}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -1081,7 +1066,6 @@ void Row_ZuZuiter_Zu::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->value);
     snakehead::trace(t, this->_dyn_value_480_8);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -1273,9 +1257,7 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
     static constinit const snakehead::dyn::Site site_isascii_1{"isascii"};
     static constinit const snakehead::dyn::Site site_lower_1{"lower"};
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(484);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(484);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::str, snakehead::Any, snakehead::str, snakehead::str, snakehead::str);
@@ -1521,9 +1503,7 @@ void Cursor::_drop()
 {
     SNK_LIB_FRAME(void);
     snakehead::Any handle = snakehead::dyn::unbound();
-    SNK_CHECK(533);
     snakehead::Any statement = snakehead::dyn::unbound();
-    SNK_CHECK(533);
     if (snakehead::load(_statement) == nullptr) {
         return;
     }
@@ -1574,9 +1554,7 @@ void Cursor::_lock()
 {
     SNK_LIB_FRAME(void);
     snakehead::Any handle = snakehead::dyn::unbound();
-    SNK_CHECK(546);
     snakehead::Any locked = snakehead::dyn::unbound();
-    SNK_CHECK(546);
     handle = snakehead::load(snakehead::load(connection)->_handle);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -1608,7 +1586,6 @@ void Cursor::_bind_one(Statement_* statement, snakehead::Int position, snakehead
 {
     SNK_LIB_FRAME(void);
     snakehead::Any trouble = snakehead::dyn::unbound();
-    SNK_CHECK(556);
     // L556: trouble = _bind(statement.handle, position, value)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), decltype(position),
               decltype(value), snakehead::Any, snakehead::Int, snakehead::Int, snakehead::str);
@@ -1700,15 +1677,10 @@ void Cursor::_bind_all(Statement_* statement, snakehead::Any parameters)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any needed = snakehead::dyn::unbound();
-    SNK_CHECK(570);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(570);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(570);
     snakehead::Any supplied = snakehead::dyn::unbound();
-    SNK_CHECK(570);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(570);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), decltype(parameters),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::Any,
@@ -2003,21 +1975,13 @@ void Cursor::_run_locked(snakehead::str sql, snakehead::Any sets, bool many)
     static constinit const snakehead::dyn::Site site_handle_11{"handle"};
     static constinit const snakehead::dyn::Site site_handle_12{"_handle"};
     snakehead::Any connection = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any statement = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any level = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any row = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any parameters = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any status = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any columns = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql), decltype(sets), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, Statement_*, snakehead::Any,
@@ -2461,9 +2425,7 @@ Cursor* Cursor::executescript(snakehead::str sql_script)
     static constinit const snakehead::dyn::Site site_handle_3{"_handle"};
     static constinit const snakehead::dyn::Site site_handle_4{"_handle"};
     snakehead::Any connection = snakehead::dyn::unbound();
-    SNK_CHECK(665);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(665);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sql_script), snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2550,15 +2512,10 @@ std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> Cursor::_raw()
     static constinit const snakehead::dyn::Site site_handle_1{"handle"};
     static constinit const snakehead::dyn::Site site_is_dml_1{"is_dml"};
     snakehead::Any statement = snakehead::dyn::unbound();
-    SNK_CHECK(682);
     snakehead::Any handle = snakehead::dyn::unbound();
-    SNK_CHECK(682);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(682);
     snakehead::Any status = snakehead::dyn::unbound();
-    SNK_CHECK(682);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(682);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2671,7 +2628,6 @@ snakehead::Any Cursor::_given(snakehead::tuple_of<snakehead::Any> row)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any factory = snakehead::dyn::unbound();
-    SNK_CHECK(707);
     factory = snakehead::load(row_factory);
     // L709: return row if factory is None else factory(self, row)
     snakehead::Any value_1;
@@ -2723,7 +2679,6 @@ snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, s
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
     snakehead::Any left = snakehead::dyn::unbound();
-    SNK_CHECK(717);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size), snakehead::Any,
               snakehead::list<snakehead::Any>, std::variant<snakehead::tuple_of<snakehead::Any>,
               std::monostate>);
@@ -3151,7 +3106,6 @@ Error* _error_of(snakehead::Int code, snakehead::str message)
 {
     SNK_LIB_FRAME(Error*);
     snakehead::Any primary = snakehead::dyn::unbound();
-    SNK_CHECK(409);
     SNK_ROOTS(snakehead::ctx(), decltype(code), decltype(message), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, code);
     snakehead::shadow::root<1>(snk_roots_, message);
@@ -3209,9 +3163,7 @@ void _check(snakehead::Any reply)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any failure = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     snakehead::Any code = snakehead::dyn::unbound();
-    SNK_CHECK(426);
     // L427: failure = _failure(reply)
     SNK_ROOTS(snakehead::ctx(), decltype(reply), snakehead::Any, snakehead::Any, snakehead::Int,
               Error*, snakehead::Int);
@@ -3312,7 +3264,6 @@ SNK_SMALL void _run_sql(snakehead::Any connection, snakehead::str sql)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any reply = snakehead::dyn::unbound();
-    SNK_CHECK(449);
     SNK_ROOTS(snakehead::ctx(), decltype(connection), decltype(sql), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, connection);
     snakehead::shadow::root<1>(snk_roots_, sql);
@@ -3343,7 +3294,6 @@ std::variant<snakehead::str, std::monostate> _level_of(std::variant<snakehead::s
 {
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     snakehead::Any upper = snakehead::dyn::unbound();
-    SNK_CHECK(775);
     if (level.index() == 1) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
@@ -3414,10 +3364,10 @@ SNK_SMALL bool complete_statement(snakehead::str statement)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
+    snakehead::store_global(::snk::sqlite3::snk_u_ZuZuall_Zu,
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Any>, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::Int);
-    snakehead::store_global(::snk::sqlite3::snk_u_ZuZuall_Zu,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
     snakehead::store_global(::snk::sqlite3::sqlite_version,
                             snakehead::stored_global<snakehead::str>(snakehead::sqlite3::version()));
     // L326: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])

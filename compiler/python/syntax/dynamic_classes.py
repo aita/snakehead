@@ -97,6 +97,20 @@ def class_attr(cname: str, name: str) -> str:
     return made(CLASS_ATTR, [cname, name])
 
 
+def class_scope(x: Expr) -> list[Loc]:
+    """The places of the names that a value in a class body reads in the class's own scope: not those in a function, nor
+    in a comprehension but in what its first `for` goes over, which see the module's."""
+    match x.e:
+        case Name():
+            return [x.loc]
+        case Lambda(a, _):
+            return [l for d in a.defaults + [d for d in a.kw_defaults if d is not None] for l in class_scope(d)]
+        case ListComp(_, gs) | SetComp(_, gs) | GeneratorExp(_, gs) | DictComp(_, _, gs):
+            return class_scope(gs[0].iter) if len(gs) > 0 else []
+        case _:
+            return [l for y in children(x) for l in class_scope(y)]
+
+
 class At:
     """Makes the nodes of one place."""
 
@@ -407,6 +421,7 @@ class EnumClass:
     def __init__(self, name: str, has_init: bool) -> None:
         self.name = name
         self.has_init = has_init
+        self.scope: list[Loc] = []
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -465,7 +480,7 @@ class EnumClass:
     def value(self, x: Expr) -> Expr:
         m = At(x.loc)
         match x.e:
-            case Name(n) if n in self.seen:  # a member named in the body: its value
+            case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
                 return m.attribute(m.name(class_attr(self.name, n)), "_value_")
             case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
                 return m.call(m.attribute(m.name(self.name), "_auto_"), [m.name(class_attr(self.name, MEMBERS))])
@@ -473,6 +488,7 @@ class EnumClass:
                 return x
 
     def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
+        self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
         if n in self.seen:
             what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"

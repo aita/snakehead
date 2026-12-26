@@ -31,7 +31,6 @@ void f(snakehead::Any v)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any e = snakehead::dyn::unbound();
-    SNK_CHECK(7);
     SNK_ROOTS(depth_.context(), decltype(v), snakehead::Any, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);

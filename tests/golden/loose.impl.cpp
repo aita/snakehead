@@ -27,7 +27,6 @@ void use(snakehead::Any cm, snakehead::Any fail)
     static constinit const snakehead::dyn::Site site_exit_1{"__exit__"};
     static constinit const snakehead::dyn::Site site_exit_2{"__exit__"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any _dyn_with_mgr_8_9 = cm;
     SNK_ROOTS(depth_.context(), decltype(fail), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any);
@@ -215,19 +214,12 @@ void reads(snakehead::Any o)
     static constinit const snakehead::dyn::Site site_xs_7{"xs"};
     static constinit const snakehead::dyn::Site site_ys_4{"ys"};
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any ys = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any zs = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(24);
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

@@ -110,7 +110,9 @@ inline snakehead::Any snk_u_Zudyncls_NZd_Zufields{};
 inline snakehead::Any ps{};
 inline snakehead::Any _dyn_C_23_0{};
 inline bool snk_h_set_Zudyn_C_23_0{};
+inline bool snk_h_set_C{};
 inline V* v{};
+inline bool snk_h_set_v{};
 inline double nan{};
 
 // L18: def f(v, C):

@@ -132,9 +132,7 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
     static constinit const snakehead::dyn::Site site_iterencode_2{"iterencode"};
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     snakehead::Any iterable = snakehead::dyn::unbound();
-    SNK_CHECK(130);
     snakehead::Any chunk = snakehead::dyn::unbound();
-    SNK_CHECK(130);
     SNK_ROOTS(snakehead::ctx(), decltype(obj), decltype(fp), decltype(cls), decltype(indent),
               decltype(separators), decltype(default_), decltype(kw), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -480,11 +478,11 @@ void snk_h_top()
     ::snk::json::decoder::snk_h_init();
     SNK_CHECK(112);
     ::snk::json::encoder::snk_h_init();
-    ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("2.0.9")));
     ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("Bob Ippolito <bob@redivi.com>")));
     // L123: _default_encoder = JSONEncoder()

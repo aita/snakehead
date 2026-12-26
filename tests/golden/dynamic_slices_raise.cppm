@@ -50,8 +50,10 @@ inline snakehead::Any f{};
 inline snakehead::Any v{};
 inline snakehead::Any _dyn_f_53_0{};
 inline bool snk_h_set_Zudyn_f_53_0{};
+inline bool snk_h_set_f{};
 inline snakehead::Any _dyn_v_54_4{};
 inline bool snk_h_set_Zudyn_v_54_4{};
+inline bool snk_h_set_v{};
 
 // L6: def g():
 // A generator: a state machine on the heap; `state` says where next() resumes.

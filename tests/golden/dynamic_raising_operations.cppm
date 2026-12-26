@@ -77,6 +77,8 @@ inline snakehead::Any _dyn_n_80_0{};
 inline snakehead::Any _dyn_g_80_0{};
 inline bool snk_h_set_Zudyn_n_80_0{};
 inline bool snk_h_set_Zudyn_g_80_0{};
+inline bool snk_h_set_n{};
+inline bool snk_h_set_g{};
 inline snakehead::Any _dyn_n_81_0{};
 inline snakehead::Any _dyn_g_81_0{};
 inline bool snk_h_set_Zudyn_n_81_0{};

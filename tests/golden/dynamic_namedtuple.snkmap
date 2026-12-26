@@ -79,8 +79,8 @@ f 494 504 54 <lambda>
 540 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 f 510 542 43 main
 545 0 
-554 15 class M(NamedTuple):
-557 26 class Q(NamedTuple):
-559 57 main()
-f 546 561 1 <module>
-564 0 
+552 15 class M(NamedTuple):
+555 26 class Q(NamedTuple):
+557 57 main()
+f 546 559 1 <module>
+562 0 

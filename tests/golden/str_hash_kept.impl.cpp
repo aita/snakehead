@@ -177,7 +177,6 @@ void main()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_get_1{"get"};
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(29);
     snakehead::str s = "alphabet";
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

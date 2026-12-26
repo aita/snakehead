@@ -233,8 +233,11 @@ inline snakehead::Int DEBUG{};
 inline snakehead::Int NOTSET{};
 inline snakehead::Any snk_h_default_HandlerZd_ZuZuinit_ZuZd_level{};
 inline snakehead::Any snk_h_default_LoggerZd_ZuZuinit_ZuZd_level{};
+inline bool snk_h_set_root{};
 inline snakehead::dict<snakehead::str, snakehead::Any> _loggers = snakehead::dict<snakehead::str, snakehead::Any>::of_object(nullptr);
+inline bool snk_h_set_Zuloggers{};
 inline snakehead::Int snk_h_default_disableZd_level{};
+inline bool snk_h_set_Zddefault_disableZd_level{};
 
 // L46: def getLevelName(level: Any) -> Any:
 // Return the textual representation of logging level 'level' (or the level of a name).
