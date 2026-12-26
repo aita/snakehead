@@ -52,7 +52,7 @@ Random._choices_of_range: may raise ValueError, ZeroDivisionError, OverflowError
 Random.uniform: may raise IndexError; may allocate: line 401 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.triangular: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 405 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.normalvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 422 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
-Random.gauss: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 435 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
+Random.gauss: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 436 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.lognormvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 443 calls Random.normalvariate, which calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.expovariate: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate: line 447 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.vonmisesvariate: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 453 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
@@ -65,7 +65,7 @@ _Shared._start: noraise; noalloc
 _Shared.seed: noraise; may allocate: line 615 makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared._next: noraise; may allocate: line 619 makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Shared.random: noraise; noalloc
-$init: may raise ValueError, IndexError; may allocate: line 624 allocates a _Shared object (its field _gauss_next is a float | None)
+$init: may raise ValueError, IndexError; may allocate: line 624 allocates a _Shared object (it escapes: stored in a module variable at line 624)
 [../../stdlib/zlib.py]
 _failure: may raise Exception; may allocate: line 44 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _message: may raise Exception; noalloc
@@ -109,13 +109,13 @@ adler32: noraise; may allocate: line 451 makes an int that has no range (`_adler
 $init: noraise; may allocate: line 127 allocates a str
 [std_zlib.py]
 noise: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate: line 35 allocates a list
-round_trips: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 39 allocates a Random object (its field _gauss_next is a float | None)
-pieces: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 55 allocates a Random object (its field _gauss_next is a float | None)
+round_trips: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 39 calls Random.__init__, which allocates a list (line 107)
+pieces: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 55 calls Random.__init__, which allocates a list (line 107)
 outcome: may raise OverflowError, ValueError, Exception, MemoryError; may allocate: line 87 calls decompress, which allocates bytes (line 380)
-damaged: may raise OverflowError, ValueError, Exception, MemoryError, TypeError, IndexError, ZeroDivisionError; may allocate: line 93 allocates a Random object (its field _gauss_next is a float | None)
+damaged: may raise OverflowError, ValueError, Exception, MemoryError, TypeError, IndexError, ZeroDivisionError; may allocate: line 93 calls Random.__init__, which allocates a list (line 107)
 objects: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 108 calls decompressobj, which allocates a stream (line 427)
 errors: may raise Exception, MemoryError; may allocate: line 161 calls compress, which allocates bytes (line 362)
-checksums: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate: line 200 allocates a Random object (its field _gauss_next is a float | None)
+checksums: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate: line 200 calls Random.__init__, which allocates a list (line 107)
 many: may raise OverflowError, Exception, error, ValueError, MemoryError; may allocate: line 214 calls compressobj, which allocates a stream (line 412)
-$init: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 4 calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 624)
-$start: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 4 calls $init, which calls $init, which allocates a _Shared object (its field _gauss_next is a float | None) (line 624)
+$init: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 4 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 624) (line 624)
+$start: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, Exception, error, MemoryError; may allocate: line 4 calls $init, which calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 624) (line 624)

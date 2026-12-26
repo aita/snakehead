@@ -367,6 +367,7 @@ let rec error_value (t : ty) : C.expr option =
 (* -- literals --------------------------------------------------------------------- *)
 
 let c_string s =
+  let s = Syntax.Own_member.written s in
   let b = Buffer.create (String.length s + 2) in
   Buffer.add_char b '"';
   (* a lone surrogate's 3 bytes (ED A0..BF xx, which a str may hold) as octal escapes: raw, they
@@ -391,6 +392,7 @@ let c_string s =
 (* A str literal of one character as a char32_t ('(' is U'('), or none: what s[i] == "(" compares
    the code point at i with (snakehead::str::code_at). *)
 let code_point_literal s =
+  let s = Syntax.Own_member.written s in
   let n = String.length s in
   if n = 0 then None
   else begin
@@ -411,6 +413,7 @@ let code_point_literal s =
 
 (* A literal with a NUL inside, which a C string literal would end at: UTF-8 with its length. *)
 let text_with_nul s =
+  let s = Syntax.Own_member.written s in
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 

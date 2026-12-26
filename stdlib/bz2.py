@@ -87,19 +87,19 @@ class BZ2File(CompressedFile):
         super().__init__(underlying(filename, (mode[:1] or "r") + "b"), not isinstance(filename, _BinaryBase))
         self._compressor: BZ2Compressor | None = None
         if mode in ("", "r", "rb"):
-            self._reader = DecompressReader(self._fp, _Bz2Decoder())
+            self._snk_reader = DecompressReader(self._fp, _Bz2Decoder())
         else:
             self._compressor = BZ2Compressor(compresslevel)
-            self._finish_when_dropped()
+            self._snk_finish_when_dropped()
 
     def __enter__(self) -> "BZ2File":
         self._check_closed()
         return self
 
-    def _packed(self, data: bytes) -> bytes:
+    def _snk_packed(self, data: bytes) -> bytes:
         return b"" if self._compressor is None else self._compressor.compress(data)
 
-    def _rest(self) -> bytes:
+    def _snk_rest(self) -> bytes:
         return b"" if self._compressor is None else self._compressor.flush()
 
     def readline(self, size: int | None = -1) -> bytes:

@@ -139,6 +139,12 @@ PROGRAMS = [
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
+    ("own_private_names", "tests/corpus/own_private_names.py", "tests/corpus/own_private_names.py", []),
+    ("own_private_names_dynamic", "tests/corpus/own_private_names_dynamic.py", "tests/corpus/own_private_names_dynamic.py", []),
+    ("own_private_names_threads", "tests/corpus/own_private_names_threads.py", "tests/corpus/own_private_names_threads.py", []),
+    ("own_private_places", "tests/corpus/own_private_places.py", "tests/corpus/own_private_places.py", []),
+    ("own_private_places_dynamic", "tests/corpus/own_private_places_dynamic.py", "tests/corpus/own_private_places_dynamic.py", []),
+    ("stored_names_std", "tests/corpus/stored_names_std.py", "tests/corpus/stored_names_std.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -456,6 +462,8 @@ PROGRAMS += [
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
     ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
+    ("ownnames", "tests/modules/ownnames/ownnames.py", "tests/modules/ownnames/ownnames.py", []),
+    ("typeis", "tests/modules/typeis/typeis.py", "tests/modules/typeis/typeis.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):

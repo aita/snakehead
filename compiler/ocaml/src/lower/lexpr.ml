@@ -2526,7 +2526,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
-         C.Call (mark target, List.tl cargs))
+         if is_protocol m.mcls && is_property m then
+           (* a Protocol's property: the class's property or its field (Protocol_cpp) *)
+           C.Call (mark (C.Id (qualify m.mcls.cmod (Protocol_cpp.property_fn m.mcls m))), [ cr ])
+         else C.Call (mark target, List.tl cargs))
     | Super ({ mhost = Some x; _ } as m) ->
       let r, cr = Option.get recv in
       host_method_call ~super:true m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)

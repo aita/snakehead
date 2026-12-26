@@ -312,8 +312,8 @@ export namespace snk::sqlite3 {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _data{};
-    list<str> _names{};
+    Any _snk_data{};
+    list<str> _snk_names{};
     Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
@@ -348,26 +348,26 @@ struct Cursor : Object {
     Optional<Int> lastrowid{};
     Optional<tuple_of<Any>> description{};
     Any row_factory{};
-    py::member<Statement_> _statement{};
-    bool _closed{};
-    bool _locked{};
+    py::member<Statement_> _snk_statement{};
+    bool _snk_closed{};
+    bool _snk_locked{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Connection* connection);
 
-    void _check();
+    void _snk_check();
 
-    void _drop();
+    void _snk_drop();
 
-    void _lock();
+    void _snk_lock();
 
-    void _bind_one(Statement_* statement, Int position, Any value);
+    void _snk_bind_one(Statement_* statement, Int position, Any value);
 
-    void _bind_all(Statement_* statement, Any parameters);
+    void _snk_bind_all(Statement_* statement, Any parameters);
 
-    void _run(str sql, Any sets, bool many);
+    void _snk_run(str sql, Any sets, bool many);
 
-    void _run_locked(str sql, Any sets, bool many);
+    void _snk_run_locked(str sql, Any sets, bool many);
 
     SNK_SMALL Cursor* execute(str sql, Any parameters);
 
@@ -375,9 +375,9 @@ struct Cursor : Object {
 
     Cursor* executescript(str sql_script);
 
-    Optional<tuple_of<Any>> _raw();
+    Optional<tuple_of<Any>> _snk_raw();
 
-    SNK_SMALL Any _given(tuple_of<Any> row);
+    SNK_SMALL Any _snk_given(tuple_of<Any> row);
 
     Any fetchone();
 
@@ -403,14 +403,14 @@ struct Cursor : Object {
 struct Connection : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<str> _level{};
-    bool _same_thread{};
-    Int _thread{};
-    dict<str, Any> _cache{};
-    Int _cache_size{};
+    Optional<str> _snk_level{};
+    bool _snk_same_thread{};
+    Int _snk_thread{};
+    dict<str, Any> _snk_cache{};
+    Int _snk_cache_size{};
     Any row_factory{};
-    Any _handle{};
-    bool _is_open{};
+    Any _snk_handle{};
+    bool _snk_is_open{};
     Any dyn_attrs_{};
 
     // L786: def __init__(self, database: str, *, timeout: float = 5.0, isolation_level: str | None
@@ -420,17 +420,17 @@ struct Connection : Object {
             Optional<str> isolation_level = Optional<str>{py::some, ""},
             bool check_same_thread = true, Int cached_statements = 128, bool uri = false);
 
-    // L801: def _check_thread(self) -> None:
-    void _check_thread();
+    // L801: def _snk_check_thread(self) -> None:
+    void _snk_check_thread();
 
-    // L807: def _check_open(self) -> None:
-    void _check_open();
+    // L807: def _snk_check_open(self) -> None:
+    void _snk_check_open();
 
-    // L811: def _statement_of(self, sql: str) -> _Statement:
-    Statement_* _statement_of(str sql);
+    // L811: def _snk_statement_of(self, sql: str) -> _Statement:
+    Statement_* _snk_statement_of(str sql);
 
-    // L827: def _give_back(self, statement: _Statement) -> None:
-    void _give_back(Statement_* statement);
+    // L827: def _snk_give_back(self, statement: _Statement) -> None:
+    void _snk_give_back(Statement_* statement);
 
     // L840: def isolation_level(self) -> str | None:
     SNK_SMALL Optional<str> isolation_level();
@@ -566,8 +566,8 @@ struct Cursor_ZuZuiter_Zu final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = false;
     Cursor* self = nullptr;
     Optional<tuple_of<Any>> row;
-    Optional<tuple_of<Any>> _raw_1;
-    Any _given_1;
+    Optional<tuple_of<Any>> _snk_raw_1;
+    Any _snk_given_1;
 
     explicit Cursor_ZuZuiter_Zu(Cursor* self);
 
@@ -907,17 +907,18 @@ inline const bool snk_dyn_Statement_p_registered_ = py::dyn::register_class(&snk
 
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Row_fields_[] = {
-    py::dyn::any_field("_data", [](Object* o) -> Any* { return &static_cast<Row*>(o)->_data; }),
-    {"_names",
-        [](Object* o) -> Any { return py::dyn::box_list(py::load(static_cast<Row*>(o)->_names),
+    py::dyn::any_field("_snk_data",
+        [](Object* o) -> Any* { return &static_cast<Row*>(o)->_snk_data; }),
+    {"_snk_names",
+        [](Object* o) -> Any { return py::dyn::box_list(py::load(static_cast<Row*>(o)->_snk_names),
         "list[str]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; py::store(static_cast<Row*>(o)->_names,
+        if (py::raised()) return; py::store(static_cast<Row*>(o)->_snk_names,
         py::stored<list<str>>(o, x)); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<Row*>(o)->_names, set, fill); }},
+         return py::dyn::field_list(o, static_cast<Row*>(o)->_snk_names, set, fill); }},
 };
 inline const py::dyn::Param snk_dyn_Row_params0_[] = {{"cursor", 1, false}, {"data", 1, false}};
 inline const py::dyn::Param snk_dyn_Row_params4_[] = {{"key", 1, false}};
@@ -987,17 +988,19 @@ inline const py::dyn::Field snk_dyn_Cursor_fields_[] = {
         py::stored<Optional<tuple_of<Any>>>(o, x)); }},
     py::dyn::any_field("row_factory",
         [](Object* o) -> Any* { return &static_cast<Cursor*>(o)->row_factory; }),
-    {"_statement",
+    {"_snk_statement",
         [](Object* o) -> Any { return py::box(
-        static_cast<Statement_*>(py::load(static_cast<Cursor*>(o)->_statement))); },
+        static_cast<Statement_*>(py::load(static_cast<Cursor*>(o)->_snk_statement))); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Statement_>(v, true);
-        if (py::raised()) return; py::store(static_cast<Cursor*>(o)->_statement, x); }},
-    {"_closed", [](Object* o) -> Any { return py::box(py::load(static_cast<Cursor*>(o)->_closed));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
-        if (py::raised()) return; py::store(static_cast<Cursor*>(o)->_closed, x); }, true},
-    {"_locked", [](Object* o) -> Any { return py::box(py::load(static_cast<Cursor*>(o)->_locked));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
-        if (py::raised()) return; py::store(static_cast<Cursor*>(o)->_locked, x); }, true},
+        if (py::raised()) return; py::store(static_cast<Cursor*>(o)->_snk_statement, x); }},
+    {"_snk_closed",
+        [](Object* o) -> Any { return py::box(py::load(static_cast<Cursor*>(o)->_snk_closed)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::store(static_cast<Cursor*>(o)->_snk_closed, x); }, true},
+    {"_snk_locked",
+        [](Object* o) -> Any { return py::box(py::load(static_cast<Cursor*>(o)->_snk_locked)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::store(static_cast<Cursor*>(o)->_snk_locked, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Cursor_params0_[] = {{"connection", 1, false}};
 inline const py::dyn::Param snk_dyn_Cursor_params4_[] =
@@ -1022,34 +1025,34 @@ inline const py::dyn::Method snk_dyn_Cursor_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Connection>(a[0], false);
         if (py::raised()) return Any(); static_cast<Cursor*>(o)->init_(a0_); return Any(); }},
-    {"_check", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_check();
+    {"_snk_check", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_snk_check();
         return Any(); }},
-    {"_drop", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_drop();
+    {"_snk_drop", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_snk_drop();
         return Any(); }},
-    {"_lock", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_lock();
+    {"_snk_lock", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cursor*>(o)->_snk_lock();
         return Any(); }},
-    {"_bind_one", snk_dyn_Cursor_params4_, 3,
+    {"_snk_bind_one", snk_dyn_Cursor_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Statement_>(a[0], false);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        static_cast<Cursor*>(o)->_bind_one(a0_, a1_, a[2]); return Any(); }},
-    {"_bind_all", snk_dyn_Cursor_params5_, 2,
+        static_cast<Cursor*>(o)->_snk_bind_one(a0_, a1_, a[2]); return Any(); }},
+    {"_snk_bind_all", snk_dyn_Cursor_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Statement_>(a[0], false);
-        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_bind_all(a0_, a[1]); return Any();
-        }},
-    {"_run", snk_dyn_Cursor_params6_, 3,
+        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_snk_bind_all(a0_, a[1]);
+        return Any(); }},
+    {"_snk_run", snk_dyn_Cursor_params6_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a2_ = py::dyn::to_bool(a[2]);
-        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_run(a0_, a[1], a2_); return Any();
-        }},
-    {"_run_locked", snk_dyn_Cursor_params7_, 3,
+        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_snk_run(a0_, a[1], a2_);
+        return Any(); }},
+    {"_snk_run_locked", snk_dyn_Cursor_params7_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a2_ = py::dyn::to_bool(a[2]);
-        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_run_locked(a0_, a[1], a2_);
+        if (py::raised()) return Any(); static_cast<Cursor*>(o)->_snk_run_locked(a0_, a[1], a2_);
         return Any(); }},
     {"execute", snk_dyn_Cursor_params8_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1066,13 +1069,13 @@ inline const py::dyn::Method snk_dyn_Cursor_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Cursor*>(o)->executescript(a0_)); }},
-    {"_raw", nullptr, 0,
+    {"_snk_raw", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Cursor*>(o)->_raw()); }},
-    {"_given", snk_dyn_Cursor_params12_, 1,
+         return py::dyn::boxed(static_cast<Cursor*>(o)->_snk_raw()); }},
+    {"_snk_given", snk_dyn_Cursor_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        return static_cast<Cursor*>(o)->_given(a0_); }},
+        return static_cast<Cursor*>(o)->_snk_given(a0_); }},
     {"fetchone", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Cursor*>(o)->fetchone(); }},
@@ -1117,37 +1120,40 @@ inline const bool snk_dyn_Cursor_registered_ = py::dyn::register_class(&snk_dyn_
 
 // the names of class Connection for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Connection_fields_[] = {
-    {"_level",
-        [](Object* o) -> Any { return py::dyn::boxed(py::load(static_cast<Connection*>(o)->_level));
-        },
+    {"_snk_level",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        py::load(static_cast<Connection*>(o)->_snk_level)); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
-        py::store(static_cast<Connection*>(o)->_level, py::stored<Optional<str>>(o, x)); }, true},
-    {"_same_thread",
-        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_same_thread));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
-        if (py::raised()) return; py::store(static_cast<Connection*>(o)->_same_thread, x); }, true},
-    {"_thread",
-        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_thread)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<Connection*>(o)->_thread, py::stored<Int>(o, x)); }, true},
-    {"_cache", [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_cache));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v);
-        if (py::raised()) return; py::store(static_cast<Connection*>(o)->_cache,
-        py::stored<dict<str, Any>>(o, x)); }},
-    {"_cache_size",
-        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_cache_size));
+        py::store(static_cast<Connection*>(o)->_snk_level, py::stored<Optional<str>>(o, x)); },
+        true},
+    {"_snk_same_thread",
+        [](Object* o) -> Any { return py::box(
+        py::load(static_cast<Connection*>(o)->_snk_same_thread)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::store(static_cast<Connection*>(o)->_snk_same_thread, x); }, true},
+    {"_snk_thread",
+        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_snk_thread));
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
-        if (py::raised()) return; py::store(static_cast<Connection*>(o)->_cache_size,
+        if (py::raised()) return; py::store(static_cast<Connection*>(o)->_snk_thread,
         py::stored<Int>(o, x)); }, true},
+    {"_snk_cache",
+        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_snk_cache)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        py::store(static_cast<Connection*>(o)->_snk_cache, py::stored<dict<str, Any>>(o, x)); }},
+    {"_snk_cache_size",
+        [](Object* o) -> Any { return py::box(
+        py::load(static_cast<Connection*>(o)->_snk_cache_size)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Connection*>(o)->_snk_cache_size, py::stored<Int>(o, x)); }, true},
     py::dyn::any_field("row_factory",
         [](Object* o) -> Any* { return &static_cast<Connection*>(o)->row_factory; }),
-    py::dyn::any_field("_handle",
-        [](Object* o) -> Any* { return &static_cast<Connection*>(o)->_handle; }),
-    {"_is_open",
-        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_is_open)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        py::store(static_cast<Connection*>(o)->_is_open, x); }, true},
+    py::dyn::any_field("_snk_handle",
+        [](Object* o) -> Any* { return &static_cast<Connection*>(o)->_snk_handle; }),
+    {"_snk_is_open",
+        [](Object* o) -> Any { return py::box(py::load(static_cast<Connection*>(o)->_snk_is_open));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; py::store(static_cast<Connection*>(o)->_snk_is_open, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Connection_params0_[] =
         {{"database", 0, false}, {"timeout", 2, true}, {"isolation_level", 2, true},
@@ -1178,21 +1184,21 @@ inline const py::dyn::Method snk_dyn_Connection_methods_[] = {
         const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[5])); if (py::raised()) return Any();
         static_cast<Connection*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
-    {"_check_thread", nullptr, 0,
+    {"_snk_check_thread", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Connection*>(o)->_check_thread(); return Any(); }},
-    {"_check_open", nullptr, 0,
+         static_cast<Connection*>(o)->_snk_check_thread(); return Any(); }},
+    {"_snk_check_open", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Connection*>(o)->_check_open(); return Any(); }},
-    {"_statement_of", snk_dyn_Connection_params3_, 1,
+         static_cast<Connection*>(o)->_snk_check_open(); return Any(); }},
+    {"_snk_statement_of", snk_dyn_Connection_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Connection*>(o)->_statement_of(a0_)); }},
-    {"_give_back", snk_dyn_Connection_params4_, 1,
+        return py::box(static_cast<Connection*>(o)->_snk_statement_of(a0_)); }},
+    {"_snk_give_back", snk_dyn_Connection_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Statement_>(a[0], false);
-        if (py::raised()) return Any(); static_cast<Connection*>(o)->_give_back(a0_); return Any();
-        }},
+        if (py::raised()) return Any(); static_cast<Connection*>(o)->_snk_give_back(a0_);
+        return Any(); }},
     {"cursor", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Connection*>(o)->cursor()); }},
