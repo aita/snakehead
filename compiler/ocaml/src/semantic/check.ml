@@ -11319,7 +11319,7 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
     let waits_for_none = function
       | Implicit.Pending k -> not (List.exists (fun (i : Implicit.inst) -> i.key = k) !Implicit.stack)   (* (it failed) *)
       | _ -> false in
-    let rec attempt k =
+    let rec attempt ?before k =
     try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _ | Implicit.Settled | Implicit.Unfilled _) as ex
       when (match ex with Implicit.Pending _ -> waits_for_none ex | Implicit.Unfilled _ -> !Implicit.last_chance | _ -> true) ->
       (match ex with Implicit.Unfilled (_, _, f) -> Syntax.Diag.file := f | _ -> ());
@@ -11327,11 +11327,15 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
       let l, msg = match ex with Syntax.Diag.Error (l, m) | Implicit.Unfilled (l, m, _) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
       let where, at = if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then (!Syntax.Diag.file, l) else (file, st.sloc) in
       if not !Implicit.active && !Anys.next_form ~file:where (A.written at) then Anys.forms_moved := true;
-      match if k < 8 then Anys.in_run ~again:(k > 0) where at msg else None with
-      | Some keys -> Syntax.Diag.file := file; List.iter (take_any fs st.sloc) keys; attempt (k + 1)
+      (* (the same once more, of names that this run cannot know as Anys yet, another function's result: the next
+         run tells whether they were enough) *)
+      let same = before = Some (where, at, msg) in
+      let msg' = if same then Anys.cascade else msg in
+      match if k < 8 && not same then Anys.in_run ~again:(k > 0) where at msg else None with
+      | Some keys -> Syntax.Diag.file := file; List.iter (take_any fs st.sloc) keys; attempt ~before:(where, at, msg) (k + 1)
       | None ->
-      if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then Anys.fail !Syntax.Diag.file l msg
-      else Anys.fail file st.sloc msg;
+      if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then Anys.fail !Syntax.Diag.file l msg'
+      else Anys.fail file st.sloc msg';
       Syntax.Diag.file := file;
       let at_top = match !top_scope with Some t -> t == fs | None -> false in
       List.iter (fun n -> if lookup_local fs n = None then begin
