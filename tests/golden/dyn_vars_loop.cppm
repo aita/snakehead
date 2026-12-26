@@ -5,6 +5,8 @@
 // does not read like the Python.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -12,149 +14,263 @@ export module dyn_vars_loop;
 
 import snakehead;
 
+namespace snk::dyn_vars_loop {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::dict, py::str;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "a\000xs\000late\000shown\000x\000y\000";
+
+}  // namespace snk::dyn_vars_loop
+
 export namespace snk::dyn_vars_loop {
 
 // L6: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L7: def __init__(self, **kw):
-    void init_(snakehead::dict<snakehead::str, snakehead::Any> _dyn_kw);
+    void init_(dict<str, Any> _dyn_kw);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
+// N's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable N_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L12: class M:
-struct M : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any a{};
-    snakehead::Any xs{};
-    snakehead::Any dyn_attrs_{};
+struct M : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any a{};
+    Any xs{};
+    Any dyn_attrs_{};
 
     // L15: def __init__(self):
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
+// M's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType M_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member M_members_[] =
+        {{0, py::MemberKind::Field, 1038, &M_types_[0],
+        static_cast<std::uint32_t>(offsetof(M, a) - py::object_offset_of<M>), 0, 0, 0, 0, nullptr},
+        {2, py::MemberKind::Field, 1038, &M_types_[1],
+        static_cast<std::uint32_t>(offsetof(M, xs) - py::object_offset_of<M>), 0, 0, 0, 0,
+        nullptr}};
+inline constexpr std::uint16_t M_by_name_[] = {0, 1};
+inline constexpr py::MemberRef M_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable M_table_{reflect_pool_, M_members_, M_by_name_, 2, nullptr, nullptr,
+        nullptr, 0, M_vars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L20: class K(M):
 struct K : M {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any late{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any late{};
 
     // L21: def __init__(self):
     SNK_SMALL void init_();
 
     // L25: def shown(self):
-    snakehead::Any shown();
+    Any shown();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
+// K's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType K_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member K_members_[] =
+        {{5, py::MemberKind::Field, 1038, &K_types_[0],
+        static_cast<std::uint32_t>(offsetof(K, late) - py::object_offset_of<K>), 0, 0, 0, 0,
+        nullptr}, {10, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t K_by_name_[] = {0, 1};
+inline constexpr py::MemberRef K_vars_[] = {{0, 0}, {0, 1}, {1, 0}};
+inline constexpr py::TypeTable K_table_{reflect_pool_, K_members_, K_by_name_, 2, nullptr, nullptr,
+        nullptr, 0, K_vars_, 3, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L29: @dataclass
 // L30: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str y{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y = "y");
+    void init_(Int x, str y = "y");
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
+// P's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType P_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Str, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member P_members_[] =
+        {{16, py::MemberKind::Field, 1039, &P_types_[0],
+        static_cast<std::uint32_t>(offsetof(P, x) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr},
+        {18, py::MemberKind::Field, 1039, &P_types_[1],
+        static_cast<std::uint32_t>(offsetof(P, y) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t P_by_name_[] = {0, 1};
+inline constexpr py::MemberRef P_fields_[] = {{0, 0}, {0, 1}};
+inline constexpr py::MemberRef P_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 2, nullptr, nullptr,
+        P_fields_, 2, P_vars_, 2, 5};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
-inline snakehead::Any snk_u_Zudyncls_MZd_z{};
-inline snakehead::Any n{};
-inline snakehead::Any m{};
-inline snakehead::Any k{};
-inline snakehead::Any name{};
-inline snakehead::Any v{};
-inline snakehead::Any bad{};
-inline snakehead::Any _dyn_name_53_0{};
-inline bool snk_h_set_Zudyn_name_53_0{};
-inline snakehead::Any _dyn_v_55_0{};
-inline bool snk_h_set_Zudyn_v_55_0{};
-inline snakehead::Any _dyn_bad_57_0{};
-inline bool snk_h_set_Zudyn_bad_57_0{};
+inline Any snk_u_Zudyncls_MZd_z{};
+inline Any n{};
+inline Any m{};
+inline Any k{};
+inline bool snk_h_set_k{};
+inline Any name{};
+inline bool snk_h_set_name{};
+inline Any v{};
+inline bool snk_h_set_v{};
+inline Any bad{};
+inline bool snk_h_set_bad{};
 
 // L35: def pairs(o):
-snakehead::Any pairs(snakehead::Any o);
+Any pairs(Any o);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_MZd_z);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, m);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, name);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, _dyn_name_53_0);
-    snakehead::trace(snk_h_tracer, _dyn_v_55_0);
-    snakehead::trace(snk_h_tracer, _dyn_bad_57_0);
+    py::trace(tracer, snk_u_Zudyncls_MZd_z);
+    py::trace(tracer, n);
+    py::trace(tracer, m);
+    py::trace(tracer, k);
+    py::trace(tracer, name);
+    py::trace(tracer, v);
+    py::trace(tracer, bad);
 }
 
 // dyn_vars_loop.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_vars_loop.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_vars_loop.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L0: from dataclasses import dataclass class N:
 void snk_h_start();
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, false}};
-inline const snakehead::dyn::Method snk_dyn_N_methods_[] = {
-    {"__init__", snk_dyn_N_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_dict(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<N*>(o)->init_(a0_); return snakehead::Any(); }},
+inline const py::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::Method snk_dyn_N_methods_[] = {
+    {"__init__", snk_dyn_N_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
+        static_cast<N*>(o)->init_(a0_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_N_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_dict(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<N>(), a0_))); }, "N.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<N>};
-inline const bool snk_dyn_N_registered_ = snakehead::dyn::register_class(&snk_dyn_N_);
+inline const py::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_N_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; },
+        snk_dyn_N_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_dict(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<N>(), a0_))); }, "N.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<N>};
+inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_M_fields_[] = {
-    snakehead::dyn::any_field("a", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->a; }),
-    snakehead::dyn::any_field("xs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->xs; }),
+inline const py::dyn::Field snk_dyn_M_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<M*>(o)->a; }),
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<M*>(o)->xs; }),
 };
-inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<M*>(o)->init_(); return snakehead::Any(); }},
+inline const py::dyn::Method snk_dyn_M_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<M*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_M_attrs_[] = {
-    {"z", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dyn_vars_loop::snk_u_Zudyncls_MZd_z},
+inline const py::dyn::Field snk_dyn_M_attrs_[] = {
+    {"z", [](Object* ) -> Any { return dyn_vars_loop::snk_u_Zudyncls_MZd_z; },
+        [](Object* , const Any& v) { dyn_vars_loop::snk_u_Zudyncls_MZd_z =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dyn_vars_loop::snk_u_Zudyncls_MZd_z},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2, snk_dyn_M_methods_, 1, snk_dyn_M_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<M>()))); }, "M.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<M>};
-inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dyn_M_);
+inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2,
+        snk_dyn_M_methods_, 1, snk_dyn_M_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<M>()))); }, "M.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<M>};
+inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_K_fields_[] = {
-    snakehead::dyn::any_field("late", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<K*>(o)->late; }),
+inline const py::dyn::Field snk_dyn_K_fields_[] = {
+    py::dyn::any_field("late", [](Object* o) -> Any* { return &static_cast<K*>(o)->late; }),
 };
-inline const snakehead::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<K*>(o)->init_(); return snakehead::Any(); }},
-    {"shown", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<K*>(o)->shown(); }},
+inline const py::dyn::Method snk_dyn_K_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<K*>(o)->init_();
+        return Any(); }},
+    {"shown", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<K*>(o)->shown();
+        }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1, snk_dyn_K_methods_, 2, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<K>()))); }, "K.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<K>};
-inline const bool snk_dyn_K_registered_ = snakehead::dyn::register_class(&snk_dyn_K_);
+inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
+        snk_dyn_K_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<K>()))); }, "K.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<K>};
+inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->x); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<P*>(o)->x = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"y", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->y); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return; static_cast<P*>(o)->y = snakehead::stored<snakehead::str>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<P*>(o)->y = py::stored<str>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, true}};
-inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
+inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, true}};
+inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"x", 7},
     {"y", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0, nullptr, 0, nullptr, snk_dyn_P_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("y") : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), a0_, a1_))); }, "P.__init__", 3, snk_dyn_P_data_, 2, &snakehead::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
+inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
+        snk_dyn_P_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("y") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_, a1_))); },
+        "P.__init__", 3, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dyn_vars_loop

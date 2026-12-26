@@ -3,4 +3,4 @@ module std_colorsys (std_colorsys.py)
 imports colorsys
 def $init() -> None: may raise NameError, ValueError, OverflowError, AssertionError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise NameError, ValueError, OverflowError, AssertionError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface b64b9ed1d834ab4f36800345eb495c79
+cpp-interface ac8587140af9259ac5119f2e095b0d5d

@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file match_args_fields.cppm match_args_fields.py
-22 8 class A:
-37 15 class K:
-52 23 class F:
-66 29 class W(K):
-79 34 class A2:
-92 39 class M(A2):
-101 44 class B(M):
-114 50 class N(A2):
-126 54 class T(NamedTuple):
+31 8 class A:
+46 15 class K:
+61 23 class F:
+75 29 class W(K):
+88 34 class A2:
+101 39 class M(A2):
+110 44 class B(M):
+123 50 class N(A2):
+135 54 class T(NamedTuple):
 file match_args_fields.impl.cpp match_args_fields.py
-190 59 def main() -> None:
-201 60 match A():
-202 61 case A(p, q):
-204 62 print(p, q)
-206 63 match K(1):
-207 64 case K(p):
-208 65 print(p)
-210 66 match F():
-211 67 case F(p):
-212 68 print(p)
-214 69 match W(a=1):
-215 70 case W(p):
-216 71 print(p)
-218 72 match B(1, 2, 3):
-219 73 case B(p, q, r):
-222 74 print(p, q, r)
-224 75 match N(4, 5, 6):
-225 76 case N(p, q):
-227 77 print(p, q)
-229 78 match T(1, 2):
-230 79 case T(p, q):
-232 80 print(p, q)
-f 191 234 59 main
-237 83 main()
-f 238 244 1 <module>
+83 59 def main() -> None:
+93 60 match A():
+94 61 case A(p, q):
+96 62 print(p, q)
+97 63 match K(1):
+98 64 case K(p):
+99 65 print(p)
+100 66 match F():
+101 67 case F(p):
+102 68 print(p)
+103 69 match W(a=1):
+104 70 case W(p):
+105 71 print(p)
+106 72 match B(1, 2, 3):
+107 73 case B(p, q, r):
+110 74 print(p, q, r)
+111 75 match N(4, 5, 6):
+112 76 case N(p, q):
+114 77 print(p, q)
+115 78 match T(1, 2):
+116 79 case T(p, q):
+118 80 print(p, q)
+f 84 119 59 main
+122 83 main()
+f 123 127 1 <module>

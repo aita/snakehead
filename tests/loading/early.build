@@ -1,0 +1,3 @@
+"""The program of tests/loading/early_app.py."""
+
+build(register=["early_api", "early_lazy", "early_bad"])

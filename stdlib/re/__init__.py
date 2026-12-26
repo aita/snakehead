@@ -118,6 +118,7 @@ Changes: type annotations; Pattern and Match written in Snakehead, generic over 
 cache for each of the two; no Scanner, no pickling.
 """
 
+import sys
 from collections.abc import Iterator
 from enum import IntFlag
 from typing import Any, Callable, Final
@@ -380,6 +381,8 @@ class Pattern[AnyStr: (str, bytes)]:
         return dict(self._names)
 
     def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+        if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
+            raise OverflowError("Python int too large to convert to C ssize_t")
         # one that an earlier call has left (_left), or a new one
         if len(self._states) > 0:
             try:

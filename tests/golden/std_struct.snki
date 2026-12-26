@@ -3,4 +3,4 @@ module std_struct (std_struct.py)
 imports struct_
 def $init() -> None: may raise NameError, ValueError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise NameError, ValueError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface d87ec3d0e9991058091a5783a1a05d28
+cpp-interface 433b8e4004617f76f2d0c8c8e9de88a3

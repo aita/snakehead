@@ -1,0 +1,26 @@
+snakehead-interface 1
+module snakehead_pattern (../../stdlib/snakehead_pattern.py)
+imports 
+class Piece: heap
+  field kind: int
+  field chars: str
+  field ranges: list[tuple[str, str]]
+  def __init__(kind: int, chars: str, ranges: list[tuple[str, str]]) -> None: noalloc; escapes kind, chars, ranges
+  def takes(c: str) -> bool: noalloc
+def _set(stuff: str) -> Piece: may raise IndexError, KeyError; may allocate; escapes stuff
+class Pattern: heap
+  field _sep: str
+  field _fold: bool
+  field _pieces: list[Piece]
+  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError; may allocate; escapes pattern, fold, sep
+  def matches(name: str) -> bool: may raise IndexError; may allocate
+def has_magic(s: str) -> bool: noalloc
+class Segment: heap
+  field many: bool
+  field pattern: Pattern
+  field some: bool
+  def __init__(part: str, fold: bool, recursive: bool) -> None: may raise IndexError, KeyError; may allocate; escapes part, fold, recursive
+def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes sep, fold, recursive
+def $init() -> None: noalloc
+cpp-interface a668eb2af65bf29511122663ebe810bc

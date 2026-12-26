@@ -16,273 +16,177 @@ import random;
 
 namespace snk::slices_replaced {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::list;
+
+constexpr const char* snk_file_ = "slices_replaced.py";
+
 // L6: def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> check(snakehead::list<snakehead::Int> xs,
-                                                snakehead::Int lo, snakehead::Int hi,
-                                                snakehead::list<snakehead::Int> vs)
+SNK_SMALL list<Int> check(list<Int> xs, Int lo, Int hi, list<Int> vs)
 {
-    static constexpr snakehead::Function fn_{"check", "slices_replaced.py", 6};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(lo), decltype(hi), decltype(vs),
-              snakehead::list<snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, lo);
-    snakehead::shadow::root<2>(snk_roots_, hi);
-    snakehead::shadow::root<3>(snk_roots_, vs);
-    snakehead::list<snakehead::Int> ys = xs.slice(0,
-                                                  snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<4>(snk_roots_, ys);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ys.set_slice(lo, hi, vs);
-    snakehead::shadow::root<2>(snk_roots_, hi);
-    snakehead::shadow::root<1>(snk_roots_, lo);
-    snakehead::shadow::root<3>(snk_roots_, vs);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
+    SNK_DEF("check", 6, list<Int>);  SNK_ROOTS(xs, lo, hi, vs, (list<Int>) ys);
+
+    list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
+    ys.set_slice(lo, hi, vs);  SNK_DROP(hi, lo, vs); SNK_CHECK_GC(8);
     return ys;
 }
 
 // slices_replaced.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "slices_replaced.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
-    ::snk::random::snk_h_init();
-    SNK_CHECK(3);
-    snakehead::shadow::safe_point();
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-    for (std::int64_t i_i_1 = 0; i_i_1 < 60; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(14);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 60, 1);
-        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
-            snakehead::shadow::safe_point();
-            ::snk::slices_replaced::i = i_i_1;
-            ::snk::slices_replaced::snk_h_set_i = true;
-            snakehead::list<snakehead::Int> snk_h_comp_15_9;
-            snakehead::shadow::root<0>(snk_roots_, snk_h_comp_15_9);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((list<Int>) comp, (Int) ZuZu15_9_from_1, (Int) ZuZu15_9_to_1,
+            (py::RangeLoop<true>) ZuZu15_9_range_1, (Int) ZuZu15_9_big_1, (list<Int>) comp_2,
+            (Int) ZuZu16_9_from_1, (Int) ZuZu16_9_to_1, (py::RangeLoop<true>) ZuZu16_9_range_1,
+            (Int) ZuZu16_9_big_1, (list<Int>) xs_3, (list<Int>) xs_5);
+
+    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+
+    ::snk::random::seed(Optional<Int>{py::some, 3});
+
+    for (std::int64_t i_i_1 = 0; i_i_1 < 60; ) {  SNK_GC_POLL(14);
+
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 60, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+            slices_replaced::i = i_i_1;
+
+            slices_replaced::snk_h_set_i = true;
+            list<Int> comp;  SNK_KEEP(comp);
             // L15: [random.randrange(9) for _ in range(random.randrange(12))]
-            snakehead::Int snk_h_v_ZuZu15_9_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-            snakehead::Int randrange_1 = ::snk::random::randrange(12, std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>},
-                                                                  1);
-            SNK_CHECK(15);
-            snakehead::Int snk_h_v_ZuZu15_9_to_1 = randrange_1;
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
-            std::int64_t snk_h_v_ZuZu15_9_a_1 = 0;
-            std::int64_t snk_h_v_ZuZu15_9_b_1 = 0;
-            bool snk_h_v_ZuZu15_9_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_ZuZu15_9_from_1, snk_h_v_ZuZu15_9_to_1, 1,
-                                    snk_h_v_ZuZu15_9_a_1, snk_h_v_ZuZu15_9_b_1, nullptr,
-                                    &snk_h_v_ZuZu15_9_cut_1);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
-            if (snk_h_v_ZuZu15_9_cut_1) {
-                snakehead::RangeLoop<true> snk_h_v_ZuZu15_9_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu15_9_from_1,
-                                                                                                 snk_h_v_ZuZu15_9_to_1,
-                                                                                                 1);
-                snakehead::shadow::root<3>(snk_roots_, snk_h_v_ZuZu15_9_range_1);
-                snakehead::shadow::root<1>(snk_roots_, snk_h_v_ZuZu15_9_from_1);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_ZuZu15_9_to_1);
-                snakehead::Int snk_h_v_ZuZu15_9_big_1;
-                snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu15_9_big_1);
-                for (; snk_h_v_ZuZu15_9_range_1.next(snk_h_v_ZuZu15_9_big_1); ) {
-                    snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu15_9_big_1);
-                    snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_ZuZu15_9_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(15);
-                    // L15: [random.randrange(9) for _ in range(random.randrange(12))]
-                    snakehead::Int randrange_2 = ::snk::random::randrange(9,
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<1>},
-                                                                          1);
+            Int ZuZu15_9_from_1 = Int(0);  SNK_KEEP(ZuZu15_9_from_1);
+            Int randrange_1 = ::snk::random::randrange(12, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(15);
-                    snk_h_comp_15_9.append(randrange_2);
+            Int ZuZu15_9_to_1 = randrange_1;  SNK_KEEP(ZuZu15_9_to_1);
+            std::int64_t ZuZu15_9_a_1 = 0;
+            std::int64_t ZuZu15_9_b_1 = 0;
+            bool ZuZu15_9_cut_1 = false;
+            py::range_bounds(ZuZu15_9_from_1, ZuZu15_9_to_1, 1, ZuZu15_9_a_1, ZuZu15_9_b_1, nullptr,
+                    &ZuZu15_9_cut_1);  SNK_KEEP(ZuZu15_9_from_1, ZuZu15_9_to_1);
+            if (ZuZu15_9_cut_1) {
+                py::RangeLoop<true> ZuZu15_9_range_1 =
+                        py::RangeLoop<true>(ZuZu15_9_from_1, ZuZu15_9_to_1, 1);
+                        SNK_KEEP(ZuZu15_9_range_1);
+                Int ZuZu15_9_big_1;  SNK_KEEP(ZuZu15_9_big_1);
+                for (; ZuZu15_9_range_1.next(ZuZu15_9_big_1); ) {
+                            SNK_KEEP(ZuZu15_9_big_1); SNK_KEEP_MOVED(ZuZu15_9_range_1);
+                            SNK_GC_POLL(15);
+                    // L15: [random.randrange(9) for _ in range(random.randrange(12))]
+                    Int randrange_2 = ::snk::random::randrange(9, Optional<Int>{py::nothing}, 1);
+                            SNK_CHECK(15);
+                    comp.append(randrange_2);
                 }
             } else {
-                for (std::int64_t snk_h_v_ZuZu15_9 = snk_h_v_ZuZu15_9_a_1; snk_h_v_ZuZu15_9 < snk_h_v_ZuZu15_9_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(15);
-                    const std::int64_t snk_h_v_ZuZu15_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu15_9,
-                                                                                           snk_h_v_ZuZu15_9_b_1,
-                                                                                           1);
-                    for (; snk_h_v_ZuZu15_9 < snk_h_v_ZuZu15_9_end_1; snk_h_v_ZuZu15_9++) {
-                        snakehead::shadow::safe_point();
+                for (std::int64_t ZuZu15_9 = ZuZu15_9_a_1; ZuZu15_9 < ZuZu15_9_b_1; ) {
+                            SNK_GC_POLL(15);
+                    const std::int64_t ZuZu15_9_end_1 =
+                            py::range_block_end(ZuZu15_9, ZuZu15_9_b_1, 1);
+                    for (; ZuZu15_9 < ZuZu15_9_end_1; ZuZu15_9++) {  SNK_GC();
                         // L15: [random.randrange(9) for _ in range(random.randrange(12))]
-                        snakehead::Int randrange_3 = ::snk::random::randrange(9,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<1>},
-                                                                              1);
-                        SNK_CHECK(15);
-                        snk_h_comp_15_9.append(randrange_3);
+                        Int randrange_3 = ::snk::random::randrange(9, Optional<Int>{py::nothing},
+                                1);  SNK_CHECK(15);
+                        comp.append(randrange_3);
                     }
                 }
             }
-            ::snk::slices_replaced::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_15_9);
-            snakehead::shadow::unroot<0>(snk_roots_);
-            ::snk::slices_replaced::snk_h_set_xs = true;
-            snakehead::list<snakehead::Int> snk_h_comp_16_9;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_16_9);
+            slices_replaced::xs = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
+            slices_replaced::snk_h_set_xs = true;
+            list<Int> comp_2;  SNK_KEEP(comp_2);
             // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
-            snakehead::Int snk_h_v_ZuZu16_9_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-            snakehead::Int randrange_4 = ::snk::random::randrange(9, std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>},
-                                                                  1);
-            SNK_CHECK(16);
-            snakehead::Int snk_h_v_ZuZu16_9_to_1 = randrange_4;
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
-            std::int64_t snk_h_v_ZuZu16_9_a_1 = 0;
-            std::int64_t snk_h_v_ZuZu16_9_b_1 = 0;
-            bool snk_h_v_ZuZu16_9_cut_1 = false;
-            snakehead::range_bounds(snk_h_v_ZuZu16_9_from_1, snk_h_v_ZuZu16_9_to_1, 1,
-                                    snk_h_v_ZuZu16_9_a_1, snk_h_v_ZuZu16_9_b_1, nullptr,
-                                    &snk_h_v_ZuZu16_9_cut_1);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
-            if (snk_h_v_ZuZu16_9_cut_1) {
-                snakehead::RangeLoop<true> snk_h_v_ZuZu16_9_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu16_9_from_1,
-                                                                                                 snk_h_v_ZuZu16_9_to_1,
-                                                                                                 1);
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_ZuZu16_9_range_1);
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_ZuZu16_9_from_1);
-                snakehead::shadow::root<7>(snk_roots_, snk_h_v_ZuZu16_9_to_1);
-                snakehead::Int snk_h_v_ZuZu16_9_big_1;
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu16_9_big_1);
-                for (; snk_h_v_ZuZu16_9_range_1.next(snk_h_v_ZuZu16_9_big_1); ) {
-                    snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu16_9_big_1);
-                    snakehead::shadow::root_moved<8>(snk_roots_, snk_h_v_ZuZu16_9_range_1);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(16);
-                    // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
-                    snakehead::Int randrange_5 = ::snk::random::randrange(100,
-                                                                          std::variant<snakehead::Int,
-                                                                          std::monostate>{std::in_place_index<0>, 109},
-                                                                          1);
+            Int ZuZu16_9_from_1 = Int(0);  SNK_KEEP(ZuZu16_9_from_1);
+            Int randrange_4 = ::snk::random::randrange(9, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(16);
-                    snk_h_comp_16_9.append(randrange_5);
+            Int ZuZu16_9_to_1 = randrange_4;  SNK_KEEP(ZuZu16_9_to_1);
+            std::int64_t ZuZu16_9_a_1 = 0;
+            std::int64_t ZuZu16_9_b_1 = 0;
+            bool ZuZu16_9_cut_1 = false;
+            py::range_bounds(ZuZu16_9_from_1, ZuZu16_9_to_1, 1, ZuZu16_9_a_1, ZuZu16_9_b_1, nullptr,
+                    &ZuZu16_9_cut_1);  SNK_KEEP(ZuZu16_9_from_1, ZuZu16_9_to_1);
+            if (ZuZu16_9_cut_1) {
+                py::RangeLoop<true> ZuZu16_9_range_1 =
+                        py::RangeLoop<true>(ZuZu16_9_from_1, ZuZu16_9_to_1, 1);
+                        SNK_KEEP(ZuZu16_9_range_1);
+                Int ZuZu16_9_big_1;  SNK_KEEP(ZuZu16_9_big_1);
+                for (; ZuZu16_9_range_1.next(ZuZu16_9_big_1); ) {
+                            SNK_KEEP(ZuZu16_9_big_1); SNK_KEEP_MOVED(ZuZu16_9_range_1);
+                            SNK_GC_POLL(16);
+                    // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
+                    Int randrange_5 = ::snk::random::randrange(100, Optional<Int>{py::some, 109},
+                            1);  SNK_CHECK(16);
+                    comp_2.append(randrange_5);
                 }
             } else {
-                for (std::int64_t snk_h_v_ZuZu16_9 = snk_h_v_ZuZu16_9_a_1; snk_h_v_ZuZu16_9 < snk_h_v_ZuZu16_9_b_1; ) {
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(16);
-                    const std::int64_t snk_h_v_ZuZu16_9_end_1 = snakehead::range_block_end(snk_h_v_ZuZu16_9,
-                                                                                           snk_h_v_ZuZu16_9_b_1,
-                                                                                           1);
-                    for (; snk_h_v_ZuZu16_9 < snk_h_v_ZuZu16_9_end_1; snk_h_v_ZuZu16_9++) {
-                        snakehead::shadow::safe_point();
+                for (std::int64_t ZuZu16_9 = ZuZu16_9_a_1; ZuZu16_9 < ZuZu16_9_b_1; ) {
+                            SNK_GC_POLL(16);
+                    const std::int64_t ZuZu16_9_end_1 =
+                            py::range_block_end(ZuZu16_9, ZuZu16_9_b_1, 1);
+                    for (; ZuZu16_9 < ZuZu16_9_end_1; ZuZu16_9++) {  SNK_GC();
                         // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
-                        snakehead::Int randrange_6 = ::snk::random::randrange(100,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<0>, 109},
-                                                                              1);
-                        SNK_CHECK(16);
-                        snk_h_comp_16_9.append(randrange_6);
+                        Int randrange_6 = ::snk::random::randrange(100,
+                                Optional<Int>{py::some, 109}, 1);  SNK_CHECK(16);
+                        comp_2.append(randrange_6);
                     }
                 }
             }
-            ::snk::slices_replaced::vs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_16_9);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            ::snk::slices_replaced::snk_h_set_vs = true;
+            slices_replaced::vs = py::stored_global<list<Int>>(comp_2);  SNK_DROP(comp_2);
+            slices_replaced::snk_h_set_vs = true;
             // L17: lo = random.choice([0, 1, 3, -2, 20])
-            snakehead::Int choice_1 = ::snk::random::choice<snakehead::Int>(snakehead::list<snakehead::Int>{0,
-                                                                                                            1,
-                                                                                                            3,
-                                                                                                            -2,
-                                                                                                            20});
-            SNK_CHECK(17);
-            ::snk::slices_replaced::lo = snakehead::stored_global<snakehead::Int>(choice_1);
-            SNK_CHECK(17);
-            ::snk::slices_replaced::snk_h_set_lo = true;
+            Int choice_1 = ::snk::random::choice<Int>(list<Int>{0, 1, 3, -2, 20});  SNK_CHECK(17);
+            slices_replaced::lo = py::stored_global<Int>(choice_1);  SNK_CHECK(17);
+            slices_replaced::snk_h_set_lo = true;
             // L18: hi = random.choice([0, 2, 5, -1, 20])
-            snakehead::Int choice_2 = ::snk::random::choice<snakehead::Int>(snakehead::list<snakehead::Int>{0,
-                                                                                                            2,
-                                                                                                            5,
-                                                                                                            -1,
-                                                                                                            20});
-            SNK_CHECK(18);
-            ::snk::slices_replaced::hi = snakehead::stored_global<snakehead::Int>(choice_2);
-            SNK_CHECK(18);
-            ::snk::slices_replaced::snk_h_set_hi = true;
+            Int choice_2 = ::snk::random::choice<Int>(list<Int>{0, 2, 5, -1, 20});  SNK_CHECK(18);
+            slices_replaced::hi = py::stored_global<Int>(choice_2);  SNK_CHECK(18);
+            slices_replaced::snk_h_set_hi = true;
             // L19: print(check(xs, lo, hi, vs))
-            snakehead::list<snakehead::Int> xs_1 = ::snk::slices_replaced::xs;
-            snakehead::Int lo_1 = ::snk::slices_replaced::lo;
-            snakehead::Int hi_1 = ::snk::slices_replaced::hi;
-            snakehead::list<snakehead::Int> vs_1 = ::snk::slices_replaced::vs;
-            snakehead::list<snakehead::Int> check_1 = ::snk::slices_replaced::check(xs_1, lo_1,
-                                                                                    hi_1, vs_1);
-            SNK_CHECK(19);
-            snakehead::print(check_1);
-            SNK_CHECK(19);
+            list<Int> xs_1 = slices_replaced::xs;
+            Int lo_1 = slices_replaced::lo;
+            Int hi_1 = slices_replaced::hi;
+            list<Int> vs_1 = slices_replaced::vs;
+            list<Int> check_1 = slices_replaced::check(xs_1, lo_1, hi_1, vs_1);  SNK_CHECK(19);
+            py::print(check_1);  SNK_CHECK(19);
             // L20: xs[lo:hi] = xs
-            snakehead::list<snakehead::Int> xs_2 = ::snk::slices_replaced::xs;
-            snakehead::list<snakehead::Int> xs_3 = ::snk::slices_replaced::xs;
-            snakehead::shadow::root<10>(snk_roots_, xs_3);
-            snakehead::Int lo_2 = ::snk::slices_replaced::lo;
-            snakehead::Int hi_2 = ::snk::slices_replaced::hi;
-            xs_3.set_slice(lo_2, hi_2, xs_2);
-            snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(20);
+            list<Int> xs_2 = slices_replaced::xs;
+            list<Int> xs_3 = slices_replaced::xs;  SNK_KEEP(xs_3);
+            Int lo_2 = slices_replaced::lo;
+            Int hi_2 = slices_replaced::hi;
+            xs_3.set_slice(lo_2, hi_2, xs_2);  SNK_DROP(xs_3); SNK_CHECK(20);
             // L21: print(xs)
-            snakehead::list<snakehead::Int> xs_4 = ::snk::slices_replaced::xs;
-            snakehead::print(xs_4);
-            SNK_CHECK(21);
+            list<Int> xs_4 = slices_replaced::xs;
+            py::print(xs_4);  SNK_CHECK(21);
             // L22: xs[lo:] = []
-            snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>();
-            snakehead::list<snakehead::Int> xs_5 = ::snk::slices_replaced::xs;
-            snakehead::shadow::root<11>(snk_roots_, xs_5);
-            snakehead::Int lo_3 = ::snk::slices_replaced::lo;
-            xs_5.set_slice(lo_3, nullptr, snk_u);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(22);
+            list<Int> snk_u = list<Int>();
+            list<Int> xs_5 = slices_replaced::xs;  SNK_KEEP(xs_5);
+            Int lo_3 = slices_replaced::lo;
+            xs_5.set_slice(lo_3, nullptr, snk_u);  SNK_DROP(xs_5); SNK_CHECK(22);
             // L23: print(xs)
-            snakehead::list<snakehead::Int> xs_6 = ::snk::slices_replaced::xs;
-            snakehead::print(xs_6);
-            SNK_CHECK(23);
+            list<Int> xs_6 = slices_replaced::xs;
+            py::print(xs_6);  SNK_CHECK(23);
         }
     }
-    ::snk::slices_replaced::a = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                          2,
-                                                                                                                          3,
-                                                                                                                          4});
-    ::snk::slices_replaced::a.set_slice(nullptr, nullptr, 2, snakehead::list<snakehead::Int>{9, 9});
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    ::snk::slices_replaced::a.set_slice(1, 1, ::snk::slices_replaced::a);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::slices_replaced::a);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+    slices_replaced::a = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4});
+    slices_replaced::a.set_slice(nullptr, nullptr, 2, list<Int>{9, 9});  SNK_CHECK_GC(25);
+    slices_replaced::a.set_slice(1, 1, slices_replaced::a);  SNK_CHECK_GC(26);
+    py::print(slices_replaced::a);  SNK_CHECK_GC(27);
 }
 
-// The module's initialisation (slices_replaced.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (slices_replaced.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -290,8 +194,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::slices_replaced::snk_h_init();
-    SNK_CHECK(3);
+
+    slices_replaced::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::slices_replaced

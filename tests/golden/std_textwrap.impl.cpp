@@ -16,172 +16,95 @@ import textwrap;
 
 namespace snk::std_textwrap {
 
-bool lambda_closure_0::operator()(snakehead::str line)
+namespace py = snakehead;
+using py::str;
+
+constexpr const char* snk_file_ = "std_textwrap.py";
+
+bool lambda_closure_0::operator()(str line)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 12};
-    SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_DEF("<lambda>", 12, bool);
+
     return line.startswith("t");
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
-
-bool lambda_closure_1::operator()(snakehead::str line)
+bool lambda_closure_1::operator()(str line)
 {
     return true;
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
-
-bool lambda_closure_2::operator()(snakehead::str line)
+bool lambda_closure_2::operator()(str line)
 {
     return true;
 }
-
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // L6: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_textwrap.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 6, void);
+    SNK_ROOTS((str) dedent_1, (str) snk_u, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
+            (str) snk_u_4, (str) snk_u_5, (str) snk_u_6, (str) snk_u_7, (str) snk_u_8,
+            (str) snk_u_9, (str) snk_u_10, (str) snk_u_11, (str) snk_u_12, (str) snk_u_13);
+
     // L7: print(repr(textwrap.dedent("    a\n      b\n    c\n")))
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::str dedent_1 = ::snk::textwrap::dedent("    a\n      b\n    c\n");
-    snakehead::shadow::root<0>(snk_roots_, dedent_1);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::repr(dedent_1));
-    snakehead::shadow::root<0>(snk_roots_, dedent_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(7);
-    snakehead::shadow::safe_point();
-    // L8: print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
-    snakehead::str dedent_2 = ::snk::textwrap::dedent("  x\n\n  y");
-    SNK_CHECK(8);
-    snakehead::str snk_u = snakehead::repr(dedent_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::str dedent_3 = ::snk::textwrap::dedent("\ta\n\tb");
-    SNK_CHECK(8);
-    snakehead::str snk_u_1 = snakehead::repr(dedent_3);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
-    snakehead::str dedent_4 = ::snk::textwrap::dedent("  a\n\tb");
-    SNK_CHECK(8);
-    snakehead::str snk_u_2 = snakehead::repr(dedent_4);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    // L9: print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
-    snakehead::str dedent_5 = ::snk::textwrap::dedent("   \n  a\n    \n  b  ");
-    SNK_CHECK(9);
-    snakehead::str snk_u_3 = snakehead::repr(dedent_5);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
-    snakehead::shadow::safe_point();
-    snakehead::str dedent_6 = ::snk::textwrap::dedent("");
-    SNK_CHECK(9);
-    snakehead::str snk_u_4 = snakehead::repr(dedent_6);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
-    snakehead::shadow::safe_point();
-    snakehead::str dedent_7 = ::snk::textwrap::dedent("no indent\n  here");
-    SNK_CHECK(9);
-    snakehead::str snk_u_5 = snakehead::repr(dedent_7);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_3, snk_u_4, snk_u_5);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
-    // L10: print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
-    snakehead::str dedent_8 = ::snk::textwrap::dedent("\t  a\n\t    b\n\t c");
-    SNK_CHECK(10);
-    snakehead::str snk_u_6 = snakehead::repr(dedent_8);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_6);
-    snakehead::shadow::safe_point();
-    snakehead::str dedent_9 = ::snk::textwrap::dedent("  same\n  same");
-    SNK_CHECK(10);
-    snakehead::str snk_u_7 = snakehead::repr(dedent_9);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_7);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_6, snk_u_7);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_7);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    // L11: print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
-    snakehead::str indent_1 = ::snk::textwrap::indent("a\nb\n\n  \nc", "> ", nullptr);
-    SNK_CHECK(11);
-    snakehead::str snk_u_8 = snakehead::repr(indent_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_8);
-    snakehead::shadow::safe_point();
-    snakehead::str indent_2 = ::snk::textwrap::indent("a\r\nb", "+", nullptr);
-    SNK_CHECK(11);
-    snakehead::str snk_u_9 = snakehead::repr(indent_2);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_9);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_8, snk_u_9);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_8);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_9);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    // L12: print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-    snakehead::str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ", lambda_closure_0{});
-    SNK_CHECK(12);
-    snakehead::str snk_u_10 = snakehead::repr(indent_3);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_10);
-    snakehead::shadow::safe_point();
-    snakehead::str indent_4 = ::snk::textwrap::indent("", "x", nullptr);
-    SNK_CHECK(12);
-    snakehead::str snk_u_11 = snakehead::repr(indent_4);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_11);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_10, snk_u_11);
-    snakehead::shadow::root<11>(snk_roots_, snk_u_10);
-    snakehead::shadow::root<12>(snk_roots_, snk_u_11);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    // L13: print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
-    snakehead::str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_1{});
-    SNK_CHECK(13);
-    snakehead::str snk_u_12 = snakehead::repr(indent_5);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_12);
-    snakehead::shadow::safe_point();
-    snakehead::str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_2{});
-    SNK_CHECK(13);
-    snakehead::str snk_u_13 = snakehead::repr(indent_6);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_13);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_12, snk_u_13);
-    snakehead::shadow::root<13>(snk_roots_, snk_u_12);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_13);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    str dedent_1 = ::snk::textwrap::dedent("    a\n      b\n    c\n");
+            SNK_KEEP(dedent_1); SNK_CHECK_GC(7);
+    py::print(py::repr(dedent_1));  SNK_DROP(dedent_1); SNK_CHECK_GC(7);
+    // L8: print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")),
+    //         repr(textwrap.dedent("  a\n\tb")))
+    str dedent_2 = ::snk::textwrap::dedent("  x\n\n  y");  SNK_CHECK(8);
+    str snk_u = py::repr(dedent_2);  SNK_KEEP(snk_u); SNK_GC();
+    str dedent_3 = ::snk::textwrap::dedent("\ta\n\tb");  SNK_CHECK(8);
+    str snk_u_1 = py::repr(dedent_3);  SNK_KEEP(snk_u_1); SNK_GC();
+    str dedent_4 = ::snk::textwrap::dedent("  a\n\tb");  SNK_CHECK(8);
+    str snk_u_2 = py::repr(dedent_4);  SNK_KEEP(snk_u_2); SNK_GC();
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(8);
+    // L9: print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")),
+    //         repr(textwrap.dedent("no indent\n  here")))
+    str dedent_5 = ::snk::textwrap::dedent("   \n  a\n    \n  b  ");  SNK_CHECK(9);
+    str snk_u_3 = py::repr(dedent_5);  SNK_KEEP(snk_u_3); SNK_GC();
+    str dedent_6 = ::snk::textwrap::dedent("");  SNK_CHECK(9);
+    str snk_u_4 = py::repr(dedent_6);  SNK_KEEP(snk_u_4); SNK_GC();
+    str dedent_7 = ::snk::textwrap::dedent("no indent\n  here");  SNK_CHECK(9);
+    str snk_u_5 = py::repr(dedent_7);  SNK_KEEP(snk_u_5); SNK_GC();
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_DROP(snk_u_3, snk_u_4, snk_u_5); SNK_CHECK_GC(9);
+    // L10: print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n
+    //         same")))
+    str dedent_8 = ::snk::textwrap::dedent("\t  a\n\t    b\n\t c");  SNK_CHECK(10);
+    str snk_u_6 = py::repr(dedent_8);  SNK_KEEP(snk_u_6); SNK_GC();
+    str dedent_9 = ::snk::textwrap::dedent("  same\n  same");  SNK_CHECK(10);
+    str snk_u_7 = py::repr(dedent_9);  SNK_KEEP(snk_u_7); SNK_GC();
+    py::print(snk_u_6, snk_u_7);  SNK_DROP(snk_u_6, snk_u_7); SNK_CHECK_GC(10);
+    // L11: print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb",
+    //         "+")))
+    str indent_1 = ::snk::textwrap::indent("a\nb\n\n  \nc", "> ", nullptr);  SNK_CHECK(11);
+    str snk_u_8 = py::repr(indent_1);  SNK_KEEP(snk_u_8); SNK_GC();
+    str indent_2 = ::snk::textwrap::indent("a\r\nb", "+", nullptr);  SNK_CHECK(11);
+    str snk_u_9 = py::repr(indent_2);  SNK_KEEP(snk_u_9); SNK_GC();
+    py::print(snk_u_8, snk_u_9);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(11);
+    // L12: print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))),
+    //         repr(textwrap.indent("", "x")))
+    str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ", lambda_closure_0{});
+            SNK_CHECK(12);
+    str snk_u_10 = py::repr(indent_3);  SNK_KEEP(snk_u_10); SNK_GC();
+    str indent_4 = ::snk::textwrap::indent("", "x", nullptr);  SNK_CHECK(12);
+    str snk_u_11 = py::repr(indent_4);  SNK_KEEP(snk_u_11); SNK_GC();
+    py::print(snk_u_10, snk_u_11);  SNK_DROP(snk_u_10, snk_u_11); SNK_CHECK_GC(12);
+    // L13: print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("
+    //         \n\t\n", "-", lambda line: True)))
+    str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_1{});  SNK_CHECK(13);
+    str snk_u_12 = py::repr(indent_5);  SNK_KEEP(snk_u_12); SNK_GC();
+    str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_2{});  SNK_CHECK(13);
+    str snk_u_13 = py::repr(indent_6);  SNK_KEEP(snk_u_13); SNK_GC();
+    py::print(snk_u_12, snk_u_13);  SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(13);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_textwrap

@@ -1,0 +1,19 @@
+snakehead-interface 1
+module nan_containers_dynamic (nan_containers_dynamic.py)
+imports _dyn_functools
+class Vec: heap dataclass frozen
+  field x: float
+  field y: int
+  dataclass eq repr; init(x: float, y: int)
+class Box: heap dataclass
+  field w: float
+  dataclass eq repr; init(w: float)
+def _decorated_half(x: float) -> float: may allocate
+def _decorated_pair(x: float, n: int) -> int: may allocate; escapes n
+def dicts(n: float) -> None: may raise KeyError, TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
+def sets(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
+def lists(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
+def main() -> None: may raise ValueError, KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 62bcf897d771632f8e02d983015e9bfb

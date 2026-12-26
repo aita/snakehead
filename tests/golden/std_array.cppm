@@ -14,29 +14,36 @@ export module std_array;
 
 import snakehead;
 
+namespace snk::std_array {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::str;
+
+}  // namespace snk::std_array
+
 export namespace snk::std_array {
 
 // L24: class Mesh:
-struct Mesh : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::array<double> points{};
-    snakehead::array<snakehead::Int> index{};
+struct Mesh : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::array<double> points{};
+    py::array<Int> index{};
 
     // L25: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def total(a: arr[int]) -> int:
-snakehead::Int total(snakehead::array<snakehead::Int> a);
+Int total(py::array<Int> a);
 
 // L18: def fill(a: arr[float], v: float) -> None:
-void fill(snakehead::array<double> a, double v);
+void fill(py::array<double> a, double v);
 
 // L30: def attempt(what: str, f: Callable[[], None]) -> None:
-void attempt(snakehead::str what, snakehead::fn<void()> f);
+void attempt(str what, fn<void()> f);
 
 // L38: def items() -> None:
 void items();
@@ -49,193 +56,193 @@ void operators();
 
 // L117: def set_far() -> None:
 struct set_far_closure_0 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L120: def delete_far() -> None:
 struct delete_far_closure_1 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L123: def stepped() -> None:
 struct stepped_closure_2 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L126: def other_kind() -> None:
 struct other_kind_closure_3 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L129: lambda:
 struct lambda_closure_4 {
-    snakehead::array<snakehead::Int> u;
+    py::array<Int> u;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L130: lambda:
 struct lambda_closure_5 {
-    snakehead::array<snakehead::Int> u;
+    py::array<Int> u;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L131: lambda:
 struct lambda_closure_6 {
-    snakehead::array<snakehead::Int> u;
+    py::array<Int> u;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L132: lambda:
 struct lambda_closure_7 {
-    snakehead::array<snakehead::Int> u;
+    py::array<Int> u;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L134: lambda:
 struct lambda_closure_8 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L139: lambda:
 struct lambda_closure_9 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L140: lambda:
 struct lambda_closure_10 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L141: lambda:
 struct lambda_closure_11 {
-    snakehead::array<double> empty;
+    py::array<double> empty;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L142: lambda:
 struct lambda_closure_12 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L143: lambda:
 struct lambda_closure_13 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L144: lambda:
 struct lambda_closure_14 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L145: lambda:
 struct lambda_closure_15 {
-    snakehead::array<snakehead::Int> a;
+    py::array<Int> a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L146: lambda:
 struct lambda_closure_16 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L147: lambda:
 struct lambda_closure_17 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L148: lambda:
 struct lambda_closure_18 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L149: lambda:
 struct lambda_closure_19 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L150: lambda:
 struct lambda_closure_20 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L155: lambda:
 struct lambda_closure_21 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L156: lambda:
 struct lambda_closure_22 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L157: lambda:
 struct lambda_closure_23 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L158: lambda:
 struct lambda_closure_24 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L112: def errors() -> None:

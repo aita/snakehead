@@ -14,10 +14,17 @@ export module fault_order;
 
 import snakehead;
 
+namespace snk::fault_order {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::fault_order
+
 export namespace snk::fault_order {
 
 // L5: def say(v: int) -> int:
-SNK_SMALL snakehead::Int say(snakehead::Int v);
+SNK_SMALL Int say(Int v);
 
 // L10: def main() -> None:
 SNK_SMALL void main();

@@ -11,9 +11,16 @@ export module Up_;
 
 import snakehead;
 
+namespace snk::Up_ {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::Up_
+
 export namespace snk::Up_ {
 
 // L1: def thrice(x: int) -> int:
-SNK_SMALL snakehead::Int thrice(snakehead::Int x);
+SNK_SMALL Int thrice(Int x);
 
 }  // namespace snk::Up_

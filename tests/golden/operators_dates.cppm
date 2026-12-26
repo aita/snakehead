@@ -16,23 +16,30 @@ export module operators_dates;
 
 import snakehead;
 
+namespace snk::operators_dates {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::operators_dates
+
 export namespace snk::operators_dates {
 
 // L8: class timedelta:
-struct timedelta : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int days{};
-    snakehead::Int seconds{};
+struct timedelta : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int days{};
+    Int seconds{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L9: def __init__(self, days: int = 0, seconds: int = 0) -> None:
-    SNK_SMALL void init_(snakehead::Int days = 0, snakehead::Int seconds = 0);
+    SNK_SMALL void init_(Int days = 0, Int seconds = 0);
 
     // L13: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L16: def __add__(self, other: "timedelta") -> "timedelta":
     SNK_SMALL timedelta* operator+(timedelta* other);
@@ -50,38 +57,37 @@ struct timedelta : snakehead::Object {
     SNK_SMALL timedelta* snk_u_ZuZuneg_Zu();
 
     // L41: def __floordiv__(self, other: "int | timedelta") -> "int | timedelta":
-    std::variant<snakehead::Int, timedelta*> snk_u_ZuZufloordiv_Zu(std::variant<snakehead::Int,
-                                                                   timedelta*> other);
+    std::variant<Int, timedelta*> snk_u_ZuZufloordiv_Zu(std::variant<Int, timedelta*> other);
 
     // L53: def __truediv__(self, other: "float | timedelta") -> "float | timedelta":
     SNK_SMALL std::variant<double, timedelta*> operator/(std::variant<double, timedelta*> other);
 
     // L59: def __mul__(self, other: "int | float") -> "timedelta":
-    SNK_SMALL timedelta* operator*(std::variant<double, snakehead::Int> other);
+    SNK_SMALL timedelta* operator*(std::variant<double, Int> other);
 
     // L66: __rmul__ = __mul__ def __lt__(self, other: "timedelta") -> bool:
-    SNK_SMALL timedelta* snk_u_ZuZurmul_Zu(std::variant<double, snakehead::Int> other);
+    SNK_SMALL timedelta* snk_u_ZuZurmul_Zu(std::variant<double, Int> other);
 
     // L68: def __lt__(self, other: "timedelta") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(timedelta* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L74: class date:
-struct date : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct date : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L75: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L78: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L81: def __add__(self, other: timedelta) -> "date":
     SNK_SMALL date* operator+(timedelta* other);
@@ -92,26 +98,28 @@ struct date : snakehead::Object {
     // L92: def __sub__(self, other: "timedelta | date") -> "timedelta | date":
     SNK_SMALL std::variant<date*, timedelta*> operator-(std::variant<date*, timedelta*> other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline timedelta* t{};
 inline date* d{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, t);
+    py::trace(tracer, d);
 }
 
 // operators_dates.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (operators_dates.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (operators_dates.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L100: t = timedelta(1, 30) d = date(5) print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t) print(d + t, t + d, d - t, d - date(1), (d - date(1)).days) try:
+// L100: t = timedelta(1, 30) d = date(5) print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t,
+//         t / 2, t < t + t) print(d + t, t + d, d - t, d - date(1), (d - date(1)).days) try:
 void snk_h_start();
 
 }  // namespace snk::operators_dates

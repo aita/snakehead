@@ -40,6 +40,10 @@ struct Iterator : IteratorBase {
     // The args of the StopIteration its end gives next(): a generator's return value, (value,),
     // where it returned one that is not None; null (()) otherwise.
     virtual Object* stop_args() { return nullptr; }
+    // The exception a suspended generator is handling, or null (throw_into)
+    virtual BaseException* handled() const { return nullptr; }
+    // Whether its yields give what send() passes (a send type other than None)
+    virtual bool takes_sent() const { return false; }
 };
 
 namespace detail {
@@ -155,6 +159,8 @@ struct Generator : Iterator<Y> {
         else
             return detail::return_args(returned);
     }
+    BaseException* handled() const override { return exc_; }
+    bool takes_sent() const override { return !std::is_same_v<S, NoneType>; }
 };
 
 // What a coroutine waits on: a host object whose result the coroutine reads once it is
@@ -535,8 +541,8 @@ Y send(Generator<Y, NoneType, R>* g, std::nullptr_t)
 // value it yields next, or StopIteration if it finishes, or e (or what its handlers raise)
 // pending. A generator that has not started finishes at once, and e is pending; so for one
 // that has finished. A running one raises ValueError.
-template <class Y, class S, class R>
-Y throw_into(Generator<Y, S, R>* g, BaseException* e)
+template <class Y>
+Y throw_into(Iterator<Y>* g, BaseException* e)
 {
     Y out{};
     if (elsewhere(g)) [[unlikely]] {
@@ -553,7 +559,7 @@ Y throw_into(Generator<Y, S, R>* g, BaseException* e)
     // a link back to e cut)
     Context& c = ctx();
     BaseException* const caller = c.handling;
-    c.handling = g->state > 0 ? g->exc_ : nullptr;
+    c.handling = g->state > 0 ? g->handled() : nullptr;
     raise(e);
     c.handling = caller;
     if (g->state <= 0) {

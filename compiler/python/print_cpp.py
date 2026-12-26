@@ -18,6 +18,7 @@ from time import perf_counter
 from base.hostio import read_text, write_text
 from cpp.emit import FuncRecord, LambdaRecord, Printed, StmtRecord, function_digests, print_file
 from cpp.generate import Generator, OutFile
+from cpp.spelling import give, names_of
 from cpp.split import split, split_module
 from cpp.tree_json import Module, Program, read_program
 
@@ -41,9 +42,10 @@ def tree_files(m: Module) -> list[OutFile]:
     for members in (True, False):
         start = m.name + (".1." if members else ".0.")
         two = split(m.tree, members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure)
+        two = give([], names_of(m.namespace, m.tree), two)
         out.append(OutFile(start + "h", with_records(print_file(two.header))))
         out.append(OutFile(start + "s", with_records(print_file(two.source))))
-        two = split_module(m.tree, members)
+        two = give([], names_of(m.namespace, m.tree), split_module(m.tree, members))
         out.append(OutFile(start + "i", with_records(print_file(two.header))))
         out.append(OutFile(start + "m", with_records(print_file(two.source, True))))
     return out

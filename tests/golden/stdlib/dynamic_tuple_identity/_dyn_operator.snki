@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_operator (../../stdlib/_dyn_operator.py)
+imports _dyn_builtins
+def is_(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+cpp-interface 817b881013d3eb5a411bc0875cbf8aec

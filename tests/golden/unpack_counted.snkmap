@@ -1,90 +1,89 @@
 snakehead-sourcemap 1
 file unpack_counted.cppm unpack_counted.py
-20 20 class P:
-40 7 def count() -> Iterator[int]:
-68 84 f, g = map(int, "7 8".split())
+28 20 class P:
+48 7 def count() -> Iterator[int]:
+77 84 f, g = map(int, "7 8".split())
 file unpack_counted.impl.cpp unpack_counted.py
-21 21 def __init__(self) -> None:
-23 22 self.x = 0
-24 23 self.y = 0
-55 8 n = 0
-56 9 while True:
-62 10 print("yield", n)
-69 11 yield n
-78 12 n += 1
-c 44 83 7 count
-122 26 def size(s: str) -> tuple[int, int]:
-130 27 a, b = s.split("x")
-150 28 return int(a), int(b)
-f 123 161 26 size
-164 31 def attempt(k: int) -> None:
-169 32 xs = [1, 2, 3]
-188 33 t: tuple[int, ...] = tuple(xs)
-192 34 d = {"a": 1, "b": 2, "c": 3}
-196 35 one = [1]
-198 36 try:
-205 37 if k == 0:
-206 38 a, b = xs
-227 39 elif k == 1:
-228 40 a, b = one
-249 41 elif k == 2:
-250 42 a, b = t
-276 43 elif k == 3:
-277 44 c, e = d
-314 45 elif k == 4:
-315 46 a, b = range(3)
-337 47 elif k == 5:
-338 48 a, b = range(1)
-360 49 elif k == 6:
-361 50 a, b = count()
-396 51 elif k == 7:
-397 52 a, b = d.values()
-425 53 elif k == 8:
-426 54 a, b = iter(one)
-463 55 elif k == 9:
-464 56 (c, a), (e, b) = d.items()
-501 57 elif k == 10:
-502 58 a, b = sorted({5})
-518 59 elif k == 11:
-519 60 a, b = [x for x in xs if x > 5]
-549 61 print("no error", k)
-l 199 553
-557 63 print(k, err)
-l 554 567
-568 36 try:
-f 165 569 31 attempt
-571 84 f, g = map(int, "7 8".split())
-f 572 580 84 <lambda>
-585 66 def main() -> None:
-609 67 print(size("3x4"))
-617 68 p = P()
-620 69 p.x, p.y = [5, 6]
-638 70 print(p.x, p.y)
-641 71 xs = [1, 2]
-643 72 a, b = xs
-659 73 xs[0], xs[1] = xs[1:] + xs[:1]
-679 74 print(a, b, xs)
-685 75 for i, j in [[1, 2], [3, 4]]:
-710 76 print(i + j)
-715 77 print([i * j for i, j in [[1, 2], [3, 4]]])
-747 78 (m, n), o = [7, 8], 9
-769 79 print(m, n, o)
-775 80 _, y, _ = [1, 2, 3]
-793 81 print(y)
-797 82 k, v = {"k": 1, "v": 2}
-835 83 print(k, v)
-841 84 f, g = map(int, "7 8".split())
-881 85 print(f, g)
-886 86 a, a = [3, 4]
-901 87 print(a)
-905 88 q, r = sorted({9, 8})
-940 89 print(q, r)
-943 90 for z in range(12):
-949 91 attempt(z)
-f 586 953 66 main
-956 15 A, B, C = range(3)
-984 16 w, h = "640x480".split("x")
-1002 17 print(A, B, C, w, h)
-1006 94 main()
-f 957 1008 1 <module>
-1011 15 A, B, C = range(3)
+28 21 def __init__(self) -> None:
+30 22 self.x = 0
+31 23 self.y = 0
+47 8 n = 0
+48 9 while True:
+49 10 print("yield", n)
+51 11 yield n
+55 12 n += 1
+c 38 60 7 count
+87 26 def size(s: str) -> tuple[int, int]:
+92 27 a, b = s.split("x")
+109 28 return int(a), int(b)
+f 88 112 26 size
+115 31 def attempt(k: int) -> None:
+119 32 xs = [1, 2, 3]
+133 33 t: tuple[int, ...] = tuple(xs)
+134 34 d = {"a": 1, "b": 2, "c": 3}
+135 35 one = [1]
+136 36 try:
+139 37 if k == 0:
+140 38 a, b = xs
+161 39 elif k == 1:
+162 40 a, b = one
+183 41 elif k == 2:
+184 42 a, b = t
+208 43 elif k == 3:
+209 44 c, e = d
+243 45 elif k == 4:
+244 46 a, b = range(3)
+264 47 elif k == 5:
+265 48 a, b = range(1)
+285 49 elif k == 6:
+286 50 a, b = count()
+313 51 elif k == 7:
+314 52 a, b = d.values()
+337 53 elif k == 8:
+338 54 a, b = iter(one)
+365 55 elif k == 9:
+366 56 (c, a), (e, b) = d.items()
+398 57 elif k == 10:
+399 58 a, b = sorted({5})
+414 59 elif k == 11:
+415 60 a, b = [x for x in xs if x > 5]
+440 61 print("no error", k)
+l 137 441
+442 63 print(k, err)
+l 442 443
+f 116 444 31 attempt
+446 84 f, g = map(int, "7 8".split())
+f 447 453 84 <lambda>
+456 66 def main() -> None:
+473 67 print(size("3x4"))
+475 68 p = P()
+476 69 p.x, p.y = [5, 6]
+493 70 print(p.x, p.y)
+494 71 xs = [1, 2]
+495 72 a, b = xs
+510 73 xs[0], xs[1] = xs[1:] + xs[:1]
+528 74 print(a, b, xs)
+529 75 for i, j in [[1, 2], [3, 4]]:
+547 76 print(i + j)
+551 77 print([i * j for i, j in [[1, 2], [3, 4]]])
+572 78 (m, n), o = [7, 8], 9
+590 79 print(m, n, o)
+591 80 _, y, _ = [1, 2, 3]
+607 81 print(y)
+608 82 k, v = {"k": 1, "v": 2}
+641 83 print(k, v)
+643 84 f, g = map(int, "7 8".split())
+670 85 print(f, g)
+671 86 a, a = [3, 4]
+686 87 print(a)
+687 88 q, r = sorted({9, 8})
+705 89 print(q, r)
+706 90 for z in range(12):
+709 91 attempt(z)
+f 457 712 66 main
+715 15 A, B, C = range(3)
+748 16 w, h = "640x480".split("x")
+764 17 print(A, B, C, w, h)
+767 94 main()
+f 716 768 1 <module>
+772 15 A, B, C = range(3)

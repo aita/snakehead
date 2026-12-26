@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
+file gc_long_lists.cppm gc_long_lists.py
+27 6 class Item:
+file gc_long_lists.impl.cpp gc_long_lists.py
+27 7 def __init__(self, value: int, held: "list[Item]") -> None:
+29 8 self.value = value
+30 9 self.held = held
+34 12 def total(items: list[Item]) -> int:
+39 13 return sum(i.value + total(i.held) for i in items)
+f 35 46 12 total
+49 19 def nest(depth: int, width: int) -> list[Item]:
+53 20 held = NONE
+60 21 for d in range(depth):
+72 23 row = [Item(d * 1000 + i, NONE) for i in range(width)]
+91 24 row[width // 2].held = held
+94 25 held = row
+101 23 row = [Item(d * 1000 + i, NONE) for i in range(width)]
+130 24 row[width // 2].held = held
+133 25 held = row
+137 26 return held
+f 50 138 19 nest
+141 29 def main() -> None:
+148 30 deep = nest(7, 520)
+149 31 texts = [[str(i * 1000 + j) for j in range(3)] for i in range(40)]
+161 32 for turn in range(3):
+164 33 gc.collect()
+165 34 junk = [Item(i, NONE) for i in range(300)]   # (takes the place of what was freed by mistake)
+174 35 print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
+183 36 deep.append(Item(turn, NONE))
+f 142 186 29 main
+189 3 import gc
+193 16 NONE: list[Item] = []
+195 39 main()
+f 190 196 1 <module>
+200 3 import gc

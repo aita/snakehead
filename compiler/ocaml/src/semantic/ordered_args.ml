@@ -85,7 +85,6 @@ let rec names n = function
 (* What a body does with its [n] that is written for the built-in types only *)
 let builtin_use n (x : expr) =
   let mine (y : expr) = names n y.ty in
-  let gives (y : expr) = match y.ty with TFunc (_, r) | TOptional (TFunc (_, r)) -> names n r | _ -> false in
   let contains s w =
     let n = String.length w in
     let rec at i = i + n <= String.length s && (String.sub s i n = w || at (i + 1)) in
@@ -99,8 +98,6 @@ let builtin_use n (x : expr) =
   | Format ps when List.exists (function FValue y | FFixed (y, _) -> mine y | FLit _ -> false) ps -> Some "the text of one"
   | Call (Builtin { info = { bcall = CFunc f | CMethod f; _ }; _ }, xs, _) when List.exists mine xs && of_name f <> None ->
     Some (match of_name f with Some "sort" -> "a sort" | _ -> "min() or max()")
-  | Call (Builtin { info = { bcall = CFunc f | CMethod f; _ }; _ }, xs, _)
-    when List.exists gives xs && List.exists (contains f) [ "sort"; "min_by"; "max_by" ] -> Some "a key"
   | Compare ((Lt | LtE | Gt | GtE), a, _) when mine a && a.ty <> TVar n -> Some (Printf.sprintf "the order of a %s" (ty_name a.ty))
   | Chain (y :: _, _) when mine y -> Some "a chained comparison"
   | _ -> None
@@ -110,7 +107,6 @@ let instead what n = match what with
   | "the text of one" -> Printf.sprintf "take the text as a function there: text: Callable[[%s], str]" n
   | "sorted()" -> "sort a list of a set's: sorted(list(xs))"
   | "a sort" | "min() or max()" -> "pass key= there"
-  | "a key" -> "a key is an int, a float, a str, a bool or a tuple of those; sort the objects themselves by their <"
   | "a chained comparison" -> "write it there as two comparisons joined by and"
   | _ -> "compare the items there, two of them with <"
 

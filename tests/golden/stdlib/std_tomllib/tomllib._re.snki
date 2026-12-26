@@ -1,9 +1,9 @@
 snakehead-interface 1
 module tomllib._re (../../stdlib/tomllib/_re.py)
 imports datetime re
-def match_to_datetime(match: Match[str]) -> date | datetime: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate
+def match_to_datetime(match: Match[str]) -> date | datetime: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate
 def cached_tz(hour_str: Any, minute_str: Any, sign_str: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate; escapes hour_str, minute_str, sign_str
-def match_to_localtime(match: Match[str]) -> time: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate
+def match_to_localtime(match: Match[str]) -> time: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate
 def match_to_number(match: Match[str], parse_float: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError; may allocate; escapes parse_float
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, tomllib._parser.TOMLDecodeError, KeyboardInterrupt, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface 3197b8beb591333fd43fe2e4ee59f39c
+cpp-interface c5d0793f00e17d00a025092533df781b

@@ -4,4 +4,4 @@ imports ntpath os posixpath os.path
 def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, KeyError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, KeyError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, KeyError; may allocate
-cpp-interface 204ae2fba3d9fdcb4776a14388acf1c4
+cpp-interface b1de731b4c3f9fee720218c872196b2d

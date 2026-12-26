@@ -1,62 +1,59 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
 file traceback.impl.cpp ../../stdlib/traceback.py
-50 67 def _type_name(exc: BaseException, /) -> str:
-57 73 def _safe_str(exc: BaseException, /) -> str:
-82 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-86 228 return _exception_only(exc)
-97 231 def _exception_only(exc: BaseException | None) -> list[str]:
-100 233 if exc is None:
-101 234 return ["NoneType: None\n"]
-107 235 text = _safe_str(exc)
-110 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-119 237 try:
-123 238 notes = exc.__notes__
-l 120 127
-129 240 notes = []
-l 128 130
-132 237 try:
-133 241 for note in notes:
-137 242 for part in note.split("\n"):
-142 243 lines.append(part + "\n")
-146 244 return lines
-154 45 _RECURSIVE_CUTOFF = 3
-157 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-158 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-162 45 _RECURSIVE_CUTOFF = 3
+55 67 def _type_name(exc: BaseException, /) -> str:
+62 73 def _safe_str(exc: BaseException, /) -> str:
+87 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+92 228 return _exception_only(exc)
+102 231 def _exception_only(exc: BaseException | None) -> list[str]:
+106 233 if exc is None:
+107 234 return ["NoneType: None\n"]
+111 235 text = _safe_str(exc)
+112 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+115 237 try:
+117 238 notes = exc.__notes__
+l 116 119
+120 240 notes = []
+l 120 121
+122 241 for note in notes:
+125 242 for part in note.split("\n"):
+127 243 lines.append(part + "\n")
+131 244 return lines
+139 45 _RECURSIVE_CUTOFF = 3
+143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+151 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
-17 4 class Loud(Exception):
-31 12 class Bad(Exception):
-42 17 class Wrap(Exception):
+25 4 class Loud(Exception):
+39 12 class Bad(Exception):
+50 17 class Wrap(Exception):
 file exception_in_args_text.impl.cpp exception_in_args_text.py
-18 5 def __str__(self) -> str:
-20 6 return "loud"
-24 8 def __repr__(self) -> str:
-26 9 return "Loud!"
-46 13 def __repr__(self) -> str:
-52 14 raise KeyError("in repr")
-f 47 54 13 __repr__
-70 18 def __init__(self, e: Exception, n: int) -> None:
-79 19 super().__init__(e, n)
-84 20 self.n = n
-f 71 85 18 __init__
-103 23 def show(e: Exception) -> None:
-111 24 try:
-115 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 112 181
-185 27 print("KeyError", k)
-l 182 194
-195 24 try:
-f 104 196 23 show
-199 1 import traceback
-213 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-261 33 for x in errors:
-271 34 show(x)
-276 35 try:
-280 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 277 288
-292 38 print("".join(traceback.format_exception_only(v)), end="")
-l 289 300
-301 35 try:
-f 200 302 1 <module>
-305 1 import traceback
+25 5 def __str__(self) -> str:
+27 6 return "loud"
+31 8 def __repr__(self) -> str:
+33 9 return "Loud!"
+37 13 def __repr__(self) -> str:
+42 14 raise KeyError("in repr")
+f 38 43 13 __repr__
+46 18 def __init__(self, e: Exception, n: int) -> None:
+50 19 super().__init__(e, n)
+51 20 self.n = n
+f 47 52 18 __init__
+55 23 def show(e: Exception) -> None:
+61 24 try:
+63 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 62 97
+98 27 print("KeyError", k)
+l 98 99
+f 56 100 23 show
+103 1 import traceback
+119 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+143 33 for x in errors:
+149 34 show(x)
+153 35 try:
+155 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 154 160
+162 38 print("".join(traceback.format_exception_only(v)), end="")
+l 161 166
+f 104 167 1 <module>
+171 1 import traceback

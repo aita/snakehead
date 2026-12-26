@@ -678,9 +678,9 @@ instead. Both keep the argument above: every value `v` takes lies between the hu
 ### 2.7 Held as a machine integer; the small range
 
 For the generated code, an `int` expression with a range is held in a machine integer:
-`std::int64_t` when the range fits it, else `snakehead::i128` (section 3; as built, only the operation
-itself, whose result is made an `Int` at once); without a range it is
-the tagged word. Three refinements:
+`std::int64_t` when the range fits it; one whose range is wider is computed in 64 bits with an overflow
+test and in more only where that fails, and made an `Int` at once (section 3, "Past 64 bits");
+without a range it is the tagged word. Three refinements:
 
 - **A selection keeps what it selects.** `min`, `max`, a conditional expression, a plain
   read and a `bool` passed where an `int` is declared give one of their operands back. They
@@ -798,6 +798,24 @@ and a program accepted on one toolchain is accepted on all (3.3).
   the test; measured as collatz's machine form).
 - A temporary may be an `i128` (16 bytes); a local is not (decided, "What C9a, C9c and C9b built"); a
   field, an element and a host value never are (they are plain `int`, tagged, or fixed-width).
+
+**Past 64 bits (0.4).** A range is a bound, and the values are nearly always far inside it: `i * j` of two indexes has 96
+bits by the rules and 20 in the program. Until 0.4 such an operation was done in 128 bits. Now `+`, `-` and `*` of two
+machine integers whose result may leave 64 bits are done in 64 with an overflow test, and in more only where that fails:
+
+- **One operation** of small ints is the tagged word's own (`py::small(a) * py::small(b)`), whose one test is of the
+  small word; of wider ones `py::add64(a, b)`, `sub64` and `mul64`, which fall back to `i128`.
+- **An expression of several**, `//` and `%` by a positive constant among them, is a `py::Wide` until its end:
+  `Int(py::Wide(a) * b + 1)`. A `Wide` is a machine integer, or from the first result that leaves 64 bits on any int, and
+  a flag says which. On the way that stays in 64 bits the flag is a constant, so no operation asks what the one before it
+  gave; with tagged words the tag was tested again after each. `float()` and a remainder read it without making an `Int`.
+- A `Wide` may hold a big int that no root knows, so its operands only read (locals, fields, `len()`, arithmetic): a call
+  among them leaves the expression to the operations above, one by one.
+- The rules of section 2 and the claims are as they were: they judge the range, not how the operation is done.
+  `--assert-ranges` computes no `Wide`.
+
+spectral with its indexes in the loops' own expression, `1.0 / ((i + j) * (i + j + 1) // 2 + i + 1)`: 36% fewer
+instructions and 45% less time than in 128 bits. The tagged operations alone, without `Wide`, gave 12%.
 
 ## 4. `list[int]`, `dict[int, V]` and the collector
 

@@ -8,9 +8,9 @@ class Node: heap
 def fresh(n: int) -> Node: may raise RecursionError; may allocate; escapes n
 def whole(x: Node) -> int: may raise AssertionError, RecursionError; may allocate
 def churn(k: int) -> Node: may raise RecursionError, KeyboardInterrupt; may allocate; escapes k
-def moves(k: int) -> None: may raise IndexError, KeyError, ValueError, AssertionError, RecursionError, KeyboardInterrupt; may allocate
+def moves(k: int) -> None: may raise IndexError, KeyError, AssertionError, RecursionError, KeyboardInterrupt; may allocate
 def slices(k: int) -> None: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt, AssertionError, KeyError, RuntimeError; may allocate
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, AssertionError, KeyError, OverflowError, Exception; may allocate
-cpp-interface 8e04531f592afb59c652c978791487c3
+cpp-interface 47bbabc5694c649ab51452eb74d68fac

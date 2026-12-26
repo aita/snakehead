@@ -20,11 +20,14 @@ import collections;
 
 namespace snk::std_defaultdict {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::set, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -36,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,105 +52,105 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_defaultdict {
 
 // L6: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def seven() -> int:
-SNK_SMALL snakehead::Int seven();
+SNK_SMALL Int seven();
 
 // L16: list
 struct lambda_closure_0 {
-    snakehead::list<snakehead::str> operator()();
+    list<str> operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: def group(words: list[str]) -> defaultdict[int, list[str]]:
-::snk::collections::defaultdict<snakehead::Int, snakehead::list<snakehead::str>>* group(snakehead::list<snakehead::str> words);
+::snk::collections::defaultdict<Int, list<str>>* group(list<str> words);
 
 // L23: int
 struct lambda_closure_1 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L38: set
 struct lambda_closure_2 {
-    snakehead::set<snakehead::Int> operator()();
+    set<Int> operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L45: lambda:
 struct lambda_closure_3 {
     double operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: int
 struct lambda_closure_4 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: lambda:
 struct lambda_closure_5 {
-    ::snk::collections::defaultdict<snakehead::str, snakehead::Int>* operator()();
+    ::snk::collections::defaultdict<str, Int>* operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L50: P
 struct lambda_closure_6 {
     P* operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L53: deque
 struct lambda_closure_7 {
-    ::snk::collections::deque<snakehead::Int>* operator()();
+    ::snk::collections::deque<Int>* operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: int
 struct lambda_closure_8 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L70: int
 struct lambda_closure_9 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L71: int
 struct lambda_closure_10 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L81: str
 struct lambda_closure_11 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: def main() -> None:
@@ -156,7 +159,8 @@ void main();
 // std_defaultdict.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: from collections import defaultdict

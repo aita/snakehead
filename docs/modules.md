@@ -20,6 +20,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   are), the first that has the module winning. A module from another directory is named in
   tracebacks and the source map by its path from the program's directory (`../shared/m.py`);
   `tests/modules/shelf` finds `tests/modules/shared/measures.py` so, and CPython on PYTHONPATH.
+- **`import typing as t`**, and `dataclasses`, `enum`, `types` and `collections.abc` (`from collections import abc` too), at
+  a module's top (`tests/cases/module_forms.py`): their names stand for something when compiling, and these modules are
+  no values. `Syntax.Module_forms` imports what the module reads of one (`t.Optional`) by its own name, before the
+  passes that look for the names. So a module that has another `Optional` where `t.Optional` is read is rejected
+  ("give the other one another name"), and so is a read of the module itself (`print(t)`). In dynamic code these modules
+  are values.
 - **`from m import *`** binds what m's `__all__` lists, or else every name of m that does not
   start with `_`: its definitions and what its own imports bind (also `from typing import
   Final` there, repeated in the importing module). A name the star import binds that the module
@@ -77,6 +83,21 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
   types from.
+- **`hasattr(m, "name")`** of a module `m` with a constant name is a bool constant. Of a standard module it says
+  what CPython 3.14's has (`semantic/module_names.ml`, and for Windows `module_names_windows.ml`, written by `tools/module_names.py`), also where Snakehead does not
+  have the name yet. Of the program's own it is True where the module's top always binds the name. A test made of these
+  (with `not`, `and`, `or`) leaves out the branch that never runs, so that one may use names that are not there:
+  `if hasattr(time, "ticks_ms"): t = time.ticks_ms()`. It is a compile error where the answer is not known when
+  compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
+  Windows alone (`os.startfile`), and, compiling on another system than Linux and Windows, the names of `os`, `sys`, `errno`, `mmap`,
+  `subprocess`, `time` and `stat`.
+- In a module's top-level `try: import m ... except ImportError: ...`, such a test may follow the import:
+  `if not hasattr(m, "x"): raise ImportError(...)`. Which way it goes is decided when compiling, and the except clause then
+  stands for the `try`; `m` has run all the same, as in CPython (`tests/modules/importraise`).
+- **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
+  CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
+  name that Snakehead lacks, `from m import x` of a missing `x`, and typed code stay errors. What a dynamic module
+  imports, others may take from it (`from .host import board`), without `as` or `__all__`.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import

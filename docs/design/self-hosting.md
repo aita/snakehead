@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-25). Not ported: the parser, the checker but for its leaves and `match`,
-the rewrites of the HIR, the lowering, the driver, the formatter, and the relations between values, which are decided for 0.4 (SPEC.md).
+**Status: built in part** (checked 2026-12-25). Not ported: the checker but for its leaves and `match`,
+the rewrites of the HIR, the lowering, the driver, the formatter, and the relations between values, which are decided for 0.5 (SPEC.md).
 
 Could the compiler be written in Snakehead? This note is a pilot: `compiler/ocaml/src/cpp` (the C++
 tree, its printer, the header and module forms, import cycles) ported to Python inside the subset,
@@ -11,7 +11,7 @@ in `compiler/python/`. The OCaml compiler stays the reference; nothing in it use
 December 2026 on Snakehead 0.2, Linux x86-64 (4 cores), clang 18, OCaml 5.3.0, CPython 3.14.6.
 
 **Since the pilot**, the gaps it found costliest are closed or answered ("The gaps", the paragraph "Now"), and more is
-ported: the effects pass, the lexer, the passes over the syntax tree, the checker's leaves and the analyses over the
+ported: the effects pass, the lexer, the parser, the passes over the syntax tree, the checker's leaves and the analyses over the
 HIR, each in a section below; the VM's generator ([self-hosting-vm.md](self-hosting-vm.md)); and `match` of the checker
 ([self-hosting-checker.md](self-hosting-checker.md)). The sections on the printer are as they were measured before that,
 but for "Speed and memory", which says so.
@@ -21,8 +21,7 @@ the OCaml printer's, under CPython and compiled. The subset was enough for this 
 workarounds of a line or a few each. Compiled, the printer takes 2.1 times the OCaml's time and
 under half of CPython's; written with `s[i]` on strs, as one would first write it, it was no faster
 than CPython. For the rest of the compiler the costly gaps were `==` on unions of classes and `|`
-patterns with nested parts, both closed since, as is the recursion limit of 1000; the parser generator
-is left.
+patterns with nested parts, both closed since, as are the recursion limit of 1000 and the parser generator.
 
 ## What was built
 
@@ -198,9 +197,9 @@ in ("a", "b")` wants a local for `f(x)`; a display of a narrowed local, `[p, p]`
 ## The lexer
 
 `compiler/python/syntax/lexer.py` is `syntax/lexer.ml` (680 lines; the port has 910 with its tables): the first piece of the front end, needed
-whatever makes the parser. One thing is another way: the tokens of an f-string's field stand in the f-string's token,
-where the OCaml has them parsed while it reads the string. So a parser on it must report an error in a field before an
-error of the lexer further on.
+whatever makes the parser. The tokens of an f-string's field stand in the f-string's token, and with them the
+expression, where a parser is given: as in the OCaml it is parsed while the string is read, so that an error in a field
+comes before an error of the lexer further on.
 
 **The same result.** `tests/lexer_test.py` compares each token with its place and its value, the comments, and the
 errors with their places: the files of the repository, 150 small cases, and programs damaged at random, which is where the
@@ -209,9 +208,21 @@ The port found a fault of the OCaml, copied at first: `x if"a"else y` was refuse
 
 **Speed**, over those programs: 5.3 s in OCaml, 2.5 s compiled (release), 23 s under CPython.
 
+## The parser
+
+`compiler/python/syntax/pygram.py` is the parser that polypact writes from the grammar, `compiler/polypact/python.polypact`
+([parser-generator.md](parser-generator.md)); Snakehead compiles it as it is. `compiler/python/syntax/parse.py` gives it the lexer's
+tokens, and makes its tree the one the passes have (`pyast.py`).
+
+**The same result.** `tests/parser_port_test.py` compares the tree, every place included, or the error and its place, with those of the OCaml
+compiler: with `--stdlib --damaged 6000`, 10,817 programs, 4,365 of them errors, the same compiled; without, 6,162, the same under CPython.
+
+**Speed**, the lexer and the parser over the 10,817: 4.8 s in OCaml, 13.4 s compiled (release). Tokens and tree are made
+twice, in the parser's types and in ours.
+
 ## The passes over the syntax tree
 
-What `front.ml` runs on a module's tree right after the parse, before the checker. They need no parser to be ported: the OCaml's
+What `front.ml` runs on a module's tree right after the parse, before the checker. For their test the OCaml's parser
 makes the trees, which a small text format hands over (`ast_text.py`).
 
 | Piece | What |
@@ -232,10 +243,6 @@ suspension into 38 statements, since few programs have one, and go through what 
 and what the rewrite of dynamic code looks at (`tests/dynamic_cases.py`). That rewrite is run on every program, as if it said it is dynamic code.
 
 **Speed**, all the passes over those programs: 1.6 s in OCaml, 3.0 s compiled (release), 17 s under CPython.
-
-One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
-takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
-a `@contextmanager` function's annotation is a string.
 
 ## The checker's leaves
 
@@ -334,7 +341,7 @@ pilot's.
 |---|---|---|---|---|
 | 1 | `==` of a union of classes, and such a union as a dict key (probed). One dataclass compares by its fields, and `in` on a list of the union works | not needed | the heart of the checker: some 550 comparisons with a type's constructor, 490 `List.mem`/`assoc`, 100 tables with composite keys | an `equal(a, b)` for each union, a str key for each table |
 | 2 | A `\|` pattern whose alternatives take parts out: `case TList(TInt()) \| TFun(_, TInt())` (probed) | not needed; alternatives of plain captures work | some 490 arms | the arm written once for each alternative, its body a function |
-| 3 | The parser: no parser generator (no library here) | not needed | `parser.mly`, 714 lines of Menhir | a parser by hand, or a table generator written in the subset |
+| 3 | The parser: no parser generator (no library here) | not needed | 714 lines of Menhir | a parser by hand, or a table generator written in the subset. **Now:** polypact's ([parser-generator.md](parser-generator.md)) |
 | 4 | The recursion limit is 1000 calls, and nothing raises it (met: the known difference above) | trees of some hundreds of levels fail | every walker of the tree: the parser, the checker, the lowering | none short of explicit stacks; or accept that such programs are refused |
 | 5 | No files, directories, processes, threads, `re`, `json`, `hashlib`, `argparse` (met) | two host functions, a reader (470 lines of code) and MD5 (52) | some 100 uses of `Unix`, 130 of files, 19 of `Str`, 8 of `Digest`, in `driver/`, `front.ml`, `project.ml` | a host API of a dozen functions with its CPython twin |
 | 6 | Scanning a str is slow (met: above) | scanners read `bytes` | 300 places in 35 files, first of all the lexer | the same: `bytes` and named constants. It also counts as OCaml counts: line widths are in bytes |
@@ -361,8 +368,8 @@ of `RecursionError`, 26 for this port; a compiler is made of such functions. The
 
 - **The passes over the HIR carry over**, the printer and the effects pass say, at twice to two and a
   half times the OCaml's time. They can be ported and compared one by one, through the HIR's JSON.
-- **The VM's generator came next**: "The next pass", below. The lexer is ported too; the parser (gap 3) waits for
-  its own way. The checker comes after them, where names of one type (gap 10) and stores into
+- **The VM's generator came next**: "The next pass", below. The lexer and the parser are there too.
+  The checker comes after them, where names of one type (gap 10) and stores into
   another module (gap 7) will cost most.
 
 ## The next pass: the VM's generator

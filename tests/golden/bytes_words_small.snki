@@ -2,9 +2,9 @@ snakehead-interface 1
 module bytes_words_small (bytes_words_small.py)
 imports struct_
 def read(data: bytes, i: int) -> None: may raise RecursionError, UnicodeEncodeError, ValueError; may allocate; escapes data, i
-def write(out: bytearray, i: int, v: int) -> None: may raise ValueError, IndexError, RecursionError, UnicodeEncodeError; may allocate; escapes i, v
+def write(out: bytearray, i: int, v: int) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate; escapes i, v
 def total(data: bytes) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes data
-def main() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
+def main() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 cpp-interface 81d14970727dea41435ae238c3b0197f

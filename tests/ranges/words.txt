@@ -1,0 +1,28 @@
+line 7, in words: local $part_bytes_word_7_44: [0, 255]; 64 bits
+line 7, in words: local $part_bytes_word_7_8: [0, 65535]; 64 bits
+line 7, in words: local n: none; in `n += int.from_bytes(b[i:i + 2], "little", signed=True)` on line 8, `$part_bytes_word_8_9` has no range
+line 7, in words: int.from_bytes(b[i:i + 2], "big") + int.from_bytes(b[:1], "little"): [0, 65790]; 64 bits
+line 7, in words: int.from_bytes(b[i:i + 2], "big"): [-2, 2**48 - 2]; 64 bits
+line 7, in words: int.from_bytes(b[i:i + 2], "big"): [0, 2**48]; 64 bits
+line 7, in words: int.from_bytes(b[i:i + 2], "big"): [0, 65535]; 64 bits
+line 7, in words: int.from_bytes(b[i:i + 2], "big"): none (at most 2**48 - 2); `i` is a parameter of plain int
+line 7, in words: int.from_bytes(b[i:i + 2], "big"): none; `int.from_bytes(b[i:i + 2], "big")` is a built-in's result, which no rule gives a range
+line 7, in words: i: none (at least 0); `i` is a parameter of plain int (by a fact)
+line 7, in words: i + 2: none; `i` is a parameter of plain int
+line 7, in words: int.from_bytes(b[:1], "little"): [-1, 2**48 - 1]; 64 bits
+line 7, in words: int.from_bytes(b[:1], "little"): [0, 2**48]; 64 bits
+line 7, in words: int.from_bytes(b[:1], "little"): [0, 255]; 64 bits
+line 7, in words: int.from_bytes(b[:1], "little"): none; `int.from_bytes(b[:1], "little")` is a built-in's result, which no rule gives a range
+line 8, in words: local $part_bytes_word_8_9: none; `int.from_bytes(b[i:i + 2], "little", signed=True)` on line 8 has none: `int.from_bytes(b[i:i + 2], "little", signed=True)` is a built-in's result, which no rule gives a range
+line 8, in words: n += int.from_bytes(b[i:i + 2], "little", signed=True): none; `n` has no range
+line 8, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [-2, 2**48 - 2]; 64 bits
+line 8, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [-32768, 32767]; 64 bits
+line 8, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [0, 2**48]; 64 bits
+line 8, in words: int.from_bytes(b[i:i + 2], "little", signed=True): none (at most 2**48 - 2); `i` is a parameter of plain int
+line 8, in words: int.from_bytes(b[i:i + 2], "little", signed=True): none; `int.from_bytes(b[i:i + 2], "little", signed=True)` is a built-in's result, which no rule gives a range
+line 8, in words: i: none (at least 0); `i` is a parameter of plain int (by a fact)
+line 8, in words: i + 2: none; `i` is a parameter of plain int
+line 13, in main: local $elt: [200, 211]; 64 bits
+line 13, in main: words(bytes(range(200, 212)), 1): none; `words(bytes(range(200, 212)), 1)` is a call's result of plain int
+line 13, in main: words(b"\xff\xff\xff", 1): none; `words(b"\xff\xff\xff", 1)` is a call's result of plain int
+line 13, in main: words(b"\x80", 0): none; `words(b"\x80", 0)` is a call's result of plain int

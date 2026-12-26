@@ -13,20 +13,28 @@ export module tryimport;
 
 import snakehead;
 
+namespace snk::tryimport {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
+
+}  // namespace snk::tryimport
+
 export namespace snk::tryimport {
 
-inline snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> run{};
+inline fn<list<Int>(Int)> run{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, run);
+    py::trace(tracer, run);
 }
 
 // tryimport.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tryimport.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tryimport.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import compat from compat import HAVE_FAST

@@ -1,5 +1,5 @@
 snakehead-interface 1
 module std_islice_stop_min (std_islice_stop_min.py)
 imports itertools
-def main() -> None: may raise TypeError, KeyboardInterrupt, UnicodeEncodeError, ValueError, RecursionError; may allocate
-cpp-interface bd6f66f64ce12bf4320038f0972dc568
+def main() -> None: may raise TypeError, KeyboardInterrupt, ValueError, RecursionError, UnicodeEncodeError; may allocate
+cpp-interface 5aa6d2e0f7c75599422a81c5f7b982d6

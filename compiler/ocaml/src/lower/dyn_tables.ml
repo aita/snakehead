@@ -32,8 +32,8 @@ let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.
                         && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
-   of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
-let carries_extras (c : cls) = dynamic c && c.base = None && not c.dataclass && c.tparams = []
+   of a chain of plain classes (no exception, no dataclass that is frozen or has slots), as Vmgen.carries_attrs. *)
+let carries_extras (c : cls) = dynamic c && c.base = None && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = []
 
 let box_text = Dyn_conv.box_text
 let lent_text = Dyn_conv.lent_text
@@ -120,11 +120,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let n = Semantic.Names.cpp f.fname in
         (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp): [written] is where *)
         let has, written = match bit_field c f.fname with
-          | Some (g, bit) when not (is_defaultable g f.fname) ->
+          | Some (g, bit) ->
             let order = match Semantic.Unset.order_index g f.fname with
               | Some i -> Printf.sprintf ", &%s::fields_order_, %d" cn i
               | None -> "" in
-            (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
+            (* (one that has a class default is there where it is not set: its write is recorded, for vars()) *)
+            ((if is_defaultable g f.fname then None else Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit)),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
         field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
@@ -196,7 +197,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               | None -> Some x
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
-      let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) given in
+      (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
+      let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
+      let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
       let body =
         if pointers then
           (* called with its class and traceback taken from the exception, as a with calls it *)
@@ -220,8 +223,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in
-      Printf.sprintf "    {%s, %s, %d, %s}," (c_string (Hir.shown_own me.mname))
-        (if ps = [] then "nullptr" else params_name i) (List.length ps) fn in
+      Printf.sprintf "    {%s, %s, %d, %s%s}," (c_string (Hir.shown_own me.mname))
+        (if ps = [] then "nullptr" else params_name i) (List.length ps) fn (if Hir.is_class_level me then ", true" else "") in
     let array name ty entries =
       if entries = [] then ([], "nullptr")
       else ([ Printf.sprintf "inline const snakehead::dyn::%s %s_%s_[] = {" ty pre name ] @ entries @ [ "};" ], Printf.sprintf "%s_%s_" pre name) in
@@ -253,7 +256,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
                 && not (purpose = Registered && (List.length cparams > max_params || Semantic.Stdmods.missing_abstract c <> None)) in
     let make =
-      if not makes then "nullptr"
+      if not makes || is_typeddict c then "nullptr"
       else
         let held, xs = Dyn_conv.held_args (List.filter_map Fun.id cargs) in
         let made =
@@ -308,5 +311,6 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  if not (dynamic c || reached c) then []
+  (* no object is of a Protocol (each is of its own class), and a generic class is a template: it has no descriptor of its own *)
+  if is_protocol c || c.tparams <> [] || not (dynamic c || reached c) then []
   else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])

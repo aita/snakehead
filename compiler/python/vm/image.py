@@ -5,7 +5,7 @@ each giving a key the next index the first time, whose entries are written as th
 from __future__ import annotations
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 32
+IMAGE_VERSION = 33
 
 
 class Unsupported(Exception):

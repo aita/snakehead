@@ -14,7 +14,6 @@ import sys
 from time import perf_counter
 
 from base.hostio import read_text, write_text
-from base.not_ported import NotPorted
 from syntax import cpython_warnings, ctxmgr, decorate, dynamic, mangle, suspend, threads, walrus
 from syntax.ast_text import read_module, write_module
 from syntax.ast_walk import blocks, contains_yield, yield_in_cleanup
@@ -96,11 +95,7 @@ def main() -> None:
             except SourceError as e:
                 at = e.loc
                 out.append(f"== {name} error {at.line} {at.col} {at.end_line} {at.end_col} {e.text}\n")
-            except NotPorted as e:
-                out.append(f"== {name} not ported: {e.what}\n")
-                break
-        else:
-            yields(body, out)
+        yields(body, out)
         write_text(to, "".join(out))
         programs += 1
     print(f"{programs} programs; " + ", ".join(f"{name} {s:.3f} s" for name, s in seconds.items()))

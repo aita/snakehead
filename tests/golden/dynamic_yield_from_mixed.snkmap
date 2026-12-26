@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 124 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 142 given = yield value
+57 125 """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
+60 126 given = None
+61 127 thrown = None
+62 128 while True:
+63 129 try:
+64 130 if thrown is not None:
+65 131 if not hasattr(it, "throw"):
+77 132 raise thrown
+87 133 value = it.throw(thrown)
+94 134 elif given is None:
+95 135 value = next(it)
+103 137 value = it.send(given)
+l 64 111
+113 139 return stop.value
+l 112 115
+116 129 try:
+120 140 thrown = None
+123 141 try:
+132 144 if hasattr(it, "close"):
+136 145 it.close()
+139 146 raise
+143 141 try:
+147 148 thrown = e
+file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
+29 14 class W:
+52 6 def gen():
+88 20 def __iter__(self):
+132 23 def run(self):
+g 200
+201 23 def run(self):
+g 203
+204 23 def run(self):
+g 206
+207 23 def run(self):
+file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
+35 8 x = yield 1
+46 9 x = yield x + 1
+c 29 65 6 gen
+78 7 try:
+89 11 print("fin")
+90 7 try:
+c 69 99 6 gen
+144 21 yield from self.g
+c 138 176 20 W___iter__
+c 180 256 20 W___iter__
+299 24 yield from self.g
+c 293 331 23 W_run
+409 25 yield self.mix
+c 335 422 23 W_run
+456 15 def __init__(self, g):
+460 16 self.g = g
+461 17 self.mix = 1
+462 18 self.mix = "s"
+f 457 463 15 __init__
+466 20 def __iter__(self):
+f 467 471 20 __iter__
+474 23 def run(self):
+f 475 479 23 run
+482 0 
+495 28 g = W(gen()).run()
+503 29 print(next(g), g.send(5))
+510 30 g.close()
+512 31 print("after")
+515 32 for x in W([1, 2]):
+524 33 print(x)
+530 34 for x in W("ab").run():
+537 35 print(x)
+l 534 541
+l 542 543
+f 483 544 1 <module>
+548 0 

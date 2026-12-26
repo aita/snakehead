@@ -1,0 +1,10 @@
+snakehead-interface 1
+module binascii (../../stdlib/binascii.py)
+imports 
+def _values(alphabet: bytes) -> list[int]: may allocate
+def b2a_hex(data: bytes, sep: str, bytes_per_sep: int) -> bytes: may raise ValueError, TypeError, IndexError; may allocate; escapes sep, bytes_per_sep
+def hexlify(data: bytes, sep: str, bytes_per_sep: int) -> bytes: may raise ValueError, TypeError, IndexError; may allocate; escapes sep, bytes_per_sep
+def _crc_table() -> list[int]: may allocate
+def crc32(data: bytes, value: int) -> int: may raise IndexError; may allocate
+def $init() -> None: may allocate
+cpp-interface 9c5a05ffe386d862a65680fe9595ff11

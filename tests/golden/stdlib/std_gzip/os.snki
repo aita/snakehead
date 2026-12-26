@@ -2,4 +2,4 @@ snakehead-interface 1
 module os (../../stdlib/os/__init__.py)
 imports io os.path snakehead_files snakehead_osbase
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface cc1c41943cec19a7ee75cbcc3b00cc65
+cpp-interface a6e163511e1b32ae8711e3b7aa8e6daa

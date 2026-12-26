@@ -62,6 +62,7 @@ from vm.vm_types import (
     resolve,
     ty_name,
     type_index,
+    typed_inside,
     union_ok,
 )
 
@@ -105,8 +106,8 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
     line = x.line
     if name == "boxlist":
         match args[0].ty:
-            case TList(t) if enum_of(g, t) is not None:
-                # a list of an Enum's members, positions there: by its type
+            case TList() if typed_inside(g, args[0].ty):
+                # a list of an Enum's members, positions there, or of tuples, whose items are typed words: by its type
                 r = expr(g, code, args[0])
                 code.abc(BOX, d, r, 0)
                 code.word(type_index(g, args[0].ty, line))

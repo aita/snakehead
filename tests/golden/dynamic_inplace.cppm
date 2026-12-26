@@ -11,85 +11,129 @@ export module dynamic_inplace;
 
 import snakehead;
 
+namespace snk::dynamic_inplace {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list;
+
+}  // namespace snk::dynamic_inplace
+
 export namespace snk::dynamic_inplace {
 
-snakehead::Any pick();
+Int pick();
 
 // L55: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any s{};
-    snakehead::Any xs{};
-    snakehead::Any first{};
-    snakehead::Any dyn_attrs_{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::set<Int> s{};
+    list<Int> xs{};
+    list<Int> first{};
+    Any dyn_attrs_{};
 
     // L56: def __init__(self):
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: class V:
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any x{};
-    snakehead::Any dyn_attrs_{};
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any x{};
+    Any dyn_attrs_{};
 
     // L63: def __init__(self, x):
-    SNK_SMALL void init_(snakehead::Any x);
+    SNK_SMALL void init_(Any x);
 
     // L66: def __isub__(self, n):
-    SNK_SMALL snakehead::Any snk_u_ZuZuisub_Zu(snakehead::Any n);
+    SNK_SMALL V* snk_u_ZuZuisub_Zu(Any n);
 
     // L70: def __or__(self, n):
-    SNK_SMALL snakehead::Any snk_u_ZuZuor_Zu(snakehead::Any n);
+    SNK_SMALL V* snk_u_ZuZuor_Zu(Any n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L3: def main():
 void main();
 
 // L50: def pick():
-SNK_SMALL snakehead::Any pick();
+SNK_SMALL Int pick();
 
 // dynamic_inplace.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dynamic_inplace.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dynamic_inplace.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L74: main()
 void snk_h_start();
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Holder_fields_[] = {
-    snakehead::dyn::any_field("s", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->s; }),
-    snakehead::dyn::any_field("xs", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->xs; }),
-    snakehead::dyn::any_field("first", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->first; }),
+inline const py::dyn::Field snk_dyn_Holder_fields_[] = {
+    {"s",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 's' of a 'Holder'"), Any(); }, nullptr},
+    {"xs",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Holder*>(o)->xs, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Holder*>(o)->xs = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Holder*>(o)->xs, set, fill); }},
+    {"first",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Holder*>(o)->first,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Holder*>(o)->first = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Holder*>(o)->first, set, fill); }},
 };
-inline const snakehead::dyn::Method snk_dyn_Holder_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Holder*>(o)->init_(); return snakehead::Any(); }},
+inline const py::dyn::Method snk_dyn_Holder_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Holder*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 3, snk_dyn_Holder_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Holder>()))); }, "Holder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Holder>};
-inline const bool snk_dyn_Holder_registered_ = snakehead::dyn::register_class(&snk_dyn_Holder_);
+inline const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 3,
+        snk_dyn_Holder_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Holder>()))); },
+        "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
+inline const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_V_fields_[] = {
-    snakehead::dyn::any_field("x", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->x; }),
+inline const py::dyn::Field snk_dyn_V_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<V*>(o)->x; }),
 };
-inline const snakehead::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_V_params2_[] = {{"n", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<V*>(o)->init_(a[0]); return snakehead::Any(); }},
-    {"__isub__", snk_dyn_V_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->snk_u_ZuZuisub_Zu(a[0]); }},
-    {"__or__", snk_dyn_V_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->snk_u_ZuZuor_Zu(a[0]); }},
+inline const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Param snk_dyn_V_params1_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_V_params2_[] = {{"n", 0, false}};
+inline const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__isub__", snk_dyn_V_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_u_ZuZuisub_Zu(a[0])); }},
+    {"__or__", snk_dyn_V_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_u_ZuZuor_Zu(a[0])); }},
 };
-inline const snakehead::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1, snk_dyn_V_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<V>(), a[0]))); }, "V.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<V>};
-inline const bool snk_dyn_V_registered_ = snakehead::dyn::register_class(&snk_dyn_V_);
+inline const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
+        snk_dyn_V_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<V>};
+inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_inplace

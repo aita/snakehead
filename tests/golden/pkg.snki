@@ -2,4 +2,4 @@ snakehead-interface 1
 module pkg (pkg/__init__.py)
 imports pkg.slow
 def $init() -> None: noalloc
-cpp-interface 00f48f73cf12f521b82d7be662da0888
+cpp-interface 302041a00f3c11992273513bc8c864a6

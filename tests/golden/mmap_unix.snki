@@ -1,0 +1,11 @@
+snakehead-interface 1
+module mmap_unix (mmap_unix.py)
+imports snakehead_memoryview io mmap os tempfile os.path
+def error(what: str, f: Callable[[], Any]) -> None: may raise IndexError, Exception, NotImplementedError, RecursionError, RuntimeError, MemoryError, LookupError, UnicodeEncodeError, ValueError; may allocate
+def put(m: mmap, i: int, x: int) -> int: may raise ValueError, TypeError, IndexError, Exception, NotImplementedError, RecursionError; may allocate; escapes i, x
+def made(fd: int) -> None: may raise IndexError, Exception, NotImplementedError, RecursionError, RuntimeError, MemoryError, LookupError, UnicodeEncodeError, OverflowError, ValueError, TypeError, UnicodeDecodeError, OSError, KeyboardInterrupt, BufferError; may allocate; escapes fd
+def dropped(fd: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, RecursionError; may allocate; escapes fd
+def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, BufferError, ZeroDivisionError, NotImplementedError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, BufferError, ZeroDivisionError, NotImplementedError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, BufferError, ZeroDivisionError, NotImplementedError; may allocate
+cpp-interface f0d96df325d4164b0013585d49c63f55

@@ -1,0 +1,18 @@
+dynamic_none_lists.py:5: def D.__init__(self, n: int) -> None
+dynamic_none_lists.py:5: self.next: D | None
+dynamic_none_lists.py:7: self.piles: list[D | None] | None
+dynamic_none_lists.py:8: def Piles.push(self, d: D, i: int) -> None
+dynamic_none_lists.py:13: def Piles.pop(self, i: int) -> D
+dynamic_none_lists.py:19: def Piles.go(self) -> tuple[int, bool]
+dynamic_none_lists.py:26: self.v: list[int] | None
+dynamic_none_lists.py:27: def Late.go(self) -> int
+dynamic_none_lists.py:33: def Cells.__init__(self, n: int) -> None
+dynamic_none_lists.py:34: self.cells: list[int | None]
+dynamic_none_lists.py:35: self.rows: dict[str, list[int]] | None
+dynamic_none_lists.py:36: def Cells.fill(self) -> tuple[int, int]
+dynamic_none_lists.py:41: def table(n: int) -> list[str | None]
+dynamic_none_lists.py:42: t: list[str | None]
+dynamic_none_lists.py:45: def early(n: int) -> None
+dynamic_none_lists.py:46: xs: list[int | None]
+dynamic_none_lists.py:51: def leaf(n: int) -> list[Any]
+dynamic_none_lists.py: 34 names without hints: 0 are Any (parameters 0 of 8, results 0 of 8, locals 0 of 9, fields 0 of 7, module variables 0 of 2), 1 hold Any items

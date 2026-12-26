@@ -1,0 +1,8 @@
+dynamic_canvas.py:12: def Canvas.__init__(self, w: int = ..., h: int = ...) -> None
+dynamic_canvas.py:18: def Canvas.clear(self, rgb: tuple[int, int, int]) -> None
+dynamic_canvas.py:31: def Canvas.column(self, x: int, top: float, bottom: float, tex: bytes, u: int, shade: float) -> None
+dynamic_canvas.py:52: def Canvas.rect(self, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int]) -> None
+dynamic_canvas.py:66: def Canvas.blend(self, x: int, y: int, rgb: tuple[int, int, int], a: float) -> None
+dynamic_canvas.py:72: def Canvas.total(self) -> int
+dynamic_canvas.py:79: def main() -> None
+dynamic_canvas.py: 55 names without hints: 1 are Any (parameters 0 of 18, results 0 of 6, locals 0 of 24, fields 0 of 4, module variables 1 of 3), 0 hold Any items

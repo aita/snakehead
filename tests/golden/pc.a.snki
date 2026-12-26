@@ -2,4 +2,4 @@ snakehead-interface 1
 module pc.a (pc/a.py)
 imports pc pc.b
 def $init() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
-cpp-interface 7ce80ce47727d98777c4264e996a2581
+cpp-interface cea197c1ef5c87fa5e21c533528787ff

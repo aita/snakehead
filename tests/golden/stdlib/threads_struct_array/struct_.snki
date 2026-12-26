@@ -39,4 +39,4 @@ def _held(buffer: bytearray | bytes) -> bytes: may allocate; escapes buffer
 def unpack_from(format: bytes | str, buffer: bytearray | bytes, offset: Any) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError; may allocate; escapes format, buffer, offset
 def pack_into(format: bytes | str, buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes format, offset
 def $init() -> None: noalloc
-cpp-interface 7b4aae9f59f8417e3772e020f3338369
+cpp-interface 22f82d344e20004460de637b07589c71

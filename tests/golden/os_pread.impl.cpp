@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+// os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their
+//         errors. (POSIX: on
 // Windows neither CPython nor Snakehead has them, and the program says so.)
 module;
 
@@ -27,484 +28,342 @@ import snakehead_sys;
 
 namespace snk::os_pread {
 
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::bytes, py::fn, py::list, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "os_pread.py";
+
 // L14: def shown(name: str, call: Callable[[], bytes | int]) -> None:
-void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
-           snakehead::Int>()> call)
+void shown(str name, fn<std::variant<bytes, Int>()> call)
 {
-    static constexpr snakehead::Function fn_{"shown", "os_pread.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(name), decltype(call), std::variant<snakehead::bytes,
-              snakehead::Int>, std::variant<snakehead::Int, std::monostate>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::shadow::root<1>(snk_roots_, call);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L16: print(name, call())
-            std::variant<snakehead::bytes, snakehead::Int> result_1 = call();
-            snakehead::shadow::root<2>(snk_roots_, result_1);
-            SNK_CHECK(16);
-            snakehead::shadow::safe_point();
-            snakehead::print(name, ::snk::os_pread::union_text_(result_1));
-            snakehead::shadow::root<0>(snk_roots_, name);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(16);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-            SNK_FRAME(void);
-            // L18: print(name, "OSError", e.errno, e)
-            std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
-            SNK_CHECK(18);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
-            SNK_CHECK(18);
-            snakehead::shadow::safe_point();
-            snakehead::print(name, "OSError", ::snk::os_pread::union_text_(tmp_1), tmp_2);
-            snakehead::shadow::root<0>(snk_roots_, name);
-            snakehead::shadow::root<4>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(18);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_DEF("shown", 14, void);
+    SNK_ROOTS(name, call, (std::variant<bytes, Int>) result_1, (Optional<Int>) print_arg2);
+
+    SNK_TRY {
+        // L16: print(name, call())
+        std::variant<bytes, Int> result_1 = call();  SNK_KEEP(result_1); SNK_CHECK_GC(16);
+        py::print(name, os_pread::union_text_(result_1));  SNK_DROP(result_1); SNK_CHECK_GC(16);
+    } SNK_EXCEPT(OSError, e) {
+        // L18: print(name, "OSError", e.errno, e)
+        Optional<Int> print_arg2 = py::os_error_errno(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(18);
+        py::print_with(" ", " ", name, "OSError", os_pread::union_text_(print_arg2));
+                SNK_DROP(print_arg2); SNK_CHECK_GC(18);
+        py::print(py::text_of_exception(e));  SNK_CHECK_GC(18);
+    } SNK_END_TRY
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_0::operator()()
+std::variant<bytes, Int> lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 25};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L25: os.pread(fd, 4, 2))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 4, 2);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
+    SNK_DEF("<lambda>", 25, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L25: os.pread(fd, 4, 2)
+    bytes pread_1 = ::snk::os::pread(fd, 4, 2);  SNK_KEEP(pread_1); SNK_CHECK_GC(25);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_1::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 26, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L26: os.pread(fd, 100, 7)
+    bytes pread_1 = ::snk::os::pread(fd, 100, 7);  SNK_KEEP(pread_1); SNK_CHECK_GC(26);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_1::operator()()
+std::variant<bytes, Int> lambda_closure_2::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 26};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L26: os.pread(fd, 100, 7))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 100, 7);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
+    SNK_DEF("<lambda>", 27, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L27: os.pread(fd, 5, 10)
+    bytes pread_1 = ::snk::os::pread(fd, 5, 10);  SNK_KEEP(pread_1); SNK_CHECK_GC(27);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_3::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 28, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L28: os.pread(fd, 0, 0)
+    bytes pread_1 = ::snk::os::pread(fd, 0, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(28);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_2::operator()()
+std::variant<bytes, Int> lambda_closure_4::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 27};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L27: os.pread(fd, 5, 10))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 5, 10);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
+    SNK_DEF("<lambda>", 29, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
+
+    // L29: os.pwrite(fd, b"ab\0cd", 1)
+    Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"ab\000cd">(), 1);
+            SNK_KEEP(pwrite_1); SNK_CHECK_GC(29);
+    return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
 }
 
-void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_5::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 30, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
+
+    // L30: os.pwrite(fd, b"", 1)
+    Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"">(), 1);
+            SNK_KEEP(pwrite_1); SNK_CHECK_GC(30);
+    return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_3::operator()()
+std::variant<bytes, Int> lambda_closure_6::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 28};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L28: os.pread(fd, 0, 0))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 0, 0);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
+    SNK_DEF("<lambda>", 31, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
+
+    // L31: os.pwrite(fd, b"Z", 12)
+    Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"Z">(), 12);
+            SNK_KEEP(pwrite_1); SNK_CHECK_GC(31);
+    return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_7::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 34, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L34: os.pread(fd, -1, 0)
+    bytes pread_1 = ::snk::os::pread(fd, -1, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(34);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_4::operator()()
+std::variant<bytes, Int> lambda_closure_8::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 29};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L29: os.pwrite(fd, b"ab\0cd", 1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, snakehead::bytes_literal<"ab\000cd">(), 1);
-    snakehead::shadow::root<0>(snk_roots_, pwrite_1);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, pwrite_1};
+    SNK_DEF("<lambda>", 35, std::variant<bytes, Int>);  SNK_ROOTS((bytes) read_1);
+
+    // L35: os.read(fd, -1)
+    bytes read_1 = ::snk::os::read(fd, -1);  SNK_KEEP(read_1); SNK_CHECK_GC(35);
+    return std::variant<bytes, Int>{std::in_place_index<0>, read_1};
 }
 
-void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_9::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 36, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L36: os.pread(fd, 1, -1)
+    bytes pread_1 = ::snk::os::pread(fd, 1, -1);  SNK_KEEP(pread_1); SNK_CHECK_GC(36);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_5::operator()()
+std::variant<bytes, Int> lambda_closure_10::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 30};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L30: os.pwrite(fd, b"", 1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, snakehead::bytes_literal<"">(), 1);
-    snakehead::shadow::root<0>(snk_roots_, pwrite_1);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, pwrite_1};
+    SNK_DEF("<lambda>", 37, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
+
+    // L37: os.pwrite(fd, b"x", -1)
+    Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"x">(), -1);
+            SNK_KEEP(pwrite_1); SNK_CHECK_GC(37);
+    return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
 }
 
-void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
+std::variant<bytes, Int> lambda_closure_11::operator()()
 {
-    snakehead::trace(t, this->fd);
+    SNK_DEF("<lambda>", 41, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
+
+    // L41: os.pread(fd, 1, 0)
+    bytes pread_1 = ::snk::os::pread(fd, 1, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(41);
+    return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
 
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_6::operator()()
+std::variant<bytes, Int> lambda_closure_12::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 31};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L31: os.pwrite(fd, b"Z", 12))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, snakehead::bytes_literal<"Z">(), 12);
-    snakehead::shadow::root<0>(snk_roots_, pwrite_1);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, pwrite_1};
-}
+    SNK_DEF("<lambda>", 42, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-void lambda_closure_6::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_7::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 34};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L34: os.pread(fd, -1, 0))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, -1, 0);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
-}
-
-void lambda_closure_7::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_8::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 35};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L35: os.read(fd, -1))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes read_1 = ::snk::os::read(fd, -1);
-    snakehead::shadow::root<0>(snk_roots_, read_1);
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, read_1};
-}
-
-void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_9::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 36};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L36: os.pread(fd, 1, -1))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 1, -1);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
-}
-
-void lambda_closure_9::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_10::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 37};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L37: os.pwrite(fd, b"x", -1))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, snakehead::bytes_literal<"x">(), -1);
-    snakehead::shadow::root<0>(snk_roots_, pwrite_1);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, pwrite_1};
-}
-
-void lambda_closure_10::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_11::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 41};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L41: os.pread(fd, 1, 0))
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 1, 0);
-    snakehead::shadow::root<0>(snk_roots_, pread_1);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, pread_1};
-}
-
-void lambda_closure_11::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
-}
-
-std::variant<snakehead::bytes, snakehead::Int> lambda_closure_12::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "os_pread.py", 42};
-    SNK_FRAME(std::variant<snakehead::bytes, snakehead::Int>);
-    SNK_ENTER();
-    // L42: os.pwrite(fd, b"x", 0))
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, snakehead::bytes_literal<"x">(), 0);
-    snakehead::shadow::root<0>(snk_roots_, pwrite_1);
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, pwrite_1};
-}
-
-void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->fd);
+    // L42: os.pwrite(fd, b"x", 0)
+    Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"x">(), 0);
+            SNK_KEEP(pwrite_1); SNK_CHECK_GC(42);
+    return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
 }
 
 // L21: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "os_pread.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::shadow::ErasedWide, std::variant<snakehead::Int, std::monostate>);
-    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
-                        snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::Int fd = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
-                                        snakehead::str>{std::in_place_index<1>, ::snk::os_pread::PATH},
-                                        snakehead::own::or_<1>(::snk::os::O_RDWR_ | ::snk::os::O_CREAT_, ::snk::os::O_TRUNC_),
-                                        384);
-    snakehead::shadow::root<0>(snk_roots_, fd);
-    SNK_CHECK(23);
+    SNK_DEF("main", 21, void);
+    SNK_ROOTS((Int) fd, (Int) write_1, (Int) lseek_2, (list<Int>) comp, (bytes) tmp_1,
+            (bytes) value_1, (bytes) big, (py::shadow::ErasedWide) held, (Optional<Int>) tmp_2);
+
+    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "build"}, 511, true);  SNK_CHECK_GC(22);
+    Int fd =
+            ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, os_pread::PATH},
+            py::own::or_<1>(::snk::os::O_RDWR_ | ::snk::os::O_CREAT_, ::snk::os::O_TRUNC_), 384);
+            SNK_KEEP(fd); SNK_CHECK(23);
     // L24: print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
-    snakehead::Int write_1 = ::snk::os::write(fd, snakehead::bytes_literal<"0123456789">());
-    snakehead::shadow::root<1>(snk_roots_, write_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::Int lseek_1 = ::snk::os::lseek(fd, 3, ::snk::os::SEEK_SET_);
-    SNK_CHECK(24);
-    snakehead::print(write_1, lseek_1);
-    snakehead::shadow::root<1>(snk_roots_, write_1);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    ::snk::os_pread::shown("some", lambda_closure_0{fd});
-    SNK_CHECK(25);
-    ::snk::os_pread::shown("past the end", lambda_closure_1{fd});
-    SNK_CHECK(26);
-    ::snk::os_pread::shown("at the end", lambda_closure_2{fd});
-    SNK_CHECK(27);
-    ::snk::os_pread::shown("none", lambda_closure_3{fd});
-    SNK_CHECK(28);
-    ::snk::os_pread::shown("write", lambda_closure_4{fd});
-    SNK_CHECK(29);
-    ::snk::os_pread::shown("write nothing", lambda_closure_5{fd});
-    SNK_CHECK(30);
-    ::snk::os_pread::shown("write past the end", lambda_closure_6{fd});
-    SNK_CHECK(31);
+    Int write_1 = ::snk::os::write(fd, py::bytes_literal<"0123456789">());
+            SNK_KEEP(write_1); SNK_CHECK_GC(24);
+    Int lseek_1 = ::snk::os::lseek(fd, 3, ::snk::os::SEEK_SET_);  SNK_CHECK(24);
+    py::print(write_1, lseek_1);  SNK_CHECK_GC(24);
+    os_pread::shown("some", lambda_closure_0{fd});  SNK_CHECK(25);
+    os_pread::shown("past the end", lambda_closure_1{fd});  SNK_CHECK(26);
+    os_pread::shown("at the end", lambda_closure_2{fd});  SNK_CHECK(27);
+    os_pread::shown("none", lambda_closure_3{fd});  SNK_CHECK(28);
+    os_pread::shown("write", lambda_closure_4{fd});  SNK_CHECK(29);
+    os_pread::shown("write nothing", lambda_closure_5{fd});  SNK_CHECK(30);
+    os_pread::shown("write past the end", lambda_closure_6{fd});  SNK_CHECK(31);
     // L32: print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
-    snakehead::Int lseek_2 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);
-    snakehead::shadow::root<2>(snk_roots_, lseek_2);
-    SNK_CHECK(32);
-    snakehead::bytes read_1 = ::snk::os::read(fd, 100);
-    SNK_CHECK(32);
-    snakehead::print("position", lseek_2, read_1);
-    snakehead::shadow::root<2>(snk_roots_, lseek_2);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
+    Int lseek_2 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);  SNK_KEEP(lseek_2); SNK_CHECK(32);
+    bytes read_1 = ::snk::os::read(fd, 100);  SNK_CHECK(32);
+    py::print("position", lseek_2, read_1);  SNK_CHECK_GC(32);
     // L33: print(os.pread(fd, 1 << 20, 0))
-    snakehead::bytes pread_1 = ::snk::os::pread(fd, 1048576, 0);
-    SNK_CHECK(33);
-    snakehead::print(pread_1);
-    snakehead::shadow::safe_point();
-    ::snk::os_pread::shown("negative length", lambda_closure_7{fd});
-    SNK_CHECK(34);
-    ::snk::os_pread::shown("negative length of read", lambda_closure_8{fd});
-    SNK_CHECK(35);
-    ::snk::os_pread::shown("negative offset", lambda_closure_9{fd});
-    SNK_CHECK(36);
-    ::snk::os_pread::shown("write at a negative offset", lambda_closure_10{fd});
-    SNK_CHECK(37);
+    bytes pread_1 = ::snk::os::pread(fd, 1048576, 0);  SNK_CHECK(33);
+    py::print(pread_1);  SNK_GC();
+    os_pread::shown("negative length", lambda_closure_7{fd});  SNK_CHECK(34);
+    os_pread::shown("negative length of read", lambda_closure_8{fd});  SNK_CHECK(35);
+    os_pread::shown("negative offset", lambda_closure_9{fd});  SNK_CHECK(36);
+    os_pread::shown("write at a negative offset", lambda_closure_10{fd});  SNK_CHECK(37);
     // L38: big = bytes(range(256)) * 4096
-    snakehead::list<snakehead::Int> snk_h_comp_38_16;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_38_16);
-    for (std::int64_t snk_h_elt_38_16 = 0; snk_h_elt_38_16 < 256; snk_h_elt_38_16++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_38_16.append(snakehead::small(snk_h_elt_38_16));
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
     }
-    snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snk_h_comp_38_16);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_38_16);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    snakehead::bytes value_1 = tmp_1 * 4096;
-    snakehead::shadow::root<5>(snk_roots_, value_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
-    snakehead::bytes big = value_1;
-    snakehead::shadow::root<6>(snk_roots_, big);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(38);
+    bytes value_1 = tmp_1 * 4096;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+    bytes big = value_1;  SNK_KEEP(big); SNK_DROP(value_1);
     // L39: print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
-    snakehead::Int pwrite_1 = ::snk::os::pwrite(fd, big, 5);
-    SNK_CHECK(39);
-    bool snk_u = pwrite_1 == snakehead::len(big);
-    snakehead::bytes pread_2 = ::snk::os::pread(fd, snakehead::len(big), 5);
-    SNK_CHECK(39);
-    bool snk_u_1 = pread_2 == big;
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::print(snk_u, snk_u_1);
-    snakehead::shadow::safe_point();
-    ::snk::os::close(fd);
-    SNK_CHECK(40);
-    ::snk::os_pread::shown("closed", lambda_closure_11{fd});
-    SNK_CHECK(41);
-    ::snk::os_pread::shown("write closed", lambda_closure_12{fd});
-    SNK_CHECK(42);
-    auto snk_held_20 = ::snk::os::pipe();
-    snakehead::shadow::root<7>(snk_roots_, snk_held_20);
-    auto& [r, w] = snk_held_20;
-    SNK_CHECK(43);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            ::snk::os::pread(r, 1, 0);
-            SNK_CHECK(45);
-        },
-        snakehead::except<snakehead::OSError>([&](snakehead::OSError* e) {
-            SNK_FRAME(void);
-            // L47: print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
-            std::variant<snakehead::Int, std::monostate> tmp_2 = snakehead::os_error_errno(e);
-            snakehead::shadow::root<8>(snk_roots_, tmp_2);
-            SNK_CHECK(47);
-            snakehead::shadow::safe_point();
-            snakehead::print("a pipe", tmp_2 == std::variant<snakehead::Int,
-                             std::monostate>{std::in_place_index<0>, ::snk::errno_::ESPIPE_});
-            snakehead::shadow::unroot<8>(snk_roots_);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::os::close(r);
-    SNK_CHECK(48);
-    ::snk::os::close(w);
-    SNK_CHECK(49);
-    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
-                      snakehead::str>{std::in_place_index<1>, ::snk::os_pread::PATH});
-    SNK_CHECK(50);
+    Int pwrite_1 = ::snk::os::pwrite(fd, big, 5);  SNK_CHECK(39);
+    bool snk_u = pwrite_1 == py::len(big);
+    bytes pread_2 = ::snk::os::pread(fd, py::len(big), 5);  SNK_CHECK(39);
+    bool snk_u_1 = pread_2 == big;  SNK_DROP(big);
+    py::print(snk_u, snk_u_1);  SNK_GC();
+    ::snk::os::close(fd);  SNK_CHECK(40);
+    os_pread::shown("closed", lambda_closure_11{fd});  SNK_CHECK(41);
+    os_pread::shown("write closed", lambda_closure_12{fd});  SNK_CHECK(42);
+    auto held = ::snk::os::pipe();  SNK_KEEP(held);
+    auto& [r, w] = held;  SNK_CHECK(43);
+    SNK_TRY {
+        ::snk::os::pread(r, 1, 0);  SNK_CHECK(45);
+    } SNK_EXCEPT(OSError, e) {
+        // L47: print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
+        Optional<Int> tmp_2 = py::os_error_errno(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
+        py::print("a pipe", tmp_2 == Optional<Int>{py::some, ::snk::errno_::ESPIPE_});
+                SNK_DROP(tmp_2); SNK_GC();
+    } SNK_END_TRY
+    ::snk::os::close(r);  SNK_CHECK(48);
+    ::snk::os::close(w);  SNK_CHECK(49);
+    ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            os_pread::PATH});  SNK_CHECK(50);
 }
 
 // os_pread.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "os_pread.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::snakehead_sys::snk_h_init();
-    snakehead::shadow::safe_point();
-    ::snk::errno_::snk_h_init();
-    SNK_CHECK(6);
-    ::snk::os::snk_h_init();
-    SNK_CHECK(7);
-    ::snk::os_pread::PATH = snakehead::stored_global<snakehead::str>(::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
-                                                                                           snakehead::str>{std::in_place_index<1>, "build"},
-                                                                                           snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                                                           snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "os_pread.bin"}}));
-    if (snakehead::str("__main__") == "__main__" && ::snk::snakehead_sys::_sys_platform != "win32") {
-        ::snk::os_pread::main();
-        SNK_CHECK(54);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+
+    ::snk::errno_::snk_h_init();  SNK_CHECK(6);
+    ::snk::os::snk_h_init();  SNK_CHECK(7);
+
+    os_pread::PATH = py::stored_global<str>(
+            ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, "build"},
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+            "os_pread.bin"}}));
+
+    if (str("__main__") == "__main__" && ::snk::snakehead_sys::_sys_platform != "win32") {
+        os_pread::main();  SNK_CHECK(54);
     }
-    snakehead::shadow::safe_point();
+            SNK_GC();
 }
 
-// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (os_pread.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program says so.)""" from __future__ import annotations import errno import os import sys from collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def shown(name: str, call: Callable[[], bytes | int]) -> None:
+// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is;
+//         their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program
+//         says so.)""" from __future__ import annotations import errno import os import sys from
+//         collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def
+//         shown(name: str, call: Callable[[], bytes | int]) -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::os_pread::snk_h_init();
-    SNK_CHECK(2);
+
+    os_pread::snk_h_init();  SNK_CHECK(2);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void lambda_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_3::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_4::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_5::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_6::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_7::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_8::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_9::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_10::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_11::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
+}
+
+void lambda_closure_12::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fd);
 }
 
 }  // namespace snk::os_pread

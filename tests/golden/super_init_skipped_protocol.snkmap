@@ -1,61 +1,61 @@
 snakehead-sourcemap 1
 file super_init_skipped_protocol.cppm super_init_skipped_protocol.py
 0 91 main()
-167 20 class Base:
-185 26 class Lazy(Base):
-197 33 class Plain:
-210 39 class Shown:
-225 48 class Later(Shown):
-243 57 def show(n: Named) -> str:
-249 58 return n.name
-f 244 251 57 show
-254 61 def rename(n: Named, to: str) -> None:
-259 62 n.name = to
-f 255 261 61 rename
-264 65 def both(x: Labelled) -> str:
-272 66 return x.name + " " + str(x.size)
-f 265 292 65 both
-295 69 def keep(x: Labelled) -> Named:
-300 70 return x
-f 296 301 69 keep
+172 20 class Base:
+190 26 class Lazy(Base):
+202 33 class Plain:
+215 39 class Shown:
+230 48 class Later(Shown):
+248 57 def show(n: Named) -> str:
+253 58 return n.name
+f 249 255 57 show
+258 61 def rename(n: Named, to: str) -> None:
+262 62 n.name = to
+f 259 263 61 rename
+266 65 def both(x: Labelled) -> str:
+271 66 return x.name + " " + str(x.size)
+f 267 277 65 both
+280 69 def keep(x: Labelled) -> Named:
+284 70 return x
+f 281 285 69 keep
 file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 0 91 main()
-40 21 def __init__(self, name: str) -> None:
-42 22 self.name = name
-44 23 self.size = 3
-61 27 def __init__(self, ready: bool) -> None:
-66 28 self.ready = ready
-67 29 if ready:
-68 30 super().__init__("lazy")
-f 62 70 27 __init__
-87 34 def __init__(self) -> None:
-89 35 self.name = "plain"
-90 36 self.size = 1
-107 40 def __init__(self) -> None:
-112 41 self.size = 0
-113 42 self.show()
-f 108 115 40 __init__
-118 44 def show(self) -> None:
-133 49 def __init__(self) -> None:
-138 50 super().__init__()
-140 51 self.name = "later"
-f 134 142 49 __init__
-145 53 def show(self) -> None:
-150 54 print("shown, name set:", hasattr(self, "name"))
-f 146 151 53 show
-168 73 def main() -> None:
-194 74 print(show(Lazy(True)), show(Plain()), show(Later()))
-221 75 a: Named = Lazy(True)
-227 76 print(a.name)
-235 77 p: Named = Plain()
-239 78 print(p.name)
-247 79 late = Lazy(False)
-251 80 rename(late, "set later")
-254 81 print(late.name, show(late))
-262 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-271 83 for h in held:
-276 84 print(both(h), keep(h).name, show(h))
-296 85 b: Named = Lazy(False)
-301 86 b.name = "via the protocol"
-306 87 print(b.name, hasattr(late, "size"))
-f 169 316 73 main
+45 21 def __init__(self, name: str) -> None:
+47 22 self.name = name
+48 23 self.size = 3
+52 27 def __init__(self, ready: bool) -> None:
+56 28 self.ready = ready
+57 29 if ready:
+58 30 super().__init__("lazy")
+f 53 60 27 __init__
+63 34 def __init__(self) -> None:
+65 35 self.name = "plain"
+66 36 self.size = 1
+70 40 def __init__(self) -> None:
+74 41 self.size = 0
+75 42 self.show()
+f 71 76 40 __init__
+79 44 def show(self) -> None:
+82 49 def __init__(self) -> None:
+86 50 super().__init__()
+87 51 self.name = "later"
+f 83 88 49 __init__
+91 53 def show(self) -> None:
+95 54 print("shown, name set:", hasattr(self, "name"))
+f 92 96 53 show
+99 73 def main() -> None:
+117 74 print(show(Lazy(True)), show(Plain()), show(Later()))
+127 75 a: Named = Lazy(True)
+130 76 print(a.name)
+132 77 p: Named = Plain()
+134 78 print(p.name)
+136 79 late = Lazy(False)
+137 80 rename(late, "set later")
+139 81 print(late.name, show(late))
+144 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+150 83 for h in held:
+152 84 print(both(h), keep(h).name, show(h))
+163 85 b: Named = Lazy(False)
+165 86 b.name = "via the protocol"
+168 87 print(b.name, hasattr(late, "size"))
+f 100 171 73 main

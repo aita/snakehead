@@ -15,42 +15,34 @@ import snakehead;
 
 namespace snk::tools {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+constexpr const char* snk_file_ = "tools.py";
+
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L21: def bump(self) -> int:
-SNK_SMALL snakehead::Int Counter::bump()
+SNK_SMALL Int Counter::bump()
 {
-    static constexpr snakehead::Function fn_{"bump", "tools.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    n = snakehead::stored<snakehead::Int>(this, ::snk::tools::helper(n));
-    return n;
-}
+    SNK_DEF("bump", 21, Int);
 
-void Counter::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
+    this->n = py::stored<Int>(this, tools::helper(this->n));
+    return this->n;
 }
-
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type,
-                                                "tools", snakehead::type_id("tools", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L5: def double(n: int) -> int:
-SNK_SMALL snakehead::Int double_(snakehead::Int n)
+SNK_SMALL Int double_(Int n)
 {
     return n * 2;
 }
 
 // L9: def triple(n: int) -> int:
-SNK_SMALL snakehead::Int triple(snakehead::Int n)
+SNK_SMALL Int triple(Int n)
 {
     return n * 3;
 }
@@ -60,7 +52,7 @@ SNK_SMALL snakehead::Int triple(snakehead::Int n)
 namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
-SNK_SMALL snakehead::Int helper(snakehead::Int n)
+SNK_SMALL Int helper(Int n)
 {
     return n + 1;
 }
@@ -70,17 +62,27 @@ SNK_SMALL snakehead::Int helper(snakehead::Int n)
 namespace snk::tools {
 
 // L26: def lookup(key: str) -> int:
-SNK_SMALL snakehead::Int lookup(snakehead::str key)
+SNK_SMALL Int lookup(str key)
 {
-    static constexpr snakehead::Function fn_{"lookup", "tools.py", 26};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> table = snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1},
-                                                                                                            {"two", 2}};
+    SNK_DEF("lookup", 26, Int);
+
+    dict<str, Int> table = dict<str, Int>{{"one", 1}, {"two", 2}};
     // L28: return table[key]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(table.item(key, item_1), 28);
     return item_1;
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Counter::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::GcType Counter::gc_type{sizeof(Counter), &py::trace_object<Counter>, nullptr, false, 0,
+        &Counter::descriptor};
+const py::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type, "tools",
+        py::type_id("tools", "Counter"), py::Kind::Class, 0, py::object_offset_of<Counter>};
 
 }  // namespace snk::tools

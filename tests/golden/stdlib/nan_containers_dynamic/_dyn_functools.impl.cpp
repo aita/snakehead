@@ -100,16 +100,16 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
                     (Iterator<Any>*) generator_2, (Any) tmp_7, (list<Any>) comp_2, (Any) v,
                     (Any) tmp_9, (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_3,
                     (Int) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) aug_item73_12,
-                    (Any) aug_item78_8, (Any) snk_u, (Any) tmp_19, (Int) tmp_22, (Any) snk_u_1,
-                    (Any) tmp_24, (Any) tmp_25);
+                    (Any) aug_item78_8, (Any) snk_u, (Any) tmp_19, (Any) tmp_20, (Int) tmp_23,
+                    (Any) snk_u_1, (Any) tmp_25, (Any) tmp_26);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(59);
-    Any item = py::dyn::unbound();  SNK_KEEP(item); SNK_CHECK(59);
-    Any results = py::dyn::unbound();  SNK_KEEP(results); SNK_CHECK(59);
-    Any result = py::dyn::unbound();  SNK_KEEP(result); SNK_CHECK(59);
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
+    Any item = py::dyn::unbound();  SNK_KEEP(item);
+    Any results = py::dyn::unbound();  SNK_KEEP(results);
+    Any result = py::dyn::unbound();  SNK_KEEP(result);
     key = args;  SNK_KEEP(key);
     // L60: if kwds:
     //          key = key + _kwd_mark
@@ -117,6 +117,9 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              key = key + item
     bool tmp_1 = py::dyn::truth(kwds);  SNK_CHECK(60);
     if (tmp_1) {
+        // L61: key = key + _kwd_mark
+        SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zukwd_mark, py::FaultKind::NameError,
+                "name '_kwd_mark' is not defined"), 61);
         key = py::dyn::add(key, _dyn_functools::_kwd_mark);  SNK_KEEP(key); SNK_CHECK(61);
         Any _dyn_item_62_12;  SNK_KEEP(_dyn_item_62_12);
         // L62: for item in kwds.items():
@@ -200,6 +203,9 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         }
     }
     results = this->_results;  SNK_KEEP(results);
+    // L71: result = results.get(key, _missing)
+    SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
+            "name '_missing' is not defined"), 71);
     result = py::dyn::callmethod(site_get_1, results, {key, _dyn_functools::_missing});
             SNK_KEEP(result); SNK_CHECK(71);
     // L72: if result is not _missing:
@@ -208,6 +214,8 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              del results[key]
     //              results[key] = result
     //          return result
+    SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
+            "name '_missing' is not defined"), 72);
     bool tmp_18 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {result, _dyn_functools::_missing}));
             SNK_CHECK(72);
@@ -229,9 +237,10 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     this->_misses = py::stored<Any>(this, aug_item78_8);
     // L79: result = self.__wrapped__(*args, **kwds)
     Any snk_u = py::box(this);  SNK_KEEP(snk_u);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_19); SNK_CHECK(79);
-    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, args, tmp_19});
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_19); SNK_CHECK(79);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_20); SNK_CHECK(79);
+    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, tmp_19, tmp_20});
             SNK_KEEP(result); SNK_CHECK(79);
     if (this->_maxsize.is_none()) {
         py::dyn::setitem(results, key, result);  SNK_CHECK(81);
@@ -240,23 +249,23 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         //          if key not in results and len(results) >= self._maxsize:
         //              del results[next(iter(results))]
         //          results[key] = result
-        bool tmp_20 = py::dyn::gt(this->_maxsize, py::box(Int(0)));  SNK_CHECK(82);
-        if (tmp_20) {
+        bool tmp_21 = py::dyn::gt(this->_maxsize, py::box(Int(0)));  SNK_CHECK(82);
+        if (tmp_21) {
             // L83: if key not in results and len(results) >= self._maxsize:
             //          del results[next(iter(results))]
-            bool tmp_21 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
+            bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
                     SNK_CHECK(83);
-            if (tmp_21) {
-                Int tmp_22 = py::dyn::len(results);  SNK_KEEP(tmp_22); SNK_CHECK(83);
-                Any snk_u_1 = py::box(tmp_22);  SNK_KEEP(snk_u_1);
-                bool tmp_23 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
-                if (tmp_23) {
+            if (tmp_22) {
+                Int tmp_23 = py::dyn::len(results);  SNK_KEEP(tmp_23); SNK_CHECK(83);
+                Any snk_u_1 = py::box(tmp_23);  SNK_KEEP(snk_u_1);
+                bool tmp_24 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
+                if (tmp_24) {
                     // L84: del results[next(iter(results))]
-                    Any tmp_24 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_24); SNK_CHECK(84);
-                    Any tmp_25 = py::dyn::run(py::dyn::Op(42), "", {tmp_24});
-                            SNK_KEEP(tmp_25); SNK_CHECK(84);
-                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_25});
-                            SNK_DROP(tmp_24, tmp_25); SNK_CHECK(84);
+                    Any tmp_25 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_25); SNK_CHECK(84);
+                    Any tmp_26 = py::dyn::run(py::dyn::Op(42), "", {tmp_25});
+                            SNK_KEEP(tmp_26); SNK_CHECK(84);
+                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_26});
+                            SNK_DROP(tmp_25, tmp_26); SNK_CHECK(84);
                 }
                         SNK_DROP(snk_u_1);
             }
@@ -388,23 +397,31 @@ SNK_SMALL Any cache(Any user_function)
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);
 
-    _dyn_functools::_missing = py::stored_global<Any>(Any());
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(Any());
-    _dyn_functools::_kwd_mark = py::stored_global<Any>(Any());
-
+    _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) _missing_1, (Any) tmp_2);
     // L13: _missing = object()
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(13);
     _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
 
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
-            py::stored_global<Any>(_dyn_functools::_missing);
+    _dyn_functools::snk_h_set_Zumissing = true;
+
+    // L16: _missing
+    Any _missing_1 = _dyn_functools::_missing;  SNK_KEEP(_missing_1);
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(_missing_1);
+
+    _dyn_functools::snk_h_set_Zudyndef_reduceZd_initial = true;
 
     // L33: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(33);
+            SNK_KEEP(tmp_2); SNK_DROP(_missing_1, tmp_1); SNK_CHECK(33);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
+
+    _dyn_functools::snk_h_set_Zukwd_mark = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first
