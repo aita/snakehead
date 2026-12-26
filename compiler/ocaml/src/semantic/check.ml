@@ -12773,7 +12773,14 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
     | _ -> check_expr fs e
   in
   (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
+  (* (and what is seen to be no exception, `raise "text"`: that TypeError where it runs) *)
   let known what target (x : expr) =
+    let x = match x.ty with
+      | TClass c when subclass c (base_exception fs.menv) -> x
+      | (TNone | TOptional _) when what = "to_cause" -> x
+      | TAny -> x
+      | _ when dynamic_now () -> to_any e.loc x
+      | _ -> x in
     if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
   let raised x = known "to_raise" (TClass (base_exception fs.menv)) x in
   let class_named (e : A.expr) = match e.desc with
