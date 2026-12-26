@@ -348,12 +348,10 @@ Any lambda_closure_5::operator()(Any a)
     // L25: a is None is not a
     Any part_chained_1 = Any();  SNK_KEEP(part_chained_1); SNK_GC();
     // L25: a is None is not a
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, part_chained_1}));
-            SNK_CHECK_GC(25);
+    bool tmp_1 = py::dyn::is_same(a, part_chained_1);  SNK_CHECK_GC(25);
     bool and_1 = tmp_1;
     if (and_1) {
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {part_chained_1, a}));
-                SNK_CHECK_GC(25);
+        bool tmp_2 = py::dyn::is_not_same(part_chained_1, a);  SNK_CHECK_GC(25);
         and_1 = tmp_2;
     }
             SNK_DROP(a, part_chained_1);

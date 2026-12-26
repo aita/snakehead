@@ -28,6 +28,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
   union has `int`, and is converted if it has only `float`.
 
+- Tests of a field that leave no other type (`if isinstance(self.v, int): return ...`, then `if isinstance(self.v, str):
+  return ...`) and end a function raise `AssertionError` where a call between them changed the field, so that none holds.
+  CPython returns None from it (SPEC.md 4.3 row 10a).
+
 - None in a value of type `T | Any` (`Match.group()`) is a TypeError where the value is passed,
   returned or assigned as a `T`, where CPython goes on ([types.md](types.md#t--any)).
 
@@ -57,6 +61,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
 
+- A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
+  made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
+  through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
+  it is a dropped generator, as below. In dynamic code that is also so of one made by a class's `__iter__`, by `zip()`, `map()` and the
+  like, and by a generator expression.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython
@@ -191,9 +200,18 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
-  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  or of a value of another type); `vars()` of an object below `Fraction` or a class of `pathlib` has their own fields too, which CPython keeps in slots
+  (one of `Fraction`'s set to a value of another type is a TypeError there, where CPython stores it); `o.closed = v` of an object below `io.StringIO` is
+  CPython's AttributeError with the text of a property; `vars(e)` of an exception has no `__notes__` after `add_note()`;
+  `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- The attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
+  `__suppress_context__`, `__traceback__`, in dynamic code to None alone, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`): `self.code = n`
+  below `SystemExit` makes no field, so `e.code` is an `int | str | None` in typed code, as mypy has it, and a hint of the program's own on it is a
+  compile-time error (`tests/rejects/exception_attribute_annotated.py`). Those that `str()` shows and that are not held here (`msg` below `ImportError`;
+  `msg`, `filename` and `lineno` below `SyntaxError`; a `UnicodeError`'s) are refused in an `__init__` (`exception_attribute_shown.py`); in dynamic code, setting them, or
+  `name` below `ImportError` or `__notes__`, after `__init__` is a TypeError that says so.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
@@ -210,14 +228,15 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
+- A field of the type `T | None` in a generic class, given a `T` and read back as one (`self.got = v; return self.got`), raises
+  `TypeError` where `T` is a class that may be None (`C | None`) and `v` is None: the compiled program cannot tell that None from a
+  field emptied meanwhile. CPython returns None. Keep the value in a local, and return that. With `int | None` and the like it is as in CPython.
 - A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
   tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
   function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
   long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
-- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
-  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
-  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
-  is left out.)
+- The exit of a loop that has a `break` does not narrow: after `while v is None: ...` with a `break` where `v` was just
+  assigned, mypy takes `v` as what both ways out leave, and Snakehead as the union. Test it again after the loop.
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
   with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
@@ -305,8 +324,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
-  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  generator gives; one given to a callback refuses the change with a
   `TypeError`.
+- A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
+  another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
+  hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
+  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.

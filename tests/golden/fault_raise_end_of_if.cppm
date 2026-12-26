@@ -47,7 +47,7 @@ struct Pair : Object {
     Int n{};
 
     // L16: def __init__(self, a: T, n: int) -> None:
-    void init_(T a, Int n);
+    SNK_SMALL void init_(T a, Int n);
 
     // L20: def first(self, limit: int) -> T:
     T first(Int limit);
@@ -56,7 +56,7 @@ struct Pair : Object {
 };
 
 // L16: def __init__(self, a: T, n: int) -> None:
-template <class T> void Pair<T>::init_(T a, Int n)
+template <class T> SNK_SMALL void Pair<T>::init_(T a, Int n)
 {
     this->a = py::stored<T>(this, a);
     this->n = py::stored<Int>(this, n);
@@ -83,7 +83,7 @@ template <class T> void Pair<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Pair<T>::gc_type{sizeof(Pair<T>), &py::trace_object<Pair<T>>,
         nullptr, false, 0, &Pair<T>::descriptor};
 template <class T> const py::Descriptor Pair<T>::descriptor{"Pair", nullptr, &Pair<T>::gc_type,
-        "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Pair<T>>};
 
 // L26: def main() -> None:

@@ -170,7 +170,7 @@ void There::trace_fields(py::Tracer& t) const
 const py::GcType There::gc_type{sizeof(There), &py::trace_object<There>, Here::gc_type.finalize,
         false, 0, &There::descriptor};
 const py::Descriptor There::descriptor{"There", &Here::descriptor, &There::gc_type, "__main__",
-        py::type_id("__main__", "There"), py::Kind::Class, 0, py::object_offset_of<There>, 1,
-        py::ancestors<Here>};
+        py::type_id("__main__", "There"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<There>, 1, py::ancestors<Here>};
 
 }  // namespace snk::protocol_or_str

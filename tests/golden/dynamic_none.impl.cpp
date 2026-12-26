@@ -2581,7 +2581,10 @@ void Vec::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Vec, "Vec", "__main__");
+const py::GcType Vec::gc_type{sizeof(Vec), &py::trace_object<Vec>, nullptr, false, 0,
+        &Vec::descriptor};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Class, 0, py::object_offset_of<Vec>};
 
 void Item::trace_fields(py::Tracer& t) const
 {

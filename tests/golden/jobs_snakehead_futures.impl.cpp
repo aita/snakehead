@@ -138,7 +138,7 @@ void Refused::trace_fields(py::Tracer&) const {}
 const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
         &Refused::descriptor};
 const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
-        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::jobs_snakehead_futures

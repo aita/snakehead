@@ -286,14 +286,17 @@ void Coin::trace_fields(py::Tracer& t) const
 const py::GcType Coin::gc_type{sizeof(Coin), &py::trace_object<Coin>, Money::gc_type.finalize,
         false, 0, &Coin::descriptor};
 const py::Descriptor Coin::descriptor{"Coin", &Money::descriptor, &Coin::gc_type, "__main__",
-        py::type_id("__main__", "Coin"), py::Kind::Class, 0, py::object_offset_of<Coin>, 1,
-        py::ancestors<Money>};
+        py::type_id("__main__", "Coin"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Coin>, 1, py::ancestors<Money>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 }  // namespace snk::dynamic_operator_defaults

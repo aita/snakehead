@@ -1,0 +1,20 @@
+Source[int].get: noraise; noalloc
+Source[str].get: noraise; noalloc
+Source[Late].get: noraise; noalloc
+Reader.read: noraise; noalloc
+Base.__init__: noraise; noalloc
+Base.shown: noraise; may allocate: line 22 allocates a str
+File.read: noraise; noalloc
+File.get: noraise; noalloc
+Only.__init__: noraise; noalloc
+Only.read: may raise MemoryError, OverflowError; may allocate: line 38 allocates a str
+Below.read: may raise MemoryError, OverflowError; may allocate: line 43 calls Only.read, which allocates a str (line 38)
+Data.get: noraise; noalloc
+Data.read: noraise; noalloc
+Late.get: noraise; noalloc
+read: may raise MemoryError, OverflowError; may allocate: line 63 calls Only.read, which allocates a str (line 38)
+number: noraise; noalloc
+word: noraise; noalloc
+main: may raise MemoryError, OverflowError; may allocate: line 75 allocates a File object (it escapes: passed to Reader_of(), which keeps it at line 77)
+$init: may raise MemoryError, OverflowError; may allocate: line 81 calls main, which allocates a File object (it escapes: passed to Reader_of(), which keeps it at line 77) (line 75)
+$start: may raise MemoryError, OverflowError; may allocate: line 81 calls $init, which calls main, which allocates a File object (it escapes: passed to Reader_of(), which keeps it at line 77) (line 75)

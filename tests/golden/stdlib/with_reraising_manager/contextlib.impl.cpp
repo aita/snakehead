@@ -79,7 +79,7 @@ void suppress::trace_fields(py::Tracer& t) const
 const py::GcType suppress::gc_type{sizeof(suppress), &py::trace_object<suppress>, nullptr, false, 0,
         &suppress::descriptor};
 const py::Descriptor suppress::descriptor{"contextlib.suppress", nullptr, &suppress::gc_type,
-        "contextlib", py::type_id("contextlib", "suppress"), py::Kind::Class, 0,
-        py::object_offset_of<suppress>};
+        "contextlib", py::type_id("contextlib", "suppress"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<suppress>};
 
 }  // namespace snk::contextlib

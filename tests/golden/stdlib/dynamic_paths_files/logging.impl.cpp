@@ -1232,7 +1232,7 @@ Logger* getLogger(Optional<str> name)
             }
         }
     }
-            SNK_DROP(name);
+            SNK_DROP(name); SNK_CHECK(349);
     // L353: return logger
     Logger* tmp_21 = py::dyn::to_object<Logger>(logger, false);  SNK_CHECK(353);
     return tmp_21;
@@ -1345,6 +1345,7 @@ void basicConfig(dict<str, Any> kwargs)
             }
         }
     }
+            SNK_CHECK(366);
     // L371: if root.handlers:
     //           return
     SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
@@ -1703,8 +1704,6 @@ void snk_h_top()
     logging::snk_h_set_Zuloggers = true;
 
     logging::snk_h_default_disableZd_level = py::stored_global<Int>(logging::CRITICAL);
-
-    logging::snk_h_set_Zddefault_disableZd_level = true;
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first
@@ -1746,7 +1745,7 @@ void LogRecord::trace_fields(py::Tracer& t) const
 const py::GcType LogRecord::gc_type{sizeof(LogRecord), &py::trace_object<LogRecord>, nullptr, false,
         0, &LogRecord::descriptor};
 const py::Descriptor LogRecord::descriptor{"logging.LogRecord", nullptr, &LogRecord::gc_type,
-        "logging", py::type_id("logging", "LogRecord"), py::Kind::Class, 0,
+        "logging", py::type_id("logging", "LogRecord"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<LogRecord>};
 
 void Formatter::trace_fields(py::Tracer& t) const
@@ -1759,7 +1758,7 @@ void Formatter::trace_fields(py::Tracer& t) const
 const py::GcType Formatter::gc_type{sizeof(Formatter), &py::trace_object<Formatter>, nullptr, false,
         0, &Formatter::descriptor};
 const py::Descriptor Formatter::descriptor{"logging.Formatter", nullptr, &Formatter::gc_type,
-        "logging", py::type_id("logging", "Formatter"), py::Kind::Class, 0,
+        "logging", py::type_id("logging", "Formatter"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Formatter>};
 
 void Handler::trace_fields(py::Tracer& t) const
@@ -1772,7 +1771,8 @@ void Handler::trace_fields(py::Tracer& t) const
 const py::GcType Handler::gc_type{sizeof(Handler), &py::trace_object<Handler>, nullptr, false, 0,
         &Handler::descriptor};
 const py::Descriptor Handler::descriptor{"logging.Handler", nullptr, &Handler::gc_type, "logging",
-        py::type_id("logging", "Handler"), py::Kind::Class, 0, py::object_offset_of<Handler>};
+        py::type_id("logging", "Handler"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Handler>};
 
 void StreamHandler::trace_fields(py::Tracer& t) const
 {
@@ -1784,7 +1784,8 @@ const py::GcType StreamHandler::gc_type{sizeof(StreamHandler), &py::trace_object
         Handler::gc_type.finalize, false, 0, &StreamHandler::descriptor};
 const py::Descriptor StreamHandler::descriptor{"logging.StreamHandler", &Handler::descriptor,
         &StreamHandler::gc_type, "logging", py::type_id("logging", "StreamHandler"),
-        py::Kind::Class, 0, py::object_offset_of<StreamHandler>, 1, py::ancestors<Handler>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<StreamHandler>, 1,
+        py::ancestors<Handler>};
 
 void NullHandler::trace_fields(py::Tracer& t) const
 {
@@ -1794,8 +1795,8 @@ void NullHandler::trace_fields(py::Tracer& t) const
 const py::GcType NullHandler::gc_type{sizeof(NullHandler), &py::trace_object<NullHandler>,
         Handler::gc_type.finalize, false, 0, &NullHandler::descriptor};
 const py::Descriptor NullHandler::descriptor{"logging.NullHandler", &Handler::descriptor,
-        &NullHandler::gc_type, "logging", py::type_id("logging", "NullHandler"), py::Kind::Class, 0,
-        py::object_offset_of<NullHandler>, 1, py::ancestors<Handler>};
+        &NullHandler::gc_type, "logging", py::type_id("logging", "NullHandler"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NullHandler>, 1, py::ancestors<Handler>};
 
 void Logger::trace_fields(py::Tracer& t) const
 {
@@ -1811,6 +1812,7 @@ void Logger::trace_fields(py::Tracer& t) const
 const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
         &Logger::descriptor};
 const py::Descriptor Logger::descriptor{"logging.Logger", nullptr, &Logger::gc_type, "logging",
-        py::type_id("logging", "Logger"), py::Kind::Class, 0, py::object_offset_of<Logger>};
+        py::type_id("logging", "Logger"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Logger>};
 
 }  // namespace snk::logging

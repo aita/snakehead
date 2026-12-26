@@ -140,23 +140,23 @@ struct defaultdict : DictBase {
     // L126: def __missing__(self, key):
     Any snk_u_ZuZumissing_Zu(Any key) override;
 
-    // L133: def __repr__(self):
+    // L132: def __repr__(self):
     str repr_();
 
-    // L142: def copy(self):
+    // L141: def copy(self):
     // D.copy() -> a shallow copy of D.
     SNK_SMALL Any copy();
 
-    // L146: def __copy__(self):
+    // L145: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L149: def __or__(self, other):
+    // L148: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L156: def __ror__(self, other):
+    // L155: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L163: def __ior__(self, other):
+    // L162: def __ior__(self, other):
     Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
@@ -166,7 +166,7 @@ struct defaultdict : DictBase {
 
 namespace snk::_dyn_collections {
 
-// L168: class _View:
+// L167: class _View:
 // What keys(), values() and items() of a ChainMap or an OrderedDict give: a live view of it.
 struct View_ : Object {
     static const py::GcType gc_type;
@@ -176,25 +176,25 @@ struct View_ : Object {
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
-    // L171: def __init__(self, mapping):
+    // L170: def __init__(self, mapping):
     SNK_SMALL void init_(Any mapping);
 
-    // L174: def __len__(self):
+    // L173: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L177: def __repr__(self):
+    // L176: def __repr__(self):
     virtual str repr_();
 
-    // L180: def __contains__(self, item) -> bool:
+    // L179: def __contains__(self, item) -> bool:
     virtual bool snk_u_ZuZucontains_Zu(Any item);
 
-    // L183: def __iter__(self):
+    // L182: def __iter__(self):
     virtual Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L192: class _SetView(_View):
+// L191: class _SetView(_View):
 // The operators of collections.abc.Set, which a view of values does not have.
 struct SetView_ : View_ {
     static const py::GcType gc_type;
@@ -202,46 +202,46 @@ struct SetView_ : View_ {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    // L195: def __le__(self, other):
+    // L194: def __le__(self, other):
     SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
 
-    // L198: def __lt__(self, other):
+    // L197: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    // L201: def __ge__(self, other):
+    // L200: def __ge__(self, other):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
 
-    // L204: def __gt__(self, other):
+    // L203: def __gt__(self, other):
     SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
 
-    // L207: def __eq__(self, other):
+    // L206: def __eq__(self, other):
     bool eq_(Any other);
 
-    // L210: def __and__(self, other):
+    // L209: def __and__(self, other):
     Any snk_u_ZuZuand_Zu(Any other);
 
-    // L213: def __rand__(self, other):
+    // L212: def __rand__(self, other):
     Any snk_u_ZuZurand_Zu(Any other);
 
-    // L216: def __or__(self, other):
+    // L215: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L219: def __ror__(self, other):
+    // L218: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L222: def __sub__(self, other):
+    // L221: def __sub__(self, other):
     Any operator-(Any other);
 
-    // L226: def __rsub__(self, other):
+    // L225: def __rsub__(self, other):
     Any snk_u_ZuZursub_Zu(Any other);
 
-    // L229: def __xor__(self, other):
+    // L228: def __xor__(self, other):
     SNK_SMALL Any snk_u_ZuZuxor_Zu(Any other);
 
-    // L232: def __rxor__(self, other):
+    // L231: def __rxor__(self, other):
     SNK_SMALL Any snk_u_ZuZurxor_Zu(Any other);
 
-    // L235: def isdisjoint(self, other):
+    // L234: def isdisjoint(self, other):
     Any isdisjoint(Any other);
 
     void trace_fields(py::Tracer& t) const;
@@ -251,25 +251,25 @@ struct SetView_ : View_ {
 
 export namespace snk::_dyn_collections {
 
-// L243: class odict_keys(_SetView):
+// L242: class odict_keys(_SetView):
 // What an OrderedDict's keys() gives; its _mapping is the held dict's keys().
 struct odict_keys : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L246: def __contains__(self, item) -> bool:
+    // L245: def __contains__(self, item) -> bool:
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any item) override;
 
-    // L249: def __reversed__(self):
+    // L248: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
 
-    // L252: def __repr__(self):
+    // L251: def __repr__(self):
     SNK_SMALL str repr_() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L256: class odict_items(odict_keys):
+// L255: class odict_items(odict_keys):
 struct odict_items : odict_keys {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -277,93 +277,93 @@ struct odict_items : odict_keys {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L260: class odict_values(_View):
+// L259: class odict_values(_View):
 struct odict_values : View_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L261: def __contains__(self, item) -> bool:
+    // L260: def __contains__(self, item) -> bool:
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any item) override;
 
-    // L264: def __reversed__(self):
+    // L263: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
 
-    // L267: def __repr__(self):
+    // L266: def __repr__(self):
     SNK_SMALL str repr_() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L271: class OrderedDict(DictBase):
+// L270: class OrderedDict(DictBase):
 // Dictionary that remembers insertion order
 struct OrderedDict : DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _snk_in_repr{};
 
-    // L274: def __init__(self, other=None, /, **kwds):
+    // L273: def __init__(self, other=None, /, **kwds):
     SNK_SMALL void init_(Any other, dict<str, Any> _dyn_kwds);
 
-    // L279: def update(self, other=None, /, **kwds):
+    // L278: def update(self, other=None, /, **kwds):
     void update(Any other, dict<str, Any> _dyn_kwds) override;
 
-    // L296: def keys(self):
+    // L295: def keys(self):
     SNK_SMALL Any keys() override;
 
-    // L299: def values(self):
+    // L298: def values(self):
     SNK_SMALL Any values() override;
 
-    // L302: def items(self):
+    // L301: def items(self):
     SNK_SMALL Any items() override;
 
-    // L305: def __repr__(self):
+    // L304: def __repr__(self):
     str repr_();
 
-    // L314: def __eq__(self, other):
+    // L313: def __eq__(self, other):
     bool eq_(Any other) override;
 
-    // L323: def popitem(self, last=True):
+    // L322: def popitem(self, last=True):
     Any popitem(Any last = py::box(true));
 
-    // L335: def setdefault(self, key, default=None):
+    // L334: def setdefault(self, key, default=None):
     // Insert key with a value of default if key is not in the dictionary.
     //
     // Return the value for key if key is in the dictionary, else default.
     SNK_SMALL Any setdefault(Any key, Any default_ = Any()) override;
 
-    // L345: def move_to_end(self, key, last=True):
+    // L344: def move_to_end(self, key, last=True):
     void move_to_end(Any key, Any last = py::box(true));
 
-    // L359: def copy(self):
+    // L358: def copy(self):
     Any copy();
 
-    // L365: def __copy__(self):
+    // L364: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L368: def __or__(self, other):
+    // L367: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L375: def __ror__(self, other):
+    // L374: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L383: def __ior__(self, other):
+    // L382: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L634: class KeysView(_SetView):
+// L633: class KeysView(_SetView):
 struct KeysView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L635: def __contains__(self, key):
+    // L634: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L639: class ItemsView(_SetView):
+// L638: class ItemsView(_SetView):
 struct ItemsView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -375,7 +375,7 @@ struct ItemsView : SetView_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L652: class ValuesView(_View):
+// L651: class ValuesView(_View):
 struct ValuesView : View_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -387,7 +387,7 @@ struct ValuesView : View_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L664: class ChainMap:
+// L663: class ChainMap:
 // A ChainMap groups multiple dicts (or other mappings) together
 // to create a single, updateable view.
 //
@@ -476,7 +476,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L624: def _items_of(mapping):
+// L623: def _items_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _items_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -486,7 +486,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_625_4;
+    Any _dyn_key_624_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -495,7 +495,7 @@ struct _items_of final : Generator<Any, Any, Any> {
 
     explicit _items_of(Any mapping);
 
-    // L625: for: the body, to its next yield (false when it ends)
+    // L624: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -514,7 +514,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L629: def _values_of(mapping):
+// L628: def _values_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _values_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -524,7 +524,7 @@ struct _values_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_630_4;
+    Any _dyn_key_629_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -533,7 +533,7 @@ struct _values_of final : Generator<Any, Any, Any> {
 
     explicit _values_of(Any mapping);
 
-    // L630: for: the body, to its next yield (false when it ends)
+    // L629: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -559,7 +559,7 @@ SNK_SMALL void _fill(Any d, Any other);
 // L97: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L187: def _is_set(x):
+// L186: def _is_set(x):
 Any _is_set(Any x);
 
 }  // namespace snk::_dyn_collections
@@ -673,7 +673,7 @@ inline const py::dyn::ClassTable snk_dyn_DictBase_{&DictBase::descriptor, snk_dy
         1, snk_dyn_DictBase_methods_, 20, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<DictBase*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<DictBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<DictBase>()))); },
         "DictBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictBase>};
 inline const bool snk_dyn_DictBase_registered_ = py::dyn::register_class(&snk_dyn_DictBase_);
 
@@ -733,8 +733,8 @@ inline const py::dyn::ClassTable snk_dyn_defaultdict_{&defaultdict::descriptor,
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<defaultdict>};
+        py::init_rooted(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<defaultdict>};
 inline const bool snk_dyn_defaultdict_registered_ = py::dyn::register_class(&snk_dyn_defaultdict_);
 
 // the names of class _View for dynamic code (snakehead::dyn::ClassTable)
@@ -767,7 +767,7 @@ inline const py::dyn::ClassTable snk_dyn_View_p_{&View_::descriptor, snk_dyn_Vie
         [](Object* o) -> Any* { return &static_cast<View_*>(o)->dyn_attrs_; }, snk_dyn_View_p_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<View_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<View_>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<View_>};
 inline const bool snk_dyn_View_p_registered_ = py::dyn::register_class(&snk_dyn_View_p_);
 
@@ -834,7 +834,7 @@ inline const py::dyn::Param snk_dyn_SetView_p_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_SetView_p_{&SetView_::descriptor, nullptr, 0,
         snk_dyn_SetView_p_methods_, 14, nullptr, 0, nullptr, snk_dyn_SetView_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<SetView_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<SetView_>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<SetView_>};
 inline const bool snk_dyn_SetView_p_registered_ = py::dyn::register_class(&snk_dyn_SetView_p_);
 
@@ -855,8 +855,8 @@ inline const py::dyn::Param snk_dyn_odict_keys_init_[] = {{"mapping", 0, false}}
 inline const py::dyn::ClassTable snk_dyn_odict_keys_{&odict_keys::descriptor, nullptr, 0,
         snk_dyn_odict_keys_methods_, 3, nullptr, 0, nullptr, snk_dyn_odict_keys_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_keys>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_keys>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<odict_keys>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_keys>};
 inline const bool snk_dyn_odict_keys_registered_ = py::dyn::register_class(&snk_dyn_odict_keys_);
 
 // the names of class odict_items for dynamic code (snakehead::dyn::ClassTable)
@@ -864,8 +864,8 @@ inline const py::dyn::Param snk_dyn_odict_items_init_[] = {{"mapping", 0, false}
 inline const py::dyn::ClassTable snk_dyn_odict_items_{&odict_items::descriptor, nullptr, 0, nullptr,
         0, nullptr, 0, nullptr, snk_dyn_odict_items_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_items>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_items>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<odict_items>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_items>};
 inline const bool snk_dyn_odict_items_registered_ = py::dyn::register_class(&snk_dyn_odict_items_);
 
 // the names of class odict_values for dynamic code (snakehead::dyn::ClassTable)
@@ -885,8 +885,9 @@ inline const py::dyn::Param snk_dyn_odict_values_init_[] = {{"mapping", 0, false
 inline const py::dyn::ClassTable snk_dyn_odict_values_{&odict_values::descriptor, nullptr, 0,
         snk_dyn_odict_values_methods_, 3, nullptr, 0, nullptr, snk_dyn_odict_values_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_values>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_values>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<odict_values>(), a[0]))); }, "_View.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<odict_values>};
 inline const bool snk_dyn_odict_values_registered_ =
         py::dyn::register_class(&snk_dyn_odict_values_);
 
@@ -971,8 +972,9 @@ inline const py::dyn::ClassTable snk_dyn_OrderedDict_{&OrderedDict::descriptor,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<OrderedDict>(), a0_, a1_))); },
-        "OrderedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<OrderedDict>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<OrderedDict>(), a0_, a1_))); }, "OrderedDict.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<OrderedDict>};
 inline const bool snk_dyn_OrderedDict_registered_ = py::dyn::register_class(&snk_dyn_OrderedDict_);
 
 // the names of class KeysView for dynamic code (snakehead::dyn::ClassTable)
@@ -986,7 +988,7 @@ inline const py::dyn::Param snk_dyn_KeysView_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_KeysView_{&KeysView::descriptor, nullptr, 0,
         snk_dyn_KeysView_methods_, 1, nullptr, 0, nullptr, snk_dyn_KeysView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<KeysView>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<KeysView>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<KeysView>};
 inline const bool snk_dyn_KeysView_registered_ = py::dyn::register_class(&snk_dyn_KeysView_);
 
@@ -1004,8 +1006,8 @@ inline const py::dyn::Param snk_dyn_ItemsView_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_ItemsView_{&ItemsView::descriptor, nullptr, 0,
         snk_dyn_ItemsView_methods_, 2, nullptr, 0, nullptr, snk_dyn_ItemsView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<ItemsView>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ItemsView>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ItemsView>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ItemsView>};
 inline const bool snk_dyn_ItemsView_registered_ = py::dyn::register_class(&snk_dyn_ItemsView_);
 
 // the names of class ValuesView for dynamic code (snakehead::dyn::ClassTable)
@@ -1022,8 +1024,8 @@ inline const py::dyn::Param snk_dyn_ValuesView_init_[] = {{"mapping", 0, false}}
 inline const py::dyn::ClassTable snk_dyn_ValuesView_{&ValuesView::descriptor, nullptr, 0,
         snk_dyn_ValuesView_methods_, 2, nullptr, 0, nullptr, snk_dyn_ValuesView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<ValuesView>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ValuesView>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ValuesView>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ValuesView>};
 inline const bool snk_dyn_ValuesView_registered_ = py::dyn::register_class(&snk_dyn_ValuesView_);
 
 // the names of class ChainMap for dynamic code (snakehead::dyn::ClassTable)
@@ -1159,7 +1161,7 @@ inline const py::dyn::ClassTable snk_dyn_ChainMap_{&ChainMap::descriptor, snk_dy
         snk_dyn_ChainMap_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ChainMap>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<ChainMap>(), a0_))); },
         "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<ChainMap>};
 inline const bool snk_dyn_ChainMap_registered_ = py::dyn::register_class(&snk_dyn_ChainMap_);
 

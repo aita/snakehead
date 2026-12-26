@@ -137,6 +137,7 @@ void main()
             keys.append(k);
         }
     }
+            SNK_CHECK(35);
     py::print(keys);  SNK_DROP(keys); SNK_CHECK_GC(37);
     py::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
             py::stored<str>(t, "z");
@@ -154,7 +155,7 @@ void main()
             keys2.append(k);
         }
     }
-            SNK_DROP(k, val);
+            SNK_DROP(k, val); SNK_CHECK(40);
     py::print(keys2);  SNK_DROP(keys2); SNK_CHECK_GC(42);
     py::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
             py::stored<list<str>>(t, list<str>{"a", "b"});

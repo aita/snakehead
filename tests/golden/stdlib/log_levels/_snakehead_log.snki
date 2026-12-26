@@ -77,7 +77,7 @@ class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
   def __init__() -> None: may raise IndexError, KeyError; may allocate
-def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, TypeError, RuntimeError; may allocate; escapes sink
+def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise RuntimeError, ValueError, TypeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may allocate; escapes values, logger, level, msg, file, line, func
 def _untyped() -> None: may raise TypeError; noalloc
 class Logger: heap
@@ -100,4 +100,4 @@ def warning(msg: str) -> None: may raise TypeError; may allocate; escapes msg
 def log(level: int, msg: str) -> None: may raise TypeError; may allocate; escapes level, msg
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 6e861c9bf78f7bca33d6d616ff74db22
+cpp-interface e11340a406f396a792c41d8fd3794f45

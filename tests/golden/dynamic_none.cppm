@@ -1146,7 +1146,7 @@ inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Vec>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_))); },
         "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
 inline const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
 
@@ -1178,7 +1178,7 @@ inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_f
         [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Item>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
         "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
 inline const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
 
@@ -1195,9 +1195,14 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
         ? Optional<list<Int>>(std::monostate{}) : Optional<list<Int>>(py::dyn::to_list_int(o));
         }(v); }); if (py::raised()) return;
         static_cast<Box*>(o)->xs = py::stored<Optional<list<Int>>>(o, x); }},
-    {"d",
-        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'd' of a 'Box'"),
-        Any(); }, nullptr},
+    {"d", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->d); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<str, Int>> { return o.is_none()
+        ? Optional<dict<str, Int>>(std::monostate{})
+        : Optional<dict<str, Int>>(py::dyn::to_dict_by<str, Int>(o, "dict[str, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(v); if (py::raised()) return;
+        static_cast<Box*>(o)->d = py::stored<Optional<dict<str, Int>>>(o, x); }},
     {"n", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->n); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
@@ -1510,8 +1515,8 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         snk_dyn_Box_methods_, 89, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Box>()))); }, "Box.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Box>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_none

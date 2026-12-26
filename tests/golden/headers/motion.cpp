@@ -1464,6 +1464,7 @@ void Matrix::trace_fields(py::Tracer& t) const
 
 const py::GcType Matrix::gc_type{sizeof(Matrix), nullptr, nullptr, false, 0, &Matrix::descriptor};
 const py::Descriptor Matrix::descriptor{"Matrix", nullptr, &Matrix::gc_type, "__main__",
-        py::type_id("__main__", "Matrix"), py::Kind::Class, 0, py::object_offset_of<Matrix>};
+        py::type_id("__main__", "Matrix"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Matrix>};
 
 }  // namespace snk::motion

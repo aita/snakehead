@@ -19,23 +19,23 @@ l 139 142
 145 38 with m:
 f 134 149 37 quiet
 151 37 def quiet(m):
-156 38 with m:
-157 39 return 5
-l 156 158
-159 38 with m:
-f 152 160 37 quiet
-g 184
-185 38 with m:
-g 187
-188 38 with m:
-g 203
-204 38 with m:
-g 206
-207 38 with m:
-g 222
-223 38 with m:
-g 225
-226 38 with m:
+157 38 with m:
+158 39 return 5
+l 157 160
+161 38 with m:
+f 152 164 37 quiet
+g 188
+189 38 with m:
+g 191
+192 38 with m:
+g 207
+208 38 with m:
+g 210
+211 38 with m:
+g 226
+227 38 with m:
+g 229
+230 38 with m:
 file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 26 6 def __enter__(self):
 28 7 return self
@@ -57,22 +57,22 @@ f 85 93 27 __exit__
 96 31 def go(m):
 104 32 with m as x:
 114 33 print(x is m)
-118 34 raise ValueError(1)
-l 112 119
-120 32 with m as x:
-l 120 136
-l 111 137
-l 138 142
-f 97 143 31 go
-146 42 go(V())
-160 43 with V() as v:
-169 44 raise KeyError("k")
-l 166 170
-171 43 with V() as v:
-l 171 185
-l 165 186
-l 187 191
-193 45 print(quiet(V()), quiet(M()), quiet(T()))
+117 34 raise ValueError(1)
+l 112 118
+119 32 with m as x:
+l 119 135
+l 111 136
+l 137 141
+f 97 142 31 go
+145 42 go(V())
+159 43 with V() as v:
+168 44 raise KeyError("k")
+l 165 169
+170 43 with V() as v:
+l 170 184
+l 164 185
+l 186 190
+192 45 print(quiet(V()), quiet(M()), quiet(T()))
 197 46 go(M())
 198 47 with M():
 202 48 raise OSError("o")
@@ -86,5 +86,5 @@ l 200 203
 l 223 224
 226 56 print("out", repr(e))
 l 225 228
-f 147 229 1 <module>
+f 146 229 1 <module>
 233 42 go(V())

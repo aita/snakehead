@@ -242,8 +242,8 @@ void Same::trace_fields(py::Tracer& t) const
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, A::gc_type.finalize, false, 0,
         &Same::descriptor};
 const py::Descriptor Same::descriptor{"Same", &A::descriptor, &Same::gc_type, "__main__",
-        py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Same"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Same>, 1, py::ancestors<A>};
 
 void Own::trace_fields(py::Tracer& t) const
 {
@@ -253,8 +253,8 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, A::gc_type.finalize, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &A::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<A>};
 
 void Shy::trace_fields(py::Tracer& t) const
 {
@@ -264,8 +264,8 @@ void Shy::trace_fields(py::Tracer& t) const
 const py::GcType Shy::gc_type{sizeof(Shy), &py::trace_object<Shy>, A::gc_type.finalize, false, 0,
         &Shy::descriptor};
 const py::Descriptor Shy::descriptor{"Shy", &A::descriptor, &Shy::gc_type, "__main__",
-        py::type_id("__main__", "Shy"), py::Kind::Class, 0, py::object_offset_of<Shy>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Shy"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shy>, 1, py::ancestors<A>};
 
 void Other::trace_fields(py::Tracer& t) const
 {

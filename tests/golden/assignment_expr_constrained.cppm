@@ -65,14 +65,14 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 // L30: def __init__(self, x: T) -> None:
 template <> void Box<Int>::init_(Int x);
 // L30: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x);
 
-template <class T> T grown(T x);
+template <class T> SNK_SMALL T grown(T x);
 
 template <> inline Int grown<Int>(Int x)
 {
@@ -136,7 +136,7 @@ template <class T, class U> std::tuple<T, U, T> pair(T x, U u)
     return {held_read19_12, u, x};
 }
 
-template <class T> T positive(list<T> xs);
+template <class T> SNK_SMALL T positive(list<T> xs);
 
 template <> inline Int positive<Int>(list<Int> xs)
 {

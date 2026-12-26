@@ -235,7 +235,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -244,7 +247,8 @@ void Circle::trace_fields(py::Tracer& t) const
 
 const py::GcType Circle::gc_type{sizeof(Circle), nullptr, nullptr, false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>};
 
 void Slot::trace_fields(py::Tracer& t) const
 {

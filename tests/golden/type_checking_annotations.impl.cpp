@@ -113,6 +113,9 @@ void Page::trace_fields(py::Tracer& t) const
     py::trace(t, this->parts);
 }
 
-SNK_CLASS_TABLES(Page, "Page", "__main__");
+const py::GcType Page::gc_type{sizeof(Page), &py::trace_object<Page>, nullptr, false, 0,
+        &Page::descriptor};
+const py::Descriptor Page::descriptor{"Page", nullptr, &Page::gc_type, "__main__",
+        py::type_id("__main__", "Page"), py::Kind::Class, 0, py::object_offset_of<Page>};
 
 }  // namespace snk::type_checking_annotations

@@ -5745,7 +5745,7 @@ const py::GcType UnsupportedOperation::gc_type{sizeof(UnsupportedOperation),
         &UnsupportedOperation::descriptor};
 const py::Descriptor UnsupportedOperation::descriptor{"io.UnsupportedOperation",
         &OSError::descriptor, &UnsupportedOperation::gc_type, "io",
-        py::type_id("io", "UnsupportedOperation"), py::Kind::Class, 0,
+        py::type_id("io", "UnsupportedOperation"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<UnsupportedOperation>, 3,
         py::ancestors<BaseException, Exception, OSError>};
 
@@ -5759,7 +5759,8 @@ void IOBase::trace_fields(py::Tracer& t) const
 const py::GcType IOBase::gc_type{sizeof(IOBase), &py::trace_object<IOBase>, nullptr, false, 0,
         &IOBase::descriptor};
 const py::Descriptor IOBase::descriptor{"io.IOBase", nullptr, &IOBase::gc_type, "io",
-        py::type_id("io", "IOBase"), py::Kind::Class, 0, py::object_offset_of<IOBase>};
+        py::type_id("io", "IOBase"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<IOBase>};
 
 void BinaryBase_::trace_fields(py::Tracer& t) const
 {
@@ -5769,8 +5770,8 @@ void BinaryBase_::trace_fields(py::Tracer& t) const
 const py::GcType BinaryBase_::gc_type{sizeof(BinaryBase_), &py::trace_object<BinaryBase_>,
         IOBase::gc_type.finalize, false, 0, &BinaryBase_::descriptor};
 const py::Descriptor BinaryBase_::descriptor{"io._BinaryBase", &IOBase::descriptor,
-        &BinaryBase_::gc_type, "io", py::type_id("io", "_BinaryBase"), py::Kind::Class, 0,
-        py::object_offset_of<BinaryBase_>, 1, py::ancestors<IOBase>};
+        &BinaryBase_::gc_type, "io", py::type_id("io", "_BinaryBase"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BinaryBase_>, 1, py::ancestors<IOBase>};
 
 void RawIOBase::trace_fields(py::Tracer& t) const
 {
@@ -5780,8 +5781,9 @@ void RawIOBase::trace_fields(py::Tracer& t) const
 const py::GcType RawIOBase::gc_type{sizeof(RawIOBase), &py::trace_object<RawIOBase>,
         BinaryBase_::gc_type.finalize, false, 0, &RawIOBase::descriptor};
 const py::Descriptor RawIOBase::descriptor{"io.RawIOBase", &BinaryBase_::descriptor,
-        &RawIOBase::gc_type, "io", py::type_id("io", "RawIOBase"), py::Kind::Class, 0,
-        py::object_offset_of<RawIOBase>, 2, py::ancestors<IOBase, BinaryBase_>};
+        &RawIOBase::gc_type, "io", py::type_id("io", "RawIOBase"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<RawIOBase>, 2,
+        py::ancestors<IOBase, BinaryBase_>};
 
 void BufferedIOBase::trace_fields(py::Tracer& t) const
 {
@@ -5791,8 +5793,9 @@ void BufferedIOBase::trace_fields(py::Tracer& t) const
 const py::GcType BufferedIOBase::gc_type{sizeof(BufferedIOBase), &py::trace_object<BufferedIOBase>,
         BinaryBase_::gc_type.finalize, false, 0, &BufferedIOBase::descriptor};
 const py::Descriptor BufferedIOBase::descriptor{"io.BufferedIOBase", &BinaryBase_::descriptor,
-        &BufferedIOBase::gc_type, "io", py::type_id("io", "BufferedIOBase"), py::Kind::Class, 0,
-        py::object_offset_of<BufferedIOBase>, 2, py::ancestors<IOBase, BinaryBase_>};
+        &BufferedIOBase::gc_type, "io", py::type_id("io", "BufferedIOBase"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BufferedIOBase>, 2,
+        py::ancestors<IOBase, BinaryBase_>};
 
 void FileIO::trace_fields(py::Tracer& t) const
 {
@@ -5809,8 +5812,8 @@ void FileIO::trace_fields(py::Tracer& t) const
 const py::GcType FileIO::gc_type{sizeof(FileIO), &py::trace_object<FileIO>,
         RawIOBase::gc_type.finalize, false, 0, &FileIO::descriptor};
 const py::Descriptor FileIO::descriptor{"io.FileIO", &RawIOBase::descriptor, &FileIO::gc_type, "io",
-        py::type_id("io", "FileIO"), py::Kind::Class, 0, py::object_offset_of<FileIO>, 3,
-        py::ancestors<IOBase, BinaryBase_, RawIOBase>};
+        py::type_id("io", "FileIO"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<FileIO>, 3, py::ancestors<IOBase, BinaryBase_, RawIOBase>};
 
 void BufferedFile::trace_fields(py::Tracer& t) const
 {
@@ -5825,8 +5828,9 @@ void BufferedFile::trace_fields(py::Tracer& t) const
 const py::GcType BufferedFile::gc_type{sizeof(BufferedFile), &py::trace_object<BufferedFile>,
         BufferedIOBase::gc_type.finalize, false, 0, &BufferedFile::descriptor};
 const py::Descriptor BufferedFile::descriptor{"io.BufferedFile", &BufferedIOBase::descriptor,
-        &BufferedFile::gc_type, "io", py::type_id("io", "BufferedFile"), py::Kind::Class, 0,
-        py::object_offset_of<BufferedFile>, 3, py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
+        &BufferedFile::gc_type, "io", py::type_id("io", "BufferedFile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BufferedFile>, 3,
+        py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
 
 void BytesIO::trace_fields(py::Tracer& t) const
 {
@@ -5838,8 +5842,9 @@ void BytesIO::trace_fields(py::Tracer& t) const
 const py::GcType BytesIO::gc_type{sizeof(BytesIO), &py::trace_object<BytesIO>,
         BufferedIOBase::gc_type.finalize, false, 0, &BytesIO::descriptor};
 const py::Descriptor BytesIO::descriptor{"io.BytesIO", &BufferedIOBase::descriptor,
-        &BytesIO::gc_type, "io", py::type_id("io", "BytesIO"), py::Kind::Class, 0,
-        py::object_offset_of<BytesIO>, 3, py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
+        &BytesIO::gc_type, "io", py::type_id("io", "BytesIO"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BytesIO>, 3,
+        py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
 
 void TextIOBase::trace_fields(py::Tracer& t) const
 {
@@ -5849,8 +5854,8 @@ void TextIOBase::trace_fields(py::Tracer& t) const
 const py::GcType TextIOBase::gc_type{sizeof(TextIOBase), &py::trace_object<TextIOBase>,
         IOBase::gc_type.finalize, false, 0, &TextIOBase::descriptor};
 const py::Descriptor TextIOBase::descriptor{"io.TextIOBase", &IOBase::descriptor,
-        &TextIOBase::gc_type, "io", py::type_id("io", "TextIOBase"), py::Kind::Class, 0,
-        py::object_offset_of<TextIOBase>, 1, py::ancestors<IOBase>};
+        &TextIOBase::gc_type, "io", py::type_id("io", "TextIOBase"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<TextIOBase>, 1, py::ancestors<IOBase>};
 
 void TextIOWrapper::trace_fields(py::Tracer& t) const
 {
@@ -5881,8 +5886,9 @@ void TextIOWrapper::trace_fields(py::Tracer& t) const
 const py::GcType TextIOWrapper::gc_type{sizeof(TextIOWrapper), &py::trace_object<TextIOWrapper>,
         TextIOBase::gc_type.finalize, false, 0, &TextIOWrapper::descriptor};
 const py::Descriptor TextIOWrapper::descriptor{"io.TextIOWrapper", &TextIOBase::descriptor,
-        &TextIOWrapper::gc_type, "io", py::type_id("io", "TextIOWrapper"), py::Kind::Class, 0,
-        py::object_offset_of<TextIOWrapper>, 2, py::ancestors<IOBase, TextIOBase>};
+        &TextIOWrapper::gc_type, "io", py::type_id("io", "TextIOWrapper"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<TextIOWrapper>, 2,
+        py::ancestors<IOBase, TextIOBase>};
 
 void StringIO::trace_fields(py::Tracer& t) const
 {
@@ -5900,8 +5906,9 @@ void StringIO::trace_fields(py::Tracer& t) const
 const py::GcType StringIO::gc_type{sizeof(StringIO), &py::trace_object<StringIO>,
         TextIOBase::gc_type.finalize, false, 0, &StringIO::descriptor};
 const py::Descriptor StringIO::descriptor{"io.StringIO", &TextIOBase::descriptor,
-        &StringIO::gc_type, "io", py::type_id("io", "StringIO"), py::Kind::Class, 0,
-        py::object_offset_of<StringIO>, 2, py::ancestors<IOBase, TextIOBase>};
+        &StringIO::gc_type, "io", py::type_id("io", "StringIO"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<StringIO>, 2,
+        py::ancestors<IOBase, TextIOBase>};
 
 void Standard_::trace_fields(py::Tracer& t) const
 {
@@ -5912,8 +5919,9 @@ void Standard_::trace_fields(py::Tracer& t) const
 const py::GcType Standard_::gc_type{sizeof(Standard_), &py::trace_object<Standard_>,
         BufferedIOBase::gc_type.finalize, false, 0, &Standard_::descriptor};
 const py::Descriptor Standard_::descriptor{"io._Standard", &BufferedIOBase::descriptor,
-        &Standard_::gc_type, "io", py::type_id("io", "_Standard"), py::Kind::Class, 0,
-        py::object_offset_of<Standard_>, 3, py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
+        &Standard_::gc_type, "io", py::type_id("io", "_Standard"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Standard_>, 3,
+        py::ancestors<IOBase, BinaryBase_, BufferedIOBase>};
 
 void BinaryBase_ZuZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

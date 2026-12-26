@@ -74,31 +74,31 @@ struct Box : Object {
     T v{};
 
     // L14: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L16: def __call__(self) -> T:
-    T snk_u_ZuZucall_Zu();
+    SNK_SMALL T snk_u_ZuZucall_Zu();
 
     // L18: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L16: def __call__(self) -> T:
-template <class T> T Box<T>::snk_u_ZuZucall_Zu()
+template <class T> SNK_SMALL T Box<T>::snk_u_ZuZucall_Zu()
 {
     return this->v;
 }
 
 // L18: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->v;
 }
@@ -111,7 +111,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L20: class Gen:

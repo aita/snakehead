@@ -107,12 +107,12 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 33, Any);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: GIVEN
     SNK_REQUIRE(py::var_is_set(dynamic_early_reads::snk_h_set_GIVEN, py::FaultKind::NameError,
             "name 'GIVEN' is not defined"), 33);
-    return dynamic_early_reads::GIVEN;
+    return py::box(dynamic_early_reads::GIVEN);
 }
 
 Any lambda_closure_1::operator()(Any a)
@@ -137,10 +137,9 @@ Any lambda_closure_2::operator()(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
+            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
 
-    dynamic_early_reads::GIVEN = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     // L32: tried(g)
 
     Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Int()>>(
@@ -204,7 +203,7 @@ void snk_h_top()
     dynamic_early_reads::snk_h_set_ADDED = true;
     dynamic_early_reads::SHOWN = 4;
     dynamic_early_reads::snk_h_set_SHOWN = true;
-    dynamic_early_reads::GIVEN = py::stored_global<Any>(py::box(Int(6)));  SNK_GC();
+    dynamic_early_reads::GIVEN = 6;
     dynamic_early_reads::snk_h_set_GIVEN = true;
     // L44: tried(g)
     Any tmp_9 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Int()>>(

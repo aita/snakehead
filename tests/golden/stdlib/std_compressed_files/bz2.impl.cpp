@@ -331,8 +331,8 @@ const py::GcType Bz2Decoder_::gc_type{sizeof(Bz2Decoder_), &py::trace_object<Bz2
         &Bz2Decoder_::descriptor};
 const py::Descriptor Bz2Decoder_::descriptor{"bz2._Bz2Decoder",
         &::snk::compression::_streams::Decoder::descriptor, &Bz2Decoder_::gc_type, "bz2",
-        py::type_id("bz2", "_Bz2Decoder"), py::Kind::Class, 0, py::object_offset_of<Bz2Decoder_>, 1,
-        py::ancestors<::snk::compression::_streams::Decoder>};
+        py::type_id("bz2", "_Bz2Decoder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bz2Decoder_>, 1, py::ancestors<::snk::compression::_streams::Decoder>};
 
 void BZ2File::trace_fields(py::Tracer& t) const
 {
@@ -345,7 +345,8 @@ const py::GcType BZ2File::gc_type{sizeof(BZ2File), &py::trace_object<BZ2File>,
         &BZ2File::descriptor};
 const py::Descriptor BZ2File::descriptor{"bz2.BZ2File",
         &::snk::compression::_streams::CompressedFile::descriptor, &BZ2File::gc_type, "bz2",
-        py::type_id("bz2", "BZ2File"), py::Kind::Class, 0, py::object_offset_of<BZ2File>, 4,
+        py::type_id("bz2", "BZ2File"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<BZ2File>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
 

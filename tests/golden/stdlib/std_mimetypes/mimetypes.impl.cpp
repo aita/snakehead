@@ -1026,7 +1026,7 @@ void MimeTypes::trace_fields(py::Tracer& t) const
 const py::GcType MimeTypes::gc_type{sizeof(MimeTypes), &py::trace_object<MimeTypes>, nullptr, false,
         0, &MimeTypes::descriptor};
 const py::Descriptor MimeTypes::descriptor{"mimetypes.MimeTypes", nullptr, &MimeTypes::gc_type,
-        "mimetypes", py::type_id("mimetypes", "MimeTypes"), py::Kind::Class, 0,
-        py::object_offset_of<MimeTypes>};
+        "mimetypes", py::type_id("mimetypes", "MimeTypes"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<MimeTypes>};
 
 }  // namespace snk::mimetypes

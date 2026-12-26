@@ -448,7 +448,9 @@ void E::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(E, "E", "__main__");
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", nullptr, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

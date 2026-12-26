@@ -8,7 +8,7 @@
 // A field assigned after a super().__init__() that stands under an `if`, in a `try` or in a loop,
 // whose construction calls an override that reads the field: AttributeError, as where the call is
 //         at
-// the top level.
+// the top level. And nothing after the call runs where a dataclass's __post_init__ raised in it.
 module;
 
 #include <cstdint>
@@ -122,7 +122,7 @@ void Named::init_()
 
     for (std::int64_t i = 0; i < 2; i++) {
         if (i == 1) {
-            Point::init_(3);
+            Point::init_(3);  SNK_CHECK(53);
         }
     }
     py::set_field(this, &Named::name, &Named::fields_set_, 0) = py::stored<str>(this, "named");
@@ -139,33 +139,63 @@ SNK_SMALL void Named::show()
             SNK_CHECK(57);
 }
 
-// L60: def main() -> None:
+// L61: def __init__(self) -> None:
+SNK_SMALL void Tested::init_()
+{
+    SNK_DEF("__init__", 61, void);
+
+    Point::init_(4);  SNK_CHECK(62);
+    py::print("not here");
+    py::set_field(this, &Tested::name, &Tested::fields_set_, 0) = py::stored<str>(this, "tested");
+}
+
+// L66: def show(self) -> None:
+SNK_SMALL void Tested::show()
+{
+    SNK_DEF("show", 66, void);
+
+    // L67: print("Tested", self.name)
+    SNK_REQUIRE(py::field_set_ok(this, &Tested::fields_set_, 0, "name"), 67);
+    py::print("Tested", py::get_field(this, &Tested::name, &Tested::fields_set_, 0, "name"));
+            SNK_CHECK(67);
+}
+
+// L70: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj, (Tried*) t, (str) tmp_1);
+    SNK_DEF("main", 70, void);
+    SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj,
+            (py::stack<Tested>) tested_obj, (Tried*) t, (str) tmp_1, (str) tmp_2);
 
     py::stack<Tried> tried_obj;  SNK_KEEP(tried_obj);
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(61);
+    py::stack<Tested> tested_obj;  SNK_KEEP(tested_obj);
+    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(71);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                Under* u = py::init_rooted(py::make<Under>(), py::small(k));  SNK_CHECK(63);
-                u->show();  SNK_CHECK(64);
+                Under* u = py::init_rooted(py::make<Under>(), py::small(k));  SNK_CHECK(73);
+                u->show();  SNK_CHECK(74);
             } SNK_EXCEPT(AttributeError, e) {
-                py::print(k, py::text_of_exception(e));  SNK_CHECK(66);
+                py::print(k, py::text_of_exception(e));  SNK_CHECK(76);
             } SNK_END_TRY
         }
     }
-    Tried* t = py::init_rooted(tried_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(67);
-    t->show();  SNK_DROP(t); SNK_CHECK(68);
+    Tried* t = py::init_rooted(tried_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(77);
+    t->show();  SNK_DROP(t); SNK_CHECK(78);
     SNK_TRY {
-        py::init(named_obj.make());  SNK_CHECK_GC(70);
+        py::init(named_obj.make());  SNK_CHECK_GC(80);
     } SNK_EXCEPT(AttributeError, e) {
-        // L72: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(72);
+        // L82: print(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(82);
+    } SNK_END_TRY
+    SNK_TRY {
+        py::init(tested_obj.make());  SNK_CHECK_GC(84);
+    } SNK_EXCEPT(AttributeError, e) {
+        // L86: print(e)
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
 }
 
@@ -187,8 +217,8 @@ void Under::trace_fields(py::Tracer& t) const
 const py::GcType Under::gc_type{sizeof(Under), &py::trace_object<Under>, Base::gc_type.finalize,
         false, 0, &Under::descriptor};
 const py::Descriptor Under::descriptor{"Under", &Base::descriptor, &Under::gc_type, "__main__",
-        py::type_id("__main__", "Under"), py::Kind::Class, 0, py::object_offset_of<Under>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Under"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Under>, 1, py::ancestors<Base>};
 
 void Tried::trace_fields(py::Tracer& t) const
 {
@@ -199,15 +229,18 @@ void Tried::trace_fields(py::Tracer& t) const
 const py::GcType Tried::gc_type{sizeof(Tried), &py::trace_object<Tried>, Base::gc_type.finalize,
         false, 0, &Tried::descriptor};
 const py::Descriptor Tried::descriptor{"Tried", &Base::descriptor, &Tried::gc_type, "__main__",
-        py::type_id("__main__", "Tried"), py::Kind::Class, 0, py::object_offset_of<Tried>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Tried"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tried>, 1, py::ancestors<Base>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -219,6 +252,18 @@ const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Point::
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Point::descriptor, &Named::gc_type, "__main__",
         py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
+        py::ancestors<Point>};
+
+void Tested::trace_fields(py::Tracer& t) const
+{
+    Point::trace_fields(t);
+    py::trace(t, this->name);
+}
+
+const py::GcType Tested::gc_type{sizeof(Tested), &py::trace_object<Tested>, Point::gc_type.finalize,
+        false, 0, &Tested::descriptor};
+const py::Descriptor Tested::descriptor{"Tested", &Point::descriptor, &Tested::gc_type, "__main__",
+        py::type_id("__main__", "Tested"), py::Kind::Class, 0, py::object_offset_of<Tested>, 1,
         py::ancestors<Point>};
 
 }  // namespace snk::super_init_late_nested

@@ -188,11 +188,9 @@ void reads(Any o)
     // L26: print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list,
     //         isinstance(xs, list), str(xs), repr(xs), f"{xs}")
     Any tmp_1 = py::dyn::getattr(site_xs_2, o);  SNK_KEEP(tmp_1); SNK_CHECK(26);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {xs, tmp_1}));
-            SNK_CHECK_GC(26);
+    bool tmp_2 = py::dyn::is_same(xs, tmp_1);  SNK_CHECK_GC(26);
     Any tmp_3 = py::dyn::getattr(site_ys_1, o);  SNK_KEEP(tmp_3); SNK_CHECK(26);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {xs, tmp_3}));
-            SNK_CHECK_GC(26);
+    bool tmp_4 = py::dyn::is_same(xs, tmp_3);  SNK_CHECK_GC(26);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
     Any tmp_6 = py::dyn::getattr(site_xs_3, o);  SNK_KEEP(tmp_6); SNK_CHECK(26);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "id", {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK_GC(26);

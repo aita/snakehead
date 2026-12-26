@@ -192,8 +192,9 @@ inline const py::dyn::ClassTable snk_dyn_Groups_p_{&Groups_::descriptor, snk_dyn
         [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->dyn_attrs_; },
         snk_dyn_Groups_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Groups_>(), a[0], a[1]))); },
-        "_Groups.__init__", 0, nullptr, 0, &py::dyn::clone_object<Groups_>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Groups_>(), a[0], a[1]))); }, "_Groups.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Groups_>};
 inline const bool snk_dyn_Groups_p_registered_ = py::dyn::register_class(&snk_dyn_Groups_p_);
 
 }  // namespace snk::_dyn_itertools

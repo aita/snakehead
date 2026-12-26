@@ -751,9 +751,7 @@ void snk_h_top()
     bool tmp_36 = py::dyn::eq(tmp_35, dynamic_deque_values::d);  SNK_CHECK(32);
     Any e_2 = dynamic_deque_values::e;  SNK_KEEP(e_2);
     Any tmp_37 = py::dyn::getitem(e_2, py::box(Int(0)));  SNK_KEEP(tmp_37); SNK_CHECK_GC(32);
-    bool tmp_38 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_37, dynamic_deque_values::d}));
-            SNK_CHECK_GC(32);
+    bool tmp_38 = py::dyn::is_same(tmp_37, dynamic_deque_values::d);  SNK_CHECK_GC(32);
     py::print(tmp_33 - tmp_34, tmp_36, tmp_38);  SNK_CHECK_GC(32);
     py::dyn::run(py::dyn::Op(46), "", {dynamic_deque_values::d, py::box(Int(0))});
             SNK_CHECK_GC(33);

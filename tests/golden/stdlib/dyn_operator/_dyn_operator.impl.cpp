@@ -266,11 +266,10 @@ SNK_SMALL Any eq(Any a, Any b)
 // Same as a is b.
 SNK_SMALL Any is_(Any a, Any b)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a, b);
+    SNK_LIB_FRAME(Any);
 
     // L46: return a is b
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, b}));
-            SNK_DROP(a, b); SNK_CHECK(46);
+    bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK(46);
     return py::box(tmp_1);
 }
 
@@ -487,12 +486,12 @@ Any countOf(Any a, Any b)
     // L183: for i in a:
     //           if i is b or i == b:
     //               count += 1
-    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK(183);
+    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_DROP(a); SNK_CHECK(183);
     while (loop_1.next(_dyn_i_183_4)) {  SNK_KEEP(_dyn_i_183_4);
         i = _dyn_i_183_4;  SNK_KEEP(i);
         // L184: if i is b or i == b:
         //           count += 1
-        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {i, b}));  SNK_CHECK(184);
+        bool tmp_1 = py::dyn::is_same(i, b);  SNK_CHECK(184);
         bool or_1 = tmp_1;
         if (!or_1) {
             bool tmp_2 = py::dyn::eq(i, b);  SNK_CHECK(184);
@@ -529,7 +528,7 @@ Any indexOf(Any a, Any b)
         j = _dyn_j_191_4;  SNK_KEEP(j);
         // L192: if j is b or j == b:
         //           return i
-        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {j, b}));  SNK_CHECK(192);
+        bool tmp_1 = py::dyn::is_same(j, b);  SNK_CHECK(192);
         bool or_1 = tmp_1;
         if (!or_1) {
             bool tmp_2 = py::dyn::eq(j, b);  SNK_CHECK(192);
@@ -645,8 +644,8 @@ void itemgetter::trace_fields(py::Tracer& t) const
 const py::GcType itemgetter::gc_type{sizeof(itemgetter), &py::trace_object<itemgetter>, nullptr,
         false, 0, &itemgetter::descriptor};
 const py::Descriptor itemgetter::descriptor{"operator.itemgetter", nullptr, &itemgetter::gc_type,
-        "operator", py::type_id("operator", "itemgetter"), py::Kind::Class, 0,
-        py::object_offset_of<itemgetter>};
+        "operator", py::type_id("operator", "itemgetter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<itemgetter>};
 
 void attrgetter::trace_fields(py::Tracer& t) const
 {
@@ -657,8 +656,8 @@ void attrgetter::trace_fields(py::Tracer& t) const
 const py::GcType attrgetter::gc_type{sizeof(attrgetter), &py::trace_object<attrgetter>, nullptr,
         false, 0, &attrgetter::descriptor};
 const py::Descriptor attrgetter::descriptor{"operator.attrgetter", nullptr, &attrgetter::gc_type,
-        "operator", py::type_id("operator", "attrgetter"), py::Kind::Class, 0,
-        py::object_offset_of<attrgetter>};
+        "operator", py::type_id("operator", "attrgetter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<attrgetter>};
 
 void methodcaller::trace_fields(py::Tracer& t) const
 {
@@ -672,6 +671,6 @@ const py::GcType methodcaller::gc_type{sizeof(methodcaller), &py::trace_object<m
         nullptr, false, 0, &methodcaller::descriptor};
 const py::Descriptor methodcaller::descriptor{"operator.methodcaller", nullptr,
         &methodcaller::gc_type, "operator", py::type_id("operator", "methodcaller"),
-        py::Kind::Class, 0, py::object_offset_of<methodcaller>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<methodcaller>};
 
 }  // namespace snk::_dyn_operator

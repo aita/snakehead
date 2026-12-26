@@ -477,13 +477,16 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void W::trace_fields(py::Tracer&) const {}
 
 const py::GcType W::gc_type{sizeof(W), nullptr, nullptr, false, 0, &W::descriptor};
 const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
-        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
+        py::type_id("__main__", "W"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<W>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

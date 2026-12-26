@@ -22,25 +22,25 @@ f 35 45 28 add
 54 7 return f(*a)
 f 49 59 6 tries
 62 10 def named(first, *rest, sep=", ", **more):
-78 11 return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-f 63 101 10 named
-104 14 def total(n, *xs: int) -> int:
-108 15 return n + sum(xs)
-f 105 109 14 total
-112 18 def two(xs, n):
-116 19 xs[0] = n
-117 20 return xs
-f 113 118 18 two
-121 0 
-130 33 xs = [1, 2]
+75 11 return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
+f 63 94 10 named
+97 14 def total(n, *xs: int) -> int:
+101 15 return n + sum(xs)
+f 98 102 14 total
+105 18 def two(xs, n):
+109 19 xs[0] = n
+110 20 return xs
+f 106 111 18 two
+114 0 
+123 33 xs = [1, 2]
+126 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 132
 133 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 139
-140 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 151
-152 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-162 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-174 36 print(total(1), total(1, 2, 3))
-179 37 log = Log("a", 1, "two")
-184 38 print(log.add(), log.add(3, None), log.parts, log.name)
-f 122 190 1 <module>
-194 0 
+g 144
+145 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+155 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
+165 36 print(total(1), total(1, 2, 3))
+170 37 log = Log("a", 1, "two")
+175 38 print(log.add(), log.add(3, None), log.parts, log.name)
+f 115 181 1 <module>
+185 0 

@@ -294,8 +294,8 @@ void Late::trace_fields(py::Tracer& t) const
 const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, A::gc_type.finalize, false, 0,
         &Late::descriptor};
 const py::Descriptor Late::descriptor{"Late", &A::descriptor, &Late::gc_type, "__main__",
-        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>, 1, py::ancestors<A>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
@@ -314,8 +314,8 @@ void Reader::trace_fields(py::Tracer& t) const
 const py::GcType Reader::gc_type{sizeof(Reader), &py::trace_object<Reader>,
         ::snk::io::BufferedIOBase::gc_type.finalize, false, 0, &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"Reader", &::snk::io::BufferedIOBase::descriptor,
-        &Reader::gc_type, "__main__", py::type_id("__main__", "Reader"), py::Kind::Class, 0,
-        py::object_offset_of<Reader>, 3,
+        &Reader::gc_type, "__main__", py::type_id("__main__", "Reader"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Reader>, 3,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase>};
 
 void Outer::trace_fields(py::Tracer& t) const

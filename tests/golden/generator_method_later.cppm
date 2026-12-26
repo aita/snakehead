@@ -69,7 +69,7 @@ struct Tagged : Object {
     py::member<Bag> bag{};
     T tag{};
 
-    void init_(Bag* bag, T tag);
+    SNK_SMALL void init_(Bag* bag, T tag);
 
     list<T> tags();
 
@@ -87,8 +87,8 @@ template <class T> void Tagged<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
         &py::trace_object<Tagged<T>>, nullptr, false, 0, &Tagged<T>::descriptor};
 template <class T> const py::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
-        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, 0,
-        py::object_offset_of<Tagged<T>>};
+        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Tagged<T>>};
 
 // L10: def each(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

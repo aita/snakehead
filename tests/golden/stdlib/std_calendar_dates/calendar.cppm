@@ -218,6 +218,7 @@ struct IllegalMonthError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int month{};
+    Any dyn_attrs_{};
 
     // L43: def __init__(self, month: int) -> None:
     SNK_SMALL void init_(Int month);
@@ -233,6 +234,7 @@ struct IllegalWeekdayError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int weekday{};
+    Any dyn_attrs_{};
 
     // L51: def __init__(self, weekday: int) -> None:
     SNK_SMALL void init_(Int weekday);
@@ -1008,11 +1010,13 @@ inline const py::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor,
         snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalMonthError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalMonthError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalMonthError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<IllegalMonthError>(), a0_))); },
-        "IllegalMonthError.__init__", 0, nullptr, 0, &py::dyn::clone_object<IllegalMonthError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<IllegalMonthError>(), a0_))); }, "IllegalMonthError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<IllegalMonthError>};
 inline const bool snk_dyn_IllegalMonthError_registered_ =
         py::dyn::register_class(&snk_dyn_IllegalMonthError_);
 
@@ -1031,12 +1035,13 @@ inline const py::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor,
         snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalWeekdayError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalWeekdayError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalWeekdayError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<IllegalWeekdayError>(), a0_)));
-        }, "IllegalWeekdayError.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<IllegalWeekdayError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<IllegalWeekdayError>(), a0_))); }, "IllegalWeekdayError.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<IllegalWeekdayError>};
 inline const bool snk_dyn_IllegalWeekdayError_registered_ =
         py::dyn::register_class(&snk_dyn_IllegalWeekdayError_);
 
@@ -1067,7 +1072,7 @@ inline const py::dyn::ClassTable snk_dyn_Names_p_{&Names_::descriptor, snk_dyn_N
         [](Object* o) -> Any* { return &static_cast<Names_*>(o)->dyn_attrs_; },
         snk_dyn_Names_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Names_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Names_>(), a[0]))); },
         "_Names.__init__", 0, nullptr, 0, &py::dyn::clone_object<Names_>};
 inline const bool snk_dyn_Names_p_registered_ = py::dyn::register_class(&snk_dyn_Names_p_);
 
@@ -1180,7 +1185,7 @@ inline const py::dyn::ClassTable snk_dyn_Calendar_{&Calendar::descriptor, snk_dy
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Calendar>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Calendar>(), a0_))); },
         "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<Calendar>};
 inline const bool snk_dyn_Calendar_registered_ = py::dyn::register_class(&snk_dyn_Calendar_);
 
@@ -1273,8 +1278,8 @@ inline const py::dyn::ClassTable snk_dyn_TextCalendar_{&TextCalendar::descriptor
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<TextCalendar>(), a0_))); },
-        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextCalendar>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<TextCalendar>(), a0_)));
+        }, "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextCalendar>};
 inline const bool snk_dyn_TextCalendar_registered_ =
         py::dyn::register_class(&snk_dyn_TextCalendar_);
 
@@ -1383,8 +1388,8 @@ inline const py::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<HTMLCalendar>(), a0_))); },
-        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<HTMLCalendar>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<HTMLCalendar>(), a0_)));
+        }, "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<HTMLCalendar>};
 inline const bool snk_dyn_HTMLCalendar_registered_ =
         py::dyn::register_class(&snk_dyn_HTMLCalendar_);
 

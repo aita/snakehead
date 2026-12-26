@@ -105,7 +105,7 @@ void Maybe::trace_fields(py::Tracer& t) const
 const py::GcType Maybe::gc_type{sizeof(Maybe), &py::trace_object<Maybe>,
         ::snk::parts::Part::gc_type.finalize, false, 0, &Maybe::descriptor};
 const py::Descriptor Maybe::descriptor{"Maybe", &::snk::parts::Part::descriptor, &Maybe::gc_type,
-        "__main__", py::type_id("__main__", "Maybe"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Maybe"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Maybe>, 1, py::ancestors<::snk::parts::Part>};
 
 void Own::trace_fields(py::Tracer& t) const
@@ -116,7 +116,7 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
         ::snk::parts::Part::gc_type.finalize, false, 0, &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &::snk::parts::Part::descriptor, &Own::gc_type,
-        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>,
-        1, py::ancestors<::snk::parts::Part>};
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<::snk::parts::Part>};
 
 }  // namespace snk::skipped

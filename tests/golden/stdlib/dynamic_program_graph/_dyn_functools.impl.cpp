@@ -169,20 +169,18 @@ Any reduce(Any function, Any iterable, Any initial)
     Any it = py::dyn::unbound();
     Any value = py::dyn::unbound();
     Any element = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element, (Any) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element,
                     (Any) _dyn_element_28_4, (py::dyn::Loop) loop_1);
     // L16: _missing
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));
-            SNK_CHECK(16);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(initial);  SNK_CHECK(16);
+    if (tmp_1) {
         initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
     }
     SNK_TRY {
         // L19: it = iter(iterable)
-        Any tmp_3 = py::dyn::iterator_of(iterable);  SNK_CHECK(19);
-        it = tmp_3;  SNK_KEEP(it);
+        Any tmp_2 = py::dyn::iterator_of(iterable);  SNK_CHECK(19);
+        it = tmp_2;  SNK_KEEP(it);
     } SNK_EXCEPT(TypeError) {
         // L21: raise TypeError("reduce() arg 2 must support iteration") from None
         SNK_RAISE(
@@ -195,18 +193,14 @@ Any reduce(Any function, Any iterable, Any initial)
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
-    if (tmp_4) {
+    bool tmp_3 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(22);
+    if (tmp_3) {
         value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
                 SNK_KEEP(value); SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_5 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {value, _dyn_functools::_missing}));  SNK_CHECK(24);
-        if (tmp_5) {
+        bool tmp_4 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(24);
+        if (tmp_4) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("reduce() of empty iterable with no initial value"))), 25);
@@ -214,7 +208,7 @@ Any reduce(Any function, Any iterable, Any initial)
     } else {
         value = initial;  SNK_KEEP(value);
     }
-            SNK_DROP(initial, iterable, tmp_1);
+            SNK_DROP(initial, iterable);
     Any _dyn_element_28_4;  SNK_KEEP(_dyn_element_28_4);
     // L28: for element in it:
     //          value = function(value, element)
@@ -283,8 +277,8 @@ void partial::trace_fields(py::Tracer& t) const
 const py::GcType partial::gc_type{sizeof(partial), &py::trace_object<partial>, nullptr, false, 0,
         &partial::descriptor};
 const py::Descriptor partial::descriptor{"functools.partial", nullptr, &partial::gc_type,
-        "functools", py::type_id("functools", "partial"), py::Kind::Class, 0,
-        py::object_offset_of<partial>};
+        "functools", py::type_id("functools", "partial"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<partial>};
 static const bool partial_repr_registered_ =
         py::register_object_repr(&partial::descriptor,
         [](Object* o) -> str { return static_cast<partial*>(o)->repr_(); });

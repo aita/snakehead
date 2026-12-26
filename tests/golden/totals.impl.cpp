@@ -55,6 +55,7 @@ void Tally::trace_fields(py::Tracer& t) const
 const py::GcType Tally::gc_type{sizeof(Tally), &py::trace_object<Tally>, nullptr, false, 0,
         &Tally::descriptor};
 const py::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::gc_type, "totals",
-        py::type_id("totals", "Tally"), py::Kind::Class, 0, py::object_offset_of<Tally>};
+        py::type_id("totals", "Tally"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tally>};
 
 }  // namespace snk::totals

@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file protocol_prototype.cppm protocol_prototype.py
 0 42 main()
-127 22 class Trip:
-140 28 class Car:
-154 14 def distance(o: Goes) -> int:
-159 15 return o.go(3)
-f 155 161 14 distance
-164 18 def both(o: Goes, n: Named) -> str:
-169 19 return n.label() + str(distance(o))
-f 165 174 18 both
+133 22 class Trip:
+146 28 class Car:
+160 14 def distance(o: Goes) -> int:
+165 15 return o.go(3)
+f 161 167 14 distance
+170 18 def both(o: Goes, n: Named) -> str:
+175 19 return n.label() + str(distance(o))
+f 171 180 18 both
 file protocol_prototype.impl.cpp protocol_prototype.py
 0 42 main()
 25 23 def __init__(self, o: Goes, n: Named) -> None:

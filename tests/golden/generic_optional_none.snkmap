@@ -1,0 +1,94 @@
+snakehead-sourcemap 1
+file generic_optional_none.cppm generic_optional_none.py
+64 6 class C:
+76 33 class Cell[T]:
+104 34 def __init__(self) -> None:
+106 35 self.v: T | None = None
+110 37 def put(self, x: T) -> bool:
+112 38 self.v = x
+113 39 return self.v is None
+117 41 def get(self) -> T:
+121 42 assert self.v is not None
+125 43 return self.v
+f 118 127 41 get
+130 45 def swap(self, x: T) -> T | None:
+134 46 old, self.v = self.v, x
+138 47 return old
+f 131 139 45 swap
+142 49 def get_or(self, d: T) -> T:
+147 50 return self.v if self.v is not None else d
+f 143 155 49 get_or
+158 52 def walrus(self) -> int:
+166 53 if (y := self.v) is not None:
+168 54 z: T = y
+169 55 return 1
+171 56 return 0
+f 159 172 52 walrus
+186 82 class Lazy[T]:
+203 83 def __init__(self, v: T) -> None:
+205 84 self.v = v
+206 85 self.got: T | None = None
+210 87 def get(self) -> T:
+214 88 self.got = self.v
+216 89 return self.got
+f 211 218 87 get
+234 70 def inner[T](y: T) -> Iterator[T]:
+274 71 yield y
+c 264 286 70 inner
+325 74 def outer[T](y: T) -> Iterator[T | None]:
+366 75 yield from inner(y)
+c 356 381 74 outer
+420 11 def f[T](x: T) -> bool:
+422 12 o: T | None = x
+423 13 return o is None
+427 16 def g[T](x: T) -> bool:
+429 17 o: T | None = None
+430 18 o = x
+431 19 if o is None:
+432 20 return True
+434 21 return False
+438 24 def h[T](xs: list[T]) -> int:
+442 25 n = 0
+443 26 for x in xs:
+444 27 o: T | None = x
+445 28 if o is not None:
+446 29 n += 1
+449 30 return n
+f 439 450 24 h
+456 63 def through_local[T](y: T) -> T:
+458 65 x: T | None = None
+459 66 x = y
+460 67 return x
+464 78 def handed_on[T](y: T) -> str:
+469 79 return str([a is None for a in outer(y)])
+f 465 478 78 handed_on
+file generic_optional_none.impl.cpp generic_optional_none.py
+27 7 def __init__(self, n: int) -> None:
+29 8 self.n = n
+33 59 def told(a: int | None) -> str:
+38 60 return "none" if a is None else str(a)
+f 34 46 59 told
+49 92 def read_back(n: int | None, c: C | None) -> None:
+58 93 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
+69 94 print(handed_on(n), handed_on(c))
+f 50 73 92 read_back
+76 96 def main() -> None:
+85 97 n: int | None = None
+86 98 s: list[int | None] = [None, 1]
+88 99 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
+95 100 c: Cell[int | None] = Cell()
+97 101 print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
+109 102 c.put(None)
+111 103 print(c.get_or(9), c.walrus())
+116 104 a: Cell[Any] = Cell()
+119 105 print(a.put(None), a.put("q"), a.swap(None) is None, a.swap(3) is None, a.get_or(9) is None, a.walrus(), f(a.v), f(a.get()))
+133 106 try:
+134 107 c.get()
+l 134 135
+136 109 print("assert", e)
+l 136 137
+138 110 read_back(None, None)
+139 111 read_back(7, C(1))
+f 77 141 96 main
+144 114 main()
+f 145 149 1 <module>

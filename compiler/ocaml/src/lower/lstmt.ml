@@ -271,7 +271,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | is -> [ C.s (C.ExprS (C.Call (C.Arrow (C.Id "this", "fields_order_.mark_each"),
                                         [ C.Braced (None, List.map (fun i -> C.Id (string_of_int i)) is) ]))) ])
       | _ -> [] in
-    split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
+    (* (the one @dataclass generates raises what its __post_init__ does) *)
+    let raises = bm.mraises <> [] || (match Semantic.Effects.base_init_runs bm with Some r -> r.mraises <> [] | None -> false) in
+    split pre (above @ C.s (C.ExprS call) :: (if raises then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
   | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
     (* a module variable the top may leave unassigned: its flag tested before the operand runs *)
@@ -590,7 +592,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     lstmt_ fx sx { s with s = ExprStmt { x with e = Call (Builtin { b with info = { i with bcall = CMethod "set_part" } }, args, List.init 7 Fun.id) } }
   | ExprStmt x -> (
     match x.e with
-    | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
+    (* (a read alone does nothing, but where it raises UnboundLocalError) *)
+    | Local { vglobal = None; vforward = None; vid; _ } when not (Hashtbl.mem Semantic.Defassign.maybe_unbound (vid, x.loc)) -> [ comment () ]
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
       (* true: the script code it ran failed; the exception that left it is pending again
          (snakehead::reentry_failed) unless the host handed one on (snakehead_host_raise, SPEC.md

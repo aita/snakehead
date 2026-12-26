@@ -137,46 +137,46 @@ f 184 190 103 clear
 205 52 xs: list[int] = [1, 2]
 207 53 r = grow(xs, 7)
 210 54 print(xs, r, r is xs, id(r) == id(xs))
-219 55 xs.append(8)
-221 56 print(r, len(r))
-224 57 grow(t.xs, 9)
-226 58 print(t.xs)
-227 59 all_ways(t.xs, 5)
-228 60 print(t.xs)
-229 61 all_ways(t.fs, 1.5)
-230 62 all_ways(t.ss, "q")
-231 63 c = C(3)
-232 64 all_ways(t.cs, c)
-234 65 print(t.cs, t.cs[0] is c)
-239 66 grow(t.os, None)
-243 67 grow(t.os, c)
-246 68 print(t.os)
-248 70 def srt(l):
-250 74 srt(t.xs)
-251 75 print(t.xs)
-253 77 def walk(l):
-256 85 print(walk(t.xs), t.xs)
-259 87 def back(l):
-262 101 print(back(xs))
-268 103 def clear(l):
-270 107 clear(xs)
-271 108 print(xs)
-f 194 272 50 main
-275 115 def pairs(xs):
-279 116 return [(i, x) for i, x in enumerate(xs)]
-f 276 293 115 pairs
-296 119 def ints(n):
-300 120 return [i for i in range(n)]
-f 297 325 119 ints
-328 0 
-339 111 main()
-342 131 p = pairs("ab")
-344 132 p.append(3)
-347 133 n = ints(3)
-351 134 n.append("x")
-354 135 q = Q(1)
-358 136 q.add(7)
-361 137 q.items[0] = None
-365 138 print(p, n, q.items)
-f 329 371 1 <module>
-375 0 
+218 55 xs.append(8)
+220 56 print(r, len(r))
+223 57 grow(t.xs, 9)
+225 58 print(t.xs)
+226 59 all_ways(t.xs, 5)
+227 60 print(t.xs)
+228 61 all_ways(t.fs, 1.5)
+229 62 all_ways(t.ss, "q")
+230 63 c = C(3)
+231 64 all_ways(t.cs, c)
+233 65 print(t.cs, t.cs[0] is c)
+238 66 grow(t.os, None)
+242 67 grow(t.os, c)
+245 68 print(t.os)
+247 70 def srt(l):
+249 74 srt(t.xs)
+250 75 print(t.xs)
+252 77 def walk(l):
+255 85 print(walk(t.xs), t.xs)
+258 87 def back(l):
+261 101 print(back(xs))
+267 103 def clear(l):
+269 107 clear(xs)
+270 108 print(xs)
+f 194 271 50 main
+274 115 def pairs(xs):
+278 116 return [(i, x) for i, x in enumerate(xs)]
+f 275 292 115 pairs
+295 119 def ints(n):
+299 120 return [i for i in range(n)]
+f 296 324 119 ints
+327 0 
+338 111 main()
+341 131 p = pairs("ab")
+343 132 p.append(3)
+346 133 n = ints(3)
+350 134 n.append("x")
+353 135 q = Q(1)
+357 136 q.add(7)
+360 137 q.items[0] = None
+364 138 print(p, n, q.items)
+f 328 370 1 <module>
+374 0 

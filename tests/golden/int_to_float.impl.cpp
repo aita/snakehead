@@ -161,6 +161,7 @@ void Mover::trace_fields(py::Tracer& t) const
 
 const py::GcType Mover::gc_type{sizeof(Mover), nullptr, nullptr, false, 0, &Mover::descriptor};
 const py::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type, "__main__",
-        py::type_id("__main__", "Mover"), py::Kind::Class, 0, py::object_offset_of<Mover>};
+        py::type_id("__main__", "Mover"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mover>};
 
 }  // namespace snk::int_to_float

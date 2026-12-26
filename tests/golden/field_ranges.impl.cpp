@@ -864,7 +864,7 @@ void Stopped::trace_fields(py::Tracer&) const {}
 const py::GcType Stopped::gc_type{sizeof(Stopped), &py::trace_object<Stopped>, nullptr, false, 0,
         &Stopped::descriptor};
 const py::Descriptor Stopped::descriptor{"Stopped", &Exception::descriptor, &Stopped::gc_type,
-        "__main__", py::type_id("__main__", "Stopped"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stopped"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stopped>, 2, py::ancestors<BaseException, Exception>};
 
 void Halfway::trace_fields(py::Tracer& t) const
@@ -903,8 +903,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void Operations::trace_fields(py::Tracer& t) const
 {

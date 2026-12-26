@@ -318,7 +318,7 @@ void Debt::trace_fields(py::Tracer& t) const
 const py::GcType Debt::gc_type{sizeof(Debt), &py::trace_object<Debt>, Money::gc_type.finalize,
         false, 0, &Debt::descriptor};
 const py::Descriptor Debt::descriptor{"Debt", &Money::descriptor, &Debt::gc_type, "__main__",
-        py::type_id("__main__", "Debt"), py::Kind::Class, 0, py::object_offset_of<Debt>, 1,
-        py::ancestors<Money>};
+        py::type_id("__main__", "Debt"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Debt>, 1, py::ancestors<Money>};
 
 }  // namespace snk::number_methods

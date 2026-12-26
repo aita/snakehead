@@ -953,28 +953,40 @@ void ByLt::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(ByLt, "ByLt", "__main__");
+const py::GcType ByLt::gc_type{sizeof(ByLt), &py::trace_object<ByLt>, nullptr, false, 0,
+        &ByLt::descriptor};
+const py::Descriptor ByLt::descriptor{"ByLt", nullptr, &ByLt::gc_type, "__main__",
+        py::type_id("__main__", "ByLt"), py::Kind::Class, 0, py::object_offset_of<ByLt>};
 
 void ByLe::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(ByLe, "ByLe", "__main__");
+const py::GcType ByLe::gc_type{sizeof(ByLe), &py::trace_object<ByLe>, nullptr, false, 0,
+        &ByLe::descriptor};
+const py::Descriptor ByLe::descriptor{"ByLe", nullptr, &ByLe::gc_type, "__main__",
+        py::type_id("__main__", "ByLe"), py::Kind::Class, 0, py::object_offset_of<ByLe>};
 
 void ByGt::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(ByGt, "ByGt", "__main__");
+const py::GcType ByGt::gc_type{sizeof(ByGt), &py::trace_object<ByGt>, nullptr, false, 0,
+        &ByGt::descriptor};
+const py::Descriptor ByGt::descriptor{"ByGt", nullptr, &ByGt::gc_type, "__main__",
+        py::type_id("__main__", "ByGt"), py::Kind::Class, 0, py::object_offset_of<ByGt>};
 
 void ByGe::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(ByGe, "ByGe", "__main__");
+const py::GcType ByGe::gc_type{sizeof(ByGe), &py::trace_object<ByGe>, nullptr, false, 0,
+        &ByGe::descriptor};
+const py::Descriptor ByGe::descriptor{"ByGe", nullptr, &ByGe::gc_type, "__main__",
+        py::type_id("__main__", "ByGe"), py::Kind::Class, 0, py::object_offset_of<ByGe>};
 
 void Version::trace_fields(py::Tracer& t) const
 {
@@ -982,7 +994,10 @@ void Version::trace_fields(py::Tracer& t) const
     py::trace(t, this->minor);
 }
 
-SNK_CLASS_TABLES(Version, "Version", "__main__");
+const py::GcType Version::gc_type{sizeof(Version), &py::trace_object<Version>, nullptr, false, 0,
+        &Version::descriptor};
+const py::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+        py::type_id("__main__", "Version"), py::Kind::Class, 0, py::object_offset_of<Version>};
 
 void Pre::trace_fields(py::Tracer& t) const
 {
@@ -1000,7 +1015,10 @@ void Half::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Half, "Half", "__main__");
+const py::GcType Half::gc_type{sizeof(Half), &py::trace_object<Half>, nullptr, false, 0,
+        &Half::descriptor};
+const py::Descriptor Half::descriptor{"Half", nullptr, &Half::gc_type, "__main__",
+        py::type_id("__main__", "Half"), py::Kind::Class, 0, py::object_offset_of<Half>};
 
 void Whole::trace_fields(py::Tracer& t) const
 {

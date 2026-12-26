@@ -2691,13 +2691,14 @@ void snk_h_init()
 void IllegalMonthError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->month);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalMonthError::gc_type{sizeof(IllegalMonthError),
         &py::trace_object<IllegalMonthError>, nullptr, false, 0, &IllegalMonthError::descriptor};
 const py::Descriptor IllegalMonthError::descriptor{"calendar.IllegalMonthError",
         &ValueError::descriptor, &IllegalMonthError::gc_type, "calendar",
-        py::type_id("calendar", "IllegalMonthError"), py::Kind::Class, 0,
+        py::type_id("calendar", "IllegalMonthError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IllegalMonthError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalMonthError_str_registered_ =
@@ -2707,6 +2708,7 @@ static const bool IllegalMonthError_str_registered_ =
 void IllegalWeekdayError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->weekday);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
@@ -2714,7 +2716,7 @@ const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
         &IllegalWeekdayError::descriptor};
 const py::Descriptor IllegalWeekdayError::descriptor{"calendar.IllegalWeekdayError",
         &ValueError::descriptor, &IllegalWeekdayError::gc_type, "calendar",
-        py::type_id("calendar", "IllegalWeekdayError"), py::Kind::Class, 0,
+        py::type_id("calendar", "IllegalWeekdayError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IllegalWeekdayError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalWeekdayError_str_registered_ =
@@ -2730,7 +2732,8 @@ void Names_::trace_fields(py::Tracer& t) const
 const py::GcType Names_::gc_type{sizeof(Names_), &py::trace_object<Names_>, nullptr, false, 0,
         &Names_::descriptor};
 const py::Descriptor Names_::descriptor{"calendar._Names", nullptr, &Names_::gc_type, "calendar",
-        py::type_id("calendar", "_Names"), py::Kind::Class, 0, py::object_offset_of<Names_>};
+        py::type_id("calendar", "_Names"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Names_>};
 
 void Calendar::trace_fields(py::Tracer& t) const
 {
@@ -2741,8 +2744,8 @@ void Calendar::trace_fields(py::Tracer& t) const
 const py::GcType Calendar::gc_type{sizeof(Calendar), &py::trace_object<Calendar>, nullptr, false, 0,
         &Calendar::descriptor};
 const py::Descriptor Calendar::descriptor{"calendar.Calendar", nullptr, &Calendar::gc_type,
-        "calendar", py::type_id("calendar", "Calendar"), py::Kind::Class, 0,
-        py::object_offset_of<Calendar>};
+        "calendar", py::type_id("calendar", "Calendar"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Calendar>};
 
 void _genexpr_435_20_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -2767,7 +2770,8 @@ const py::GcType TextCalendar::gc_type{sizeof(TextCalendar), &py::trace_object<T
         Calendar::gc_type.finalize, false, 0, &TextCalendar::descriptor};
 const py::Descriptor TextCalendar::descriptor{"calendar.TextCalendar", &Calendar::descriptor,
         &TextCalendar::gc_type, "calendar", py::type_id("calendar", "TextCalendar"),
-        py::Kind::Class, 0, py::object_offset_of<TextCalendar>, 1, py::ancestors<Calendar>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TextCalendar>, 1,
+        py::ancestors<Calendar>};
 
 void HTMLCalendar::trace_fields(py::Tracer& t) const
 {
@@ -2778,7 +2782,8 @@ const py::GcType HTMLCalendar::gc_type{sizeof(HTMLCalendar), &py::trace_object<H
         Calendar::gc_type.finalize, false, 0, &HTMLCalendar::descriptor};
 const py::Descriptor HTMLCalendar::descriptor{"calendar.HTMLCalendar", &Calendar::descriptor,
         &HTMLCalendar::gc_type, "calendar", py::type_id("calendar", "HTMLCalendar"),
-        py::Kind::Class, 0, py::object_offset_of<HTMLCalendar>, 1, py::ancestors<Calendar>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<HTMLCalendar>, 1,
+        py::ancestors<Calendar>};
 
 void Calendar_iterweekdays::trace_fields(py::Tracer& t) const
 {

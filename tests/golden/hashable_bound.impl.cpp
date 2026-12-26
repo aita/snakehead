@@ -311,13 +311,17 @@ void snk_h_type_V::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(snk_h_type_V, "V", "__main__");
+const py::GcType snk_h_type_V::gc_type{sizeof(snk_h_type_V), &py::trace_object<snk_h_type_V>,
+        nullptr, false, 0, &snk_h_type_V::descriptor};
+const py::Descriptor snk_h_type_V::descriptor{"V", nullptr, &snk_h_type_V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<snk_h_type_V>};
 
 void Strict::trace_fields(py::Tracer&) const {}
 
 const py::GcType Strict::gc_type{sizeof(Strict), nullptr, nullptr, false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
-        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>};
+        py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Strict>};
 
 void P::trace_fields(py::Tracer& t) const
 {
@@ -325,6 +329,8 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 }  // namespace snk::hashable_bound

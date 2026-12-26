@@ -260,8 +260,10 @@ let rec field_orders (body : A.stmt list) =
 
 (* The classes vars() refuses an object of, as the order in which its attributes were first set is not known: by
    name those whose __init__ has paths that set them in different orders; as "+C" those that give some objects an
-   attribute, which comes before those of a class below. Lifetime: one program (Front.load_program). *)
-let unordered : (string, unit) Hashtbl.t = Hashtbl.create 4
+   attribute, which comes before those of a class below. With each, the attributes it is for: those that an exception holds
+   itself are none of vars()'s (Check.dyn_vars). Lifetime: one program (Front.load_program). *)
+let unordered : (string, string list) Hashtbl.t = Hashtbl.create 4
+let not_in_order n xs = Hashtbl.replace unordered n (xs @ Option.value (Hashtbl.find_opt unordered n) ~default:[])
 
 (* The fields __init__ sets, declared Any (those of [annotated] excepted): the first `self.x = v` of
    its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two
@@ -323,10 +325,10 @@ let fields ~cname ~may_lack ~methods annotated (body : A.stmt list) =
         | orders ->
           let own = List.sort_uniq compare (List.map (List.filter (fun x -> List.mem x sure)) orders) in
           let rec late = function x :: rest -> if List.mem x lacked then List.exists (fun y -> List.mem y sure) rest || late rest else late rest | [] -> false in
-          if List.length own <> 1 || List.exists late orders then Hashtbl.replace unordered cname ();
+          if List.length own <> 1 || List.exists late orders then not_in_order cname (sure @ lacked);
           (match own with [ order ] -> order | _ -> sure) in
-      if again <> [] then Hashtbl.replace unordered cname ();
-      if lacked <> [] then Hashtbl.replace unordered ("+" ^ cname) ();
+      if again <> [] then not_in_order cname again;
+      if lacked <> [] then not_in_order ("+" ^ cname) lacked;
       let decls = List.map (declare s.sloc) (sure @ again) in
       let s = if lacked = [] then [ s ] else set_attrs lacked s in
       decls @ s @ go rest in
@@ -1033,6 +1035,7 @@ let any_own : (string, unit) Hashtbl.t = Hashtbl.create 8         (* the classes
 let loose : (string, unit) Hashtbl.t = Hashtbl.create 64          (* the attributes *)
 let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, each of its bases; an imported name, what it was *)
 let dynamic_classes : (string, unit) Hashtbl.t = Hashtbl.create 64
+let class_values : (string * string, unit) Hashtbl.t = Hashtbl.create 64   (* a class, a name its body assigns *)
 (* The names of the program's properties: o.m(f()) of an Any runs the getter before f *)
 let getters : (string, unit) Hashtbl.t = Hashtbl.create 64
 let note_bases ~dynamic (body : A.stmt list) =
@@ -1045,6 +1048,10 @@ let note_bases ~dynamic (body : A.stmt list) =
         | A.Subscript (b, _) -> base b
         | _ -> () in
       List.iter base c.bases;
+      List.iter (fun (s : A.stmt) -> match s.s with
+          | A.Assign (ts, _) -> List.iter (fun (t : A.expr) -> match t.desc with A.Name n -> Hashtbl.replace class_values (own, n) () | _ -> ()) ts
+          | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> Hashtbl.replace class_values (own, n) ()
+          | _ -> ()) c.cbody;
       List.iter stmt c.cbody
     | A.FunctionDef f ->
       let getter (d : A.expr) = match d.desc with A.Name n | A.Attribute (_, n) -> String.ends_with ~suffix:"property" n | _ -> false in
@@ -1061,6 +1068,9 @@ let derives d c =
   let rec up d = List.exists (fun b -> b = c || (not (Hashtbl.mem seen b) && (Hashtbl.replace seen b (); up b))) (Hashtbl.find_all bases d) in
   up d
 
+(* Whether the body of the class [cname], or of one above it, assigns [f] *)
+let class_value cname f = Hashtbl.fold (fun (c, n) () found -> found || (n = f && (c = cname || derives cname c))) class_values false
+
 (* Whether an object of the class [cname] may have a value of its own for [n], or one of a class below, over a method of the class. [first]: the
    class or one above it is dynamic code's, so that each of its objects takes attributes; else those of a class of dynamic code below
    it do. [known]: only what the program stores, not what a line of the prompt may store later. *)
@@ -1075,7 +1085,7 @@ let given ~first ~known cname n =
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
 (* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
    under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)

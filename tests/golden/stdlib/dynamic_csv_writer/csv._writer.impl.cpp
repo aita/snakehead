@@ -288,7 +288,7 @@ void Writer::trace_fields(py::Tracer& t) const
 const py::GcType Writer::gc_type{sizeof(Writer), &py::trace_object<Writer>, nullptr, false, 0,
         &Writer::descriptor};
 const py::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &Writer::gc_type,
-        "csv._writer", py::type_id("csv._writer", "Writer"), py::Kind::Class, 0,
-        py::object_offset_of<Writer>};
+        "csv._writer", py::type_id("csv._writer", "Writer"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Writer>};
 
 }  // namespace snk::csv::_writer

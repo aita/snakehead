@@ -308,7 +308,7 @@ void Polygon::trace_fields(py::Tracer& t) const
 const py::GcType Polygon::gc_type{sizeof(Polygon), &py::trace_object<Polygon>,
         Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
 const py::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-        "__main__", py::type_id("__main__", "Polygon"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Polygon"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Polygon>, 1, py::ancestors<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
@@ -319,7 +319,7 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>,
         Polygon::gc_type.finalize, false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Polygon::descriptor, &Square::gc_type,
-        "__main__", py::type_id("__main__", "Square"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Square>, 2, py::ancestors<Shape, Polygon>};
 
 void Version::trace_fields(py::Tracer& t) const
@@ -329,7 +329,10 @@ void Version::trace_fields(py::Tracer& t) const
     py::trace(t, this->tags);
 }
 
-SNK_CLASS_TABLES(Version, "Version", "__main__");
+const py::GcType Version::gc_type{sizeof(Version), &py::trace_object<Version>, nullptr, false, 0,
+        &Version::descriptor};
+const py::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+        py::type_id("__main__", "Version"), py::Kind::Class, 0, py::object_offset_of<Version>};
 
 void Release::trace_fields(py::Tracer& t) const
 {
@@ -360,7 +363,7 @@ void Oops::trace_fields(py::Tracer&) const {}
 const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
         &Oops::descriptor};
 const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
-        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Oops"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Oops>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::any_structural

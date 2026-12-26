@@ -24,37 +24,37 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 46 69 def advance(self):
 50 70 value = next(self.it, _missing)
 59 71 if value is _missing:
-63 72 self.more = False
-65 74 self.value = value
-67 75 self.now = value if self.key is None else self.key(value)
-75 76 self.same = False
-80 78 def in_group(self):
-86 79 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
-116 83 while g.id == id and g.in_group():
-131 84 yield g.value
-138 85 g.advance()
-180 89 """make an iterator that returns consecutive keys and groups from the iterable
-182 98 g = _Groups(iter(iterable), key)
-184 99 g.advance()
-194 100 while g.more:
-201 101 g.id += 1
-212 102 g.target = g.now
-218 103 g.same = True
-223 104 yield (g.target, _grouper(g, g.id))
-237 105 while g.in_group():
-244 106 g.advance()
-273 0 
-280 11 _missing = object()
-286 0 
+61 72 self.more = False
+63 74 self.value = value
+65 75 self.now = value if self.key is None else self.key(value)
+73 76 self.same = False
+78 78 def in_group(self):
+84 79 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
+114 83 while g.id == id and g.in_group():
+129 84 yield g.value
+136 85 g.advance()
+178 89 """make an iterator that returns consecutive keys and groups from the iterable
+180 98 g = _Groups(iter(iterable), key)
+182 99 g.advance()
+192 100 while g.more:
+199 101 g.id += 1
+210 102 g.target = g.now
+216 103 g.same = True
+221 104 yield (g.target, _grouper(g, g.id))
+235 105 while g.in_group():
+242 106 g.advance()
+271 0 
+278 11 _missing = object()
+284 0 
 file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
 27 7 class Never:
 59 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 90
-91 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 93
-94 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 96
-97 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 89
+90 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 92
+93 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 95
+96 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 file dynamic_groupby_nan.impl.cpp dynamic_groupby_nan.py
 27 8 def __eq__(self, other):
 29 9 return False
@@ -68,19 +68,18 @@ f 46 70 18 groups
 72 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 f 73 79 24 <lambda>
 82 4 import itertools
-95 0 
-98 22 nan = float("nan")
-101 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
-112 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 122
-123 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-127 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-140 26 one = Never()
-143 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
-159 28 old = list(itertools.groupby([1, 1, 2]))
-166 29 print([(k, list(g)) for k, g in old])
-178 30 both = itertools.groupby([1, 1, 2, 2])
-183 31 k, g = next(both)
-191 32 print(k, next(g), next(both)[0], list(g))
-f 83 205 1 <module>
-209 4 import itertools
+97 22 nan = float("nan")
+100 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
+111 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 121
+122 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+126 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
+139 26 one = Never()
+142 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
+160 28 old = list(itertools.groupby([1, 1, 2]))
+167 29 print([(k, list(g)) for k, g in old])
+179 30 both = itertools.groupby([1, 1, 2, 2])
+184 31 k, g = next(both)
+192 32 print(k, next(g), next(both)[0], list(g))
+f 83 206 1 <module>
+210 4 import itertools

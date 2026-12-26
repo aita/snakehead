@@ -1,0 +1,113 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+69 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+98 156 def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
+147 163 yield element
+174 161 for it in iterables:
+180 162 for element in it:
+243 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+296 349 taken = 0
+297 350 at = start
+298 351 while True:
+299 352 while taken < at:
+301 353 skipped = _advance(it)
+303 354 if not skipped:
+304 355 return
+307 356 taken += 1
+309 357 if stop != -1 and taken >= stop:
+310 358 return
+314 359 found = _take(it)
+316 360 if len(found) == 0:
+317 361 return
+320 362 taken += 1
+321 363 old = at
+322 364 at += step
+323 365 if at < old or (stop != -1 and at > stop):
+324 366 at = stop
+327 367 yield found[0]
+385 382 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+435 393 yield (a, b)
+443 394 a = b
+463 387 it = iter(iterable)
+465 388 first = _take(it)
+467 389 if len(first) == 0:
+468 390 return
+471 391 a = first[0]
+473 392 for b in it:
+534 397 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+584 400 if predicate(x):
+586 401 yield x
+595 403 break
+617 399 for x in iterable:
+693 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+697 325 count = len(args)
+700 326 if count < 1:
+702 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+705 328 if count > 3:
+707 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+710 330 start: int | None = None if count == 1 else args[0]
+711 331 stop: int | None = args[0] if count == 1 else args[1]
+712 332 step: int | None = None if count < 3 else args[2]
+713 333 if stop is not None and (stop < 0 or not _fits(stop)):
+714 335 if stop == -1 or not _fits(stop):
+717 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+725 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+730 338 first = 0 if start is None else start
+731 339 by = 1 if step is None else step
+732 340 if first < 0 or not _fits(first):
+735 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+740 342 if by < 1 or not _fits(by):
+742 343 raise ValueError("Step for islice() must be a positive integer or None.")
+746 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+754 370 def _advance[T](it: Iterator[T]) -> bool:
+761 371 for _ in it:
+763 372 return True
+766 373 return False
+770 376 def _take[T](it: Iterator[T]) -> list[T]:
+777 377 for x in it:
+779 378 return [x]
+782 379 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
+61 70 n = start
+62 71 while True:
+64 72 yield n
+68 73 n += step
+99 46 def _fits(n: int) -> bool:
+101 48 return -sys.maxsize - 1 <= n <= sys.maxsize
+file itertools_of_generators.cppm itertools_of_generators.py
+33 5 def gen() -> Generator[int, None, str]:
+56 12 def echo() -> Generator[int, int | None, None]:
+79 18 print(list(itertools.islice(gen(), 2)), list(itertools.pairwise(gen())), list(itertools.takewhile(lambda x: x < 3, gen())))
+file itertools_of_generators.impl.cpp itertools_of_generators.py
+41 6 yield 1
+51 7 yield 2
+61 8 yield 3
+71 9 return "end"
+c 31 77 5 gen
+117 13 got = yield 0
+127 14 while got is not None:
+129 15 got = yield got + 1
+c 107 138 12 echo
+164 18 print(list(itertools.islice(gen(), 2)), list(itertools.pairwise(gen())), list(itertools.takewhile(lambda x: x < 3, gen())))
+185 1 import itertools
+191 18 print(list(itertools.islice(gen(), 2)), list(itertools.pairwise(gen())), list(itertools.takewhile(lambda x: x < 3, gen())))
+l 206 212
+l 213 214
+l 223 229
+l 230 231
+l 242 248
+l 249 250
+252 19 g = echo()
+256 20 for x in itertools.islice(g, 1):
+263 21 print(x)
+l 260 266
+l 267 268
+270 22 print(g.send(4))
+273 23 h = gen()
+275 24 for x in itertools.chain(h, gen()):
+282 25 break
+l 280 285
+l 286 287
+289 26 print(next(h))
+f 186 291 1 <module>
+295 1 import itertools

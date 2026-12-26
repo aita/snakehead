@@ -51,7 +51,7 @@ Int next_id(Int u);
 SNK_SMALL str label(Optional<Int> o);
 
 // L27: def first[T](xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 27, T);
 

@@ -120,8 +120,8 @@ inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1
         snk_dyn_A_methods_, 2, snk_dyn_A_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<A>(), a[0]))); }, "A.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<A>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
+        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
 inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 }  // namespace snk::dynamic_cached_property

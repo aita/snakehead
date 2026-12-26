@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_random (../../stdlib/_dyn_random.py)
+imports math random _dyn_bisect
+def sample(population: Any, k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate; escapes population, k
+def $init() -> None: may raise ValueError, IndexError; may allocate
+cpp-interface e1cc3b381b66420395716517f2d6a136

@@ -1,0 +1,74 @@
+snakehead-sourcemap 1
+file dyn_typed_none_sets.cppm dyn_typed_none_sets.py
+0 40 main()
+30 7 class Animal:
+47 12 class Zoo:
+68 22 "add": lambda z: z.some.add(None),
+75 23 "update": lambda z: z.some.update([None]),
+82 24 "ior": lambda z: ior(z.some, {None}),
+89 25 "field": lambda z: setattr(z, "some", {None}),
+96 23 "update": lambda z: z.some.update([None]),
+103 24 "ior": lambda z: ior(z.some, {None}),
+110 25 "field": lambda z: setattr(z, "some", {None}),
+117 22 "add": lambda z: z.some.add(None),
+124 23 "update": lambda z: z.some.update([None]),
+131 24 "ior": lambda z: ior(z.some, {None}),
+138 25 "field": lambda z: setattr(z, "some", {None}),
+g 169
+170 25 "field": lambda z: setattr(z, "some", {None}),
+g 194
+195 25 "field": lambda z: setattr(z, "some", {None}),
+file dyn_typed_none_sets.impl.cpp dyn_typed_none_sets.py
+0 40 main()
+28 8 def __init__(self, n: str) -> None:
+30 9 self.n = n
+34 13 def __init__(self) -> None:
+38 14 self.some: set[Animal] = {Animal("a")}
+f 35 39 13 __init__
+42 17 def ior(s, x):
+46 18 s |= x
+f 43 47 17 ior
+50 29 def main() -> None:
+65 30 for name, f in CASES.items():
+72 31 z = Zoo()
+73 32 try:
+74 33 f(z)
+75 34 print(name, len(z.some))
+l 74 76
+77 36 print(name, "refused")
+l 77 78
+f 51 81 29 main
+83 22 "add": lambda z: z.some.add(None),
+f 84 95 22 <lambda>
+97 23 "update": lambda z: z.some.update([None]),
+f 98 110 23 <lambda>
+112 24 "ior": lambda z: ior(z.some, {None}),
+f 113 127 24 <lambda>
+129 25 "field": lambda z: setattr(z, "some", {None}),
+f 130 140 25 <lambda>
+142 23 "update": lambda z: z.some.update([None]),
+f 143 155 23 <lambda>
+157 24 "ior": lambda z: ior(z.some, {None}),
+f 158 172 24 <lambda>
+174 25 "field": lambda z: setattr(z, "some", {None}),
+f 175 185 25 <lambda>
+187 22 "add": lambda z: z.some.add(None),
+f 188 199 22 <lambda>
+201 23 "update": lambda z: z.some.update([None]),
+f 202 214 23 <lambda>
+216 24 "ior": lambda z: ior(z.some, {None}),
+f 217 231 24 <lambda>
+233 25 "field": lambda z: setattr(z, "some", {None}),
+f 234 244 25 <lambda>
+247 21 CASES = {
+g 265
+266 21 CASES = {
+g 272
+273 21 CASES = {
+g 279
+280 21 CASES = {
+g 286
+287 21 CASES = {
+f 248 293 1 <module>
+316 29 def main() -> None:
+321 40 main()

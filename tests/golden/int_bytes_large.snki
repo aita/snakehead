@@ -1,0 +1,10 @@
+snakehead-interface 1
+module int_bytes_large (int_bytes_large.py)
+imports random
+def pattern(n: int, seed: int) -> bytes: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def there_and_back(data: bytes) -> bool: may raise ValueError, OverflowError, MemoryError, RecursionError; may allocate; escapes data
+def edges() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def $init() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+cpp-interface a7818ef170a1fe17fdeb381d0f52d75f

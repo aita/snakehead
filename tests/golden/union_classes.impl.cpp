@@ -504,7 +504,10 @@ void Name::trace_fields(py::Tracer& t) const
     py::trace(t, this->line);
 }
 
-SNK_CLASS_TABLES(Name, "Name", "__main__");
+const py::GcType Name::gc_type{sizeof(Name), &py::trace_object<Name>, nullptr, false, 0,
+        &Name::descriptor};
+const py::Descriptor Name::descriptor{"Name", nullptr, &Name::gc_type, "__main__",
+        py::type_id("__main__", "Name"), py::Kind::Class, 0, py::object_offset_of<Name>};
 
 void Bin::trace_fields(py::Tracer& t) const
 {
@@ -513,7 +516,10 @@ void Bin::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(Bin, "Bin", "__main__");
+const py::GcType Bin::gc_type{sizeof(Bin), &py::trace_object<Bin>, nullptr, false, 0,
+        &Bin::descriptor};
+const py::Descriptor Bin::descriptor{"Bin", nullptr, &Bin::gc_type, "__main__",
+        py::type_id("__main__", "Bin"), py::Kind::Class, 0, py::object_offset_of<Bin>};
 
 void Call::trace_fields(py::Tracer& t) const
 {
@@ -522,21 +528,30 @@ void Call::trace_fields(py::Tracer& t) const
     py::trace(t, this->star);
 }
 
-SNK_CLASS_TABLES(Call, "Call", "__main__");
+const py::GcType Call::gc_type{sizeof(Call), &py::trace_object<Call>, nullptr, false, 0,
+        &Call::descriptor};
+const py::Descriptor Call::descriptor{"Call", nullptr, &Call::gc_type, "__main__",
+        py::type_id("__main__", "Call"), py::Kind::Class, 0, py::object_offset_of<Call>};
 
 void Cell::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+const py::GcType Cell::gc_type{sizeof(Cell), &py::trace_object<Cell>, nullptr, false, 0,
+        &Cell::descriptor};
+const py::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "__main__",
+        py::type_id("__main__", "Cell"), py::Kind::Class, 0, py::object_offset_of<Cell>};
 
 void Row::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->cells);
 }
 
-SNK_CLASS_TABLES(Row, "Row", "__main__");
+const py::GcType Row::gc_type{sizeof(Row), &py::trace_object<Row>, nullptr, false, 0,
+        &Row::descriptor};
+const py::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
+        py::type_id("__main__", "Row"), py::Kind::Class, 0, py::object_offset_of<Row>};
 
 void Token::trace_fields(py::Tracer& t) const
 {

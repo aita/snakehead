@@ -1,0 +1,7 @@
+State.__init__: noraise; noalloc
+State.is_pending: noraise; noalloc
+State.with_pending: noraise; noalloc
+Block.__init__: noraise; noalloc
+check: noraise; noalloc
+$init: noraise; may allocate: line 29 allocates a list
+$start: noraise; may allocate: line 29 calls $init, which allocates a list (line 29)

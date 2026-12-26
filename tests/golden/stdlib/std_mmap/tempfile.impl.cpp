@@ -2083,7 +2083,8 @@ void Doomed_::trace_fields(py::Tracer& t) const
 const py::GcType Doomed_::gc_type{sizeof(Doomed_), &py::trace_object<Doomed_>, nullptr, false, 0,
         &Doomed_::descriptor};
 const py::Descriptor Doomed_::descriptor{"tempfile._Doomed", nullptr, &Doomed_::gc_type, "tempfile",
-        py::type_id("tempfile", "_Doomed"), py::Kind::Class, 0, py::object_offset_of<Doomed_>};
+        py::type_id("tempfile", "_Doomed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Doomed_>};
 
 void TemporaryDirectory::trace_fields(py::Tracer& t) const
 {
@@ -2097,7 +2098,7 @@ const py::GcType TemporaryDirectory::gc_type{sizeof(TemporaryDirectory),
         &py::trace_object<TemporaryDirectory>, nullptr, false, 0, &TemporaryDirectory::descriptor};
 const py::Descriptor TemporaryDirectory::descriptor{"tempfile.TemporaryDirectory", nullptr,
         &TemporaryDirectory::gc_type, "tempfile", py::type_id("tempfile", "TemporaryDirectory"),
-        py::Kind::Class, 0, py::object_offset_of<TemporaryDirectory>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TemporaryDirectory>};
 
 void onexc_closure_0::trace_fields(py::Tracer& t) const
 {

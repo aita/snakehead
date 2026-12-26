@@ -360,8 +360,8 @@ void Oops::trace_fields(py::Tracer&) const {}
 const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
         &Oops::descriptor};
 const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
-        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Oops"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Oops>, 2, py::ancestors<BaseException, Exception>};
 
 void Worker::trace_fields(py::Tracer& t) const
 {
@@ -373,7 +373,8 @@ void Worker::trace_fields(py::Tracer& t) const
 const py::GcType Worker::gc_type{sizeof(Worker), &py::trace_object<Worker>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Worker::descriptor};
 const py::Descriptor Worker::descriptor{"Worker", &::snk::threading::Thread::descriptor,
-        &Worker::gc_type, "__main__", py::type_id("__main__", "Worker"), py::Kind::Class, 0,
-        py::object_offset_of<Worker>, 1, py::ancestors<::snk::threading::Thread>};
+        &Worker::gc_type, "__main__", py::type_id("__main__", "Worker"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Worker>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_errors

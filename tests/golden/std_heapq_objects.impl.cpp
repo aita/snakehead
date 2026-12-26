@@ -535,7 +535,10 @@ void Task::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Task, "Task", "__main__");
+const py::GcType Task::gc_type{sizeof(Task), &py::trace_object<Task>, nullptr, false, 0,
+        &Task::descriptor};
+const py::Descriptor Task::descriptor{"Task", nullptr, &Task::gc_type, "__main__",
+        py::type_id("__main__", "Task"), py::Kind::Class, 0, py::object_offset_of<Task>};
 
 void lambda_closure_14::trace_fields(py::Tracer&) const {}
 

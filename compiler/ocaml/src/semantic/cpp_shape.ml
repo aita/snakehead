@@ -479,6 +479,10 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
      integer (a range inside int64, every definition held) is a std::int64_t, where it is only
      assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
      where they raise, before the store) *)
+  (* one with values past the small ints makes a big int where an int is wanted, which Effects knows of what the body says by itself
+     alone, without the ranges of the program's fields *)
+  let alone = lazy (Ranges.analyse ~params body) in
+  let by_itself v = match Ranges.local (Lazy.force alone) v with Some { held = Ranges.H64; _ } -> true | _ -> false in
   if raw && !Syntax.Int_mode.bigint then
     Hashtbl.iter (fun vid _ ->
         let v = Hashtbl.find vars vid in
@@ -492,7 +496,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
             | _ -> acc) stmts [] in
         if (not v.raw) && v.vty = TInt && (not v.boxed) && v.vglobal = None && v.vforward = None
            && defs <> [] && List.for_all (( = ) `Ok) defs
-           && (match Ranges.local (Lazy.force ranges) v with Some { held = Ranges.H64; _ } -> true | _ -> false)
+           && (match Ranges.local (Lazy.force ranges) v with
+               | Some { held = Ranges.H64; range; _ } -> Ranges.in_small range || by_itself v
+               | _ -> false)
         then v.raw <- true) occ;
   { decisions; raw_loops; ranges }
 
@@ -502,18 +508,25 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
    generator method no subclass overrides (the call of its generator function Class_method,
    the receiver first). *)
 let direct_gen (g : expr) : (func * expr) option =
+  (* (of a generic class's method: its own generator function, Class_method, whose type arguments are the class's, as the
+     receiver's type has them; not a function of the module that the method calls, which may be private to it) *)
+  let made (m : meth) (recv : expr) args order =
+    match m with
+    | { moverrides = []; mbody = [ { s = Return (Some { e = Call (callee, _, _); _ }); _ } ]; _ } -> (
+      match (callee, recv.ty) with
+      | Func f, _ when f.generator <> None -> Some (f, { g with e = Call (callee, args, order) })
+      | Generic (f, tys), TClass c when f.generator <> None && f.name = (generic_of m.mcls).cname ^ "_" ^ m.mname -> Some (f, { g with e = Call (Generic (f, List.map (Types.member_ty c) tys), args, order) })
+      | _ -> None)
+    | _ -> None in
   match g.e with
   | Call ((Func f | Generic (f, _)), _, _) when f.generator <> None -> Some (f, g)
-  | Call (Method ({ moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ } as m), recv :: args, order)
-    when f.generator <> None && is_static_method m ->
+  | Call (Method m, recv :: args, order) when is_static_method m ->
     (* a static method's function takes no receiver, which must then be nothing to evaluate *)
     (match recv.e with
      | Local _ | Self | Call (Builtin { bk = ClassObject _; _ }, [], _) ->
-       Some (f, { g with e = Call (Func f, args, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
+       made m recv args (List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order)
      | _ -> None)
-  | Call (Method { moverrides = []; mbody = [ { s = Return (Some { e = Call (Func f, _, _); _ }); _ } ]; _ }, args, order)
-    when f.generator <> None ->
-    Some (f, { g with e = Call (Func f, args, order) })
+  | Call (Method m, (recv :: _ as args), order) -> made m recv args order
   | _ -> None
 
 (* A block's statements and those nested in them, outermost first. *)

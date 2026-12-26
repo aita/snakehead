@@ -137,12 +137,14 @@ void K::trace_fields(py::Tracer&) const {}
 
 const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
+        py::type_id("__main__", "K"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K>};
 
 void Later::trace_fields(py::Tracer&) const {}
 
 const py::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0, &Later::descriptor};
 const py::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
-        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>};
+        py::type_id("__main__", "Later"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Later>};
 
 }  // namespace snk::numeric_called_early

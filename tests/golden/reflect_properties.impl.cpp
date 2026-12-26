@@ -215,6 +215,7 @@ void snk_h_top()
             py::print(k_1);  SNK_CHECK(89);
         }
     }
+            SNK_CHECK(88);
 }
 
 // The module's initialisation (reflect_properties.py's top): it runs once, at the first import of

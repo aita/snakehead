@@ -50,32 +50,32 @@ l 122 124
 125 53 if exc is value:
 126 54 return False
 132 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
-137 59 return False
-143 60 raise
-l 125 144
-145 65 if exc is not value:
-147 66 raise
-149 67 return False
-l 145 151
-152 44 try:
-154 68 try:
-156 69 raise RuntimeError("generator didn't stop after throw()")
-l 155 158
-159 71 self.gen.close()
-l 159 160
-161 68 try:
-165 22 def inner(*args, **kwds):
-181 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-186 24 return func(*args, **kwds)
-l 184 192
-196 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-201 77 def helper(*args, **kwds):
-209 78 return GeneratorContextManager(func, args, kwds)
-217 74 def contextmanager(func):
-221 77 def helper(*args, **kwds):
-225 80 return helper
-g 232
-233 80 return helper
+135 59 return False
+141 60 raise
+l 125 142
+143 65 if exc is not value:
+145 66 raise
+147 67 return False
+l 143 149
+150 44 try:
+152 68 try:
+154 69 raise RuntimeError("generator didn't stop after throw()")
+l 153 156
+157 71 self.gen.close()
+l 157 158
+159 68 try:
+163 22 def inner(*args, **kwds):
+179 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+184 24 return func(*args, **kwds)
+l 182 190
+194 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+199 77 def helper(*args, **kwds):
+207 78 return GeneratorContextManager(func, args, kwds)
+215 74 def contextmanager(func):
+219 77 def helper(*args, **kwds):
+223 80 return helper
+g 230
+231 80 return helper
 file contextlib.cppm ../../stdlib/contextlib.py
 61 276 class suppress:
 g 91
@@ -154,20 +154,20 @@ l 489 490
 491 15 print(l)
 493 20 r = R()
 495 21 with r.hold() as q: print(q.n, r is q)
-l 502 513
-l 514 526
-l 501 527
-l 528 532
-534 22 print(r.n)
-540 23 @contextlib.contextmanager
-g 547
-548 23 @contextlib.contextmanager
-552 27 with sup(): raise ValueError
-l 558 560
-l 561 573
-l 557 574
-l 575 579
-580 28 with contextlib.suppress(KeyError): {}["a"]
-l 583 588
-f 336 591 1 <module>
-595 2 """@contextmanager functions and methods without hints."""
+l 502 512
+l 513 525
+l 501 526
+l 527 531
+533 22 print(r.n)
+539 23 @contextlib.contextmanager
+g 546
+547 23 @contextlib.contextmanager
+551 27 with sup(): raise ValueError
+l 557 559
+l 560 572
+l 556 573
+l 574 578
+579 28 with contextlib.suppress(KeyError): {}["a"]
+l 582 587
+f 336 590 1 <module>
+594 2 """@contextmanager functions and methods without hints."""

@@ -34,6 +34,7 @@ struct Goes : Object {
     virtual Int go(Int n) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Goes, stored as a Goes (type erasure): its functions call the object's
@@ -48,6 +49,8 @@ struct Goes_of final : Goes {
     Int go(Int n) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,6 +85,7 @@ struct Named : Object {
     virtual str label() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -96,6 +100,8 @@ struct Named_of final : Named {
     str label() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -151,7 +157,7 @@ struct Car : Object {
 };
 
 // L14: def distance(o: Goes) -> int:
-template <Goes_protocol Goes_o> Int distance(Goes_o o)
+template <Goes_protocol Goes_o> SNK_SMALL Int distance(Goes_o o)
 {
     SNK_DEF("distance", 14, Int);
 
@@ -161,7 +167,7 @@ template <Goes_protocol Goes_o> Int distance(Goes_o o)
 }
 
 // L18: def both(o: Goes, n: Named) -> str:
-template <Goes_protocol Goes_o, Named_protocol Named_n> str both(Goes_o o, Named_n n)
+template <Goes_protocol Goes_o, Named_protocol Named_n> SNK_SMALL str both(Goes_o o, Named_n n)
 {
     SNK_DEF("both", 18, str);
 

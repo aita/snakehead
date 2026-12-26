@@ -1,6 +1,6 @@
 type parameters: 9 instances of generic code, 0 operations on their values
 int ranges: 6 functions verified (0 locals with a range, 24 expressions)
-same[int | str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+same[int | str]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 same[P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 same[int]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
 outer[P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
@@ -25,4 +25,4 @@ generic Lazy.__init__: checked once for every type, 2 instances
 generic Lazy.get: checked once for every type with 2 opaque parts, 2 instances
 class P: every field set before it is read, verified
 class Lazy: every field set before it is read, verified
-formal: 19 accepted (4 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 15 verified, 4 given the compiler's for opaque parts; frame placements: 19 verified, 0 given the compiler's
+formal: 19 accepted (3 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 16 verified, 3 given the compiler's for opaque parts; frame placements: 19 verified, 0 given the compiler's

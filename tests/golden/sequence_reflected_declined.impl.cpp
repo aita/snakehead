@@ -184,18 +184,21 @@ void M::trace_fields(py::Tracer&) const {}
 
 const py::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
 const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
-        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>};
+        py::type_id("__main__", "M"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<M>};
 
 void Tail::trace_fields(py::Tracer&) const {}
 
 const py::GcType Tail::gc_type{sizeof(Tail), nullptr, nullptr, false, 0, &Tail::descriptor};
 const py::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "__main__",
-        py::type_id("__main__", "Tail"), py::Kind::Class, 0, py::object_offset_of<Tail>};
+        py::type_id("__main__", "Tail"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tail>};
 
 void Num::trace_fields(py::Tracer&) const {}
 
 const py::GcType Num::gc_type{sizeof(Num), nullptr, nullptr, false, 0, &Num::descriptor};
 const py::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
-        py::type_id("__main__", "Num"), py::Kind::Class, 0, py::object_offset_of<Num>};
+        py::type_id("__main__", "Num"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Num>};
 
 }  // namespace snk::sequence_reflected_declined

@@ -72,6 +72,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/core/decimal.hpp"
 #include "snakehead/any.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
@@ -263,6 +264,17 @@ Int thread_number()
 #else
     return Int(std::int64_t{1});
 #endif
+}
+
+str product(const str& a, const str& b)
+{
+    const std::string_view x = a.view(), y = b.view();
+    std::string out(x.size() + y.size(), '0');
+    snk_decimal_product(x.data(), x.size(), y.data(), y.size(), out.data());
+    std::string_view digits(out);
+    while (digits.size() > 1 && digits.front() == '0')
+        digits.remove_prefix(1);
+    return str::of_counted(digits, static_cast<std::int64_t>(digits.size()));
 }
 
 }  // namespace snakehead::decimal

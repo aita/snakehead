@@ -773,8 +773,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Chosen::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Chosen::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Chosen>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Chosen>};
 
 void Always::trace_fields(py::Tracer& t) const
 {
@@ -801,7 +801,7 @@ void Lengthy::trace_fields(py::Tracer& t) const
 const py::GcType Lengthy::gc_type{sizeof(Lengthy), &py::trace_object<Lengthy>,
         Sized::gc_type.finalize, false, 0, &Lengthy::descriptor};
 const py::Descriptor Lengthy::descriptor{"Lengthy", &Sized::descriptor, &Lengthy::gc_type,
-        "__main__", py::type_id("__main__", "Lengthy"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Lengthy"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lengthy>, 1, py::ancestors<Sized>};
 
 void Kinds::trace_fields(py::Tracer& t) const
@@ -841,8 +841,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -853,8 +853,8 @@ void E::trace_fields(py::Tracer& t) const
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, A::gc_type.finalize, false, 0,
         &E::descriptor};
 const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 1, py::ancestors<A>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -874,8 +874,8 @@ void K2::trace_fields(py::Tracer& t) const
 const py::GcType K2::gc_type{sizeof(K2), &py::trace_object<K2>, Base::gc_type.finalize, false, 0,
         &K2::descriptor};
 const py::Descriptor K2::descriptor{"K2", &Base::descriptor, &K2::gc_type, "__main__",
-        py::type_id("__main__", "K2"), py::Kind::Class, 0, py::object_offset_of<K2>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "K2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K2>, 1, py::ancestors<Base>};
 
 void K3::trace_fields(py::Tracer& t) const
 {
@@ -885,8 +885,8 @@ void K3::trace_fields(py::Tracer& t) const
 const py::GcType K3::gc_type{sizeof(K3), &py::trace_object<K3>, Base::gc_type.finalize, false, 0,
         &K3::descriptor};
 const py::Descriptor K3::descriptor{"K3", &Base::descriptor, &K3::gc_type, "__main__",
-        py::type_id("__main__", "K3"), py::Kind::Class, 0, py::object_offset_of<K3>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "K3"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K3>, 1, py::ancestors<Base>};
 
 void Field::trace_fields(py::Tracer& t) const
 {
@@ -898,8 +898,8 @@ void Field::trace_fields(py::Tracer& t) const
 const py::GcType Field::gc_type{sizeof(Field), &py::trace_object<Field>, A::gc_type.finalize, false,
         0, &Field::descriptor};
 const py::Descriptor Field::descriptor{"Field", &A::descriptor, &Field::gc_type, "__main__",
-        py::type_id("__main__", "Field"), py::Kind::Class, 0, py::object_offset_of<Field>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Field>, 1, py::ancestors<A>};
 
 void lambda_closure_6::trace_fields(py::Tracer& t) const
 {

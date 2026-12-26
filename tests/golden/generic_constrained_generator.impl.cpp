@@ -886,7 +886,8 @@ void Seq::trace_fields(py::Tracer&) const {}
 
 const py::GcType Seq::gc_type{sizeof(Seq), nullptr, nullptr, false, 0, &Seq::descriptor};
 const py::Descriptor Seq::descriptor{"Seq", nullptr, &Seq::gc_type, "__main__",
-        py::type_id("__main__", "Seq"), py::Kind::Class, 0, py::object_offset_of<Seq>};
+        py::type_id("__main__", "Seq"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Seq>};
 
 void doubles<Int>::trace_fields(py::Tracer& t) const
 {

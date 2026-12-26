@@ -591,14 +591,10 @@ void main()
         }
     }
     Iterator<Int>* generator_1 = comp_30.unchecked(0);  SNK_KEEP(generator_1); SNK_DROP(comp_30);
-    SNK_TRY {
-        while (generator_1->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(84);
-            comp_of.append(elt_3);
-        }
-                SNK_KEEP(elt_3);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(84);
+    while (generator_1->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(84);
+        comp_of.append(elt_3);
+    }
+            SNK_KEEP(elt_3); SNK_DROP(generator_1); SNK_CHECK(84);
     list<Int> comp_of_2;  SNK_KEEP(comp_of_2);
     Int elt_4;  SNK_KEEP(elt_4);
     list<Iterator<Int>*> comp_31;  SNK_KEEP(comp_31);
@@ -609,14 +605,10 @@ void main()
         }
     }
     Iterator<Int>* generator_2 = comp_31.unchecked(0);  SNK_KEEP(generator_2); SNK_DROP(comp_31);
-    SNK_TRY {
-        while (generator_2->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(84);
-            comp_of_2.append(elt_4);
-        }
-                SNK_KEEP(elt_4);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(84);
+    while (generator_2->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(84);
+        comp_of_2.append(elt_4);
+    }
+            SNK_KEEP(elt_4); SNK_DROP(generator_2); SNK_CHECK(84);
     comp_of_2.sort(false);  SNK_GC();
     py::print(comp_of, comp_of_2);  SNK_DROP(comp_of, comp_of_2); SNK_CHECK_GC(84);
 }
@@ -628,15 +620,17 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void Box::trace_fields(py::Tracer& t) const
 {

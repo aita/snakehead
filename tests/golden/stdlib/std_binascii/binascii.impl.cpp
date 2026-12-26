@@ -591,7 +591,7 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"binascii.Error", &ValueError::descriptor, &Error::gc_type,
-        "binascii", py::type_id("binascii", "Error"), py::Kind::Class, 0,
+        "binascii", py::type_id("binascii", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Error>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 }  // namespace snk::binascii

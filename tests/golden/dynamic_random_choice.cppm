@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_random_choice {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::tuple_of;
 
 }  // namespace snk::dynamic_random_choice
 
@@ -50,7 +50,7 @@ inline bool snk_h_set_f{};
 void go(Any xs);
 
 // L34: def show(f, *a, k=None):
-void show(Any f, tuple_of<Any> _dyn_a, Any k = Any());
+void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k = Optional<Int>{py::nothing});
 
 // L42: lambda xs:
 struct lambda_closure_0 {

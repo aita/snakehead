@@ -301,8 +301,8 @@ void Oops::trace_fields(py::Tracer& t) const
 const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
         &Oops::descriptor};
 const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
-        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Oops"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Oops>, 2, py::ancestors<BaseException, Exception>};
 
 void Worse::trace_fields(py::Tracer& t) const
 {
@@ -312,8 +312,8 @@ void Worse::trace_fields(py::Tracer& t) const
 const py::GcType Worse::gc_type{sizeof(Worse), &py::trace_object<Worse>, Oops::gc_type.finalize,
         false, 0, &Worse::descriptor};
 const py::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type, "__main__",
-        py::type_id("__main__", "Worse"), py::Kind::Class, 0, py::object_offset_of<Worse>, 3,
-        py::ancestors<BaseException, Exception, Oops>};
+        py::type_id("__main__", "Worse"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Worse>, 3, py::ancestors<BaseException, Exception, Oops>};
 
 void Scope::trace_fields(py::Tracer& t) const
 {

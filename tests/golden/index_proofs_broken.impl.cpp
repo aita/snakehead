@@ -849,7 +849,10 @@ void Popper::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Popper, "Popper", "__main__");
+const py::GcType Popper::gc_type{sizeof(Popper), &py::trace_object<Popper>, nullptr, false, 0,
+        &Popper::descriptor};
+const py::Descriptor Popper::descriptor{"Popper", nullptr, &Popper::gc_type, "__main__",
+        py::type_id("__main__", "Popper"), py::Kind::Class, 0, py::object_offset_of<Popper>};
 
 void popping::trace_fields(py::Tracer& t) const
 {

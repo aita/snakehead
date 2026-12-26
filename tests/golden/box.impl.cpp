@@ -158,7 +158,8 @@ void Box::trace_fields(py::Tracer& t) const
 const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
         &Box::descriptor};
 const py::Descriptor Box::descriptor{"box.Box", nullptr, &Box::gc_type, "box",
-        py::type_id("box", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+        py::type_id("box", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Box>};
 
 void Loud::trace_fields(py::Tracer& t) const
 {
@@ -168,7 +169,7 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, Box::gc_type.finalize, false,
         0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"box.Loud", &Box::descriptor, &Loud::gc_type, "box",
-        py::type_id("box", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<Box>};
+        py::type_id("box", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<Box>};
 
 }  // namespace snk::box

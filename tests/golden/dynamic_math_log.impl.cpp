@@ -166,11 +166,10 @@ void main()
              const auto a1_ = (py::dyn::missing(a[1])
             ? static_cast<Any>(py::box(str(std::string_view("\000not given", 10)))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(23);
-    bool held23_3 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(21), "", {h, list<Any>{tmp_8}.unchecked(0)}));
-            SNK_DROP(args, h, ten, tmp_1, tmp_2, tmp_3, tmp_7, tmp_8); SNK_DROP(two, values_1);
+            SNK_KEEP(tmp_8); SNK_DROP(args, ten, tmp_1, tmp_2, tmp_3, tmp_7, two, values_1);
             SNK_CHECK_GC(23);
+    bool held23_3 = py::dyn::is_same(h, list<Any>{tmp_8}.unchecked(0));
+            SNK_DROP(h, tmp_8); SNK_CHECK_GC(23);
     py::print_in_turn(held23, held23_2, held23_3);  SNK_DROP(held23, held23_2); SNK_CHECK_GC(23);
     auto held_2 =
             py::dyn::as_pair(py::dyn::unpacked(py::box(list<Any>{py::box(Int(9)), py::box(3.0)}),

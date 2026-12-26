@@ -47,6 +47,7 @@ struct Named : Object {
     virtual str name() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -61,6 +62,8 @@ struct Named_of final : Named {
     str name() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -103,6 +106,7 @@ struct Sized2 : Object {
     virtual Int size() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Sized2, stored as a Sized2 (type erasure): its functions call the object's
@@ -117,6 +121,8 @@ struct Sized2_of final : Sized2 {
     Int size() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -172,7 +178,7 @@ struct After : Object {
 SNK_SMALL str early();
 
 // L48: def measure(extra: Sized2) -> int:
-template <Sized2_protocol Sized2_extra> Int measure(Sized2_extra extra)
+template <Sized2_protocol Sized2_extra> SNK_SMALL Int measure(Sized2_extra extra)
 {
     SNK_DEF("measure", 48, Int);
 
@@ -182,7 +188,8 @@ template <Sized2_protocol Sized2_extra> Int measure(Sized2_extra extra)
 }
 
 // L52: def both(a: Named, b: Sized2) -> str:
-template <Named_protocol Named_a, Sized2_protocol Sized2_b> str both(Named_a a, Sized2_b b)
+template <Named_protocol Named_a, Sized2_protocol Sized2_b> SNK_SMALL str both(Named_a a,
+        Sized2_b b)
 {
     SNK_DEF("both", 52, str);
 

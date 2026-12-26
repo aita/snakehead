@@ -90,8 +90,7 @@ Any lambda_closure_3::operator()()
     Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_re::Match>(dynamic_re_values::m)
             ? py::dyn::as_a<::snk::_dyn_re::Match>(dynamic_re_values::m)->re
             : py::dyn::getattr(site_re_1, dynamic_re_values::m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_1, dynamic_re_values::p}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+    bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_re_values::p);  SNK_DROP(tmp_1); SNK_CHECK_GC(13);
     return py::box(tmp_2);
 }
 
@@ -176,8 +175,7 @@ Any lambda_closure_7::operator()()
     // L16: re.compile(p) is p
     Any compile_1 = ::snk::_dyn_re::compile(dynamic_re_values::p, 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(16);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {compile_1, dynamic_re_values::p}));
+    bool tmp_1 = py::dyn::is_same(compile_1, dynamic_re_values::p);
             SNK_DROP(compile_1); SNK_CHECK_GC(16);
     return py::box(tmp_1);
 }
@@ -191,7 +189,7 @@ Any lambda_closure_8::operator()()
             SNK_KEEP(compile_1); SNK_CHECK_GC(16);
     Any compile_2 = ::snk::_dyn_re::compile(py::box(str("q")), 0);
             SNK_KEEP(compile_2); SNK_CHECK_GC(16);
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {compile_1, compile_2}));
+    bool tmp_1 = py::dyn::is_same(compile_1, compile_2);
             SNK_DROP(compile_1, compile_2); SNK_CHECK_GC(16);
     return py::box(tmp_1);
 }

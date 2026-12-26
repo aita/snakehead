@@ -130,9 +130,7 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
         // L58: if isinstance(value, StopIteration) and exc.__cause__ is value:
         //          return False
         if (py::any_is_object<StopIteration>(value)) {
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(21), "", {py::box(py::exception_cause(exc)), value}));
-                    SNK_CHECK(58);
+            bool tmp_1 = py::dyn::is_same(py::box(py::exception_cause(exc)), value);  SNK_CHECK(58);
             if (tmp_1) {
                 result = py::box(false);  SNK_KEEP(result);
                 returning = true;
@@ -257,8 +255,8 @@ const py::GcType GeneratorContextManager::gc_type{sizeof(GeneratorContextManager
         &GeneratorContextManager::descriptor};
 const py::Descriptor GeneratorContextManager::descriptor{"contextlib.GeneratorContextManager",
         nullptr, &GeneratorContextManager::gc_type, "contextlib",
-        py::type_id("contextlib", "GeneratorContextManager"), py::Kind::Class, 0,
-        py::object_offset_of<GeneratorContextManager>};
+        py::type_id("contextlib", "GeneratorContextManager"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GeneratorContextManager>};
 
 void helper_closure_0::trace_fields(py::Tracer& t) const
 {

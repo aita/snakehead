@@ -47,7 +47,7 @@ struct Holder : Object {
     A a{};
 
     // L21: def __init__(self, a: A) -> None:
-    void init_(A a);
+    SNK_SMALL void init_(A a);
 
     Int snk_h_twice_mono(Int x);
     double snk_h_twice_mono(double x);
@@ -61,7 +61,7 @@ struct Holder : Object {
 };
 
 // L21: def __init__(self, a: A) -> None:
-template <class A> void Holder<A>::init_(A a)
+template <class A> SNK_SMALL void Holder<A>::init_(A a)
 {
     this->a = py::stored<A>(this, a);
 }
@@ -74,8 +74,8 @@ template <class A> void Holder<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Holder<A>::gc_type{sizeof(Holder<A>),
         &py::trace_object<Holder<A>>, nullptr, false, 0, &Holder<A>::descriptor};
 template <class A> const py::Descriptor Holder<A>::descriptor{"Holder", nullptr,
-        &Holder<A>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<A>>};
+        &Holder<A>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<A>>};
 
 // L32: class Plain:
 struct Plain : Object {
@@ -113,7 +113,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 template <class A> inline Int Holder<A>::snk_h_twice_mono(Int x)
 {

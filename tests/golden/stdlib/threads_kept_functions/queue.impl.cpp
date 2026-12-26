@@ -58,23 +58,24 @@ void Empty::trace_fields(py::Tracer&) const {}
 const py::GcType Empty::gc_type{sizeof(Empty), &py::trace_object<Empty>, nullptr, false, 0,
         &Empty::descriptor};
 const py::Descriptor Empty::descriptor{"queue.Empty", &Exception::descriptor, &Empty::gc_type,
-        "queue", py::type_id("queue", "Empty"), py::Kind::Class, 0, py::object_offset_of<Empty>, 2,
-        py::ancestors<BaseException, Exception>};
+        "queue", py::type_id("queue", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>, 2, py::ancestors<BaseException, Exception>};
 
 void Full::trace_fields(py::Tracer&) const {}
 
 const py::GcType Full::gc_type{sizeof(Full), &py::trace_object<Full>, nullptr, false, 0,
         &Full::descriptor};
 const py::Descriptor Full::descriptor{"queue.Full", &Exception::descriptor, &Full::gc_type, "queue",
-        py::type_id("queue", "Full"), py::Kind::Class, 0, py::object_offset_of<Full>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("queue", "Full"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Full>, 2, py::ancestors<BaseException, Exception>};
 
 void ShutDown::trace_fields(py::Tracer&) const {}
 
 const py::GcType ShutDown::gc_type{sizeof(ShutDown), &py::trace_object<ShutDown>, nullptr, false, 0,
         &ShutDown::descriptor};
 const py::Descriptor ShutDown::descriptor{"queue.ShutDown", &Exception::descriptor,
-        &ShutDown::gc_type, "queue", py::type_id("queue", "ShutDown"), py::Kind::Class, 0,
-        py::object_offset_of<ShutDown>, 2, py::ancestors<BaseException, Exception>};
+        &ShutDown::gc_type, "queue", py::type_id("queue", "ShutDown"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ShutDown>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::queue

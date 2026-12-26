@@ -390,6 +390,7 @@ void HMAC::trace_fields(py::Tracer& t) const
 const py::GcType HMAC::gc_type{sizeof(HMAC), &py::trace_object<HMAC>, nullptr, false, 0,
         &HMAC::descriptor};
 const py::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
-        py::type_id("hmac", "HMAC"), py::Kind::Class, 0, py::object_offset_of<HMAC>};
+        py::type_id("hmac", "HMAC"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<HMAC>};
 
 }  // namespace snk::hmac
