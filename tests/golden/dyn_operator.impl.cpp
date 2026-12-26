@@ -279,20 +279,20 @@ void snk_h_top()
                     (Any) tmp_13, (Any) tmp_14, (Any) held46_3, (Any) tmp_15, (Any) tmp_16,
                     (Any) held46_4, (Any) held46_5, (Any) tmp_17, (Any) tmp_18),
                     ((Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_g_47_0_item_1, (Any) held53,
-                    (Any) held53_2, (Any) held53_3, (Any) held53_4, (Any) held53_5, (Any) held53_6,
-                    (Any) tmp_25, (Any) held66, (Any) tmp_26, (Any) held66_2, (Any) tmp_27,
-                    (Any) held66_3, (Any) tmp_28, (Any) held66_4, (Any) held66_5, (Any) tmp_29,
-                    (Any) tmp_30, (Any) iterable, (Any) tmp_31, (Any) held68, (Any) tmp_32,
-                    (Any) iterable_1, (Any) tmp_33, (Any) held68_2, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36, (Any) iterable_2, (Any) tmp_37, (Any) held68_3, (Any) tmp_38,
-                    (Any) tmp_39, (Any) tmp_40, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_g_47_0_item_1, (str) print_arg0,
+                    (Any) held53, (Any) held53_2, (Any) held53_3, (Any) held53_4, (Any) held53_5,
+                    (Any) held53_6, (Any) tmp_25, (Any) held66, (Any) tmp_26, (Any) held66_2,
+                    (Any) tmp_27, (Any) held66_3, (Any) tmp_28, (Any) held66_4, (Any) held66_5,
+                    (Any) tmp_29, (Any) tmp_30, (Any) iterable, (Any) tmp_31, (Any) held68,
+                    (Any) tmp_32, (Any) iterable_1, (Any) tmp_33, (Any) held68_2, (Any) tmp_34,
+                    (Any) tmp_35, (Any) tmp_36, (Any) iterable_2, (Any) tmp_37, (Any) held68_3,
+                    (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (py::shadow::ErasedWide) held_2,
                     (Any) _dyn_h_69_0_item_1, (Any) tmp_43, (Any) iterable_3, (Any) tmp_44,
                     (Any) reduce_1, (Int) tmp_45, (Int) held75, (Any) tmp_46, (Any) held75_2,
                     (Any) tmp_47, (Any) iterable_4, (Any) tmp_48, (Any) held78, (list<Any>) comp,
                     (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52,
                     (py::shadow::ErasedWide) held_3, (Any) f_2, (Any) held78_2, (Any) snk_u_7,
-                    (Any) tmp_54, (Any) held78_3), ((Any) tmp_55, (Any) held78_4));
+                    (Any) tmp_54), ((Any) held78_3, (Any) tmp_55, (Any) held78_4));
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     dyn_operator::ops = py::stored_global<Any>(Any());  SNK_GC();
     dyn_operator::k = py::stored_global<Any>(Any());  SNK_GC();
@@ -603,10 +603,9 @@ void snk_h_top()
                 py::print(tmp_23);  SNK_CHECK(50);
             } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, ValueError), e) {
                 // L52: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(52);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(52);
-                py::print(print_text1);  SNK_CHECK(52);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(52);
             } SNK_END_TRY
         }
     }

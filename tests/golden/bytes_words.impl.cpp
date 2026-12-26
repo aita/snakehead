@@ -115,10 +115,7 @@ Int past_the_end(bytes data)
                         py::structs::read_uint(data, part_struct_at, 2, true).value();
                 n = py::own::add<1>(n, Int(part_struct_item));  SNK_KEEP(n);
             } SNK_EXCEPT(::snk::struct_::error, e) {
-                // L23: print(i, e)
-                py::print_with(" ", " ", i);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(23);
-                py::print(print_text1);  SNK_CHECK(23);
+                py::print(i, py::text_of_exception(e));  SNK_CHECK(23);
             } SNK_END_TRY
         }
     }
@@ -505,10 +502,7 @@ void put(bytearray out_, Int i, Int v)
                     bool part_struct_struct_6 = true;
                 }
             } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
-                // L62: print(write, e)
-                py::print_with(" ", " ", write);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(62);
-                py::print(print_text1);  SNK_CHECK(62);
+                py::print(write, py::text_of_exception(e));  SNK_CHECK(62);
             } SNK_END_TRY
             py::print(write, out_.hex());  SNK_CHECK(63);
         }

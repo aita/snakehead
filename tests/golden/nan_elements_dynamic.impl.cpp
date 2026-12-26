@@ -57,10 +57,7 @@ void store(Any x)
                     py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(32);
                 }
             } SNK_EXCEPT(ValueError, e) {
-                // L34: print("ValueError:", e)
-                py::print_with(" ", " ", "ValueError:");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(34);
-                py::print(print_text1);  SNK_CHECK(34);
+                py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK(34);
             } SNK_END_TRY
         }
     }
@@ -141,19 +138,13 @@ void snk_h_top()
                         SNK_CHECK(12);
                 py::print(tmp_9);  SNK_CHECK(12);
             } SNK_EXCEPT(KeyError, e) {
-                // L14: print("KeyError", e)
-                py::print_with(" ", " ", "KeyError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(14);
-                py::print(print_text1);  SNK_CHECK(14);
+                py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(14);
             } SNK_END_TRY
             SNK_TRY {
                 py::dyn::callmethod(site_remove_1, nan_elements_dynamic::s,
                         {nan_elements_dynamic::x});  SNK_CHECK(16);
             } SNK_EXCEPT(KeyError, e) {
-                // L18: print("KeyError", e)
-                py::print_with(" ", " ", "KeyError");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(18);
-                py::print(print_text1_2);  SNK_CHECK(18);
+                py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(18);
             } SNK_END_TRY
         }
     }

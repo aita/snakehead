@@ -73,8 +73,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<P>) p_obj, (Any) f_1, (Any) tmp_1, (Any) held23, (Any) held23_2,
-            (Any) tmp_2, (str) tmp_3, (str) tmp_4, (str) print_text1, (Q*) q_1, (Any) held49,
-            (Any) held49_2, (Any) held49_3, (Any) held50, (Any) held50_2, (str) tmp_6);
+            (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Q*) q_1, (Any) held49, (Any) held49_2,
+            (Any) held49_3, (Any) held50, (Any) held50_2, (str) tmp_6);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     static constinit const py::dyn::Site site_double_1{"double"};
@@ -128,10 +128,7 @@ void snk_h_top()
         Any tmp_5 = py::dyn::getattr(site_bad_1, dynamic_properties::p);  SNK_CHECK(34);
         py::print(tmp_5);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(AttributeError, e) {
-        // L36: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(36);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(36);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(36);
     } SNK_END_TRY
 
     // L48: q = Q(5)

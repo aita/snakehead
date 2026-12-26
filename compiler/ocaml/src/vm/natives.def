@@ -188,6 +188,8 @@ hash_result = snakehead::hash_result
 heap.collect = snakehead::heap::collect
 heap.collect_for = snakehead::collect_for
 heap.collections = snakehead::heap::collections
+heap.freeze = snakehead::heap::freeze
+heap.frozen = snakehead::heap::frozen
 heap.held = snakehead::heap::held
 heap.hold = snakehead::heap::hold
 heap.last_pause = snakehead::heap::last_pause
@@ -195,6 +197,7 @@ heap.live_bytes = snakehead::heap::live_bytes
 heap.longest_pause = snakehead::heap::longest_pause
 heap.shared_bytes = snakehead::heap::shared_bytes
 heap.shared_collections = snakehead::heap::shared_collections
+heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
 import.first = snakehead::loading::import_first

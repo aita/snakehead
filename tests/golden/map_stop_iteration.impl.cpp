@@ -249,7 +249,7 @@ void nexts()
     // L24: k = filter(p, source(5))
     fn<bool(Int)> snk_u = map_stop_iteration::p;
     Iterator<Int>* snk_u_1 = py::make<map_stop_iteration::source>(5);
-            SNK_ROOTS((Iterator<Int>*) k, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) print_text1,
+            SNK_ROOTS((Iterator<Int>*) k, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
                     (fn<Int(Int, Int)>) snk_u_2, (Iterator<Int>*) m, (Int) max_of_comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (fn<Int(Int)>) snk_u_3, (Iterator<Int>*) tmp_4,
                     (Iterator<Int>*) tmp_5, (std::variant<Int, str>) tmp_6);
@@ -263,10 +263,7 @@ void nexts()
         Int tmp_3 = py::next_or_stop(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
         py::print(tmp_3);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(StopIteration, e) {
-        // L29: print("StopIteration", e)
-        py::print_with(" ", " ", "StopIteration");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(29);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(29);
+        py::print("StopIteration", py::text_of_exception(e));  SNK_CHECK_GC(29);
     } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
     // L30: m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
     fn<Int(Int, Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
@@ -305,16 +302,16 @@ void nexts()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) print_text1,
-            (list<Int>) xs, (Int) x, (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) elt,
-            (Iterator<Int>*) generator_2, (Int) y, (Iterator<Int>*) generator_3, (list<Int>) comp_2,
-            (Int) a, (Iterator<Int>*) generator_4, (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9,
+    SNK_ROOTS((Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (list<Int>) xs, (Int) x,
+            (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_2,
+            (Int) y, (Iterator<Int>*) generator_3, (list<Int>) comp_2, (Int) a,
+            (Iterator<Int>*) generator_4, (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9,
             (Int) count63_28, (Int) counted63_28, (Iterator<Int>*) generator_5,
             (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_12,
             (Iterator<std::pair<Int, Int>>*) generator_6, (py::shadow::ErasedWide) held_2,
             (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_7, (list<Int>) comp_3,
             (Int) elt_3, (Iterator<Int>*) generator_8, (list<Int>) comp_4, (Int) elt_4,
-            (Iterator<Int>*) generator_9);
+            (Iterator<Int>*) generator_9, (str) print_arg1);
 
     map_stop_iteration::nexts();  SNK_CHECK_GC(43);
     Iterator<Int>* g = py::make<map_stop_iteration::inside>(list<Int>{1, 2, 3});  SNK_KEEP(g);
@@ -327,10 +324,7 @@ void main()
         Int tmp_3 = py::next_or_stop(g);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
         py::print(tmp_3);  SNK_CHECK_GC(47);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L49: print("RuntimeError", e)
-        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
+        py::print("RuntimeError", py::text_of_exception(e));  SNK_CHECK_GC(49);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     list<Int> xs{0, 1, 2, 3};  SNK_KEEP(xs);
     for (std::int64_t how = 0; how < 9; ) {  SNK_GC_POLL(51);
@@ -457,10 +451,9 @@ void main()
                 py::print("after", how);
             } SNK_EXCEPT_OF(Exception, (StopIteration, RuntimeError), e) {
                 // L70: print(how, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", how, print_arg1);  SNK_CHECK(70);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(70);
-                py::print(print_text2);  SNK_CHECK(70);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(how, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(70);
             } SNK_END_TRY
         }
     }

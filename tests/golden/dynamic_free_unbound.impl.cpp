@@ -49,9 +49,9 @@ void f(Int c)
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(3);
     e->value = py::stored<Any>(e, tmp_1);  SNK_CHECK(3);
     fn<Any()> rd = rd_closure_0{e};
-            SNK_ROOTS(c, e, rd, (Any) result_1, (str) print_arg0, (str) print_text1, (Any) result_2,
-                    (str) print_arg0_2, (str) print_text1_2, (Any) result_3, (Any) held17,
-                    (Any) result_4, (Any) held17_2);
+            SNK_ROOTS(c, e, rd, (Any) result_1, (str) print_arg0, (Any) result_2,
+                    (str) print_arg0_2, (Any) result_3, (Any) held17, (Any) result_4,
+                    (Any) held17_2);
 
     SNK_TRY {
         // L7: print(rd())
@@ -60,9 +60,7 @@ void f(Int c)
     } SNK_EXCEPT(NameError, x) {
         // L9: print(type(x).__name__, x)
         str print_arg0 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(9);
-        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(9);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(9);
+        py::print(print_arg0, py::text_of_exception(x));  SNK_DROP(print_arg0); SNK_CHECK_GC(9);
     } SNK_END_TRY
     if (c != 0) {
         e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC();
@@ -75,9 +73,8 @@ void f(Int c)
     } SNK_EXCEPT(NameError, x) {
         // L15: print(type(x).__name__, x)
         str print_arg0_2 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(15);
-        str print_text1_2 = py::exception_str(x);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(15);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(15);
+        py::print(print_arg0_2, py::text_of_exception(x));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(15);
     } SNK_END_TRY
     e->value = py::stored<Any>(e, py::box(Int(6)));  SNK_GC();
     // L17: print(rd(), (lambda: e)())
@@ -113,7 +110,7 @@ void g()
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(25);
     e->value = py::stored<Any>(e, tmp_1);  SNK_CHECK(25);
             SNK_ROOTS(e, (fn<Any()>) up, (Any) result_1, (Any) result_2, (str) print_arg0,
-                    (str) print_text1, (list<Any>) comp, (str) print_arg0_2, (str) print_text1_2);
+                    (list<Any>) comp, (str) print_arg0_2);
     e->value = py::stored<Any>(e, py::box(Int(1)));  SNK_GC();
 
     fn<Any()> up = up_closure_2{e};  SNK_KEEP(up);
@@ -141,9 +138,7 @@ void g()
     } SNK_EXCEPT(NameError, x) {
         // L40: print(type(x).__name__, x)
         str print_arg0 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(40);
-        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(40);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(40);
+        py::print(print_arg0, py::text_of_exception(x));  SNK_DROP(print_arg0); SNK_CHECK_GC(40);
     } SNK_END_GUARD  SNK_DROP(up); SNK_PASS();
     SNK_TRY {
         // L42: print([e for _ in range(2)])
@@ -156,9 +151,8 @@ void g()
     } SNK_EXCEPT(NameError, x) {
         // L44: print(type(x).__name__, x)
         str print_arg0_2 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(44);
-        str print_text1_2 = py::exception_str(x);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(44);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(44);
+        py::print(print_arg0_2, py::text_of_exception(x));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -180,8 +174,7 @@ void h()
     // L49: e = 5
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(49);
     e->value = py::stored<Any>(e, tmp_1);  SNK_CHECK(49);
-            SNK_ROOTS(e, (fn<Any()>) rd, (Any) result_1, (str) tmp_2, (Any) result_2,
-                    (str) print_text1);
+            SNK_ROOTS(e, (fn<Any()>) rd, (Any) result_1, (str) tmp_2, (Any) result_2);
     e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC();
 
     fn<Any()> rd = rd_closure_3{e};  SNK_KEEP(rd);
@@ -210,10 +203,7 @@ void h()
         Any result_2 = rd();  SNK_KEEP(result_2); SNK_CHECK_GC(60);
         py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(60);
     } SNK_EXCEPT(NameError, x) {
-        // L62: print("NameError", x)
-        py::print_with(" ", " ", "NameError");  SNK_GC();
-        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(62);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(62);
+        py::print("NameError", py::text_of_exception(x));  SNK_CHECK_GC(62);
     } SNK_END_TRY
 }
 

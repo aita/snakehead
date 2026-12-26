@@ -97,6 +97,9 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  (* raise x of an Any *)
+  | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
+    Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when to_text e "x" <> None ->

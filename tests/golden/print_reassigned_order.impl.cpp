@@ -59,28 +59,29 @@ void main()
 
     // L27: print(p, bump())
     P* print_arg0 = print_reassigned_order::p;
-            SNK_ROOTS(print_arg0, (P*) print_arg1, (P*) print_arg0_2, (P*) print_arg1_2,
-                    (Int) print_arg0_3, (P*) print_arg1_3, (Int) print_arg2, (Int) print_arg0_4,
-                    (P*) print_arg1_4, (P*) bump_1, (str) _str_1, (str) print_end);
+            SNK_ROOTS(print_arg0, (P*) print_arg1, (str) print_text0, (P*) print_arg0_2,
+                    (P*) print_arg1_2, (Int) print_arg0_3, (P*) print_arg1_3, (Int) print_arg2,
+                    (Int) print_arg0_4, (P*) print_arg1_4, (P*) bump_1, (str) _str_1,
+                    (str) print_end);
     P* print_arg1 = print_reassigned_order::bump();  SNK_KEEP(print_arg1); SNK_CHECK_GC(27);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(27);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(27);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(27);
-    py::print(print_text1);  SNK_CHECK_GC(27);
+    str print_text0 = print_arg0->str_();
+            SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(27);
+    py::print(print_text0, py::text_of(print_arg1));
+            SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(27);
     // L28: print(p, bump(), sep="-")
     P* print_arg0_2 = print_reassigned_order::p;  SNK_KEEP(print_arg0_2);
     P* print_arg1_2 = print_reassigned_order::bump();  SNK_KEEP(print_arg1_2); SNK_CHECK(28);
     str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(28);
     py::print_with("-", "-", print_text0_2);  SNK_CHECK_GC(28);
-    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(28);
-    py::print_with("-", "\n", print_text1_2);  SNK_CHECK_GC(28);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(28);
+    py::print_with("-", "\n", print_text1);  SNK_CHECK_GC(28);
     // L29: print(n, bump(), n)
     Int print_arg0_3 = print_reassigned_order::n;  SNK_KEEP(print_arg0_3);
     P* print_arg1_3 = print_reassigned_order::bump();  SNK_KEEP(print_arg1_3); SNK_CHECK(29);
     Int print_arg2 = print_reassigned_order::n;  SNK_KEEP(print_arg2);
     py::print_with(" ", " ", print_arg0_3);  SNK_CHECK_GC(29);
-    str print_text1_3 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(29);
-    py::print(print_text1_3, print_arg2);  SNK_CHECK_GC(29);
+    str print_text1_2 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(29);
+    py::print(print_text1_2, print_arg2);  SNK_CHECK_GC(29);
     // L30: print(n, p, end=str(bump()) + "\n")
     Int print_arg0_4 = print_reassigned_order::n;  SNK_KEEP(print_arg0_4);
     P* print_arg1_4 = print_reassigned_order::p;  SNK_KEEP(print_arg1_4);
@@ -89,8 +90,8 @@ void main()
     str _str_1 = bump_1->str_();  SNK_KEEP(_str_1); SNK_DROP(bump_1); SNK_CHECK(30);
     str print_end = _str_1 + "\n";  SNK_KEEP(print_end); SNK_DROP(_str_1); SNK_GC();
     py::print_with(" ", " ", print_arg0_4);  SNK_CHECK_GC(30);
-    str print_text1_4 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(30);
-    py::print_with(" ", print_end, print_text1_4);  SNK_DROP(print_end); SNK_CHECK_GC(30);
+    str print_text1_3 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(30);
+    py::print_with(" ", print_end, print_text1_3);  SNK_DROP(print_end); SNK_CHECK_GC(30);
 }
 
 // print_reassigned_order.py's top, which the initialisation runs.

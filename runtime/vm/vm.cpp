@@ -1724,6 +1724,18 @@ Word list_of_strs(const list<str>& xs)
         out.append(s.object());
     return wp(out.object());
 }
+// e.__notes__, the list that add_note() goes on with: made here a list of the VM's, whose items lie as a list[str]'s do,
+// where it was none (an AttributeError pending where there are no notes)
+Word notes_of(BaseException* e)
+{
+    static_assert(sizeof(str) == sizeof(Object*));
+    if (e->notes_ != nullptr && e->notes_->type == &ListObject<Object*>::gc_type)
+        return wp(e->notes_);
+    const Word notes = list_of_strs(snakehead::exception_notes(e));
+    if (!raised())
+        e->notes_ = snakehead::stored(e, notes.p);
+    return notes;
+}
 list<str> strs_of(Word xs)
 {
     list<str> out;
@@ -2876,6 +2888,16 @@ constexpr NativeEntry native_table[] = {
         close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
+    {"heap.freeze", NV(x)
+        {
+            const snakehead::detail::PauseTimer pause;
+            collect_now();
+        }
+        snakehead::detail::run_cleanups(false);
+        snakehead::heap::keep_frozen();
+        *r = wp(nullptr); NE},
+    {"heap.unfreeze", NV(x) snakehead::heap::unfreeze(); *r = wp(nullptr); NE},
+    {"heap.frozen", NV(x) *r = wI(snakehead::heap::frozen()); NE},
     {"heap.collect_for", NV(x)
         const Int us = iv(a[0]);
         if (us > Int(0)) {
@@ -2931,10 +2953,7 @@ constexpr NativeEntry native_table[] = {
             snakehead::raise_missing_key(as_str(a[2]).text().c_str());
         *r = wp(nullptr); NE},
     {"exc.notes", NV(x)
-        const list<str> notes = snakehead::exception_notes(static_cast<BaseException*>(a[0].p));
-        if (raised())
-            return;
-        *r = list_of_strs(notes); NE},
+        *r = notes_of(static_cast<BaseException*>(a[0].p)); NE},
     {"percent_chr", NV(x) *r = of_str(snakehead::percent_chr(iv(a[0]))); NE},
     {"exc.add_note", NV(x) snakehead::exception_add_note(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
     // id(x) of an object: its identity number (moving collectors keep it)

@@ -38,7 +38,7 @@ SNK_SMALL Int At::snk_u_ZuZuindex_Zu()
 // L14: def attempt(f):
 void attempt(Any f)
 {
-    SNK_DEF("attempt", 14, void);  SNK_ROOTS(f, (Any) tmp_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("attempt", 14, void);  SNK_ROOTS(f, (Any) tmp_1, (str) print_arg0);
 
     SNK_TRY {
         // L16: print(f())
@@ -47,9 +47,7 @@ void attempt(Any f)
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L18: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(18);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(18);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(18);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 

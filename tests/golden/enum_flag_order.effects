@@ -1,0 +1,7 @@
+down: may raise ValueError; may allocate: line 37 allocates a str
+mixed: may raise ValueError; may allocate: line 48 allocates a str
+up: may raise ValueError; may allocate: line 55 allocates a str
+bits: may raise ValueError; may allocate: line 62 allocates a str
+main: may raise ValueError; may allocate: line 69 calls down, which allocates a str (line 37)
+$init: may raise ValueError; may allocate: line 75 calls main, which calls down, which allocates a str (line 37)
+$start: may raise ValueError; may allocate: line 75 calls $init, which calls main, which calls down, which allocates a str (line 37)

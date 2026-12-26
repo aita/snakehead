@@ -15,30 +15,30 @@ f 40 44 15 __init__
 47 18 def clear(self) -> None:
 49 19 self.item = None
 53 22 def main() -> None:
-60 23 h = Holder()
-61 24 if h.item is not None:
-63 25 print(h.item.name)
-65 26 h.clear()
-66 27 try:
-68 28 print(h.item.name)
-l 67 70
-72 30 print("AttributeError:", e)
-l 71 75
-77 31 h.item = Item("b")
-78 32 if h.item is not None:
-80 33 print(h.item.describe())
-82 34 h.clear()
-83 35 try:
-85 36 print(h.item.describe())
-l 84 87
-89 38 print("AttributeError:", e)
-l 88 92
-94 39 h.item = Item("c")
-95 40 if h.item is not None:
-96 41 h.clear()
-97 42 try:
-99 43 h.item.name = "d"
-l 98 101
-103 45 print("AttributeError:", e)
-l 102 106
-f 54 108 22 main
+58 23 h = Holder()
+59 24 if h.item is not None:
+61 25 print(h.item.name)
+63 26 h.clear()
+64 27 try:
+66 28 print(h.item.name)
+l 65 68
+69 30 print("AttributeError:", e)
+l 69 70
+72 31 h.item = Item("b")
+73 32 if h.item is not None:
+75 33 print(h.item.describe())
+77 34 h.clear()
+78 35 try:
+80 36 print(h.item.describe())
+l 79 82
+83 38 print("AttributeError:", e)
+l 83 84
+86 39 h.item = Item("c")
+87 40 if h.item is not None:
+88 41 h.clear()
+89 42 try:
+91 43 h.item.name = "d"
+l 90 93
+94 45 print("AttributeError:", e)
+l 94 95
+f 54 97 22 main

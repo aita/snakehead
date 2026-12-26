@@ -98,6 +98,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Threads: an owner for shared objects | dropped | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
 | A moving mini collector: mostly-copying compaction | built in part | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The mini collector in short steps: a mark and a sweep beside the program | a trial | [docs/design/mini-steps.md](docs/design/mini-steps.md) |
+| `gc.freeze()`: a scene that no collection looks at | a trial | [docs/design/freeze.md](docs/design/freeze.md) |
 | Arenas: memory given back at one moment, and what a precise collection does for a scene already | proposed | [docs/design/arenas.md](docs/design/arenas.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
@@ -133,6 +134,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits | built in part | [docs/design/types-module.md](docs/design/types-module.md) |

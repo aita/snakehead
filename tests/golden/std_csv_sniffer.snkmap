@@ -5737,41 +5737,41 @@ l 369 372
 486 74 print(sniffer.has_header(sample))
 l 384 488
 490 76 print(repr(sample), e)
-l 489 494
-496 78 print(repr(sample), e)
-l 495 500
-501 80 print("stop")
-l 501 502
-505 81 try:
-507 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
-l 506 523
-525 84 print(e)
-l 524 527
-529 86 state = 3
-530 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
-549 88 for n in range(120):
-552 89 sample = ""
-553 90 for k in range(n % 40 + 1):
-556 91 state = (state * 1103515245 + 12345) % 2147483648
-558 92 sample += pieces[(state >> 16) % len(pieces)]
-566 93 try:
-568 94 found = sniffer.sniff(sample)
-573 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
-624 96 print(sniffer.has_header(sample))
-627 97 print(list(csv.reader(sample.split("\n"), found)))
-l 567 646
-648 99 print(n, e)
-l 647 651
-653 101 print(n, e)
-l 652 656
-658 103 print(n, e)
-l 657 661
-662 105 print("stop")
-l 662 663
-f 96 667 36 main
-670 3 import csv
-675 11 quoting = csv.QUOTE_MINIMAL
-678 28 SAMPLES = [
-699 108 main()
-f 671 700 1 <module>
-704 3 import csv
+l 489 493
+495 78 print(repr(sample), e)
+l 494 498
+499 80 print("stop")
+l 499 500
+503 81 try:
+505 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
+l 504 521
+523 84 print(e)
+l 522 525
+527 86 state = 3
+528 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
+547 88 for n in range(120):
+550 89 sample = ""
+551 90 for k in range(n % 40 + 1):
+554 91 state = (state * 1103515245 + 12345) % 2147483648
+556 92 sample += pieces[(state >> 16) % len(pieces)]
+564 93 try:
+566 94 found = sniffer.sniff(sample)
+571 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
+622 96 print(sniffer.has_header(sample))
+625 97 print(list(csv.reader(sample.split("\n"), found)))
+l 565 644
+645 99 print(n, e)
+l 645 646
+647 101 print(n, e)
+l 647 648
+649 103 print(n, e)
+l 649 650
+651 105 print("stop")
+l 651 652
+f 96 656 36 main
+659 3 import csv
+664 11 quoting = csv.QUOTE_MINIMAL
+667 28 SAMPLES = [
+688 108 main()
+f 660 689 1 <module>
+693 3 import csv

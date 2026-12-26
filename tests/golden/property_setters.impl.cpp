@@ -169,8 +169,8 @@ void main()
 {
     SNK_DEF("main", 80, void);
     SNK_ROOTS((py::stack<Thermostat>) thermostat_obj, (py::stack<Limited>) limited_obj,
-            (Thermostat*) t, (str) print_text1, (list<Thermostat*>) both, (Thermostat*) b,
-            (Limited*) lim, (Account*) a, (list<str>) tags_1, (py::shadow::ErasedWide) held);
+            (Thermostat*) t, (list<Thermostat*>) both, (Thermostat*) b, (Limited*) lim,
+            (Account*) a, (list<str>) tags_1, (py::shadow::ErasedWide) held);
 
     py::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
     py::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
@@ -190,10 +190,7 @@ void main()
     SNK_TRY {
         t->snk_h_set_celsius(-300.0);  SNK_CHECK(88);
     } SNK_EXCEPT(ValueError, e) {
-        // L90: print("ValueError", e)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(90);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(90);
+        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(90);
     } SNK_END_TRY
     // L91: print(t.celsius)
     double celsius_4 = t->celsius();  SNK_DROP(t); SNK_CHECK(91);

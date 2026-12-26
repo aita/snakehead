@@ -117,8 +117,7 @@ SNK_SMALL Int digits()
 // L18: def show(name: str, f: Callable[[], str]) -> None:
 void show(str name, fn<str()> f)
 {
-    SNK_DEF("show", 18, void);
-    SNK_ROOTS(name, f, (str) result_1, (str) print_arg1, (str) print_text2);
+    SNK_DEF("show", 18, void);  SNK_ROOTS(name, f, (str) result_1, (str) print_arg1);
 
     SNK_TRY {
         // L20: print(name, f())
@@ -127,9 +126,8 @@ void show(str name, fn<str()> f)
     } SNK_EXCEPT(Exception, e) {
         // L22: print(name, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", name, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(22);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(22);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(22);
+        py::print(name, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(22);
     } SNK_END_TRY
 }
 

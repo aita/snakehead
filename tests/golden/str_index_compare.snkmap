@@ -128,8 +128,8 @@ f 286 388 85 after
 520 128 try:
 522 129 print(("é" * 200)[bad] == "é")
 l 521 525
-527 131 print("IndexError", e)
-l 526 530
-534 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-541 134 print(after(400), after(10))
-f 392 544 104 main
+526 131 print("IndexError", e)
+l 526 527
+531 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+538 134 print(after(400), after(10))
+f 392 541 104 main

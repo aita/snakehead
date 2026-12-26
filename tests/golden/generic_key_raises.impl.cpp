@@ -93,10 +93,7 @@ void main()
                         SNK_CHECK(46);
                 py::print(quiet_1);
             } SNK_EXCEPT_OF(Exception, (OverflowError, KeyError), e) {
-                // L48: print("passed on", e)
-                py::print_with(" ", " ", "passed on");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(48);
-                py::print(print_text1);  SNK_CHECK(48);
+                py::print("passed on", py::text_of_exception(e));  SNK_CHECK(48);
             } SNK_END_TRY
         }
     }
@@ -114,15 +111,9 @@ void main()
                         SNK_CHECK(53);
                 py::print(holds_1);
             } SNK_EXCEPT(OverflowError, e) {
-                // L55: print("overflow", e)
-                py::print_with(" ", " ", "overflow");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(55);
-                py::print(print_text1_2);  SNK_CHECK(55);
+                py::print("overflow", py::text_of_exception(e));  SNK_CHECK(55);
             } SNK_EXCEPT(KeyError, e) {
-                // L57: print("key", e)
-                py::print_with(" ", " ", "key");
-                str print_text1_3 = py::exception_str(e);  SNK_CHECK(57);
-                py::print(print_text1_3);  SNK_CHECK(57);
+                py::print("key", py::text_of_exception(e));  SNK_CHECK(57);
             } SNK_END_TRY
             SNK_TRY {
                 // L59: print(member(s, Key(n)))
@@ -130,15 +121,9 @@ void main()
                         SNK_CHECK(59);
                 py::print(member_1);
             } SNK_EXCEPT(KeyError, e) {
-                // L61: print("key", e)
-                py::print_with(" ", " ", "key");
-                str print_text1_4 = py::exception_str(e);  SNK_CHECK(61);
-                py::print(print_text1_4);  SNK_CHECK(61);
+                py::print("key", py::text_of_exception(e));  SNK_CHECK(61);
             } SNK_EXCEPT(OverflowError, e) {
-                // L63: print("overflow", e)
-                py::print_with(" ", " ", "overflow");
-                str print_text1_5 = py::exception_str(e);  SNK_CHECK(63);
-                py::print(print_text1_5);  SNK_CHECK(63);
+                py::print("overflow", py::text_of_exception(e));  SNK_CHECK(63);
             } SNK_END_TRY
         }
     }

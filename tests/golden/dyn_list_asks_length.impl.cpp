@@ -304,7 +304,7 @@ Any f(Any x, Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) o_item_1, (Any) o_1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) o_item_1, (Any) o_1, (str) print_arg0);
 
     {
         auto&& held = list<Any>{py::box(py::init(py::make<L>(), 2)),
@@ -360,10 +360,9 @@ void snk_h_top()
                         py::print(f_1);  SNK_CHECK(94);
                     } SNK_EXCEPT_OF(Exception, (ValueError, TypeError), e) {
                         // L96: print(type(e).__name__, e)
-                        str print_arg0 = py::type_attr_name(py::type_of(e));
-                        py::print_with(" ", " ", print_arg0);  SNK_CHECK(96);
-                        str print_text1 = py::exception_str(e);  SNK_CHECK(96);
-                        py::print(print_text1);  SNK_CHECK(96);
+                        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                        py::print(print_arg0, py::text_of_exception(e));
+                                SNK_DROP(print_arg0); SNK_CHECK(96);
                     } SNK_END_TRY
                 }
             }

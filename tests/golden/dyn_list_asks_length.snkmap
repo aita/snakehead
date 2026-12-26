@@ -105,6 +105,6 @@ f 91 301 33 f
 357 94 print(f(o, k))
 l 356 361
 363 96 print(type(e).__name__, e)
-l 362 367
-f 305 372 1 <module>
-376 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:
+l 362 366
+f 305 371 1 <module>
+375 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:

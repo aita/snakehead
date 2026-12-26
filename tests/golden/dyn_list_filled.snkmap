@@ -27,16 +27,16 @@ f 46 94 13 table
 103 23 print(len([None] * n))
 l 102 106
 108 25 print(type(e).__name__, e)
-l 107 112
-f 98 113 21 tries
-116 0 
-133 28 c = Counter()
-137 29 print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
-154 30 xs = [c] * 3
-156 31 xs[1].n = 9
-159 32 print([x.n for x in xs], xs[0] is xs[2])
-176 33 for n in (2, -1, True, "a", 1.5, None, 2**61, 2**70):
-189 34 tries(n)
-193 35 print(["ab"] * 2, [1.5] * 2, [(1, 2)] * 2, 2 * [None])
-f 117 196 1 <module>
-200 0 
+l 107 110
+f 98 111 21 tries
+114 0 
+131 28 c = Counter()
+135 29 print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
+152 30 xs = [c] * 3
+154 31 xs[1].n = 9
+157 32 print([x.n for x in xs], xs[0] is xs[2])
+174 33 for n in (2, -1, True, "a", 1.5, None, 2**61, 2**70):
+187 34 tries(n)
+191 35 print(["ab"] * 2, [1.5] * 2, [(1, 2)] * 2, 2 * [None])
+f 115 194 1 <module>
+198 0 

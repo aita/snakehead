@@ -219,7 +219,7 @@ void main()
             (py::Future<str>*) d, (py::Future<py::NoneType>*) e, (list<Int>) tmp_2, (Tally*) t,
             (Int) snk_u, (Tally*) tmp_3, (Int) item_1, (py::Future<Int>*) c, (str) tmp_5,
             (tuple_of<double>) xs, (tuple_of<std::pair<str, Int>>) words, (py::Future<str>*) w,
-            (str) tmp_6, (py::Future<Int>*) tmp_7, (str) print_text1, (py::Future<Int>*) kept);
+            (str) tmp_6, (py::Future<Int>*) tmp_7, (py::Future<Int>*) kept);
 
     py::Executor* executor = py::make_executor(3);  SNK_KEEP(executor); SNK_CHECK_GC(62);
     py::Executor* ex;
@@ -311,10 +311,7 @@ void main()
                 +[](Int a0, Int a1) -> Int { return jobs_basic::collatz(a0, a1); }, 6, LIMIT));
                 SNK_CHECK_GC(93);
     } SNK_EXCEPT(RuntimeError, err) {
-        // L95: print("after shutdown:", err)
-        py::print_with(" ", " ", "after shutdown:");  SNK_GC();
-        str print_text1 = py::exception_str(err);  SNK_KEEP(print_text1); SNK_CHECK_GC(95);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(95);
+        py::print("after shutdown:", py::text_of_exception(err));  SNK_CHECK_GC(95);
     } SNK_END_GUARD  SNK_DROP(ex, executor); SNK_PASS();
     py::Future<Int>* kept = f;  SNK_KEEP(kept); SNK_DROP(f);
     py::print(kept->done());  SNK_DROP(kept); SNK_GC();

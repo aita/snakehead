@@ -198,11 +198,11 @@ f 55 71 9 __repr__
 237 46 setattr(o, n, 1)
 l 237 238
 240 48 print(type(err).__name__, err)
-l 239 244
-f 90 247 29 main
-250 4 import copy
-255 0 
-257 9 class P(NamedTuple):
-262 51 main()
-f 251 263 1 <module>
-267 4 import copy
+l 239 243
+f 90 246 29 main
+249 4 import copy
+254 0 
+256 9 class P(NamedTuple):
+261 51 main()
+f 250 262 1 <module>
+266 4 import copy

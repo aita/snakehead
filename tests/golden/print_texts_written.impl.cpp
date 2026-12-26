@@ -152,10 +152,7 @@ void go(R* a, R* b)
                             SNK_DROP(print_arg3_2, print_arg4); SNK_CHECK(38);
                 }
             } SNK_EXCEPT(ValueError, e) {
-                // L40: print("|", e)
-                py::print_with(" ", " ", "|");
-                str print_text1_5 = py::exception_str(e);  SNK_CHECK(40);
-                py::print(print_text1_5);  SNK_CHECK(40);
+                py::print("|", py::text_of_exception(e));  SNK_CHECK(40);
             } SNK_END_TRY
         }
     }

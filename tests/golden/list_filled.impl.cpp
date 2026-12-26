@@ -111,8 +111,7 @@ void moved(Counter* c)
 // L40: def large(n: int) -> None:
 void large(Int n)
 {
-    SNK_DEF("large", 40, void);
-    SNK_ROOTS(n, (list<Int>) value_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("large", 40, void);  SNK_ROOTS(n, (list<Int>) value_1, (str) print_arg0);
 
     SNK_TRY {
         // L42: print(len([0] * n))
@@ -121,9 +120,7 @@ void large(Int n)
     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
         // L44: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(44);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(44);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(44);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

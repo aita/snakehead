@@ -235,10 +235,7 @@ void basics()
             } SNK_EXCEPT(::snk::configparser::Error, e) {
                 py::print(e->str_());  SNK_CHECK(62);
             } SNK_EXCEPT(KeyError, e) {
-                // L64: print("KeyError", e)
-                py::print_with(" ", " ", "KeyError");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(64);
-                py::print(print_text1_2);  SNK_CHECK(64);
+                py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(64);
             } SNK_END_TRY
         }
     }

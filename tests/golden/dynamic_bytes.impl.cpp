@@ -68,8 +68,7 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 void tr(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tr", 31, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0,
-            (str) print_text1);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(32);
@@ -86,9 +85,7 @@ void tr(Any f, tuple_of<Any> _dyn_a)
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(36);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(36);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(36);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -881,8 +878,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_to_bytes_2{"to_bytes"};
     ::snk::copy::snk_h_init();
             SNK_ROOTS((str) print_arg1, (Any) print_arg2, (str) print_text0, (Any) tmp_1,
-                    (str) print_text1, (Any) held171, (Any) held171_2, (bytes) held171_3,
-                    (bytearray) held171_4, (Any) held171_5, (Any) held173, (Any) held173_2);
+                    (Any) held171, (Any) held171_2, (bytes) held171_3, (bytearray) held171_4,
+                    (Any) held171_5, (Any) held173, (Any) held173_2);
     dynamic_bytes::h = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes::n = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -909,10 +906,7 @@ void snk_h_top()
         py::dyn::getitem(tmp_1, py::box(py::bytes_literal<"zz">()));
                 SNK_DROP(tmp_1); SNK_CHECK_GC(167);
     } SNK_EXCEPT(KeyError, e) {
-        // L169: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(169);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(169);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(169);
     } SNK_END_TRY
     dynamic_bytes::h = py::stored_global<Any>(py::box(str("616263")));  SNK_GC();
     // L171: print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h),

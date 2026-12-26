@@ -1435,8 +1435,8 @@ void main()
     SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
             (py::stack<Point>) point_obj_2, (py::stack<Text>) text_obj,
             (py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1, (Point*) p, (Int) base,
-            (list<bool>) comp, (Int) many_leaves_1, (str) print_text1, (str) snk_u_1, (str) tmp_1,
-            (Int) deepest_3, (str) bottom_2);
+            (list<bool>) comp, (Int) many_leaves_1, (str) snk_u_1, (str) tmp_1, (Int) deepest_3,
+            (str) bottom_2);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
@@ -1463,10 +1463,7 @@ void main()
     SNK_TRY {
         p->put(list<Int>(), 2);  SNK_CHECK_GC(245);
     } SNK_EXCEPT(IndexError, e) {
-        // L247: print("IndexError", e)
-        py::print_with(" ", " ", "IndexError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(247);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(247);
+        py::print("IndexError", py::text_of_exception(e));  SNK_CHECK_GC(247);
     } SNK_END_TRY
     // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     Int deepest_2 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(248);

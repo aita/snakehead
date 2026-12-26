@@ -85,7 +85,7 @@ void dicts(double n)
     d.set(n, 2);
             SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) snk_u_1, (Int) snk_u_3,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8,
-                    (Int) tmp_10, (str) print_text1, (dict<std::pair<double, Int>, str>) t);
+                    (Int) tmp_10, (dict<std::pair<double, Int>, str>) t);
     SNK_REQUIRE(d.update(n, py::aug_add{}, 5), 37);  SNK_GC();
     // L38: print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
@@ -126,10 +126,7 @@ void dicts(double n)
         SNK_REQUIRE(d.item(n, item_3), 42);
         py::print(item_3);  SNK_CHECK_GC(42);
     } SNK_EXCEPT(KeyError, e) {
-        // L44: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(44);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(44);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(44);
     } SNK_END_TRY
     d.set(n, 4);
     d.erase(n);  SNK_CHECK_GC(46);
@@ -157,7 +154,7 @@ void sets(Any n)
     Any s = py::dyn::unbound();  SNK_CHECK(54);
             SNK_ROOTS(n, s, (Int) held56, (Any) tmp_1, (Any) tmp_2, (Any) held56_4, (Any) tmp_3,
                     (Any) tmp_4, (Int) held56_5, (Any) tmp_5, (Int) held56_6, (Any) tmp_7,
-                    (Int) tmp_8, (Any) tmp_9, (str) print_text1);
+                    (Int) tmp_8, (Any) tmp_9);
     s = py::dyn::run(py::dyn::Op(49), "set_of", {n, py::box(1.0)});  SNK_KEEP(s); SNK_CHECK_GC(54);
     py::dyn::callmethod(site_add_1, s, {n});  SNK_CHECK(55);
     // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
@@ -195,10 +192,7 @@ void sets(Any n)
     SNK_TRY {
         py::dyn::callmethod(site_remove_2, s, {n});  SNK_CHECK(61);
     } SNK_EXCEPT(KeyError, e) {
-        // L63: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(63);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(63);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(63);
     } SNK_END_TRY
 }
 

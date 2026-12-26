@@ -479,10 +479,10 @@ l 640 641
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
-45 45 def collect(generation: int = 2) -> None:
-49 47 if generation < 0 or generation > 2:
-51 48 raise ValueError("invalid generation")
-54 49 _collect()
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1576 48 def check_signals() -> None:
@@ -993,16 +993,16 @@ l 472 473
 788 473 size = _groups(text)[1]
 792 474 _count("pack_into", _expected(text), len(values))
 794 475 index = _index(offset)
-795 476 if not -(1 << 63) <= index < 1 << 63:
-801 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-807 478 at = _into_start(len(buffer), index, size)
-808 479 _write_bytes(buffer, at, size, b"")
-809 480 _fill(text, buffer, at, values)
-813 115 _AS_INT = 0  # its __index__()
-816 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-817 117 _AS_BOOL = 2  # bool() of it, and of any value
-818 118 _TYPE_NAME = 3  # the name of any value's type
-823 115 _AS_INT = 0  # its __index__()
+795 476 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+798 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+804 478 at = _into_start(len(buffer), index, size)
+805 479 _write_bytes(buffer, at, size, b"")
+806 480 _fill(text, buffer, at, values)
+810 115 _AS_INT = 0  # its __index__()
+813 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+814 117 _AS_BOOL = 2  # bool() of it, and of any value
+815 118 _TYPE_NAME = 3  # the name of any value's type
+820 115 _AS_INT = 0  # its __index__()
 file struct_pack_into_mmap.cppm struct_pack_into_mmap.py
 file struct_pack_into_mmap.impl.cpp struct_pack_into_mmap.py
 32 1 """struct.pack_into() of a mapped file writes the items before one that does not fit."""

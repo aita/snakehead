@@ -38,12 +38,12 @@ void t0()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held15, (Any) held15_2,
-                    (Int) held15_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_29_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held15_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_29_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L11: b = struct.pack('b', 0)
         bytes pack_1 = ::snk::struct_::pack(std::variant<bytes, str>{std::in_place_index<1>, "b"},
@@ -79,9 +79,7 @@ void t0()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L17: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(17);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(17);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(17);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(17);
     } SNK_END_TRY
     // L18: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -96,9 +94,8 @@ void t0()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L22: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(22);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(22);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(22);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(22);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(23);
     SNK_TRY {
@@ -169,12 +166,12 @@ void t1()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held41, (Any) held41_2,
-                    (Int) held41_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_55_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held41_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_55_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L37: b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
         bytes pack_1 = ::snk::struct_::pack(
@@ -213,9 +210,7 @@ void t1()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L43: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(43);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(43);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(43);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -231,9 +226,8 @@ void t1()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L48: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(48);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(48);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(48);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(48);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(49);
     SNK_TRY {
@@ -305,12 +299,12 @@ void t2()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held67, (Any) held67_2,
-                    (Int) held67_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_81_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held67_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_81_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L63: b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
         bytes pack_1 = ::snk::struct_::pack(
@@ -349,9 +343,7 @@ void t2()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L69: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(69);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(69);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(69);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(69);
     } SNK_END_TRY
     // L70: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -367,9 +359,8 @@ void t2()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L74: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(74);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(74);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(74);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(74);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(75);
     SNK_TRY {
@@ -441,12 +432,12 @@ void t3()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held93, (Any) held93_2,
-                    (Int) held93_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_107_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held93_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_107_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L89: b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
         bytes pack_1 = ::snk::struct_::pack(
@@ -484,9 +475,7 @@ void t3()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L95: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(95);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(95);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(95);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(95);
     } SNK_END_TRY
     // L96: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -501,9 +490,8 @@ void t3()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L100: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(100);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(100);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(100);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(100);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(101);
     SNK_TRY {
@@ -575,12 +563,12 @@ void t4()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held119, (Any) held119_2,
-                    (Int) held119_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_133_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held119_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_133_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L115: b = struct.pack('= 0e B', 255)
         bytes pack_1 = ::snk::struct_::pack(
@@ -618,9 +606,7 @@ void t4()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L121: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(121);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(121);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(121);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(121);
     } SNK_END_TRY
     // L122: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -635,9 +621,8 @@ void t4()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L126: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(126);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(126);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(126);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(126);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(127);
     SNK_TRY {
@@ -709,12 +694,12 @@ void t5()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held145, (Any) held145_2,
-                    (Int) held145_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_159_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held145_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_159_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L141: b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
         bytes pack_1 = ::snk::struct_::pack(
@@ -757,9 +742,7 @@ void t5()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L147: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(147);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(147);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(147);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(147);
     } SNK_END_TRY
     // L148: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -779,9 +762,8 @@ void t5()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L152: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(152);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(152);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(152);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(152);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(153);
     SNK_TRY {
@@ -853,12 +835,12 @@ void t6()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held171, (Any) held171_2,
-                    (Int) held171_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_185_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held171_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_185_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L167: b = struct.pack('@ 1f', 65504.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -896,9 +878,7 @@ void t6()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L173: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(173);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(173);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(173);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(173);
     } SNK_END_TRY
     // L174: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -913,9 +893,8 @@ void t6()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L178: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(178);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(178);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(178);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(178);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(179);
     SNK_TRY {
@@ -987,12 +966,12 @@ void t7()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held197, (Any) held197_2,
-                    (Int) held197_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_211_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held197_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_211_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L193: b = struct.pack('>1?i 0d', True, 2147483647)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1031,9 +1010,7 @@ void t7()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L199: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(199);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(199);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(199);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(199);
     } SNK_END_TRY
     // L200: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1048,9 +1025,8 @@ void t7()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L204: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(204);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(204);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(204);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(204);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(205);
     SNK_TRY {
@@ -1122,12 +1098,12 @@ void t8()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held223, (Any) held223_2,
-                    (Int) held223_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_237_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held223_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_237_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L219: b = struct.pack('<0le', 70000.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1165,9 +1141,7 @@ void t8()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L225: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(225);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(225);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(225);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(225);
     } SNK_END_TRY
     // L226: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1182,9 +1156,8 @@ void t8()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L230: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(230);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(230);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(230);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(230);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(231);
     SNK_TRY {
@@ -1256,12 +1229,12 @@ void t9()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held249, (Any) held249_2,
-                    (Int) held249_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_263_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held249_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_263_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L245: b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1305,9 +1278,7 @@ void t9()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L251: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(251);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(251);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(251);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(251);
     } SNK_END_TRY
     // L252: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1328,9 +1299,8 @@ void t9()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L256: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(256);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(256);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(256);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(256);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(257);
     SNK_TRY {
@@ -1402,12 +1372,12 @@ void t10()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held275, (Any) held275_2,
-                    (Int) held275_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_289_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held275_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_289_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L271: b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808,
         //         1e-7)
@@ -1449,9 +1419,7 @@ void t10()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L277: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(277);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(277);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(277);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(277);
     } SNK_END_TRY
     // L278: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1469,9 +1437,8 @@ void t10()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L282: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(282);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(282);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(282);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(282);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(283);
     SNK_TRY {
@@ -1543,12 +1510,12 @@ void t11()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held301, (Any) held301_2,
-                    (Int) held301_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_315_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held301_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_315_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L297: b = struct.pack('!3xB', 1)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1586,9 +1553,7 @@ void t11()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L303: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(303);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(303);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(303);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(303);
     } SNK_END_TRY
     // L304: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1603,9 +1568,8 @@ void t11()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L308: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(308);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(308);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(308);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(308);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(309);
     SNK_TRY {
@@ -1677,12 +1641,12 @@ void t12()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held327, (Any) held327_2,
-                    (Int) held327_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_341_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held327_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_341_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L323: b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
         bytes pack_1 = ::snk::struct_::pack(
@@ -1722,9 +1686,7 @@ void t12()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L329: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(329);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(329);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(329);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(329);
     } SNK_END_TRY
     // L330: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1740,9 +1702,8 @@ void t12()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L334: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(334);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(334);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(334);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(334);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(335);
     SNK_TRY {
@@ -1814,12 +1775,12 @@ void t13()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held353, (Any) held353_2,
-                    (Int) held353_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_367_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held353_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_367_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L349: b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1859,9 +1820,7 @@ void t13()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L355: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(355);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(355);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(355);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(355);
     } SNK_END_TRY
     // L356: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -1877,9 +1836,8 @@ void t13()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L360: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(360);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(360);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(360);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(360);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(361);
     SNK_TRY {
@@ -1951,12 +1909,12 @@ void t14()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held379, (Any) held379_2,
-                    (Int) held379_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_393_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held379_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_393_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L375: b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1999,9 +1957,7 @@ void t14()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L381: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(381);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(381);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(381);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(381);
     } SNK_END_TRY
     // L382: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2021,9 +1977,8 @@ void t14()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L386: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(386);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(386);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(386);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(386);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(387);
     SNK_TRY {
@@ -2095,13 +2050,12 @@ void t15()
             SNK_ROOTS(b, s, buf, x, (Any) tmp_1, (Any) tmp_2, (bytes) pack_1, (Any) tmp_4,
                     (std::variant<bytearray, bytes>) tmp_5, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held405, (Any) held405_2,
-                    (Int) held405_3, (str) print_arg0, (str) print_text1, (Any) tmp_6,
-                    (bytearray) tmp_7, (Any) offset, (Any) tmp_8, (Any) tmp_9, (str) print_arg0_2,
-                    (str) print_text1_2, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (tuple_of<Any>) unpack_from_1, (str) tmp_13, (str) tmp_14,
-                    (tuple_of<Any>) _dyn_x_419_8, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (std::variant<bytearray, bytes>) tmp_18, (Iterator<tuple_of<Any>>*) generator_1,
-                    (str) tmp_19);
+                    (Int) held405_3, (str) print_arg0, (Any) tmp_6, (bytearray) tmp_7, (Any) offset,
+                    (Any) tmp_8, (Any) tmp_9, (str) print_arg0_2, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (tuple_of<Any>) unpack_from_1,
+                    (str) tmp_13, (str) tmp_14, (tuple_of<Any>) _dyn_x_419_8, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (std::variant<bytearray, bytes>) tmp_18,
+                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_19);
     SNK_TRY {
         // L401: b = struct.pack('<?2d2h b3p', False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
         Any tmp_1 = py::box(false);  SNK_KEEP(tmp_1); SNK_GC();
@@ -2144,9 +2098,7 @@ void t15()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L407: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(407);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(407);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(407);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(407);
     } SNK_END_TRY
     // L408: buf = bytearray(range(60))
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2167,9 +2119,8 @@ void t15()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L412: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(412);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(412);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(412);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(412);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(413);
     SNK_TRY {
@@ -2241,12 +2192,12 @@ void t16()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held431, (Any) held431_2,
-                    (Int) held431_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_445_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held431_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_445_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L427: b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615,
         //         1)
@@ -2292,9 +2243,7 @@ void t16()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L433: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(433);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(433);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(433);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(433);
     } SNK_END_TRY
     // L434: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2317,9 +2266,8 @@ void t16()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L438: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(438);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(438);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(438);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(438);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(439);
     SNK_TRY {
@@ -2391,12 +2339,12 @@ void t17()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held457, (Any) held457_2,
-                    (Int) held457_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_471_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held457_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_471_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L453: b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2436,9 +2384,7 @@ void t17()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L459: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(459);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(459);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(459);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(459);
     } SNK_END_TRY
     // L460: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2455,9 +2401,8 @@ void t17()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L464: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(464);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(464);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(464);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(464);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(465);
     SNK_TRY {
@@ -2529,12 +2474,12 @@ void t18()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held483, (Any) held483_2,
-                    (Int) held483_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_497_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held483_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_497_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L479: b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2574,9 +2519,7 @@ void t18()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L485: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(485);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(485);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(485);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(485);
     } SNK_END_TRY
     // L486: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2593,9 +2536,8 @@ void t18()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L490: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(490);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(490);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(490);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(490);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(491);
     SNK_TRY {
@@ -2667,12 +2609,12 @@ void t19()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held509, (Any) held509_2,
-                    (Int) held509_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_523_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held509_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_523_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L505: b = struct.pack('@0ef', -2.25)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2710,9 +2652,7 @@ void t19()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L511: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(511);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(511);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(511);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(511);
     } SNK_END_TRY
     // L512: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2727,9 +2667,8 @@ void t19()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L516: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(516);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(516);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(516);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(516);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(517);
     SNK_TRY {
@@ -2801,12 +2740,12 @@ void t20()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held535, (Any) held535_2,
-                    (Int) held535_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_549_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held535_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_549_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L531: b = struct.pack('<?BQ', False, 162, 3124932874111753020)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2846,9 +2785,7 @@ void t20()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L537: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(537);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(537);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(537);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(537);
     } SNK_END_TRY
     // L538: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -2864,9 +2801,8 @@ void t20()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L542: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(542);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(542);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(542);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(542);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(543);
     SNK_TRY {
@@ -2938,12 +2874,12 @@ void t21()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held561, (Any) held561_2,
-                    (Int) held561_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_575_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held561_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_575_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L557: b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2983,9 +2919,7 @@ void t21()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L563: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(563);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(563);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(563);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(563);
     } SNK_END_TRY
     // L564: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -3001,9 +2935,8 @@ void t21()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L568: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(568);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(568);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(568);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(568);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(569);
     SNK_TRY {
@@ -3075,12 +3008,12 @@ void t22()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held587, (Any) held587_2,
-                    (Int) held587_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_601_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held587_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_601_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L583: b = struct.pack('@1x0fexe', -0.0, 1e-7)
         bytes pack_1 = ::snk::struct_::pack(
@@ -3118,9 +3051,7 @@ void t22()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L589: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(589);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(589);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(589);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(589);
     } SNK_END_TRY
     // L590: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -3135,9 +3066,8 @@ void t22()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L594: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(594);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(594);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(594);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(594);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(595);
     SNK_TRY {
@@ -3209,12 +3139,12 @@ void t23()
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
                     (::snk::struct_::Struct*) struct_1, (Any) held613, (Any) held613_2,
-                    (Int) held613_3, (str) print_arg0, (str) print_text1, (Any) tmp_3,
-                    (bytearray) tmp_4, (str) print_arg0_2, (str) print_text1_2, (Any) tmp_5,
-                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_7, (str) tmp_8, (tuple_of<Any>) _dyn_x_627_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (std::variant<bytearray, bytes>) tmp_12,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_13);
+                    (Int) held613_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_627_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L609: b = struct.pack('>0?B', 1180591620717411303424)
         bytes pack_1 = ::snk::struct_::pack(
@@ -3257,9 +3187,7 @@ void t23()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L615: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(615);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(615);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(615);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(615);
     } SNK_END_TRY
     // L616: buf = bytearray(range(60))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
@@ -3279,9 +3207,8 @@ void t23()
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L620: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(620);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(620);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(620);
+        py::print(print_arg0_2, py::text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(620);
     } SNK_END_TRY
     py::print(buf);  SNK_CHECK_GC(621);
     SNK_TRY {

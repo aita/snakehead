@@ -3761,13 +3761,13 @@ l 274 278
 l 279 280
 l 71 283
 285 51 print(type(e).__name__, e)
-l 284 289
-f 31 290 8 t
-293 3 import itertools
-297 4 import re
-299 54 for i in range(19):
-309 55 if i != 15:
-312 56 print(i, end=" ")
-315 57 t(i)
-f 294 320 1 <module>
-324 3 import itertools
+l 284 287
+f 31 288 8 t
+291 3 import itertools
+295 4 import re
+297 54 for i in range(19):
+307 55 if i != 15:
+310 56 print(i, end=" ")
+313 57 t(i)
+f 292 318 1 <module>
+322 3 import itertools

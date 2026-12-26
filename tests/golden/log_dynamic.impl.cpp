@@ -197,10 +197,7 @@ void main()
                             SNK_DROP(made_40_30_);
                 }
             } SNK_EXCEPT(TypeError, e) {
-                // L42: print("TypeError:", e)
-                py::print_with(" ", " ", "TypeError:");
-                str print_text1 = py::exception_own_str(e);  SNK_CHECK(42);
-                py::print(print_text1);  SNK_CHECK(42);
+                py::print("TypeError:", py::own_text_of_exception(e));  SNK_CHECK(42);
             } SNK_END_TRY
         }
     }

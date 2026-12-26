@@ -55,8 +55,7 @@ void again(dict<str, Int> d, Int times)
 
     std::int64_t n = 0;
             SNK_ROOTS(d, times, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (str) print_text1);
+                    (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     SNK_TRY {
         // L22: for k, v in d.items():
         {
@@ -101,10 +100,7 @@ void again(dict<str, Int> d, Int times)
         }
                 SNK_CHECK(22);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L30: print(n, e)
-        py::print_with(" ", " ", n);  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(30);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(30);
+        py::print(n, py::text_of_exception(e));  SNK_CHECK_GC(30);
     } SNK_END_GUARD  SNK_DROP(times); SNK_PASS();
     py::print(d);  SNK_CHECK_GC(31);
 }

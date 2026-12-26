@@ -12,26 +12,26 @@ f 25 32 6 g
 f 53 60 11 g
 63 11 def g(self, x: float, *, k: int) -> float:
 92 15 def main() -> None:
-100 16 a: A = A()
-102 17 print(a.g())
-104 18 d: A = D()
-106 19 print(d.g(3.0, k=1))
-108 20 try:
-110 21 print(d.g(k=1))
-l 109 112
-114 23 print("TypeError:", e)
-l 113 117
-118 24 try:
-120 25 print(d.g(2.0))
-l 119 122
-124 27 print("TypeError:", e)
-l 123 127
-128 28 try:
-130 29 print(d.g())
-l 129 132
-134 31 print("TypeError:", e)
-l 133 137
-138 32 d.g(4.0)
-f 93 139 15 main
-142 35 main()
-f 143 147 1 <module>
+99 16 a: A = A()
+101 17 print(a.g())
+103 18 d: A = D()
+105 19 print(d.g(3.0, k=1))
+107 20 try:
+109 21 print(d.g(k=1))
+l 108 111
+112 23 print("TypeError:", e)
+l 112 113
+114 24 try:
+116 25 print(d.g(2.0))
+l 115 118
+119 27 print("TypeError:", e)
+l 119 120
+121 28 try:
+123 29 print(d.g())
+l 122 125
+126 31 print("TypeError:", e)
+l 126 127
+128 32 d.g(4.0)
+f 93 129 15 main
+132 35 main()
+f 133 137 1 <module>

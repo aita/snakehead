@@ -422,9 +422,7 @@ let no_name loc m x =
       ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   (* gc's, which say how CPython's own collector works *)
   let gc =
-    [ ("freeze", "there is no permanent generation"); ("unfreeze", "there is no permanent generation");
-      ("get_freeze_count", "there is no permanent generation");
-      ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
+    [ ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
       ("get_stats", "there are no generations; snakehead.heap_info() has the heap's figures");
       ("get_threshold", "there are no generations, and the collector paces itself");
       ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
@@ -432,7 +430,7 @@ let no_name loc m x =
   | _ when m = "concurrent.futures" -> Pools.no_name loc x
   | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
   | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
-    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
+    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable, isenabled, freeze, unfreeze and get_freeze_count" x
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
@@ -608,7 +606,7 @@ let enum_twin st m =
         let src, tree = match !given path with
           | Some given -> given
           | None -> let src = Syntax.Parse.read_file path in (src, Syntax.Parse.module_ src) in
-        if Enum_twins.enums_of tree = [] || is_dynamic path src tree then None
+        if Enum_twins.enums_of tree = [] || is_dynamic path src tree || Project.takes_as_dynamic st.dynamic ~name:m ~path then None
         else begin
           let twin = Enum_twins.make m ~cname:(cpp_module_name m) tree in
           Hashtbl.replace Enum_twins.made name (path ^ " (its Enums in dynamic code)", ("# snakehead: dynamic\n", twin));

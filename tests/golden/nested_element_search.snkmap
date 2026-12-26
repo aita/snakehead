@@ -23,9 +23,9 @@ f 29 60 5 nested
 69 26 print(int("é" * 300))
 l 68 71
 74 28 print(len(str(e)), e)
-l 72 79
-f 64 80 23 long_text
-83 31 nested()
-88 32 long_text()
-f 84 89 1 <module>
-93 31 nested()
+l 72 77
+f 64 78 23 long_text
+81 31 nested()
+86 32 long_text()
+f 82 87 1 <module>
+91 31 nested()

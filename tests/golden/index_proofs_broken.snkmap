@@ -223,8 +223,8 @@ l 786 791
 801 228 try:
 803 229 print(strs(k, "ab漢def", n))
 l 802 806
-808 231 print(k, n, e)
-l 807 811
-f 761 816 212 main
-819 234 main()
-f 820 824 1 <module>
+807 231 print(k, n, e)
+l 807 808
+f 761 813 212 main
+816 234 main()
+f 817 821 1 <module>

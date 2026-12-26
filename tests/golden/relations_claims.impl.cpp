@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::relations_claims {
 
 namespace py = snakehead;
-using py::IndexError, py::Int, py::list, py::str;
+using py::IndexError, py::Int, py::list;
 
 constexpr const char* snk_file_ = "relations_claims.py";
 
@@ -221,7 +221,7 @@ Int caught(list<Int> xs, Int i)
 {
     SNK_DEF("caught", 88, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result, (str) print_text1);
+    Int result = 0;  SNK_ROOTS(xs, i, result);
     SNK_TRY {
         // L91: first = xs[i]
         Int item_1{};
@@ -229,10 +229,7 @@ Int caught(list<Int> xs, Int i)
         Int first = item_1;
         result = first + xs[i];  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
-        // L94: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(94);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(94);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(94);
         result = -1;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;

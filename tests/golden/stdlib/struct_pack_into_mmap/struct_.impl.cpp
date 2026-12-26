@@ -793,10 +793,7 @@ void pack_into(std::variant<bytes, str> format, bytearray buffer, Any offset, tu
     struct_::_count("pack_into", _expected_1, py::len(values));  SNK_CHECK(474);
     Int index = struct_::_index(offset);  SNK_KEEP(index); SNK_CHECK(475);
     if (!((-std::int64_t{9223372036854775807} - 1) <= index &&
-            index <
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()))) {
+            index <= std::int64_t{9223372036854775807})) {
         // L477: raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
         str _name_1 = struct_::_name(offset);  SNK_KEEP(_name_1); SNK_CHECK(477);
         SNK_RAISE(py::exception_with<IndexError>(

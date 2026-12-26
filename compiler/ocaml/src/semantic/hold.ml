@@ -163,9 +163,24 @@ let any_text_stores () = match !any_stores with
 let text_stores (y : expr) =
   y.ty <> TStr && Runtime_calls.runs_text y.ty && ((Types.mentions_any y.ty && any_text_stores ()) || Levels.expr_level (text_of y) = Heap)
 
+(* Whether a store may change what the text of a value of this type says *)
+let text_changes = function
+  | TInt | TFloat | TBool | TStr | TNone | TBytes -> false
+  | _ -> true
+
+(* Whether an f-string's parts have such a value with one after it that may store *)
+let changed_later (parts : fpart list) =
+  let rec go = function
+    | FValue y :: rest -> (text_changes y.ty && List.exists (function FValue z | FFixed (z, _) -> not (fixed z) | FLit _ -> false) rest) || go rest
+    | _ :: rest -> go rest
+    | [] -> false in
+  go parts
+
+(* The text is also held where a later value, or its text, stores: f"{xs} {o}" with an o.__str__ that appends to xs *)
 let texts_in_order (parts : fpart list) =
   let rec go = function
-    | FValue y :: rest when List.exists (function FValue z | FFixed (z, _) -> not (fixed z) | FLit _ -> false) rest && text_stores y ->
+    | FValue y :: rest when (List.exists (function FValue z | FFixed (z, _) -> not (fixed z) | FLit _ -> false) rest && text_stores y)
+                         || (text_changes y.ty && List.exists (function FValue z -> text_stores z || Levels.expr_level (text_of z) = Heap | FFixed (z, _) -> Levels.expr_level z = Heap | FLit _ -> false) rest) ->
       FValue (text_of y) :: go rest
     | p :: rest -> p :: go rest
     | [] -> [] in

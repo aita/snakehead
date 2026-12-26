@@ -28,40 +28,40 @@ f 75 82 33 diagonal
 94 39 m = reflect.method(s, name, int)
 136 40 print(name, m())
 l 92 137
-139 42 print("AttributeError:", e)
-l 138 142
-144 44 print("TypeError:", e)
-l 143 147
-f 86 148 37 call0
-151 47 def main() -> None:
-156 48 s: Shape = Square(3)
-159 49 f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
-212 50 print(f(4))
-215 51 d = reflect.method(s, "describe", str, str, int)
-261 52 print(d("n=", 2))
-263 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
-267 54 call0(s, name)
-270 55 try:
-273 56 g = reflect.method(s, "diagonal", float)
-317 57 print(g())
-l 271 319
-321 59 print("TypeError:", e)
-l 320 324
-325 60 try:
-328 61 reflect.method(Shape(2), "diagonal", float)
-l 326 379
-381 63 print("AttributeError:", e)
-l 380 384
-387 64 r = reflect.method(s, "reset", None)
-428 65 r()
-429 66 print(s.size)
-432 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
-471 68 print(h(5))
-472 69 try:
-475 70 reflect.as_method(getattr(s, "size"), int)
-l 473 523
-525 72 print("TypeError:", e)
-l 524 528
-529 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
-587 74 print(ms[0]())
-f 152 589 47 main
+138 42 print("AttributeError:", e)
+l 138 139
+140 44 print("TypeError:", e)
+l 140 141
+f 86 142 37 call0
+145 47 def main() -> None:
+150 48 s: Shape = Square(3)
+153 49 f: reflect.Method1[int, int] = reflect.method(s, "scaled", int, int)
+205 50 print(f(4))
+208 51 d = reflect.method(s, "describe", str, str, int)
+254 52 print(d("n=", 2))
+256 53 for name in ["area", "scaled", "size", "double", "missing", "__init__", "diagonal"]:
+260 54 call0(s, name)
+263 55 try:
+266 56 g = reflect.method(s, "diagonal", float)
+310 57 print(g())
+l 264 312
+313 59 print("TypeError:", e)
+l 313 314
+315 60 try:
+318 61 reflect.method(Shape(2), "diagonal", float)
+l 316 369
+370 63 print("AttributeError:", e)
+l 370 371
+374 64 r = reflect.method(s, "reset", None)
+415 65 r()
+416 66 print(s.size)
+419 67 h = reflect.as_method(getattr(s, "scaled"), int, int)
+458 68 print(h(5))
+459 69 try:
+462 70 reflect.as_method(getattr(s, "size"), int)
+l 460 510
+511 72 print("TypeError:", e)
+l 511 512
+513 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
+571 74 print(ms[0]())
+f 146 573 47 main

@@ -413,10 +413,7 @@ void values()
                 Any tmp_11 = py::dyn::call(call, {});  SNK_CHECK(54);
                 py::print(tmp_11);  SNK_CHECK(54);
             } SNK_EXCEPT(TypeError, e) {
-                // L56: print("TE", e)
-                py::print_with(" ", " ", "TE");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(56);
-                py::print(print_text1);  SNK_CHECK(56);
+                py::print("TE", py::text_of_exception(e));  SNK_CHECK(56);
             } SNK_END_TRY
         }
     }
@@ -548,9 +545,8 @@ void generators()
                     (dynamic_cpp_functions::evens*) evens_1, (Int) sum_of_comp, (Int) elt_2,
                     (dynamic_cpp_functions::evens*) evens_2, (Iterator<Int>*) g,
                     (std::tuple<Any, Any, Any>) held, (py::shadow::ErasedWide) held_2,
-                    (str) print_text1, (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6,
-                    (std::variant<Int, str>) tmp_7, (Any) held88_3, (list<Int>) seen,
-                    (dynamic_cpp_functions::counter*) counter_1);
+                    (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6, (std::variant<Int, str>) tmp_7,
+                    (Any) held88_3, (list<Int>) seen, (dynamic_cpp_functions::counter*) counter_1);
     // L72: print(next(c), next(c))
     Int tmp_1 = py::next_or_stop(c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
@@ -612,10 +608,7 @@ void generators()
                 2));  SNK_KEEP(held_2); SNK_GC();
         auto& [x, y] = held_2;  SNK_CHECK(82);
     } SNK_EXCEPT(ValueError, e) {
-        // L84: print("VE", e)
-        py::print_with(" ", " ", "VE");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(84);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(84);
+        py::print("VE", py::text_of_exception(e));  SNK_CHECK_GC(84);
     } SNK_END_TRY
     Iterator<Int>* it = py::make<dynamic_cpp_functions::evens>(4);  SNK_KEEP(it);
     // L86: print(next(it), next(it), next(it, "end"))
