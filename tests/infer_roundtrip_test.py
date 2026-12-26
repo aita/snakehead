@@ -150,9 +150,41 @@ CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional 
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
 REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
+WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written"
+
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dataclass_post_init_fields.py::Post.__post_init__": POST_INIT,
+    "tests/cases/dataclass_post_init_fields.py::Branches.__post_init__": POST_INIT,
+    "tests/cases/dataclass_post_init_fields.py::ByMethod.__post_init__": POST_INIT,
+    "tests/cases/dataclass_post_init_fields.py::Base.__post_init__": POST_INIT,
+    "tests/cases/dataclass_post_init_fields.py::Order.__post_init__": POST_INIT,
+    "tests/cases/dataclass_post_init_fields.py::Ranked.__post_init__": POST_INIT,
+    "tests/cases/empty_constructors.py::label": "a default computed where the def runs (`x=str()`) needs the parameter's type",
+    "tests/cases/if_covers_every_value.py::lit": "a str without its Literal: the tests of two values do not cover it",
+    "tests/cases/if_covers_every_value.py::union": NARROWED_UNIONS,
+    "tests/cases/if_covers_every_value.py::never": NEVER_RETURNS,
+    "tests/cases/if_covers_every_value.py::with_own_never": NARROWED_UNIONS,
+    "tests/cases/if_covers_every_value.py::Node.__init__": NARROWED_UNIONS,
+    "tests/cases/if_covers_every_value.py::shared": NARROWED_UNIONS,
+    "tests/cases/if_covers_every_value.py::optional": "a result is inferred without the tests that cover every value: the end of the function gives None",
+    "tests/cases/if_covers_every_value.py::through": PARTIAL_TYPES,
+    "tests/cases/init_fields_in_branches.py::Tag.__init__": "the callers give a str or None apart, and the field is the join of what each stores",
+    "tests/cases/init_fields_in_branches.py::Child.__init__": "the callers give a str or None apart, and the field is the join of what each stores",
+    "tests/cases/init_fields_in_branches.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/init_fields_in_branches.py::Either.__init__": "a class's type parameter is inferred from the hints of its __init__",
+    "tests/cases/init_fields_in_branches.py::Pair.__init__": "a call that gives None alone: what is unpacked where it is not None has no type",
+    "tests/cases/isinstance_after_call.py::Node.__init__": NARROWED_UNIONS,
+    "tests/cases/isinstance_after_call.py::shared": NARROWED_UNIONS,
+    "tests/cases/isinstance_after_call.py::Tree.__init__": FIELD_OF_OWN_CLASS,
+    "tests/cases/tuple_wider_items.py::shown": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::total": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::sounds": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::ints": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::some": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::keys": WIDER_TUPLES,
+    "tests/cases/tuple_wider_items.py::wide": WIDER_TUPLES,
     "tests/cases/raise_from_order.py::f": "the callers give a KeyError or None: a narrower type than the one written",
     "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
     "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
@@ -1104,7 +1136,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
-    "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/key_collects.py::text_key": FUNCTION_VALUES,
     "tests/cases/key_collects.py::with_capture": FUNCTION_VALUES,

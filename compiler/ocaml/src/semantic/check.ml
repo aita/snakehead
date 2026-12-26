@@ -692,7 +692,7 @@ and check_display fs ?expected (e : A.expr) : expr =
          && builtin_name fs "next" && not (dynamic_now ()) ->
     builtin_next fs ~float:true loc [ g; d ] []
   (* a type called with nothing: its empty value *)
-  | A.Call ({ desc = A.Name ("str" | "int" | "float" | "bool" | "list" as n); _ }, [], []) when builtin_name fs n && not (dynamic_now ()) ->
+  | A.Call ({ desc = A.Name ("str" | "int" | "float" | "bool" | "list" as n); _ }, [], []) when builtin_name fs n && not (n = "list" && dynamic_now ()) ->
     check_expr fs ?expected (A.mk (match n with
         | "str" -> A.Constant (A.Str "")
         | "int" -> A.Constant (A.Int "0")
