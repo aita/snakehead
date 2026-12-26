@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: planned; nothing is built** (checked 2026-12-25). **Decided** (2026-12-20, and again 2026-12-25): the project has a C
-compiler of its own, a front end for C that writes MIR, and its scope (section 3). When C1 and C2 are done is decided too (section 4); how `goto` is taken is proposed.
+compiler of its own, a front end for C that writes MIR, and its scope (section 3). When C1 and C2 are done is decided too (section 4); so is how `goto` is taken (section 3).
 
 ```
 C source → preprocessor → parser and types → MIR → the backends: WebAssembly, native code, C
@@ -50,8 +50,8 @@ other tools. In size about 15,000 to 25,000 lines (an estimate; chibicc, a small
 
 ### `goto`, and jumps in MIR
 
-C programs use `goto`, so the front end reads it. MIR may have jumps (the owner, 2026-12-26: they are to be avoided only where that gains
-enough). **Proposed: MIR stays the graph of blocks it is in the experiment**, and a `goto` is a branch like any other.
+C programs use `goto`, so the front end reads it. **Decided (2026-12-26): MIR stays the graph of blocks it is in
+the experiment**, and a `goto` is a branch like any other.
 
 The other way was control flow that is nested, with named labels that are only ever left, as Lisp's `block` and `return-from` or
 WebAssembly's `block`, `loop` and `br`:
