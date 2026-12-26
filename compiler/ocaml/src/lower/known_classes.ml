@@ -108,7 +108,7 @@ let call (o : C.expr) name (args : C.expr list) (general : C.expr) =
       | Some me when plain (List.length args) me && own_field c name = None && not (own_attr c name)
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
-                         | Some below -> me.mvirtual && plain (List.length args) below && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
+                         | Some below -> me.mvirtual && plain (List.length args) below && equal_ty below.msig.ret me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
         boxed me.msig.ret (C.Call (C.Arrow (as_class c o, Semantic.Names.cpp name), args))
       | _ -> None)
 
