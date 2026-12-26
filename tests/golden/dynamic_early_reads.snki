@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dynamic_early_reads (dynamic_early_reads.py)
+imports _dyn_builtins
+def apply(f: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a
+def g() -> int: may raise NameError; noalloc
+class K: heap
+  field x: int
+  def __init__(x: int) -> None: noalloc; escapes x
+  def __add__(o: Any) -> int: may raise NameError; noalloc
+  def __repr__() -> str: may raise ValueError, NameError, RecursionError; may allocate
+def tried(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes f, _dyn_a
+def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
+cpp-interface 57f58c1cf3f823e453faa643cc4ec12e

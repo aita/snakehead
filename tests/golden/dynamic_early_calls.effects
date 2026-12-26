@@ -1,0 +1,28 @@
+[../../stdlib/_dyn_builtins.py]
+getattr_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
+next_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 runs a dynamic operation, which may do anything
+[dynamic_early_calls.py]
+tried: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 6 runs a dynamic operation, which may do anything
+Base.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
+Deep.step: may raise NameError; may allocate: line 18 calls helper, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 22)
+helper: may raise NameError; may allocate: line 22 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+through: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
+register: may raise TypeError; may allocate: line 33 appends to a list, which can allocate
+_decorated_reg: may raise NameError; noalloc
+runs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 44 allocates the tuple of *args
+Prop.p: may raise NameError; noalloc
+Prop.zz: may raise NameError; noalloc
+Prop.__eq__: may raise NameError; noalloc
+Prop.__iter__: noraise; may allocate: line 58 creates a generator, which allocates its frame
+Prop.__call__: may raise NameError; noalloc
+Prop___iter__: may raise NameError; may allocate: line 58 is a generator, whose call allocates its frame
+_genexpr_73_6_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 29 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 calls $init, which allocates a list (line 29)
+lambda (line 69): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 runs a dynamic operation, which may do anything
+lambda (line 70): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
+_genexpr_73_6 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+lambda (line 75): may raise NameError; noalloc
+lambda (line 75): may raise NameError; noalloc
+lambda (line 89): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 runs a dynamic operation, which may do anything
+lambda (line 90): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 runs a dynamic operation, which may do anything
