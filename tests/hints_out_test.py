@@ -65,6 +65,7 @@ COMPILED = {
     "cases/threads_pop_none": "a dict whose values are all None does not compile yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_vars": "an Any used as a Callable[[], None] is refused yet",
+    "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
 # (what an older or a newer CPython 3.14 says)
