@@ -8,7 +8,7 @@
   the images `snakehead vm --module` makes: the output is the same.
 - What is refused, and with what message: a module's image for another VM, of another module, cut or changed; a module of
   the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
-- The programs of tests/cases (every Kth: --corpus) as modules: what compiles, the VM's check accepts, or it names what
+- The programs of tests/cases (one in K, by the name: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
 - With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
@@ -32,6 +32,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -392,7 +393,8 @@ class Suite:
     def corpus(self, every: int) -> list[Path]:
         d = self.out / "corpus"
         d.mkdir()
-        files = sorted((ROOT / "tests" / "cases").glob("*.py"))[::every]
+        # (one in every: by its name, so that a new case moves no other one in or out of the sample)
+        files = [f for f in sorted((ROOT / "tests" / "cases").glob("*.py")) if zlib.crc32(f.stem.encode()) % every == 0]
 
         def one(f: Path) -> tuple[Path | None, str]:
             image = d / f"{f.stem}.shbc"
