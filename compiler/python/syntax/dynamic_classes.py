@@ -11,9 +11,10 @@ the module's statements and gives them.
 from __future__ import annotations
 
 from syntax.ast_map import Mapper, map_block
-from syntax.ast_names import Names, add_all, assigned_names, pattern_names
-from syntax.ast_walk import blocks, children, own_exprs, target_names
+from syntax.ast_names import Names, add_all, assigned_names
+from syntax.ast_walk import children, target_names
 from syntax.ctxmgr import is_doc
+from syntax.dynamic_forms import Bound
 from syntax.made import CLASS_ATTR, DEFAULT, made
 from syntax.pyast import (
     NO_LOC,
@@ -23,20 +24,17 @@ from syntax.pyast import (
     Arguments,
     Assign,
     Attribute,
-    AugAssign,
     BinOp,
     Call,
     ClassDef,
     Compare,
     Constant,
     Dict,
-    DictComp,
     Expr,
     ExprDesc,
     ExprStmt,
     For,
     FunctionDef,
-    GeneratorExp,
     Handler,
     If,
     Import,
@@ -45,14 +43,10 @@ from syntax.pyast import (
     Keyword,
     Lambda,
     List,
-    ListComp,
     Loc,
-    Match,
     Name,
-    NamedExpr,
     Return,
     Set,
-    SetComp,
     Simple,
     SourceError,
     Starred,
@@ -107,6 +101,7 @@ BIND_NAME = "_dyn_bind"
 BIND_KEYWORD = "<bind>"
 DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
 FROM_NAME = "<yield from>"
+VARS_NAME = "_dyn_vars_of"  # vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -605,67 +600,16 @@ def special_def(loc: Loc, n: str) -> Stmt | None:
 class BuiltIns:
     """`f = max` as `f = _dyn_builtins.max_`: not where one is called, nor a name the module binds anywhere."""
 
-    def __init__(self, known: list[str]) -> None:
-        self.bound: Names = {}
-        add_all(self.bound, known)
+    def __init__(self, known: list[str], std: bool) -> None:
+        """`std`: a module of our own standard library, or a REPL's: vars() and __dict__ stay."""
+        self.names = Bound()
+        self.names.add(known)
+        self.bound = self.names.times
+        self.std = std
+        self.vars = False
         self.used = 0
         self.binds = False
         self.delegates = False
-
-    def params(self, a: Arguments) -> None:
-        add_all(self.bound, [x.name for x in a.all_args()])
-
-    def expr(self, x: Expr) -> None:
-        match x.e:
-            case Lambda(a, _):
-                self.params(a)
-            case NamedExpr(t, _):
-                add_all(self.bound, target_names(t))
-            case ListComp(_, gs) | SetComp(_, gs) | GeneratorExp(_, gs) | DictComp(_, _, gs):
-                for g in gs:
-                    add_all(self.bound, target_names(g.target))
-            case _:
-                pass
-        for y in children(x):
-            self.expr(y)
-
-    def block(self, ss: list[Stmt]) -> None:
-        for s in ss:
-            self.stmt(s)
-
-    def stmt(self, s: Stmt) -> None:
-        for x in own_exprs(s):
-            self.expr(x)
-        match s.s:
-            case FunctionDef(name, args, body):
-                self.bound[name] = True
-                self.params(args)
-                self.block(body)
-            case ClassDef(name, _, _, body):
-                self.bound[name] = True
-                self.block(body)
-            case Import(names):
-                add_all(self.bound, [a.name.split(".")[0] if a.asname is None else a.asname for a in names])
-            case ImportFrom(_, names):
-                add_all(self.bound, [shown(a) for a in names])
-            case Assign(ts, _):
-                for t in ts:
-                    add_all(self.bound, target_names(t))
-            case AnnAssign(t) | AugAssign(t) | For(t):
-                add_all(self.bound, target_names(t))
-            case With(items, _):
-                for i in items:
-                    if i.target is not None:
-                        add_all(self.bound, target_names(i.target))
-            case Try(_, hs):
-                add_all(self.bound, [h.name for h in hs if h.name is not None])
-            case Match(_, cases):
-                for k in cases:
-                    add_all(self.bound, pattern_names(k.pattern))
-            case _:
-                pass
-        for b in blocks(s):
-            self.block(b)
 
     def one(self, x: Expr) -> Expr:
         match x.e:
@@ -682,6 +626,12 @@ class BuiltIns:
             ):
                 self.binds = True
                 return Expr(Call(f, args, kws + [Keyword(BIND_KEYWORD, name_expr(BIND_NAME, x.loc), x.loc)]), x.loc)
+            case Attribute(y, "__dict__") if not self.std:
+                self.vars = True
+                return Expr(Call(name_expr(VARS_NAME, x.loc), [y], []), x.loc)
+            case Call(Expr(e=Name("vars")) as f, [y], []) if not self.std and "vars" not in self.bound and not is_starred(y):
+                self.vars = True
+                return Expr(Call(name_expr(VARS_NAME, f.loc), [y], []), x.loc)
             # `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other
             case YieldFrom(g):
                 self.delegates = True
@@ -691,7 +641,7 @@ class BuiltIns:
                 return x
 
     def module(self, ss: list[Stmt]) -> list[Stmt]:
-        self.block(ss)
+        self.names.block(ss)
         return map_block(self.one, ss)
 
     def imports(self) -> list[Stmt]:
@@ -700,6 +650,8 @@ class BuiltIns:
             out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
+        if self.vars:
+            out.append(Stmt(ImportFrom("_dyn_vars", [Alias("object_dict", VARS_NAME, NO_LOC)], 0), NO_LOC))
         if self.delegates:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
         return out

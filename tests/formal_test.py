@@ -208,12 +208,14 @@ UNTYPED = {
     **{("tests/cases/dynamic_types_kept.py", f"smaller[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a in ("bool", "float", "int", "str") for b in ("bool", "float", "int", "str")
        if (a, b) not in (("int", "bool"), ("int", "float"), ("str", "str"), ("bool", "int"), ("float", "int"))},
+    **{("tests/cases/dynamic_paths.py", f"f[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a, b in (("Path", "int"), ("int", "Path"), ("int", "str"), ("str", "int"), ("str", "str"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
-    ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
-    ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
+    **{(f"tests/cases/{f}.py", f"RawConfigParser.{m}"): "no local: an empty dict, by the field it goes to"
+       for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
 }
 
 
@@ -228,7 +230,8 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
-            ("dynamic_class_lambdas.py", "g"),
+            ("dynamic_deque_items.py", "Q.__init__"), ("dynamic_class_lambdas.py", "g"), ("dynamic_paths.py", "f[int, int]"),
+            ("dynamic_deque_values.py", "lambda (value)"), ("dynamic_re_values.py", "lambda (value)"), ("dynamic_paths_files.py", "lambda (value)"),
             ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
