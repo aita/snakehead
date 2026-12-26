@@ -17,7 +17,7 @@ let compile ~(project : Semantic.Project.t) ~dir (f : Tests.file) helpers =
   if List.for_all one (f :: helpers) then Some out else None
 
 (* [each]: a process for each file, where pytest has one for all *)
-let run ~(t : Tests.t) ~dir ~note ~each command =
+let run ~(t : Tests.t) ~dir ~note ~each ~go_on command =
   let dir = Driver.Toolchain.mkdir_p dir; Unix.realpath dir in   (* (a test may change the current directory) *)
   if t.conftests <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.conftests);
   let seen = ref [] in
@@ -30,9 +30,9 @@ let run ~(t : Tests.t) ~dir ~note ~each command =
       seen := (f.name, f.path) :: !seen;
       (f, where)) t.files in
   let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
-  let failed = ref false in
+  let failed = ref false and interrupted = ref false in
   let go files =
-    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan files));
+    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan ~go_on files));
     Out_channel.with_open_bin running ignore;
     let exe, args = command in
     let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running ]) in
@@ -40,7 +40,8 @@ let run ~(t : Tests.t) ~dir ~note ~each command =
     let at = In_channel.with_open_bin running In_channel.input_all in
     if n <> 0 || at <> "done" then begin   (* (a test may end the process with 0) *)
       failed := true;
-      if n <> 1 || at <> "done" then
+      if n = 2 && at = "done" then interrupted := true
+      else if n <> 1 || at <> "done" then
         Printf.printf "FAILED   the process ended with status %d during %s: what comes after it did not run\n%!" n (match at with "" -> "its start" | "done" -> "its end" | _ -> at)
     end in
   if each then List.iter (fun f -> go [ f ]) planned else go planned;
@@ -49,4 +50,5 @@ let run ~(t : Tests.t) ~dir ~note ~each command =
   let none = List.for_all (fun ((f : Tests.file), _) -> f.whole = None && f.tests = []) t.files in
   Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s")
     (if !failed then "with failures or refusals" else if none then "no tests" else "all passed");
-  exit (if !failed || none then 1 else 0)
+  (* (pytest's) *)
+  exit (if !interrupted then 2 else if !failed then 1 else if none then 5 else 0)

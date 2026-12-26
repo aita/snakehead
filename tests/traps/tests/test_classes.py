@@ -102,3 +102,215 @@ def test_factory_given():
 
 def test_same_class():
     assert type(app.Base(1)) is app.Base and isinstance(app.Sub(1), app.Base)
+
+
+def test_setattr():
+    b = app.Base(1)
+    setattr(b, "extra", 1)
+    assert b.extra == 1
+
+
+def test_setattr_raises():
+    b = app.Base(1)
+    try:
+        setattr(b, "extra", 1)
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_setattr_computed():
+    b = app.Base(1)
+    name = "ex" + "tra"
+    setattr(b, name, 1)
+    assert getattr(b, name) == 1
+
+
+def test_setattr_computed_raises():
+    b = app.Base(1)
+    try:
+        name = "ex" + "tra"
+        setattr(b, name, 1)
+        assert getattr(b, name) == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_dict_item():
+    b = app.Base(1)
+    b.__dict__["extra"] = 1
+    assert b.extra == 1
+
+
+def test_dict_item_raises():
+    b = app.Base(1)
+    try:
+        b.__dict__["extra"] = 1
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_dict_update():
+    b = app.Base(1)
+    b.__dict__.update(extra=1)
+    assert b.extra == 1
+
+
+def test_dict_update_raises():
+    b = app.Base(1)
+    try:
+        b.__dict__.update(extra=1)
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_vars_item():
+    b = app.Base(1)
+    vars(b)["extra"] = 1
+    assert b.extra == 1
+
+
+def test_vars_item_raises():
+    b = app.Base(1)
+    try:
+        vars(b)["extra"] = 1
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_call_setattr():
+    b = app.Base(1)
+    b.__setattr__("extra", 1)
+    assert b.extra == 1
+
+
+def test_call_setattr_raises():
+    b = app.Base(1)
+    try:
+        b.__setattr__("extra", 1)
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_object_setattr():
+    b = app.Base(1)
+    object.__setattr__(b, "extra", 1)
+    assert b.extra == 1
+
+
+def test_object_setattr_raises():
+    b = app.Base(1)
+    try:
+        object.__setattr__(b, "extra", 1)
+        assert b.extra == 1
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_has_dict():
+    b = app.Base(1)
+    assert hasattr(b, "__dict__")
+
+
+def test_has_dict_raises():
+    b = app.Base(1)
+    try:
+        assert hasattr(b, "__dict__")
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_mro():
+    b = app.Base(1)
+    assert app.Base.__mro__[0] is app.Base
+
+
+def test_mro_raises():
+    b = app.Base(1)
+    try:
+        assert app.Base.__mro__[0] is app.Base
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_class_dict():
+    b = app.Base(1)
+    assert app.Base.__dict__["kind"] == "base"
+
+
+def test_class_dict_raises():
+    b = app.Base(1)
+    try:
+        assert app.Base.__dict__["kind"] == "base"
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_function_defaults():
+    b = app.Base(1)
+    assert app.double.__defaults__ is None
+
+
+def test_function_defaults_raises():
+    b = app.Base(1)
+    try:
+        assert app.double.__defaults__ is None
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_module_vars():
+    b = app.Base(1)
+    assert vars(app)["double"](1.0) == 2
+
+
+def test_module_vars_raises():
+    b = app.Base(1)
+    try:
+        assert vars(app)["double"](1.0) == 2
+    except (AttributeError, TypeError):
+        pass
+    else:
+        raise AssertionError
+
+
+def test_dict_read():
+    b = app.Base(1)
+    assert b.__dict__["n"] == 1 and "kind" not in b.__dict__
+
+
+def test_setattr_known():
+    b = app.Base(1)
+    setattr(b, "n", 7)
+    assert b.n == 7
+
+
+def test_getattr_default():
+    b = app.Base(1)
+    assert getattr(b, "zz", 5) == 5 and not hasattr(b, "zz")

@@ -109,6 +109,9 @@ TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_change
               "test_in_dict", "test_length", "test_loop", "test_kept_twice", "test_kept_twice_seen", "test_loop_with_change", "test_unpacked", "test_sum", "test_text", "test_slice", "test_sorted", "test_same_tuple", "test_no_tuple",
               "test_too_large", "test_too_large_in_list", "test_property", "test_no_property", "test_set_on_class", "test_set_on_object",
               "test_static_method", "test_class_method", "test_lambda", "Tests"}
+for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "has_dict", "mro", "class_dict", "function_defaults",
+              "module_vars"]:
+    TRAPS_BOTH |= {f"test_{_name}", f"test_{_name}_raises"}
 TRAPS_REFUSED = {"vm": TRAPS_BOTH | {"test_factory_of_dict"}, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
 # those whose verdict is the other one: an int or a bool given where the program's hint says float or int is one from then on, the
 # language's own rule for typed code (docs/usage.md, "Tests")
@@ -231,7 +234,7 @@ def main() -> int:
         shutil.copytree(HERE, here, ignore=shutil.ignore_patterns("build", "__pycache__"))
         for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
             options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
-            code, output = run(snakehead, here, "app.py", *options)
+            code, output = run(snakehead, here, "app.py", "--continue-on-collection-errors", *options)   # (test_top raises)
             before = len(failures)
             check(code == 1, f"{mode}: exit status {code}\n{output[-3000:]}")
             compare(output, REFUSED[mode])
@@ -269,6 +272,17 @@ def main() -> int:
             code, output = run(snakehead, traps, "app.py", "tests/sub/state_test.py", "tests/test_state.py", "--each-file", *options)
             check([m for m in re.findall(r"^(ok|FAILED) +(\w+)", output, re.MULTILINE)] == [("ok", "test_first"), ("FAILED", "test_second"), ("FAILED", "test_third")],
                   f"{mode}: --each-file: {output}")
+            # a file that raises when it is imported: no test runs, as with pytest
+            raises = traps / "tests" / "test_raises.py"
+            raises.write_text("import app\n\nassert app.double(1.0) == 3\n\n\ndef test_x():\n    pass\n")
+            code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), *options)
+            check(code == 2 and "Interrupted: 1 error during collection" in output and "test_second" not in output, f"{mode}: a file that raises: {code}\n{output}")
+            code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), "--continue-on-collection-errors", *options)
+            check(code == 1 and "test_second" in output and "FAILED   test_raises (the file)" in output, f"{mode}: --continue-on-collection-errors: {code}\n{output}")
+            raises.write_text("import app\n")
+            code, output = run(snakehead, traps, "app.py", str(raises), *options)
+            check(code == 5, f"{mode}: no tests: exit status {code}\n{output}")
+            raises.unlink()
             # a process that ends: what ran then, and no silence on the rest
             (traps / "tests" / "test_ends.py").write_text("import sys\nimport app\n\n\ndef test_ends():\n    app.leave()\n\n\ndef test_after():\n    pass\n")
             if mode == "vm":

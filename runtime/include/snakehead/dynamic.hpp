@@ -194,6 +194,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_str_method(const Any& self, std::string_
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// v.name, which v has not here: noted (snakehead test) where CPython's object, class, function or module has it
+void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);

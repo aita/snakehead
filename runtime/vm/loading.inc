@@ -223,6 +223,7 @@ void no_module_attribute(Word w, std::string_view name)
 {
     const ModuleEntry* m = entry_of(w);
     const ModuleEntry::Name* n = module_name(m, name);
+    snakehead::dyn::note_absent(to_any(w), name);
     throw_text<AttributeError>((m->running && n != nullptr ? "partially initialized module '" : "module '") + m->name + "' has no attribute '" + std::string(name) + "'"
                                + (n != nullptr && n->kind == 5 ? " that a loaded module can use" + why_unused(m, n) + " (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
 }

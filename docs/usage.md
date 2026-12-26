@@ -183,8 +183,10 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   guard calls is part of the program, and is not run. A module that the tests alone import is added.
 - **The tests** are those that pytest collects, in its order: the functions `test*` in the files `test_*.py` and `*_test.py` beside the program and in all
   directories below, but for hidden ones, `build`, `dist`, `node_modules`, `venv` and a virtual environment. `__test__ = False` leaves a file, a class or a function out. A module
-  beside a test file that it imports is compiled with it. The exit status is 0 if there are tests and every one passed, else 1.
-- **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. `--each-file` gives each file
+  beside a test file that it imports is compiled with it. The exit status is pytest's: 0 if every test passed, 1 if one failed or was refused, 2 if a
+  file raised when it was imported, 5 if there is no test.
+- **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. If a file raises when it is
+  imported, no test runs, but with `--continue-on-collection-errors` those of the other files do. `--each-file` gives each file
   a process of its own, for tests that must not depend on another file. If a test ends the process, the run says which one and fails.
 - **An exception that is expected** is written with `try`, `except` and `else`, as above. `assert`'s message is a `str`.
 - **After a change of a test** no C++ is compiled: the next run starts in less than a second. A change of the program compiles its C++ again and links it with the
@@ -200,6 +202,8 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a
     list that typed code keeps in two places and changes in one. `is` and `id()` know the list and its copy as one;
   - `is` between two tuples, and with `--native` between two objects of a frozen dataclass or a `NamedTuple` that the program holds by value: compare them with `==`;
+  - what CPython's objects, classes, functions and modules have and Snakehead's do not (`setattr()` of a new name, `obj.__dict__["x"] = 1`, `__mro__`, `__defaults__`,
+    `vars(module)`), also where `hasattr()` asks for it;
   - setting an attribute of a class, calling a static or class method on the class itself (`app.Shop.open()`; on an object it runs), and a property read from the class;
   - an int that a float cannot hold exactly, given where a hint says `float`;
   - **replacing something of the program** (monkeypatching): its functions, classes, methods, an attribute that the class does not have, and with `--native`

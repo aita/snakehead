@@ -3813,6 +3813,7 @@ Word dyn_getattr(Word v, std::string_view name)
         Word w;
         if (type_getattr(v, name, &w))
             return w;
+        snakehead::dyn::note_absent(to_any(v), name);
         return throw_text<AttributeError>("type object '" + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view())
                                    + "' has no attribute '" + std::string(name) + "'"), Word();
     }
@@ -6362,6 +6363,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
         }
+        snakehead::dyn::note_absent(to_any(x[0]), attr);
         if (name == "hasattr")
             return box_bool(false);
         if (npos == 3)
@@ -6563,8 +6565,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return box_bool(x[0].u != UNBOUND);
     if (name == "vars") {   // the prompt's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
         const VClass* c = script_class(x[0]);
-        if (c == nullptr)
+        if (c == nullptr) {
+            if (is_typebox(x[0]) || (any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &fn_class_gctype()))
+                return throw_refused<TypeError>("vars() of a '" + std::string(any_type_name(x[0])) + "' is not supported by Snakehead yet"), Word();
+#if SNAKEHEAD_VM_LOADING
+            if (is_module(x[0]))
+                return throw_refused<TypeError>("vars() of a module is not supported by Snakehead yet"), Word();
+#endif
             return throw_text<TypeError>("vars() argument must have __dict__ attribute"), Word();
+        }
         const Word v = x[0];
         const int attrs = field_of(c, "<attrs>");
         dict<str, Word> d;

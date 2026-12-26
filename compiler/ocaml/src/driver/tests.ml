@@ -253,7 +253,7 @@ def _load():
             files[-1][2] = line[7:]
         elif line.startswith("whole "):
             files[-1][6] = line[6:]
-        elif line:
+        elif line and line != "go on":
             files[-1][3].append(line)
     for file in files:
         if file[1]:
@@ -286,7 +286,13 @@ def _run(module, line):
     return None
 
 
-for _path, _dir, _name, _tests, _module, _error, _why in _load():
+_files = _load()
+# (a file that raises when it is imported: pytest runs no test then)
+_errors = sum([1 for _file in _files if _file[5] is not None and not _file[6]])
+_stop = _errors > 0 and "go on" not in _plan
+for _path, _dir, _name, _tests, _module, _error, _why in _files:
+    if _stop and not _why and _error is None:
+        continue
     print(_path)
     if _why:
         _say("refused", _name + " (the file)", _why)
@@ -299,17 +305,22 @@ for _path, _dir, _name, _tests, _module, _error, _why in _load():
             sys.stdout.flush()
     sys.stdout.flush()
 _now("done")
+if _stop:
+    print(f"Interrupted: {_errors} error{'s' if _errors > 1 else ''} during collection, so no test ran (--continue-on-collection-errors: the other files' tests do)")
 print(f"{_count['ok']} passed, {_count['FAILED']} failed, {_count['refused']} refused")
 sys.stdout.flush()
+if _stop:
+    sys.exit(2)
 if _count["FAILED"] or _count["refused"]:
     sys.exit(1)
 |};
   Buffer.contents b
 
 (* The runner's plan: a test file's path, the directory of the compiled ones and its module, then its tests, each "run NAME",
-   "bound NAME" or "refused NAME WHY"; of one that cannot be run, no directory and "whole WHY" *)
-let plan files =
-  String.concat "" (List.map (fun (f, where) ->
+   "bound NAME" or "refused NAME WHY"; of one that cannot be run, no directory and "whole WHY". [go_on]: a line "go on", where the
+   tests run although a file raised at its import *)
+let plan ~go_on files =
+  (if go_on then "go on\n" else "") ^ String.concat "" (List.map (fun (f, where) ->
       let line s = s ^ "\n" in
       line ("file " ^ f.path)
       ^ match where with
