@@ -18,6 +18,9 @@ struct IteratorBase : Object {
     // (SPEC.md 5.2 A8; close_dropped_generators, close_suspended_generators). A generator that
     // closes overrides it with close_generator (and its gc_type's keep is keep_suspended).
     virtual inline void close_dropped() {}
+    // Whether it has a close() and a throw(), which `yield from` passes on: not a built-in iterator (iter(), map(), zip()...),
+    // which goes on where the generator that delegates to it is closed.
+    virtual inline bool closes() const { return true; }
 };
 
 inline constexpr int running_state = -2;
@@ -561,6 +564,8 @@ Target as_element(const E& v)
 template <class G, class Y>
 bool delegate(G* sub, Y& out)
 {
+    if (raised() && !sub->closes()) [[unlikely]]   // (thrown in, or closed: nothing to pass it to)
+        return false;
     if (raised_is<GeneratorExit>()) {
         BaseException* e = take_raised();
         const Unrooted held;   // (e is in no root while the subgenerator closes)

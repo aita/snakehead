@@ -722,6 +722,7 @@ SNAKEHEAD_INLINE bool truthy(const std::variant<T, std::monostate>& v)
 // while the list has one (so it sees appends), and stays at its end once it got there.
 template <class T>
 struct ListIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     list<T> xs;
@@ -750,6 +751,7 @@ const Descriptor ListIter<T>::descriptor = detail::runtime_descriptor<ListIter<T
 // where the index is no longer in the list (one that shrank).
 template <class T>
 struct ReversedIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     list<T> xs;
@@ -790,6 +792,7 @@ Iterator<T>* reversed_list(const list<T>& xs)
 // dict gains or loses a key between two steps.
 template <class View, class T>
 struct ViewIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     View view;
@@ -861,6 +864,7 @@ Iterator<std::pair<K, V>>* iter_view(const dict_items<K, V>& v)
 // them, with its RuntimeError when the dict's size changed between two steps.
 template <class View, class T>
 struct ReversedViewIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     View view;
@@ -950,6 +954,7 @@ SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
 // f is pending when next() gives false.
 template <class F, class R, class... S>
 struct MapIter final : Iterator<R> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
@@ -1027,6 +1032,7 @@ using py_tuple_t = typename PyTuple<T...>::type;
 // are dropped).
 template <class... S>
 struct ZipIter final : Iterator<detail::py_tuple_t<detail::source_t<S>...>> {
+    bool closes() const override { return false; }
     using R = detail::py_tuple_t<detail::source_t<S>...>;
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1083,6 +1089,7 @@ auto zip_iter(S... sources)
 // enumerate(source, start): (count, element) pairs, the count from start up by one.
 template <class S>
 struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
+    bool closes() const override { return false; }
     using T = detail::source_t<S>;
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1131,6 +1138,7 @@ auto enumerate_iter(S source, Int start)
 // elements that are true themselves.
 template <class F, class S>
 struct FilterIter final : Iterator<detail::source_t<S>> {
+    bool closes() const override { return false; }
     using T = detail::source_t<S>;
     static const GcType gc_type;
     static const Descriptor descriptor;
