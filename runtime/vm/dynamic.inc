@@ -6504,7 +6504,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         for (const Descriptor* k = c->descp; k != nullptr; k = k->base)
             if (snakehead::dyn::vars_unordered(n == 2 ? as_str(x[1]).view() : std::string_view(), k->name, more && k != c->descp))
                 known = false;
-        if (!known)
+        if (!known && !(n == 2 && as_str(x[1]).view() == "? "))   // ("? ": it does not show)
             return throw_text<TypeError>("vars() of a '" + short_name(c) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Word();
         if (c->closed && !c->slots && (c->set_slot >= 0 || c->has_vars_order)) {   // in the order they were first set
             Word out;

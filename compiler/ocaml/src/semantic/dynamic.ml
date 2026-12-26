@@ -1377,6 +1377,25 @@ let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it 
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
 let vars_name = "_dyn_vars_of"   (* vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict *)
+let vars_sorted_name = "_dyn_vars_to_sort"
+
+(* What sorted() is given alone, where it goes over the names of an object's attributes, or tuples that begin with them: their
+   order does not show, as no two are equal *)
+let vars_to_sort (a : A.expr) =
+  let named (x : A.expr) = match x.desc with
+    | A.Call (({ desc = A.Name n; _ } as f), xs, []) when n = vars_name -> Some { x with desc = A.Call ({ f with desc = A.Name vars_sorted_name }, xs, []) }
+    | _ -> None in
+  let over (x : A.expr) = match x.desc with
+    | A.Call (({ desc = A.Attribute (o, ("keys" | "items")); _ } as f), [], []) ->
+      Option.map (fun o -> { x with desc = A.Call ({ f with desc = (match f.desc with A.Attribute (_, n) -> A.Attribute (o, n) | d -> d) }, [], []) }) (named o)
+    | _ -> named x in
+  let calls (e : A.expr) = Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.NamedExpr _ -> true | _ -> false) e in
+  let rec first (e : A.expr) = match e.desc with A.Name k -> Some k | A.Tuple (x :: _) -> first x | _ -> None in
+  let one x (g : A.comprehension) = first x <> None && first x = first g.target && not (calls x) && not (List.exists calls g.ifs) in
+  match a.desc with
+  | A.GeneratorExp (x, [ g ]) when one x g -> Option.map (fun iter -> { a with desc = A.GeneratorExp (x, [ { g with iter } ]) }) (over g.iter)
+  | A.ListComp (x, [ g ]) when one x g -> Option.map (fun iter -> { a with desc = A.ListComp (x, [ { g with iter } ]) }) (over g.iter)
+  | _ -> over a
 let from_name = "<yield from>"
 let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
@@ -1469,12 +1488,15 @@ let union_aliases (body : A.stmt list) =
 let built_in_values ~std ~known (body : A.stmt list) =
   let bound = bound_names body in
   List.iter (fun n -> Hashtbl.replace bound n 1) known;
-  let used = ref 0 and binds = ref false and delegates = ref false and vars = ref false in
+  let used = ref 0 and binds = ref false and delegates = ref false and vars = ref false and sorts = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
     | A.Call (({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as f), a, k) when m = built_ins_module ->
       decr used;
+      let a = match n, a, k with
+        | "sorted_", [ x ], [] -> (match vars_to_sort x with Some x -> sorts := true; [ x ] | None -> a)
+        | _ -> a in
       { e with desc = A.Call ({ f with desc = A.Name (String.sub n 0 (String.length n - 1)) }, a, k) }
     (* super().m( *args) binds its arguments with the module's bind_ (Check.bound_super), which the call
        names in a keyword of its own *)
@@ -1499,7 +1521,7 @@ let built_in_values ~std ~known (body : A.stmt list) =
   (body,
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
    @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else [])
-   @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", [ alias "object_dict" (Some vars_name) ], 0)) ] else [])
+   @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", alias "object_dict" (Some vars_name) :: (if !sorts then [ alias "attributes_to_sort" (Some vars_sorted_name) ] else []), 0)) ] else [])
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)

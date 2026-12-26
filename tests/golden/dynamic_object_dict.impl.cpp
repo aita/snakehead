@@ -8,6 +8,8 @@
 // x.__dict__ and vars(x) held, read, written through, and updated from keywords.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -421,14 +423,23 @@ void C::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<C>, 0, nullptr,
+        &C_table_};
 
 void Bag::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, nullptr, false, 0,
+        &Bag::descriptor};
+const py::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
+        py::type_id("__main__", "Bag"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Bag>, 0, nullptr,
+        &Bag_table_};
 static const bool Bag_repr_registered_ =
         py::register_object_repr(&Bag::descriptor,
         [](Object* o) -> str { return static_cast<Bag*>(o)->repr_(); });

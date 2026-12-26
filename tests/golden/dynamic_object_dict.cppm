@@ -8,6 +8,8 @@
 // x.__dict__ and vars(x) held, read, written through, and updated from keywords.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -19,6 +21,9 @@ namespace snk::dynamic_object_dict {
 
 namespace py = snakehead;
 using py::Any, py::Object, py::dict, py::str;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "a\000b\000";
 
 }  // namespace snk::dynamic_object_dict
 
@@ -37,6 +42,26 @@ struct C : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// C's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType C_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member C_members_[] =
+        {{0, py::MemberKind::Field, 1038, &C_types_[0],
+        static_cast<std::uint32_t>(offsetof(C, a) - py::object_offset_of<C>), 0, 0, 0, 0, nullptr},
+        {2, py::MemberKind::Field, 1038, &C_types_[1],
+        static_cast<std::uint32_t>(offsetof(C, b) - py::object_offset_of<C>), 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t C_by_name_[] = {0, 1};
+inline constexpr py::MemberRef C_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable C_table_{reflect_pool_, C_members_, C_by_name_, 2, nullptr, nullptr,
+        nullptr, 0, C_vars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L16: class Bag:
 struct Bag : Object {
@@ -58,6 +83,16 @@ struct Bag : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Bag's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Bag_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Any c{};
 inline Any b{};

@@ -5990,7 +5990,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
             if (vars_unordered(names, d->name, more && d != x[0].type()))
                 known = false;
-        if (!known)
+        if (!known && names != "? ")   // ("? ": it does not show)
             return type_error(std::string("vars() of a '") + type_name(x[0]) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
         if (dict<str, Any> in_order; reflect::vars_status(x[0].object(), &in_order) == reflect::Status::ok) {
             for (auto [k, v] : in_order.items())

@@ -8,6 +8,8 @@
 // functools.cached_property in dynamic code.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_cached_property;
@@ -18,6 +20,9 @@ namespace snk::dynamic_cached_property {
 
 namespace py = snakehead;
 using py::Any, py::Object, py::list;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "x\000_snk_compute_v\000v\000";
 
 }  // namespace snk::dynamic_cached_property
 
@@ -40,6 +45,28 @@ struct A : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// A's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline Any A_prop_v_get_(const Object* o) {
+         return py::box(reinterpret_cast<A*>(reinterpret_cast<char*>(const_cast<Object*>(o)) -
+        py::object_offset_of<A>)->v()); }
+inline constexpr py::PropertyAccess A_prop_v_{&A_prop_v_get_, true};
+inline constexpr py::FieldType A_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member A_members_[] =
+        {{0, py::MemberKind::Field, 1038, &A_types_[0],
+        static_cast<std::uint32_t>(offsetof(A, x) - py::object_offset_of<A>), 0, 0, 0, 0, nullptr},
+        {2, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {17, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &A_prop_v_}};
+inline constexpr std::uint16_t A_by_name_[] = {1, 2, 0};
+inline constexpr py::MemberRef A_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable A_table_{reflect_pool_, A_members_, A_by_name_, 3, nullptr, nullptr,
+        nullptr, 0, A_vars_, 1, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Any snk_u_Zudyncls_AZd_n{};
 inline A* a{};

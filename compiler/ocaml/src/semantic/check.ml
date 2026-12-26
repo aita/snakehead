@@ -610,6 +610,9 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   (* what random.choice() is given in typed code (Dynamic.of_sequence): a list, or a list of the items of a str or a tuple *)
+  | A.Call ({ desc = A.Name "_vars_in_any_order"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_vars.py) *)
+    program_reflects := true;
+    dyn_vars ~any_order:true loc (to_any a.loc (check_expr fs a))
   | A.Call ({ desc = A.Name "<sequence>"; _ }, [ a ], []) ->
     let x = check_expr fs a in
     (match x.ty with
@@ -622,7 +625,10 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
     let x = to_any a.loc (check_expr fs a) in
-    if n = "vars" then dyn_vars loc x else dyn "builtin:bound?" TAny loc [ x ]
+    if n = "vars" then begin
+      if not (late_name ()) then program_reflects := true;
+      dyn_vars loc x
+    end else dyn "builtin:bound?" TAny loc [ x ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when List.exists (fun (_, i) -> i = n) Dynamic.items_names ->
     let t = fst (List.find (fun (_, i) -> i = n) Dynamic.items_names) in
     dyn_to loc ~target:(TList t) (dyn "builtin:list" TAny loc [ check_expr fs a ])
@@ -7347,9 +7353,9 @@ and as_text ?(as_repr = false) (x : expr) =
     | exception Syntax.Diag.Error _ -> to_any x.loc x
 
 (* vars(x) of dynamic code: with it, the classes whose attributes' order is not known (Dynamic.unordered), each
-   " " after it; at the prompt, where every class keeps a record of the order, "* " first *)
-and dyn_vars loc (x : expr) =
-  let unordered = List.sort compare (Hashtbl.fold (fun n () l -> n :: l) Dynamic.unordered (if !Class_consts.open_ended then [ "*" ] else [])) in
+   " " after it; at the prompt, where every class keeps a record of the order, "* " first; "? " where the order does not show *)
+and dyn_vars ?(any_order = false) loc (x : expr) =
+  let unordered = if any_order then [ "?" ] else List.sort compare (Hashtbl.fold (fun n () l -> n :: l) Dynamic.unordered (if !Class_consts.open_ended then [ "*" ] else [])) in
   dyn "builtin:vars" TAny loc (x :: if unordered = [] then [] else [ mk (Str (String.concat " " unordered ^ " ")) TStr loc ])
 
 (* vars(o), where a for loop iterates it at once ([vars_at] is its place): o's fields in the

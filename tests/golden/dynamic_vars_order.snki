@@ -32,6 +32,12 @@ class E(Exception): heap
   field code: Any
   field extra: Any
   def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
+class Few: heap
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+class More(Few): heap
+  field a: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+def names(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, KeyboardInterrupt; may allocate; escapes o
 def $init() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
 def $start() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
-cpp-interface deda5f29de88db506a58dffc5b816478
+cpp-interface e8ab4e1795f1248d9654f6d3ce5b8e51

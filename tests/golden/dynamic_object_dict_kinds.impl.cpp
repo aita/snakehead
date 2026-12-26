@@ -8,6 +8,8 @@
 // vars(x) of objects of several kinds, and of what has none.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -175,7 +177,11 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<P>, 0, nullptr,
+        &P_table_};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -184,7 +190,11 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<D>, 0, nullptr,
+        &D_table_};
 
 void A::trace_fields(py::Tracer& t) const
 {
@@ -193,7 +203,11 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
+        &A_table_};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -203,8 +217,9 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<B>, 1,
+        py::ancestors<A>, &B_table_};
 
 void SL::trace_fields(py::Tracer& t) const
 {
@@ -212,7 +227,11 @@ void SL::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(SL, "SL", "__main__");
+const py::GcType SL::gc_type{sizeof(SL), &py::trace_object<SL>, nullptr, false, 0, &SL::descriptor};
+const py::Descriptor SL::descriptor{"SL", nullptr, &SL::gc_type, "__main__",
+        py::type_id("__main__", "SL"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<SL>, 0, nullptr,
+        &SL_table_};
 
 void Child::trace_fields(py::Tracer& t) const
 {
@@ -223,7 +242,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, SL::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &SL::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<SL>};
+        py::type_id("__main__", "Child"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Child>, 1,
+        py::ancestors<SL>, &Child_table_};
 
 }  // namespace snk::dynamic_object_dict_kinds

@@ -18,6 +18,7 @@
 //         is stdlib/collections.py's.
 module;
 
+#include <cstddef>
 #include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -38,7 +39,7 @@ SNK_SMALL void DictBase::init_()
 
     // L20: self._snk_d = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(20);
-    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
+    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, &DictBase::fields_order_, 0) =
             py::stored<Any>(this, tmp_1);
 }
 
@@ -452,7 +453,8 @@ void DictBase::trace_fields(py::Tracer& t) const
 const py::GcType DictBase::gc_type{sizeof(DictBase), &py::trace_object<DictBase>, nullptr, false, 0,
         &DictBase::descriptor};
 const py::Descriptor DictBase::descriptor{"collections.DictBase", nullptr, &DictBase::gc_type,
-        "collections", py::type_id("collections", "DictBase"), py::Kind::Class, 0,
-        py::object_offset_of<DictBase>};
+        "collections", py::type_id("collections", "DictBase"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<DictBase>, 0, nullptr,
+        &DictBase_table_};
 
 }  // namespace snk::_dyn_collections
