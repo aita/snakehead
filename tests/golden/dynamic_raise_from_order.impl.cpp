@@ -45,7 +45,7 @@ void g(Any x, Any y)
     SNK_DEF("g", 17, void);
     SNK_ROOTS(x, y, (Any) part_raised, (Any) part_cause, (Any) tmp_1, (BaseException*) tmp_2,
             (Any) tmp_3, (BaseException*) tmp_4, (BaseException*) part_cause_result,
-            (str) print_arg0, (str) print_arg2, (str) print_text1);
+            (str) print_arg0, (str) print_arg2);
 
     SNK_TRY {
         // L19: raise f(x) from f(y)
@@ -68,9 +68,8 @@ void g(Any x, Any y)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         str print_arg2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(21);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(21);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(21);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(21);
+        py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 
@@ -79,7 +78,7 @@ void h(Any y)
 {
     SNK_DEF("h", 29, void);
     SNK_ROOTS(y, (E*) e_1, (Any) f_1, (Any) tmp_1, (BaseException*) tmp_2, (str) print_arg0,
-            (str) print_arg2, (str) print_text1);
+            (str) print_arg2);
 
     SNK_TRY {
         // L31: raise E("s") from f(y)
@@ -95,9 +94,8 @@ void h(Any y)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         str print_arg2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(33);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(33);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(33);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(33);
+        py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 
@@ -106,7 +104,7 @@ void k(Any y)
 {
     SNK_DEF("k", 36, void);
     SNK_ROOTS(y, (Any) part_cause, (E*) e_1, (Any) tmp_1, (BaseException*) tmp_2,
-            (E*) part_cause_result, (str) print_arg0, (str) print_arg2, (str) print_text1);
+            (E*) part_cause_result, (str) print_arg0, (str) print_arg2);
 
     SNK_TRY {
         // L38: raise E from f(y)
@@ -124,9 +122,8 @@ void k(Any y)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         str print_arg2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(40);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(40);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(40);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(40);
+        py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(40);
     } SNK_END_TRY
 }
 
@@ -135,8 +132,7 @@ void m(Any x)
 {
     SNK_DEF("m", 43, void);
     SNK_ROOTS(x, (Any) part_raised, (Any) tmp_1, (BaseException*) tmp_2, (E*) e_1,
-            (BaseException*) part_raised_result, (str) print_arg0, (str) print_arg2,
-            (str) print_text1);
+            (BaseException*) part_raised_result, (str) print_arg0, (str) print_arg2);
 
     SNK_TRY {
         // L45: raise f(x) from E
@@ -154,9 +150,8 @@ void m(Any x)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         str print_arg2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(47);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(47);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(47);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(47);
+        py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(47);
     } SNK_END_TRY
 }
 

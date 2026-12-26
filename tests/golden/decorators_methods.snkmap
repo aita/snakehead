@@ -164,25 +164,25 @@ f 467 473 32 note
 502 114 print(c.fact(3))
 504 115 c.say()
 506 116 print(c, str(c))
-512 117 print(B().go())
-515 118 print(C(1).add(y=1, x=2))
-f 477 517 110 main
-519 52 @times(3)
-f 520 524 52 <lambda>
-526 58 @times(2)
-f 527 531 58 <lambda>
-533 63 @note("ab")
-f 534 541 63 <lambda>
-543 67 @times(1)
-f 544 548 67 <lambda>
-550 71 @note(None)
-f 551 555 71 <lambda>
-558 3 from abc import ABC, abstractmethod
-562 52 @times(3)
-563 58 @times(2)
-564 63 @note("ab")
-567 67 @times(1)
-569 71 @note(None)
-572 121 main()
-f 559 573 1 <module>
-577 3 from abc import ABC, abstractmethod
+511 117 print(B().go())
+514 118 print(C(1).add(y=1, x=2))
+f 477 516 110 main
+518 52 @times(3)
+f 519 523 52 <lambda>
+525 58 @times(2)
+f 526 530 58 <lambda>
+532 63 @note("ab")
+f 533 540 63 <lambda>
+542 67 @times(1)
+f 543 547 67 <lambda>
+549 71 @note(None)
+f 550 554 71 <lambda>
+557 3 from abc import ABC, abstractmethod
+561 52 @times(3)
+562 58 @times(2)
+563 63 @note("ab")
+566 67 @times(1)
+568 71 @note(None)
+571 121 main()
+f 558 572 1 <module>
+576 3 from abc import ABC, abstractmethod

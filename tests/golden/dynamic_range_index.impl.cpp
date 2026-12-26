@@ -65,19 +65,16 @@ void snk_h_top()
 
             dynamic_range_index::snk_h_set_x = true;
             // L14: print(index(range(1, 5), x), range(1, 5).count(x))
-            // L14: print(index(range(1, 5), x), range(1, 5).count(x))
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(5))});
                     SNK_KEEP(tmp_1); SNK_CHECK(14);
             Any x_1 = dynamic_range_index::x;  SNK_KEEP(x_1);
             Any held14 = dynamic_range_index::index(tmp_1, x_1);  SNK_KEEP(held14); SNK_CHECK(14);
-            // L14: print(index(range(1, 5), x), range(1, 5).count(x))
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(5))});
                     SNK_DROP(tmp_1, x_1); SNK_CHECK(14);
             Any x_2 = dynamic_range_index::x;
             Any held14_2 = py::dyn::callmethod(site_count_1, tmp_2, {x_2});
                     SNK_KEEP(held14_2); SNK_CHECK(14);
-            py::print_with(" ", " ", held14);  SNK_DROP(held14); SNK_CHECK(14);
-            py::print_with(" ", "\n", held14_2);  SNK_DROP(held14_2); SNK_CHECK(14);
+            py::print_in_turn(held14, held14_2);  SNK_DROP(held14, held14_2); SNK_CHECK(14);
         }
     }
     {

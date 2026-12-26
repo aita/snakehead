@@ -100,16 +100,14 @@ void s_closure_4::operator()()
 {
     SNK_DEF("s", 12, void);
 
-    py::dyn::run(py::dyn::Op(45), "", {xs->value, py::box(Int(1)), Any(), Any(), x});
-            SNK_CHECK_GC(12);
+    py::dyn::setslice(xs->value, py::box(Int(1)), Any(), Any(), x);  SNK_CHECK_GC(12);
 }
 
 void s2_closure_5::operator()()
 {
     SNK_DEF("s2", 14, void);
 
-    py::dyn::run(py::dyn::Op(45), "", {xs->value, Any(), Any(), py::box(Int(2)), x});
-            SNK_CHECK_GC(14);
+    py::dyn::setslice(xs->value, Any(), Any(), py::box(Int(2)), x);  SNK_CHECK_GC(14);
 }
 
 void u_closure_6::operator()()

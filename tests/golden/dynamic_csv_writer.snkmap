@@ -4006,12 +4006,12 @@ f 217 221 9 _genexpr_9_69
 287 9 w.writerows([[1, 2], ("x", "y z")]); w.writerow(range(3)); w.writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
 323 11 b = io.StringIO(); w = csv.DictWriter(b, fieldnames=["a", "b"], extrasaction="ignore"); w.writeheader(); w.writerow({"a": 1, "b": None}); w.writerows([{"a": 2, "b": "x", "c": 0}]); print(repr(b.getvalue()))
 361 13 print(rd("a,b\n1,2\n"), rd("x\n"))
-367 14 try: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
-l 368 386
-388 15 except ValueError as e: print(e)
-l 387 390
-393 16 b = io.StringIO(); w = csv.writer(b, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n"); w.writerows([[1, "a", 2.5, None, True]]); print(repr(b.getvalue()))
-423 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
-443 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
-f 225 461 1 <module>
-465 3 import csv, io
+366 14 try: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
+l 367 385
+387 15 except ValueError as e: print(e)
+l 386 389
+392 16 b = io.StringIO(); w = csv.writer(b, quoting=csv.QUOTE_NONNUMERIC, lineterminator="\n"); w.writerows([[1, "a", 2.5, None, True]]); print(repr(b.getvalue()))
+422 17 r = csv.DictReader(["a,b", "", "1", "1,2,3,4"], restkey="more"); print(r.fieldnames, list(r), r.line_num)
+440 18 print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";", restval=0)))
+f 225 458 1 <module>
+462 3 import csv, io

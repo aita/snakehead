@@ -42,21 +42,17 @@ constexpr const char* snk_file_ = "dyn_compressed_files.py";
 // L13: def attempt(what, call):
 void attempt(Any what, Any call)
 {
-    SNK_DEF("attempt", 13, void);
-    SNK_ROOTS(what, call, (Any) held15, (Any) held15_2, (str) print_arg1, (str) print_text0);
+    SNK_DEF("attempt", 13, void);  SNK_ROOTS(what, call, (Any) held15, (str) print_arg1);
 
     SNK_TRY {
         // L15: print(what, call())
-        Any held15 = what;  SNK_KEEP(held15);
-        Any held15_2 = py::dyn::call(call, {});  SNK_KEEP(held15_2); SNK_CHECK_GC(15);
-        py::print_with(" ", " ", held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
-        py::print_with(" ", "\n", held15_2);  SNK_DROP(held15_2); SNK_CHECK_GC(15);
+        Any held15 = py::dyn::call(call, {});  SNK_KEEP(held15); SNK_CHECK_GC(15);
+        py::print_in_turn(what, held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (ValueError, OSError), e) {
         // L17: print(what, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
-        py::print(print_text0, print_arg1, py::text_of_exception(e));
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(17);
+        py::print(what, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -300,7 +296,6 @@ void main()
             py::dyn::callmethod(site_seek_3, tmp_20, {py::box(Int(0))});  SNK_CHECK(28);
             // L29: print(mode, bz2.open(files[0], mode).read())
             Any held29 = mode;  SNK_KEEP(held29);
-            // L29: print(mode, bz2.open(files[0], mode).read())
             Any tmp_21 = py::dyn::getitem(files, py::box(Int(0)));  SNK_KEEP(tmp_21); SNK_CHECK(29);
             Any tmp_22 = py::dyn::run(py::dyn::Op(49), "fspath", {tmp_21});
                     SNK_KEEP(tmp_22); SNK_CHECK(29);
@@ -326,8 +321,7 @@ void main()
                     SNK_KEEP(held29_2);
                     SNK_DROP(filename, open_3, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
                     SNK_CHECK(29);
-            py::print_with(" ", " ", held29);  SNK_DROP(held29); SNK_CHECK(29);
-            py::print_with(" ", "\n", held29_2);  SNK_DROP(held29_2); SNK_CHECK(29);
+            py::print_in_turn(held29, held29_2);  SNK_DROP(held29, held29_2); SNK_CHECK(29);
         }
     }
 

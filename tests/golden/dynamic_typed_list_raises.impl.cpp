@@ -98,13 +98,13 @@ void go(Any a, Int k)
             // L19: a[1:3] = g()
             Any snk_u = py::dyn::from_iterator(py::make<dynamic_typed_list_raises::g>());
                     SNK_KEEP(snk_u); SNK_GC();
-            py::dyn::run(py::dyn::Op(45), "", {a, py::box(Int(1)), py::box(Int(3)), Any(), snk_u});
+            py::dyn::setslice(a, py::box(Int(1)), py::box(Int(3)), Any(), snk_u);
                     SNK_DROP(snk_u); SNK_CHECK_GC(19);
         } else if (k == 1) {
             // L21: a[::2] = g()
             Any snk_u_1 = py::dyn::from_iterator(py::make<dynamic_typed_list_raises::g>());
                     SNK_KEEP(snk_u_1); SNK_GC();
-            py::dyn::run(py::dyn::Op(45), "", {a, Any(), Any(), py::box(Int(2)), snk_u_1});
+            py::dyn::setslice(a, Any(), Any(), py::box(Int(2)), snk_u_1);
                     SNK_DROP(snk_u_1); SNK_CHECK_GC(21);
         } else if (k == 5) {
             py::dyn::callmethod(site_insert_1, a, {py::box(Int(0)), py::box(Int(1))});

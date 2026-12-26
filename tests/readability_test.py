@@ -29,8 +29,8 @@ GOLDEN = ROOT / "tests" / "golden"
 
 # about these shares or more, in percent: of the typed code, and of the files with operations of dynamic code
 # (py::dyn::), each of which is a call with boxes around it. Apart, so that new programs of the one kind do not move the other's.
-WINDOWS = {"typed": 46.7, "dynamic": 23.9}
-LONG_LINES = 21.7   # about so many of 100,000 lines, or fewer
+WINDOWS = {"typed": 46.8, "dynamic": 25.3}
+LONG_LINES = 21.5   # about so many of 100,000 lines, or fewer
 # how far a share may move without a word, either way: a new test program changes them a little
 SLACK_WINDOWS, SLACK_LINES = 0.5, 3.0
 

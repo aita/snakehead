@@ -354,8 +354,7 @@ void snk_h_top()
             SNK_KEEP(held29); SNK_CHECK_GC(29);
     Any held29_2 = py::dyn::callmethod(site_send_1, dynamic_yield_from_mixed::g, {py::box(Int(5))});
             SNK_KEEP(held29_2); SNK_CHECK_GC(29);
-    py::print_with(" ", " ", held29);  SNK_CHECK_GC(29);
-    py::print_with(" ", "\n", held29_2);  SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2);  SNK_CHECK_GC(29);
     py::dyn::callmethod(site_close_1, dynamic_yield_from_mixed::g, {});  SNK_CHECK(30);
     py::print("after");  SNK_GC();
     // L32: for x in W([1, 2]):

@@ -1821,6 +1821,7 @@ struct NativeBound : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any self, name;
+    enum Quick : std::uint8_t { ByName, Append, Pop, Insert } quick = ByName;   // of a list: what loops call by a name of their own
     void trace_fields(Tracer& t) const { trace(t, self); trace(t, name); }
 };
 const GcType NativeBound::gc_type = heap_type<NativeBound>();
@@ -1828,6 +1829,17 @@ const Descriptor NativeBound::descriptor = detail::runtime_descriptor<NativeBoun
 
 bool is_native_bound(const Any& a) { return a.type() == &NativeBound::descriptor; }
 NativeBound* native_bound(const Any& a) { return static_cast<NativeBound*>(a.object()); }
+Any native_bound_to(const Any& self, const Any& name)
+{
+    NativeBound* const b = make<NativeBound>();
+    b->self = stored_new(b, self);
+    b->name = stored_new(b, name);
+    if (self.type() == list_desc()) {
+        const std::string_view n = str_of(name).view();
+        b->quick = n == "append" ? NativeBound::Append : n == "pop" ? NativeBound::Pop : n == "insert" ? NativeBound::Insert : NativeBound::ByName;
+    }
+    return Any::of_object(&NativeBound::descriptor, b);
+}
 
 // a method of an object: what o.m gives (CPython's bound method)
 struct BoundObj : Object {
@@ -2426,10 +2438,7 @@ void missing_self(const Descriptor* t, std::string_view name)
 
 Any native_bound_of(const Any& self, std::string_view name)
 {
-    NativeBound* b = make<NativeBound>();
-    b->self = stored_new(b, self);
-    b->name = stored_new(b, of_str(str(name)));
-    return Any::of_object(&NativeBound::descriptor, b);
+    return native_bound_to(self, of_str(str(name)));
 }
 
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
@@ -3579,6 +3588,8 @@ Any new_iter(const list<Any>& items) { return seq_iter(list_any(items)); }
 
 // the next value of an iterator: false at its end, or with an exception pending (a generator's)
 bool next_of(const Any& it, Any& out) { return dyn_iter(it)->next(out); }
+// Whether a list can hold what the iterator still gives, as far as that is known: false, with the error pending (range_fits)
+bool left_fits(const Any& it) { return it.type() != &RangeIter::descriptor || range_fits(static_cast<const RangeIter*>(dyn_iter(it))->left); }
 
 std::int64_t length(const Any& a);
 
@@ -3904,11 +3915,15 @@ list<Any> values_of(const Any& v, const char* no_items)   // (no_items: not_iter
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         const std::uint64_t n = range_len(r);
+        if (!range_fits(n))
+            return out;
         if (n <= 4096)
             out.object()->items.reserve(static_cast<std::size_t>(n));
         for (std::uint64_t i = 0; i < n; i++)
             out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
+        if (!left_fits(v))
+            return out;
         for (Any x; next_of(v, x);)
             out.append(x);
     } else if (has_method(v, "__iter__"_site) || has_method(v, "__getitem__"_site)) {
@@ -4831,6 +4846,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         if (name == "extend" && n == 1 && args[0].kind() != Kind::Str && !is_set(args[0]) && !is_dict(args[0]) && view_kind(args[0]) < 0) {
             const FieldList* const f = field_list(self);
             const Any it = make_iter(args[0]);   // each value appended as it comes
+            if (raised() || !left_fits(it))
+                return Any();
             for (Any x; !raised() && next_of(it, x);)
                 if (const Any made = item_for(self, x); !raised())
                     f->kind->append(f->of, made);
@@ -4931,6 +4948,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             return Any();
         }
         const Any it = make_iter(args[0]);   // any iterable: each value appended as it comes
+        if (raised() || !left_fits(it))
+            return Any();
         for (Any x; !raised() && next_of(it, x);)
             l.append(x);
         return Any();
@@ -6000,6 +6019,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         return Any::of_int(h);
     }
+    if (is("method_held"))   // (dynamic.hpp's, where the place has no Site)
+        return has_table(x[0]) || x[0].kind() == Kind::Type ? run(Op::GetAttr, str_of(x[1]).view(), {x[0]}) : native_bound_to(x[0], x[1]);
     if (is("tuple_of"))   // a list that nothing else has, made a tuple
         return is_list(x[0]) ? tuple_any(list_of(x[0])) : tuple_any(values_of(x[0]));
     if (is("list") || is("tuple")) {
@@ -7935,6 +7956,13 @@ Any getattr_of(const Site& s, Any o)
     return getattr_by_answer(s, o);
 }
 
+Any method_held_of(const Site& s, Any o)
+{
+    if (has_table(o) || o.kind() == Kind::Type)
+        return getattr_of(s, o);
+    return native_bound_to(o, of_str(str::of_literal(s.name, s.size)));
+}
+
 void setattr_of(const Site& s, Any o, Any v)
 {
     const Answer* const a = answer_of(s, o);
@@ -7976,6 +8004,8 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
             // (each value as it comes, and a safe point after it: what is held is here)
             set_dynamic_repr(repr_dynamic);
             dyn_dict_hook = str_dict;
+            if (o.type() == list_desc() && !left_fits(it))
+                return settled(Any());
             for (Any v; next_of(it, v);) {
                 if (o.type() == list_desc())
                     list_of(o).append(v);
@@ -8004,8 +8034,40 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 }
 
 namespace {
+// append(x), pop(), pop(i) and insert(i, x) of a list, held as values: false where the general call decides
+bool quick_call(const NativeBound* b, const Any* args, std::size_t n, Any& out)
+{
+    const list<Any> l = list_of(b->self);
+    switch (b->quick) {
+    case NativeBound::Append:
+        if (n != 1)
+            return false;
+        l.append(args[0]);
+        return true;
+    case NativeBound::Pop: {
+        if (n > 1 || (n == 1 && !two_small(args[0], args[0])))
+            return false;
+        const std::int64_t size = l.size().value(), i = n == 0 ? size - 1 : args[0].int_value().value();
+        if (i < 0 || i >= size)
+            return false;
+        out = l.pop(Int(i));
+        return true;
+    }
+    case NativeBound::Insert:
+        if (n != 2 || !two_small(args[0], args[0]))
+            return false;
+        l.insert(args[0].int_value(), args[1]);
+        return true;
+    default: return false;
+    }
+}
 [[gnu::noinline]] Any call_other(Any f, std::initializer_list<Any> args)
 {
+    if (is_native_bound(f) && native_bound(f)->quick != NativeBound::ByName)
+        if (Any out; quick_call(native_bound(f), args.begin(), args.size(), out)) {
+            settle();
+            return out;
+        }
     if (const Answer* const m = answer_of("__call__"_site, f); m->plain && args.size() == m->nparams)
         return m->call(f.object_unchecked(), args.begin());
     Spec spec;
@@ -8165,20 +8227,42 @@ Any greater(Any a, Any b)
     return run(Op::Builtin, "max", {a, b});
 }
 
-// x[from:to] of a list or a tuple by plain bounds; false: any other slice
+// The bounds and the step of a slice (x[1], x[2], x[3]) where each is None or a small int; false: another, or a step of 0
+struct PlainBounds {
+    Bound from = nullptr, to = nullptr;
+    Int step = 1;
+    bool read(const Any* x)
+    {
+        for (int i = 1; i <= 3; i++)
+            if (!x[i].is_none() && !two_small(x[i], x[i]))
+                return false;
+        if (!x[1].is_none())
+            from = Bound(x[1].int_value());
+        if (!x[2].is_none())
+            to = Bound(x[2].int_value());
+        if (!x[3].is_none())
+            step = x[3].int_value();
+        return step.value() != 0;
+    }
+};
+// x[from:to:step] of a list or a tuple by plain bounds; false: any other slice
 bool plain_slice(const Any* x, Any& out)
 {
     const bool of_list = x[0].type() == list_desc();
-    if (!x[3].is_none() || !(of_list || x[0].type() == &tuple_type))
+    PlainBounds at;
+    if (!(of_list || x[0].type() == &tuple_type) || !at.read(x))
         return false;
-    Bound at[2] = {nullptr, nullptr};
-    for (int i = 0; i < 2; i++)
-        if (two_small(x[1 + i], x[1 + i]))
-            at[i] = Bound(x[1 + i].int_value());
-        else if (!x[1 + i].is_none())
-            return false;
-    const list<Any> l = list_of(x[0]).slice(at[0], at[1], Int(1));
+    const list<Any> l = list_of(x[0]).slice(at.from, at.to, at.step);
     out = of_list ? list_any(l) : tuple_any(l);
+    return true;
+}
+// x[from:to:step] = v, both lists; false: any other
+bool plain_set_slice(const Any* x)
+{
+    PlainBounds at;
+    if (x[0].type() != list_desc() || x[4].type() != list_desc() || !at.read(x))
+        return false;
+    list_of(x[0]).set_slice(at.from, at.to, at.step, list_of(x[4]));
     return true;
 }
 
@@ -8197,7 +8281,8 @@ bool drained(std::string_view name, const Any& it, Any& out)
     shadow::root<0>(roots, it);
     out = set ? set_any(new_set()) : list_any(list<Any>());
     shadow::root<1>(roots, out);
-    for (Any x; next_of(it, x);) {
+    const bool fits = set || left_fits(it);
+    for (Any x; fits && next_of(it, x);) {
         if (set)
             set_add(set_obj(out), x);
         else
@@ -8238,9 +8323,21 @@ Any run(Op op, std::string_view name, std::initializer_list<Any> args)
     if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
         || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
         return walked(op, name, args);
-    if (Any r; op == Op::GetSlice && plain_slice(args.begin(), r))
-        return settled(r);
     return settled(eval(op, name, args));
+}
+Any getslice(Any o, Any from, Any to, Any step)
+{
+    const Any x[4] = {o, from, to, step};
+    if (Any r; plain_slice(x, r)) [[likely]]
+        return settled(r);
+    return run(Op::GetSlice, "", {o, from, to, step});
+}
+void setslice(Any o, Any from, Any to, Any step, Any v)
+{
+    const Any x[5] = {o, from, to, step, v};
+    if (plain_set_slice(x)) [[likely]]
+        return settle();
+    (void)run(Op::SetSlice, "", {o, from, to, step, v});
 }
 
 bool as_bool(const Any& a) { return a.kind() == Kind::Bool ? a.bool_value() : truth_value(a); }

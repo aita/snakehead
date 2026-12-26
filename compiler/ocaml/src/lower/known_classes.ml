@@ -101,6 +101,8 @@ let call (o : C.expr) name (args : C.expr list) (general : C.expr) =
   if String.starts_with ~prefix:"__" name then general
   else choose ~plainly:true o name general (fun c ->
       match own_method c name with
+      (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
+      | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
       | Some me when plain (List.length args) me && own_field c name = None && not (own_attr c name)
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)

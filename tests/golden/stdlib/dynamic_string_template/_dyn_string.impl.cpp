@@ -126,7 +126,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
             tmp_12 = py::dyn::lt(j, py::box(Int(0)));  SNK_LEAVE_PASS();
             if (tmp_12) {
                 // L36: yield t[i:], None, True
-                tmp_13 = py::dyn::run(py::dyn::Op(44), "", {t, i, Any(), Any()});  SNK_LEAVE_PASS();
+                tmp_13 = py::dyn::getslice(t, i, Any(), Any());  SNK_LEAVE_PASS();
                 out = py::box(std::tuple<Any, Any, Any>{tmp_13, Any(), py::box(true)});
                         SNK_KEEP(out);
                 state = 1;
@@ -143,7 +143,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
             tmp_14 = py::dyn::gt(j, i);  SNK_LEAVE_PASS();
             if (tmp_14) {
                 // L39: yield t[i:j], None, True
-                tmp_15 = py::dyn::run(py::dyn::Op(44), "", {t, i, j, Any()});  SNK_LEAVE_PASS();
+                tmp_15 = py::dyn::getslice(t, i, j, Any());  SNK_LEAVE_PASS();
                 out = py::box(std::tuple<Any, Any, Any>{tmp_15, Any(), py::box(true)});
                         SNK_KEEP(out);
                 state = 2;
@@ -159,7 +159,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
             //          i = k + 1
             //          continue
             tmp_17 = py::dyn::add(k, py::box(Int(1)));  SNK_LEAVE_PASS();
-            tmp_18 = py::dyn::run(py::dyn::Op(44), "", {t, k, tmp_17, Any()});  SNK_LEAVE_PASS();
+            tmp_18 = py::dyn::getslice(t, k, tmp_17, Any());  SNK_LEAVE_PASS();
             tmp_19 = py::dyn::eq(tmp_18, py::box(str("$")));  SNK_LEAVE_PASS();
             if (tmp_19) {
                 // L42: yield "$", None, True
@@ -176,7 +176,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
             }
             // L45: braced = t[k:k + 1] == "{"
             tmp_21 = py::dyn::add(k, py::box(Int(1)));  SNK_LEAVE_PASS();
-            tmp_22 = py::dyn::run(py::dyn::Op(44), "", {t, k, tmp_21, Any()});  SNK_LEAVE_PASS();
+            tmp_22 = py::dyn::getslice(t, k, tmp_21, Any());  SNK_LEAVE_PASS();
             tmp_23 = py::dyn::eq(tmp_22, py::box(str("{")));  SNK_LEAVE_PASS();
             braced = py::box(tmp_23);
             // L46: if braced:
@@ -229,8 +229,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
                 and_3 = tmp_34;
                 if (and_3) {
                     tmp_35 = py::dyn::add(k, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    tmp_36 = py::dyn::run(py::dyn::Op(44), "", {t, k, tmp_35, Any()});
-                            SNK_LEAVE_PASS();
+                    tmp_36 = py::dyn::getslice(t, k, tmp_35, Any());  SNK_LEAVE_PASS();
                     tmp_37 = py::dyn::ne(tmp_36, py::box(str("}")));  SNK_LEAVE_PASS();
                     and_3 = tmp_37;
                 }
@@ -251,7 +250,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
                 continue;
             }
             // L56: name = t[first:k]
-            tmp_40 = py::dyn::run(py::dyn::Op(44), "", {t, first, k, Any()});  SNK_LEAVE_PASS();
+            tmp_40 = py::dyn::getslice(t, first, k, Any());  SNK_LEAVE_PASS();
             name = tmp_40;
             // L57: if braced:
             //          k += 1
@@ -262,7 +261,7 @@ bool Template_Zupieces::snk_h_step(Any& out)
                 k = tmp_42;
             }
             // L59: yield t[j:k], name, True
-            tmp_43 = py::dyn::run(py::dyn::Op(44), "", {t, j, k, Any()});  SNK_LEAVE_PASS();
+            tmp_43 = py::dyn::getslice(t, j, k, Any());  SNK_LEAVE_PASS();
             out = py::box(std::tuple<Any, Any, Any>{tmp_43, name, py::box(true)});  SNK_KEEP(out);
             state = 5;
             return true;
@@ -329,11 +328,11 @@ void Template::_invalid(Any i)
     SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 63);
             SNK_ROOTS_IN(py::ctx(), this, i, lines, colno, lineno, (Any) tmp_1, (Any) snk_u,
                     (Any) tmp_3, (str) tmp_4);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
-            {py::get_field(this, &Template::template_, &Template::fields_set_, 0, "template"),
-            Any(), i, Any()});  SNK_KEEP(tmp_1); SNK_CHECK(63);
+    Any tmp_1 =
+            py::dyn::getslice(py::get_field(this, &Template::template_, &Template::fields_set_, 0,
+            "template"), Any(), i, Any());  SNK_KEEP(tmp_1); SNK_CHECK(63);
     lines = py::dyn::run(py::dyn::Op(36), "splitlines/keepends", {tmp_1, py::box(true)});
-            SNK_KEEP(lines); SNK_CHECK(63);
+            SNK_KEEP(lines); SNK_DROP(tmp_1); SNK_CHECK(63);
     // L64: if not lines:
     //          colno = 1
     //          lineno = 1
@@ -347,7 +346,7 @@ void Template::_invalid(Any i)
     } else {
         // L68: colno = i - len("".join(lines[:-1]))
         Any snk_u = py::box(str(""));  SNK_KEEP(snk_u);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {lines, Any(), py::box(Int(-1)), Any()});
+        Any tmp_3 = py::dyn::getslice(lines, Any(), py::box(Int(-1)), Any());
                 SNK_KEEP(tmp_3); SNK_CHECK(68);
         str tmp_4 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u, {tmp_3}));
                 SNK_KEEP(tmp_4); SNK_DROP(snk_u, tmp_3); SNK_CHECK(68);
@@ -357,7 +356,7 @@ void Template::_invalid(Any i)
         Int tmp_5 = py::dyn::len(lines);  SNK_CHECK(69);
         lineno = py::box(tmp_5);  SNK_KEEP(lineno);
     }
-            SNK_DROP(i, lines, tmp_1);
+            SNK_DROP(i, lines);
     // L70: raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
     Any tmp_6 = py::dyn::mod(py::box(str("Invalid placeholder in string: line %d, col %d")),
             py::box(std::pair<Any, Any>{lineno, colno}));  SNK_DROP(colno, lineno); SNK_CHECK(70);

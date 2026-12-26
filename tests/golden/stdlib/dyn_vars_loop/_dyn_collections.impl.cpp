@@ -172,17 +172,16 @@ bool DictBase::eq_(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_held_1{"_held"};
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u, (DictBase*) tmp_1);
     if (py::any_is_object<DictBase>(other)) {
         // L51: return self._d == other._held()
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 51);
         Any snk_u = py::get_field(this, &DictBase::_d, &DictBase::fields_set_, 0, "_d");
                 SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::is_a_plainly<DictBase>(other) ? py::dyn::as_a<DictBase>(other)->_held()
-                : py::dyn::callmethod(site_held_1, other, {});  SNK_CHECK(51);
-        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(51);
+        DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);
+                SNK_KEEP(tmp_1); SNK_CHECK(51);
+        Any _held_1 = tmp_1->_held();  SNK_DROP(tmp_1); SNK_CHECK(51);
+        bool tmp_2 = py::dyn::eq(snk_u, _held_1);  SNK_DROP(snk_u); SNK_CHECK(51);
         return tmp_2;
     }
     // L52: if isinstance(other, dict):
@@ -288,8 +287,7 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-            SNK_ROOTS_IN(py::ctx(), this, key, (Any) default_, (Any) attribute_of_3);
+            SNK_ROOTS_IN(py::ctx(), this, key, _dyn_default, (Any) default_, (Any) attribute_of_3);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
     // L72: if default:
@@ -298,18 +296,18 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     if (tmp_1) {
         // L73: return self._d.pop(key, default[0])
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 73);
-        Any attribute_of_3 = py::dyn::getattr(site_pop_1,
-                py::get_field(this, &DictBase::_d, &DictBase::fields_set_, 0, "_d"));
-                SNK_KEEP(attribute_of_3); SNK_CHECK(73);
+        Any attribute_of_3 = py::dyn::run(py::dyn::Op(49), "method_held",
+                {py::get_field(this, &DictBase::_d, &DictBase::fields_set_, 0, "_d"),
+                py::box(str("pop"))});  SNK_KEEP(attribute_of_3); SNK_CHECK(73);
         Any tmp_2 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_CHECK(73);
         Any attribute_value_3 = py::dyn::call(attribute_of_3, {key, tmp_2});
                 SNK_DROP(attribute_of_3); SNK_CHECK(73);
         return attribute_value_3;
     }
-            SNK_DROP(default_);
+            SNK_DROP(_dyn_default, default_);
     // L74: return self._d.pop(key)
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 74);
-    Any tmp_3 = py::dyn::callmethod(site_pop_2,
+    Any tmp_3 = py::dyn::callmethod(site_pop_1,
             py::get_field(this, &DictBase::_d, &DictBase::fields_set_, 0, "_d"), {key});
             SNK_CHECK(74);
     return tmp_3;
@@ -387,19 +385,18 @@ void _fill(Any d, Any other)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_update_1{"update"};
-    static constinit const py::dyn::Site site_held_1{"_held"};
-    static constinit const py::dyn::Site site_update_2{"update"};
-            SNK_ROOTS_IN(py::ctx(), d, other, (Any) attribute_of_2);
+            SNK_ROOTS_IN(py::ctx(), d, other, (Any) attribute_of_2, (DictBase*) tmp_1);
     if (py::any_is_object<DictBase>(other)) {
         // L92: d.update(other._held())
-        Any attribute_of_2 = py::dyn::getattr(site_update_1, d);
-                SNK_KEEP(attribute_of_2); SNK_CHECK(92);
+        Any attribute_of_2 = py::dyn::run(py::dyn::Op(49), "method_held",
+                {d, py::box(str("update"))});  SNK_KEEP(attribute_of_2); SNK_CHECK(92);
         // L92: d.update(other._held())
-        Any tmp_1 = py::dyn::is_a_plainly<DictBase>(other) ? py::dyn::as_a<DictBase>(other)->_held()
-                : py::dyn::callmethod(site_held_1, other, {});  SNK_CHECK(92);
-        Any attribute_value_2 = py::dyn::call(attribute_of_2, {tmp_1});  SNK_CHECK(92);
+        DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);
+                SNK_KEEP(tmp_1); SNK_CHECK(92);
+        Any _held_1 = tmp_1->_held();  SNK_DROP(tmp_1); SNK_CHECK(92);
+        Any attribute_value_2 = py::dyn::call(attribute_of_2, {_held_1});  SNK_CHECK(92);
     } else {
-        py::dyn::callmethod(site_update_2, d, {other});  SNK_CHECK(94);
+        py::dyn::callmethod(site_update_1, d, {other});  SNK_CHECK(94);
     }
 }
 

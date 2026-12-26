@@ -60,12 +60,8 @@ void snk_h_top()
     double held5_7 = ::snk::math::dist(py::iter_list(list<double>{0.0, 0.0}),
             py::iter_list(list<double>{3.0, 4.0}));  SNK_CHECK_GC(5);
     double held5_8 = ::snk::math::fsum(py::iter_list(list<double>{.1} * 10));  SNK_CHECK_GC(5);
-    py::print_with(" ", " ", held5);  SNK_DROP(held5); SNK_CHECK_GC(5);
-    py::print_with(" ", " ", held5_2);  SNK_DROP(held5_2); SNK_CHECK_GC(5);
-    py::print_with(" ", " ", held5_3);  SNK_DROP(held5_3); SNK_CHECK_GC(5);
-    py::print_with(" ", " ", held5_4);  SNK_DROP(held5_4); SNK_CHECK_GC(5);
-    py::print_with(" ", "\n", held5_5, held5_6, held5_7, held5_8);
-            SNK_DROP(held5_5); SNK_CHECK_GC(5);
+    py::print_in_turn(held5, held5_2, held5_3, held5_4, held5_5, held5_6, held5_7, held5_8);
+            SNK_DROP(held5_2, held5_3, held5_4, held5_5, held5); SNK_CHECK_GC(5);
 }
 
 // The module's initialisation (dynamic_math_prod.py's top): it runs once, at the first import of

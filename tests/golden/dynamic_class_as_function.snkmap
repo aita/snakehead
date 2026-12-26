@@ -28,9 +28,9 @@ c 103 140 18 gen
 f 167 176 24 <lambda>
 f 179 188 24 <lambda>
 191 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
-239 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
-g 268
-269 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
-278 25 print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
-f 192 306 1 <module>
-310 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
+232 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
+g 257
+258 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
+265 25 print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
+f 192 291 1 <module>
+295 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)

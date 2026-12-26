@@ -10,12 +10,12 @@ l 36 39
 40 7 try:
 f 26 41 6 index
 44 13 for x in (3, 9, 2**70, True, 2.0, 7.5, "a", None):
-69 14 print(index(range(1, 5), x), range(1, 5).count(x))
-83 15 for k in (2**70, -(2**70)):
-97 16 try:
-99 17 print(range(5)[k])
-l 98 104
-106 19 print(e)
-l 105 108
-f 45 111 1 <module>
-115 13 for x in (3, 9, 2**70, True, 2.0, 7.5, "a", None):
+68 14 print(index(range(1, 5), x), range(1, 5).count(x))
+80 15 for k in (2**70, -(2**70)):
+94 16 try:
+96 17 print(range(5)[k])
+l 95 101
+103 19 print(e)
+l 102 105
+f 45 108 1 <module>
+112 13 for x in (3, 9, 2**70, True, 2.0, 7.5, "a", None):

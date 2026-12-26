@@ -144,10 +144,8 @@ void snk_h_top()
             SNK_KEEP(held8_3); SNK_CHECK_GC(8);
     Any held8_4 = dynamic_object_dict_kinds::f(py::box(py::make<P>()));
             SNK_KEEP(held8_4); SNK_CHECK_GC(8);
-    py::print_with(" ", " ", held8);  SNK_DROP(held8); SNK_CHECK_GC(8);
-    py::print_with(" ", " ", held8_2);  SNK_DROP(held8_2); SNK_CHECK_GC(8);
-    py::print_with(" ", " ", held8_3);  SNK_DROP(held8_3); SNK_CHECK_GC(8);
-    py::print_with(" ", "\n", held8_4);  SNK_DROP(held8_4); SNK_CHECK_GC(8);
+    py::print_in_turn(held8, held8_2, held8_3, held8_4);
+            SNK_DROP(held8_2, held8_3, held8_4, held8); SNK_CHECK_GC(8);
     // L14: print(f(D([1])), D(1).__dict__)
     Any held14 = dynamic_object_dict_kinds::f(
             py::box(py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(Int(1))}), 2)));
@@ -155,21 +153,17 @@ void snk_h_top()
     Any held14_2 = ::snk::_dyn_vars::object_dict(
             py::box(py::init_rooted(py::make<D>(), py::box(Int(1)), 2)));
             SNK_KEEP(held14_2); SNK_CHECK_GC(14);
-    py::print_with(" ", " ", held14);  SNK_DROP(held14); SNK_CHECK_GC(14);
-    py::print_with(" ", "\n", held14_2);  SNK_DROP(held14_2); SNK_CHECK_GC(14);
+    py::print_in_turn(held14, held14_2);  SNK_DROP(held14_2, held14); SNK_CHECK_GC(14);
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
-    // L23: print(f(A()), f(B()))
     // L23: print(f(A()), f(B()))
     A* a_1 = py::init_rooted(py::make<A>());  SNK_KEEP(a_1); SNK_CHECK_GC(23);
     Any held23 = dynamic_object_dict_kinds::f(py::box(a_1));
             SNK_KEEP(held23); SNK_DROP(a_1); SNK_CHECK_GC(23);
-    // L23: print(f(A()), f(B()))
     B* b_1 = py::init_rooted(py::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(23);
     Any held23_2 = dynamic_object_dict_kinds::f(py::box(b_1));
             SNK_KEEP(held23_2); SNK_DROP(b_1); SNK_CHECK_GC(23);
-    py::print_with(" ", " ", held23);  SNK_DROP(held23); SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_2);  SNK_DROP(held23_2); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2);  SNK_DROP(held23_2, held23); SNK_CHECK_GC(23);
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();
 

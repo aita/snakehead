@@ -16,57 +16,31 @@ file dynamic_method_keys.impl.cpp dynamic_method_keys.py
 38 26 def m(self):
 40 27 return 3
 44 14 def of_class(c, d):
-83 16 c.m == c.m,
-84 15 print(
-86 16 c.m == c.m,
-95 17 c.m != c.n,
-96 15 print(
-98 17 c.m != c.n,
-107 18 c.m == d.m,
-108 15 print(
-110 18 c.m == d.m,
-119 19 {c.m: 1}.get(c.m),
-122 15 print(
-124 19 {c.m: 1}.get(c.m),
-133 20 c.m in [c.n, c.m],
-134 15 print(
-137 20 c.m in [c.n, c.m],
-146 21 len({c.m, c.n, c.m}),
-153 15 print(
-154 21 len({c.m, c.n, c.m}),
-155 15 print(
-f 45 157 14 of_class
-160 33 def of_values(xs, ys, o, n):
-199 35 xs.append == xs.append,
-200 34 print(
-202 35 xs.append == xs.append,
-209 36 xs.append == ys.append,
-210 34 print(
-212 36 xs.append == ys.append,
-219 37 {xs.append: 1}.get(xs.append),
-222 34 print(
-224 37 {xs.append: 1}.get(xs.append),
-231 38 {o.m: 2}.get(o.m),
-234 34 print(
-236 38 {o.m: 2}.get(o.m),
-237 34 print(
-245 41 n.bit_length == n.bit_length,
-248 42 (6).bit_length == n.bit_length,
-252 43 len({xs.append, ys.append, xs.append, xs.pop}),
-261 40 print(
-262 41 n.bit_length == n.bit_length,
-263 42 (6).bit_length == n.bit_length,
-264 43 len({xs.append, ys.append, xs.append, xs.pop}),
-f 161 265 33 of_values
-268 30 of_class(A, B)
-286 47 of_values([], [], A(), 5)
-294 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-297 48 print(
-301 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-310 48 print(
-314 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-323 48 print(
-328 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-329 48 print(
-f 269 332 1 <module>
-336 30 of_class(A, B)
+75 16 c.m == c.m,
+78 17 c.m != c.n,
+81 18 c.m == d.m,
+84 19 {c.m: 1}.get(c.m),
+89 20 c.m in [c.n, c.m],
+95 21 len({c.m, c.n, c.m}),
+103 15 print(
+f 45 105 14 of_class
+108 33 def of_values(xs, ys, o, n):
+141 35 xs.append == xs.append,
+144 36 xs.append == ys.append,
+147 37 {xs.append: 1}.get(xs.append),
+152 38 {o.m: 2}.get(o.m),
+157 34 print(
+163 41 n.bit_length == n.bit_length,
+166 42 (6).bit_length == n.bit_length,
+170 43 len({xs.append, ys.append, xs.append, xs.pop}),
+179 40 print(
+180 41 n.bit_length == n.bit_length,
+181 42 (6).bit_length == n.bit_length,
+182 43 len({xs.append, ys.append, xs.append, xs.pop}),
+f 109 183 33 of_values
+186 30 of_class(A, B)
+204 47 of_values([], [], A(), 5)
+209 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+237 48 print(
+f 187 238 1 <module>
+242 30 of_class(A, B)

@@ -1260,14 +1260,20 @@ template <class T>
 StrOf<T> text_of(T* o) { return {o}; }
 
 void write_text(Stream stream, const std::string& text);
-template <class T>
+// [turn]: of print_in_turn(), whose every argument is as such an object, but a number or a str.
+template <bool turn = false, class T>
 bool print_argument(Stream stream, std::string& text, const T& arg)
 {
-    if constexpr (requires { typename T::LateText; }) {
+    constexpr bool late = requires { typename T::LateText; };
+    if constexpr (late || (turn && !std::is_array_v<T> && !detail::is_plain_part<T>)) {
         if (!text.empty()) {
             write_text(stream, text);
             text.clear();
+            if constexpr (turn)
+                shadow::safe_point();   // (the arguments are in slots of the caller's frame: compiler/ocaml/src/lower/shadow.ml)
         }
+    }
+    if constexpr (late) {
         const str made = arg.text();
         return !raised() && print_piece(stream, text, std::string(made.view()));
     } else {
@@ -1282,6 +1288,17 @@ void print(const Args&... args)
     std::string line;
     bool first = true;
     if (((first ? void() : void(line += ' '), first = false, print_argument(Stream::out, line, args)) && ...))
+        write_line(Stream::out, line);
+}
+
+// The same where the texts of several arguments may run code of the program's, which may print or raise: each text is
+// made once what is before it is written, and none after one that raised.
+template <class... Args>
+void print_in_turn(const Args&... args)
+{
+    std::string line;
+    bool first = true;
+    if (((first ? void() : void(line += ' '), first = false, print_argument<true>(Stream::out, line, args)) && ...))
         write_line(Stream::out, line);
 }
 
@@ -1333,13 +1350,13 @@ extern bool stand_alone;
 void flush_partial_lines();
 
 // print(a, b, ..., sep=s, end=e)
-template <class S, class E, class... Args>
+template <bool turn = false, class S, class E, class... Args>
 void print_to(Stream stream, const S& sep, const E& end, const Args&... args)
 {
     const std::string between = str_text(sep);
     std::string text;
     bool first = true;
-    if ((((first || print_piece(stream, text, between)) && (first = false, print_argument(stream, text, args))) && ...)
+    if ((((first || print_piece(stream, text, between)) && (first = false, print_argument<turn>(stream, text, args))) && ...)
         && print_piece(stream, text, str_text(end)))
         write_text(stream, text);
 }
@@ -1352,6 +1369,16 @@ template <class S, class E, class... Args>
 void print_stderr_with(const S& sep, const E& end, const Args&... args)
 {
     print_to(Stream::err, sep, end, args...);
+}
+template <class S, class E, class... Args>
+void print_in_turn_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to<true>(Stream::out, sep, end, args...);
+}
+template <class S, class E, class... Args>
+void print_stderr_in_turn_with(const S& sep, const E& end, const Args&... args)
+{
+    print_to<true>(Stream::err, sep, end, args...);
 }
 
 // A host function's `X | None` of a value type X (int, float, bool, a fixed-width type, str) is

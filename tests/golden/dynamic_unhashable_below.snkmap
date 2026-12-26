@@ -45,4 +45,4 @@ l 129 133
 134 37 try: return r, len({h}), {h: 1}[h]
 f 98 137 33 f
 140 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-f 141 174 1 <module>
+f 141 173 1 <module>

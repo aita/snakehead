@@ -1,0 +1,499 @@
+Programs of a few lines for pedantic_test.py. `=== NAME` starts one; after the name, `raw`: the text is the whole
+program (else it is dynamic code after MARKED_HEAD), `none`: without --pedantic. `#! TAG TEXT` at the end of a line: it
+has a report of that tag (or an `error` of none, or a plain warning) that holds the text; two are parted by ` && `.
+A line has as many reports as marks, and one without a mark has none.
+
+=== walrus_cond
+def f(x: Any, y: Any) -> None:
+    if isinstance(x, int):
+        if (x := y) is not None:
+            x.foo  #! unchecked-any foo
+f(1, 2)
+=== walrus_list
+def f(x: Any, s: str) -> None:
+    if isinstance(x, int):
+        print([(x := json.loads(s)) is None, x + 1])  #! unchecked-any
+f(1, "2")
+=== convert
+def f(x: Any) -> None:
+    if isinstance(x, dict):
+        n: int = x  #! unchecked-any int is expected
+        m: dict[str, Any] = x
+f(1)
+=== union_arg
+def f(x: Any) -> None:
+    if isinstance(x, (int, str)):
+        ti(x)  #! unchecked-any int is expected
+        tis(x)
+        ta(x)
+f(1)
+=== attr
+def f(x: Any) -> None:
+    if isinstance(x, (dict, list)):
+        x.foo  #! unchecked-any foo
+        x.copy()
+        x.append(1)  #! unchecked-any append
+f(1)
+=== attr_class
+class D:
+    def __init__(self) -> None:
+        self.w: int = 1
+        self.v: int = 1
+def f(x: Any) -> None:
+    if isinstance(x, (C, D)):
+        x.v
+        x.w  #! unchecked-any
+        x.m()  #! unchecked-any
+f(1)
+=== ops
+def f(x: Any) -> None:
+    if isinstance(x, (int, str)):
+        x + 1  #! unchecked-any
+        print(x)
+        x == 1
+        str(x)
+        if x: pass
+        len(x)  #! unchecked-any
+        x < 1  #! unchecked-any
+        x[0]  #! unchecked-any
+        int(x)
+f(1)
+=== containers
+def f(x: Any) -> None:
+    if isinstance(x, (list, tuple)):
+        for q in x: pass
+        len(x)
+        x[0]
+        x[0] = 1  #! unchecked-any
+        x[0] + 1  #! unchecked-any
+        q in x  #! unchecked-any
+f(1)
+=== else
+def f(x: Any) -> None:
+    if isinstance(x, (int, str)):
+        if isinstance(x, int):
+            x + 1
+        else:
+            x.upper()
+    if not isinstance(x, (int, str)):
+        return
+    if isinstance(x, str):
+        return
+    ti(x)
+f(1)
+=== object
+def f(x: Any) -> None:
+    if isinstance(x, (int, object)):
+        x + 1  #! unchecked-any
+f(1)
+=== lambda
+def f(x: Any) -> None:
+    if isinstance(x, int):
+        g = lambda: x + 1  #! unchecked-any
+        x = "a"
+        g()
+f(1)
+=== lambda_fine
+def f(x: Any) -> None:
+    if isinstance(x, (int, float)):
+        ta(lambda y: x + 1)
+f(1)
+=== call
+class H:
+    def __init__(self, v: Any) -> None:
+        self.x: Any = v
+    def ch(self) -> None:
+        self.x = "a"
+    def f(self) -> None:
+        if isinstance(self.x, (int, float)):
+            self.ch()
+            print(self.x + 1)
+H(1).f()
+=== setslice
+def f(x: Any, li: list[int]) -> None:
+    li[0:1] = x  #! unchecked-any
+f(1, [1])
+=== star
+def total(*a: int) -> int:
+    return 1
+def f(xs: list[Any]) -> None:
+    total(*xs)  #! unchecked-any
+f([1])
+=== setstar
+def f(xs: list[Any]) -> None:
+    ta({*xs})  #! unchecked-any
+f([1])
+=== reduce
+import functools
+def f(x: Any, li: list[int]) -> None:
+    functools.reduce(x, li)  #! unchecked-any
+f(1, [1])
+=== chain
+import itertools
+def f(x: Any) -> None:
+    itertools.chain(x, x)  #! unchecked-any
+f(1)
+=== counter
+from collections import Counter, OrderedDict
+def f(x: Any) -> None:
+    Counter(x)  #! unchecked-any
+    OrderedDict(x)  #! unchecked-any
+f(1)
+=== operator
+import operator
+def f(x: Any) -> None:
+    operator.add(x, 1)  #! unchecked-any
+f(1)
+=== free
+import copy
+import dataclasses
+from collections import deque
+def f(x: Any) -> None:
+    copy.copy(x)
+    json.dumps(x)
+    d: deque[Any] = deque([x])
+    d.append(x)
+    ta(x)
+f(1)
+=== ignored
+def f(s: str) -> None:
+    data = json.loads(s)  # snakehead: ignore[untyped]
+    data["a"] + 1  #! unchecked-any
+f("1")
+=== not_ignored
+def f(s: str) -> None:
+    data = json.loads(s)  #! untyped
+    data["a"] + 1
+f("1")
+=== callback
+class Btn:
+    def __init__(self, cb) -> None:  #! untyped
+        self.cb = cb
+    def click(self) -> None:
+        self.cb(1)
+def on(n):  #! untyped does not see what calls on
+    return n
+Btn(on).click()
+=== getattr
+class B:
+    def do_x(self, n):  #! untyped does not see what calls B.do_x
+        return n
+b = B()  #! untyped
+getattr(b, "do_" + "x")(1)
+=== decorator
+def deco(f):  #! untyped && untyped
+    def inner(*a):  #! untyped does not see what calls
+        return f(*a)
+    return inner
+@deco
+def g(n: int) -> int:
+    return n
+g(1)
+=== uncalled
+def g(n):  #! untyped nothing
+    return n + 1
+print("a")
+=== namedtuple
+from typing import NamedTuple
+class N(NamedTuple):
+    a: Any
+    b: int
+def f(n: N) -> None:
+    print(n.b)
+f(N(1, 2))
+=== dataclass
+from dataclasses import dataclass
+@dataclass
+class N:
+    a: Any
+    b: int
+def f(n: N) -> None:
+    print(n.b)
+f(N(1, 2))
+=== chain_2
+def f(x: Any) -> None:
+    print(x["a"] + 1)  #! unchecked-any before indexing it
+    x.a.b.c.d  #! unchecked-any attribute a
+    print(1 + x["a"])  #! unchecked-any before indexing it
+    x["a"]["b"]["c"]  #! unchecked-any before indexing it
+    x.go().stop()  #! unchecked-any method go
+f(1)
+=== uncalled_2
+def f(q):  #! untyped nothing
+    r = q + 1
+    return r
+print("a")
+=== identity
+def deco(f):  #! untyped
+    return f
+@deco
+def g(n: int) -> int:
+    return n
+g(1)
+=== zip
+def f() -> None:
+    d = {k: v for k, v in zip("abc", range(3))}  #! untyped
+    print(d["a"] + 1)
+f()
+=== match
+def f(t: tuple[Any, ...]) -> None:
+    match t:
+        case ("add", a, b):
+            a + b  #! unchecked-any
+        case _: pass
+f((1, 2))
+=== defaultdict
+from collections import defaultdict
+def f() -> None:
+    d = defaultdict(list)
+    d["a"].append(1)  #! unchecked-any append
+    print(d["a"][0] + 1)  #! unchecked-any
+    narrow(list, d["a"]).append(2)
+f()
+=== spoils
+def g(n):
+    return n + 1
+def f(q):  #! untyped nothing
+    return g(q)
+print(g(1))
+=== and
+def f(x: Any) -> Any:
+    r = isinstance(x, int) and x + 1
+    return r
+f(1)
+=== as
+def f(x: Any) -> None:
+    match x:
+        case {"v": (int() | float()) as q}:
+            q + 1
+        case _: pass
+f(1)
+=== after
+def f(x: Any) -> None:
+    match x:
+        case int() | float(): pass
+        case _: return None
+    x + 1
+f(1)
+=== num
+def f(x: Any) -> None:
+    if isinstance(x, (int, float)):
+        y = x + 1
+        y * 2
+        x > 3
+        x += 1
+        x -= 1
+        -x
+        z: float = x
+        round(x)
+        abs(x)
+f(1)
+=== range
+def f(x: Any) -> None:
+    for q in range(x): pass  #! unchecked-any as an int
+f(1)
+=== ret
+def h():
+    return None
+def f() -> None:
+    h().go()  #! error
+f()
+=== exit
+class W:
+    def __enter__(self):
+        return self
+    def __exit__(self, a, b, c):
+        return None
+with W(): pass
+=== values
+def f(x: Any) -> None:
+    match x:
+        case {"type": "a", "v": int(v)}: v + 1
+        case "a": x.upper()
+        case 1 | 2: x + 1
+        case [1, 2]: pass
+        case None: pass
+        case _: pass
+f(1)
+=== text none raw
+class A[T]:
+    def __init__(self, v: T) -> None:
+        self.v = v
+class B(A[int]):
+    def v(self) -> int:  #! error
+        return 1
+B(1)
+=== dyn none raw
+# snakehead: dynamic
+class A[T]:
+    def __init__(self, v: T) -> None:
+        self.v = v
+class B(A[int]):
+    def v(self) -> int:  #! error
+        return 1
+B(1)
+=== mention none raw
+# write # snakehead: ignore[TAG] on the line
+# or: # snakehead: ignore[nothing]
+print(1)
+=== real none raw
+print(1)  # snakehead: ignore[nothing]  #! error no warning tag
+=== after_2 raw
+def g(x: int) -> int:
+    return x
+print(g(1))  # noqa  # snakehead: ignore[cpython-diff]  #! unused-ignore
+=== bare none raw
+print(1)  # snakehead: ignore  #! error names no tag
+print(2)  # snakehead: ignore[]  #! error names no tag
+print(3)  # snakehead:ignore[cpython-diff]  #! error write # snakehead: ignore[cpython-diff]
+print(4)  # noqa  # snakehead: ignore  #! error names no tag
+print(5)  # snakehead: ignored cases of it  #! error this does not count
+=== s1_sub none raw
+class P:
+    def run(self) -> int:
+        return 1
+    def go(self) -> int:
+        return self.run()
+class Q(P):
+    def __init__(self) -> None:
+        self.run = 5  #! error not supported yet
+print(Q().go())
+=== s1_sub2 none raw
+from collections.abc import Callable
+class P:
+    def run(self) -> int:
+        return 1
+    def go(self) -> int:
+        return self.run()
+class Q(P):
+    def __init__(self) -> None:
+        self.run: Callable[[], int] = self.quick  #! error self is used before
+    def quick(self) -> int:
+        return 2
+print(Q().go())
+=== s1_dc none raw
+from dataclasses import dataclass
+class P:
+    def x(self) -> int:
+        return 1
+@dataclass
+class Q(P):
+    x: int = 5  #! error not supported yet
+print(Q().x)
+=== s1_prop none raw
+class P:
+    def __init__(self) -> None:
+        self._n = 1
+    @property
+    def n(self) -> int:
+        return self._n
+    @n.setter
+    def n(self, v: int) -> None:
+        self._n = v
+class Q(P):
+    def __init__(self) -> None:
+        super().__init__()
+        self.n = 5
+print(Q().n)
+=== s1_exc none raw
+class E(Exception):
+    def __init__(self, n: int) -> None:
+        super().__init__("a")
+        self.n = n
+print(E(1).n)
+=== lambda_over_reported
+def f(ws):  #! untyped
+    return sorted(ws, key=lambda w: w[0])
+print(f(["b"]), f([(1, 2)]), f({"k": 1}))
+=== a_dict_of_anys
+def f() -> None:
+    d = {k: v for k, v in zip("abc", range(3))}  #! untyped what the dict is given as its keys has no one type
+    print(d["a"] + 1)
+f()
+=== known_results
+def f(n: int, e: SystemExit) -> None:
+    print(e.code, len(e.args), hash(2**100) == hash(n), 2**n, -(2**n))
+    e.args[0] + 1  #! unchecked-any
+f(1, SystemExit(2))
+=== long_chains
+def f(x: Any) -> None:
+    # (each took twice the time of one shorter by one)
+    print(x + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)  #! unchecked-any before arithmetic
+    print(x.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a)  #! unchecked-any attribute a
+f(1)
+=== namedtuple_printed
+from typing import NamedTuple
+class N(NamedTuple):
+    a: Any
+    b: int
+print(N(1, 2))
+=== fits_int_str_mod
+def f(x: Any) -> None:
+    if isinstance(x, (int, str)):
+        x % 2  #! unchecked-any
+f(1)
+=== fits_int_float
+def f(x: Any) -> None:
+    if isinstance(x, (int, float)):
+        "".join(x)  #! unchecked-any
+        iter(x)  #! unchecked-any
+        with x: pass  #! unchecked-any
+f(1)
+=== fits_dict_list
+def f(x: Any) -> None:
+    if isinstance(x, (dict, list)):
+        x["a"]  #! unchecked-any
+        ta({**x})  #! unchecked-any
+        x.pop()  #! unchecked-any
+        "a".startswith(x)  #! unchecked-any
+        x[0]
+        x.clear()
+f(1)
+=== fits_str_bytes
+import math
+def f(x: Any) -> None:
+    if isinstance(x, (str, bytes)):
+        "a" in x  #! unchecked-any
+        x.startswith("a")  #! unchecked-any
+        sum(x)  #! unchecked-any
+        x.index("a")  #! unchecked-any
+        x.count("a")  #! unchecked-any
+        x.join(["a"])
+        x.upper()
+        len(x)
+f("a")
+=== fits_str_int_floor
+import math
+def f(x: Any) -> None:
+    if isinstance(x, (str, int)):
+        math.floor(x)  #! unchecked-any
+        bytes(x)  #! unchecked-any
+f("a")
+=== fits_format_spec
+class D:
+    pass
+def f(x: Any, y: Any) -> None:
+    if isinstance(x, (C, D)):
+        f"{x:d}"  #! unchecked-any
+        f"{x}"
+    if isinstance(y, (int, str)):
+        f"{y:>5}"
+        f"{y:d}"  #! unchecked-any
+        f"{y!r:>5}"
+    if isinstance(y, (int, float)):
+        f"{y:.2f}"
+        f"{y:d}"  #! unchecked-any
+f(1, 2)
+=== genexp_free
+def f(a: Any, xs: list[int], ys: list[Any]) -> None:
+    g = (a for x in xs)
+    h = (y for y in ys)
+    k = (y + 1 for y in ys)  #! unchecked-any before arithmetic
+    ta(g)
+f(1, [2], [3])
+=== fits_single_str_pattern
+def f(x: Any) -> None:
+    match x:
+        case "a" | "%d": x % 5
+        case _: pass
+f("a")

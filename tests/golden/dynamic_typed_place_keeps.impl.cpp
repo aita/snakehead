@@ -113,7 +113,6 @@ void main()
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
-    // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
@@ -122,16 +121,13 @@ void main()
         }
     }
     Any held58 = py::box(comp);  SNK_KEEP(held58); SNK_DROP(comp); SNK_GC();
-    // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
         comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
     }
             SNK_DROP(got);
     Any held58_2 = py::box(comp_2);  SNK_KEEP(held58_2); SNK_DROP(comp_2); SNK_GC();
-    py::print_with(" ", " ", total);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58);  SNK_DROP(held58); SNK_CHECK_GC(58);
-    py::print_with(" ", "\n", held58_2);  SNK_DROP(held58_2); SNK_CHECK_GC(58);
+    py::print_in_turn(total, held58, held58_2);  SNK_DROP(held58, held58_2); SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_place_keeps.py's top, which the initialisation runs.

@@ -492,12 +492,9 @@ void bound(Any x)
     // L54: print(next(x), s(3), x.close.__name__)
     Any held54 = py::dyn::run(py::dyn::Op(42), "", {x});  SNK_KEEP(held54); SNK_CHECK_GC(54);
     Any held54_2 = py::dyn::call(s, {py::box(Int(3))});  SNK_KEEP(held54_2); SNK_CHECK_GC(54);
-    // L54: print(next(x), s(3), x.close.__name__)
     Any tmp_1 = py::dyn::getattr(site_close_1, x);  SNK_KEEP(tmp_1); SNK_CHECK(54);
     Any held54_3 = py::dyn::getattr(site_name_1, tmp_1);  SNK_KEEP(held54_3); SNK_CHECK(54);
-    py::print_with(" ", " ", held54);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_2);  SNK_CHECK_GC(54);
-    py::print_with(" ", "\n", held54_3);  SNK_CHECK_GC(54);
+    py::print_in_turn(held54, held54_2, held54_3);  SNK_CHECK_GC(54);
     Any c = py::dyn::getattr(site_close_2, x);  SNK_KEEP(c); SNK_CHECK(55);
     py::dyn::call(c, {});  SNK_CHECK(56);
     // L57: print(list(x))
@@ -535,8 +532,6 @@ void snk_h_top()
             py::dyn::from_generator(py::make<dynamic_generator_attributes::plain>()));
             SNK_KEEP(held31); SNK_CHECK_GC(31);
 
-
-    // L31: print(sends(plain()), sends(x for x in [4, 5, 6]))
     fn<Iterator<Any>*(Any)> _genexpr_31_27 = _genexpr_31_27_closure_0{};  SNK_KEEP(_genexpr_31_27);
 
     Any tmp_1 = py::dyn::iterator_of(
@@ -550,17 +545,13 @@ void snk_h_top()
     Any held31_2 = dynamic_generator_attributes::sends(genexpr_31_27);
             SNK_KEEP(held31_2); SNK_DROP(genexpr_31_27); SNK_CHECK(31);
 
-    py::print_with(" ", " ", held31);  SNK_DROP(held31); SNK_CHECK_GC(31);
-
-    py::print_with(" ", "\n", held31_2);  SNK_DROP(held31_2); SNK_CHECK_GC(31);
+    py::print_in_turn(held31, held31_2);  SNK_DROP(held31_2, held31); SNK_CHECK_GC(31);
 
     // L49: print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
     Any held49 = dynamic_generator_attributes::has(
             py::dyn::from_generator(py::make<dynamic_generator_attributes::plain>()));
             SNK_KEEP(held49); SNK_CHECK_GC(49);
 
-
-    // L49: print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
     Any tmp_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
     Any held49_2 = dynamic_generator_attributes::has(tmp_2);
@@ -569,7 +560,6 @@ void snk_h_top()
     Any held49_3 = dynamic_generator_attributes::has(py::box(py::make<It>()));
             SNK_KEEP(held49_3); SNK_CHECK_GC(49);
 
-    // L49: print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
     fn<Iterator<Any>*(Any)> _genexpr_49_50 = _genexpr_49_50_closure_1{};  SNK_KEEP(_genexpr_49_50);
 
     Any tmp_3 = py::dyn::iterator_of(py::box(str("a")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(49);
@@ -581,13 +571,8 @@ void snk_h_top()
     Any held49_4 = dynamic_generator_attributes::has(genexpr_49_50);
             SNK_KEEP(held49_4); SNK_DROP(genexpr_49_50); SNK_CHECK(49);
 
-    py::print_with(" ", " ", held49);  SNK_DROP(held49); SNK_CHECK_GC(49);
-
-    py::print_with(" ", " ", held49_2);  SNK_DROP(held49_2); SNK_CHECK_GC(49);
-
-    py::print_with(" ", " ", held49_3);  SNK_DROP(held49_3); SNK_CHECK_GC(49);
-
-    py::print_with(" ", "\n", held49_4);  SNK_DROP(held49_4); SNK_CHECK_GC(49);
+    py::print_in_turn(held49, held49_2, held49_3, held49_4);
+            SNK_DROP(held49_2, held49_3, held49_4, held49); SNK_CHECK_GC(49);
 
     dynamic_generator_attributes::bound(
             py::dyn::from_generator(py::make<dynamic_generator_attributes::values>()));

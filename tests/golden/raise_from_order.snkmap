@@ -15,27 +15,27 @@ f 35 40 11 f
 51 18 raise E from f(y)
 l 50 56
 58 20 print(type(e).__name__, e, repr(e.__cause__))
-l 57 64
-f 44 65 16 k
-68 23 def m() -> None:
-76 24 try:
-78 25 raise E("x") from E
-l 77 81
-83 27 print(type(e).__name__, e, repr(e.__cause__))
-l 82 89
-90 28 try:
-92 29 raise E from ValueError("v")
-l 91 98
-100 31 print(type(e).__name__, e, repr(e.__cause__))
-l 99 107
-108 32 try:
-110 33 raise E from None
-l 109 112
-114 35 print(type(e).__name__, e, e.__suppress_context__)
-l 113 119
-f 69 120 23 m
-123 38 k(None)
-128 39 k(KeyError("k"))
-129 40 m()
-f 124 130 1 <module>
-134 38 k(None)
+l 57 63
+f 44 64 16 k
+67 23 def m() -> None:
+74 24 try:
+76 25 raise E("x") from E
+l 75 79
+81 27 print(type(e).__name__, e, repr(e.__cause__))
+l 80 86
+87 28 try:
+89 29 raise E from ValueError("v")
+l 88 95
+97 31 print(type(e).__name__, e, repr(e.__cause__))
+l 96 102
+103 32 try:
+105 33 raise E from None
+l 104 107
+109 35 print(type(e).__name__, e, e.__suppress_context__)
+l 108 113
+f 68 114 23 m
+117 38 k(None)
+122 39 k(KeyError("k"))
+123 40 m()
+f 118 124 1 <module>
+128 38 k(None)

@@ -557,39 +557,39 @@ f 160 169 45 length
 189 61 return lo, hi
 f 173 190 53 minmax
 193 72 def main() -> None:
-201 73 a = make(3)
-202 74 b = make(4, tag=9)
-203 75 c = make(5, weight=0.25)
-205 76 print(a, b, c)
-210 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-215 78 print(length(chain(5)), length(None))
-219 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-221 80 print("minmax", lo, hi)
-222 81 for x in [-7, -1, 0, 1, 7]:
-225 82 print(x // 2, x % 3, -x // 3, x % -4)
-230 83 for v in evens(7):
-232 84 print("even", v)
-235 85 y = 2.0
-236 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-238 87 random.seed(7)
-239 88 first = random.random()
-240 89 second = random.random()
-241 90 print(first < 1.0, second < 1.0, first != second)
-242 91 items: list[Item] = []
-243 92 for i in range(LIMIT):
-244 93 if i % 4 == 1:
-245 94 continue
-247 95 items.append(Item(i, float(i) * SCALE))
-249 96 if len(items) > 6:
-250 97 break
-253 98 s = 0.0
-254 99 for it in items:
-255 100 s += it.weight
-258 101 print("items", len(items), s, items[-1])
-265 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-266 103 print("flag", flag, not flag)
-f 194 267 72 main
-270 4 import random
-f 271 275 1 <module>
-293 72 def main() -> None:
-298 107 main()
+200 73 a = make(3)
+201 74 b = make(4, tag=9)
+202 75 c = make(5, weight=0.25)
+203 76 print(a, b, c)
+205 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+210 78 print(length(chain(5)), length(None))
+214 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+216 80 print("minmax", lo, hi)
+217 81 for x in [-7, -1, 0, 1, 7]:
+220 82 print(x // 2, x % 3, -x // 3, x % -4)
+225 83 for v in evens(7):
+227 84 print("even", v)
+230 85 y = 2.0
+231 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+233 87 random.seed(7)
+234 88 first = random.random()
+235 89 second = random.random()
+236 90 print(first < 1.0, second < 1.0, first != second)
+237 91 items: list[Item] = []
+238 92 for i in range(LIMIT):
+239 93 if i % 4 == 1:
+240 94 continue
+242 95 items.append(Item(i, float(i) * SCALE))
+244 96 if len(items) > 6:
+245 97 break
+248 98 s = 0.0
+249 99 for it in items:
+250 100 s += it.weight
+253 101 print("items", len(items), s, items[-1])
+260 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+261 103 print("flag", flag, not flag)
+f 194 262 72 main
+265 4 import random
+f 266 270 1 <module>
+288 72 def main() -> None:
+293 107 main()

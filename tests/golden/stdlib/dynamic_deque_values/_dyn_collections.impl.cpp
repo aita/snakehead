@@ -473,7 +473,7 @@ Any deque::_items()
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
     Any items = py::dyn::unbound();  SNK_CHECK(738);  SNK_ROOTS_IN(py::ctx(), this, items);
-    items = py::dyn::run(py::dyn::Op(44), "", {this->_left, Any(), Any(), py::box(Int(-1))});
+    items = py::dyn::getslice(this->_left, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(items); SNK_CHECK(738);
     static_cast<void>(py::dyn::is_a_plainly<deque>(items)
             ? (py::dyn::as_a<deque>(items)->extend(this->_right) , Any())
@@ -1132,9 +1132,10 @@ Any deque::index(Any x, Any start, Any stop)
     Any item = py::dyn::unbound();  SNK_CHECK(884);
     Any found = py::dyn::unbound();  SNK_CHECK(884);
             SNK_ROOTS_IN(py::ctx(), this, x, start, stop, size, end, state_, i, item, found,
-                    (Any) tmp_1, (Int) tmp_2, (Any) tmp_4, (Any) _dyn_i_895_8, (Any) tmp_6,
-                    (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1,
-                    (Any) _getitem_1);
+                    (Any) tmp_1, (Int) tmp_2, (Any) tmp_4, (Any) part_range0, (Any) part_range1,
+                    (Any) tmp_6, (Int) tmp_7, (Int) _dyn_i_895_8_from_1, (Any) tmp_8, (Int) tmp_9,
+                    (Int) _dyn_i_895_8_to_1, (py::RangeLoop<true>) _dyn_i_895_8_range_1,
+                    (Int) _dyn_i_895_8, (Any) _getitem_1);
     // L888: size = len(self)
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(888);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(888);
@@ -1156,45 +1157,45 @@ Any deque::index(Any x, Any start, Any stop)
         end = py::dyn::iadd(end, size);  SNK_KEEP(end); SNK_CHECK(893);
     }
     state_ = py::box(this->_state);  SNK_KEEP(state_);
-    Any _dyn_i_895_8;  SNK_KEEP(_dyn_i_895_8);
-    // L895: for i in range(start, min(end, size)):
-    //           item = (self[i],)
-    //           found = x in item
-    //           if self._state != state:
-    //               raise RuntimeError("deque mutated during iteration")
-    //           if found:
-    //               return i
-    Any tmp_6 = py::dyn::lesser(end, size);  SNK_KEEP(tmp_6); SNK_CHECK(895);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range", {start, tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK(895);
-    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
-            SNK_KEEP(tmp_8); SNK_CHECK(895);
-    Iterator<Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_i_895_8)) {  SNK_KEEP(_dyn_i_895_8);
-        i = _dyn_i_895_8;  SNK_KEEP(i);
-        // L896: item = (self[i],)
-        Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(896);
-        item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
-        // L897: found = x in item
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                SNK_DROP(_getitem_1); SNK_CHECK(897);
-        found = py::box(tmp_9);  SNK_KEEP(found);
-        // L898: if self._state != state:
-        //           raise RuntimeError("deque mutated during iteration")
-        bool tmp_10 = py::dyn::ne(py::box(this->_state), state_);  SNK_CHECK(898);
-        if (tmp_10) {
-            // L899: raise RuntimeError("deque mutated during iteration")
-            SNK_RAISE(py::exception_with<RuntimeError>(
-                    py::box(str("deque mutated during iteration"))), 899);
-        }
-        // L900: if found:
-        //           return i
-        bool tmp_11 = py::dyn::truth(found);  SNK_CHECK(900);
-        if (tmp_11) {
-            return i;
+    Any part_range0 = start;  SNK_KEEP(part_range0);
+    Any part_range1 = py::dyn::lesser(end, size);  SNK_KEEP(part_range1); SNK_CHECK(895);
+    Any tmp_6 = py::box(py::dyn::index_value(part_range0));  SNK_KEEP(tmp_6); SNK_CHECK(895);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(895);
+    Int _dyn_i_895_8_from_1 = tmp_7;  SNK_KEEP(_dyn_i_895_8_from_1);
+    Any tmp_8 = py::box(py::dyn::index_value(part_range1));  SNK_KEEP(tmp_8); SNK_CHECK(895);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(895);
+    Int _dyn_i_895_8_to_1 = tmp_9;  SNK_KEEP(_dyn_i_895_8_to_1);
+    py::RangeLoop<true> _dyn_i_895_8_range_1 =
+            py::RangeLoop<true>(_dyn_i_895_8_from_1, _dyn_i_895_8_to_1, 1);
+            SNK_KEEP(_dyn_i_895_8_range_1);
+    {
+        Int _dyn_i_895_8;  SNK_KEEP(_dyn_i_895_8);
+        for (; _dyn_i_895_8_range_1.next(_dyn_i_895_8); ) {
+                    SNK_KEEP(_dyn_i_895_8); SNK_KEEP_MOVED(_dyn_i_895_8_range_1);
+            i = py::box(_dyn_i_895_8);  SNK_KEEP(i);
+            // L896: item = (self[i],)
+            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(896);
+            item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
+            // L897: found = x in item
+            bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
+                    SNK_DROP(_getitem_1); SNK_CHECK(897);
+            found = py::box(tmp_10);  SNK_KEEP(found);
+            // L898: if self._state != state:
+            //           raise RuntimeError("deque mutated during iteration")
+            bool tmp_11 = py::dyn::ne(py::box(this->_state), state_);  SNK_CHECK(898);
+            if (tmp_11) {
+                // L899: raise RuntimeError("deque mutated during iteration")
+                SNK_RAISE(py::exception_with<RuntimeError>(
+                        py::box(str("deque mutated during iteration"))), 899);
+            }
+            // L900: if found:
+            //           return i
+            bool tmp_12 = py::dyn::truth(found);  SNK_CHECK(900);
+            if (tmp_12) {
+                return i;
+            }
         }
     }
-            SNK_KEEP(_dyn_i_895_8); SNK_CHECK(895);
     // L902: raise ValueError("deque.index(x): x not in deque")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("deque.index(x): x not in deque"))), 902);
 }

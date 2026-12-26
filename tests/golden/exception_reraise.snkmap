@@ -33,51 +33,51 @@ l 80 82
 l 83 88
 l 79 89
 91 39 print("again", e, handled())
-l 90 95
-97 40 print(handled())
-99 41 try:
-101 42 raise KeyError("outer")
-l 100 102
-103 44 try:
-105 45 raise ValueError("inner")
-l 104 106
-108 47 print(handled())
-l 107 110
-112 48 print(handled())
-l 103 114
-115 49 try:
-116 50 try:
-118 51 raise KeyError("in flight")
-l 117 119
-121 53 print(handled())
-l 120 123
-l 116 124
-126 55 print(handled())
-l 125 128
-129 56 try:
-130 57 try:
-132 58 raise IndexError("i")
-l 131 133
-134 60 e.add_note("re-raised")
-136 61 raise
-l 134 137
-l 130 138
-140 63 print(repr(e), e.__notes__)
-l 139 143
-144 64 n = Note("with notes")
-145 65 try:
-147 66 print(n.__notes__)
-l 146 149
-150 68 print("AttributeError:", a)
-l 150 151
-152 69 n.add_note("first")
-153 70 n.add_note("second")
-155 71 print(n.__notes__, len(n.__notes__))
-158 72 try:
-160 73 raise n.with_traceback(None)
-l 159 161
-163 75 print(caught is n, caught.__notes__)
-l 162 166
-f 55 167 20 main
-170 78 main()
-f 171 175 1 <module>
+l 90 94
+96 40 print(handled())
+98 41 try:
+100 42 raise KeyError("outer")
+l 99 101
+102 44 try:
+104 45 raise ValueError("inner")
+l 103 105
+107 47 print(handled())
+l 106 109
+111 48 print(handled())
+l 102 113
+114 49 try:
+115 50 try:
+117 51 raise KeyError("in flight")
+l 116 118
+120 53 print(handled())
+l 119 122
+l 115 123
+125 55 print(handled())
+l 124 127
+128 56 try:
+129 57 try:
+131 58 raise IndexError("i")
+l 130 132
+133 60 e.add_note("re-raised")
+135 61 raise
+l 133 136
+l 129 137
+139 63 print(repr(e), e.__notes__)
+l 138 142
+143 64 n = Note("with notes")
+144 65 try:
+146 66 print(n.__notes__)
+l 145 148
+149 68 print("AttributeError:", a)
+l 149 150
+151 69 n.add_note("first")
+152 70 n.add_note("second")
+154 71 print(n.__notes__, len(n.__notes__))
+157 72 try:
+159 73 raise n.with_traceback(None)
+l 158 160
+162 75 print(caught is n, caught.__notes__)
+l 161 165
+f 55 166 20 main
+169 78 main()
+f 170 174 1 <module>

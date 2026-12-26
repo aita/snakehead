@@ -17,6 +17,6 @@ g 65
 87 31 print(repr(A(1)))
 88 32 print(f"{B(1)!r}")
 90 33 print("%r" % C(1), C(2))
-f 78 96 30 main
-99 36 main()
-f 100 104 1 <module>
+f 78 95 30 main
+98 36 main()
+f 99 103 1 <module>

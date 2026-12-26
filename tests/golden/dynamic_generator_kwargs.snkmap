@@ -71,8 +71,8 @@ l 190 193
 624 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
 662 196 if missing:
 666 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-699 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-718 199 return values
+698 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+717 199 return values
 file dynamic_generator_kwargs.cppm dynamic_generator_kwargs.py
 30 5 class S:
 54 27 class T(S):
@@ -145,20 +145,20 @@ c 577 608 23 S_c
 667 30 yield from super().g(a, *xs, x=1, **kw)
 c 644 788 28 T_g
 815 33 def go(o):
-827 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
-f 816 862 33 go
-864 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-f 865 871 38 <lambda>
-f 874 880 38 <lambda>
-883 0 
-893 37 s = S()
-898 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 921
-922 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 927
-928 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-937 39 go(s)
-938 40 go(T())
-941 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
-f 884 966 1 <module>
-970 0 
+825 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
+f 816 852 33 go
+854 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+f 855 861 38 <lambda>
+f 864 870 38 <lambda>
+873 0 
+883 37 s = S()
+886 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 903
+904 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 909
+910 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+916 39 go(s)
+917 40 go(T())
+919 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
+f 874 939 1 <module>
+943 0 

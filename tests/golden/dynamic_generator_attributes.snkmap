@@ -61,16 +61,16 @@ f 454 477 42 has
 480 52 def bound(x):
 488 53 s = x.send
 493 54 print(next(x), s(3), x.close.__name__)
-501 55 c = x.close
-502 56 c()
-504 57 print(list(x))
-f 481 507 52 bound
-509 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-f 510 514 31 _genexpr_31_27
-516 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-f 517 521 49 _genexpr_49_50
-524 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-558 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-592 66 bound(values())
-f 525 595 1 <module>
-599 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+498 55 c = x.close
+499 56 c()
+501 57 print(list(x))
+f 481 504 52 bound
+506 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 507 511 31 _genexpr_31_27
+513 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+f 514 518 49 _genexpr_49_50
+521 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+551 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+577 66 bound(values())
+f 522 580 1 <module>
+584 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

@@ -4723,189 +4723,189 @@ l 427 436
 438 88 return text, scanner.place(scanner.end)
 451 94 def JSONObject(decoder, s, end):
 459 95 object_hook = decoder.object_hook
-482 96 object_pairs_hook = decoder.object_pairs_hook
-486 97 _ws = WHITESPACE_STR
-487 98 pairs = []
-489 101 nextchar = s[end:end + 1]
-508 103 if nextchar != '"':
-513 104 if nextchar and nextchar in _ws:
-519 105 end = _space(s, end)
-524 106 nextchar = s[end:end + 1]
-540 108 if nextchar == '}':
-542 109 if object_pairs_hook is not None:
-543 110 result = object_pairs_hook(pairs)
-546 111 return result, end + 1
-550 112 pairs = {}
-552 113 if object_hook is not None:
-553 114 pairs = object_hook(pairs)
-557 115 return pairs, end + 1
-563 116 elif nextchar != '"':
-567 118 "Expecting property name enclosed in double quotes", s, end)
-568 117 raise JSONDecodeError(
-572 118 "Expecting property name enclosed in double quotes", s, end)
-574 117 raise JSONDecodeError(
-578 119 end += 1
-579 120 while True:
-581 121 key, end = scanstring(s, end, decoder.strict)
-596 124 if s[end:end + 1] != ':':
-602 125 end = _space(s, end)
-608 126 if s[end:end + 1] != ':':
-614 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-622 128 end += 1
-624 130 try:
-629 131 if s[end] in _ws:
-634 132 end += 1
-638 133 if s[end] in _ws:
-643 134 end = _space(s, end + 1)
-l 625 652
-l 653 653
-655 138 try:
-657 139 value, end = _scan_once(decoder, s, end)
-l 656 663
-665 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 664 672
-673 142 pairs.append((key, value))
-675 143 try:
-677 144 nextchar = s[end]
-682 145 if nextchar in _ws:
-686 146 end = _space(s, end + 1)
-692 147 nextchar = s[end]
-l 676 695
-696 149 nextchar = ''
-l 696 697
-698 150 end += 1
-704 152 if nextchar == '}':
-706 153 break
-710 154 elif nextchar != ',':
-713 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-722 156 comma_idx = end - 1
-724 157 end = _space(s, end)
-729 158 nextchar = s[end:end + 1]
-733 159 end += 1
-740 160 if nextchar != '"':
-745 161 if nextchar == '}':
-749 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-759 164 "Expecting property name enclosed in double quotes", s, end - 1)
-760 163 raise JSONDecodeError(
-765 164 "Expecting property name enclosed in double quotes", s, end - 1)
-766 163 raise JSONDecodeError(
-769 165 if object_pairs_hook is not None:
-770 166 result = object_pairs_hook(pairs)
-771 167 return result, end
-774 168 pairs = dict(pairs)
-776 169 if object_hook is not None:
-777 170 pairs = object_hook(pairs)
-780 171 return pairs, end
-784 174 def JSONArray(decoder, s, end):
-789 175 _ws = WHITESPACE_STR
-801 176 values = []
-803 177 nextchar = s[end:end + 1]
-809 178 if nextchar in _ws:
-813 179 end = _space(s, end + 1)
-819 180 nextchar = s[end:end + 1]
-825 182 if nextchar == ']':
-828 183 return values, end + 1
-831 184 while True:
-832 185 try:
-834 186 value, end = _scan_once(decoder, s, end)
-l 833 840
-842 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 841 849
-850 189 values.append(value)
-852 190 nextchar = s[end:end + 1]
-858 191 if nextchar in _ws:
-862 192 end = _space(s, end + 1)
-868 193 nextchar = s[end:end + 1]
-872 194 end += 1
-877 195 if nextchar == ']':
-879 196 break
-883 197 elif nextchar != ',':
-886 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-895 199 comma_idx = end - 1
-896 200 try:
-901 201 if s[end] in _ws:
-906 202 end += 1
-910 203 if s[end] in _ws:
-915 204 end = _space(s, end + 1)
-924 205 nextchar = s[end:end + 1]
-l 897 928
-l 929 929
-933 208 if nextchar == ']':
-937 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-948 211 return values, end
-952 214 def _number(s, idx):
-956 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-966 217 size = len(s)
-968 218 digits = "0123456789"
-969 219 pos = idx
-972 220 if s[pos:pos + 1] == "-":
-977 221 pos += 1
-981 222 if pos >= size or s[pos] not in digits:
-990 223 return None
-997 224 if s[pos] == "0":
-1000 225 pos += 1
-1004 227 while pos < size and s[pos] in digits:
-1015 228 pos += 1
-1018 229 real = False
-1024 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1037 231 real = True
-1038 232 pos += 1
-1041 233 while pos < size and s[pos] in digits:
-1053 234 pos += 1
-1069 235 if pos < size and s[pos] in "eE":
-1074 236 at = pos + 1
-1077 237 if at < size and s[at] in "+-":
-1082 238 at += 1
-1091 239 if at < size and s[at] in digits:
-1097 240 real = True
-1100 241 while at < size and s[at] in digits:
-1112 242 at += 1
-1114 243 pos = at
-1122 244 return pos, real
-1126 247 def _scan_once(decoder, string, idx):
-1136 248 if idx < 0:
-1154 249 raise ValueError("idx cannot be negative")
-1157 250 nextchar = string[idx:idx + 1]
-1162 251 if not nextchar:
-1165 252 raise StopIteration(idx)
-1180 254 if nextchar == '"':
-1183 255 return scanstring(string, idx + 1, decoder.strict)
-1203 256 elif nextchar == '{':
-1206 257 return JSONObject(decoder, string, idx + 1)
-1219 258 elif nextchar == '[':
-1222 259 return JSONArray(decoder, string, idx + 1)
-1234 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1247 261 return None, idx + 4
-1256 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1270 263 return True, idx + 4
-1277 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1288 265 return False, idx + 5
-1300 267 m = _number(string, idx)
-1301 268 if m is not None:
-1303 269 end, real = m
-1307 270 text = string[idx:end]
-1311 271 if real:
-1314 272 return decoder.parse_float(text), end
-1319 273 return decoder.parse_int(text), end
-1331 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1343 275 return decoder.parse_constant('NaN'), idx + 3
-1354 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1367 277 return decoder.parse_constant('Infinity'), idx + 8
-1377 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1390 279 return decoder.parse_constant('-Infinity'), idx + 9
-1397 281 raise StopIteration(idx)
-1402 268 if m is not None:
-1410 19 from json._scan import ScanError, Scanner
-1415 0 
-1424 24 NaN = float("nan")
-1427 25 PosInf = float("inf")
-1430 26 NegInf = float("-inf")
-1438 51 _CONSTANTS = {
-1443 57 WHITESPACE_STR = ' \t\n\r'
-1446 91 scanstring = py_scanstring
-g 1453
-1454 91 scanstring = py_scanstring
-1461 19 from json._scan import ScanError, Scanner
+480 96 object_pairs_hook = decoder.object_pairs_hook
+484 97 _ws = WHITESPACE_STR
+485 98 pairs = []
+487 101 nextchar = s[end:end + 1]
+505 103 if nextchar != '"':
+510 104 if nextchar and nextchar in _ws:
+516 105 end = _space(s, end)
+521 106 nextchar = s[end:end + 1]
+537 108 if nextchar == '}':
+539 109 if object_pairs_hook is not None:
+540 110 result = object_pairs_hook(pairs)
+543 111 return result, end + 1
+547 112 pairs = {}
+549 113 if object_hook is not None:
+550 114 pairs = object_hook(pairs)
+554 115 return pairs, end + 1
+560 116 elif nextchar != '"':
+564 118 "Expecting property name enclosed in double quotes", s, end)
+565 117 raise JSONDecodeError(
+569 118 "Expecting property name enclosed in double quotes", s, end)
+571 117 raise JSONDecodeError(
+575 119 end += 1
+576 120 while True:
+578 121 key, end = scanstring(s, end, decoder.strict)
+593 124 if s[end:end + 1] != ':':
+598 125 end = _space(s, end)
+604 126 if s[end:end + 1] != ':':
+610 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+618 128 end += 1
+620 130 try:
+625 131 if s[end] in _ws:
+630 132 end += 1
+634 133 if s[end] in _ws:
+639 134 end = _space(s, end + 1)
+l 621 648
+l 649 649
+651 138 try:
+653 139 value, end = _scan_once(decoder, s, end)
+l 652 659
+661 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 660 668
+669 142 pairs.append((key, value))
+671 143 try:
+673 144 nextchar = s[end]
+678 145 if nextchar in _ws:
+682 146 end = _space(s, end + 1)
+688 147 nextchar = s[end]
+l 672 691
+692 149 nextchar = ''
+l 692 693
+694 150 end += 1
+700 152 if nextchar == '}':
+702 153 break
+706 154 elif nextchar != ',':
+709 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+718 156 comma_idx = end - 1
+720 157 end = _space(s, end)
+725 158 nextchar = s[end:end + 1]
+728 159 end += 1
+735 160 if nextchar != '"':
+740 161 if nextchar == '}':
+744 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+754 164 "Expecting property name enclosed in double quotes", s, end - 1)
+755 163 raise JSONDecodeError(
+760 164 "Expecting property name enclosed in double quotes", s, end - 1)
+761 163 raise JSONDecodeError(
+764 165 if object_pairs_hook is not None:
+765 166 result = object_pairs_hook(pairs)
+766 167 return result, end
+769 168 pairs = dict(pairs)
+771 169 if object_hook is not None:
+772 170 pairs = object_hook(pairs)
+775 171 return pairs, end
+779 174 def JSONArray(decoder, s, end):
+784 175 _ws = WHITESPACE_STR
+795 176 values = []
+797 177 nextchar = s[end:end + 1]
+802 178 if nextchar in _ws:
+806 179 end = _space(s, end + 1)
+812 180 nextchar = s[end:end + 1]
+818 182 if nextchar == ']':
+821 183 return values, end + 1
+824 184 while True:
+825 185 try:
+827 186 value, end = _scan_once(decoder, s, end)
+l 826 833
+835 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 834 842
+843 189 values.append(value)
+845 190 nextchar = s[end:end + 1]
+850 191 if nextchar in _ws:
+854 192 end = _space(s, end + 1)
+860 193 nextchar = s[end:end + 1]
+864 194 end += 1
+869 195 if nextchar == ']':
+871 196 break
+875 197 elif nextchar != ',':
+878 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+887 199 comma_idx = end - 1
+888 200 try:
+893 201 if s[end] in _ws:
+898 202 end += 1
+902 203 if s[end] in _ws:
+907 204 end = _space(s, end + 1)
+917 205 nextchar = s[end:end + 1]
+l 889 921
+l 922 922
+926 208 if nextchar == ']':
+930 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+941 211 return values, end
+945 214 def _number(s, idx):
+949 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+959 217 size = len(s)
+961 218 digits = "0123456789"
+962 219 pos = idx
+965 220 if s[pos:pos + 1] == "-":
+969 221 pos += 1
+973 222 if pos >= size or s[pos] not in digits:
+982 223 return None
+989 224 if s[pos] == "0":
+992 225 pos += 1
+996 227 while pos < size and s[pos] in digits:
+1007 228 pos += 1
+1010 229 real = False
+1016 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1028 231 real = True
+1029 232 pos += 1
+1032 233 while pos < size and s[pos] in digits:
+1044 234 pos += 1
+1060 235 if pos < size and s[pos] in "eE":
+1065 236 at = pos + 1
+1068 237 if at < size and s[at] in "+-":
+1073 238 at += 1
+1082 239 if at < size and s[at] in digits:
+1088 240 real = True
+1091 241 while at < size and s[at] in digits:
+1103 242 at += 1
+1105 243 pos = at
+1113 244 return pos, real
+1117 247 def _scan_once(decoder, string, idx):
+1127 248 if idx < 0:
+1145 249 raise ValueError("idx cannot be negative")
+1148 250 nextchar = string[idx:idx + 1]
+1153 251 if not nextchar:
+1156 252 raise StopIteration(idx)
+1171 254 if nextchar == '"':
+1174 255 return scanstring(string, idx + 1, decoder.strict)
+1194 256 elif nextchar == '{':
+1197 257 return JSONObject(decoder, string, idx + 1)
+1210 258 elif nextchar == '[':
+1213 259 return JSONArray(decoder, string, idx + 1)
+1225 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1238 261 return None, idx + 4
+1247 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1260 263 return True, idx + 4
+1267 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1277 265 return False, idx + 5
+1289 267 m = _number(string, idx)
+1290 268 if m is not None:
+1292 269 end, real = m
+1296 270 text = string[idx:end]
+1299 271 if real:
+1302 272 return decoder.parse_float(text), end
+1307 273 return decoder.parse_int(text), end
+1319 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1331 275 return decoder.parse_constant('NaN'), idx + 3
+1342 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1355 277 return decoder.parse_constant('Infinity'), idx + 8
+1365 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1378 279 return decoder.parse_constant('-Infinity'), idx + 9
+1385 281 raise StopIteration(idx)
+1390 268 if m is not None:
+1398 19 from json._scan import ScanError, Scanner
+1403 0 
+1412 24 NaN = float("nan")
+1415 25 PosInf = float("inf")
+1418 26 NegInf = float("-inf")
+1426 51 _CONSTANTS = {
+1431 57 WHITESPACE_STR = ' \t\n\r'
+1434 91 scanstring = py_scanstring
+g 1441
+1442 91 scanstring = py_scanstring
+1449 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -5271,19 +5271,19 @@ l 694 704
 954 152 self.item_separator, self.key_separator).encode(o)
 955 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 959 154 def encode(self, o: Any) -> str:
-965 155 """Return a JSON string representation of a Python data structure.
-967 162 text = self._plain(o)
-968 163 if text is None:
-970 164 text = ''.join(self._chunks(o))
-977 165 return text
-982 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-988 181 def _chunks(self, o):
-994 182 writer = _Writer(self)
-1000 183 writer.value(o, 0)
-1005 184 return writer.out
-1011 19 from json._encode import PlainEncoder, float_text
-1014 0 
-1019 19 from json._encode import PlainEncoder, float_text
+964 155 """Return a JSON string representation of a Python data structure.
+966 162 text = self._plain(o)
+967 163 if text is None:
+969 164 text = ''.join(self._chunks(o))
+976 165 return text
+981 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+987 181 def _chunks(self, o):
+993 182 writer = _Writer(self)
+999 183 writer.value(o, 0)
+1004 184 return writer.out
+1010 19 from json._encode import PlainEncoder, float_text
+1013 0 
+1018 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -11474,240 +11474,240 @@ file logging.impl.cpp ../../stdlib/logging/__init__.py
 269 128 "message": record.message}
 272 129 if self.usesTime():
 275 130 values["asctime"] = self.formatTime(record, self.datefmt)
-285 131 s = self._fmt % values
-290 132 if record.exc_text:
-296 133 if s[-1:] != "\n":
-300 134 s = s + "\n"
-303 135 s = s + record.exc_text
-309 136 return s
-314 145 def __init__(self, level: Any = NOTSET) -> None:
-319 146 self.level = _checkLevel(level)
-321 147 self.formatter: Any = None
-325 149 def setLevel(self, level: Any) -> None:
-330 150 self.level = _checkLevel(level)
-335 152 def setFormatter(self, fmt: Any) -> None:
-337 153 self.formatter = fmt
-341 155 def format(self, record: Any) -> str:
-346 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
-349 157 return fmt.format(record)
-359 159 def emit(self, record: Any) -> None:
-364 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
-369 162 def handle(self, record: Any) -> None:
-373 163 self.emit(record)
-377 165 def handleError(self, record: Any, error: Exception) -> None:
-385 167 print("--- Logging error ---", file=sys.stderr)
-387 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-399 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-410 175 def __init__(self, stream: Any = None) -> None:
-414 176 super().__init__()
-415 177 self.stream = stream
-419 179 def emit(self, record: Any) -> None:
-424 180 try:
-428 181 msg = self.format(record)
-430 182 if self.stream is None:
-431 183 print(msg, file=sys.stderr)
-434 185 self.stream.write(msg + "\n")
-l 427 438
-439 187 self.handleError(record, e)
-l 439 440
-444 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-448 207 self.name = name
-450 208 self.level = _checkLevel(level)
-452 209 self.parent: Any = None
-453 210 self.propagate = True
-454 211 self.handlers: list[Any] = []
-455 212 self.disabled = False
-459 214 def setLevel(self, level: Any) -> None:
-464 215 self.level = _checkLevel(level)
-469 217 def getEffectiveLevel(self) -> int:
-477 218 logger: Any = self
-478 219 while logger is not None:
-481 220 if logger.level:
-487 221 return logger.level
-493 222 logger = logger.parent
-496 223 return NOTSET
-500 225 def isEnabledFor(self, level: int) -> bool:
-506 226 if self.disabled or _disable[0] >= level:
-515 227 return False
-518 228 return level >= self.getEffectiveLevel()
-523 230 def addHandler(self, hdlr: Any) -> None:
-529 231 if hdlr not in self.handlers:
-533 232 self.handlers.append(hdlr)
-538 234 def removeHandler(self, hdlr: Any) -> None:
-546 235 if hdlr in self.handlers:
-550 236 self.handlers.remove(hdlr)
-555 238 def hasHandlers(self) -> bool:
-562 239 c: Any = self
-563 240 while c is not None:
-566 241 if c.handlers:
-570 242 return True
-574 243 if not c.propagate:
-578 244 break
-580 245 c = c.parent
-583 246 return False
-587 248 def getChild(self, suffix: str) -> Any:
-591 249 if self is not root:
-593 250 suffix = self.name + "." + suffix
-598 251 return getLogger(suffix)
-604 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-608 254 exc_text = ""
-627 255 for key in kwargs:
-642 256 if key == "exc_info":
-648 257 if kwargs[key]:
-652 258 exc_text = traceback.format_exc().rstrip("\n")
-658 259 if exc_text == "NoneType: None":
-660 260 exc_text = ""
-669 261 elif key in ("extra", "stack_info", "stacklevel"):
-681 262 raise NotImplementedError("logging: " + key + "= is not supported")
-689 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-701 265 record = LogRecord(self.name, level, msg, args, exc_text)
-706 266 self.handle(record)
-710 268 def handle(self, record: Any) -> None:
-724 269 if self.disabled:
-734 270 return
-736 271 c: Any = self
-737 272 found = 0
-738 273 while c is not None:
-744 274 for hdlr in c.handlers:
-751 275 found += 1
-754 276 if record.levelno >= hdlr.level:
-762 277 hdlr.handle(record)
-773 278 c = c.parent if c.propagate else None
-789 280 if found == 0 and record.levelno >= WARNING:
-799 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-826 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-832 285 if self.isEnabledFor(DEBUG):
-834 286 self._log(DEBUG, msg, args, kwargs)
-840 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-846 290 if self.isEnabledFor(INFO):
-848 291 self._log(INFO, msg, args, kwargs)
-854 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-860 295 if self.isEnabledFor(WARNING):
-862 296 self._log(WARNING, msg, args, kwargs)
-867 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-873 299 self.warning(msg, *args, **kwargs)
-883 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-889 303 if self.isEnabledFor(ERROR):
-891 304 self._log(ERROR, msg, args, kwargs)
-897 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-902 308 if "exc_info" not in kwargs:
-903 309 kwargs["exc_info"] = True
-906 310 self.error(msg, *args, **kwargs)
-916 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-922 314 if self.isEnabledFor(CRITICAL):
-924 315 self._log(CRITICAL, msg, args, kwargs)
-929 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-935 318 self.critical(msg, *args, **kwargs)
-944 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-948 321 if not isinstance(level, int):
-950 322 raise TypeError("level must be an integer")
-954 323 if self.isEnabledFor(level):
-956 324 self._log(level, msg, args, kwargs)
-962 46 def getLevelName(level: Any) -> Any:
-968 48 if level in _names:
-972 49 return _names[level]
-977 50 if level in _levels:
-981 51 return _levels[level]
-985 52 return "Level %s" % level
-991 55 def addLevelName(level: int, levelName: str) -> None:
-995 57 _names[level] = levelName
-996 58 _levels[levelName] = level
-1004 61 def _checkLevel(level: Any) -> int:
-1008 62 if isinstance(level, int):
-1010 63 return level
-1013 64 if isinstance(level, str):
-1016 65 if level not in _levels:
-1020 66 raise ValueError("Unknown level: %r" % level)
-1024 67 return _levels[level]
-1029 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-1040 331 def getLogger(name: str | None = None) -> Logger:
-1055 332 """Return a logger with the specified name (the root logger without one)."""
-1063 333 if name is None or name == "" or name == root.name:
-1079 334 return root
-1082 335 if name in _loggers:
-1084 336 return _loggers[name]
-1091 337 logger = Logger(name)
-1095 338 _loggers[name] = logger
-1096 340 logger.parent = root
-1100 341 i = name.rfind(".")
-1107 342 while i > 0:
-1112 343 above = name[:i]
-1129 344 if above in _loggers:
-1132 345 logger.parent = _loggers[above]
-1140 346 break
-1143 347 i = name.rfind(".", 0, i)
-1147 348 prefix = name + "."
-1148 349 for other in _loggers:
-1153 350 child = _loggers[other]
-1160 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1179 352 child.parent = logger
-1190 353 return logger
-1196 356 def disable(level: int = CRITICAL) -> None:
-1200 358 _disable[0] = level
-1204 361 def basicConfig(**kwargs: Any) -> None:
-1215 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1227 364 if "force" in kwargs and kwargs["force"]:
-1233 365 root.handlers.clear()
-1239 366 for key in kwargs:
-1244 367 if key in ("filename", "filemode", "encoding", "errors"):
-1261 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1270 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1286 370 raise ValueError("Unrecognised argument(s): " + key)
-1300 371 if root.handlers:
-1305 372 return
-1307 373 if "handlers" in kwargs and "stream" in kwargs:
-1310 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1317 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1339 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1361 377 for h in handlers:
-1368 378 if h.formatter is None:
-1371 379 h.setFormatter(fmt)
-1376 380 root.addHandler(h)
-1382 381 if "level" in kwargs:
-1384 382 root.setLevel(kwargs["level"])
-1400 385 def _ready() -> Any:
-1407 387 if not root.handlers:
-1412 388 basicConfig()
-1414 389 return root
-1422 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1428 393 _ready().debug(msg, *args, **kwargs)
-1437 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1443 397 _ready().info(msg, *args, **kwargs)
-1452 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1458 401 _ready().warning(msg, *args, **kwargs)
-1467 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1473 405 _ready().warning(msg, *args, **kwargs)
-1482 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1488 409 _ready().error(msg, *args, **kwargs)
-1497 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1503 413 _ready().exception(msg, *args, **kwargs)
-1512 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1518 417 _ready().critical(msg, *args, **kwargs)
-1527 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1533 421 _ready().log(level, msg, *args, **kwargs)
-1542 19 import datetime
-1548 21 import traceback
-1549 0 
-1558 29 CRITICAL: int = 50
-1559 30 FATAL: int = 50
-1560 31 ERROR: int = 40
-1561 32 WARNING: int = 30
-1562 33 WARN: int = 30
-1563 34 INFO: int = 20
-1564 35 DEBUG: int = 10
-1565 36 NOTSET: int = 0
-1567 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1573 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1583 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1591 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1597 139 _defaultFormatter = Formatter()
-1602 145 def __init__(self, level: Any = NOTSET) -> None:
-1605 200 _disable = [0]
-1607 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1611 327 root = Logger("root", WARNING)
-1614 328 _loggers: dict[str, Any] = {}
-1616 356 def disable(level: int = CRITICAL) -> None:
-1621 19 import datetime
+286 131 s = self._fmt % values
+291 132 if record.exc_text:
+297 133 if s[-1:] != "\n":
+301 134 s = s + "\n"
+304 135 s = s + record.exc_text
+310 136 return s
+315 145 def __init__(self, level: Any = NOTSET) -> None:
+320 146 self.level = _checkLevel(level)
+322 147 self.formatter: Any = None
+326 149 def setLevel(self, level: Any) -> None:
+331 150 self.level = _checkLevel(level)
+336 152 def setFormatter(self, fmt: Any) -> None:
+338 153 self.formatter = fmt
+342 155 def format(self, record: Any) -> str:
+347 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
+350 157 return fmt.format(record)
+360 159 def emit(self, record: Any) -> None:
+365 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
+370 162 def handle(self, record: Any) -> None:
+374 163 self.emit(record)
+378 165 def handleError(self, record: Any, error: Exception) -> None:
+386 167 print("--- Logging error ---", file=sys.stderr)
+388 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
+400 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
+411 175 def __init__(self, stream: Any = None) -> None:
+415 176 super().__init__()
+416 177 self.stream = stream
+420 179 def emit(self, record: Any) -> None:
+425 180 try:
+429 181 msg = self.format(record)
+431 182 if self.stream is None:
+432 183 print(msg, file=sys.stderr)
+435 185 self.stream.write(msg + "\n")
+l 428 439
+440 187 self.handleError(record, e)
+l 440 441
+445 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+449 207 self.name = name
+451 208 self.level = _checkLevel(level)
+453 209 self.parent: Any = None
+454 210 self.propagate = True
+455 211 self.handlers: list[Any] = []
+456 212 self.disabled = False
+460 214 def setLevel(self, level: Any) -> None:
+465 215 self.level = _checkLevel(level)
+470 217 def getEffectiveLevel(self) -> int:
+478 218 logger: Any = self
+479 219 while logger is not None:
+482 220 if logger.level:
+488 221 return logger.level
+494 222 logger = logger.parent
+497 223 return NOTSET
+501 225 def isEnabledFor(self, level: int) -> bool:
+507 226 if self.disabled or _disable[0] >= level:
+516 227 return False
+519 228 return level >= self.getEffectiveLevel()
+524 230 def addHandler(self, hdlr: Any) -> None:
+530 231 if hdlr not in self.handlers:
+534 232 self.handlers.append(hdlr)
+539 234 def removeHandler(self, hdlr: Any) -> None:
+547 235 if hdlr in self.handlers:
+551 236 self.handlers.remove(hdlr)
+556 238 def hasHandlers(self) -> bool:
+563 239 c: Any = self
+564 240 while c is not None:
+567 241 if c.handlers:
+571 242 return True
+575 243 if not c.propagate:
+579 244 break
+581 245 c = c.parent
+584 246 return False
+588 248 def getChild(self, suffix: str) -> Any:
+592 249 if self is not root:
+594 250 suffix = self.name + "." + suffix
+599 251 return getLogger(suffix)
+605 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+609 254 exc_text = ""
+628 255 for key in kwargs:
+643 256 if key == "exc_info":
+649 257 if kwargs[key]:
+653 258 exc_text = traceback.format_exc().rstrip("\n")
+659 259 if exc_text == "NoneType: None":
+661 260 exc_text = ""
+670 261 elif key in ("extra", "stack_info", "stacklevel"):
+682 262 raise NotImplementedError("logging: " + key + "= is not supported")
+690 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+702 265 record = LogRecord(self.name, level, msg, args, exc_text)
+707 266 self.handle(record)
+711 268 def handle(self, record: Any) -> None:
+725 269 if self.disabled:
+735 270 return
+737 271 c: Any = self
+738 272 found = 0
+739 273 while c is not None:
+745 274 for hdlr in c.handlers:
+752 275 found += 1
+755 276 if record.levelno >= hdlr.level:
+763 277 hdlr.handle(record)
+774 278 c = c.parent if c.propagate else None
+790 280 if found == 0 and record.levelno >= WARNING:
+800 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+827 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+833 285 if self.isEnabledFor(DEBUG):
+835 286 self._log(DEBUG, msg, args, kwargs)
+841 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+847 290 if self.isEnabledFor(INFO):
+849 291 self._log(INFO, msg, args, kwargs)
+855 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+861 295 if self.isEnabledFor(WARNING):
+863 296 self._log(WARNING, msg, args, kwargs)
+868 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+874 299 self.warning(msg, *args, **kwargs)
+884 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+890 303 if self.isEnabledFor(ERROR):
+892 304 self._log(ERROR, msg, args, kwargs)
+898 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+903 308 if "exc_info" not in kwargs:
+904 309 kwargs["exc_info"] = True
+907 310 self.error(msg, *args, **kwargs)
+917 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+923 314 if self.isEnabledFor(CRITICAL):
+925 315 self._log(CRITICAL, msg, args, kwargs)
+930 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+936 318 self.critical(msg, *args, **kwargs)
+945 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+949 321 if not isinstance(level, int):
+951 322 raise TypeError("level must be an integer")
+955 323 if self.isEnabledFor(level):
+957 324 self._log(level, msg, args, kwargs)
+963 46 def getLevelName(level: Any) -> Any:
+969 48 if level in _names:
+973 49 return _names[level]
+978 50 if level in _levels:
+982 51 return _levels[level]
+986 52 return "Level %s" % level
+992 55 def addLevelName(level: int, levelName: str) -> None:
+996 57 _names[level] = levelName
+997 58 _levels[levelName] = level
+1005 61 def _checkLevel(level: Any) -> int:
+1009 62 if isinstance(level, int):
+1011 63 return level
+1014 64 if isinstance(level, str):
+1017 65 if level not in _levels:
+1021 66 raise ValueError("Unknown level: %r" % level)
+1025 67 return _levels[level]
+1030 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1041 331 def getLogger(name: str | None = None) -> Logger:
+1056 332 """Return a logger with the specified name (the root logger without one)."""
+1064 333 if name is None or name == "" or name == root.name:
+1080 334 return root
+1083 335 if name in _loggers:
+1085 336 return _loggers[name]
+1092 337 logger = Logger(name)
+1096 338 _loggers[name] = logger
+1097 340 logger.parent = root
+1101 341 i = name.rfind(".")
+1108 342 while i > 0:
+1113 343 above = name[:i]
+1130 344 if above in _loggers:
+1133 345 logger.parent = _loggers[above]
+1141 346 break
+1144 347 i = name.rfind(".", 0, i)
+1148 348 prefix = name + "."
+1149 349 for other in _loggers:
+1154 350 child = _loggers[other]
+1161 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1180 352 child.parent = logger
+1191 353 return logger
+1197 356 def disable(level: int = CRITICAL) -> None:
+1201 358 _disable[0] = level
+1205 361 def basicConfig(**kwargs: Any) -> None:
+1216 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1228 364 if "force" in kwargs and kwargs["force"]:
+1234 365 root.handlers.clear()
+1240 366 for key in kwargs:
+1245 367 if key in ("filename", "filemode", "encoding", "errors"):
+1262 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1271 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1287 370 raise ValueError("Unrecognised argument(s): " + key)
+1301 371 if root.handlers:
+1306 372 return
+1308 373 if "handlers" in kwargs and "stream" in kwargs:
+1311 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1318 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1340 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1362 377 for h in handlers:
+1369 378 if h.formatter is None:
+1372 379 h.setFormatter(fmt)
+1377 380 root.addHandler(h)
+1383 381 if "level" in kwargs:
+1385 382 root.setLevel(kwargs["level"])
+1401 385 def _ready() -> Any:
+1408 387 if not root.handlers:
+1413 388 basicConfig()
+1415 389 return root
+1423 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+1429 393 _ready().debug(msg, *args, **kwargs)
+1438 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+1444 397 _ready().info(msg, *args, **kwargs)
+1453 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+1459 401 _ready().warning(msg, *args, **kwargs)
+1468 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+1474 405 _ready().warning(msg, *args, **kwargs)
+1483 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+1489 409 _ready().error(msg, *args, **kwargs)
+1498 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+1504 413 _ready().exception(msg, *args, **kwargs)
+1513 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+1519 417 _ready().critical(msg, *args, **kwargs)
+1528 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1534 421 _ready().log(level, msg, *args, **kwargs)
+1543 19 import datetime
+1549 21 import traceback
+1550 0 
+1559 29 CRITICAL: int = 50
+1560 30 FATAL: int = 50
+1561 31 ERROR: int = 40
+1562 32 WARNING: int = 30
+1563 33 WARN: int = 30
+1564 34 INFO: int = 20
+1565 35 DEBUG: int = 10
+1566 36 NOTSET: int = 0
+1568 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+1574 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+1584 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+1592 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+1598 139 _defaultFormatter = Formatter()
+1603 145 def __init__(self, level: Any = NOTSET) -> None:
+1606 200 _disable = [0]
+1608 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+1612 327 root = Logger("root", WARNING)
+1615 328 _loggers: dict[str, Any] = {}
+1617 356 def disable(level: int = CRITICAL) -> None:
+1622 19 import datetime
 file struct_.cppm ../../stdlib/struct.py
 file struct_.impl.cpp ../../stdlib/struct.py
 54 115 _AS_INT = 0  # its __index__()

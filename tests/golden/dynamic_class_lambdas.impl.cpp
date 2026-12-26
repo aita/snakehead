@@ -686,28 +686,20 @@ Any lambda_closure_14::operator()(Any self, Any o)
 
 Any lambda_closure_15::operator()(Any self, Any k, Any v)
 {
-    SNK_DEF("<lambda>", 54, Any);
+    SNK_DEF("<lambda>", 54, Any);  SNK_ROOTS(k, v, (Any) part_none);
 
     // L54: print("set", k, v)
-    // L54: print("set", k, v)
-    Any held54 = k;
-    Any held54_2 = v;  SNK_ROOTS(held54, held54_2, (Any) part_none);
-    py::print_with(" ", " ", "set");  SNK_GC();
-    py::print_with(" ", " ", held54);  SNK_DROP(held54); SNK_CHECK_GC(54);
-    py::print_with(" ", "\n", held54_2);  SNK_DROP(held54_2); SNK_CHECK_GC(54);
+    py::print_in_turn("set", k, v);  SNK_DROP(k, v); SNK_CHECK_GC(54);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     return part_none;
 }
 
 Any lambda_closure_16::operator()(Any self, Any k)
 {
-    SNK_DEF("<lambda>", 55, Any);
+    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(k, (Any) part_none);
 
     // L55: print("del", k)
-    // L55: print("del", k)
-    Any held55 = k;  SNK_ROOTS(held55, (Any) part_none);
-    py::print_with(" ", " ", "del");  SNK_GC();
-    py::print_with(" ", "\n", held55);  SNK_DROP(held55); SNK_CHECK_GC(55);
+    py::print_in_turn("del", k);  SNK_DROP(k); SNK_CHECK_GC(55);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     return part_none;
 }
@@ -1244,8 +1236,7 @@ void snk_h_top()
                     {py::box(Int(1))});  SNK_KEEP(held122); SNK_CHECK(122);
             Any held122_2 = py::dyn::callmethod(site_y_1, dynamic_class_lambdas::s, {});
                     SNK_KEEP(held122_2); SNK_CHECK(122);
-            py::print_with(" ", " ", held122);  SNK_DROP(held122); SNK_CHECK(122);
-            py::print_with(" ", "\n", held122_2);  SNK_DROP(held122_2); SNK_CHECK(122);
+            py::print_in_turn(held122, held122_2);  SNK_DROP(held122, held122_2); SNK_CHECK(122);
         }
     }
 
@@ -1256,9 +1247,7 @@ void snk_h_top()
     Any held129_2 = dynamic_class_lambdas::k(py::box(py::make<T>()));
             SNK_KEEP(held129_2); SNK_CHECK_GC(129);
 
-    py::print_with(" ", " ", held129);  SNK_DROP(held129); SNK_CHECK_GC(129);
-
-    py::print_with(" ", "\n", held129_2);  SNK_DROP(held129_2); SNK_CHECK_GC(129);
+    py::print_in_turn(held129, held129_2);  SNK_DROP(held129_2, held129); SNK_CHECK_GC(129);
     SNK_TRY {
         dynamic_class_lambdas::k(py::box(py::make<V>()));  SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {

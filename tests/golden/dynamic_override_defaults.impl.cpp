@@ -103,9 +103,8 @@ void of_b(B* s)
             SNK_KEEP(held35_2); SNK_CHECK_GC(35);
     Any held35_3 = py::dyn::run(py::dyn::Op(36), "label/end", {py::box(s), py::box(str("+"))});
             SNK_KEEP(held35_3); SNK_DROP(s); SNK_CHECK_GC(35);
-    py::print_with(" ", " ", held35);  SNK_DROP(held35); SNK_CHECK_GC(35);
-    py::print_with(" ", " ", held35_2);  SNK_DROP(held35_2); SNK_CHECK_GC(35);
-    py::print_with(" ", "\n", held35_3);  SNK_DROP(held35_3); SNK_CHECK_GC(35);
+    py::print_in_turn(held35, held35_2, held35_3);
+            SNK_DROP(held35, held35_2, held35_3); SNK_CHECK_GC(35);
 }
 
 // dynamic_override_defaults.py's top, which the initialisation runs.

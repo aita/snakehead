@@ -35,13 +35,11 @@ void show(Any f, tuple_of<Any> _dyn_a)
     SNK_TRY {
         // L9: print(a, f(*a))
         Any held9 = a;  SNK_KEEP(held9);
-        // L9: print(a, f(*a))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
         Any held9_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
                 SNK_KEEP(held9_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(9);
-        py::print_with(" ", " ", held9);  SNK_DROP(held9); SNK_CHECK_GC(9);
-        py::print_with(" ", "\n", held9_2);  SNK_DROP(held9_2); SNK_CHECK_GC(9);
+        py::print_in_turn(held9, held9_2);  SNK_DROP(held9, held9_2); SNK_CHECK_GC(9);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         py::print(a, py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -151,7 +149,6 @@ void main()
             SNK_CHECK_GC(21);
     dynamic_math_log::show(ten, tuple_of<Any>{py::box(str("1"))});  SNK_CHECK_GC(22);
     // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-    // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map",
             {h, py::box(list<Any>{py::box(Int(1)), py::box(Int(8))}),
             py::box(list<Any>{py::box(Int(2)), py::box(Int(2))})});
@@ -159,7 +156,6 @@ void main()
     Any held23 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
             SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any held23_2 = py::dyn::getattr(site_name_1, h);  SNK_KEEP(held23_2); SNK_CHECK(23);
-    // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
     Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_math_log::snk_h_called_log_of_math>,
             fn<Any(Any, Any)>>(dynamic_math_log::snk_h_called_log_of_math,
@@ -175,8 +171,7 @@ void main()
             py::dyn::run(py::dyn::Op(21), "", {h, list<Any>{tmp_8}.unchecked(0)}));
             SNK_DROP(args, h, ten, tmp_1, tmp_2, tmp_3, tmp_7, tmp_8); SNK_DROP(two, values_1);
             SNK_CHECK_GC(23);
-    py::print_with(" ", " ", held23);  SNK_DROP(held23); SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_2, held23_3);  SNK_DROP(held23_2); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3);  SNK_DROP(held23, held23_2); SNK_CHECK_GC(23);
     auto held_2 =
             py::dyn::as_pair(py::dyn::unpacked(py::box(list<Any>{py::box(Int(9)), py::box(3.0)}),
             2));  SNK_KEEP(held_2); SNK_GC();

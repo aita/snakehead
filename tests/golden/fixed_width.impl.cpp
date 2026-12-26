@@ -141,8 +141,7 @@ void main()
     // L69: print(p, p.r + p.g, p.alpha)
     std::int64_t print_arg1 = static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p->r, p->g));
     double print_arg2 = static_cast<double>(p->alpha);
-    str print_text0 = p->str_();  SNK_DROP(p);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(69);
+    py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p); SNK_CHECK_GC(69);
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};  SNK_KEEP(c);
     py::print(static_cast<std::int64_t>(py::fixed_mul<std::int16_t>(c.x, c.y)),
             static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));  SNK_DROP(c); SNK_GC();

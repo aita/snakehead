@@ -28,7 +28,7 @@ void f(Any x, Any m)
     SNK_DEF("f", 3, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(x, m, (str) print_arg0, (Any) print_arg2, (str) print_text1);
+            SNK_ROOTS(x, m, (str) print_arg0, (Any) print_arg2);
     SNK_TRY {
         // L5: assert x, m
         bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(5);
@@ -41,10 +41,8 @@ void f(Any x, Any m)
         str print_arg0 = py::exception_repr(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(6);
         Any print_arg2 = py::dyn::getattr(site_args_1, py::box(e));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(6);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(6);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(6);
-        py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(6);
-        py::print(print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(6);
+        py::print_in_turn(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(6);
     } SNK_END_TRY
 }
 

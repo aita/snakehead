@@ -1007,7 +1007,7 @@ The cost is where a local goes up and down by much more than what stays in it (`
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
-words). `release` gives a small cell (1024 bytes or less) of the current heap back to its size
+words). `release` gives a small cell (256 bytes or less) of the current heap back to its size
 class's free list, its bits in the page cleared and the pacing count lowered (never below
 what the last step or the last mark's end recorded); a large object's cell goes straight back
 to the blocks (a medium cell, up to 15,984 bytes, to its class's free list, which the next
@@ -1016,6 +1016,17 @@ and not to the spares, which only a sweep trims: a program that never collects (
 keep every one past their cap. A promoted page, a cell of another heap or of none, and every
 cell while a mark or a sweep is under way, are left to the collector. The caller's whole promise is that nothing reads the object again; giving back
 is never needed for correctness.
+
+**What still has the address.** The program does not read a value given back, but the collector may
+meet its address: in the slot of the function's frame that held an operand across a call (`tmp` of
+`a * a * f(a) * f(a)`), in a copy's slot, in a generator's field, each until it is written again. By then the cell may
+hold an object with a vtable, whose header is not at the cell's start, or its page may be laid out for cells of another
+size, the address in the middle of an object. So an `int`'s reference is marked by its type
+(`Tracer::mark_as`): only where the address is the start of an allocated cell whose header says a big
+integer. What passes is a big integer, the old one's or another, which a mark may keep. This is why
+the slots need not be emptied, and why only a value whose slot says `int` may be given back this way (a `str` that
+grows in place has no second slot: every read that could make one ends its growing, `own::share`).
+`released_int_slots.py`, `released_int_shapes.py`.
 
 **The holes of the earlier versions, closed by narrowing:**
 

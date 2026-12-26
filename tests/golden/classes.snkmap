@@ -40,12 +40,12 @@ f 131 135 57 twice
 146 66 self.x += x
 147 67 return self.x
 151 70 def main() -> None:
-162 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-163 72 print(p.x, p.y, p.norm1())
-164 73 b = Box(3)
-165 74 b.items.append(Item(2))
-166 75 b.items.append(Item(5, 0.25))
-168 76 print(b.size, len(b.items), b.items[1], b.opened)
+163 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+164 72 print(p.x, p.y, p.norm1())
+165 73 b = Box(3)
+166 74 b.items.append(Item(2))
+167 75 b.items.append(Item(5, 0.25))
+169 76 print(b.size, len(b.items), b.items[1], b.opened)
 175 77 s = Shelf(3)
 177 78 print(s.total, s.boxes[2].size)
 182 79 print(Derived(4).twice())

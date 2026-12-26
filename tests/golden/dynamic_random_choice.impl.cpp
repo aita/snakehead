@@ -45,13 +45,11 @@ void go(Any xs)
         Any held9 = py::dyn::callmethod(site_choice_1, r, {xs});  SNK_KEEP(held9); SNK_CHECK(9);
         Any held9_2 = py::dyn::run(py::dyn::Op(36), "choices/k", {r, xs, py::box(Int(3))});
                 SNK_KEEP(held9_2); SNK_CHECK_GC(9);
-        // L9: print(r.choice(xs), r.choices(xs, k=3), r.sample(list(xs), 2))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         Any held9_3 = py::dyn::callmethod(site_sample_1, r, {tmp_1, py::box(Int(2))});
                 SNK_KEEP(held9_3); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
-        py::print_with(" ", " ", held9);  SNK_DROP(held9); SNK_CHECK_GC(9);
-        py::print_with(" ", " ", held9_2);  SNK_DROP(held9_2); SNK_CHECK_GC(9);
-        py::print_with(" ", "\n", held9_3);  SNK_DROP(held9_3); SNK_CHECK_GC(9);
+        py::print_in_turn(held9, held9_2, held9_3);
+                SNK_DROP(held9, held9_2, held9_3); SNK_CHECK_GC(9);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, KeyError, ValueError), e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -127,7 +125,6 @@ void snk_h_top()
     dynamic_random_choice::one = py::stored_global<Any>(py::box(list<Any>{py::box(str("x"))}));
             SNK_GC();
     // L23: print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
-    // L23: print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sequence_list", {dynamic_random_choice::one});
             SNK_KEEP(tmp_10); SNK_CHECK_GC(23);
     list<Any> tmp_11 = py::dyn::to_list(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
@@ -136,12 +133,10 @@ void snk_h_top()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(23);
     bool held23 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {choice_2, tmp_12}));
             SNK_CHECK_GC(23);
-    // L23: print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list", {py::box(std::tuple<Any>{py::box(Int(4))})});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(23);
     list<Any> tmp_14 = py::dyn::to_list(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK_GC(23);
     Any held23_2 = ::snk::random::choice<Any>(tmp_14);  SNK_KEEP(held23_2); SNK_CHECK(23);
-    // L23: print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list", {py::box(str("z"))});
             SNK_KEEP(tmp_15); SNK_DROP(choice_2, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
             SNK_CHECK_GC(23);
@@ -149,9 +144,7 @@ void snk_h_top()
             SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(23);
     Any held23_3 = ::snk::random::choice<Any>(tmp_16);
             SNK_KEEP(held23_3); SNK_DROP(tmp_16); SNK_CHECK(23);
-    py::print_with(" ", " ", held23);  SNK_GC();
-    py::print_with(" ", " ", held23_2);  SNK_DROP(held23_2); SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_3);  SNK_DROP(held23_3); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3);  SNK_DROP(held23_2, held23_3); SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (dynamic_random_choice.py's top): it runs once, at the first import

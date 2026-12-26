@@ -3978,10 +3978,10 @@ f 117 145 12 f3
 148 3 import pathlib
 158 0 
 161 5 print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z", pathlib.Path("q")))
-194 6 import os, pathlib
-196 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
-214 9 import shutil, os, pathlib, glob, fnmatch
-217 13 x = 1; x = P()
-220 14 print(f3(x), f3("a"))
-f 149 224 1 <module>
-228 3 import pathlib
+186 6 import os, pathlib
+188 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
+206 9 import shutil, os, pathlib, glob, fnmatch
+209 13 x = 1; x = P()
+212 14 print(f3(x), f3("a"))
+f 149 215 1 <module>
+219 3 import pathlib

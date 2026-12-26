@@ -228,40 +228,40 @@ f 40 48 12 __repr__
 f 52 59 17 write
 62 22 def keep(r: log.Record) -> None:
 67 23 print(r.level, r.logger, r.msg, sorted(r.values), r.line)
-f 63 77 22 keep
-80 26 def work(a, b):
-91 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
-112 28 try:
-114 29 return a / b
-l 113 117
-119 31 log.error("failed", error=e)
-l 118 130
-131 28 try:
-f 81 134 26 work
-137 34 def main():
-151 35 log.configure(sink=log.Json(Out()))
-162 36 work(1, 0)
-163 37 work(4, 2.5)
-169 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-188 39 try:
-189 40 log.info("x", v=v)
-l 189 199
-200 42 print("TypeError:", e)
-l 200 201
-204 43 d = {"n": 1}
-206 44 d["self"] = [d]
-207 45 log.info("a cycle", d=d)
-218 46 f = None
-219 47 for _ in range(200):
-222 48 f = {"f": f}
-225 49 log.info("deep", f=f)
-237 50 x: log.Logger = log.bind(who=P(1))
-242 51 x.warning("bound", more={"a": [P(2)]})
-258 52 log.configure(sink=keep, values={"v": P(9)})
-264 53 x.info("kept", n=1)
-275 54 x.debug("off")
-f 138 286 34 main
-289 5 from snakehead import log
-295 57 main()
-f 290 296 1 <module>
-300 5 from snakehead import log
+f 63 76 22 keep
+79 26 def work(a, b):
+90 27 log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret": a}]})
+111 28 try:
+113 29 return a / b
+l 112 116
+118 31 log.error("failed", error=e)
+l 117 129
+130 28 try:
+f 80 133 26 work
+136 34 def main():
+150 35 log.configure(sink=log.Json(Out()))
+161 36 work(1, 0)
+162 37 work(4, 2.5)
+168 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+187 39 try:
+188 40 log.info("x", v=v)
+l 188 198
+199 42 print("TypeError:", e)
+l 199 200
+203 43 d = {"n": 1}
+205 44 d["self"] = [d]
+206 45 log.info("a cycle", d=d)
+217 46 f = None
+218 47 for _ in range(200):
+221 48 f = {"f": f}
+224 49 log.info("deep", f=f)
+236 50 x: log.Logger = log.bind(who=P(1))
+241 51 x.warning("bound", more={"a": [P(2)]})
+257 52 log.configure(sink=keep, values={"v": P(9)})
+263 53 x.info("kept", n=1)
+274 54 x.debug("off")
+f 137 285 34 main
+288 5 from snakehead import log
+294 57 main()
+f 289 295 1 <module>
+299 5 from snakehead import log

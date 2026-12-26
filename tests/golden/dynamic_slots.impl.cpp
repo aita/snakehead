@@ -186,16 +186,10 @@ void snk_h_top()
             SNK_KEEP(held18_8); SNK_CHECK(18);
     Any held18_9 = py::dyn::getattr(site_k_1, dynamic_slots::s);  SNK_KEEP(held18_9); SNK_CHECK(18);
     Any held18_10 = dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu;  SNK_KEEP(held18_10);
-    py::print_with(" ", " ", held18);  SNK_DROP(held18); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_2);  SNK_DROP(held18_2); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_3);  SNK_DROP(held18_3); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_4);  SNK_DROP(held18_4); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_5);  SNK_DROP(held18_5); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_6);  SNK_DROP(held18_6); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_7);  SNK_DROP(held18_7); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", held18_8);  SNK_DROP(held18_8); SNK_CHECK_GC(18);
-    py::print_with(" ", "\n", held18_9, held18_10);
-            SNK_DROP(held18_9, held18_10); SNK_CHECK_GC(18);
+    py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5, held18_6, held18_7, held18_8,
+            held18_9, held18_10);
+            SNK_DROP(held18_9, held18_10, held18_2, held18_3, held18_4, held18_5, held18, held18_6);
+            SNK_DROP(held18_7, held18_8); SNK_CHECK_GC(18);
     // L20: t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
     T* t_1 = py::init(py::make<T>(), py::box(str("t")));  SNK_KEEP(t_1); SNK_CHECK_GC(20);
     dynamic_slots::t = py::stored_global<Any>(py::box(t_1));  SNK_DROP(t_1); SNK_GC();
@@ -213,12 +207,8 @@ void snk_h_top()
             SNK_KEEP(held20_5); SNK_CHECK_GC(20);
     Any held20_6 = dynamic_slots::g(dynamic_slots::s, py::box(Int(4)));
             SNK_KEEP(held20_6); SNK_CHECK_GC(20);
-    py::print_with(" ", " ", held20);  SNK_DROP(held20); SNK_CHECK_GC(20);
-    py::print_with(" ", " ", held20_2);  SNK_DROP(held20_2); SNK_CHECK_GC(20);
-    py::print_with(" ", " ", held20_3);  SNK_DROP(held20_3); SNK_CHECK_GC(20);
-    py::print_with(" ", " ", held20_4);  SNK_DROP(held20_4); SNK_CHECK_GC(20);
-    py::print_with(" ", " ", held20_5);  SNK_DROP(held20_5); SNK_CHECK_GC(20);
-    py::print_with(" ", "\n", held20_6);  SNK_DROP(held20_6); SNK_CHECK_GC(20);
+    py::print_in_turn(held20, held20_2, held20_3, held20_4, held20_5, held20_6);
+            SNK_DROP(held20, held20_2, held20_3, held20_4, held20_5, held20_6); SNK_CHECK_GC(20);
     dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(list<Any>{py::box(str("c"))}));  SNK_GC();
     // L24: u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
@@ -230,9 +220,8 @@ void snk_h_top()
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
     Any held24_3 = dynamic_slots::f(dynamic_slots::u, py::box(str("a")), py::box(Int(0)));
             SNK_KEEP(held24_3); SNK_CHECK_GC(24);
-    py::print_with(" ", " ", held24);  SNK_DROP(held24); SNK_CHECK_GC(24);
-    py::print_with(" ", " ", held24_2);  SNK_DROP(held24_2); SNK_CHECK_GC(24);
-    py::print_with(" ", "\n", held24_3);  SNK_DROP(held24_3); SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3);
+            SNK_DROP(held24, held24_2, held24_3); SNK_CHECK_GC(24);
     dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();
     // L27: print(g(E(), 1), f(E(), "x", 1))
@@ -240,15 +229,13 @@ void snk_h_top()
             SNK_KEEP(held27); SNK_CHECK_GC(27);
     Any held27_2 = dynamic_slots::f(py::box(py::make<E>()), py::box(str("x")), py::box(Int(1)));
             SNK_KEEP(held27_2); SNK_CHECK_GC(27);
-    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(27);
-    py::print_with(" ", "\n", held27_2);  SNK_DROP(held27_2); SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2);  SNK_DROP(held27_2, held27); SNK_CHECK_GC(27);
     dynamic_slots::m = py::stored_global<Any>(py::box(py::make<M>()));  SNK_GC();
     // L29: print(g(m, 5), m.b)
     Any held29 = dynamic_slots::g(dynamic_slots::m, py::box(Int(5)));
             SNK_KEEP(held29); SNK_CHECK_GC(29);
     Any held29_2 = py::dyn::getattr(site_b_1, dynamic_slots::m);  SNK_KEEP(held29_2); SNK_CHECK(29);
-    py::print_with(" ", " ", held29);  SNK_DROP(held29); SNK_CHECK_GC(29);
-    py::print_with(" ", "\n", held29_2);  SNK_DROP(held29_2); SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2);  SNK_DROP(held29, held29_2); SNK_CHECK_GC(29);
     dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("d"))}));  SNK_GC();
     // L34: o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
@@ -260,9 +247,8 @@ void snk_h_top()
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
     Any held34_3 = dynamic_slots::f(dynamic_slots::o, py::box(str("e")), py::box(Int(1)));
             SNK_KEEP(held34_3); SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34);  SNK_DROP(held34); SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34_2);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
-    py::print_with(" ", "\n", held34_3);  SNK_DROP(held34_3); SNK_CHECK_GC(34);
+    py::print_in_turn(held34, held34_2, held34_3);
+            SNK_DROP(held34, held34_2, held34_3); SNK_CHECK_GC(34);
     dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu = py::stored_global<Any>(py::box(str("only")));
             SNK_GC();
     dynamic_slots::d = py::stored_global<Any>(py::box(py::make<D>()));  SNK_GC();
@@ -271,8 +257,7 @@ void snk_h_top()
             SNK_KEEP(held37); SNK_CHECK_GC(37);
     Any held37_2 = dynamic_slots::f(dynamic_slots::d, py::box(str("o")), py::box(Int(1)));
             SNK_KEEP(held37_2); SNK_CHECK_GC(37);
-    py::print_with(" ", " ", held37);  SNK_DROP(held37); SNK_CHECK_GC(37);
-    py::print_with(" ", "\n", held37_2);  SNK_DROP(held37_2); SNK_CHECK_GC(37);
+    py::print_in_turn(held37, held37_2);  SNK_DROP(held37, held37_2); SNK_CHECK_GC(37);
     SNK_TRY {
         // L38: print(D().only)
         D* value_1 = d_obj.make();  SNK_KEEP(value_1);
@@ -292,8 +277,7 @@ void snk_h_top()
             : py::dyn::getattr(site_a_2, dynamic_slots::q);  SNK_KEEP(held41); SNK_CHECK(41);
     Any held41_2 = dynamic_slots::g(dynamic_slots::q, py::box(Int(1)));
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41);  SNK_DROP(held41); SNK_CHECK_GC(41);
-    py::print_with(" ", "\n", held41_2);  SNK_DROP(held41_2); SNK_CHECK_GC(41);
+    py::print_in_turn(held41, held41_2);  SNK_DROP(held41, held41_2); SNK_CHECK_GC(41);
     dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("__dict__"))}));  SNK_GC();
@@ -302,8 +286,7 @@ void snk_h_top()
             py::box(Int(1)));  SNK_KEEP(held46); SNK_CHECK_GC(46);
     Any held46_2 = dynamic_slots::h(py::box(py::init(py::make<W>(), py::box(Int(1)))),
             py::box(str("a")));  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
-    py::print_with(" ", " ", held46);  SNK_DROP(held46); SNK_CHECK_GC(46);
-    py::print_with(" ", "\n", held46_2);  SNK_DROP(held46_2); SNK_CHECK_GC(46);
+    py::print_in_turn(held46, held46_2);  SNK_DROP(held46_2, held46); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (dynamic_slots.py's top): it runs once, at the first import of the

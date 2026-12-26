@@ -300,13 +300,13 @@ struct Type {
 
 /* The heap's layout. */
 inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
-inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded apart (large objects) */
+inline constexpr std::size_t small_max = 256;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
  * into 15 down to 4 with nothing left over. A larger one has a run of pages of
  * its own. */
 inline constexpr std::size_t medium_max = 15984;
-inline constexpr std::size_t medium_classes = 28;
+inline constexpr std::size_t medium_classes = 44;
 inline constexpr std::size_t size_classes = small_max / alignment;
 inline constexpr std::size_t page_size = 64 * 1024;
 inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
@@ -435,9 +435,7 @@ struct SizeClass {
 
 /* What the inline functions below read of a heap. */
 struct State {
-#if !defined(SNAKEHEAD_GC_MINI)
     SizeClass classes[size_classes] = {};
-#endif
     /* The bytes allocated so far (allocated()) are kept as two words: a step of the
      * collector is due once they reach due_at (plan_step() sets it), and to_step is
      * how far they are past it, negative until then: the allocator's one addition
@@ -834,6 +832,27 @@ public:
         mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
     }
 #endif
+    /* mark(o) where o, if it is still what the reference was made of, is an object of the type `t`:
+     * nothing happens for an address that is no longer one's. release() takes a cell back at once,
+     * while a slot of a compiled function's frame, or a field of a generator's, that held the object
+     * may keep its address until it is written again. By then the cell may hold an object of another
+     * type (one with a vtable has its header after it), or the page be laid out for cells of another
+     * size, the address in the middle of one. So the address must be the start of an allocated cell
+     * that holds `t` itself; what passes is an object of that type, which a mark may always keep. */
+    void mark_as(const Object *o, const Type *t) noexcept;
+    /* tagged_edge() of a reference to an object of the type `t`, which may be such an old one. */
+    void tagged_edge_as(std::int64_t &field, std::uint64_t mask, std::uint64_t tag, const Type *t) noexcept
+    {
+        auto &word = reinterpret_cast<std::uint64_t &>(field);
+        if ((word & mask) != tag)
+            return;
+#if defined(SNAKEHEAD_GC_MINI)
+        (void)t;  /* (its release() does nothing) */
+        tagged_edge_at(word, tag);
+#else
+        mark_as(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
+#endif
+    }
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 

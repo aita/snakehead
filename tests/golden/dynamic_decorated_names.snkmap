@@ -50,11 +50,11 @@ g 265
 g 276
 277 39 @register
 283 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
-315 45 print(log)
-316 46 try:
-317 47 neg()
-l 317 318
-320 49 print(e)
-l 319 322
-f 219 323 1 <module>
-327 0 
+306 45 print(log)
+307 46 try:
+308 47 neg()
+l 308 309
+311 49 print(e)
+l 310 313
+f 219 314 1 <module>
+318 0 

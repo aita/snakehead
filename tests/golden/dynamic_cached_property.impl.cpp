@@ -148,7 +148,6 @@ void snk_h_top()
     // L14: print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
     Any held14 = py::dyn::getattr(site_v_1, dynamic_cached_property::a);
             SNK_KEEP(held14); SNK_CHECK(14);
-    // L14: print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
     Any tmp_1 = py::dyn::getattr(site_v_2, dynamic_cached_property::a);
             SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::getattr(site_v_3, dynamic_cached_property::a);
@@ -158,9 +157,8 @@ void snk_h_top()
     Any held14_3 = py::dyn::getattr(site_v_4, dynamic_cached_property::a);
             SNK_KEEP(held14_3); SNK_CHECK(14);
     Any held14_4 = dynamic_cached_property::snk_u_Zudyncls_AZd_n;  SNK_KEEP(held14_4);
-    py::print_with(" ", " ", held14, held14_2);  SNK_DROP(held14); SNK_CHECK_GC(14);
-    py::print_with(" ", " ", held14_3);  SNK_DROP(held14_3); SNK_CHECK_GC(14);
-    py::print_with(" ", "\n", held14_4);  SNK_DROP(held14_4); SNK_CHECK_GC(14);
+    py::print_in_turn(held14, held14_2, held14_3, held14_4);
+            SNK_DROP(held14, held14_3, held14_4); SNK_CHECK_GC(14);
     dynamic_cached_property::b = py::stored_global<Any>(
             py::box(py::init(py::make<A>(), py::box(Int(2)))));  SNK_GC();
     Any tmp_3 = py::dyn::getattr(site_v_5, dynamic_cached_property::b);  SNK_CHECK(14);
@@ -169,13 +167,11 @@ void snk_h_top()
     // L15: print(a.v, a.__dict__["v"])
     Any held15 = py::dyn::getattr(site_v_7, dynamic_cached_property::a);
             SNK_KEEP(held15); SNK_CHECK(15);
-    // L15: print(a.v, a.__dict__["v"])
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(dynamic_cached_property::a);
             SNK_KEEP(object_dict_1); SNK_CHECK(15);
     Any held15_2 = py::dyn::getitem(object_dict_1, py::box(str("v")));
             SNK_KEEP(held15_2); SNK_DROP(object_dict_1); SNK_CHECK_GC(15);
-    py::print_with(" ", " ", held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
-    py::print_with(" ", "\n", held15_2);  SNK_DROP(held15_2); SNK_CHECK_GC(15);
+    py::print_in_turn(held15, held15_2);  SNK_DROP(held15, held15_2); SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (dynamic_cached_property.py's top): it runs once, at the first import

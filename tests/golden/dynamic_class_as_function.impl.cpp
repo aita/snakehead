@@ -205,8 +205,6 @@ void snk_h_top()
                     (Any) tmp_10, (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp,
                     (Any) v, (Any) tmp_11, (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1,
                     (Any) held25_3);
-
-    // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
 
     Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(py::box(Int(5))));
@@ -218,7 +216,6 @@ void snk_h_top()
     Any held23 = py::dyn::is_exactly<V>(tmp_1) ? py::dyn::as_a<V>(tmp_1)->x
             : py::dyn::getattr(site_x_1, tmp_1);  SNK_KEEP(held23); SNK_CHECK(23);
 
-    // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&V::descriptor),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
@@ -229,11 +226,7 @@ void snk_h_top()
     Any held23_2 = py::dyn::is_exactly<V>(tmp_3) ? py::dyn::as_a<V>(tmp_3)->y
             : py::dyn::getattr(site_y_1, tmp_3);  SNK_KEEP(held23_2); SNK_CHECK(23);
 
-    py::print_with(" ", " ", held23);  SNK_CHECK_GC(23);
-
-    py::print_with(" ", "\n", held23_2);  SNK_CHECK_GC(23);
-    // L24: print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v:
-    //         -v.x).y)
+    py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L24: print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v:
     //         -v.x).y)
     V* v_3 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_3); SNK_CHECK_GC(24);
@@ -247,8 +240,6 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
     Any held24 = py::dyn::is_exactly<V>(tmp_6) ? py::dyn::as_a<V>(tmp_6)->x
             : py::dyn::getattr(site_x_2, tmp_6);  SNK_KEEP(held24); SNK_CHECK(24);
-    // L24: print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v:
-    //         -v.x).y)
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&V::descriptor),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(3)), py::box(Int(2))})});
@@ -256,8 +247,6 @@ void snk_h_top()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "max", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::is_exactly<V>(tmp_8) ? py::dyn::as_a<V>(tmp_8)->x
             : py::dyn::getattr(site_x_3, tmp_8);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    // L24: print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v:
-    //         -v.x).y)
     Any snk_u_4 = py::dyn::from_generator(
             py::make<dynamic_class_as_function::gen>(py::box(Int(3))));
             SNK_KEEP(snk_u_4); SNK_GC();
@@ -271,9 +260,7 @@ void snk_h_top()
             SNK_KEEP(tmp_10); SNK_CHECK_GC(24);
     Any held24_3 = py::dyn::is_exactly<V>(tmp_10) ? py::dyn::as_a<V>(tmp_10)->y
             : py::dyn::getattr(site_y_2, tmp_10);  SNK_KEEP(held24_3); SNK_CHECK(24);
-    py::print_with(" ", " ", held24);  SNK_CHECK_GC(24);
-    py::print_with(" ", " ", held24_2);  SNK_CHECK_GC(24);
-    py::print_with(" ", "\n", held24_3);  SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
     // L25: print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
     Any held25 = py::dyn::run(py::dyn::Op(49), "sorted/key",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}),
@@ -281,7 +268,6 @@ void snk_h_top()
     Any held25_2 = py::dyn::run(py::dyn::Op(49), "max/key",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}),
             py::box(&V::descriptor)});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    // L25: print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
     list<Any> comp;  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map",
@@ -300,9 +286,8 @@ void snk_h_top()
     }
             SNK_DROP(generator_1, v); SNK_CHECK(25);
     Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp); SNK_GC();
-    py::print_with(" ", " ", held25);  SNK_DROP(held25); SNK_CHECK_GC(25);
-    py::print_with(" ", " ", held25_2);  SNK_DROP(held25_2); SNK_CHECK_GC(25);
-    py::print_with(" ", "\n", held25_3);  SNK_DROP(held25_3); SNK_CHECK_GC(25);
+    py::print_in_turn(held25, held25_2, held25_3);
+            SNK_DROP(held25_2, held25_3, held25); SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (dynamic_class_as_function.py's top): it runs once, at the first

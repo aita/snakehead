@@ -108,12 +108,8 @@ void snk_h_top()
     Any held17_5 = t_obj.make()->f();  SNK_KEEP(held17_5); SNK_CHECK_GC(17);
     Any held17_6 = dynamic_import_dataclasses::f(
             py::init_rooted(j_obj_2.make(), py::box(Int(5)), Any()));  SNK_KEEP(held17_6); SNK_GC();
-    py::print_with(" ", " ", held17);  SNK_DROP(held17); SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_2);  SNK_DROP(held17_2); SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_3);  SNK_DROP(held17_3); SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_4);  SNK_DROP(held17_4); SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_5);  SNK_DROP(held17_5); SNK_CHECK_GC(17);
-    py::print_with(" ", "\n", held17_6);  SNK_DROP(held17_6); SNK_CHECK_GC(17);
+    py::print_in_turn(held17, held17_2, held17_3, held17_4, held17_5, held17_6);
+            SNK_DROP(held17_2, held17_3, held17_4, held17_5, held17_6, held17); SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (dynamic_import_dataclasses.py's top): it runs once, at the first
@@ -179,10 +175,11 @@ const py::Descriptor I::descriptor{"I", &::snk::_enum::IntEnum::descriptor, &I::
 void S::trace_fields(py::Tracer& t) const
 {
     ::snk::abc::ABC::trace_fields(t);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType S::gc_type{sizeof(S), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
-        &S::descriptor};
+const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, ::snk::abc::ABC::gc_type.finalize,
+        false, 0, &S::descriptor};
 const py::Descriptor S::descriptor{"S", &::snk::abc::ABC::descriptor, &S::gc_type, "__main__",
         py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 1,
         py::ancestors<::snk::abc::ABC>};
@@ -192,7 +189,8 @@ void T::trace_fields(py::Tracer& t) const
     S::trace_fields(t);
 }
 
-const py::GcType T::gc_type{sizeof(T), nullptr, S::gc_type.finalize, false, 0, &T::descriptor};
+const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
+        &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 2,
         py::ancestors<::snk::abc::ABC, S>};

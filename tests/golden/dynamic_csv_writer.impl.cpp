@@ -362,8 +362,7 @@ void snk_h_top()
             SNK_KEEP(held13); SNK_CHECK_GC(13);
     Any held13_2 = dynamic_csv_writer::rd(py::box(str("x\n")));
             SNK_KEEP(held13_2); SNK_CHECK_GC(13);
-    py::print_with(" ", " ", held13);  SNK_CHECK_GC(13);
-    py::print_with(" ", "\n", held13_2);  SNK_CHECK_GC(13);
+    py::print_in_turn(held13, held13_2);  SNK_CHECK_GC(13);
     SNK_TRY {
         // L14: csv.DictWriter(io.StringIO(), ["a"]).writerow({"a": 1, "z": 2})
         ::snk::io::StringIO* stringio_4 =
@@ -435,9 +434,7 @@ void snk_h_top()
     Any held17_2 = py::dyn::run(py::dyn::Op(49), "list", {py::box(dynamic_csv_writer::r)});
             SNK_KEEP(held17_2); SNK_CHECK_GC(17);
     Any held17_3 = dynamic_csv_writer::r->line_num;  SNK_KEEP(held17_3);
-    py::print_with(" ", " ", held17);  SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_2);  SNK_CHECK_GC(17);
-    py::print_with(" ", "\n", held17_3);  SNK_CHECK_GC(17);
+    py::print_in_turn(held17, held17_2, held17_3);  SNK_CHECK_GC(17);
     // L18: print(list(csv.DictReader(["x;y"], fieldnames=("p", "q", "r"), delimiter=";",
     //         restval=0)))
     ::snk::_dyn_csv::DictReader* dictreader_2 =

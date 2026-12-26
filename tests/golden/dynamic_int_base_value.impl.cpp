@@ -125,64 +125,40 @@ void snk_h_top()
     //         99)))
     Any held9 = py::dyn::call(dynamic_int_base_value::b, {py::box(str("101"))});
             SNK_KEEP(held9); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     Any held9_2 = dynamic_int_base_value::f(tmp_2,
             tuple_of<Any>{py::box(str("ff")), py::box(Int(16))}, dict<str, Any>());
             SNK_KEEP(held9_2); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
     Any held9_3 = dynamic_int_base_value::f(tmp_3, tuple_of<Any>{py::box(str("0x1f"))},
             dict<str, Any>{{"base", py::box(Int(0))}});  SNK_KEEP(held9_3); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
     Any held9_4 = dynamic_int_base_value::f(tmp_4,
             tuple_of<Any>{py::box(py::bytes_literal<"12">()), py::box(Int(8))}, dict<str, Any>());
             SNK_KEEP(held9_4); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(9);
     Any held9_5 = dynamic_int_base_value::f(tmp_5, tuple_of<Any>{py::box(str("7"))},
             dict<str, Any>());  SNK_KEEP(held9_5); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(9);
     Any held9_6 = dynamic_int_base_value::f(tmp_6, tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(held9_6); SNK_CHECK_GC(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(9);
     Any held9_7 = dynamic_int_base_value::e(tmp_7);  SNK_KEEP(held9_7); SNK_CHECK(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(9);
     Any held9_8 = dynamic_int_base_value::e(tmp_8);  SNK_KEEP(held9_8); SNK_CHECK(9);
-    // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
-    //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
-    //         99)))
     Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
@@ -191,15 +167,10 @@ void snk_h_top()
             SNK_DROP(tmp_8); SNK_CHECK_GC(9);
     Any held9_9 = dynamic_int_base_value::e(tmp_9);
             SNK_KEEP(held9_9); SNK_DROP(tmp_9); SNK_CHECK(9);
-    py::print_with(" ", " ", held9);  SNK_DROP(held9); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_2);  SNK_DROP(held9_2); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_3);  SNK_DROP(held9_3); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_4);  SNK_DROP(held9_4); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_5);  SNK_DROP(held9_5); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_6);  SNK_DROP(held9_6); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_7);  SNK_DROP(held9_7); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9_8);  SNK_DROP(held9_8); SNK_CHECK_GC(9);
-    py::print_with(" ", "\n", held9_9);  SNK_DROP(held9_9); SNK_CHECK_GC(9);
+    py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6, held9_7, held9_8,
+            held9_9);
+            SNK_DROP(held9_8, held9_9, held9_2, held9_3, held9_4, held9, held9_5, held9_6);
+            SNK_DROP(held9_7); SNK_CHECK_GC(9);
 }
 
 // The module's initialisation (dynamic_int_base_value.py's top): it runs once, at the first import

@@ -2411,189 +2411,189 @@ l 427 436
 438 88 return text, scanner.place(scanner.end)
 451 94 def JSONObject(decoder, s, end):
 459 95 object_hook = decoder.object_hook
-482 96 object_pairs_hook = decoder.object_pairs_hook
-486 97 _ws = WHITESPACE_STR
-487 98 pairs = []
-489 101 nextchar = s[end:end + 1]
-508 103 if nextchar != '"':
-513 104 if nextchar and nextchar in _ws:
-519 105 end = _space(s, end)
-524 106 nextchar = s[end:end + 1]
-540 108 if nextchar == '}':
-542 109 if object_pairs_hook is not None:
-543 110 result = object_pairs_hook(pairs)
-546 111 return result, end + 1
-550 112 pairs = {}
-552 113 if object_hook is not None:
-553 114 pairs = object_hook(pairs)
-557 115 return pairs, end + 1
-563 116 elif nextchar != '"':
-567 118 "Expecting property name enclosed in double quotes", s, end)
-568 117 raise JSONDecodeError(
-572 118 "Expecting property name enclosed in double quotes", s, end)
-574 117 raise JSONDecodeError(
-578 119 end += 1
-579 120 while True:
-581 121 key, end = scanstring(s, end, decoder.strict)
-596 124 if s[end:end + 1] != ':':
-602 125 end = _space(s, end)
-608 126 if s[end:end + 1] != ':':
-614 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-622 128 end += 1
-624 130 try:
-629 131 if s[end] in _ws:
-634 132 end += 1
-638 133 if s[end] in _ws:
-643 134 end = _space(s, end + 1)
-l 625 652
-l 653 653
-655 138 try:
-657 139 value, end = _scan_once(decoder, s, end)
-l 656 663
-665 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 664 672
-673 142 pairs.append((key, value))
-675 143 try:
-677 144 nextchar = s[end]
-682 145 if nextchar in _ws:
-686 146 end = _space(s, end + 1)
-692 147 nextchar = s[end]
-l 676 695
-696 149 nextchar = ''
-l 696 697
-698 150 end += 1
-704 152 if nextchar == '}':
-706 153 break
-710 154 elif nextchar != ',':
-713 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-722 156 comma_idx = end - 1
-724 157 end = _space(s, end)
-729 158 nextchar = s[end:end + 1]
-733 159 end += 1
-740 160 if nextchar != '"':
-745 161 if nextchar == '}':
-749 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-759 164 "Expecting property name enclosed in double quotes", s, end - 1)
-760 163 raise JSONDecodeError(
-765 164 "Expecting property name enclosed in double quotes", s, end - 1)
-766 163 raise JSONDecodeError(
-769 165 if object_pairs_hook is not None:
-770 166 result = object_pairs_hook(pairs)
-771 167 return result, end
-774 168 pairs = dict(pairs)
-776 169 if object_hook is not None:
-777 170 pairs = object_hook(pairs)
-780 171 return pairs, end
-784 174 def JSONArray(decoder, s, end):
-789 175 _ws = WHITESPACE_STR
-801 176 values = []
-803 177 nextchar = s[end:end + 1]
-809 178 if nextchar in _ws:
-813 179 end = _space(s, end + 1)
-819 180 nextchar = s[end:end + 1]
-825 182 if nextchar == ']':
-828 183 return values, end + 1
-831 184 while True:
-832 185 try:
-834 186 value, end = _scan_once(decoder, s, end)
-l 833 840
-842 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 841 849
-850 189 values.append(value)
-852 190 nextchar = s[end:end + 1]
-858 191 if nextchar in _ws:
-862 192 end = _space(s, end + 1)
-868 193 nextchar = s[end:end + 1]
-872 194 end += 1
-877 195 if nextchar == ']':
-879 196 break
-883 197 elif nextchar != ',':
-886 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-895 199 comma_idx = end - 1
-896 200 try:
-901 201 if s[end] in _ws:
-906 202 end += 1
-910 203 if s[end] in _ws:
-915 204 end = _space(s, end + 1)
-924 205 nextchar = s[end:end + 1]
-l 897 928
-l 929 929
-933 208 if nextchar == ']':
-937 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-948 211 return values, end
-952 214 def _number(s, idx):
-956 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-966 217 size = len(s)
-968 218 digits = "0123456789"
-969 219 pos = idx
-972 220 if s[pos:pos + 1] == "-":
-977 221 pos += 1
-981 222 if pos >= size or s[pos] not in digits:
-990 223 return None
-997 224 if s[pos] == "0":
-1000 225 pos += 1
-1004 227 while pos < size and s[pos] in digits:
-1015 228 pos += 1
-1018 229 real = False
-1024 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1037 231 real = True
-1038 232 pos += 1
-1041 233 while pos < size and s[pos] in digits:
-1053 234 pos += 1
-1069 235 if pos < size and s[pos] in "eE":
-1074 236 at = pos + 1
-1077 237 if at < size and s[at] in "+-":
-1082 238 at += 1
-1091 239 if at < size and s[at] in digits:
-1097 240 real = True
-1100 241 while at < size and s[at] in digits:
-1112 242 at += 1
-1114 243 pos = at
-1122 244 return pos, real
-1126 247 def _scan_once(decoder, string, idx):
-1136 248 if idx < 0:
-1154 249 raise ValueError("idx cannot be negative")
-1157 250 nextchar = string[idx:idx + 1]
-1162 251 if not nextchar:
-1165 252 raise StopIteration(idx)
-1180 254 if nextchar == '"':
-1183 255 return scanstring(string, idx + 1, decoder.strict)
-1203 256 elif nextchar == '{':
-1206 257 return JSONObject(decoder, string, idx + 1)
-1219 258 elif nextchar == '[':
-1222 259 return JSONArray(decoder, string, idx + 1)
-1234 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1247 261 return None, idx + 4
-1256 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1270 263 return True, idx + 4
-1277 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1288 265 return False, idx + 5
-1300 267 m = _number(string, idx)
-1301 268 if m is not None:
-1303 269 end, real = m
-1307 270 text = string[idx:end]
-1311 271 if real:
-1314 272 return decoder.parse_float(text), end
-1319 273 return decoder.parse_int(text), end
-1331 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1343 275 return decoder.parse_constant('NaN'), idx + 3
-1354 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1367 277 return decoder.parse_constant('Infinity'), idx + 8
-1377 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1390 279 return decoder.parse_constant('-Infinity'), idx + 9
-1397 281 raise StopIteration(idx)
-1402 268 if m is not None:
-1410 19 from json._scan import ScanError, Scanner
-1415 0 
-1424 24 NaN = float("nan")
-1427 25 PosInf = float("inf")
-1430 26 NegInf = float("-inf")
-1438 51 _CONSTANTS = {
-1443 57 WHITESPACE_STR = ' \t\n\r'
-1446 91 scanstring = py_scanstring
-g 1453
-1454 91 scanstring = py_scanstring
-1461 19 from json._scan import ScanError, Scanner
+480 96 object_pairs_hook = decoder.object_pairs_hook
+484 97 _ws = WHITESPACE_STR
+485 98 pairs = []
+487 101 nextchar = s[end:end + 1]
+505 103 if nextchar != '"':
+510 104 if nextchar and nextchar in _ws:
+516 105 end = _space(s, end)
+521 106 nextchar = s[end:end + 1]
+537 108 if nextchar == '}':
+539 109 if object_pairs_hook is not None:
+540 110 result = object_pairs_hook(pairs)
+543 111 return result, end + 1
+547 112 pairs = {}
+549 113 if object_hook is not None:
+550 114 pairs = object_hook(pairs)
+554 115 return pairs, end + 1
+560 116 elif nextchar != '"':
+564 118 "Expecting property name enclosed in double quotes", s, end)
+565 117 raise JSONDecodeError(
+569 118 "Expecting property name enclosed in double quotes", s, end)
+571 117 raise JSONDecodeError(
+575 119 end += 1
+576 120 while True:
+578 121 key, end = scanstring(s, end, decoder.strict)
+593 124 if s[end:end + 1] != ':':
+598 125 end = _space(s, end)
+604 126 if s[end:end + 1] != ':':
+610 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+618 128 end += 1
+620 130 try:
+625 131 if s[end] in _ws:
+630 132 end += 1
+634 133 if s[end] in _ws:
+639 134 end = _space(s, end + 1)
+l 621 648
+l 649 649
+651 138 try:
+653 139 value, end = _scan_once(decoder, s, end)
+l 652 659
+661 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 660 668
+669 142 pairs.append((key, value))
+671 143 try:
+673 144 nextchar = s[end]
+678 145 if nextchar in _ws:
+682 146 end = _space(s, end + 1)
+688 147 nextchar = s[end]
+l 672 691
+692 149 nextchar = ''
+l 692 693
+694 150 end += 1
+700 152 if nextchar == '}':
+702 153 break
+706 154 elif nextchar != ',':
+709 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+718 156 comma_idx = end - 1
+720 157 end = _space(s, end)
+725 158 nextchar = s[end:end + 1]
+728 159 end += 1
+735 160 if nextchar != '"':
+740 161 if nextchar == '}':
+744 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+754 164 "Expecting property name enclosed in double quotes", s, end - 1)
+755 163 raise JSONDecodeError(
+760 164 "Expecting property name enclosed in double quotes", s, end - 1)
+761 163 raise JSONDecodeError(
+764 165 if object_pairs_hook is not None:
+765 166 result = object_pairs_hook(pairs)
+766 167 return result, end
+769 168 pairs = dict(pairs)
+771 169 if object_hook is not None:
+772 170 pairs = object_hook(pairs)
+775 171 return pairs, end
+779 174 def JSONArray(decoder, s, end):
+784 175 _ws = WHITESPACE_STR
+795 176 values = []
+797 177 nextchar = s[end:end + 1]
+802 178 if nextchar in _ws:
+806 179 end = _space(s, end + 1)
+812 180 nextchar = s[end:end + 1]
+818 182 if nextchar == ']':
+821 183 return values, end + 1
+824 184 while True:
+825 185 try:
+827 186 value, end = _scan_once(decoder, s, end)
+l 826 833
+835 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 834 842
+843 189 values.append(value)
+845 190 nextchar = s[end:end + 1]
+850 191 if nextchar in _ws:
+854 192 end = _space(s, end + 1)
+860 193 nextchar = s[end:end + 1]
+864 194 end += 1
+869 195 if nextchar == ']':
+871 196 break
+875 197 elif nextchar != ',':
+878 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+887 199 comma_idx = end - 1
+888 200 try:
+893 201 if s[end] in _ws:
+898 202 end += 1
+902 203 if s[end] in _ws:
+907 204 end = _space(s, end + 1)
+917 205 nextchar = s[end:end + 1]
+l 889 921
+l 922 922
+926 208 if nextchar == ']':
+930 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+941 211 return values, end
+945 214 def _number(s, idx):
+949 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+959 217 size = len(s)
+961 218 digits = "0123456789"
+962 219 pos = idx
+965 220 if s[pos:pos + 1] == "-":
+969 221 pos += 1
+973 222 if pos >= size or s[pos] not in digits:
+982 223 return None
+989 224 if s[pos] == "0":
+992 225 pos += 1
+996 227 while pos < size and s[pos] in digits:
+1007 228 pos += 1
+1010 229 real = False
+1016 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1028 231 real = True
+1029 232 pos += 1
+1032 233 while pos < size and s[pos] in digits:
+1044 234 pos += 1
+1060 235 if pos < size and s[pos] in "eE":
+1065 236 at = pos + 1
+1068 237 if at < size and s[at] in "+-":
+1073 238 at += 1
+1082 239 if at < size and s[at] in digits:
+1088 240 real = True
+1091 241 while at < size and s[at] in digits:
+1103 242 at += 1
+1105 243 pos = at
+1113 244 return pos, real
+1117 247 def _scan_once(decoder, string, idx):
+1127 248 if idx < 0:
+1145 249 raise ValueError("idx cannot be negative")
+1148 250 nextchar = string[idx:idx + 1]
+1153 251 if not nextchar:
+1156 252 raise StopIteration(idx)
+1171 254 if nextchar == '"':
+1174 255 return scanstring(string, idx + 1, decoder.strict)
+1194 256 elif nextchar == '{':
+1197 257 return JSONObject(decoder, string, idx + 1)
+1210 258 elif nextchar == '[':
+1213 259 return JSONArray(decoder, string, idx + 1)
+1225 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1238 261 return None, idx + 4
+1247 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1260 263 return True, idx + 4
+1267 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1277 265 return False, idx + 5
+1289 267 m = _number(string, idx)
+1290 268 if m is not None:
+1292 269 end, real = m
+1296 270 text = string[idx:end]
+1299 271 if real:
+1302 272 return decoder.parse_float(text), end
+1307 273 return decoder.parse_int(text), end
+1319 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1331 275 return decoder.parse_constant('NaN'), idx + 3
+1342 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1355 277 return decoder.parse_constant('Infinity'), idx + 8
+1365 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1378 279 return decoder.parse_constant('-Infinity'), idx + 9
+1385 281 raise StopIteration(idx)
+1390 268 if m is not None:
+1398 19 from json._scan import ScanError, Scanner
+1403 0 
+1412 24 NaN = float("nan")
+1415 25 PosInf = float("inf")
+1418 26 NegInf = float("-inf")
+1426 51 _CONSTANTS = {
+1431 57 WHITESPACE_STR = ' \t\n\r'
+1434 91 scanstring = py_scanstring
+g 1441
+1442 91 scanstring = py_scanstring
+1449 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -2959,19 +2959,19 @@ l 694 704
 954 152 self.item_separator, self.key_separator).encode(o)
 955 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 959 154 def encode(self, o: Any) -> str:
-965 155 """Return a JSON string representation of a Python data structure.
-967 162 text = self._plain(o)
-968 163 if text is None:
-970 164 text = ''.join(self._chunks(o))
-977 165 return text
-982 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-988 181 def _chunks(self, o):
-994 182 writer = _Writer(self)
-1000 183 writer.value(o, 0)
-1005 184 return writer.out
-1011 19 from json._encode import PlainEncoder, float_text
-1014 0 
-1019 19 from json._encode import PlainEncoder, float_text
+964 155 """Return a JSON string representation of a Python data structure.
+966 162 text = self._plain(o)
+967 163 if text is None:
+969 164 text = ''.join(self._chunks(o))
+976 165 return text
+981 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+987 181 def _chunks(self, o):
+993 182 writer = _Writer(self)
+999 183 writer.value(o, 0)
+1004 184 return writer.out
+1010 19 from json._encode import PlainEncoder, float_text
+1013 0 
+1018 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

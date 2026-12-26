@@ -48,28 +48,20 @@ void main()
 {
     SNK_DEF("main", 15, void);
     SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Sub>) sub_obj_1, (list<Int>) ys, (Any) part_none,
-            (Any) held17, (Any) part_none_2, (Any) held17_2, (Any) part_none_3, (Any) held17_3,
-            (Any) shorter_value, (Any) shorter_value_2);
+            (Any) part_none_2, (Any) part_none_3, (Any) shorter_value, (Any) shorter_value_2);
 
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     py::stack<Sub> sub_obj_1;  SNK_KEEP(sub_obj_1);
     list<Int> ys{3, 1, 2};  SNK_KEEP(ys);
     // L17: print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
-    // L17: print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
     ys.insert(-1, 8);  SNK_GC();
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    Any held17 = part_none;  SNK_KEEP(held17); SNK_DROP(part_none);
-    // L17: print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
     ys.reverse();  SNK_GC();
     Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
-    Any held17_2 = part_none_2;  SNK_KEEP(held17_2); SNK_DROP(part_none_2);
-    // L17: print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
     ys.sort(false);  SNK_GC();
     Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
-    Any held17_3 = part_none_3;  SNK_KEEP(held17_3); SNK_DROP(part_none_3);
-    py::print_with(" ", " ", held17, ys);  SNK_DROP(held17); SNK_CHECK_GC(17);
-    py::print_with(" ", " ", held17_2, ys);  SNK_DROP(held17_2, ys); SNK_CHECK_GC(17);
-    py::print_with(" ", "\n", held17_3);  SNK_DROP(held17_3); SNK_CHECK_GC(17);
+    py::print_in_turn(part_none, ys, part_none_2, ys, part_none_3);
+            SNK_DROP(part_none, part_none_2, part_none_3, ys); SNK_CHECK_GC(17);
     // L18: print([Sub().note(), Sub().note()])
     sub_obj.make()->note();  SNK_CHECK_GC(18);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();

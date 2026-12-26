@@ -72,18 +72,18 @@ f 192 200 89 held
 268 98 print(str(e), "|", repr(e), "|", f"{e} {e!r}")
 278 99 for h in held([1, 2]):
 282 100 print(h, repr(h))
-287 101 try:
-288 102 d: dict[K, int] = {}
-290 103 print(d[K(4)])
-l 288 294
-296 105 print(e2, repr(e2))
-l 295 300
-301 106 for n in range(1, 3):
-304 107 for how in range(5):
-308 108 print(n, how, bad(n, how))
-316 109 print([b.n for b in KEPT])
-f 204 324 93 main
-327 58 KEPT: list[Bad] = []
-333 112 main()
-f 328 334 1 <module>
-338 58 KEPT: list[Bad] = []
+286 101 try:
+287 102 d: dict[K, int] = {}
+289 103 print(d[K(4)])
+l 287 293
+295 105 print(e2, repr(e2))
+l 294 298
+299 106 for n in range(1, 3):
+302 107 for how in range(5):
+306 108 print(n, how, bad(n, how))
+314 109 print([b.n for b in KEPT])
+f 204 322 93 main
+325 58 KEPT: list[Bad] = []
+331 112 main()
+f 326 332 1 <module>
+336 58 KEPT: list[Bad] = []

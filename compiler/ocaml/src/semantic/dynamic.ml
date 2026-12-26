@@ -23,8 +23,6 @@
 open Syntax
 module A = Ast
 
-let marker = "# snakehead: dynamic"
-
 (* Files that are dynamic code without the marker: the REPL's program (compiler/ocaml/src/cli/repl.ml) *)
 let forced : string list ref = ref []
 
@@ -51,13 +49,8 @@ let rec lacks_hints (body : A.stmt list) =
       | A.ClassDef c -> lacks_hints c.cbody
       | _ -> false) body
 
-(* The marker on a line of its own among the first ten. *)
-let is_dynamic_source (src : string) =
-  let rec scan n = function
-    | [] -> false
-    | _ when n >= 10 -> false
-    | l :: rest -> String.trim l = marker || scan (n + 1) rest in
-  scan 0 (String.split_on_char '\n' src)
+(* `dynamic` in the comment at the file's top *)
+let is_dynamic_source = Options.is_dynamic
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
@@ -498,6 +491,10 @@ let has_genexp (m : A.module_) =
         | _ -> List.exists (List.exists s) (Ast_walk.blocks x)) in
   List.exists s m.body
 
+(* Where a class of dynamic code gives an attribute its value, which is a variable of the module by then: by the file, the class and
+   the name (Decl.private_clashes) *)
+let attr_places : (string * string * string, A.loc) Hashtbl.t = Hashtbl.create 16
+
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
@@ -923,6 +920,8 @@ let class_attrs (body : A.stmt list) =
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
         (fun stmts -> stmts @ inner s.sloc c) @@
+        let file = !Syntax.Diag.file in
+        Hashtbl.filter_map_inplace (fun (f, k, _) loc -> if f = file && k = c.cname then None else Some loc) attr_places;
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -956,6 +955,7 @@ let class_attrs (body : A.stmt list) =
                   | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
                   | _ -> e) v in
               seen := n :: !seen;
+              Hashtbl.replace attr_places (file, c.cname, n) sloc;
               (n, v, sloc)) attrs in
           let set n v sloc = { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc } in
           { s with s = A.ClassDef { c with cbody } }
@@ -970,31 +970,87 @@ let class_attrs (body : A.stmt list) =
    stored, which may be any. Lifetime: a build. *)
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
+let any_own_stored = ref false
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
-let is_stored n = !any_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
+let is_stored n = !any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n
 
+(* Which objects a stored name is of. [own_values]: a class of dynamic code gives its objects the name, in its body or as a field
+   (self.m = v); [any_own]: so, by a name made as the program runs (setattr(self, n, v)). [loose]: any object is given it (o.m = v).
+   Classes go by their names as the modules write them (more than one may have a name): this is asked while a module is checked,
+   before the classes of those that import it are declared. *)
+let own_values : (string, string) Hashtbl.t = Hashtbl.create 64   (* the attribute, each class *)
+let any_own : (string, unit) Hashtbl.t = Hashtbl.create 8         (* the classes *)
+let loose : (string, unit) Hashtbl.t = Hashtbl.create 64          (* the attributes *)
+let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, each of its bases; an imported name, what it was *)
+let dynamic_classes : (string, unit) Hashtbl.t = Hashtbl.create 64
+let note_bases ~dynamic (body : A.stmt list) =
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let own = Syntax.Nested.own_name c.cname in
+      if dynamic then Hashtbl.replace dynamic_classes own ();
+      let rec base (b : A.expr) = match b.desc with
+        | A.Name n | A.Attribute (_, n) -> Hashtbl.add bases own (Syntax.Nested.own_name n)
+        | A.Subscript (b, _) -> base b
+        | _ -> () in
+      List.iter base c.bases;
+      List.iter stmt c.cbody
+    | A.ImportFrom (_, names, _) ->
+      List.iter (fun (a : A.alias) -> Option.iter (fun n -> if n <> a.aname then Hashtbl.add bases n a.aname) a.asname) names
+    | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter stmt body
+
+(* Whether the class [d] derives from the class [c] *)
+let derives d c =
+  let seen = Hashtbl.create 8 in
+  let rec up d = List.exists (fun b -> b = c || (not (Hashtbl.mem seen b) && (Hashtbl.replace seen b (); up b))) (Hashtbl.find_all bases d) in
+  up d
+
+(* Whether an object of the class [cname] may have a value of its own for [n], or one of a class below, over a method of the class. [first]: the
+   class or one above it is dynamic code's, so that each of its objects takes attributes; else those of a class of dynamic code below
+   it do. [named]: only where the program writes the name, not where one made as the program runs may be it. *)
+let given ~first ~named cname n =
+  let cname = Syntax.Nested.own_name cname in
+  let of_class d = if first then d = cname || derives d cname || derives cname d else derives d cname in
+  (!late_names && not named)
+  || (Hashtbl.mem stored n && List.exists of_class (List.sort_uniq compare (Hashtbl.find_all own_values n)))
+  || ((Hashtbl.mem loose n || (!any_stored && not named)) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
+  || (not named && Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
+
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes ]; Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
 let note_stores ~std (body : A.stmt list) =
   let store n = Hashtbl.replace stored n () in
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
+  let own = ref None in   (* the class whose body or method is read *)
+  (* (the class of `self`, unless a function of its own has the name, or the module binds it) *)
+  let rec rebinds (body : A.stmt list) =
+    let rec inner (s : A.stmt) = match s.s with
+      | A.FunctionDef { body; _ } | A.ClassDef { cbody = body; _ } -> rebinds body
+      | _ -> List.exists (List.exists inner) (Ast_walk.blocks s) in
+    Hashtbl.mem (Ast_walk.assigned_names body) "self" || List.exists inner body in
+  let rebinds = rebinds body in
+  let of_self (o : A.expr) = if o.desc = A.Name "self" && not rebinds then !own else None in
+  let give c n = match c with Some c -> Hashtbl.add own_values n c | None -> Hashtbl.replace loose n () in
   let rec target (t : A.expr) = match t.desc with
-    | A.Attribute (_, n) -> store n
+    | A.Attribute (o, n) -> store n; give (of_self o) n
     | A.Tuple ts | A.List ts -> List.iter target ts
     | A.Starred t -> target t
     | _ -> () in
   let rec expr (e : A.expr) = match e.desc with
-    | A.Call ({ desc = A.Name "setattr"; _ }, _ :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ _; name; _ ] as rest), kws)
-    | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, name :: ([ _ ] as rest), kws) ->
-      (match name.desc with A.Constant (A.Str n) -> store n | _ -> computed ());
+    | A.Call ({ desc = A.Name "setattr"; _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
+    | A.Call ({ desc = A.Attribute (o, "__setattr__"); _ }, name :: ([ _ ] as rest), kws) ->
+      (match name.desc, of_self o with
+       | A.Constant (A.Str n), c -> store n; give c n
+       | _, Some c when not std -> Hashtbl.replace any_own c (); any_own_stored := true
+       | _ -> computed ());
       List.iter expr (name :: rest); List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Name "setattr" | A.Attribute (_, "__setattr__") -> computed ()   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Attribute (_, ("parse_args" | "parse_known_args" | "parse_intermixed_args" | "parse_known_intermixed_args")); _ }, args, kws)
@@ -1007,18 +1063,32 @@ let note_stores ~std (body : A.stmt list) =
       List.iter expr (Ast_walk.children e)
     | _ -> List.iter expr (Ast_walk.children e) in
   let rec stmt ~in_class (s : A.stmt) =
-    let bind (t : A.expr) = target t; if in_class then List.iter (fun n -> store n; Hashtbl.replace class_stored n ()) (Ast_walk.target_names t) in
+    let in_body ?(of_ = !own) n = store n; give of_ n; Hashtbl.replace class_stored n () in
+    let bind (t : A.expr) = target t; if in_class then List.iter in_body (Ast_walk.target_names t) in
     (match s.s with
      | A.Assign (ts, _) -> List.iter bind ts
-     | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> bind t
+     | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> bind t
+     | A.AnnAssign (t, _, _, _) -> bind t   (* (without a value too: a dataclass's field) *)
      | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter bind i.optional_vars) items
      | A.Delete ts -> List.iter bind ts
-     | A.ClassDef c -> List.iter (stmt ~in_class:true) c.cbody
+     | A.ClassDef c ->
+       (* (class B: class run: ..., which is of the module by now) *)
+       (match Syntax.Nested.outer c.cname with
+        | Some o -> in_body ~of_:(Some (Syntax.Nested.own_name o)) (Syntax.Nested.own_name c.cname)
+        | None -> if in_class then in_body c.cname);
+       let outer = !own in
+       own := Some (Syntax.Nested.own_name c.cname);
+       List.iter (stmt ~in_class:true) c.cbody;
+       own := outer
      | _ -> ());
     List.iter expr (Ast_walk.own_exprs s);
     match s.s with
     | A.ClassDef _ -> ()
-    | A.FunctionDef f -> List.iter (stmt ~in_class:false) f.body
+    | A.FunctionDef f ->
+      let outer = !own in
+      if not in_class && List.exists (fun (a : A.arg) -> a.name = "self") (f.fargs.posonlyargs @ f.fargs.args) then own := None;
+      List.iter (stmt ~in_class:false) f.body;
+      own := outer
     | _ -> List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
   List.iter (stmt ~in_class:false) body
 

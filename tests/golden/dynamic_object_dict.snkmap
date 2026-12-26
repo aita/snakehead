@@ -252,24 +252,24 @@ f 116 124 5 f
 127 22 def g(**kw): return sorted(kw.items())
 f 128 139 22 g
 142 0 
-175 6 c = C(1)
-177 7 c.z = 5
-179 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
-192 9 for k, v in c.__dict__.items(): print(k, v)
-218 10 d = f(c)[0]
-221 11 d["a"] = "new"; d["w"] = 9
-226 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
-274 13 print(d.setdefault("k", []), c.k)
-280 14 try: d["nope"]
-l 281 282
-283 15 except KeyError as e: print("KeyError", e)
-l 283 284
-286 20 b = Bag(x=1, y="a")
-292 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
-319 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-g 325
-326 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-369 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
-378 25 print(e2)
-f 143 379 1 <module>
-383 0 
+176 6 c = C(1)
+178 7 c.z = 5
+180 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
+190 9 for k, v in c.__dict__.items(): print(k, v)
+215 10 d = f(c)[0]
+218 11 d["a"] = "new"; d["w"] = 9
+223 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
+260 13 print(d.setdefault("k", []), c.k)
+265 14 try: d["nope"]
+l 266 267
+268 15 except KeyError as e: print("KeyError", e)
+l 268 269
+271 20 b = Bag(x=1, y="a")
+277 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
+297 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+g 303
+304 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+339 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
+348 25 print(e2)
+f 143 349 1 <module>
+353 0 

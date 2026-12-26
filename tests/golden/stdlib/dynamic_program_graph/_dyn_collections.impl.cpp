@@ -1392,7 +1392,7 @@ SNK_SMALL Any ChainMap::parents()
 
     // L587: return ChainMap(*self.maps[1:])
     Any snk_u = py::box(&ChainMap::descriptor);  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {this->maps, py::box(Int(1)), Any(), Any()});
+    Any tmp_1 = py::dyn::getslice(this->maps, py::box(Int(1)), Any(), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(587);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK(587);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(587);
@@ -1703,7 +1703,7 @@ Any Counter::most_common(Any n)
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK(310);
     items = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {tmp_1, tmp_2, py::box(true)});
-            SNK_KEEP(items); SNK_CHECK(310);
+            SNK_KEEP(items); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(310);
     // L311: return items if n is None else items[:max(n, 0)]
     Any value_1;  SNK_KEEP(value_1);
     if (n.is_none()) {
@@ -1711,8 +1711,7 @@ Any Counter::most_common(Any n)
     } else {
         Any snk_u = Any();  SNK_KEEP(snk_u);
         Any tmp_3 = py::dyn::greater(n, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(311);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(44), "", {items, snk_u, tmp_3, Any()});
-                SNK_CHECK(311);
+        Any tmp_4 = py::dyn::getslice(items, snk_u, tmp_3, Any());  SNK_CHECK(311);
         value_1 = tmp_4;  SNK_KEEP(value_1);
     }
     return value_1;

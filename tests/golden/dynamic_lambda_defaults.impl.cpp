@@ -579,19 +579,15 @@ void snk_h_top()
 
         dynamic_lambda_defaults::snk_h_set_c = true;
         // L24: print(k, c(0), c(1, v=5))
-        // L24: print(k, c(0), c(1, v=5))
         Any k_1 = dynamic_lambda_defaults::k;  SNK_KEEP(k_1);
         Any held24 = k_1;  SNK_KEEP(held24);
-        // L24: print(k, c(0), c(1, v=5))
         Any c_1 = dynamic_lambda_defaults::c;  SNK_KEEP(c_1);
         Any held24_2 = py::dyn::call(c_1, {py::box(Int(0))});  SNK_KEEP(held24_2); SNK_CHECK(24);
-        // L24: print(k, c(0), c(1, v=5))
         Any c_2 = dynamic_lambda_defaults::c;  SNK_KEEP(c_2);
         Any held24_3 = py::dyn::run(py::dyn::Op(37), "/v", {c_2, py::box(Int(1)), py::box(Int(5))});
                 SNK_KEEP(held24_3); SNK_DROP(c_1, c_2, k_1, values_1); SNK_CHECK(24);
-        py::print_with(" ", " ", held24);  SNK_DROP(held24); SNK_CHECK(24);
-        py::print_with(" ", " ", held24_2);  SNK_DROP(held24_2); SNK_CHECK(24);
-        py::print_with(" ", "\n", held24_3);  SNK_DROP(held24_3); SNK_CHECK(24);
+        py::print_in_turn(held24, held24_2, held24_3);
+                SNK_DROP(held24, held24_2, held24_3); SNK_CHECK(24);
     }
             SNK_KEEP(item23_4); SNK_CHECK(23);
 
@@ -612,11 +608,7 @@ void snk_h_top()
     Any held34_5 = py::dyn::run(py::dyn::Op(37), "/k",
             {dynamic_lambda_defaults::h, py::box(Int(2)), py::box(Int(0))});
             SNK_KEEP(held34_5); SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34);  SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34_2);  SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34_3);  SNK_CHECK_GC(34);
-    py::print_with(" ", " ", held34_4);  SNK_CHECK_GC(34);
-    py::print_with(" ", "\n", held34_5);  SNK_CHECK_GC(34);
+    py::print_in_turn(held34, held34_2, held34_3, held34_4, held34_5);  SNK_CHECK_GC(34);
     SNK_TRY {
         py::dyn::call(dynamic_lambda_defaults::g, {});  SNK_CHECK(36);
     } SNK_EXCEPT(TypeError, e) {
@@ -628,7 +620,6 @@ void snk_h_top()
     // L49: a = A(3)
     A* a_1 = py::init_rooted(py::make<A>(), 3);  SNK_KEEP(a_1); SNK_CHECK_GC(49);
     dynamic_lambda_defaults::a = py::stored_global<A*>(a_1);  SNK_CHECK(49);
-    // L50: print([f() for f in a.fs.values()], a.order)
     // L50: print([f() for f in a.fs.values()], a.order)
     list<Any> comp;  SNK_KEEP(comp);
     Any f;  SNK_KEEP(f);
@@ -645,7 +636,6 @@ void snk_h_top()
     }
             SNK_KEEP(f); SNK_CHECK(50);
     Any held50 = py::box(comp);  SNK_KEEP(held50); SNK_GC();
-    // L50: print([f() for f in a.fs.values()], a.order)
     SNK_REQUIRE(py::field_set_ok(dynamic_lambda_defaults::a, &A::fields_set_, 1, "order"), 50);
     Any held50_2 = py::get_field(dynamic_lambda_defaults::a, &A::order, &A::fields_set_, 1,
             "order");  SNK_KEEP(held50_2);
@@ -660,7 +650,6 @@ void snk_h_top()
     // L54: print(add(1), list(map(add, [1, 2])))
     Any held54 = py::dyn::call(dynamic_lambda_defaults::add, {py::box(Int(1))});
             SNK_KEEP(held54); SNK_CHECK_GC(54);
-    // L54: print(add(1), list(map(add, [1, 2])))
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "map",
             {dynamic_lambda_defaults::add, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(54);
@@ -669,8 +658,7 @@ void snk_h_top()
             SNK_DROP(a_1, callbacks_1, generator_1, generator_2, loop_1, result_1, comp, held34_2);
             SNK_DROP(held34_3, held34_4, held34_5, held34, held50_2, held50, item23_4, f);
             SNK_DROP(tmp_1, tmp_2, tmp_4, tmp_5, tmp_7, tmp_8, values_2); SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54);  SNK_DROP(held54); SNK_CHECK_GC(54);
-    py::print_with(" ", "\n", held54_2);  SNK_DROP(held54_2); SNK_CHECK_GC(54);
+    py::print_in_turn(held54, held54_2);  SNK_DROP(held54_2, held54); SNK_CHECK_GC(54);
 }
 
 // The module's initialisation (dynamic_lambda_defaults.py's top): it runs once, at the first import

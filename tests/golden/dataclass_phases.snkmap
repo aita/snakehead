@@ -35,18 +35,18 @@ g 135
 g 141
 g 147
 153 61 def make(name: str, value: float) -> None:
-158 62 try:
-159 63 g = Gauge(name, value)
-162 64 print(g, g.history)
-l 159 165
+159 62 try:
+160 63 g = Gauge(name, value)
+163 64 print(g, g.history)
+l 160 165
 166 66 print("error:", e.what)
 l 166 167
 f 154 168 61 make
 171 69 def main() -> None:
-180 70 make("v", 1.5)
-181 71 make("w", -1.0)
-182 72 d = Dial("d", -5.0, 3)
-184 73 print(d, d.history)
+181 70 make("v", 1.5)
+182 71 make("w", -1.0)
+183 72 d = Dial("d", -5.0, 3)
+185 73 print(d, d.history)
 187 74 try:
 188 75 p = Panel("p", 2.0)
 190 76 print(p, p.label, p.history)

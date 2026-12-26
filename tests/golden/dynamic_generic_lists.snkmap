@@ -588,6 +588,6 @@ f 42 67 6 pick
 f 71 84 7 mix
 87 3 import random
 96 8 d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
-113 9 k = D(["x"]); print(k.r.choice(k.xs))
-f 88 119 1 <module>
-123 3 import random
+112 9 k = D(["x"]); print(k.r.choice(k.xs))
+f 88 118 1 <module>
+122 3 import random

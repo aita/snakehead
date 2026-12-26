@@ -405,6 +405,8 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)
+  | "setslice", _, [ _; _; _; _; _ ] -> (f "setslice" xs, TNone)
   | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read o rest c, t)
   | "getattr", _, _ -> at_site "getattr" xs
   | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store o rest v c, TNone)
@@ -1181,6 +1183,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
         | _ -> box_value x ck) args kargs in
     let call, given = match (op, args, operands) with
       | "reflist", _, [ c ] | "boxlist", [ { ty = TList _; _ } ], [ c ] -> (c, TAny)
+      | _, [ _; { e = Str name; _ } ], [ o; _ ] when spec = "builtin:method_held" && site name <> None ->
+        (Known_classes.read o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id (Option.get (site name)); o ])), TAny)
       | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with

@@ -231,7 +231,7 @@ Any DictReader::snk_u_ZuZunext_Zu()
     bool tmp_7 = py::dyn::lt(lf, lr);  SNK_CHECK(84);
     if (tmp_7) {
         // L85: d[self.restkey] = row[lf:]
-        Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {row, lf, Any(), Any()});  SNK_CHECK(85);
+        Any tmp_8 = py::dyn::getslice(row, lf, Any(), Any());  SNK_CHECK(85);
         py::dyn::setitem(d, this->restkey, tmp_8);  SNK_CHECK(85);
     } else {
         // L86: elif lf > lr:
@@ -242,7 +242,7 @@ Any DictReader::snk_u_ZuZunext_Zu()
             Any _dyn_key_87_12;  SNK_KEEP(_dyn_key_87_12);
             // L87: for key in names[lr:]:
             //          d[key] = self.restval
-            Any tmp_10 = py::dyn::run(py::dyn::Op(44), "", {names, lr, Any(), Any()});
+            Any tmp_10 = py::dyn::getslice(names, lr, Any(), Any());
                     SNK_KEEP(tmp_10); SNK_CHECK(87);
             Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_10}));
                     SNK_DROP(tmp_10); SNK_CHECK(87);

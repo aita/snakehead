@@ -966,7 +966,7 @@ def yield_(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
     # (a global's or a captured variable's: the value sent into a temporary, then stored)
     direct = not target.is_global and not target.boxed
     to = code.reg_of(target, line) if direct else code.temp(line)
-    code.abc(YIELD, r, to, 1)
+    code.abc(YIELD, r, to, 2 if target.ty == ANY else 1)
     if not holds_none(target.ty):
         # a send type that cannot hold None: next() or a for loop resuming it is a TypeError
         w = code.temp(line)
@@ -984,6 +984,14 @@ def yields_of(t: Ty) -> Ty:
             return ANY
 
 
+def sends_any(t: Ty) -> bool:
+    match base_ty(t):
+        case TGen(_, sent, _):
+            return sent == ANY
+        case _:
+            return False
+
+
 def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
     """Each value the generator yields is yielded on, what is sent passed on; its return value is the target's."""
     gen = code.temp(line)
@@ -993,7 +1001,9 @@ def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> No
     t = code.temps(2, line)
     top = code.here()
     code.abc(RESUME, t, gen, sent)
-    code.word(1 | 0x80)  # what was sent to this generator, None or not, sent on
+    # (2: what is sent is an Any, passed on as it is; the inner one converts it where its own is not: RESUME's bit 8)
+    sends = 2 if sends_any(x.ty) else 1
+    code.word(1 | 0x80 | (0x100 if sends == 2 else 0))  # what was sent to this generator, None or not, sent on
     check = code.here()
     jt = code.jump(JT, t + 1)
     start = code.here()
@@ -1002,9 +1012,9 @@ def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> No
         # into the union this generator yields, each value of a generator of one of its members
         boxed = code.temp(line)
         box_reg(g, code, line, inner, t, boxed)
-        code.abc(YIELD, boxed, sent, 1)
+        code.abc(YIELD, boxed, sent, sends)
     else:
-        code.abc(YIELD, t, sent, 1)
+        code.abc(YIELD, t, sent, sends)
     end = code.here()
     code.jump_to(LOOP, 0, top)
     # closed while it waits here: the generator it delegates to is closed first, then GeneratorExit goes

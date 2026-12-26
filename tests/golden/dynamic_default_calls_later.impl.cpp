@@ -143,22 +143,19 @@ void snk_h_top()
     dynamic_default_calls_later::snk_u_Zudyndef_gZd_f = py::stored_global<Any>(tmp_7);
             SNK_CHECK(12);
     // L19: print(g([1, {"a": "b"}]), g("a"))
-    // L19: print(g([1, {"a": "b"}]), g("a"))
     Any tmp_8 = py::box(Int(1));  SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(str("b"))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(19);
     Any x = py::box(list<Any>{tmp_8, tmp_9});  SNK_KEEP(x); SNK_GC();
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_10); SNK_CHECK_GC(19);
     Any held19 = dynamic_default_calls_later::g(x, tmp_10);  SNK_KEEP(held19); SNK_CHECK(19);
-    // L19: print(g([1, {"a": "b"}]), g("a"))
     Any x_1 = py::box(str("a"));  SNK_KEEP(x_1); SNK_GC();
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "omitted", {});
             SNK_KEEP(tmp_11); SNK_DROP(a_2, self_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, x); SNK_CHECK_GC(19);
     Any held19_2 = dynamic_default_calls_later::g(x_1, tmp_11);
             SNK_KEEP(held19_2); SNK_DROP(tmp_11, x_1); SNK_CHECK(19);
-    py::print_with(" ", " ", held19);  SNK_DROP(held19); SNK_CHECK_GC(19);
-    py::print_with(" ", "\n", held19_2);  SNK_DROP(held19_2); SNK_CHECK_GC(19);
+    py::print_in_turn(held19, held19_2);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dynamic_default_calls_later.py's top): it runs once, at the first

@@ -76,10 +76,10 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
     str elt;
             SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) _iter_1,
                     (Iterator<str>*) generator_1, (list<str>) print_arg2, (list<str>) comp_2,
-                    (str) elt_2, (Iterator<str>*) generator_2,
+                    (str) elt_2, (Iterator<str>*) generator_2, (list<str>) print_arg3,
                     (::snk::collections::odict_keys<str, Int>*) print_arg0,
                     (::snk::collections::odict_values<str, Int>*) print_arg1_2,
-                    (::snk::collections::odict_items<str, Int>*) print_arg2_2, (str) print_text1);
+                    (::snk::collections::odict_items<str, Int>*) print_arg2_2);
     Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
@@ -104,21 +104,16 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(7);
-    list<str> print_arg3 = comp_2;  SNK_DROP(comp_2);
-    str print_text0 = o->str_();  SNK_CHECK(7);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg2); SNK_CHECK_GC(7);
+    list<str> print_arg3 = comp_2;  SNK_KEEP(print_arg3); SNK_DROP(comp_2);
+    py::print(py::text_of(o), print_arg1, print_arg2, print_arg3);
+            SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(7);
     // L8: print(o.keys(), o.values(), o.items())
     ::snk::collections::odict_keys<str, Int>* print_arg0 = o->keys();  SNK_KEEP(print_arg0);
     ::snk::collections::odict_values<str, Int>* print_arg1_2 = o->values();  SNK_KEEP(print_arg1_2);
     ::snk::collections::odict_items<str, Int>* print_arg2_2 = o->items();
             SNK_KEEP(print_arg2_2); SNK_DROP(o);
-    str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(8);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(8);
-    str print_text1 = print_arg1_2->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK(8);
-    py::print(print_text1, py::text_of(print_arg2_2));
-            SNK_DROP(print_arg2_2, print_text1); SNK_CHECK_GC(8);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1_2), py::text_of(print_arg2_2));
+            SNK_DROP(print_arg0, print_arg1_2, print_arg2_2); SNK_CHECK_GC(8);
 }
 
 // L11: def attempt(how: int) -> None:
@@ -193,7 +188,7 @@ void main()
             (std::pair<str, Int>) elt, (Iterator<std::pair<str, Int>>*) generator_3,
             (::snk::collections::OrderedDict<str, Int>*) print_arg0_2,
             (::snk::collections::OrderedDict<str, Int>*) print_arg1_2, (dict<str, Int>) _as_dict_5,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg2, (str) print_text1,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg2,
             (Iterator<std::pair<str, Int>>*) it, (LRU*) lru, (py::shadow::ErasedWide) held,
             (Int) k2);
 
@@ -325,12 +320,8 @@ void main()
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, _as_dict_5});
             SNK_KEEP(print_arg2); SNK_DROP(_as_dict_5); SNK_CHECK_GC(78);
-    str print_text0 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(78);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(78);
-    str print_text1 = print_arg1_2->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK(78);
-    py::print(print_text1, py::text_of(print_arg2));
-            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(78);
+    py::print(py::text_of(print_arg0_2), py::text_of(print_arg1_2), py::text_of(print_arg2));
+            SNK_DROP(print_arg0_2, print_arg1_2, print_arg2); SNK_CHECK_GC(78);
     for (std::int64_t f = 0; f < 6; ) {  SNK_GC_POLL(79);
         const std::int64_t f_end_1 = py::range_block_end(f, 6, 1);
         for (; f < f_end_1; f++) {  SNK_GC();

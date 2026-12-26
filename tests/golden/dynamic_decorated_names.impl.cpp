@@ -301,17 +301,8 @@ void snk_h_top()
             SNK_DROP(logged_1, logged_2, register_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6); SNK_CHECK_GC(44);
 
-    py::print_with(" ", " ", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
-
-    py::print_with(" ", " ", held44_2);  SNK_DROP(held44_2); SNK_CHECK_GC(44);
-
-    py::print_with(" ", " ", held44_3);  SNK_DROP(held44_3); SNK_CHECK_GC(44);
-
-    py::print_with(" ", " ", held44_4);  SNK_DROP(held44_4); SNK_CHECK_GC(44);
-
-    py::print_with(" ", " ", held44_5);  SNK_DROP(held44_5); SNK_CHECK_GC(44);
-
-    py::print_with(" ", "\n", held44_6);  SNK_DROP(held44_6); SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);
+            SNK_DROP(held44_2, held44_3, held44_4, held44_5, held44_6, held44); SNK_CHECK_GC(44);
     py::print(dynamic_decorated_names::log);  SNK_CHECK_GC(45);
     SNK_TRY {
         py::dyn::call(dynamic_decorated_names::neg, {});  SNK_CHECK(47);

@@ -124,16 +124,12 @@ void snk_h_top()
     dynamic_string_template::t = py::stored_global<Any>(Any());  SNK_GC();
     // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
     //         string.Template("$x").substitute({"x": [1]}, y=2))
-    // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
-    //         string.Template("$x").substitute({"x": [1]}, y=2))
     ::snk::_dyn_string::Template* template_1 =
             py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$a ${b} $$ $a.")));
             SNK_KEEP(template_1); SNK_CHECK_GC(9);
     Any held9 = template_1->substitute(Any(),
             dict<str, Any>{{"a", py::box(Int(1))}, {"b", py::box(str("x"))}});
             SNK_KEEP(held9); SNK_CHECK_GC(9);
-    // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
-    //         string.Template("$x").substitute({"x": [1]}, y=2))
     ::snk::_dyn_string::Template* template_2 =
             py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$x")));
             SNK_KEEP(template_2); SNK_CHECK_GC(9);
@@ -143,8 +139,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any held9_2 = self_1->substitute(tmp_1, dict<str, Any>{{"y", py::box(Int(2))}});
             SNK_KEEP(held9_2); SNK_CHECK_GC(9);
-    py::print_with(" ", " ", held9);  SNK_CHECK_GC(9);
-    py::print_with(" ", "\n", held9_2);  SNK_CHECK_GC(9);
+    py::print_in_turn(held9, held9_2);  SNK_CHECK_GC(9);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -171,25 +166,20 @@ void snk_h_top()
             str held10 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
                     {dynamic_string_template::t}));  SNK_KEEP(held10); SNK_CHECK(10);
-            // L10: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {py::box(str("a")), py::box(Int(1)), py::box(str("b")), Any()});
                     SNK_KEEP(tmp_2); SNK_CHECK(10);
             Any held10_2 = dynamic_string_template::s(dynamic_string_template::t, tmp_2,
                     dict<str, Any>());  SNK_KEEP(held10_2); SNK_CHECK(10);
-            // L10: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
                     SNK_KEEP(tmp_3); SNK_DROP(_dyn_t_10_0_1, tmp_2); SNK_CHECK(10);
             Any held10_3 = dynamic_string_template::s(dynamic_string_template::t, tmp_3,
                     dict<str, Any>{{"a", py::box(str("k"))}});
                     SNK_KEEP(held10_3); SNK_DROP(tmp_3); SNK_CHECK(10);
-            py::print_with(" ", " ", held10);  SNK_DROP(held10); SNK_CHECK(10);
-            py::print_with(" ", " ", held10_2);  SNK_DROP(held10_2); SNK_CHECK(10);
-            py::print_with(" ", "\n", held10_3);  SNK_DROP(held10_3); SNK_CHECK(10);
+            py::print_in_turn(held10, held10_2, held10_3);
+                    SNK_DROP(held10, held10_2, held10_3); SNK_CHECK(10);
         }
     }
-    // L11: print(Template("$q").substitute(collections.defaultdict(int)),
-    //         Template("$q").safe_substitute())
     // L11: print(Template("$q").substitute(collections.defaultdict(int)),
     //         Template("$q").safe_substitute())
     ::snk::_dyn_string::Template* template_3 =
@@ -206,15 +196,12 @@ void snk_h_top()
     Any tmp_5 = py::box(defaultdict_1);  SNK_KEEP(tmp_5); SNK_DROP(defaultdict_1); SNK_CHECK_GC(11);
     Any held11 = self_2->substitute(tmp_5, dict<str, Any>());
             SNK_KEEP(held11); SNK_DROP(self_2, tmp_5); SNK_CHECK_GC(11);
-    // L11: print(Template("$q").substitute(collections.defaultdict(int)),
-    //         Template("$q").safe_substitute())
     ::snk::_dyn_string::Template* template_4 =
             py::init(py::make<::snk::_dyn_string::Template>(), py::box(str("$q")));
             SNK_KEEP(template_4); SNK_CHECK_GC(11);
     Any held11_2 = template_4->safe_substitute(Any(), dict<str, Any>());
             SNK_KEEP(held11_2); SNK_DROP(template_4); SNK_CHECK_GC(11);
-    py::print_with(" ", " ", held11);  SNK_DROP(held11); SNK_CHECK_GC(11);
-    py::print_with(" ", "\n", held11_2);  SNK_DROP(held11_2); SNK_CHECK_GC(11);
+    py::print_in_turn(held11, held11_2);  SNK_DROP(held11_2, held11); SNK_CHECK_GC(11);
 }
 
 // The module's initialisation (dynamic_string_template.py's top): it runs once, at the first import

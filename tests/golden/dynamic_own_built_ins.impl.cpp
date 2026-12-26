@@ -166,40 +166,17 @@ void snk_h_top()
     //          l("ab"),
     //      )
     Any held22 = py::dyn::call(dynamic_own_built_ins::g, {py::box(Int(3)), py::box(Int(5))});
-            SNK_KEEP(held22); SNK_CHECK_GC(21);
+            SNK_KEEP(held22); SNK_CHECK_GC(22);
     Any held23 = py::dyn::call(dynamic_own_built_ins::h, {py::box(Int(3)), py::box(Int(5))});
-            SNK_KEEP(held23); SNK_CHECK_GC(21);
-    // L21: print(
-    //          g(3, 5),
-    //          h(3, 5),
-    //          g([1, 2]),
-    //          g(1, 2, 3),
-    //          g([], default=4),
-    //          g("a", "bb", key=len),
-    //          h(*[3, 1]),
-    //          s([2, 1], reverse=True),
-    //          l("ab"),
-    //      )
+            SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any tmp_8 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
-    Any held24 = py::dyn::call(dynamic_own_built_ins::g, {
-            tmp_8});  SNK_KEEP(held24); SNK_CHECK(24);
+    Any held24 = py::dyn::call(dynamic_own_built_ins::g, {tmp_8});  SNK_KEEP(held24); SNK_CHECK(24);
     Any held25 = py::dyn::call(dynamic_own_built_ins::g,
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(held25); SNK_CHECK_GC(21);
+            SNK_KEEP(held25); SNK_CHECK_GC(25);
     Any held26 = py::dyn::run(py::dyn::Op(37), "/default",
             {dynamic_own_built_ins::g, py::box(list<Any>()), py::box(Int(4))});
-            SNK_KEEP(held26); SNK_CHECK_GC(21);
-    // L21: print(
-    //          g(3, 5),
-    //          h(3, 5),
-    //          g([1, 2]),
-    //          g(1, 2, 3),
-    //          g([], default=4),
-    //          g("a", "bb", key=len),
-    //          h(*[3, 1]),
-    //          s([2, 1], reverse=True),
-    //          l("ab"),
-    //      )
+            SNK_KEEP(held26); SNK_CHECK_GC(26);
     Any snk_u_1 = py::box(str("a"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u_2 = py::box(str("bb"));  SNK_KEEP(snk_u_2); SNK_GC();
     Any tmp_9 =
@@ -209,39 +186,22 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
+            });  SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
     Any held27 = py::dyn::run(py::dyn::Op(37), "/key",
             {dynamic_own_built_ins::g, snk_u_1, snk_u_2, tmp_9});
-            SNK_KEEP(held27); SNK_CHECK_GC(21);
+            SNK_KEEP(held27); SNK_CHECK_GC(27);
     Any held28 = py::dyn::call(dynamic_own_built_ins::h, {py::box(Int(3)), py::box(Int(1))});
-            SNK_KEEP(held28); SNK_CHECK_GC(21);
-    // L21: print(
-    //          g(3, 5),
-    //          h(3, 5),
-    //          g([1, 2]),
-    //          g(1, 2, 3),
-    //          g([], default=4),
-    //          g("a", "bb", key=len),
-    //          h(*[3, 1]),
-    //          s([2, 1], reverse=True),
-    //          l("ab"),
-    //      )
+            SNK_KEEP(held28); SNK_CHECK_GC(28);
     Any tmp_10 = py::dyn::box_copy(list<Int>{2, 1});  SNK_KEEP(tmp_10); SNK_CHECK_GC(29);
-    Any held29 = py::dyn::run(py::dyn::Op(37), "/reverse", {dynamic_own_built_ins::s,
-            tmp_10, py::box(true)});
+    Any held29 = py::dyn::run(py::dyn::Op(37), "/reverse",
+            {dynamic_own_built_ins::s, tmp_10, py::box(true)});
             SNK_KEEP(held29); SNK_DROP(f_1, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_2, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(29);
     Any held30 = py::dyn::call(dynamic_own_built_ins::l, {py::box(str("ab"))});
-            SNK_KEEP(held30); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held22);  SNK_DROP(held22); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held23);  SNK_DROP(held23); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held24);  SNK_DROP(held24); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held25);  SNK_DROP(held25); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held26);  SNK_DROP(held26); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held28);  SNK_DROP(held28); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", held29);  SNK_DROP(held29); SNK_CHECK_GC(21);
-    py::print_with(" ", "\n", held30);  SNK_DROP(held30); SNK_CHECK_GC(21);
+            SNK_KEEP(held30); SNK_CHECK_GC(30);
+    py::print_in_turn(held22, held23, held24, held25, held26, held27, held28, held29, held30);
+            SNK_DROP(held22, held23, held24, held25, held26, held27, held28, held29);
+            SNK_DROP(held30); SNK_CHECK_GC(21);
 
     // L38: print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
     Any held38 = dynamic_own_built_ins::call(dynamic_own_built_ins::g,
@@ -255,11 +215,8 @@ void snk_h_top()
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(held38_3); SNK_CHECK_GC(38);
 
-    py::print_with(" ", " ", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
-
-    py::print_with(" ", " ", held38_2);  SNK_DROP(held38_2); SNK_CHECK_GC(38);
-
-    py::print_with(" ", "\n", held38_3);  SNK_DROP(held38_3); SNK_CHECK_GC(38);
+    py::print_in_turn(held38, held38_2, held38_3);
+            SNK_DROP(held38_2, held38_3, held38); SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (dynamic_own_built_ins.py's top): it runs once, at the first import

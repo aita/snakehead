@@ -54,9 +54,9 @@ SNK_SMALL str handled()
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((str) tmp_1, (str) handled_1, (str) print_arg2, (str) print_text1, (str) handled_2,
-            (str) tmp_2, (list<str>) tmp_3, (Note*) n, (list<str>) tmp_4, (list<str>) tmp_5,
-            (list<str>) tmp_6, (list<str>) tmp_7);
+    SNK_ROOTS((str) tmp_1, (str) handled_1, (str) print_arg2, (str) handled_2, (str) tmp_2,
+            (list<str>) tmp_3, (Note*) n, (list<str>) tmp_4, (list<str>) tmp_5, (list<str>) tmp_6,
+            (list<str>) tmp_7);
 
     SNK_TRY {
         SNK_TRY {
@@ -89,9 +89,8 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L39: print("again", e, handled())
         str print_arg2 = exception_reraise::handled();  SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
-        py::print_with(" ", " ", "again");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(39);
+        py::print("again", py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg2); SNK_CHECK_GC(39);
     } SNK_END_TRY
     // L40: print(handled())
     str handled_2 = exception_reraise::handled();  SNK_KEEP(handled_2); SNK_CHECK_GC(40);

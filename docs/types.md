@@ -971,7 +971,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
 - **Before the run**, hints that need no inference are filled: `__eq__(self, other: object) -> bool`,
   `__str__ -> str`, `__init__ -> None`, and an override's parameters and result from the written
   (or host stub) method it overrides.
-- **Not compiled:** an unannotated function never called (a warning). An error instead for
+- **Not compiled:** an unannotated function never called (a warning, `never-called`: differences.md, "Warnings"). An error instead for
   one in a module without a main guard, which a host may call.
 - `snakehead check --show-inferred` prints each filled signature and hint; `--emit-annotated` prints
   the source with them written in as text (a test aid);

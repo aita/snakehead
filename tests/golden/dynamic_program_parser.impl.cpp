@@ -525,16 +525,13 @@ void snk_h_top()
             dynamic_program_parser::s = s_item_1;  SNK_POLL(28);
             dynamic_program_parser::snk_h_set_s = true;
             // L28: print(s, "=", Parser(s).expr())
-            // L28: print(s, "=", Parser(s).expr())
             str s_1 = dynamic_program_parser::s;
             str held28 = s_1;  SNK_KEEP(held28);
-            // L28: print(s, "=", Parser(s).expr())
             str s_2 = dynamic_program_parser::s;  SNK_KEEP(s_2);
             Parser* parser_1 = py::init_rooted(py::make<Parser>(), s_2);
                     SNK_KEEP(parser_1); SNK_CHECK(28);
             Any held28_2 = parser_1->expr(py::box(Int(0)));  SNK_KEEP(held28_2); SNK_CHECK(28);
-            py::print_with(" ", " ", held28, "=");  SNK_CHECK(28);
-            py::print_with(" ", "\n", held28_2);  SNK_CHECK(28);
+            py::print_in_turn(held28, "=", held28_2);  SNK_CHECK(28);
         }
     }
     // L29: print(list(Lexer("a = 1")))

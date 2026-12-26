@@ -128,9 +128,8 @@ void snk_h_top()
             SNK_KEEP(held23_2); SNK_CHECK_GC(23);
     Any held23_3 = py::dyn::callmethod(site_span_1, dynamic_re_lexer::l->m, {});
             SNK_KEEP(held23_3); SNK_CHECK(23);
-    py::print_with(" ", " ", held23);  SNK_DROP(held23); SNK_CHECK_GC(23);
-    py::print_with(" ", " ", held23_2);  SNK_DROP(held23_2); SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_3);  SNK_DROP(held23_3); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3);
+            SNK_DROP(held23_2, held23_3, held23); SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (dynamic_re_lexer.py's top): it runs once, at the first import of the

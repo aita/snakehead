@@ -232,3 +232,12 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
   match tag with
   | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk
   | None -> Printf.sprintf "snakehead::dyn::function(%s(%s), %s, %s)" fn_ty c info thunk
+
+(* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the first class of dynamic code
+   in a chain of plain classes (no exception, no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. *)
+let rec carries_extras (c : cls) =
+  let rec plain (c : cls) = match c.base with
+    | None -> true
+    | Some b -> not b.cbuiltin && b.chost = None && b.tparams = [] && b.targs = [] && not (carries_extras b) && plain b in
+  Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = [] && c.chost = None
+  && Semantic.Decl.family_has_dict c && plain c

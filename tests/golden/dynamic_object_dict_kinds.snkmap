@@ -265,13 +265,13 @@ f 91 116 4 f
 119 0 
 131 7 p = P(); p.b = 1; p.a = 2
 139 8 print(f(p), f(3), f("a"), f(P()))
-152 14 print(f(D([1])), D(1).__dict__)
-160 16 k = 1
-164 23 print(f(A()), f(B()))
-173 25 __slots__ = ("a",)
-176 30 try: SL().__dict__
-l 177 180
-181 31 except (AttributeError, TypeError): print("AE")
-l 181 182
-f 120 183 1 <module>
-187 0 
+150 14 print(f(D([1])), D(1).__dict__)
+157 16 k = 1
+160 23 print(f(A()), f(B()))
+167 25 __slots__ = ("a",)
+170 30 try: SL().__dict__
+l 171 174
+175 31 except (AttributeError, TypeError): print("AE")
+l 175 176
+f 120 177 1 <module>
+181 0 

@@ -35,7 +35,7 @@ void main()
             (::snk::io::TextIOWrapper*) f, (dict<str, Any>) loaded,
             (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g,
             (dict<str, Any>) load_1, (Int) print_arg1, (Int) print_arg2, (Int) print_arg3,
-            (str) print_arg4, (str) print_text0);
+            (str) print_arg4);
 
     dict<str, Any> d = ::snk::tomllib::_parser::loads(
             "title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
@@ -101,9 +101,8 @@ void main()
         Int print_arg2 = e->lineno;  SNK_KEEP(print_arg2);
         Int print_arg3 = e->colno;  SNK_KEEP(print_arg3);
         str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
-        str print_text0 = py::exception_own_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(23);
-        py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-                SNK_DROP(print_arg4, print_text0); SNK_CHECK_GC(23);
+        py::print(py::own_text_of_exception(e), print_arg1, print_arg2, print_arg3, print_arg4);
+                SNK_DROP(print_arg4); SNK_CHECK_GC(23);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::own_text_of_exception(e));  SNK_CHECK_GC(25);
     } SNK_END_TRY

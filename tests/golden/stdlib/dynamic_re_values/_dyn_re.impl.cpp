@@ -983,7 +983,6 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_string_1{"string"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_groups_1{"groups"};
     static constinit const py::dyn::Site site_string_2{"string"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();  SNK_CHECK(232);
@@ -1029,17 +1028,17 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
             if (!tmp_4) {
                 Any tmp_5 = py::dyn::is_exactly<Match>(m) ? py::dyn::as_a<Match>(m)->string
                         : py::dyn::getattr(site_string_1, m);  SNK_KEEP(tmp_5); SNK_CHECK(236);
-                boolop = py::dyn::run(py::dyn::Op(44), "", {tmp_5, Any(), py::box(Int(0)), Any()});
+                boolop = py::dyn::getslice(tmp_5, Any(), py::box(Int(0)), Any());
                         SNK_KEEP(boolop); SNK_DROP(tmp_5); SNK_CHECK(236);
             }
             py::dyn::callmethod(site_append_1, out_, {boolop});  SNK_DROP(boolop); SNK_CHECK(236);
         } else {
             // L238: out.append(m.groups(m.string[:0]))
-            Any attribute_of_6 = py::dyn::getattr(site_groups_1, m);
-                    SNK_KEEP(attribute_of_6); SNK_CHECK(238);
+            Any attribute_of_6 = py::dyn::run(py::dyn::Op(49), "method_held",
+                    {m, py::box(str("groups"))});  SNK_KEEP(attribute_of_6); SNK_CHECK(238);
             Any tmp_6 = py::dyn::is_exactly<Match>(m) ? py::dyn::as_a<Match>(m)->string
                     : py::dyn::getattr(site_string_2, m);  SNK_KEEP(tmp_6); SNK_CHECK(238);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(44), "", {tmp_6, Any(), py::box(Int(0)), Any()});
+            Any tmp_7 = py::dyn::getslice(tmp_6, Any(), py::box(Int(0)), Any());
                     SNK_DROP(tmp_6); SNK_CHECK(238);
             Any attribute_value_6 = py::dyn::call(attribute_of_6, {tmp_7});
                     SNK_DROP(attribute_of_6); SNK_CHECK(238);
@@ -1144,8 +1143,7 @@ Any Pattern::subn(Any repl, Any string, Any count)
                     (::snk::re::Pattern<bytes>*) self_2,
                     (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl_2,
                     (Any) _dyn_m_264_8, (Any) pos, (Any) tmp_5, (Any) finditer_1,
-                    (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_1, (Any) tmp_9, (Any) tmp_11,
-                    (Int) tmp_13, (Any) tmp_17);
+                    (Iterator<Any>*) generator_1, (Any) tmp_11, (Int) tmp_13, (Any) tmp_17);
     // L258: if not callable(repl):
     //           if self._s is not None:
     //               return self._s.subn(_str(repl), _str(string), count)
@@ -1206,7 +1204,7 @@ Any Pattern::subn(Any repl, Any string, Any count)
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK(264);
     Any finditer_1 = finditer(string, pos, tmp_5);  SNK_KEEP(finditer_1); SNK_CHECK(264);
     Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {finditer_1}));
-            SNK_KEEP(tmp_6); SNK_CHECK(264);
+            SNK_DROP(finditer_1, pos, tmp_1, tmp_5); SNK_CHECK(264);
     Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_m_264_8)) {  SNK_KEEP(_dyn_m_264_8);
         m = _dyn_m_264_8;  SNK_KEEP(m);
@@ -1221,17 +1219,16 @@ Any Pattern::subn(Any repl, Any string, Any count)
         }
         // L267: if last < m.start():
         //           out.append(string[last:m.start()])
-        Any tmp_9 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_9); SNK_CHECK(267);
+        Any tmp_9 = py::dyn::callmethod(site_start_1, m, {});  SNK_CHECK(267);
         bool tmp_10 = py::dyn::lt(last, tmp_9);  SNK_CHECK(267);
         if (tmp_10) {
             // L268: out.append(string[last:m.start()])
             Any tmp_11 = py::dyn::callmethod(site_start_2, m, {});
                     SNK_KEEP(tmp_11); SNK_CHECK(268);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(44), "", {string, last, tmp_11, Any()});
+            Any tmp_12 = py::dyn::getslice(string, last, tmp_11, Any());
                     SNK_DROP(tmp_11); SNK_CHECK(268);
             py::dyn::callmethod(site_append_1, out_, {tmp_12});  SNK_CHECK(268);
         }
-                SNK_DROP(tmp_9);
         item = py::dyn::call(repl, {m});  SNK_KEEP(item); SNK_CHECK(269);
         if (!item.is_none()) {
             py::dyn::callmethod(site_append_2, out_, {item});  SNK_CHECK(271);
@@ -1239,21 +1236,20 @@ Any Pattern::subn(Any repl, Any string, Any count)
         last = py::dyn::callmethod(site_end_1, m, {});  SNK_KEEP(last); SNK_CHECK(272);
         n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(273);
     }
-            SNK_KEEP(_dyn_m_264_8); SNK_CHECK(264);
+            SNK_DROP(_dyn_m_264_8, count, generator_1, item, m, repl); SNK_CHECK(264);
     // L274: if last < len(string):
     //           out.append(string[last:])
     Int tmp_13 = py::dyn::len(string);  SNK_KEEP(tmp_13); SNK_CHECK(274);
     bool tmp_14 = py::dyn::lt(last, py::box(tmp_13));  SNK_CHECK(274);
     if (tmp_14) {
         // L275: out.append(string[last:])
-        Any tmp_15 = py::dyn::run(py::dyn::Op(44), "", {string, last, Any(), Any()});
-                SNK_CHECK(275);
+        Any tmp_15 = py::dyn::getslice(string, last, Any(), Any());  SNK_CHECK(275);
         py::dyn::callmethod(site_append_3, out_, {tmp_15});  SNK_CHECK(275);
     }
+            SNK_DROP(last);
     // L276: return string[:0].join(out), n
-    Any tmp_16 = py::dyn::run(py::dyn::Op(44), "", {string, Any(), py::box(Int(0)), Any()});
-            SNK_DROP(_dyn_m_264_8, count, finditer_1, generator_1, item, last, m, pos);
-            SNK_DROP(repl, string, tmp_1, tmp_5, tmp_6); SNK_CHECK(276);
+    Any tmp_16 = py::dyn::getslice(string, Any(), py::box(Int(0)), Any());
+            SNK_DROP(string); SNK_CHECK(276);
     Any tmp_17 = py::dyn::callmethod(site_join_1, tmp_16, {out_});
             SNK_KEEP(tmp_17); SNK_DROP(out_); SNK_CHECK(276);
     return py::box(std::pair<Any, Any>{tmp_17, n});

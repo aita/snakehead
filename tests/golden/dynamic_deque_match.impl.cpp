@@ -115,8 +115,7 @@ Any m(Any x)
             if (and_3) {
                 Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list", {x});
                         SNK_KEEP(tmp_14); SNK_CHECK_GC(8);
-                Any tmp_15 = py::dyn::run(py::dyn::Op(44), "",
-                        {tmp_14, py::box(Int(1)), py::box(Int(-1)), Any()});
+                Any tmp_15 = py::dyn::getslice(tmp_14, py::box(Int(1)), py::box(Int(-1)), Any());
                         SNK_KEEP(tmp_15); SNK_CHECK_GC(8);
                 Any r = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
                         SNK_KEEP(r); SNK_DROP(tmp_14, tmp_15); SNK_CHECK_GC(8);

@@ -778,32 +778,32 @@ l 52 55
 58 11 print(int.from_bytes(b[o : o + 1], "little"), int.from_bytes(b[o - 1 : o + 1], "little"))
 69 12 try:
 71 13 struct.pack_into("<H", bytearray(b), o, 1)
-89 14 print("packed")
-l 70 90
-92 16 print("struct.error", str(e)[:30])
-l 91 94
-f 32 95 6 tried
-98 19 def main() -> None:
-109 20 for o in (2147483646, 2147483645, 2147483640, 1 << 30):
-114 21 for b in (b"", b"abc", bytes(8)):
-120 22 tried(b, o)
-125 23 data = bytearray(16)
-126 24 for code in "bhilqBHILQ":
-130 25 v = memoryview(data).cast(code)
-137 26 v[0] = 5
-138 27 v[1] = 100
-139 28 if code in "bhilq":
-140 29 v[1] = -7
-143 30 print(code, v[0], v[1])
-146 31 try:
-147 32 v[0] = 300 if code in "bB" else -40000 if code == "h" else 70000 if code == "H" else -1 if code in "ILQ" else 6
-151 33 print(v[0])
-l 147 153
-155 35 print(e)
-l 154 157
-f 99 160 19 main
-163 2 """Offsets near the largest int, and items as wide as an int, whatever its size."""
-168 3 import struct
-170 38 main()
-f 164 171 1 <module>
-175 2 """Offsets near the largest int, and items as wide as an int, whatever its size."""
+88 14 print("packed")
+l 70 89
+91 16 print("struct.error", str(e)[:30])
+l 90 93
+f 32 94 6 tried
+97 19 def main() -> None:
+108 20 for o in (2147483646, 2147483645, 2147483640, 1 << 30):
+113 21 for b in (b"", b"abc", bytes(8)):
+119 22 tried(b, o)
+124 23 data = bytearray(16)
+125 24 for code in "bhilqBHILQ":
+129 25 v = memoryview(data).cast(code)
+136 26 v[0] = 5
+137 27 v[1] = 100
+138 28 if code in "bhilq":
+139 29 v[1] = -7
+142 30 print(code, v[0], v[1])
+145 31 try:
+146 32 v[0] = 300 if code in "bB" else -40000 if code == "h" else 70000 if code == "H" else -1 if code in "ILQ" else 6
+150 33 print(v[0])
+l 146 152
+154 35 print(e)
+l 153 156
+f 98 159 19 main
+162 2 """Offsets near the largest int, and items as wide as an int, whatever its size."""
+167 3 import struct
+169 38 main()
+f 163 170 1 <module>
+174 2 """Offsets near the largest int, and items as wide as an int, whatever its size."""

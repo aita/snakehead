@@ -670,7 +670,7 @@ Any TopologicalSorter::_find_cycle()
                     // L232: return stack[node2stacki[node] :] + [node]
                     Any tmp_5 = py::dyn::getitem(node2stacki, node);
                             SNK_KEEP(tmp_5); SNK_CHECK(232);
-                    Any tmp_6 = py::dyn::run(py::dyn::Op(44), "", {stack, tmp_5, Any(), Any()});
+                    Any tmp_6 = py::dyn::getslice(stack, tmp_5, Any(), Any());
                             SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(232);
                     Any tmp_7 = py::dyn::add(tmp_6, py::box(list<Any>{node}));
                             SNK_DROP(tmp_6); SNK_CHECK(232);

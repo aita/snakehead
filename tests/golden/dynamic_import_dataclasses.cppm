@@ -59,6 +59,7 @@ struct I : ::snk::_enum::IntEnum {
 struct S : ::snk::abc::ABC {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L13: def f(self):
     virtual Any f();
@@ -174,7 +175,7 @@ inline const py::dyn::Method snk_dyn_S_methods_[] = {
     {"f", nullptr, 0, nullptr},
 };
 inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
         &py::dyn::clone_object<S>};

@@ -88,14 +88,13 @@ Any _names(Any obj)
         return Any();
     }
     found = py::dyn::run(py::dyn::Op(49), "dataclass_fields", {obj});
-            SNK_KEEP(found); SNK_CHECK(31);
+            SNK_KEEP(found); SNK_DROP(obj); SNK_CHECK(31);
     // L32: return None if found is None else found[::2]
     Any value_1;  SNK_KEEP(value_1);
     if (found.is_none()) {
         value_1 = Any();  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {found, Any(), Any(), py::box(Int(2))});
-                SNK_CHECK(32);
+        Any tmp_2 = py::dyn::getslice(found, Any(), Any(), py::box(Int(2)));  SNK_CHECK(32);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;

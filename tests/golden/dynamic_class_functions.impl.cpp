@@ -231,21 +231,18 @@ void snk_h_top()
             py::box(py::init(py::make<A>(), py::box(Int(1)))),
             py::box(py::init(py::make<B>(), py::box(Int(2))))}));  SNK_GC();
     // L47: print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-    // L47: print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
     Any tmp_1 = py::dyn::getattr(site_m_1, py::box(&A::descriptor));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/key", {dynamic_class_functions::xs, tmp_1});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
     Any held47 = py::dyn::is_a<A>(tmp_2) ? py::dyn::as_a<A>(tmp_2)->v
             : py::dyn::getattr(site_v_1, tmp_2);  SNK_KEEP(held47); SNK_CHECK(47);
-    // L47: print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
     Any snk_u = py::box(&A::descriptor);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::getitem(dynamic_class_functions::xs, py::box(Int(0)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
     Any held47_2 = py::dyn::is_a_plainly<A>(snk_u) ? py::dyn::as_a<A>(snk_u)->add(tmp_3)
             : py::dyn::callmethod(site_add_1, snk_u, {tmp_3});
             SNK_KEEP(held47_2, tmp_3); SNK_CHECK(47);
-    // L47: print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
     Any snk_u_1 = py::box(&A::descriptor);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_4 = py::dyn::getitem(dynamic_class_functions::xs, py::box(Int(2)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(47);
@@ -254,12 +251,7 @@ void snk_h_top()
     Any held47_4 = py::init(b_obj.make(), py::box(Int(7)))->m();
             SNK_KEEP(held47_4); SNK_CHECK_GC(47);
     Any held47_5 = A::s(py::box(Int(4)));  SNK_KEEP(held47_5); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47);  SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_2);  SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_3);  SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_4);  SNK_CHECK_GC(47);
-    py::print_with(" ", "\n", held47_5);  SNK_CHECK_GC(47);
-    // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+    py::print_in_turn(held47, held47_2, held47_3, held47_4, held47_5);  SNK_CHECK_GC(47);
     // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
     Any snk_u_2 =
             py::box(list<Any>{py::box(py::init_rooted(py::make<I>(), 1)),
@@ -270,13 +262,10 @@ void snk_h_top()
             SNK_KEEP(held48); SNK_CHECK_GC(48);
     Any held48_2 = py::dyn::callmethod(site_twice_2, py::box(&I::descriptor),
             {py::box(py::init_rooted(py::make<I>(), 4))});  SNK_KEEP(held48_2); SNK_CHECK_GC(48);
-    // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
     Any tmp_6 = py::dyn::getattr(site_m_2, py::box(&A::descriptor));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(48);
     Any held48_3 = py::dyn::getattr(site_name_1, tmp_6);  SNK_KEEP(held48_3); SNK_CHECK(48);
-    py::print_with(" ", " ", held48);  SNK_CHECK_GC(48);
-    py::print_with(" ", " ", held48_2);  SNK_CHECK_GC(48);
-    py::print_with(" ", "\n", held48_3);  SNK_CHECK_GC(48);
+    py::print_in_turn(held48, held48_2, held48_3);  SNK_CHECK_GC(48);
 
     {
         auto&& held =

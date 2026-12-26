@@ -1128,8 +1128,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
                "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
-               "warnings " ^ String.concat " " (List.map (fun tag -> match Syntax.Diag.mode_of tag with Warn -> "warn" | Off -> "off" | As_error -> "error")
-                                                  Syntax.Diag.[ Diff; May_diff; Raises ]);
+               "warnings " ^ String.concat " " (List.map (fun (k : Syntax.Diag.kind) -> Syntax.Diag.(mode_name (mode_of k.tag))) Syntax.Diag.kinds);
                "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
                "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
                "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";

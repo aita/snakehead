@@ -153,7 +153,7 @@ void t(Any name, Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
     SNK_ROOTS(name, g, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) print_arg1, (str) print_text0, (str) tmp_4);
+            (str) print_arg1, (str) tmp_4);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(19);
@@ -169,9 +169,8 @@ void t(Any name, Any g, tuple_of<Any> _dyn_a)
     } SNK_EXCEPT(Exception, e) {
         // L20: print(name, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        str print_text0 = py::format(name);  SNK_KEEP(print_text0); SNK_GC();
-        py::print(print_text0, print_arg1, py::text_of_exception(e));
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(20);
+        py::print(name, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(20);
     } SNK_ELSE {
         // L21: print(name, "no error", type(r).__name__)
         str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {r}));
@@ -426,12 +425,9 @@ SNK_SMALL Any b8(Any x)
 // L54: def b9(x):
 void b9(Any x)
 {
-    SNK_DEF("b9", 54, void);
+    SNK_DEF("b9", 54, void);  SNK_ROOTS(x);
 
-    // L55: print("before", x)
-    Any held55 = x;  SNK_ROOTS(held55);
-    py::print_with(" ", " ", "before");  SNK_GC();
-    py::print_with(" ", "\n", held55);  SNK_DROP(held55); SNK_CHECK_GC(55);
+    py::print_in_turn("before", x);  SNK_DROP(x); SNK_CHECK_GC(55);
     // L56: raise KeyError("wrong")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 56);
 }

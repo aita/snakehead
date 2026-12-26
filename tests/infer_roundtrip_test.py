@@ -148,10 +148,21 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
 CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
+REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/raise_from_order.py::f": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
+    "tests/cases/log_dynamic_stored.py::keep": DYNAMIC_MODULE,
+    "tests/cases/released_int_shapes.py::anyf": NARROWED_UNIONS,
+    "tests/cases/released_int_shapes.py::gen": "without its hint a generator is an Iterator, whose yield has no value",
+    "tests/cases/dynamic_dataclass_attributes.py::generated": REPLACE_OF_ANY,
+    "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
+    "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
     "tests/cases/dynamic_declined_by_name.py::T.__eq__": DYNAMIC_MODULE,
     "tests/cases/dynamic_declined_by_name.py::T.__lt__": DYNAMIC_MODULE,
     "tests/cases/dynamic_declined_by_name.py::M.__le__": DYNAMIC_MODULE,
@@ -1118,6 +1129,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/jobs_generic.py::Holder.get": PLACEHOLDER_USE,
     "tests/cases/jobs_generic.py::gather": ALIASED_IMPORT,
     "tests/cases/jobs_generic.py::one": ALIASED_IMPORT,
+    "tests/cases/jobs_result_kept.py::broken": BY_DESIGN_RAISE_ONLY,
     "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
@@ -1838,6 +1850,19 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/eq_asked_more.py::convert": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::maybe": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::same": NARROWED_UNIONS,
+    "tests/cases/generic_base_text.py::Bag.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_text.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_value_order.py::V.__lt__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::V.__le__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::V.__gt__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::V.__ge__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::Bad.__lt__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::Bad.__le__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::Bad.__gt__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::Bad.__ge__": ORDER_UNHINTED,
+    "tests/cases/generic_value_order.py::order": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_value_order.py::least": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_value_order.py::holds": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/hashable_bound.py::V.__lt__": ORDER_UNHINTED,
     "tests/cases/hashable_bound.py::V.__le__": ORDER_UNHINTED,
     "tests/cases/hashable_bound.py::V.__gt__": ORDER_UNHINTED,

@@ -194,7 +194,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
         // L174: values[kinds.index("*")] = tuple(args[len(positional):])
         Int tmp_15 = py::dyn::len(positional);  SNK_KEEP(tmp_15); SNK_CHECK(174);
         Any snk_u = py::box(tmp_15);  SNK_KEEP(snk_u);
-        Any tmp_16 = py::dyn::run(py::dyn::Op(44), "", {args, snk_u, Any(), Any()});
+        Any tmp_16 = py::dyn::getslice(args, snk_u, Any(), Any());
                 SNK_KEEP(tmp_16); SNK_CHECK(174);
         Any tmp_17 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_16});
                 SNK_KEEP(tmp_17); SNK_DROP(snk_u, tmp_16); SNK_CHECK(174);
@@ -319,7 +319,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             Any snk_u_1 = Any();  SNK_KEEP(snk_u_1);
             Int tmp_40 = py::dyn::len(args);  SNK_KEEP(tmp_40); SNK_CHECK(184);
             Any snk_u_2 = py::box(tmp_40);  SNK_KEEP(snk_u_2);
-            Any tmp_41 = py::dyn::run(py::dyn::Op(44), "", {positional, snk_u_1, snk_u_2, Any()});
+            Any tmp_41 = py::dyn::getslice(positional, snk_u_1, snk_u_2, Any());
                     SNK_KEEP(tmp_41); SNK_CHECK(184);
             bool tmp_42 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_39, tmp_41}));
                     SNK_CHECK(184);
@@ -443,8 +443,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                         value_4 = py::box(tmp_64);  SNK_KEEP(value_4);
                     } else {
                         Any snk_u_4 = py::box(str(", "));  SNK_KEEP(snk_u_4);
-                        Any tmp_65 = py::dyn::run(py::dyn::Op(44), "",
-                                {missing, Any(), py::box(Int(-1)), Any()});
+                        Any tmp_65 = py::dyn::getslice(missing, Any(), py::box(Int(-1)), Any());
                                 SNK_KEEP(tmp_65); SNK_CHECK(197);
                         str tmp_66 = py::dyn::as_str(
                                 py::dyn::callmethod(site_join_2, snk_u_4, {tmp_65}));

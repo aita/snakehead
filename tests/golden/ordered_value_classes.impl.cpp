@@ -168,23 +168,15 @@ void snk_h_top()
             SNK_KEEP(held47_5); SNK_CHECK_GC(47);
     list<Q> held47_6 = py::sorted_less(ordered_value_classes::qs, lambda_closure_3{}, false);
             SNK_KEEP(held47_6); SNK_CHECK_GC(47);
-    // L47: print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1),
-    //         P(2)), min(Q(1), Q(2)))
     list<P> snk_u = list<P>{P{1}, P{2}};
     fn<bool(P, P)> snk_u_1 = lambda_closure_4{};
     P held47_7 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(held47_7); SNK_CHECK_GC(47);
-    // L47: print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1),
-    //         P(2)), min(Q(1), Q(2)))
     list<Q> snk_u_2 = list<Q>{Q{1}, Q{2}};
     fn<bool(Q, Q)> snk_u_3 = lambda_closure_5{};
     Q held47_8 = py::list_min_less(snk_u_2, snk_u_3);  SNK_KEEP(held47_8); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47, held47_2);  SNK_DROP(held47_2, held47); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_3);  SNK_DROP(held47_3); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_4);  SNK_DROP(held47_4); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_5);  SNK_DROP(held47_5); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_6);  SNK_DROP(held47_6); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_7);  SNK_DROP(held47_7); SNK_CHECK_GC(47);
-    py::print_with(" ", "\n", held47_8);  SNK_DROP(held47_8); SNK_CHECK_GC(47);
+    py::print_in_turn(held47, held47_2, held47_3, held47_4, held47_5, held47_6, held47_7, held47_8);
+            SNK_DROP(held47_2, held47_3, held47_4, held47_5, held47_6, held47, held47_7, held47_8);
+            SNK_CHECK_GC(47);
     // L48: print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
     std::tuple<bool, bool, bool, bool> three_1 = ordered_value_classes::three<P>(P{1}, P{2});
             SNK_KEEP(three_1); SNK_CHECK(48);

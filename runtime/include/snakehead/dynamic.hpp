@@ -110,6 +110,12 @@ SNAKEHEAD_RAISES inline std::int64_t range_len_of(std::uint64_t n)
     (void)detail::value_fits(range_size(n), size);
     return size;
 }
+// Whether a list can hold a range's n values: more are the errors CPython gives before it makes the first (SPEC.md 4.3).
+// False: one is pending
+inline bool range_fits(std::uint64_t n)
+{
+    return n <= max_request / 8 || ((void)range_len_of(n), raised() || (raise_kind(FaultKind::MemoryError, ""), false), false);
+}
 
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
@@ -1252,8 +1258,8 @@ struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
     // g.throw(e) and g.close() of a generator
-    virtual Any throw_in(BaseException*) { return Any(); }
-    virtual void close() {}
+    SNAKEHEAD_INLINE virtual Any throw_in(BaseException*) { return Any(); }
+    SNAKEHEAD_INLINE virtual void close() {}
 };
 
 template <class T>
@@ -1608,6 +1614,15 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
+// o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
+Any method_held_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->reads) [[likely]]
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+    return method_held_of(s, o);
+}
 void setattr_of(const Site& s, Any o, Any v);
 SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 {
@@ -1705,6 +1720,8 @@ Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any getslice(Any o, Any from, Any to, Any step);
+void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);

@@ -2630,6 +2630,9 @@ and field_access fs loc (b : expr) attr =
       let narrower = find_method c ("_snk_narrow_" ^ attr) in
       match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some _ when stored_over fs b c attr -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+      | Some m when not (dynamic_now ()) && own_value_over ~named:true c attr && not (is_class_object fs b) && not (is_class_level m)
+                    && (not (is_property m) || Dynamic.is_class_stored attr) ->
+        error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be read from typed code yet: call it" c.cname attr
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -7748,7 +7751,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None ->
     exception_method fs loc b c attr args kws
   | TClass c when stored_over fs b c attr -> stored_call fs loc b attr args kws
-  | TClass c when not (dynamic_now ()) && Hashtbl.mem Types.dynamic_mods c.cmod && Dynamic.is_stored attr -> typed_stored_call fs loc f b c attr args kws
+  | TClass c when not (dynamic_now ()) && find_method c attr <> None && own_value_over c attr -> typed_stored_call fs loc f b c attr args kws
   | TClass c -> object_method_call fs loc f b c attr args kws
   | TList t when attr = "append" -> (
     match simple_args fs loc attr [] kws 0, args with
@@ -7870,7 +7873,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 (* Whether o.attr of an object of [c] is looked up as it runs, though the class has the method: where dynamic code of the
    program stores that name (Dynamic.stored), the object, or a class below, may have another value for it *)
 and stored_over fs (b : expr) (c : cls) attr =
-  dynamic_now () && Dynamic.is_stored attr
+  dynamic_now () && own_value_over c attr
   && (match find_method c attr with Some m -> not (is_property m) || Dynamic.is_class_stored attr | None -> false)
   && unboxable b.ty = None && not (is_class_object fs b)
 
@@ -7894,13 +7897,18 @@ and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
   let own = object_method_call fs loc f b c attr args kws in
   match own.e with
   | _ when is_class_object fs b || for_dynamic (fun () -> unboxable b.ty <> None) -> own
-  | Call (Method m, o :: xs, _) when m.mname = attr && List.length xs = List.length args && kws = []
-                                     && for_dynamic (fun () -> dyn_boxable xs) && (own.ty = TNone || own.ty = TAny || unboxable own.ty = None) ->
+  | Call (Method _, o :: _, _)
+    when List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws
+         && (own.ty = TNone || own.ty = TAny || for_dynamic (fun () -> unboxable own.ty = None))
+         && (let given = List.map (check_expr fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in for_dynamic (fun () -> dyn_boxable given)) ->
+    (* (the arguments as the call writes them: the value found has parameters and defaults of its own) *)
+    let given = List.map (check_expr fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
+    let names = if kws = [] then "" else "/" ^ String.concat "," (List.map (fun (k : A.keyword) -> Option.get k.arg) kws) in
     for_dynamic (fun () ->
-        let x = dyn ("callmethod:" ^ attr) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) xs) in
+        let x = dyn ("callmethod:" ^ attr ^ names) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) given) in
         if own.ty = TNone || own.ty = TAny then x else dyn_to loc ~target:own.ty x)
-  | Call (Method _, _, _) when not (Stdmods.is_std_module c.cmod) && not !Dynamic.late_names ->
-    error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called this way from typed code yet (give every argument, by position)" c.cname attr
+  | Call (Method _, _, _) when own_value_over ~named:true c attr && not !Dynamic.late_names ->
+    error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called with such arguments, or for such a result, from typed code yet" c.cname attr
   | _ -> own
 
 (* The call of such a method: CPython has looked it up before the arguments run, which may store another *)
@@ -7915,7 +7923,9 @@ and stored_call fs loc (b : expr) attr args kws =
     let k = Hashtbl.length fs.vars in
     let f = new_var (Hidden.attribute_of k) TAny in
     Hashtbl.replace fs.vars f.vname f;
-    let held = mk_stmt (Assign (f, dyn ("getattr:" ^ attr) TAny loc [ b ])) loc in
+    (* (of a value of the runtime's own, a list or a generator, its method by the name) *)
+    let looked_up = if b.ty = TAny then dyn "builtin:method_held" TAny loc [ b; mk (Str attr) TStr loc ] else dyn ("getattr:" ^ attr) TAny loc [ b ] in
+    let held = mk_stmt (Assign (f, looked_up)) loc in
     let call = call_of_any fs loc (mk (Local f) TAny loc) args kws in
     let r = new_var (Hidden.attribute_value k) TAny in
     Hashtbl.replace fs.vars r.vname r;
@@ -9172,6 +9182,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | TFunc (ps, _) when i = 0 && home = Some "threading" && String.starts_with ~prefix:"_call" name -> { x with ty = TFunc (ps, TNone) }
         (* a thread pool's, whose Future is then a Future[Any] that gives None (None is no type argument yet) *)
         | TFunc (ps, TNone) when i = 1 && !cur_mod <> Option.value home ~default:!cur_mod && Option.bind home (Hashtbl.find_opt mod_pynames) = Some pool_module ->
+          Type_args.note ps;   (* as a call of the program's does *)
           let given = mk (Call ((match pool_function a.loc (Option.get home) "_none" (List.length ps) with
               | { fast = { type_params = []; _ }; _ } as f -> Func f | f -> Generic (f, ps)), [ x ], [ 0 ])) (TFunc (ps, TAny)) a.loc in
           given
@@ -9304,6 +9315,7 @@ and generic_ref fs loc (fn : func) pts r =
     | t -> map_ty subst t in
   let ret = subst fn.fsig.ret in
   if not (equal_ty ret r) then mismatch ();
+  Type_args.note tys;   (* as a call does: the effects read which classes a T may be *)
   mk (GenericRef (fn, tys)) (TFunc (pts, ret)) loc
 
 (* key=None of sort(), sorted(), min() and max(): no key, as CPython takes it *)
@@ -11762,6 +11774,7 @@ and narrowed_container fs (target : A.expr) =
       | _ -> false)
 
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
+  no_private_clash fs target;
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with
@@ -12221,7 +12234,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
   | _ -> check_for_known fs loc target iter source_body
 
 and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
-  (* range(a, f(b)) in dynamic code: a is found to be no int after f has run, so by the range object *)
+  (* range(a, f(b)) in dynamic code: an a that is no int is found to be none after f has run *)
   let rec later_runs = function
     | (a : A.expr) :: rest ->
       ((match a.desc with A.Constant _ -> false | _ -> true) && List.exists (fun b -> not (a_runs_nothing b)) rest) || later_runs rest
@@ -12247,15 +12260,28 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     | [ _; _; s ] -> dynamic_now () && const_int (check_expr fs s) = None
     | _ -> false in
   match iter.desc with
+  | A.Call (({ desc = A.Name "range"; _ } as f), args, [])
+    when builtin_name fs "range" && dynamic_now () && later_runs args && List.length args <= 3 && not (computed_step args)
+         && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args ->
+    (* each held first, and then asked for its int in turn *)
+    let held, names = List.split (List.mapi (fun i (a : A.expr) -> match a.desc with
+        | A.Constant _ -> ([], a)
+        | _ when const_int (check_expr fs a) <> None -> ([], a)
+        | _ ->
+          let v, s = hold_hidden fs loc (Printf.sprintf "range%d" i) a.loc (as_bound (check_expr fs a)) in
+          ([ s ], a_name v.vname a.loc)) args) in
+    List.concat held @ check_for_known fs loc target { iter with desc = A.Call (f, names, []) } source_body
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (dynamic_now () && (later_runs args || computed_step args)) ->
     let start, stop, step = range_args fs iter.loc args in
-    loop TInt (fun var b -> ForRange (var, start, stop, step, b))
+    let pre, start, stop = range_room fs loc target source_body iter.loc start stop step in
+    pre @ loop TInt (fun var b -> ForRange (var, start, stop, step, b))
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
     when builtin_name fs "reversed" && builtin_name fs "range" ->
     (* the range backwards: from its last value down to start, by -step *)
     let start, stop, step = range_args fs rloc args in
+    let room, start, stop = range_room fs loc target source_body rloc start stop step in
     let pre, start = match start.e with
-      | Int _ | Const _ | Local _ -> ([], start)
+      | Int _ | Const _ | Local _ -> (room, start)
       | _ ->
         (* start is read twice: once into a temporary *)
         let v = declare_var fs rloc (Hidden.start rloc) TInt in
@@ -12395,6 +12421,41 @@ and int_arg fs (a : A.expr) message =
   let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt (dyn "builtin:index_of" TAny a.loc [ x ]) else x in
   if x.ty <> TInt then error a.loc "%s" message;
   x
+
+(* list(range(a, b)) and its like in dynamic code: how many items there are is known before the first is made. More
+   than a list can hold are the errors CPython gives at once (SPEC.md 4.3), not a loop that ends when memory does.
+   The statements before the loop, and its bounds, held. *)
+and range_room fs loc (target : A.expr) (body : A.stmt list) rloc (start : expr) (stop : expr) step =
+  let whole = match fs.comp_state, body with
+    | Some { cs_kind = `List; cs_append; _ }, [ s ] -> s == cs_append && target.desc = A.Name Hidden.elt
+    | _ -> false in
+  let small (e : expr) = match const_int e with Some n -> Int64.abs n < 0x100000000000000L && n <> Int64.min_int | None -> false in
+  if not (whole && dynamic_now () && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
+  else begin
+    let at desc = A.mk desc rloc in
+    let int n = at (A.Constant (A.Int (Int64.to_string n))) in
+    let name part = at (A.Name (Hidden.part part rloc)) in
+    let hold part x =
+      let v = declare_var fs rloc (Hidden.part part rloc) TInt in
+      (mk_stmt (Assign (v, x)) loc, mk (Local v) TInt rloc) in
+    let first, start = hold "range_start" start in
+    let second, stop = hold "range_stop" stop in
+    let span = at (A.BinOp (name "range_stop", A.Sub, name "range_start")) in
+    let count =
+      if step = 1L then span
+      else if step > 0L then at (A.BinOp (at (A.BinOp (span, A.Add, int (Int64.pred step))), A.FloorDiv, int step))
+      else
+        (* (the same of the range the other way round: -step may be no int of 64 bits, so step stays below 0) *)
+        at (A.BinOp (at (A.BinOp (span, A.Add, at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))))), A.FloorDiv, at (A.BinOp (at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))), A.Sub, int 1L)))) in
+    let stmt s = { A.s; sloc = loc } in
+    let raised exc args = stmt (A.Raise (Some (a_call (Hidden.builtin exc) args rloc), None)) in
+    let above n b = stmt (A.If (at (A.Compare (count, [ A.Gt ], [ int n ])), b, [])) in
+    let checked = check_block fs [
+      above 0x200000000000000L   (* (2 ** 60 bytes, 8 an item) *)
+        [ above Int64.max_int [ raised "OverflowError" [ at (A.Constant (A.Str "Python int too large to convert to C ssize_t")) ] ];
+          raised "MemoryError" [] ] ] in
+    ((first :: second :: checked), start, stop)
+  end
 
 and range_args fs loc (args : A.expr list) =
   let ints = List.map (fun a -> int_arg fs a "range() takes ints") args in
@@ -14337,9 +14398,22 @@ and a_runs_nothing (v : A.expr) =
   | A.UnaryOp (_, x) -> a_runs_nothing x
   | _ -> false
 
+(* A store in an object of a standard module's class, or of one below it, by the name of a private member of ours
+   (Decl.private_clash; a class's own methods: Decl.private_clashes) *)
+and no_private_clash fs (target : A.expr) =
+  match target.desc with
+  | A.Attribute (b, f) when W.is_private f && not (Stdmods.in_std_module ()) -> (
+    match (check_expr_ fs b).ty with
+    | TClass c | TOptional (TClass c) -> Decl.private_clash target.loc `Field c f
+    (* (an object of dynamic code: of any class of the program below a standard module's) *)
+    | TAny -> List.iter (fun (c : cls) -> if not (Stdmods.is_std_module c.cmod) then Decl.private_clash target.loc `Field c f) !all_classes
+    | _ -> ())
+  | _ -> ()
+
 (* obj.f = v of a field declared already *)
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
   no_const_target fs loc target;
+  no_private_clash fs target;
   match target.desc with
   | A.Attribute (b, "default_factory") when not (Stdmods.in_std_module ()) && Dunders.as_dict (check_expr fs b).ty <> None ->
     (* a defaultdict's factory: what its repr shows of it changes with it (Dunders.shown_param) *)
@@ -15474,6 +15548,42 @@ let dc_factories classes =
       | Some m, Some f -> m.munsafe <- Some { at = f.floc; path = []; root_at = f.floc; root = Effects.dc_factory_allocates f }
       | _ -> ()) classes
 
+(* A method or a property under the name of a field: of its own class, declared in the body or set by a method, or of
+   a base class; and a field under the name of a base's method. CPython keeps one of the two in the class, and an
+   object's own field hides a method; the C++ has one member of a name. (A value of the class's body: Class_consts.one_meaning; a constant of a base class: Decl.overrides.) *)
+let same_name : (string * A.loc * string) option ref = ref None   (* the first such error of the program (Front.load_program) *)
+let one_name (cls : cls) =
+  let error loc fmt = Printf.ksprintf (fun msg ->
+      if !same_name = None then same_name := Some (!Syntax.Diag.file, loc, msg);
+      error loc "%s" msg) fmt in
+  (* a field over a base's method: the base's code, and any that has the object as a base's, calls the method *)
+  if not (List.exists (fun t -> Hashtbl.mem t cls.cmod) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ]) then
+    List.iter (fun (f : field) ->
+        match Option.bind cls.base (fun b -> plain_method b f.fname) with
+        (* (a private method of our standard library is none of CPython's: its own code calls it, whatever the object has) *)
+        | Some m when not m.mcls.cbuiltin && m.mcls.chost = None && not (W.is_private m.mname && Stdmods.is_std_module m.mcls.cmod) && not (is_user_property m && property_setter m <> None) ->
+          let what = if is_user_property m then "property" else "method" in
+          error f.floc "the field %s of %s has the name of a %s of its base class %s%s: not supported yet, give one of them another name" f.fname cls.cname what m.mcls.cname
+            (if m.mcls.cmod = cls.cmod then Printf.sprintf " (line %d)" m.mloc.line else "")
+        | _ -> ()) (cls.dfields @ cls.fields);
+  List.iter (fun (m : meth) ->
+      let what = if is_user_property m then "property" else "method" in
+      match field_owner cls m.mname with
+      | None -> ()
+      (* (dynamic code asks as it runs which of the two an object has: stored_over) *)
+      | Some _ when not (is_user_property m) && Hashtbl.mem Types.dynamic_mods cls.cmod && own_value_over cls m.mname -> ()
+      | Some o when o == cls ->
+        Option.iter (fun (f : field) ->
+            error (if f.floc.line > m.mloc.line then f.floc else m.mloc)
+              "%s is a field of the class %s (line %d) and a %s of it (line %d): not supported yet, give one of them another name" m.mname cls.cname f.floc.line what m.mloc.line) (List.find_opt (fun (f : field) -> f.fname = m.mname) (cls.dfields @ cls.fields))
+      | Some o ->
+        (* the base's code, and any that has the object as a base's, reads the field *)
+        let line = match List.find_opt (fun (f : field) -> f.fname = m.mname) (o.dfields @ o.fields) with
+          | Some f when o.cmod = cls.cmod -> Printf.sprintf " (line %d)" f.floc.line
+          | _ -> "" in
+        error m.mloc "the %s %s of %s has the name of a field of its base class %s%s: not supported yet (%s)" what m.mname cls.cname o.cname line
+          (if what = "property" then Printf.sprintf "make it a property of %s too" o.cname else "give one of them another name")) cls.methods
+
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
@@ -15485,15 +15595,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   init ();
   constant_getters dummy classes;
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
-  (* a property under the name of a base's field: the base's code, and any that has the object as a
-     base's, would read the field, where CPython calls the getter and the setter *)
-  List.iter (fun ((cls : cls), _, _) ->
-      List.iter (fun (m : meth) ->
-          if is_user_property m then
-            Option.iter (fun (b : cls) ->
-                Option.iter (fun (o : cls) ->
-                    error m.mloc "the property %s of %s has the name of a field of its base class %s: not supported yet (make it a property of %s too)" m.mname cls.cname o.cname o.cname)
-                  (field_owner b m.mname)) cls.base) cls.methods) classes;
+  List.iter (fun (cls, _, _) -> one_name cls) classes;
   dc_factories classes;
   (* what an inference run checks of itself, not for a call: where it reads a field of a class nothing
      has made yet, it is put off to the end of the run, and checked in its module again then *)

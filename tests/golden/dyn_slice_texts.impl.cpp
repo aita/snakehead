@@ -27,16 +27,15 @@ void each(Any x)
 
     SNK_TRY {
         // L9: print(x[1:2])
-        Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {x, py::box(Int(1)), py::box(Int(2)), Any()});
+        Any tmp_1 = py::dyn::getslice(x, py::box(Int(1)), py::box(Int(2)), Any());
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     } SNK_EXCEPT(TypeError, e) {
         py::print("read:", py::text_of_exception(e));  SNK_CHECK_GC(11);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(45), "",
-                {x, py::box(Int(1)), py::box(Int(2)), Any(), py::box(list<Any>{py::box(Int(1))})});
-                SNK_CHECK_GC(13);
+        py::dyn::setslice(x, py::box(Int(1)), py::box(Int(2)), Any(),
+                py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK_GC(13);
     } SNK_EXCEPT(TypeError, e) {
         py::print("store:", py::text_of_exception(e));  SNK_CHECK_GC(15);
     } SNK_END_TRY

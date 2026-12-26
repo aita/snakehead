@@ -285,12 +285,13 @@ let string_char st start buf qt ~raw ~bytes =
            (* above \377: CPython 3.14's SyntaxWarning, always an error here (SW2) *)
            if !v > 0o377 then invalid_escape st start ~octal:true (String.sub st.src first (st.i - first));
            code !v
+         | _ when Char.code e >= 0x80 ->
+           (* CPython keeps the backslash and does not warn; the character is read next *)
+           Buffer.add_char buf '\\';
+           st.i <- st.i - 1
          | _ ->
-           (* CPython 3.14's SyntaxWarning, always an error here (SW1): the character after
-              the backslash, whole when it is not ASCII *)
-           let first = st.i - 1 in
-           let n = if Char.code e < 0x80 then 1 else if Char.code e >= 0xF0 then 4 else if Char.code e >= 0xE0 then 3 else 2 in
-           invalid_escape st start ~octal:false (String.sub st.src first (min n (st.stop - first))))
+           (* CPython 3.14's SyntaxWarning, always an error here (SW1) *)
+           invalid_escape st start ~octal:false (String.sub st.src (st.i - 1) (min 1 (st.stop - st.i + 1))))
     end else begin
       Buffer.add_char buf c;
       st.i <- st.i + 1

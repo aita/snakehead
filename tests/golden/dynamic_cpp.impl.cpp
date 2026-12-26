@@ -195,13 +195,8 @@ void main()
     Any held40_7 = dynamic_cpp::area(py::box(Int(3)), py::box(4.5));
             SNK_KEEP(held40_7); SNK_CHECK_GC(40);
     double held40_8 = py::abs(-2.5);
-    py::print_with(" ", " ", held40);  SNK_CHECK_GC(40);
-    py::print_with(" ", " ", held40_2);  SNK_CHECK_GC(40);
-    py::print_with(" ", " ", held40_3);  SNK_CHECK_GC(40);
-    py::print_with(" ", " ", held40_4);  SNK_CHECK_GC(40);
-    py::print_with(" ", " ", held40_5);  SNK_CHECK_GC(40);
-    py::print_with(" ", " ", held40_6);  SNK_CHECK_GC(40);
-    py::print_with(" ", "\n", held40_7, held40_8);  SNK_CHECK_GC(40);
+    py::print_in_turn(held40, held40_2, held40_3, held40_4, held40_5, held40_6, held40_7, held40_8);
+            SNK_CHECK_GC(40);
     // L41: print(x << 3, x >> 1, x & 3, x | 8, x ^ 5, ~x, True + 1, 7.5 // 2, -7 % 3)
     Any held41 = py::dyn::lshift(x, py::box(Int(3)));  SNK_KEEP(held41); SNK_CHECK_GC(41);
     Any held41_2 = py::dyn::rshift(x, py::box(Int(1)));  SNK_KEEP(held41_2); SNK_CHECK_GC(41);
@@ -212,12 +207,8 @@ void main()
     std::int64_t held41_7 = Int(true).value() + 1;
     double held41_8 = py::floordiv(7.5, 2.0);
     std::int64_t held41_9 = 2;
-    py::print_with(" ", " ", held41);  SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41_2);  SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41_3);  SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41_4);  SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41_5);  SNK_CHECK_GC(41);
-    py::print_with(" ", "\n", held41_6, held41_7, held41_8, held41_9);  SNK_CHECK_GC(41);
+    py::print_in_turn(held41, held41_2, held41_3, held41_4, held41_5, held41_6, held41_7, held41_8,
+            held41_9);  SNK_CHECK_GC(41);
     s = py::box(str("ab") + str("c"));  SNK_KEEP(s); SNK_GC();
     // L43: print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")
     Any held43 = py::dyn::mul(s, py::box(Int(2)));  SNK_KEEP(held43); SNK_CHECK_GC(43);
@@ -225,7 +216,6 @@ void main()
     Any held43_3 = py::dyn::getitem(s, py::box(Int(1)));  SNK_KEEP(held43_3); SNK_CHECK_GC(43);
     Any held43_4 = py::dyn::getitem(s, py::box(Int(-1)));  SNK_KEEP(held43_4); SNK_CHECK_GC(43);
     Any held43_5 = py::dyn::callmethod(site_upper_1, s, {});  SNK_KEEP(held43_5); SNK_CHECK(43);
-    // L43: print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), ">4", {x}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s}));
@@ -234,16 +224,11 @@ void main()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
     str held43_6 = py::format(tmp_1, "|", tmp_2, "|", py::fixed(2.5, 3), "|", tmp_3);
             SNK_KEEP(held43_6); SNK_GC();
-    py::print_with(" ", " ", held43, held43_2);  SNK_CHECK_GC(43);
-    py::print_with(" ", " ", held43_3);  SNK_CHECK_GC(43);
-    py::print_with(" ", " ", held43_4);  SNK_CHECK_GC(43);
-    py::print_with(" ", "\n", held43_5, held43_6);  SNK_CHECK_GC(43);
+    py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);  SNK_CHECK_GC(43);
     // L44: print(s.replace("b", "B"), "-".join(["a", "b", s]), s.find("c"), s.startswith("a"),
     //         "x,y".split(","))
     Any held44 = py::dyn::callmethod(site_replace_1, s, {py::box(str("b")), py::box(str("B"))});
             SNK_KEEP(held44); SNK_CHECK_GC(44);
-    // L44: print(s.replace("b", "B"), "-".join(["a", "b", s]), s.find("c"), s.startswith("a"),
-    //         "x,y".split(","))
     str tmp_4 = py::dyn::to_str(s);  SNK_KEEP(tmp_4); SNK_CHECK(44);
     str held44_2 = str("-").join(list<str>{"a", "b", tmp_4});  SNK_KEEP(held44_2); SNK_GC();
     Any held44_3 = py::dyn::callmethod(site_find_1, s, {py::box(str("c"))});
@@ -251,22 +236,16 @@ void main()
     Any held44_4 = py::dyn::callmethod(site_startswith_1, s, {py::box(str("a"))});
             SNK_KEEP(held44_4); SNK_CHECK_GC(44);
     list<str> held44_5 = str("x,y").split(",");  SNK_KEEP(held44_5); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44, held44_2);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_3);  SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_4, held44_5);  SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5);  SNK_CHECK_GC(44);
     // L45: print("%d items, %s" % (x, s) if False else "%d items" % x, s.center(7) + "|",
     //         s.zfill(5))
     Any held45 = py::dyn::mod(py::box(str("%d items")), x);  SNK_KEEP(held45); SNK_CHECK_GC(45);
-    // L45: print("%d items, %s" % (x, s) if False else "%d items" % x, s.center(7) + "|",
-    //         s.zfill(5))
     Any tmp_5 = py::dyn::callmethod(site_center_1, s, {py::box(Int(7))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
     Any held45_2 = py::dyn::add(tmp_5, py::box(str("|")));  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
     Any held45_3 = py::dyn::callmethod(site_zfill_1, s, {py::box(Int(5))});
             SNK_KEEP(held45_3); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45);  SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_2);  SNK_CHECK_GC(45);
-    py::print_with(" ", "\n", held45_3);  SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2, held45_3);  SNK_CHECK_GC(45);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     // L47: while n < 3:
     //          n += 1
@@ -281,32 +260,23 @@ void main()
     Any held49 = n;  SNK_KEEP(held49);
     bool held49_2 = py::dyn::gt(x, y);  SNK_CHECK(49);
     bool held49_3 = py::dyn::eq(x, py::box(7.0));  SNK_CHECK_GC(49);
-    // L49: print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9),
-    //         round(2.5) if False else 0)
     bool tmp_7 = py::dyn::truth(s);  SNK_CHECK(49);
     bool held49_4 = !tmp_7;
-    // L49: print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9),
-    //         round(2.5) if False else 0)
     str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(49);
     str held49_5 = tmp_8 + "!";  SNK_KEEP(held49_5); SNK_GC();
-    // L49: print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9),
-    //         round(2.5) if False else 0)
     Int tmp_9 = py::parse_int("12");  SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
     Int held49_6 = tmp_9 + 1;  SNK_KEEP(held49_6);
     double held49_7 = py::dyn::number_of(x);  SNK_CHECK(49);
     Int held49_8 = py::to_int(3.9);  SNK_KEEP(held49_8); SNK_CHECK(49);
     Any held49_9 = py::box(Int(0));  SNK_KEEP(held49_9); SNK_GC();
-    py::print_with(" ", " ", held49, held49_2, held49_3, held49_4, held49_5, held49_6, held49_7,
-            held49_8);  SNK_CHECK_GC(49);
-    py::print_with(" ", "\n", held49_9);  SNK_CHECK_GC(49);
+    py::print_in_turn(held49, held49_2, held49_3, held49_4, held49_5, held49_6, held49_7, held49_8,
+            held49_9);  SNK_CHECK_GC(49);
     v = Any();  SNK_KEEP(v); SNK_GC();
     // L51: print(v is None, v is not None, 1 if v else 2, "a" in s, "z" not in s, describe(v),
     //         describe(s), describe(x))
     bool held51 = v.is_none();  SNK_GC();
     bool held51_2 = !v.is_none();  SNK_GC();
-    // L51: print(v is None, v is not None, 1 if v else 2, "a" in s, "z" not in s, describe(v),
-    //         describe(s), describe(x))
     bool tmp_10 = py::dyn::truth(v);  SNK_CHECK(51);
     std::int64_t held51_3 = (tmp_10 ? Int(1) : Int(2)).value();
     bool held51_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), s}));
@@ -316,10 +286,8 @@ void main()
     Any held51_6 = dynamic_cpp::describe(v);  SNK_KEEP(held51_6); SNK_CHECK(51);
     Any held51_7 = dynamic_cpp::describe(s);  SNK_KEEP(held51_7); SNK_CHECK(51);
     Any held51_8 = dynamic_cpp::describe(x);  SNK_KEEP(held51_8); SNK_CHECK(51);
-    py::print_with(" ", " ", held51, held51_2, held51_3, held51_4, held51_5);  SNK_GC();
-    py::print_with(" ", " ", held51_6);  SNK_CHECK_GC(51);
-    py::print_with(" ", " ", held51_7);  SNK_CHECK_GC(51);
-    py::print_with(" ", "\n", held51_8);  SNK_CHECK_GC(51);
+    py::print_in_turn(held51, held51_2, held51_3, held51_4, held51_5, held51_6, held51_7, held51_8);
+            SNK_CHECK_GC(51);
 
     xs = py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(xs); SNK_GC();
@@ -342,35 +310,25 @@ void main()
             SNK_CHECK_GC(57);
     Any held57_10 = py::dyn::add(py::box(list<Any>{py::box(Int(1))} * 3), xs);
             SNK_KEEP(held57_10); SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57, held57_2);  SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57_3);  SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57_4);  SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57_5);  SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57_6);  SNK_CHECK_GC(57);
-    py::print_with(" ", " ", held57_7, held57_8, held57_9);  SNK_CHECK_GC(57);
-    py::print_with(" ", "\n", held57_10);  SNK_CHECK_GC(57);
+    py::print_in_turn(held57, held57_2, held57_3, held57_4, held57_5, held57_6, held57_7, held57_8,
+            held57_9, held57_10);  SNK_CHECK_GC(57);
     // L58: print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
-    Any held58 = py::dyn::run(py::dyn::Op(44), "", {xs, py::box(Int(1)), py::box(Int(3)), Any()});
+    Any held58 = py::dyn::getslice(xs, py::box(Int(1)), py::box(Int(3)), Any());
             SNK_KEEP(held58); SNK_CHECK_GC(58);
-    Any held58_2 = py::dyn::run(py::dyn::Op(44), "", {xs, Any(), Any(), py::box(Int(-1))});
+    Any held58_2 = py::dyn::getslice(xs, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held58_2); SNK_CHECK_GC(58);
-    Any held58_3 = py::dyn::run(py::dyn::Op(44), "", {xs, Any(), py::box(Int(-1)), Any()});
+    Any held58_3 = py::dyn::getslice(xs, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(held58_3); SNK_CHECK_GC(58);
-    Any held58_4 = py::dyn::run(py::dyn::Op(44), "", {s, Any(), Any(), py::box(Int(2))});
+    Any held58_4 = py::dyn::getslice(s, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(held58_4); SNK_CHECK_GC(58);
-    Any held58_5 = py::dyn::run(py::dyn::Op(44), "", {s, py::box(Int(1)), Any(), Any()});
+    Any held58_5 = py::dyn::getslice(s, py::box(Int(1)), Any(), Any());
             SNK_KEEP(held58_5); SNK_CHECK_GC(58);
-    Any held58_6 = py::dyn::run(py::dyn::Op(44), "", {s, py::box(Int(5)), Any(), Any()});
+    Any held58_6 = py::dyn::getslice(s, py::box(Int(5)), Any(), Any());
             SNK_KEEP(held58_6); SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58_2);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58_3);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58_4);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58_5);  SNK_CHECK_GC(58);
-    py::print_with(" ", "\n", held58_6);  SNK_CHECK_GC(58);
+    py::print_in_turn(held58, held58_2, held58_3, held58_4, held58_5, held58_6);  SNK_CHECK_GC(58);
     zs = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(zs); SNK_CHECK_GC(59);
-    py::dyn::run(py::dyn::Op(45), "",
-            {zs, py::box(Int(1)), py::box(Int(3)), Any(), py::box(str("pq"))});  SNK_CHECK_GC(60);
+    py::dyn::setslice(zs, py::box(Int(1)), py::box(Int(3)), Any(), py::box(str("pq")));
+            SNK_CHECK_GC(60);
     py::dyn::run(py::dyn::Op(46), "", {zs, py::box(Int(0))});  SNK_CHECK_GC(61);
     zs = py::dyn::iadd(zs, py::box(str("r")));  SNK_KEEP(zs); SNK_CHECK_GC(62);
     py::dyn::run(py::dyn::Op(47), "", {zs, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(63);
@@ -411,10 +369,7 @@ void main()
             SNK_KEEP(held74_5); SNK_CHECK_GC(74);
     Any held74_6 = py::dyn::callmethod(site_get_2, d, {py::box(str("dog")), py::box(Int(0))});
             SNK_KEEP(held74_6); SNK_CHECK_GC(74);
-    py::print_with(" ", " ", held74, held74_2);  SNK_CHECK_GC(74);
-    py::print_with(" ", " ", held74_3, held74_4);  SNK_CHECK_GC(74);
-    py::print_with(" ", " ", held74_5);  SNK_CHECK_GC(74);
-    py::print_with(" ", "\n", held74_6);  SNK_CHECK_GC(74);
+    py::print_in_turn(held74, held74_2, held74_3, held74_4, held74_5, held74_6);  SNK_CHECK_GC(74);
     Any _dyn_k_75_4;  SNK_KEEP(_dyn_k_75_4);
     // L75: for k in d:
     //          if d[k] > 1:
@@ -432,8 +387,7 @@ void main()
             // L77: print(k, d[k])
             Any held77 = k;  SNK_KEEP(held77);
             Any held77_2 = py::dyn::getitem(d, k);  SNK_KEEP(held77_2); SNK_CHECK(77);
-            py::print_with(" ", " ", held77);  SNK_DROP(held77); SNK_CHECK(77);
-            py::print_with(" ", "\n", held77_2);  SNK_DROP(held77_2); SNK_CHECK(77);
+            py::print_in_turn(held77, held77_2);  SNK_DROP(held77, held77_2); SNK_CHECK(77);
         }
     }
             SNK_KEEP(_dyn_k_75_4); SNK_CHECK(75);
@@ -443,28 +397,20 @@ void main()
     // L80: print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x),
     //         dict())
     Any held80 = py::dyn::getitem(d, py::box(str("new")));  SNK_KEEP(held80); SNK_CHECK_GC(80);
-    // L80: print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x),
-    //         dict())
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("the")), py::box(Int(3))});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(80);
     bool held80_2 = py::dyn::eq(d, tmp_18);  SNK_CHECK(80);
-    // L80: print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x),
-    //         dict())
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(80);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(80);
     bool held80_3 = py::dyn::eq(tmp_19, tmp_20);  SNK_CHECK(80);
-    // L80: print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x),
-    //         dict())
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict", {d});  SNK_KEEP(tmp_21); SNK_CHECK_GC(80);
     bool held80_4 = py::dyn::eq(tmp_21, d);  SNK_CHECK(80);
     Any held80_5 = py::dyn::run(py::dyn::Op(49), "dict/a,b", {py::box(Int(1)), x});
             SNK_KEEP(held80_5); SNK_CHECK_GC(80);
     Any held80_6 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(held80_6); SNK_CHECK_GC(80);
-    py::print_with(" ", " ", held80, held80_2, held80_3, held80_4);  SNK_CHECK_GC(80);
-    py::print_with(" ", " ", held80_5);  SNK_CHECK_GC(80);
-    py::print_with(" ", "\n", held80_6);  SNK_CHECK_GC(80);
+    py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);  SNK_CHECK_GC(80);
     vals =
             py::box(list<Any>{py::box(Int(5)), py::box(Int(3)), py::box(Int(8)), py::box(Int(1)),
             py::box(Int(9)), py::box(Int(2)), py::box(Int(7)), py::box(Int(3))});
@@ -489,14 +435,8 @@ void main()
             SNK_KEEP(held82_7); SNK_CHECK_GC(82);
     Any held82_8 = py::dyn::run(py::dyn::Op(49), "min", {py::box(Int(4)), x, py::box(Int(9))});
             SNK_KEEP(held82_8); SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_2);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_3);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_4);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_5);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_6);  SNK_CHECK_GC(82);
-    py::print_with(" ", " ", held82_7);  SNK_CHECK_GC(82);
-    py::print_with(" ", "\n", held82_8);  SNK_CHECK_GC(82);
+    py::print_in_turn(held82, held82_2, held82_3, held82_4, held82_5, held82_6, held82_7, held82_8);
+            SNK_CHECK_GC(82);
     // L83: print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(),
     //         list(d)[:0] == [])
     Any held83 = py::dyn::run(py::dyn::Op(49), "max", {py::box(str("abc"))});
@@ -513,42 +453,27 @@ void main()
     Any held83_6 = py::dyn::run(py::dyn::Op(49), "list", {py::box(str("ab"))});
             SNK_KEEP(held83_6); SNK_CHECK_GC(83);
     Any held83_7 = py::dyn::run(py::dyn::Op(49), "list", {});  SNK_KEEP(held83_7); SNK_CHECK_GC(83);
-    // L83: print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(),
-    //         list(d)[:0] == [])
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_22); SNK_CHECK_GC(83);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(44), "", {tmp_22, Any(), py::box(Int(0)), Any()});
+    Any tmp_23 = py::dyn::getslice(tmp_22, Any(), py::box(Int(0)), Any());
             SNK_KEEP(tmp_23); SNK_CHECK_GC(83);
     bool held83_8 = py::dyn::eq(tmp_23, py::box(list<Any>()));  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83);  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83_2);  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83_3);  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83_4);  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83_5);  SNK_CHECK_GC(83);
-    py::print_with(" ", " ", held83_6);  SNK_CHECK_GC(83);
-    py::print_with(" ", "\n", held83_7, held83_8);  SNK_CHECK_GC(83);
-    // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
+    py::print_in_turn(held83, held83_2, held83_3, held83_4, held83_5, held83_6, held83_7, held83_8);
+            SNK_CHECK_GC(83);
     // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     Any tmp_24 = py::dyn::add(py::box(Int(65)), y);  SNK_KEEP(tmp_24); SNK_CHECK_GC(84);
     Any held84 = py::dyn::run(py::dyn::Op(49), "chr", {tmp_24});
             SNK_KEEP(held84); SNK_CHECK_GC(84);
-    // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     Any tmp_25 = py::dyn::run(py::dyn::Op(49), "ord", {py::box(str("a"))});
             SNK_KEEP(tmp_25); SNK_CHECK_GC(84);
     Any held84_2 = py::dyn::add(tmp_25, x);  SNK_KEEP(held84_2); SNK_CHECK(84);
-    // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     Any tmp_26 = py::dyn::mul(x, py::box(Int(40)));  SNK_KEEP(tmp_26); SNK_CHECK_GC(84);
     Any held84_3 = py::dyn::run(py::dyn::Op(49), "hex", {tmp_26});
             SNK_KEEP(held84_3); SNK_CHECK_GC(84);
     Any held84_4 = py::dyn::run(py::dyn::Op(49), "oct", {x});  SNK_KEEP(held84_4); SNK_CHECK_GC(84);
-    // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     Any tmp_27 = py::dyn::neg(x);  SNK_KEEP(tmp_27); SNK_CHECK(84);
     Any held84_5 = py::dyn::run(py::dyn::Op(49), "bin", {tmp_27});
             SNK_KEEP(held84_5); SNK_CHECK_GC(84);
-    py::print_with(" ", " ", held84);  SNK_CHECK_GC(84);
-    py::print_with(" ", " ", held84_2);  SNK_CHECK_GC(84);
-    py::print_with(" ", " ", held84_3);  SNK_CHECK_GC(84);
-    py::print_with(" ", " ", held84_4);  SNK_CHECK_GC(84);
-    py::print_with(" ", "\n", held84_5);  SNK_CHECK_GC(84);
+    py::print_in_turn(held84, held84_2, held84_3, held84_4, held84_5);  SNK_CHECK_GC(84);
 
     SNK_TRY {
         // L87: print(x + s)

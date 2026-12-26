@@ -172,9 +172,8 @@ void snk_h_top()
     str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC();
     P* print_arg1 = py::init_rooted(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
     Int print_arg2 = py::init_rooted(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
-    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(67);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(67);
-    py::print(print_text1, print_arg2);  SNK_CHECK_GC(67);
+    py::print(print_arg0, py::text_of(print_arg1), print_arg2);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (decorators_classes.py's top): it runs once, at the first import of

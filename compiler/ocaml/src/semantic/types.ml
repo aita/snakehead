@@ -897,6 +897,13 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
+(* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
+let own_value_over ?(named = false) (c : cls) name =
+  let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
+  let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
+  Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
+  && Dynamic.given ~first:(above c) ~named c.cname name
+
 let rec conform_error (c : cls) (p : cls) : string option =
   if c == p then None
   else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
@@ -915,6 +922,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let meth_err (pm : meth) =
       match find_method c pm.mname with
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
+      | Some _ when own_value_over ~named:true c pm.mname ->
+        Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
@@ -1026,8 +1035,9 @@ let enum_as_value (e : expr) =
 (* -- Any ----------------------------------------------------------------------------- *)
 
 (* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
+let any_use_text = "an Any value must be narrowed before "   (* (Unchecked says it of dynamic code) *)
 let any_use loc what =
-  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" what
+  error loc "%s%s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" any_use_text what
 
 let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 
@@ -1326,7 +1336,7 @@ let note_reach op (args : expr list) =
     | _, _, Some n -> note (Called n)
     | _ -> (
       match (op, args) with
-      | "builtin:getattr", _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
       | ("getattr" | "setattr" | "builtin:getattr" | "builtin:setattr"), _ -> note Everything
       | _ -> ())
@@ -1431,6 +1441,11 @@ let rec deep_copied (t : ty) =
      | TTuple ts -> List.for_all deep_copied ts
      | TUnion _ -> dyn_reads_as t
      | _ -> false
+
+(* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
+let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
+let any_test target =
+  Printf.sprintf "isinstance(x, %s)" (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
 
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
@@ -1738,8 +1753,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     expect_ty loc ~target (Builtin_facts.call_ (AnyGet (TTupleOf TAny)) (TTupleOf TAny) loc [ e ] [ 0 ])
   | _ when e.ty = TAny && !any_checked && any_reads_as target -> Builtin_facts.call_ (AnyGet target) target loc [ e ] [ 0 ]
   | _ when e.ty = TAny ->
-    error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
-      (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+    error loc "%s: narrow it first (%s); Any never flows into a typed place unchecked" (any_place_text target) (any_test target)
   | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
     Option.get (!cdata_converted target e)
   | TOptional (TClass { chost = Some _; _ } as t), _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty t e.ty) && !cdata_converted t e <> None | _ -> false) ->

@@ -1405,41 +1405,41 @@ f 29 33 34 <lambda>
 f 36 42 34 <lambda>
 f 46 50 34 <lambda>
 53 2 from datetime import date, datetime, timedelta
-161 4 d, t, H = date(2024, 3, 1), datetime(2024, 3, 1, 1), timedelta(hours=1)
-191 5 print(d - timedelta(days=1), d - timedelta(hours=1), d - date(2023, 1, 1), t - H, t - timedelta(days=60, microseconds=3), t - datetime(2020, 1, 1))
-290 6 print(timedelta(1) + d, H + t, H + H, H - H * 3)
-323 7 print(2 * H, 1.5 * H, H * 0.5, H / 2, H / 0.7, H / H, H / timedelta(minutes=7), H // timedelta(minutes=7), H // 7, H % timedelta(minutes=7), H / 7)
-454 8 print(divmod(H, timedelta(minutes=7)), abs(-H), +H, -H, sum([H, H], timedelta()))
-505 9 d -= timedelta(days=3)
-525 10 t -= H
-534 11 t += 2 * H
-542 12 d += timedelta(5)
-557 13 print(d, t, d - d, (t - t).total_seconds())
-582 14 try:
-584 15 print(H / 0)
-l 583 596
-598 17 print(e)
-l 597 600
-601 18 try:
-603 19 print(H // timedelta())
-l 602 620
-622 21 print(e)
-l 621 624
-625 22 try:
-627 23 print(H / float("nan"))
-l 626 640
-642 25 print(e)
-l 641 644
-661 26 try:
-663 27 print(date.min - timedelta(1))
-l 662 682
-684 29 print(e)
-l 683 686
-687 30 try:
-689 31 print(datetime.min - H)
-l 688 698
-700 33 print(e)
-l 699 702
-705 34 print(sorted([date(2024, 2, 1), date(2023, 1, 1)]), min(t, t - H), max([H, 2 * H]))
-f 54 746 1 <module>
-750 2 from datetime import date, datetime, timedelta
+155 4 d, t, H = date(2024, 3, 1), datetime(2024, 3, 1, 1), timedelta(hours=1)
+185 5 print(d - timedelta(days=1), d - timedelta(hours=1), d - date(2023, 1, 1), t - H, t - timedelta(days=60, microseconds=3), t - datetime(2020, 1, 1))
+277 6 print(timedelta(1) + d, H + t, H + H, H - H * 3)
+306 7 print(2 * H, 1.5 * H, H * 0.5, H / 2, H / 0.7, H / H, H / timedelta(minutes=7), H // timedelta(minutes=7), H // 7, H % timedelta(minutes=7), H / 7)
+427 8 print(divmod(H, timedelta(minutes=7)), abs(-H), +H, -H, sum([H, H], timedelta()))
+473 9 d -= timedelta(days=3)
+493 10 t -= H
+502 11 t += 2 * H
+510 12 d += timedelta(5)
+525 13 print(d, t, d - d, (t - t).total_seconds())
+546 14 try:
+548 15 print(H / 0)
+l 547 560
+562 17 print(e)
+l 561 564
+565 18 try:
+567 19 print(H // timedelta())
+l 566 584
+586 21 print(e)
+l 585 588
+589 22 try:
+591 23 print(H / float("nan"))
+l 590 604
+606 25 print(e)
+l 605 608
+621 26 try:
+623 27 print(date.min - timedelta(1))
+l 622 642
+644 29 print(e)
+l 643 646
+647 30 try:
+649 31 print(datetime.min - H)
+l 648 658
+660 33 print(e)
+l 659 662
+665 34 print(sorted([date(2024, 2, 1), date(2023, 1, 1)]), min(t, t - H), max([H, 2 * H]))
+f 54 703 1 <module>
+707 2 from datetime import date, datetime, timedelta

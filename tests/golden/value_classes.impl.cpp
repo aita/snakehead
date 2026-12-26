@@ -564,12 +564,13 @@ void main()
 {
     SNK_DEF("main", 242, void);
     SNK_ROOTS((Body*) body, (Optional<Vec>) print_arg1, (list<Vec>) print_arg2, (str) value_1,
-            (str) value_2, (Vec) unit_1, (Big) b, (list<Big>) kept, (Int) sum_of_comp,
-            (const Big&) k, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (list<Money>) print_arg2_2, (str) _str_1, (str) tmp_1, (str) print_arg6, (str) _str_2,
-            (str) tmp_2, (str) print_arg7, (Bare) s, (str) tmp_3, (list<list<Vec>>) comp,
-            (list<Vec>) comp_2, (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row,
-            (const Vec&) p, (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
+            (str) value_2, (str) print_text1, (Vec) unit_1, (Big) b, (list<Big>) kept,
+            (Int) sum_of_comp, (const Big&) k, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (list<Money>) print_arg2_2, (str) _str_1, (str) tmp_1,
+            (str) print_arg6, (str) _str_2, (str) tmp_2, (str) print_arg7, (str) print_text1_2,
+            (Bare) s, (str) tmp_3, (list<list<Vec>>) comp, (list<Vec>) comp_2,
+            (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row, (const Vec&) p,
+            (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK_GC(243);
@@ -596,9 +597,9 @@ void main()
     // L246: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
     str value_2 = py::format(value_classes::union_text_(print_arg1));
             SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(246);
-    str print_text1 = value_2;  SNK_DROP(value_2);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(246);
-    py::print(print_arg2, print_arg3, print_arg4);  SNK_DROP(print_arg2); SNK_CHECK_GC(246);
+    str print_text1 = value_2;  SNK_KEEP(print_text1); SNK_DROP(value_2);
+    py::print_in_turn(print_text1, print_arg2, print_arg3, print_arg4);
+            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(246);
     if (body->last != none) {
         // L248: print(body.last.unit(), -body.last)
         SNK_REQUIRE(py::not_none_attr_ok(body->last, "unit"), 248);
@@ -651,10 +652,10 @@ void main()
     str print_arg7 = _str_2 + tmp_2;  SNK_KEEP(print_arg7); SNK_DROP(_str_2, tmp_2); SNK_GC();
     str print_text0_2 = a.str_();  SNK_CHECK(260);
     py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(260);
-    str print_text1_2 = c.str_();  SNK_CHECK(260);
-    py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(260);
-    py::print(print_arg2_2, print_arg3_2, print_arg4_2, print_arg5, print_arg6, print_arg7);
-            SNK_DROP(print_arg2_2, print_arg6, print_arg7); SNK_CHECK_GC(260);
+    str print_text1_2 = c.str_();  SNK_KEEP(print_text1_2); SNK_CHECK(260);
+    py::print_in_turn(print_text1_2, print_arg2_2, print_arg3_2, print_arg4_2, print_arg5,
+            print_arg6, print_arg7);
+            SNK_DROP(print_arg2_2, print_arg6, print_arg7, print_text1_2); SNK_CHECK_GC(260);
     Bare s = Bare{1.5, 2.5}.swapped();  SNK_KEEP(s);
     py::print(s.a, s.b);  SNK_DROP(s); SNK_GC();
     SNK_TRY {

@@ -107,8 +107,7 @@ void snk_h_top()
     bool held8_3 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(19), "", {choice_1, dynamic_generic_lists::d->xs}));
             SNK_DROP(choice_1, d_1, tmp_1, tmp_2); SNK_CHECK_GC(8);
-    py::print_with(" ", " ", held8);  SNK_DROP(held8); SNK_CHECK_GC(8);
-    py::print_with(" ", "\n", held8_2, held8_3);  SNK_DROP(held8_2); SNK_CHECK_GC(8);
+    py::print_in_turn(held8, held8_2, held8_3);  SNK_DROP(held8, held8_2); SNK_CHECK_GC(8);
     // L9: k = D(["x"]); print(k.r.choice(k.xs))
     D* d_2 = py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(str("x"))}));
             SNK_KEEP(d_2); SNK_CHECK_GC(9);

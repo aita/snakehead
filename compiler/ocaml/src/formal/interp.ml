@@ -6107,15 +6107,15 @@ and translate_plain env (k : key) : F.func =
                         F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
   | KFlagOf e ->
     (* the value's member, or a new combination named by its members of one bit in the order
-       of their bits (bits no member has as a number); None when it has none of their bits *)
+       they are defined (bits no member has as a number); None when it has none of their bits *)
     let ci = enum_index env e in
     let d = F.Global (flags_global env ci) in
     let r = 1 and parts = 2 and rest = 3 in
-    let bits = List.sort (fun a b -> Z.compare (fst a) (fst b))
-        (List.filter_map (fun k -> let v = flag_value e k in
-                           (* the first member of that value *)
-                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
-                           then Some (v, fst (List.nth e.members k)) else None) (canonical_index e)) in
+    let bits =
+      List.filter_map (fun k -> let v = flag_value e k in
+                        (* the first member of that value *)
+                        if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
+                        then Some (v, fst (List.nth e.members k)) else None) (canonical_index e) in
     let band a b = xp (F.PBin F.BitAnd) [ a; b ] in
     let name = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (rest, F.Local 0) ]
                @ List.map (fun (bv, n) ->

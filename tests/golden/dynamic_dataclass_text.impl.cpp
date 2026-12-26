@@ -78,15 +78,13 @@ void snk_h_top()
             list<Any>{
             py::box(py::init_rooted(py::make<J>(), py::box(list<Any>{py::box(Int(1))})))});
             SNK_KEEP(held13_4); SNK_GC();
-    // L13: print([K(1)], (K("a"), 2), {"k": K(None)}, [J([1])], f"{[J(1)]}")
     str tmp_4 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "",
             {py::box(list<Any>{py::box(py::init_rooted(py::make<J>(), py::box(Int(1))))})}));
             SNK_KEEP(tmp_4); SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
     str held13_5 = py::format(tmp_4);  SNK_KEEP(held13_5); SNK_DROP(tmp_4); SNK_GC();
-    py::print_with(" ", " ", held13, held13_2);  SNK_DROP(held13_2, held13); SNK_CHECK_GC(13);
-    py::print_with(" ", "\n", held13_3, held13_4, held13_5);
-            SNK_DROP(held13_3, held13_4, held13_5); SNK_CHECK_GC(13);
+    py::print_in_turn(held13, held13_2, held13_3, held13_4, held13_5);
+            SNK_DROP(held13_2, held13_3, held13_4, held13_5, held13); SNK_CHECK_GC(13);
 }
 
 // The module's initialisation (dynamic_dataclass_text.py's top): it runs once, at the first import

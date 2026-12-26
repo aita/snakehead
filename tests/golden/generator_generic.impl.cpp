@@ -129,7 +129,7 @@ void main()
     generator_generic::each<Int>* each_1 =
             py::make<generator_generic::each<Int>>(list<Int>{1, 2, 3});
             SNK_ROOTS(n, each_1, (str) s, (generator_generic::each<str>*) each_2, (Point*) p,
-                    (generator_generic::each<Point*>*) each_3, (Int) v,
+                    (generator_generic::each<Point*>*) each_3, (Int) print_arg1, (Int) v,
                     (generator_generic::again*) again_1, (Int) t,
                     (generator_generic::tagged<Int>*) tagged_1, (std::pair<str, double>) item73_8,
                     (generator_generic::pairs<str, double>*) pairs_1, (py::shadow::ErasedWide) held,
@@ -154,9 +154,8 @@ void main()
             SNK_KEEP(each_3);
     while (each_3->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(65);
         // L66: print(p, p.x)
-        Int print_arg1 = p->x;
-        str print_text0 = p->str_();  SNK_CHECK(66);
-        py::print(print_text0, print_arg1);  SNK_CHECK(66);
+        Int print_arg1 = p->x;  SNK_KEEP(print_arg1);
+        py::print(py::text_of(p), print_arg1);  SNK_CHECK(66);
     }
             SNK_KEEP(p); SNK_DROP(each_3); SNK_CHECK(65);
     Int v;  SNK_KEEP(v);

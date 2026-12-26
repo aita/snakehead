@@ -133,5 +133,5 @@ file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 f 29 36 4 p
 39 3 import math
 48 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-f 40 69 1 <module>
-73 3 import math
+f 40 65 1 <module>
+69 3 import math

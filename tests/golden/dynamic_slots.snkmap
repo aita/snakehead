@@ -213,23 +213,23 @@ f 116 125 45 h
 163 6 k = 7
 165 17 s = S(1)
 169 18 print(f(s, "a", 2), f(s, "b", 1), f(s, "m", 1), f(s, "k", 1), g(s, 3), g(s, "x"), hasattr(s, "b"), s.m(), s.k, S.__slots__)
-200 20 t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
-222 22 __slots__ = ["c"]
-225 24 u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
-236 26 __slots__ = ()
-239 27 print(g(E(), 1), f(E(), "x", 1))
-245 29 m = M(); print(g(m, 5), m.b)
-252 33 __slots__ = ("d",)
-255 34 o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
-266 36 __slots__ = "only"
-268 37 d = D(); print(f(d, "only", 1), f(d, "o", 1))
-276 38 try: print(D().only)
-l 277 282
-283 39 except AttributeError as e: print("AE")
-l 283 284
-285 40 import copy
-287 41 q = copy.copy(s); print(q.a, g(q, 1))
-297 43 __slots__ = ("a", "__dict__")
-301 46 print(h(W(1), 1), h(W(1), "a"))
-f 129 307 1 <module>
-311 0 
+194 20 t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
+212 22 __slots__ = ["c"]
+215 24 u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
+225 26 __slots__ = ()
+228 27 print(g(E(), 1), f(E(), "x", 1))
+233 29 m = M(); print(g(m, 5), m.b)
+239 33 __slots__ = ("d",)
+242 34 o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
+252 36 __slots__ = "only"
+254 37 d = D(); print(f(d, "only", 1), f(d, "o", 1))
+261 38 try: print(D().only)
+l 262 267
+268 39 except AttributeError as e: print("AE")
+l 268 269
+270 40 import copy
+272 41 q = copy.copy(s); print(q.a, g(q, 1))
+281 43 __slots__ = ("a", "__dict__")
+285 46 print(h(W(1), 1), h(W(1), "a"))
+f 129 290 1 <module>
+294 0 

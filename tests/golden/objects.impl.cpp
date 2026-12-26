@@ -221,11 +221,10 @@ void main()
     str print_arg5 = py::format("[", _format_1, "] ", tmp_1);
             SNK_KEEP(print_arg5); SNK_DROP(_format_1, tmp_1); SNK_GC();
     list<Labelled*> print_arg6{lab};  SNK_KEEP(print_arg6);
-    py::print_with(" ", " ", print_arg0, print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(71);
-    str print_text2 = lab->str_();  SNK_DROP(lab); SNK_CHECK(71);
-    py::print_with(" ", " ", print_text2, print_arg3, print_arg4, print_arg5);
-            SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(71);
-    py::print(print_arg6);  SNK_DROP(print_arg6); SNK_CHECK_GC(71);
+    py::print_in_turn(print_arg0, print_arg1, py::text_of(lab), print_arg3, print_arg4, print_arg5,
+            print_arg6);
+            SNK_DROP(lab, print_arg0, print_arg3, print_arg4, print_arg5, print_arg6);
+            SNK_CHECK_GC(71);
     auto held = std::pair<Point*, Point*>{py::init_rooted(py::make<Point>(), 1, 2),
             py::init_rooted(py::make<Point>(), 1, 2)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
@@ -243,11 +242,8 @@ void main()
     bool print_arg1_3 = !seg->eq_(py::init_rooted(segment_obj_1.make(), p, p, 1.0));  SNK_GC();
     str print_arg3_2 = str(repr_text(seg));  SNK_KEEP(print_arg3_2); SNK_CHECK_GC(76);
     list<Segment*> print_arg4_2{seg};  SNK_KEEP(print_arg4_2);
-    py::print_with(" ", " ", print_arg0_3, print_arg1_3);  SNK_GC();
-    str print_text2_2 = seg->str_();  SNK_DROP(seg); SNK_CHECK(76);
-    py::print_with(" ", " ", print_text2_2, print_arg3_2);
-            SNK_DROP(print_arg3_2); SNK_CHECK_GC(76);
-    py::print(print_arg4_2);  SNK_DROP(print_arg4_2); SNK_CHECK_GC(76);
+    py::print_in_turn(print_arg0_3, print_arg1_3, py::text_of(seg), print_arg3_2, print_arg4_2);
+            SNK_DROP(seg, print_arg3_2, print_arg4_2); SNK_CHECK_GC(76);
     // L77: nan_seg = Segment(p, q, float("nan"))
     double tmp_2 = py::parse_float("nan");  SNK_CHECK_GC(77);
     Segment* nan_seg = py::init_rooted(segment_obj_2.make(), p, q, tmp_2);

@@ -55,17 +55,14 @@ void snk_h_top()
     dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
     // L10: print(get().findall("aabca"), get().sub("x", "aabca"))
-    // L10: print(get().findall("aabca"), get().sub("x", "aabca"))
     Any get_1 = dynamic_re_global::get();  SNK_KEEP(get_1); SNK_CHECK(10);
     Any held10 = py::dyn::callmethod(site_findall_1, get_1, {py::box(str("aabca"))});
             SNK_KEEP(held10); SNK_DROP(get_1); SNK_CHECK_GC(10);
-    // L10: print(get().findall("aabca"), get().sub("x", "aabca"))
     Any get_2 = dynamic_re_global::get();  SNK_KEEP(get_2); SNK_CHECK(10);
     Any held10_2 = py::dyn::callmethod(site_sub_1, get_2,
             {py::box(str("x")), py::box(str("aabca"))});
             SNK_KEEP(held10_2); SNK_DROP(get_2); SNK_CHECK_GC(10);
-    py::print_with(" ", " ", held10);  SNK_DROP(held10); SNK_CHECK_GC(10);
-    py::print_with(" ", "\n", held10_2);  SNK_DROP(held10_2); SNK_CHECK_GC(10);
+    py::print_in_turn(held10, held10_2);  SNK_DROP(held10_2, held10); SNK_CHECK_GC(10);
     // L11: m = get().search("bbaa")
     Any get_3 = dynamic_re_global::get();  SNK_KEEP(get_3); SNK_CHECK(11);
     Any tmp_1 = py::dyn::callmethod(site_search_1, get_3, {py::box(str("bbaa"))});
@@ -78,8 +75,8 @@ void snk_h_top()
             SNK_KEEP(held12_2); SNK_CHECK_GC(12);
     bool held12_3 = dynamic_re_global::m.is_none();  SNK_GC();
     bool held12_4 = py::dyn::truth(dynamic_re_global::m);  SNK_CHECK(12);
-    py::print_with(" ", " ", held12);  SNK_DROP(held12); SNK_CHECK_GC(12);
-    py::print_with(" ", "\n", held12_2, held12_3, held12_4);  SNK_DROP(held12_2); SNK_CHECK_GC(12);
+    py::print_in_turn(held12, held12_2, held12_3, held12_4);
+            SNK_DROP(held12_2, held12); SNK_CHECK_GC(12);
 }
 
 // The module's initialisation (dynamic_re_global.py's top): it runs once, at the first import of

@@ -167,8 +167,7 @@ void snk_h_top()
                     SNK_KEEP(held39); SNK_DROP(h_1); SNK_CHECK(39);
             Any h_2 = dynamic_unhashable_below::h;
             Any held39_2 = dynamic_unhashable_below::f(h_2);  SNK_KEEP(held39_2); SNK_CHECK(39);
-            py::print_with(" ", " ", held39);  SNK_DROP(held39); SNK_CHECK(39);
-            py::print_with(" ", "\n", held39_2);  SNK_DROP(held39_2); SNK_CHECK(39);
+            py::print_in_turn(held39, held39_2);  SNK_DROP(held39_2, held39); SNK_CHECK(39);
         }
     }
 }

@@ -52,7 +52,7 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
     // L31: def __eq__(self, other):
-    bool eq_(Any other) override;
+    SNK_SMALL bool eq_(Any other) override;
 
     // L34: def keys(self):
     SNK_SMALL Any keys() override;
@@ -91,7 +91,7 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     SNK_SMALL Any copy();
 
     // L73: def setdefault(self, key, default=None):
-    Any setdefault(Any key, Any default_ = Any()) override;
+    SNK_SMALL Any setdefault(Any key, Any default_ = Any()) override;
 
     // L80: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default) override;

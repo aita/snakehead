@@ -182,29 +182,29 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 88 30 return None
 90 31 found = _dataclass_fields(obj)
 93 32 return None if found is None else found[::2]
-109 41 def fields(class_or_instance):
-113 42 """Return a tuple describing the fields of this dataclass.
-118 47 found = _dataclass_fields(class_or_instance)
-120 48 if found is None:
-122 49 raise TypeError("must be called with a dataclass type or instance")
-126 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-162 128 def replace(obj, /, **changes):
-179 129 """Return a new object replacing specified fields with new values.
-182 133 if _names(obj) is None:
-185 134 raise TypeError("replace() should be called on dataclass instances")
-199 135 for f in fields(obj):
-212 136 if not f.init:
-220 138 if f.name in changes:
-228 139 raise TypeError(f"field {f.name} is declared with "
-238 142 continue
-242 143 if f.name not in changes:
-248 144 changes[f.name] = getattr(obj, f.name)
-260 145 return type(obj)(**changes)
-269 12 import copy
-274 0 
-278 78 def asdict(obj, *, dict_factory=dict):
-284 115 def astuple(obj, *, tuple_factory=tuple):
-291 12 import copy
+108 41 def fields(class_or_instance):
+112 42 """Return a tuple describing the fields of this dataclass.
+117 47 found = _dataclass_fields(class_or_instance)
+119 48 if found is None:
+121 49 raise TypeError("must be called with a dataclass type or instance")
+125 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
+161 128 def replace(obj, /, **changes):
+178 129 """Return a new object replacing specified fields with new values.
+181 133 if _names(obj) is None:
+184 134 raise TypeError("replace() should be called on dataclass instances")
+198 135 for f in fields(obj):
+211 136 if not f.init:
+219 138 if f.name in changes:
+227 139 raise TypeError(f"field {f.name} is declared with "
+237 142 continue
+241 143 if f.name not in changes:
+247 144 changes[f.name] = getattr(obj, f.name)
+259 145 return type(obj)(**changes)
+268 12 import copy
+273 0 
+277 78 def asdict(obj, *, dict_factory=dict):
+283 115 def astuple(obj, *, tuple_factory=tuple):
+290 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:
 54 17 class M(L):
@@ -242,42 +242,42 @@ f 120 140 68 get
 183 32 return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
 f 150 195 27 sets
 198 47 def generated(o: G):
-212 48 sets(o)
-216 49 c = copy.copy(o)
-217 50 d = copy.deepcopy(o)
-218 51 r = replace(o, h=3)
-221 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
-234 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
-f 199 265 47 generated
-268 74 def swap(o):
-278 75 o.other = o.b
-281 76 return o.other, hasattr(o, "b"), o.get(), o
-f 269 287 74 swap
-290 88 def refused(o):
-295 89 for name in ("a", "b", "k"):
-302 90 try:
-303 91 setattr(o, name, 1)
-l 303 305
-307 93 print(type(e).__name__, e)
-l 306 310
-315 94 print(o, o.k)
-f 291 320 88 refused
-323 5 import copy
-338 6 from dataclasses import dataclass, field, fields, replace
-339 0 
-355 12 kind = "k"
-357 13 level = 0
-359 19 kind = "m"
-361 23 kind = "p"
-363 24 level = 0
-366 35 for c in (L, M, P):
-381 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-403 43 kind = "g"
-405 44 level = 0
-408 56 generated(G())
-411 57 print(M(5), M(5) == M(5))
-418 79 print(swap(A(3)))
-422 85 k = 2
-425 97 refused(F())
-f 324 427 1 <module>
-431 5 import copy
+211 48 sets(o)
+215 49 c = copy.copy(o)
+216 50 d = copy.deepcopy(o)
+217 51 r = replace(o, h=3)
+220 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
+229 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
+f 199 260 47 generated
+263 74 def swap(o):
+273 75 o.other = o.b
+276 76 return o.other, hasattr(o, "b"), o.get(), o
+f 264 282 74 swap
+285 88 def refused(o):
+290 89 for name in ("a", "b", "k"):
+297 90 try:
+298 91 setattr(o, name, 1)
+l 298 300
+302 93 print(type(e).__name__, e)
+l 301 305
+310 94 print(o, o.k)
+f 286 314 88 refused
+317 5 import copy
+332 6 from dataclasses import dataclass, field, fields, replace
+333 0 
+349 12 kind = "k"
+351 13 level = 0
+353 19 kind = "m"
+355 23 kind = "p"
+357 24 level = 0
+360 35 for c in (L, M, P):
+374 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
+392 43 kind = "g"
+394 44 level = 0
+397 56 generated(G())
+400 57 print(M(5), M(5) == M(5))
+406 79 print(swap(A(3)))
+410 85 k = 2
+413 97 refused(F())
+f 318 415 1 <module>
+419 5 import copy

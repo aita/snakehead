@@ -579,22 +579,22 @@ file dynamic_random_choice.impl.cpp dynamic_random_choice.py
 35 7 r = random.Random(4)
 43 8 try:
 45 9 print(r.choice(xs), r.choices(xs, k=3), r.sample(list(xs), 2))
-l 44 55
-56 11 print(type(e).__name__)
-l 56 57
-f 30 58 6 go
-61 3 import random
-70 0 
-81 14 for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
-102 15 go(xs)
-103 16 random.seed(1)
-109 17 if xs:
-111 18 try:
-113 19 print(random.choice(xs))
-l 112 118
-120 21 print(e)
-l 119 122
-127 22 one = ["x"]
-131 23 print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
-f 62 155 1 <module>
-159 3 import random
+l 44 53
+54 11 print(type(e).__name__)
+l 54 55
+f 30 56 6 go
+59 3 import random
+68 0 
+79 14 for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
+100 15 go(xs)
+101 16 random.seed(1)
+107 17 if xs:
+109 18 try:
+111 19 print(random.choice(xs))
+l 110 116
+118 21 print(e)
+l 117 120
+125 22 one = ["x"]
+128 23 print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
+f 60 148 1 <module>
+152 3 import random
