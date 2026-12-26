@@ -154,16 +154,22 @@ let fields : (string, int * Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
 (* [self] used before a field of it is there: an error, but in a class of dynamic code, whose fields then have
    their set bits (as Decl.init_shape does) *)
 let init_class : cls option ref = ref None
+
+(* Whether the method being checked is a dataclass's __post_init__: it may use self before it has assigned the fields
+   that are its to assign, which then have their set bits (Unset.late_fields) *)
+let post_init = ref false
+let post_returns : state ref = ref []   (* the states where it returns *)
+
 let too_early loc text =
   match !init_class with
   | Some c when !dynamic_fn && c.ckind = CKPlain && not c.dataclass -> (generic_of c).init_skipped <- true
-  | _ -> Syntax.Diag.error loc "%s: assign the fields first in __init__" text
+  | _ -> Syntax.Diag.error loc "%s: assign the fields first in %s" text (if !post_init then "__post_init__" else "__init__")
 
 let field_id (f : field) = Option.map fst (Hashtbl.find_opt fields f.fname)
 
 (* [self] handed on, where [set] is assigned: it has every field. *)
 let whole_self set loc =
-  if not !quiet && Hashtbl.fold (fun _ (id, _) found -> found || not (S.mem id set)) fields false then
+  if not !quiet && not !post_init && Hashtbl.fold (fun _ (id, _) found -> found || not (S.mem id set)) fields false then
     too_early loc "self is used before every field is assigned"
 
 let read_field set loc (f : field) =
@@ -218,6 +224,10 @@ let rec expr (set : S.t) (e : expr) : S.t =
   | Closure f -> read set e; if f.captures_self <> None then whole_self set e.loc; set
   | Self -> whole_self set e.loc; set
   | Field ({ e = Self; _ }, _, f) -> read_field set e.loc f; set
+  (* the base's __post_init__ assigns the fields of the dataclass it is of *)
+  | Call (Super ({ mname = "__post_init__"; _ } as m), { e = Self; _ } :: xs, _) when !post_init ->
+    List.fold_left (fun set f -> match field_id f with Some id -> S.add id set | None -> set) (List.fold_left expr set xs)
+      (List.filter by_post_init (dc_fields m.mcls))
   (* its static and class methods read no field; the base's __init__ sets its own *)
   | Call (Method m, { e = Self; _ } :: xs, order) when Hashtbl.length fields > 0 && (is_class_level m || is_host_accessor m || m.mname = "__init__") ->
     (* (the arguments' places in the order, less self's) *)
@@ -317,7 +327,10 @@ and stmt (st : state) (s : stmt) : state =
     | ForRange (v, a, b, _, body) -> let st = es [ a; b ] in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
     | ForList (v, l, body) -> let st = e l in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
     | ForIter (v, g, body) -> let st = e g in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
-    | Return x -> Option.iter (fun x -> ignore (e x)) x; []
+    | Return x ->
+      Option.iter (fun x -> ignore (e x)) x;
+      if !post_init then post_returns := join !post_returns st;
+      []
     | Break -> at_breaks := join !at_breaks st; []
     | Continue -> []
     | Pass | SuperInit -> st
@@ -396,6 +409,25 @@ let check_func (f : func) =
   let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
+(* Field [f] is not assigned by the __post_init__ [m]: at the field where [m]'s class declares it, else at [m] *)
+let not_by_post_init (m : meth) f =
+  let c = generic_of m.mcls in
+  match List.find_opt (fun (g : field) -> g.fname = f) c.fields with
+  | Some g ->
+    Syntax.Diag.error g.floc "field %s is not in __init__ (init=False) and has no default, and __post_init__ (line %d) does not itself assign it on every path: assign it on each, or give it a default or a default_factory"
+      f m.mloc.line
+  | None ->
+    Syntax.Diag.error m.mloc "this __post_init__ replaces the one that assigns self.%s, a field of a class above %s, and does not assign it on every path: call super().__post_init__()"
+      f c.cname
+
+(* A dataclass [c]'s fields that __post_init__ is to assign, where it has none of its own: the inherited one assigns
+   those of the dataclass it is of *)
+let check_post_init (c : cls) =
+  let mine = List.filter by_post_init c.fields in
+  if c.dataclass && mine <> [] && not (List.exists (fun (m : meth) -> m.mname = "__init__" || m.mname = "__post_init__") c.methods) then
+    let f = List.hd mine in
+    Syntax.Diag.error f.floc "field %s is not in __init__ (init=False) and has no default: give it a default or a default_factory, or assign it in __post_init__" f.fname
+
 (* The fields of [m]'s class, an __init__, that it assigns below its top level before any
    statement of the top level does. *)
 let note_fields (m : meth) =
@@ -412,18 +444,29 @@ let note_fields (m : meth) =
     List.iter (List.iter (note false)) (stmt_blocks s) in
   List.iter (note true) m.mbody
 
+(* The same of a __post_init__: the fields of its class, and of the dataclass above it, that are its to assign *)
+let note_post_fields (m : meth) =
+  Hashtbl.reset fields;
+  init_class := Some m.mcls;
+  post_init := true;
+  post_returns := [];
+  let rec nearest (c : cls) = let c = generic_of c in if c.dataclass then dc_fields c else match c.base with Some b -> nearest b | None -> [] in
+  List.iter (fun f -> if by_post_init f then Hashtbl.replace fields f.fname (-1 - Hashtbl.length fields, m.mloc)) (nearest m.mcls)
+
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
   note_free m.mcls.cmod m.mbody;
   captured_here := S.empty;
   if m.mname = "__init__" then note_fields m;
-  let st = Fun.protect ~finally:(fun () -> dynamic_fn := false; Hashtbl.reset fields) (fun () ->
+  if m.mname = "__post_init__" then note_post_fields m;
+  let st = Fun.protect ~finally:(fun () -> dynamic_fn := false; post_init := false; post_returns := []; Hashtbl.reset fields) (fun () ->
       let st = block [ (params m.msig.params, []) ] m.mbody in
-      let set = assigned st in
+      let set = assigned (st @ !post_returns) in
       (* (the first of them, by its place) *)
-      let missing = if st = [] then [] else Hashtbl.fold (fun f (id, loc) acc -> if S.mem id set then acc else (loc, f) :: acc) fields [] in
+      let missing = if st = [] && !post_returns = [] then [] else Hashtbl.fold (fun f (id, loc) acc -> if S.mem id set then acc else (loc, f) :: acc) fields [] in
       (match List.sort compare missing with
+       | (_, f) :: _ when !post_init -> not_by_post_init m f
        | (loc, f) :: _ -> Syntax.Diag.error loc "self.%s is assigned only on some paths: every path through __init__ must assign every field" f
        | [] -> ());
       st) in

@@ -1240,6 +1240,9 @@ let program_reflects = ref false
 (* A dataclass's stored fields in CPython's order (its InitVars left out). *)
 let dc_fields c = List.filter (fun f -> not f.fopts.finitvar) (generic_of c).dfields
 
+(* A field outside __init__ (init=False) with no default, which __post_init__ assigns (Defassign.check_meth) *)
+let by_post_init (f : field) = not f.fopts.finit && f.fdefault = None && f.fopts.ffactory = None && not f.fopts.finitvar
+
 (* Whether a dataclass field takes part in the generated __hash__: field(hash=...), else as it
    takes part in __eq__. *)
 let hash_field f = match f.fopts.fhash with Some h -> h | None -> f.fopts.fcompare

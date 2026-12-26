@@ -316,9 +316,14 @@ What follows is the full rules.
     the constructor, from its default or from a factory that builds a literal only (an empty
     `list`, `dict` or `set`, a lambda giving a literal). The effects and escape analyses see
     the factory's value where it is made: a factory allocates. A mutable default
-    (`xs: list[int] = []`) is CPython's ValueError, rejected; so are `default=` with
-    `default_factory=` and a field with `init=False` and no default. `metadata=` is a dict
-    literal of constants (Reflection).
+    (`xs: list[int] = []`) is CPython's ValueError, rejected; so is `default=` with
+    `default_factory=`. `metadata=` is a dict literal of constants (Reflection).
+  - A field with `init=False` and neither (`slug: str = field(init=False)`) is assigned by `__post_init__`
+    itself, on every path, else it is an error at the field (`Defassign.check_meth`); one of a method that
+    `__post_init__` calls does not count, as for `__init__`. A subclass's `__post_init__` calls
+    `super().__post_init__()` or assigns the fields itself. Where `self` may be seen before the field is
+    there (`self.key = self.make_key()`), a read raises CPython's `AttributeError` until then
+    (`Unset.post_late`). `tests/cases/dataclass_post_init_fields.py`.
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
     added, which the subset never does (`vars()` of such an object is an error). A class pattern's

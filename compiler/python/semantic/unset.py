@@ -16,6 +16,7 @@ from hir.hir import (
     Closure,
     Cls,
     CMethod,
+    CSuper,
     Comp,
     Expr,
     ExprStmt,
@@ -239,6 +240,44 @@ def add_name(out: list[str], name: str) -> None:
         out.append(name)
 
 
+def by_post_init(f: FieldRec) -> bool:
+    """A field(init=False) with no default, which __post_init__ assigns."""
+    return not f.init and f.default is None and f.factory is None and not f.init_var
+
+
+def base_post_init(s: Stmt) -> tuple[Meth, list[Expr]] | None:
+    """super().__post_init__(...) as a statement: the method it calls, and its arguments."""
+    match s.s:
+        case ExprStmt(Expr(Call(CSuper(m), args))) if m.name == "__post_init__" and len(args) > 0 and is_self(args[0]):
+            return m, args[1:]
+        case _:
+            return None
+
+
+def assigned_by_post_init(c: Cls) -> list[str]:
+    return [f.name for f in generic_of(c).dfields if by_post_init(f)]
+
+
+def post_order(c: Cls) -> list[str]:
+    """The fields that a dataclass's __post_init__ assigns, in its order."""
+    out: list[str] = []
+    m = find_method(c, "__post_init__")
+    if m is not None:
+        mine = assigned_by_post_init(c)
+        for s in m.body:
+            base = base_post_init(s)
+            for n in fields_set(s) if base is None else post_order(generic_of(base[0].cls)):
+                if n in mine:
+                    add_name(out, n)
+    return out
+
+
+def dc_order(c: Cls) -> list[str]:
+    """The fields of an object of the dataclass c in the order that making it assigns them."""
+    given = [f.name for f in generic_of(c).dfields if not f.init_var and not by_post_init(f)]
+    return given + post_order(c)
+
+
 def add_init_order(c: Cls, out: list[str]) -> None:
     """The fields in the order making a c first assigns them."""
     g = generic_of(c)
@@ -259,13 +298,13 @@ def add_init_order(c: Cls, out: list[str]) -> None:
                     if own_field(g, n) is not None:
                         add_name(out, n)
         return
-    if base is not None:
+    if base is not None and not (g.dataclass and len(post_order(g)) > 0):
         add_init_order(base, out)
     if g.dataclass:
         # (not one the generated __init__ leaves to the class)
-        for d in g.dfields:
-            if not d.init_var and not class_attribute_only(g, d.name):
-                add_name(out, d.name)
+        for n in dc_order(g):
+            if not class_attribute_only(g, n):
+                add_name(out, n)
 
 
 def init_order(c: Cls) -> list[str]:
@@ -336,7 +375,7 @@ class VarsOrder:
         init = own_init(c)
         if init is None:
             if c.dataclass:
-                return [f.name for f in generic_of(c).dfields if not f.init_var]
+                return dc_order(c)
             return self.of(c.base) if c.base is not None and has_table(c.base) else out
         for s in init.body:
             f = field_set_on_self(s)
@@ -521,6 +560,39 @@ class Unset:
             return find_method(g, "__post_init__") is not None
         return above or (g.base is not None and g.base.host)
 
+    def post_sees(self, s: Stmt) -> bool:
+        """Whether a statement of a __post_init__ lets self be seen, the base's that it calls looked into."""
+        base = base_post_init(s)
+        if base is None:
+            return self.stmt_sees_self(s)
+        return any(self.sees_self(x) for x in base[1]) or any(self.post_sees(t) for t in base[0].body)
+
+    def late_in(self, body: list[Stmt], name: str) -> bool:
+        """Whether self may be seen in the body of a __post_init__ before it assigns the field."""
+        for s in body:
+            base = base_post_init(s)
+            if base is not None:
+                if any(f.name == name for f in generic_of(base[0].cls).dfields if not f.init_var):
+                    return self.late_in(base[0].body, name) or self.unordered(s)
+            elif name in fields_set(s):
+                match s.s:
+                    case SetField(o, v) if is_self(o):
+                        return self.sees_self(v)
+                    case _:
+                        return self.stmt_sees_self(s) or self.unordered(s)
+            if self.post_sees(s):
+                return True
+        return False
+
+    def unordered(self, s: Stmt) -> bool:
+        return self.p.reflects and len(stmt_blocks(s)) > 0 and not one_order(fields_set(s), s)
+
+    def post_late(self, c: Cls, name: str) -> bool:
+        """Whether a field that __post_init__ assigns may be read before that, also in a class below with its own."""
+        g = generic_of(c)
+        own = [m for m in g.methods if m.name == "__post_init__"]
+        return any(self.late_in(m.body, name) for m in own) or any(self.post_late(d, name) for d in g.subclasses)
+
     # -- the fields --
 
     def late_fields(self, c: Cls) -> list[str]:
@@ -529,7 +601,12 @@ class Unset:
         if init is None:
             # (the fields an ordinary class without an __init__ declares, `x: T` in its body)
             declared = not c.dataclass and c.kind == "plain"
-            return [f.name for f in c.fields if declared or f.name in c.object_values]
+            post = assigned_by_post_init(c) if c.dataclass else []
+            return [
+                f.name
+                for f in c.fields
+                if declared or f.name in c.object_values or (f.name in post and self.post_late(c, f.name))
+            ]
         base = script_base(c)
         b = c.base
         base_sees = self.construction_sees_self(base) if base is not None else b is not None and b.host
