@@ -14,227 +14,124 @@ import snakehead;
 
 namespace snk::repeat_order {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::list, py::str;
+
+constexpr const char* snk_file_ = "repeat_order.py";
+
 // L4: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "repeat_order.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    xs = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-                                                            snakehead::list<snakehead::Int>{1});
-    s = snakehead::stored<snakehead::str>(this, "a");
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"x">());
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 4, void);
+
+    this->xs = py::stored<list<Int>>(this, list<Int>{1});
+    this->s = py::stored<str>(this, "a");  SNK_ROOTS(this);
+    this->b = py::stored<bytes>(this, py::bytes_literal<"x">());  SNK_GC();
 }
 
 // L9: def n(self) -> int:
-SNK_SMALL snakehead::Int Box::n()
+SNK_SMALL Int Box::n()
 {
-    static constexpr snakehead::Function fn_{"n", "repeat_order.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    xs = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-                                                            xs + snakehead::list<snakehead::Int>{0});
-    snakehead::shadow::safe_point();
-    s = snakehead::stored<snakehead::str>(this, s + "b");
-    snakehead::shadow::safe_point();
-    b = snakehead::stored<snakehead::bytes>(this, b + snakehead::bytes_literal<"y">());
-    snakehead::shadow::safe_point();
+    SNK_DEF("n", 9, Int);  SNK_ROOTS(this);
+
+    this->xs = py::stored<list<Int>>(this, this->xs + list<Int>{0});  SNK_GC();
+    this->s = py::stored<str>(this, this->s + "b");  SNK_GC();
+    this->b = py::stored<bytes>(this, this->b + py::bytes_literal<"y">());  SNK_GC();
     return 2;
 }
-
-void Box::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
-                                     &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Box"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Box>};
 
 // repeat_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "repeat_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Box*) box_1, (Int) n_1, (list<Int>) value_1, (list<Int>) tmp_1, (Int) n_2,
+            (list<Int>) value_2, (Int) n_3, (str) value_3, (str) tmp_2, (Int) n_4, (str) value_4,
+            (Int) n_5, (bytes) value_5, (bytes) tmp_3, (Int) n_6, (bytes) value_6, (Int) n_7,
+            (list<Int>) value_7, (Int) n_8, (str) value_8, (Int) n_9, (Int) n_10,
+            (list<Int>) value_9, (list<Int>) tmp_4, (Int) n_12, (list<Int>) value_10);
+
     // L16: b = Box()
-    SNK_ROOTS(depth_.context(), Box*, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::bytes,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>);
-    Box* box_1 = snakehead::init_rooted(snakehead::make<Box>());
-    snakehead::shadow::root<0>(snk_roots_, box_1);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    ::snk::repeat_order::b = snakehead::stored_global<Box*>(box_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(16);
+
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(16);
+    repeat_order::b = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(16);
     // L17: print(b.n() * b.xs, b.xs * b.n(), b.xs)
-    snakehead::Int n_1 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<1>(snk_roots_, n_1);
-    SNK_CHECK(17);
-    snakehead::list<snakehead::Int> value_1 = n_1 * ::snk::repeat_order::b->xs;
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> tmp_1 = ::snk::repeat_order::b->xs;
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::Int n_2 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<4>(snk_roots_, n_2);
-    SNK_CHECK(17);
-    snakehead::list<snakehead::Int> value_2 = tmp_1 * n_2;
-    snakehead::shadow::root<5>(snk_roots_, value_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_1, value_2, ::snk::repeat_order::b->xs);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    snakehead::shadow::root<5>(snk_roots_, value_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    Int n_1 = repeat_order::b->n();  SNK_KEEP(n_1); SNK_CHECK(17);
+    list<Int> value_1 = n_1 * repeat_order::b->xs;  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    list<Int> tmp_1 = repeat_order::b->xs;  SNK_KEEP(tmp_1);
+    Int n_2 = repeat_order::b->n();  SNK_KEEP(n_2); SNK_CHECK(17);
+    list<Int> value_2 = tmp_1 * n_2;  SNK_KEEP(value_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+    py::print(value_1, value_2, repeat_order::b->xs);  SNK_DROP(value_1, value_2); SNK_CHECK_GC(17);
     // L18: print(b.n() * b.s, b.s * b.n(), b.s)
-    snakehead::Int n_3 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<6>(snk_roots_, n_3);
-    SNK_CHECK(18);
-    snakehead::str value_3 = n_3 * ::snk::repeat_order::b->s;
-    snakehead::shadow::root<7>(snk_roots_, value_3);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = ::snk::repeat_order::b->s;
-    snakehead::shadow::root<8>(snk_roots_, tmp_2);
-    snakehead::Int n_4 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<9>(snk_roots_, n_4);
-    SNK_CHECK(18);
-    snakehead::str value_4 = tmp_2 * n_4;
-    snakehead::shadow::root<10>(snk_roots_, value_4);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_3, value_4, ::snk::repeat_order::b->s);
-    snakehead::shadow::root<7>(snk_roots_, value_3);
-    snakehead::shadow::root<10>(snk_roots_, value_4);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
+    Int n_3 = repeat_order::b->n();  SNK_KEEP(n_3); SNK_CHECK(18);
+    str value_3 = n_3 * repeat_order::b->s;  SNK_KEEP(value_3); SNK_CHECK_GC(18);
+    str tmp_2 = repeat_order::b->s;  SNK_KEEP(tmp_2);
+    Int n_4 = repeat_order::b->n();  SNK_KEEP(n_4); SNK_CHECK(18);
+    str value_4 = tmp_2 * n_4;  SNK_KEEP(value_4); SNK_DROP(tmp_2); SNK_CHECK_GC(18);
+    py::print(value_3, value_4, repeat_order::b->s);  SNK_DROP(value_3, value_4); SNK_CHECK_GC(18);
     // L19: print(b.n() * b.b, b.b * b.n(), b.b)
-    snakehead::Int n_5 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<11>(snk_roots_, n_5);
-    SNK_CHECK(19);
-    snakehead::bytes value_5 = n_5 * ::snk::repeat_order::b->b;
-    snakehead::shadow::root<12>(snk_roots_, value_5);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::bytes tmp_3 = ::snk::repeat_order::b->b;
-    snakehead::shadow::root<13>(snk_roots_, tmp_3);
-    snakehead::Int n_6 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<14>(snk_roots_, n_6);
-    SNK_CHECK(19);
-    snakehead::bytes value_6 = tmp_3 * n_6;
-    snakehead::shadow::root<15>(snk_roots_, value_6);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_5, value_6, ::snk::repeat_order::b->b);
-    snakehead::shadow::root<12>(snk_roots_, value_5);
-    snakehead::shadow::root<15>(snk_roots_, value_6);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::repeat_order::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{5});
-    ::snk::repeat_order::b->n();
-    SNK_CHECK(21);
+    Int n_5 = repeat_order::b->n();  SNK_KEEP(n_5); SNK_CHECK(19);
+    bytes value_5 = n_5 * repeat_order::b->b;  SNK_KEEP(value_5); SNK_CHECK_GC(19);
+    bytes tmp_3 = repeat_order::b->b;  SNK_KEEP(tmp_3);
+    Int n_6 = repeat_order::b->n();  SNK_KEEP(n_6); SNK_CHECK(19);
+    bytes value_6 = tmp_3 * n_6;  SNK_KEEP(value_6); SNK_DROP(tmp_3); SNK_CHECK_GC(19);
+    py::print(value_5, value_6, repeat_order::b->b);  SNK_DROP(value_5, value_6); SNK_GC();
+    repeat_order::xs = py::stored_global<list<Int>>(list<Int>{5});
+    repeat_order::b->n();  SNK_CHECK(21);
     // L22: print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
-    snakehead::Int n_7 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<16>(snk_roots_, n_7);
-    SNK_CHECK(22);
-    snakehead::list<snakehead::Int> value_7 = n_7 * ::snk::repeat_order::xs;
-    snakehead::shadow::root<17>(snk_roots_, value_7);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::Int n_8 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<18>(snk_roots_, n_8);
-    SNK_CHECK(22);
-    snakehead::str value_8 = n_8 * snakehead::str("z");
-    snakehead::shadow::root<19>(snk_roots_, value_8);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::Int n_9 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<20>(snk_roots_, n_9);
-    SNK_CHECK(22);
-    snakehead::Int n_10 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<21>(snk_roots_, n_10);
-    SNK_CHECK(22);
-    snakehead::list<snakehead::Int> value_9 = n_9 * snakehead::list<snakehead::Int>{n_10};
-    snakehead::shadow::root<22>(snk_roots_, value_9);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::Int n_11 = ::snk::repeat_order::b->n();
-    SNK_CHECK(22);
-    snakehead::list<snakehead::Int> tmp_4 = snakehead::list<snakehead::Int>{n_11};
-    snakehead::shadow::root<23>(snk_roots_, tmp_4);
-    snakehead::Int n_12 = ::snk::repeat_order::b->n();
-    snakehead::shadow::root<24>(snk_roots_, n_12);
-    SNK_CHECK(22);
-    snakehead::list<snakehead::Int> value_10 = tmp_4 * n_12;
-    snakehead::shadow::root<25>(snk_roots_, value_10);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_7, value_8, value_9, value_10,
-                     snakehead::len(::snk::repeat_order::b->xs));
-    snakehead::shadow::root<25>(snk_roots_, value_10);
-    snakehead::shadow::root<17>(snk_roots_, value_7);
-    snakehead::shadow::root<19>(snk_roots_, value_8);
-    snakehead::shadow::root<22>(snk_roots_, value_9);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
+    Int n_7 = repeat_order::b->n();  SNK_KEEP(n_7); SNK_CHECK(22);
+    list<Int> value_7 = n_7 * repeat_order::xs;  SNK_KEEP(value_7); SNK_CHECK_GC(22);
+    Int n_8 = repeat_order::b->n();  SNK_KEEP(n_8); SNK_CHECK(22);
+    str value_8 = n_8 * str("z");  SNK_KEEP(value_8); SNK_CHECK_GC(22);
+    Int n_9 = repeat_order::b->n();  SNK_KEEP(n_9); SNK_CHECK(22);
+    Int n_10 = repeat_order::b->n();  SNK_KEEP(n_10); SNK_CHECK(22);
+    list<Int> value_9 = n_9 * list<Int>{n_10};  SNK_KEEP(value_9); SNK_CHECK_GC(22);
+    Int n_11 = repeat_order::b->n();  SNK_CHECK(22);
+    list<Int> tmp_4 = list<Int>{n_11};  SNK_KEEP(tmp_4);
+    Int n_12 = repeat_order::b->n();  SNK_KEEP(n_12); SNK_CHECK(22);
+    list<Int> value_10 = tmp_4 * n_12;  SNK_KEEP(value_10); SNK_DROP(tmp_4); SNK_CHECK_GC(22);
+    py::print(value_7, value_8, value_9, value_10, py::len(repeat_order::b->xs));
+            SNK_DROP(value_10, value_7, value_8, value_9); SNK_CHECK_GC(22);
 }
 
-// The module's initialisation (repeat_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (repeat_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L16: b = Box() print(b.n() * b.xs, b.xs * b.n(), b.xs) print(b.n() * b.s, b.s * b.n(), b.s) print(b.n() * b.b, b.b * b.n(), b.b) xs = [5] b.n() print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
+// L16: b = Box() print(b.n() * b.xs, b.xs * b.n(), b.xs) print(b.n() * b.s, b.s * b.n(), b.s)
+//         print(b.n() * b.b, b.b * b.n(), b.b) xs = [5] b.n() print(b.n() * xs, b.n() * "z", b.n()
+//         * [b.n()], [b.n()] * b.n(), len(b.xs))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::repeat_order::snk_h_init();
-    SNK_CHECK(16);
+
+    repeat_order::snk_h_init();  SNK_CHECK(16);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Box::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->xs);
+    py::trace(t, this->s);
+    py::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 }  // namespace snk::repeat_order

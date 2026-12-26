@@ -12,42 +12,52 @@ export module repeat_order;
 
 import snakehead;
 
+namespace snk::repeat_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::list, py::str;
+
+}  // namespace snk::repeat_order
+
 export namespace snk::repeat_order {
 
 // L3: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::str s{};
-    snakehead::bytes b{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+    str s{};
+    bytes b{};
 
     // L4: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L9: def n(self) -> int:
-    SNK_SMALL snakehead::Int n();
+    SNK_SMALL Int n();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Box* b{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, b);
+    py::trace(tracer, xs);
 }
 
 // repeat_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (repeat_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (repeat_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L16: b = Box() print(b.n() * b.xs, b.xs * b.n(), b.xs) print(b.n() * b.s, b.s * b.n(), b.s) print(b.n() * b.b, b.b * b.n(), b.b) xs = [5] b.n() print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
+// L16: b = Box() print(b.n() * b.xs, b.xs * b.n(), b.xs) print(b.n() * b.s, b.s * b.n(), b.s)
+//         print(b.n() * b.b, b.b * b.n(), b.b) xs = [5] b.n() print(b.n() * xs, b.n() * "z", b.n()
+//         * [b.n()], [b.n()] * b.n(), len(b.xs))
 void snk_h_start();
 
 }  // namespace snk::repeat_order
