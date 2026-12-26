@@ -429,3 +429,55 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   own build cache is not kept from one job to another: a stale entry would hide a fault.
 - **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
   `tests/modules/shadow_math` fails under one that has it as an extension module.
+
+## The formatter
+
+`snakehead fmt FILE...` (`compiler/ocaml/src/fmt/`) formats each file in place as `ruff format` does:
+black's style, line length 88, double quotes, magic trailing commas, two blank lines around
+top-level definitions and one around nested ones. `--check` lists the files that would change
+and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);
+neither writes. A file that does not parse is reported as any user error is and left as it is,
+and the command exits 1. `--no-infer` only formats, as `snakehead fmt` always does: `snakehead annotate` writes the
+hints.
+
+How it works:
+
+- The lexer keeps the comments as trivia (`Lexer.tokenize_with_trivia`,
+  `Parse.module_with_trivia`); the parser never sees them, so what it accepts and every
+  compiler output stay as they were.
+- `Src` holds what the tree drops: the text (blank lines, literals as written), the tokens (the
+  parentheses written around an expression, trailing commas, the second colon of `a[::]`) and
+  the comments, each marked when printed. An f-string's fields are lexed again when printed,
+  for the parentheses inside them.
+- `Doc` is the layout IR and printer of ruff's formatter (itself Prettier's): text, soft and hard
+  line breaks, groups printed flat when they fit on the rest of the line (measured up to the next
+  possible break after them), `if_breaks` on a group's mode, line suffixes for trailing comments
+  (their width counted), best-fitting variants, and `fits_expanded` (brackets measured broken
+  while the optional parentheses around them stay flat).
+- `Pyfmt` prints the tree: `Pyfmt.format_module ?source m` takes the tree (an API on the tree,
+  not text, so a pass can fill in annotations first). A node with no location, as a pass makes
+  them, is printed from the tree alone; the source only adds comments, blank lines and the
+  literals' spelling. It follows ruff's rules: optional parentheses at a statement (added only
+  when the expression breaks, omitted when it can split at its own last or first brackets,
+  best-fitting for names and strings), binary chains split at the lowest precedence first, call
+  arguments in a group of their own inside the brackets (`f(\n    a, b\n)`) but collections
+  one item per line, fluent call chains, docstrings (quotes, first line stripped, re-indented),
+  implicit concatenations joined when they fit, quotes chosen by the number of escapes, numbers
+  normalised, comments kept as leading, trailing or dangling ones by ruff's placement (own line
+  or end of line, indentation after a block, before `else`/`except`/`case`).
+- A comment the printer finds no place for is an error: the file is left as it is rather than
+  written without it.
+
+`tests/fmt_test.py` compares `snakehead fmt --no-infer` with `ruff format` on every test case, every
+corpus program and the formatter's own inputs (`tests/fmt/`: spacing, long calls, comments in
+odd places, nested brackets, decorators, strings and f-strings, match statements, PEP 695 type
+parameters), checks that formatting the output again changes nothing, and checks the command's
+`--check`, `--diff` and parse-error behaviour. Known differences from ruff (v1):
+
+- A split PEP 695 type parameter list gets no trailing comma: the subset's grammar has none
+  there, and the output must parse again (`tests/fmt/generics.py`, the test's one known gap).
+- A long `for` target with a long iterable: ruff splits the target
+  (`for (\n    a,\n    b,\n) in f(x):`), snakehead fmt the iterable.
+- A comment inside an expression outside brackets, a parenthesized operand or a parenthesized
+  expression's first line (`(a +  # c` inside a subscript, say) moves to the end of its
+  statement.

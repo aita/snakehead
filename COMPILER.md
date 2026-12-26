@@ -11,8 +11,9 @@ This file is the index: each section is a file under `docs/`. A reference such a
 
 | Section | File |
 |---|---|
-| Building and running | [docs/usage.md](docs/usage.md) |
-| The formatter | [docs/usage.md](docs/usage.md) |
+| Commands | [docs/usage.md](docs/usage.md) |
+| Every command, the toolchains | [docs/build.md](docs/build.md) |
+| The formatter | [docs/internals.md](docs/internals.md) |
 | The header form | [docs/build.md](docs/build.md) |
 | Build speed: the header form by default | [docs/build.md](docs/build.md) |
 | The build cache | [docs/build.md](docs/build.md) |
@@ -147,7 +148,7 @@ experiment (made to measure, not a part of a release); dropped.
 
 | Title | File |
 |---|---|
-| Build profiles | [docs/usage.md](docs/usage.md) |
+| Build profiles | [docs/build.md](docs/build.md) |
 | Timings | [docs/build.md](docs/build.md) |
 | Import cycles | [docs/modules.md](docs/modules.md) |
 | Module variables | [docs/modules.md](docs/modules.md) |

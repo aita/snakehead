@@ -870,7 +870,7 @@ implemented and tested.
   ```
 
   `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
-  (usage.md, "Build profiles").
+  ([build.md](build.md#build-profiles)).
 
   `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
