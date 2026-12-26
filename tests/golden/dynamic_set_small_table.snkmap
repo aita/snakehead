@@ -25,34 +25,34 @@ f 60 72 10 __hash__
 115 18 return self.x == other.x
 f 76 123 14 __eq__
 126 25 def show(a, b=""):
-132 26 print(a, b, LOG)
-135 27 LOG.clear()
-f 127 137 25 show
-139 34 def cut():
-146 36 s &= t
-f 140 152 34 cut
-161 30 def main():
-173 31 s = {K(1), K(2), K(3)}
-229 32 t = {K(3), K(1)}
-251 34 def cut():
-254 38 ACT.append(cut)
-g 256
-257 38 ACT.append(cut)
-263 39 show(K(3) in s, s)
-281 40 ACT.append(cut)
-g 283
-284 40 ACT.append(cut)
-290 41 s.add(K(4))
-302 42 show(s)
-306 43 d = {K(1): 1, K(2): 2, K(3): 3}
-341 44 show(d == d, d != d)
-353 45 s.update(d)
-355 46 show(s)
-359 47 show(set(d), frozenset(d))
-f 162 405 30 main
-408 0 
-417 21 ACT = []
-419 22 LOG = []
-421 50 main()
-f 409 423 1 <module>
-426 0 
+133 26 print(a, b, LOG)
+137 27 LOG.clear()
+f 127 139 25 show
+141 34 def cut():
+148 36 s &= t
+f 142 154 34 cut
+163 30 def main():
+175 31 s = {K(1), K(2), K(3)}
+231 32 t = {K(3), K(1)}
+253 34 def cut():
+256 38 ACT.append(cut)
+g 258
+259 38 ACT.append(cut)
+265 39 show(K(3) in s, s)
+283 40 ACT.append(cut)
+g 285
+286 40 ACT.append(cut)
+292 41 s.add(K(4))
+304 42 show(s)
+308 43 d = {K(1): 1, K(2): 2, K(3): 3}
+343 44 show(d == d, d != d)
+355 45 s.update(d)
+357 46 show(s)
+361 47 show(set(d), frozenset(d))
+f 164 407 30 main
+410 0 
+419 21 ACT = []
+421 22 LOG = []
+423 50 main()
+f 411 425 1 <module>
+428 0 

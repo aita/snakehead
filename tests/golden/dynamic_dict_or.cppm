@@ -52,7 +52,7 @@ inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
 inline snakehead::Any LOG{};
 
 // L31: def show(what, value):
-SNK_SMALL void show(snakehead::str what, snakehead::Any value);
+void show(snakehead::str what, snakehead::Any value);
 
 // L36: def main():
 void main();

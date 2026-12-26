@@ -137,13 +137,15 @@ bool K::eq_(snakehead::Any other)
 }
 
 // L31: def show(what, value):
-SNK_SMALL void show(snakehead::str what, snakehead::Any value)
+void show(snakehead::str what, snakehead::Any value)
 {
     static constexpr snakehead::Function fn_{"show", "dynamic_dict_or.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    snakehead::print(what, value, ::snk::dynamic_dict_or::LOG);
+    // L32: print(what, value, LOG)
+    snakehead::Any snk_h_held32_23_2 = ::snk::dynamic_dict_or::LOG;
+    snakehead::print(what, value, snk_h_held32_23_2);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_dict_or::LOG, {});
