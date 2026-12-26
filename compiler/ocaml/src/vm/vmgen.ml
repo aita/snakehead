@@ -1526,6 +1526,8 @@ and into fc (x : expr) d =
      word fc (native "type.generic");
      if base <> d then abc fc "MOV" d base 0
    | InstanceOf (a, c) -> let r = expr fc a in abc fc "ISINST" d r 0; word fc (classref c)
+   (* (a print() or a log call with statements before it: its local, of any type, is no value of it) *)
+   | Comp (ss, v) when x.ty = TNone && v.vty <> TNone -> stmts fc ss; abc fc "LOADNIL" d 0 0
    | Comp (ss, v) -> stmts fc ss; let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Call (callee, args, order) ->
      (* a call on a later line of its statement (a continuation line): on its own line while it
