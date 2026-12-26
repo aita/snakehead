@@ -3302,16 +3302,26 @@ std::string_view const_name(const Image* im, std::uint32_t name)
 
 // a class attribute of dynamic code (class C: x = 1), of c or a base: the module global
 // mod._dyncls_C$_x the compiler made of it, by its place among the globals (which only grow), or -1
-int class_attr_place(const VClass* c, std::string_view name)
+// A variable without a value yet (Dynamic.class_attrs) is passed over: the class above is asked. (passed: whether one was,
+// so that the answer may be another later. own: c's own alone, with a value or without.)
+inline bool not_given(Word w) { return w.u == UNBOUND; }
+int class_attr_place(const VClass* c, std::string_view name, bool* passed = nullptr, bool own = false)
 {
     while (c != nullptr) {
         const std::size_t dot = module_end(c);
         if (dot != std::string::npos) {
             const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "$_" + std::string(name);
             for (std::size_t i = linker.globals.size(); i-- > 0;)
-                if (linker.globals[i].first == g)
-                    return static_cast<int>(i);
+                if (linker.globals[i].first == g) {
+                    if (own || !not_given(*linker.globals[i].second))
+                        return static_cast<int>(i);
+                    if (passed != nullptr)
+                        *passed = true;
+                    break;
+                }
         }
+        if (own)
+            return -1;
         const Descriptor* b = c->descp->base;
         c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
     }
@@ -3356,7 +3366,7 @@ const Func* seen_method(const VClass* c, std::string_view name)
                 return f;
         if (const std::string prefix = attrs_prefix(k); !prefix.empty())
             for (const auto& [g, at] : linker.globals)
-                if (g.size() == prefix.size() + name.size() && g.starts_with(prefix) && g.ends_with(name))
+                if (g.size() == prefix.size() + name.size() && g.starts_with(prefix) && g.ends_with(name) && !not_given(*at))
                     return nullptr;
     }
     return nullptr;
@@ -3830,6 +3840,18 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_module(v))
         return module_setattr(v, name, x);
 #endif
+    if (is_typebox(v)) {   // C.n = x: C's own variable
+        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        for (auto& [n, c] : linker.classes)
+            if (c->descp == d)
+                if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
+                    *linker.globals[static_cast<std::size_t>(g)].second = x;
+                    shade_word(x);
+                    return;
+                }
+        return throw_text<TypeError>("setting '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_qualname(d).view())
+                                     + "' this way is not supported in dynamic code yet");
+    }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));
@@ -3968,8 +3990,14 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         i = field_of(c, name);
         // (no field nor method: a class attribute, as -2 less its place)
         if (i < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
-            if (const int g = class_attr_place(c, name); g >= 0)
+        {
+            bool passed = false;
+            const int g = class_attr_place(c, name, &passed);
+            if (passed)   // (another answer later: asked each time)
+                return false;
+            if (g >= 0)
                 i = -2 - g;
+        }
         if (e != nullptr) {
             *e = FieldEntry{c, i};
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };

@@ -1823,7 +1823,7 @@ struct Verifier {
         settle_types();
         for (Global& g : globals) {
             g.type = type_at(g.type);
-            if (g.name.find("_dyncls_") != std::string_view::npos && g.type != s_any)
+            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any)   // (not the flag that one is set, $set__dyncls_...)
                 refuse("the class attribute " + std::string(g.name) + " is no Any");
         }
         settle_functions();

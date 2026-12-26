@@ -7085,6 +7085,7 @@ and inner_attr fs (c : cls) attr =
 (* The module variable holding class attribute [attr] of dynamic code of [c] or its nearest
    base (Dynamic.class_attrs) *)
 and class_attr_owner fs (c : cls) attr =
+  if Dynamic.is_given attr then None else   (* (looked up when it runs) *)
   let rec go (c : cls) =
     let n = Dynamic.class_attr_global c.cname attr in
     match Hashtbl.find_opt fs.menv.globals n with
