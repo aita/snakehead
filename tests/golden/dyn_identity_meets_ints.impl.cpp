@@ -34,14 +34,13 @@ SNK_SMALL bool Same::eq_(Any other)
     SNK_DEF("__eq__", 10, bool);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other, (Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other);
     // L11: return isinstance(other, Node) and other.n == 1
     bool and_1 = py::any_is_object<Node>(other);  SNK_GC();
     if (and_1) {
-        Any tmp_1 = py::dyn::is_a<Node>(other) ? py::box(py::dyn::as_a<Node>(other)->n)
-                : py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(1)));  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
-        and_1 = tmp_2;
+        Int tmp_1 = py::dyn::is_a<Node>(other) ? py::dyn::as_a<Node>(other)->n
+                : py::dyn::attr_as<Int>(site_n_1, other);  SNK_CHECK(11);
+        and_1 = tmp_1 == 1;
     }
     return and_1;
 }
@@ -60,20 +59,21 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_add_2{"add"};
-            SNK_ROOTS((list<Any>) comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp,
-                    (Any) x_3, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
+    dyn_identity_meets_ints::nodes = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
+
+    list<Any> comp;
+            SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_2, (Any) d_1, (Any) tmp_3, (Int) sum_of_comp,
+                    (Any) x_3, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) d_2,
                     (Int) sum_of_comp_2, (Any) x_4, (Iterator<Any>*) tmp_6,
-                    (Iterator<Any>*) generator_2, (Int) tmp_8, (Iterator<Any>*) tmp_9,
-                    (Iterator<Any>*) generator_3, (Int) tmp_10, (Int) tmp_11, (Any) tmp_12,
-                    (Any) x_5, (Iterator<Any>*) tmp_13, (Iterator<Any>*) generator_4, (Any) tmp_14,
+                    (Iterator<Any>*) generator_2, (Any) s_1, (Any) d_3, (Int) tmp_8,
+                    (Iterator<Any>*) tmp_9, (Iterator<Any>*) generator_3, (Any) d_5, (Int) tmp_10,
+                    (Any) s_3, (Int) tmp_11, (Any) d_6, (Any) tmp_12, (Any) x_5,
+                    (Iterator<Any>*) tmp_13, (Iterator<Any>*) generator_4, (Any) tmp_14,
                     (Any) tmp_15, (Any) tmp_17, (Any) comp_4, (Any) x_6, (Iterator<Any>*) tmp_19,
                     (Iterator<Any>*) generator_5, (Int) tmp_21, (Any) tmp_22, (Any) tmp_23,
                     (Any) tmp_24);
-    dyn_identity_meets_ints::nodes = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_meets_ints::d = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_meets_ints::s = py::stored_global<Any>(Any());  SNK_GC();
-
-    list<Any> comp;  SNK_KEEP(comp);
 
     for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_POLL(17);
 
@@ -98,10 +98,12 @@ void snk_h_top()
         }
     }
     dyn_identity_meets_ints::d = py::stored_global<Any>(comp_2);
+    dyn_identity_meets_ints::snk_h_set_d = true;
     // L19: s = set(d)
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set", {dyn_identity_meets_ints::d});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
+    Any d_1 = dyn_identity_meets_ints::d;  SNK_KEEP(d_1);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set", {d_1});  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     dyn_identity_meets_ints::s = py::stored_global<Any>(tmp_3);  SNK_CHECK(19);
+    dyn_identity_meets_ints::snk_h_set_s = true;
     // L20: print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     bool part_running = false;
@@ -113,9 +115,9 @@ void snk_h_top()
         Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
         while (generator_1->next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(20);
             part_running = true;
-            bool tmp_5 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {x_3, dyn_identity_meets_ints::d}));
-                    SNK_CHECK(20);
+            Any d_2 = dyn_identity_meets_ints::d;  SNK_KEEP(d_2);
+            bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x_3, d_2}));
+                    SNK_DROP(d_2); SNK_CHECK(20);
             if (tmp_5) {
                 sum_of_comp += 1;  SNK_KEEP(sum_of_comp);
             }
@@ -139,9 +141,9 @@ void snk_h_top()
         Iterator<Any>* generator_2 = tmp_6;  SNK_KEEP(generator_2);
         while (generator_2->next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(20);
             part_running_2 = true;
-            bool tmp_7 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {x_4, dyn_identity_meets_ints::s}));
-                    SNK_CHECK(20);
+            Any s_1 = dyn_identity_meets_ints::s;  SNK_KEEP(s_1);
+            bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x_4, s_1}));
+                    SNK_DROP(s_1); SNK_CHECK(20);
             if (tmp_7) {
                 sum_of_comp_2 += 1;  SNK_KEEP(sum_of_comp_2);
             }
@@ -155,7 +157,8 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 20);
     } SNK_END_TRY
-    Int tmp_8 = py::dyn::len(dyn_identity_meets_ints::d);  SNK_KEEP(tmp_8); SNK_CHECK(20);
+    Any d_3 = dyn_identity_meets_ints::d;  SNK_KEEP(d_3);
+    Int tmp_8 = py::dyn::len(d_3);  SNK_KEEP(tmp_8); SNK_CHECK(20);
     py::print(sum_of_comp, sum_of_comp_2, tmp_8);  SNK_CHECK_GC(20);
     // L21: for x in nodes:
     //          d[x] = -1
@@ -168,21 +171,26 @@ void snk_h_top()
         dyn_identity_meets_ints::snk_h_set_x = true;
         // L22: d[x] = -1
         Any snk_u = py::box(Int(-1));
+        Any d_4 = dyn_identity_meets_ints::d;
         Any x_1 = dyn_identity_meets_ints::x;
-        py::dyn::setitem(dyn_identity_meets_ints::d, x_1, snk_u);  SNK_CHECK(22);
+        py::dyn::setitem(d_4, x_1, snk_u);  SNK_CHECK(22);
         // L23: s.add(x)
+        Any s_2 = dyn_identity_meets_ints::s;
         Any x_2 = dyn_identity_meets_ints::x;
-        py::dyn::callmethod(site_add_1, dyn_identity_meets_ints::s, {x_2});  SNK_CHECK(23);
+        py::dyn::callmethod(site_add_1, s_2, {x_2});  SNK_CHECK(23);
     }
             SNK_CHECK(21);
     // L24: print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-    Int tmp_10 = py::dyn::len(dyn_identity_meets_ints::d);  SNK_KEEP(tmp_10); SNK_CHECK(24);
-    Int tmp_11 = py::dyn::len(dyn_identity_meets_ints::s);  SNK_KEEP(tmp_11); SNK_CHECK(24);
+    Any d_5 = dyn_identity_meets_ints::d;  SNK_KEEP(d_5);
+    Int tmp_10 = py::dyn::len(d_5);  SNK_KEEP(tmp_10); SNK_CHECK(24);
+    Any s_3 = dyn_identity_meets_ints::s;  SNK_KEEP(s_3);
+    Int tmp_11 = py::dyn::len(s_3);  SNK_KEEP(tmp_11); SNK_CHECK(24);
     std::int64_t sum_of_comp_3 = 0;
     SNK_TRY {
         for (std::int64_t i_2 = 0; i_2 < 60; i_2++) {  SNK_GC();
-            Any tmp_12 = py::dyn::callmethod(site_get_1, dyn_identity_meets_ints::d,
-                    {py::box(Int(i_2))});  SNK_KEEP(tmp_12); SNK_CHECK(24);
+            Any d_6 = dyn_identity_meets_ints::d;  SNK_KEEP(d_6);
+            Any tmp_12 = py::dyn::callmethod(site_get_1, d_6, {py::box(Int(i_2))});
+                    SNK_KEEP(tmp_12); SNK_DROP(d_6); SNK_CHECK(24);
             if (!tmp_12.is_none()) {
                 sum_of_comp_3 += 1;
             }
@@ -257,9 +265,8 @@ void snk_h_top()
     Any tmp_23 = py::dyn::run(py::dyn::Op(49), "map", {tmp_22, dyn_identity_meets_ints::nodes});
             SNK_KEEP(tmp_23); SNK_CHECK_GC(25);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "min", {tmp_23});
-            SNK_KEEP(tmp_24);
-            SNK_DROP(generator_3, generator_5, comp, comp_2, comp_4, x_6, tmp_19, tmp_22);
-            SNK_DROP(tmp_23, tmp_3, tmp_9); SNK_CHECK_GC(25);
+            SNK_KEEP(tmp_24); SNK_DROP(d_1, d_3, d_5, generator_3, generator_5, s_3, comp, comp_2);
+            SNK_DROP(comp_4, x_6, tmp_19, tmp_22, tmp_23, tmp_3, tmp_9); SNK_CHECK_GC(25);
     bool tmp_25 = py::dyn::gt(tmp_24, py::box(Int(100000)));  SNK_DROP(tmp_24); SNK_CHECK_GC(25);
     py::print(comp_3, tmp_21, tmp_25);  SNK_CHECK_GC(25);
 }

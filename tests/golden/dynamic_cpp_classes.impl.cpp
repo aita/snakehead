@@ -94,7 +94,7 @@ SNK_SMALL bool Money::eq_(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
     static constinit const py::dyn::Site site_cur_1{"cur"};
-            SNK_ROOTS(this, other, (Any) snk_u, (Any) snk_u_1, (Any) tmp_3);
+            SNK_ROOTS(this, other, (Any) snk_u, (str) tmp_3);
     // L30: return isinstance(other, Money) and self.cents == other.cents and self.cur == other.cur
     bool and_1 = py::any_is_object<Money>(other);  SNK_GC();
     if (and_1) {
@@ -105,11 +105,10 @@ SNK_SMALL bool Money::eq_(Any other)
         and_1 = tmp_2;
     }
     if (and_1) {
-        Any snk_u_1 = py::box(this->cur);  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_3 = py::dyn::is_exactly<Money>(other) ? py::box(py::dyn::as_a<Money>(other)->cur)
-                : py::dyn::getattr(site_cur_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-        bool tmp_4 = py::dyn::eq(snk_u_1, tmp_3);  SNK_CHECK(30);
-        and_1 = tmp_4;
+        str tmp_3 = this->cur;  SNK_KEEP(tmp_3);
+        str tmp_4 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cur
+                : py::dyn::attr_as<str>(site_cur_1, other);  SNK_CHECK(30);
+        and_1 = tmp_3 == tmp_4;
     }
     return and_1;
 }
@@ -176,13 +175,13 @@ SNK_SMALL str Money::str_()
 }
 
 // L44: def scaled(self, k, *, rounding="down"):
-Money* Money::scaled(Any k, Any rounding)
+Any Money::scaled(Any k, Any rounding)
 {
-    SNK_DEF("scaled", 44, Money*);
+    SNK_DEF("scaled", 44, Any);
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
             SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_1, (Any) tmp_6,
-                    (Any) cents_1);
+                    (Any) cents_1, (Any) tmp_8);
     // L45: v = self.cents * k * self.rate
     Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::box(this);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
@@ -201,7 +200,9 @@ Money* Money::scaled(Any k, Any rounding)
     }
             SNK_DROP(v);
     Any cents_1 = py::box(value_1);  SNK_KEEP(cents_1); SNK_GC();
-    return py::init(py::make<Money>(), cents_1, this->cur);
+    Any tmp_8 = py::box(py::init(py::make<Money>(), cents_1, this->cur));
+            SNK_KEEP(tmp_8); SNK_DROP(cents_1); SNK_CHECK_GC(46);
+    return tmp_8;
 }
 
 // L50: def __init__(self):
@@ -397,7 +398,7 @@ void money()
     static constinit const py::dyn::Site site_scaled_2{"scaled"};
     static constinit const py::dyn::Site site_scaled_3{"scaled"};
     static constinit const py::dyn::Site site_scaled_4{"scaled"};
-    Any a = py::dyn::unbound();  SNK_CHECK(109);
+    Any a = py::dyn::unbound();
             SNK_ROOTS(a, (Money*) b, (Any) tmp_1, (Any) held111, (Any) held111_2, (Any) held111_3,
                     (Any) tmp_2, (Any) held111_4, (Any) held111_5, (Any) tmp_3, (Any) tmp_4,
                     (str) held112, (Any) tmp_5, (Any) held112_2, (str) held112_3, (str) tmp_6,
@@ -596,8 +597,8 @@ void shapes()
     static constinit const py::dyn::Site site_color_3{"color"};
     static constinit const py::dyn::Site site_missing_1{"missing"};
     static constinit const py::dyn::Site site_area_2{"area"};
-    Any sq = py::dyn::unbound();  SNK_CHECK(157);
-    Any m = py::dyn::unbound();  SNK_CHECK(157);
+    Any sq = py::dyn::unbound();
+    Any m = py::dyn::unbound();
     // L157: for s in [Shape(1), Square(3)]:
     //           print(s.describe(), s.area(), s.sides, s.name)
     Shape* shape_1 = py::init(py::make<Shape>(), 1);  SNK_CHECK(157);
@@ -711,11 +712,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
     dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::box(Int(0)));

@@ -25,7 +25,9 @@ def main() -> int:
     checks = ROOT / "tests" / "checks"
     files = [(f, "--checks", f.with_suffix(".txt")) for f in sorted(checks.glob("*.py"))]
     files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--values", t) for t in sorted((checks / "values").glob("*.txt"))]
-    files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--show-inferred", t) for t in sorted((checks / "inferred").glob("*.txt"))]
+    for t in sorted((checks / "inferred").glob("*.txt")):
+        case = ROOT / "tests" / "cases" / f"{t.stem}.py"
+        files.append((case if case.exists() else ROOT / "tests" / "modules" / f"dyn{t.stem}" / f"{t.stem}.py", "--show-inferred", t))
     for f, report, expected in files:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", report, f.name], capture_output=True, text=True, cwd=f.parent,
                            env={**os.environ, "SNAKEHEAD_VALUE_CLASSES": "check"})

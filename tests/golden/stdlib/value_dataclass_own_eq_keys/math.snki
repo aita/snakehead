@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def copysign(x: float, y: float) -> float: noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 1c99ec987284874a6a6e1ff81b38b911

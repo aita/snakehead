@@ -163,6 +163,7 @@ inline Any c{};
 inline Any d{};
 inline Any a{};
 inline Any b{};
+inline bool snk_h_set_d{};
 inline Any s{};
 
 // L59: def use(xs):

@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -185,9 +186,11 @@ def program(seed: int) -> str:
     return HEAD + "\n".join(out)
 
 
-def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
+def check(
+    seed: int, where: Path, cpp: bool, program: Callable[[int], str]
+) -> tuple[str, str]:
     """(same, skipped or FAIL, why)"""
-    source = where / f"methods{seed}.py"
+    source = where / f"random{seed}.py"
     source.write_text(program(seed), encoding="utf-8")
     want = subprocess.run(
         [sys.executable, str(source)], check=False, capture_output=True, text=True
@@ -217,9 +220,9 @@ def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
     return "same", ""
 
 
-def main() -> int:
+def main(program: Callable[[int], str], doc: str | None) -> int:
     parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        description=doc, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--seeds", default="0:40")
     parser.add_argument("--cpp", action="store_true")
@@ -233,7 +236,7 @@ def main() -> int:
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             for seed, (result, why) in zip(
                 range(first, last),
-                pool.map(lambda s: check(s, where, args.cpp), range(first, last)),
+                pool.map(lambda s: check(s, where, args.cpp, program), range(first, last)),
                 strict=True,
             ):
                 counts[result] += 1
@@ -244,4 +247,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(program, __doc__))

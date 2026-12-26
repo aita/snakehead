@@ -136,7 +136,7 @@ Any use(Any xs)
 {
     SNK_DEF("use", 59, Any);
 
-    Any d = py::dyn::unbound();  SNK_CHECK(60);
+    Any d = py::dyn::unbound();
             SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) tmp_2,
                     (str) tmp_3);
@@ -178,9 +178,9 @@ Any churn()
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
     static constinit const py::dyn::Site site_n_4{"n"};
-    Any kept = py::dyn::unbound();  SNK_CHECK(82);
-    Any index = py::dyn::unbound();  SNK_CHECK(82);
-    Any more = py::dyn::unbound();  SNK_CHECK(82);
+    Any kept = py::dyn::unbound();
+    Any index = py::dyn::unbound();
+    Any more = py::dyn::unbound();
     list<Any> comp;
             SNK_ROOTS(kept, index, more, comp, (Any) comp_2, (Any) k_2, (Iterator<Any>*) tmp_2,
                     (Iterator<Any>*) generator_1, (Any) comp_3, (Any) tmp_4, (Any) gone, (Any) k_3,
@@ -345,27 +345,30 @@ void snk_h_top()
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
+    dyn_identity_keys::snk_u_Zudyncls_PairZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_u_Zudyncls_LooseZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::c = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::d = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Color*) self_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3,
                     (std::tuple<Any, Any, Any>) values_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) use_1, (Int) held72, (Any) held72_2, (Any) held72_3,
-                    (Any) held72_4, (Any) held72_5, (Any) held72_6, (Any) held72_7, (Any) tmp_24,
-                    (Any) held72_8, (Any) tmp_25, (Any) tmp_26, (Any) held73_2, (Any) held73_3,
-                    (Int) held73_6, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) held75_3,
-                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Int) tmp_34,
-                    (Any) tmp_36, (Any) tmp_39, (Any) tmp_40, (Int) tmp_41, (Any) tmp_42,
-                    (Any) tmp_43, (Int) tmp_44, (Any) tmp_45, (Any) tmp_46, (Int) tmp_47,
-                    (Any) tmp_48, (Any) tmp_49, (Any) tmp_51, (Any) tmp_52),
-                    ((Any) tmp_54, (Any) tmp_55, (Any) tmp_57, (Any) tmp_58));
-    dyn_identity_keys::snk_u_Zudyncls_PairZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_keys::snk_u_Zudyncls_LooseZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_keys::c = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_keys::d = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) tmp_23, (Any) use_1, (Any) d_1, (Int) held72, (Any) d_2, (Any) held72_2,
+                    (Any) d_3, (Any) held72_3, (Any) d_4, (Any) held72_4, (Any) d_5, (Any) held72_5,
+                    (Any) d_6, (Any) held72_6, (Any) d_7, (Any) held72_7, (Any) d_8, (Any) tmp_24,
+                    (Any) held72_8, (Any) tmp_25, (Any) d_9, (Any) d_10, (Any) tmp_26,
+                    (Any) held73_2, (Any) d_11, (Any) held73_3, (Any) d_12, (Any) d_13, (Any) d_14,
+                    (Int) held73_6, (Any) d_15, (Any) d_16, (Any) d_17, (Any) tmp_27, (Any) tmp_28,
+                    (Any) d_18, (Any) tmp_29, (Any) held75_3, (Any) d_19),
+                    ((Any) tmp_30, (Any) d_20, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
+                    (Int) tmp_34, (Any) tmp_36, (Any) tmp_39, (Any) tmp_40, (Int) tmp_41,
+                    (Any) tmp_42, (Any) tmp_43, (Int) tmp_44, (Any) d_21, (Any) tmp_45,
+                    (Any) tmp_46, (Int) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_51,
+                    (Any) tmp_52, (Any) tmp_54, (Any) tmp_55, (Any) tmp_57, (Any) tmp_58));
 
     dyn_identity_keys::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -450,68 +453,78 @@ void snk_h_top()
             tmp_21, tmp_22,
             tmp_23}));  SNK_KEEP(use_1); SNK_CHECK_GC(71);
     dyn_identity_keys::d = py::stored_global<Any>(use_1);  SNK_CHECK(71);
+    dyn_identity_keys::snk_h_set_d = true;
     // L72: print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED],
     //         d[Same(1000003)])
-    Int held72 = py::dyn::len(dyn_identity_keys::d);  SNK_KEEP(held72); SNK_CHECK(72);
-    Any held72_2 = py::dyn::getitem(dyn_identity_keys::d, dyn_identity_keys::a);
-            SNK_KEEP(held72_2); SNK_CHECK(72);
-    Any held72_3 = py::dyn::getitem(dyn_identity_keys::d, dyn_identity_keys::b);
-            SNK_KEEP(held72_3); SNK_CHECK(72);
-    Any held72_4 = py::dyn::getitem(dyn_identity_keys::d, dyn_identity_keys::c);
-            SNK_KEEP(held72_4); SNK_CHECK(72);
-    Any held72_5 = py::dyn::getitem(dyn_identity_keys::d,
+    Any d_1 = dyn_identity_keys::d;  SNK_KEEP(d_1);
+    Int held72 = py::dyn::len(d_1);  SNK_KEEP(held72); SNK_CHECK(72);
+    Any d_2 = dyn_identity_keys::d;  SNK_KEEP(d_2);
+    Any held72_2 = py::dyn::getitem(d_2, dyn_identity_keys::a);  SNK_KEEP(held72_2); SNK_CHECK(72);
+    Any d_3 = dyn_identity_keys::d;  SNK_KEEP(d_3);
+    Any held72_3 = py::dyn::getitem(d_3, dyn_identity_keys::b);  SNK_KEEP(held72_3); SNK_CHECK(72);
+    Any d_4 = dyn_identity_keys::d;  SNK_KEEP(d_4);
+    Any held72_4 = py::dyn::getitem(d_4, dyn_identity_keys::c);  SNK_KEEP(held72_4); SNK_CHECK(72);
+    Any d_5 = dyn_identity_keys::d;  SNK_KEEP(d_5);
+    Any held72_5 = py::dyn::getitem(d_5,
             py::box(py::init_rooted(py::make<Pair>(), py::box(Int(1)), dyn_identity_keys::a)));
             SNK_KEEP(held72_5); SNK_CHECK_GC(72);
-    Any held72_6 = py::dyn::getitem(dyn_identity_keys::d,
+    Any d_6 = dyn_identity_keys::d;  SNK_KEEP(d_6);
+    Any held72_6 = py::dyn::getitem(d_6,
             py::box(py::init_rooted(py::make<Frozen>(), dyn_identity_keys::a)));
             SNK_KEEP(held72_6); SNK_CHECK_GC(72);
-    Any held72_7 = py::dyn::getitem(dyn_identity_keys::d,
-            dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED);  SNK_KEEP(held72_7); SNK_CHECK(72);
+    Any d_7 = dyn_identity_keys::d;  SNK_KEEP(d_7);
+    Any held72_7 = py::dyn::getitem(d_7, dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED);
+            SNK_KEEP(held72_7); SNK_CHECK(72);
+    Any d_8 = dyn_identity_keys::d;  SNK_KEEP(d_8);
     Any tmp_24 = py::box(py::init(py::make<Same>(), py::box(Int(1000003))));
             SNK_KEEP(tmp_24); SNK_CHECK_GC(72);
-    Any held72_8 = py::dyn::getitem(dyn_identity_keys::d, tmp_24);
-            SNK_KEEP(held72_8); SNK_CHECK(72);
+    Any held72_8 = py::dyn::getitem(d_8, tmp_24);  SNK_KEEP(held72_8); SNK_CHECK(72);
     py::print_in_turn(held72, held72_2, held72_3, held72_4, held72_5, held72_6, held72_7, held72_8);
             SNK_CHECK_GC(72);
     // L73: print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
     Any tmp_25 = py::box(py::init(py::make<Node>(), py::box(Int(1))));
             SNK_KEEP(tmp_25); SNK_CHECK_GC(73);
-    bool held73 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_25, dyn_identity_keys::d}));
+    Any d_9 = dyn_identity_keys::d;  SNK_KEEP(d_9);
+    bool held73 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_25, d_9}));
             SNK_CHECK_GC(73);
-    Any tmp_26 = py::dyn::method_there(site_get_1, dyn_identity_keys::d);
-            SNK_KEEP(tmp_26); SNK_CHECK(73);
+    Any d_10 = dyn_identity_keys::d;  SNK_KEEP(d_10);
+    Any tmp_26 = py::dyn::method_there(site_get_1, d_10);  SNK_KEEP(tmp_26); SNK_CHECK(73);
     Any held73_2 = py::dyn::callmethod(site_get_2, tmp_26,
             {py::box(py::init(py::make<Leaf>(), py::box(Int(1)))), py::box(str("no"))});
             SNK_KEEP(held73_2); SNK_CHECK_GC(73);
-    Any held73_3 = py::dyn::callmethod(site_pop_1, dyn_identity_keys::d, {dyn_identity_keys::b});
+    Any d_11 = dyn_identity_keys::d;  SNK_KEEP(d_11);
+    Any held73_3 = py::dyn::callmethod(site_pop_1, d_11, {dyn_identity_keys::b});
             SNK_KEEP(held73_3); SNK_CHECK(73);
+    Any d_12 = dyn_identity_keys::d;  SNK_KEEP(d_12);
     bool held73_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::b, dyn_identity_keys::d}));
-            SNK_CHECK_GC(73);
+            py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::b, d_12}));  SNK_CHECK_GC(73);
+    Any d_13 = dyn_identity_keys::d;  SNK_KEEP(d_13);
     bool held73_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::a, dyn_identity_keys::d}));
-            SNK_CHECK_GC(73);
-    Int held73_6 = py::dyn::len(dyn_identity_keys::d);  SNK_KEEP(held73_6); SNK_CHECK(73);
+            py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::a, d_13}));  SNK_CHECK_GC(73);
+    Any d_14 = dyn_identity_keys::d;  SNK_KEEP(d_14);
+    Int held73_6 = py::dyn::len(d_14);  SNK_KEEP(held73_6); SNK_CHECK(73);
     py::print_in_turn(held73, held73_2, held73_3, held73_4, held73_5, held73_6);  SNK_CHECK_GC(73);
-    py::dyn::run(py::dyn::Op(46), "", {dyn_identity_keys::d, dyn_identity_keys::c});
-            SNK_CHECK_GC(74);
+    // L74: del d[c]
+    Any d_15 = dyn_identity_keys::d;  SNK_KEEP(d_15);
+    py::dyn::run(py::dyn::Op(46), "", {d_15, dyn_identity_keys::c});  SNK_CHECK_GC(74);
     // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-    bool held75 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dyn_identity_keys::c, dyn_identity_keys::d}));  SNK_CHECK_GC(75);
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "list", {dyn_identity_keys::d});
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(75);
+    Any d_16 = dyn_identity_keys::d;  SNK_KEEP(d_16);
+    bool held75 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::c, d_16}));
+            SNK_CHECK_GC(75);
+    Any d_17 = dyn_identity_keys::d;  SNK_KEEP(d_17);
+    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "list", {d_17});  SNK_KEEP(tmp_27); SNK_CHECK_GC(75);
     Any tmp_28 = py::dyn::getitem(tmp_27, py::box(Int(0)));  SNK_KEEP(tmp_28); SNK_CHECK_GC(75);
     bool held75_2 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(21), "", {tmp_28, dyn_identity_keys::a}));  SNK_CHECK_GC(75);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict*1", {dyn_identity_keys::d});
+    Any d_18 = dyn_identity_keys::d;  SNK_KEEP(d_18);
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict*1", {d_18});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(75);
     Any held75_3 = py::dyn::getitem(tmp_29, dyn_identity_keys::a);
             SNK_KEEP(held75_3); SNK_CHECK(75);
-    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "dict", {dyn_identity_keys::d});
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(75);
-    bool held75_4 = py::dyn::eq(tmp_30, dyn_identity_keys::d);  SNK_CHECK(75);
+    Any d_19 = dyn_identity_keys::d;  SNK_KEEP(d_19);
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "dict", {d_19});  SNK_KEEP(tmp_30); SNK_CHECK_GC(75);
+    Any d_20 = dyn_identity_keys::d;  SNK_KEEP(d_20);
+    bool held75_4 = py::dyn::eq(tmp_30, d_20);  SNK_CHECK(75);
     py::print_in_turn(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
     // L76: s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
     Any tmp_31 = py::box(py::init(py::make<Same>(), py::box(Int(1000003))));
@@ -548,8 +561,8 @@ void snk_h_top()
             SNK_KEEP(tmp_42); SNK_CHECK_GC(77);
     Any tmp_43 = py::dyn::sub(dyn_identity_keys::s, tmp_42);  SNK_KEEP(tmp_43); SNK_CHECK(77);
     Int tmp_44 = py::dyn::len(tmp_43);  SNK_KEEP(tmp_44); SNK_CHECK(77);
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set", {dyn_identity_keys::d});
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(77);
+    Any d_21 = dyn_identity_keys::d;  SNK_KEEP(d_21);
+    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set", {d_21});  SNK_KEEP(tmp_45); SNK_CHECK_GC(77);
     Any tmp_46 = py::dyn::bit_and(dyn_identity_keys::s, tmp_45);  SNK_KEEP(tmp_46); SNK_CHECK(77);
     Int tmp_47 = py::dyn::len(tmp_46);  SNK_KEEP(tmp_47); SNK_CHECK(77);
     py::print(tmp_34, tmp_35, tmp_37, tmp_38, tmp_41, tmp_44, tmp_47);  SNK_CHECK_GC(77);
@@ -575,15 +588,17 @@ void snk_h_top()
     Any tmp_57 = py::dyn::run(py::dyn::Op(49), "dict_of", {dyn_identity_keys::a, py::box(Int(1))});
             SNK_KEEP(tmp_57); SNK_CHECK_GC(78);
     Any tmp_58 = py::dyn::run(py::dyn::Op(49), "dict_of", {dyn_identity_keys::a, py::box(Int(1))});
-            SNK_KEEP(tmp_58);
-            SNK_DROP(_add_1, self_1, held72_2, held72_3, held72_4, held72_5, held72_6, held72_7);
-            SNK_DROP(held72_8, held73_2, held73_3, held75_3, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_36);
-            SNK_DROP(tmp_39, tmp_4, tmp_40, tmp_42, tmp_43, tmp_45, tmp_46, tmp_48);
-            SNK_DROP(tmp_49, tmp_5, tmp_51, tmp_52, tmp_54, tmp_55, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, use_1, values_1); SNK_CHECK_GC(78);
+            SNK_KEEP(tmp_58); SNK_DROP(_add_1, d_1, d_10, d_11, d_12, d_13, d_14, d_15);
+            SNK_DROP(d_16, d_17, d_18, d_19, d_2, d_20, d_21, d_3);
+            SNK_DROP(d_4, d_5, d_6, d_7, d_8, d_9, self_1, held72_2);
+            SNK_DROP(held72_3, held72_4, held72_5, held72_6, held72_7, held72_8, held73_2);
+            SNK_DROP(held73_3, held75_3, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
+            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_36, tmp_39, tmp_4);
+            SNK_DROP(tmp_40, tmp_42, tmp_43, tmp_45, tmp_46, tmp_48, tmp_49, tmp_5);
+            SNK_DROP(tmp_51, tmp_52, tmp_54, tmp_55, tmp_6, tmp_7, tmp_8, tmp_9);
+            SNK_DROP(use_1, values_1); SNK_CHECK_GC(78);
     bool tmp_59 = py::dyn::eq(tmp_57, tmp_58);  SNK_DROP(tmp_57, tmp_58); SNK_CHECK(78);
     py::print(tmp_50, tmp_53, tmp_56, tmp_59);  SNK_GC();
 

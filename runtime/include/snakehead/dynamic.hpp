@@ -41,6 +41,15 @@ enum class Op : std::uint8_t {
 const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
+// CPython's words for `del o[key]` of an object of this type that has no items to delete: a sequence is asked by an
+// int key, as a place in it, and any other object by its key
+inline const char* no_item_deletion(std::string_view type, bool int_key)
+{
+    for (const std::string_view other : {"NoneType", "int", "float", "bool", "function", "method", "builtin_function_or_method", "generator"})
+        if (type == other)
+            int_key = false;
+    return int_key ? "doesn't support item deletion" : "does not support item deletion";
+}
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
@@ -1348,10 +1357,15 @@ Any from_generator(Generator<Any, Any, R>* g)
     return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
 // ... and one of those back, for `yield from` (builtin:delegates says of what); null and a TypeError for another value
-Generator<Any, Any, Any>* to_generator(const Any& a);
-// How `yield from` runs an iterator: 0 walked, 1 by delegate_ (stdlib/_dyn_builtins.py), 2 in the generator itself
-Int delegates(const Any& it);
+inline bool delegates(const Any& it) { return it.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(it.object()))->full; }
+SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
+{
+    if (!delegates(a)) [[unlikely]]
+        return no_generator(a), nullptr;
+    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
+}
 Any iterator_of(const Any& v);   // iter(v)
 
 // -- the operations as compiled code calls them ------------------------------------------------
@@ -1505,9 +1519,17 @@ SNAKEHEAD_INLINE Any free(Any a, const char* name)
         return unbound_error(name, true), Any();
     return a;
 }
+SNAKEHEAD_COLD void undefined_error(const char* name);
+SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the module's, read in its top
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return undefined_error(name), Any();
+    return a;
+}
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)
 constexpr std::uint32_t name_hash(std::string_view s)
@@ -1591,7 +1613,7 @@ struct Site {
     std::uint32_t size;
     std::uint32_t hash;
     mutable std::atomic<const Answer*> last{&no_answer};
-    mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
+    mutable std::atomic<const Descriptor*> native{&no_type};   // the type of the runtime's own that method_there found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
 };
@@ -1602,6 +1624,30 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
+}
+// o.m where the program gives the name one type alone: the value checked to be of it
+template <class T>
+SNAKEHEAD_INLINE T attr_as(const Site& s, Any o)
+{
+    const Any v = getattr(s, o);
+    if (raised()) [[unlikely]]
+        return unfilled<T>();
+    if constexpr (std::is_same_v<T, Int>)
+        return to_int(v);
+    else if constexpr (std::is_same_v<T, double>)
+        return to_float(v);
+    else if constexpr (std::is_same_v<T, bool>)
+        return to_bool(v);
+    else if constexpr (std::is_same_v<T, bytes>)
+        return to_bytes(v);
+    else
+        return to_str(v);
+}
+template <class C>
+SNAKEHEAD_INLINE C* object_attr(const Site& s, Any o, bool optional)
+{
+    const Any v = getattr(s, o);
+    return raised() ? nullptr : to_object<C>(v, optional);
 }
 // o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
 Any method_held_of(const Site& s, Any o);
@@ -1616,7 +1662,7 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
 Any method_there_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)
 {
-    if (o.type() == s.found.load(std::memory_order_relaxed)) [[likely]]
+    if (o.type() == s.last.load(std::memory_order_acquire)->calls || o.type() == s.native.load(std::memory_order_relaxed)) [[likely]]
         return o;
     return method_there_of(s, o);
 }
@@ -1803,6 +1849,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
+bool vars_unordered(std::string_view names, std::string_view name, bool gives);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

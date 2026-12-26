@@ -33,6 +33,7 @@ inline Int i{};
 inline bool snk_h_set_i{};
 inline ::snk::io::BytesIO* out_{};
 inline ::snk::gzip::GzipFile* g{};
+inline bool snk_h_set_g{};
 
 // L14: def drop(k: int, text: bool) -> None:
 void drop(Int k, bool text);

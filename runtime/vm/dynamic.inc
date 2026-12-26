@@ -2219,11 +2219,14 @@ std::int64_t index_of(Word key);
 // what a __len__ gave, not below 0
 std::int64_t len_of(Word out)
 {
-    const std::int64_t n = index_of(out);
+    const bool large = any_kind(out) == A_INT && any_Int(out) != Int(any_Int(out).clamped());
+    const std::int64_t n = large ? any_Int(out).clamped() : index_of(out);
     if (raised())
         return 0;
     if (n < 0)
         return throw_text<ValueError>("__len__() should return >= 0"), 0;
+    if (large)
+        return throw_text<OverflowError>("cannot fit 'int' into an index-sized integer"), 0;
     return n;
 }
 
@@ -3069,6 +3072,8 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
     SNAKEHEAD_VM_HOLD(v.p);
     if (Word text; enum_prim(v, true, &text))
         return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
+    if (v.p == nullptr)   // (before a bound is looked at)
+        return throw_text<TypeError>("'NoneType' object is not subscriptable"), Word();
     const Int step = slice_step(st);
     if (raised())
         return Word();
@@ -3181,7 +3186,8 @@ void dyn_delitem(Word v, Word key)
     Word out;
     if (dunder(v, "__delitem__", &key, 1, &out))
         return;
-    return throw_text<TypeError>(std::string("'") + any_type_name(v) + "' object doesn't support item deletion");
+    const std::string name = any_type_name(v);
+    return throw_text<TypeError>("'" + name + "' object " + snakehead::dyn::no_item_deletion(name, any_kind(key) == A_INT || any_kind(key) == A_BOOL));
 }
 
 void dyn_delslice(Word v, Word lo, Word hi, Word st)
@@ -3836,7 +3842,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         if (c->frozen)
             return throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
     }
-    return snakehead::dyn::attribute_error(to_any(v), name);
+    return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 
 // (own_natives, vm.cpp, names those asked for here: a VM for one program keeps them)
@@ -4124,6 +4130,8 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
 // the dict of those by keyword
 bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
 
+Word spread_display(std::string_view name, const Word* x, std::uint32_t n);
+
 // The arguments of a spread call after `first` (its callee or object, first[0], when nfirst is 1) in
 // one list, positional then by keyword (their names into kws, which the dict, an argument, holds)
 Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Names& kws)
@@ -4131,9 +4139,14 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     list<Word> all;
     if (nfirst != 0)
         all.append(first[0]);
-    const std::int64_t n = list_size(x[0].p);
+    // (f(*xs, k=v)'s xs, any iterable)
+    const Word given = any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &ListObject<Word>::gc_type ? x[0] : spread_display("list*1", x, 1);
+    if (raised())
+        return all.object();
+    SNAKEHEAD_VM_HOLD(given.p);
+    const std::int64_t n = list_size(given.p);
     for (std::int64_t i = 0; i < n; i++)
-        all.append(any_of_element(x[0].p, i));
+        all.append(any_of_element(given.p, i));
     Word named = x[1];
     SNAKEHEAD_VM_OWN(own_mapping, named);
     SNAKEHEAD_VM_HOLD(named.p);
@@ -4472,6 +4485,8 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
     if (spreads(spec)) {
         Names names;
         Object* all = spread_args(args, 1, args + 1, names);
+        if (raised())
+            return Word();
         return dyn_callmethod_kw(items_of(all), static_cast<std::uint32_t>(list_size(all)), spec.substr(0, spec.size() - 2), names);
     }
     std::string_view name = spec, kwtext;
@@ -4885,7 +4900,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (raised())
             return Word();
         if (name == "index" && !dyn_contains(items[0], args[1]) && !raised())
-            return throw_text<ValueError>("range.index(x): x not in range"), Word();
+            return throw_text<ValueError>("sequence.index(x): x not in sequence"), Word();
         return raised() ? Word() : dyn_callmethod(items, 2, name);
     }
     if (is_range(v) && (name == "index" || name == "count")) {
@@ -4895,7 +4910,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "count")
             return box_int(in ? 1 : 0);
         if (!in)
-            return throw_text<ValueError>(any_text(args[1], false) + " is not in range"), Word();
+            return throw_text<ValueError>(any_kind(args[1]) != A_INT && any_kind(args[1]) != A_BOOL ? "sequence.index(x): x not in sequence" : "range.index(x): x not in range"), Word();
         const auto* r = static_cast<const DynIter*>(v.p);
         const std::int64_t at = any_kind(args[1]) == A_FLOAT ? static_cast<std::int64_t>(any_float(args[1])) : index_of(args[1]);
         return box_int((at - r->index) / r->step);
@@ -5715,44 +5730,24 @@ Word call_key(Word key, Word x)
     return dyn_call_any(call, 2, {});
 }
 
-// a stable merge sort of xs by keys (both GC lists, so that the collector sees them)
+// xs sorted by keys (both GC lists, so that the collector sees them): CPython's sort (listsort.hpp), so its comparisons
+// in its order, and its result where < is no total order (a nan)
 void sort_by_keys(Object* xs, Object* keys, bool reverse)
 {
     const std::int64_t n = list_size(xs);
-    list<Word> idx, tmp;
-    hold_raw(idx);
-    hold_raw(tmp);
-    for (std::int64_t i = 0; i < n; i++) {
-        idx.append(wraw(i));
-        tmp.append(wraw(0));
-    }
-    auto less = [&](std::int64_t a, std::int64_t b) {
-        const Word ka = any_of_element(keys, a), kb = any_of_element(keys, b);
-        return reverse ? dyn_compare(DOp::Lt, kb, ka) : dyn_compare(DOp::Lt, ka, kb);
-    };
-    for (std::int64_t width = 1; width < n; width *= 2) {
-        for (std::int64_t lo = 0; lo < n; lo += 2 * width) {
-            const std::int64_t mid = std::min(lo + width, n), hi = std::min(lo + 2 * width, n);
-            std::int64_t i = lo, j = mid, k = lo;
-            while (i < mid && j < hi) {
-                const std::int64_t a = idx.unchecked(i).i, b = idx.unchecked(j).i;
-                const bool second = less(b, a);
-                if (raised())
-                    return;
-                if (second) { tmp.set(Int(k++), wraw(b)); j++; }
-                else { tmp.set(Int(k++), wraw(a)); i++; }
-            }
-            while (i < mid) tmp.set(Int(k++), idx.unchecked(i++));
-            while (j < hi) tmp.set(Int(k++), idx.unchecked(j++));
-        }
-        for (std::int64_t i = 0; i < n; i++)
-            idx.set(Int(i), tmp.unchecked(i));
-    }
+    std::vector<std::int64_t> places(static_cast<std::size_t>(n));   // (CPython reverses, sorts, and reverses back)
+    for (std::int64_t i = 0; i < n; i++)
+        places[static_cast<std::size_t>(i)] = reverse ? n - 1 - i : i;
+    snakehead::detail::listsort(places.data(), static_cast<std::ptrdiff_t>(n), [&](std::int64_t a, std::int64_t b) {
+        return !raised() && dyn_compare(DOp::Lt, any_of_element(keys, a), any_of_element(keys, b));
+    });
+    if (raised())
+        return;
     if (list_size(xs) != n)
         return throw_text<ValueError>("list modified during sort");
     list<Word> sorted_l;
     for (std::int64_t i = 0; i < n; i++)
-        sorted_l.append(any_of_element(xs, idx.unchecked(i).i));
+        sorted_l.append(any_of_element(xs, places[static_cast<std::size_t>(reverse ? n - 1 - i : i)]));
     auto out = list_at<Word>(xs);
     for (std::int64_t i = 0; i < n; i++)
         out.set(Int(i), sorted_l.unchecked(i));
@@ -5806,6 +5801,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     if (spreads(spec)) {
         Names names;
         Object* all = spread_args(nullptr, 0, x, names);
+        if (raised())
+            return Word();
         return dyn_builtin_kw(spec.substr(0, spec.size() - 2), items_of(all), static_cast<std::uint32_t>(list_size(all)), names);
     }
     std::string_view name = spec, kwtext;
@@ -6195,6 +6192,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("slice indices must be integers or None or have an __index__ method"), Word();
         return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
     }
+    if (name == "in_left") {   // x of `x in s`, s a str
+        Word a = x[0];
+        if (!(any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) && !enum_prim(a, true, &a))
+            return throw_text<TypeError>(std::string("'in <string>' requires string as left operand, not ") + any_type_name(x[0])), Word();
+        return a;
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Word a = indexed(x[0]);
         if (raised())
@@ -6392,11 +6395,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return x[0];
     }
-    if (name == "delegates") {   // how `yield from` runs an iterator (dynamic.cpp)
-        if (is_gen(x[0]))
-            return box_int(yields_anys(x[0].p) ? 2 : 1);
-        return box_int(script_class(x[0]) != nullptr ? 1 : 0);
-    }
+    if (name == "delegates")   // (dynamic.hpp)
+        return wi(is_gen(x[0]) && yields_anys(x[0].p) ? 1 : 0);
     if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_twins)
         const std::string key = "<enum>" + as_str_text(x[0]) + "." + as_str_text(x[1]);
         Word* slot = find_named(linker.globals, key);
@@ -6431,6 +6431,20 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("vars() argument must have __dict__ attribute"), Word();
         const Word v = x[0];
         const int attrs = field_of(c, "<attrs>");
+        // (n 2: the classes whose attributes' order is not known (Dynamic.unordered), each " " after it)
+        const bool more = attrs >= 0 && fields_of(v.p)[attrs].p != nullptr;
+        // (one set while __init__ ran comes before others; at the prompt, "* ", every class keeps a record)
+        bool known = !more || c->set_slot < 0 || (n == 2 && as_str(x[1]).view().starts_with("* "));
+        for (const Descriptor* k = c->descp; k != nullptr; k = k->base)
+            if (snakehead::dyn::vars_unordered(n == 2 ? as_str(x[1]).view() : std::string_view(), k->name, more && k != c->descp))
+                known = false;
+        if (!known)
+            return throw_text<TypeError>("vars() of a '" + short_name(c) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Word();
+        if (c->closed && !c->slots && (c->set_slot >= 0 || c->has_vars_order)) {   // in the order they were first set
+            Word out;
+            reflect_vars(v.p, &out);
+            return out;
+        }
         dict<str, Word> d;
         const Word made = wp(d.object());
         for (std::size_t i = 0; i < c->fields.size(); i++)
@@ -6763,6 +6777,8 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         Names kws;
         if (spreads(name)) {
             Object* all = spread_args(x, 1, x + 1, kws);
+            if (raised())
+                return Word();
             x = items_of(all);
             n = static_cast<std::uint32_t>(list_size(all));
         } else if (const auto slash = name.find('/'); slash != std::string_view::npos)

@@ -1,7 +1,10 @@
-# error: 15:1: A.__len__, a special method given as a class attribute, set again is not supported yet
+# error: 18:1: A.__len__, a special method given as a class attribute, set again is not supported yet
 # snakehead: dynamic
-def one(self):
-    return 1
+def make():
+    return lambda self: 1
+
+
+one = make()
 
 
 class A:

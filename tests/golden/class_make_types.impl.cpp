@@ -134,7 +134,7 @@ Tag* Tag::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, A
 // L40: def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
 SNK_SMALL void Text::init_(str value, Animal* animal, Int scale)
 {
-    SNK_DEF("__init__", 40, void);  SNK_ROOTS(this, value);
+    SNK_DEF("__init__", 40, void);  SNK_ROOTS(value);
 
     Tag::init_(std::variant<Int, str, std::monostate>{std::in_place_index<1>, value + "!"}, animal,
             scale);  SNK_DROP(value); SNK_GC();

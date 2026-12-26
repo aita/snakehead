@@ -72,7 +72,7 @@ SNK_SMALL Any N::_make(Any iterable)
 {
     SNK_DEF("_make", 52, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(52);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
@@ -119,13 +119,13 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-    Any c = py::dyn::unbound();  SNK_CHECK(68);
-    Any args = py::dyn::unbound();  SNK_CHECK(68);
-    Any kw = py::dyn::unbound();  SNK_CHECK(68);
+    Any c = py::dyn::unbound();
+    Any args = py::dyn::unbound();
+    Any kw = py::dyn::unbound();
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7, (Any) held73, (Any) print_arg0);
+                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) held73, (Any) print_arg0);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -166,12 +166,10 @@ void main()
                             kw = _dyn_kw_70_12;  SNK_KEEP(kw);
                             SNK_TRY {
                                 // L72: c(*args, **kw)
-                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
                                         SNK_KEEP(tmp_6); SNK_CHECK(72);
-                                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                                        SNK_KEEP(tmp_7); SNK_CHECK(72);
-                                py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_6, tmp_7});
-                                        SNK_DROP(tmp_6, tmp_7); SNK_CHECK(72);
+                                py::dyn::run(py::dyn::Op(37), "/*", {c, args, tmp_6});
+                                        SNK_DROP(tmp_6); SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
                                 Any held73 = py::dyn::getattr(site_name_1, c);
                                         SNK_KEEP(held73); SNK_CHECK(73);
@@ -198,9 +196,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(Any());
-            SNK_GC();
+    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 

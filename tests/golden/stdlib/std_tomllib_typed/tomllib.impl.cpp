@@ -23,7 +23,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    tomllib::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    tomllib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 
     tomllib::_parser::snk_h_init();  SNK_CHECK(8);
 }

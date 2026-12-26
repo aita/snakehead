@@ -198,8 +198,8 @@ Any U::many(Any k)
 {
     SNK_DEF("many", 42, Any);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(43);
-    Any b = py::dyn::unbound();  SNK_CHECK(43);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
             SNK_ROOTS(this, k, a, b, (Any) part_none, (Any) part_none_2, (Any) part_none_3,

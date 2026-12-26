@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_bisect (../../stdlib/_dyn_bisect.py)
+imports 
+def bisect_right(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, x, lo, hi, key
+def bisect_left(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, x, lo, hi, key
+cpp-interface de728a4440a8c9468f9e6447647cf30b

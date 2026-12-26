@@ -71,12 +71,14 @@ inline bool snk_h_set_i{};
 inline list<Any> held = list<Any>::of_object(nullptr);
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
+inline bool snk_h_set_v{};
 inline Any _dyn_v_86_0{};
 inline bool snk_h_set_Zudyn_v_86_0{};
 inline std::tuple<Int, str, double> odd{};
 inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
+inline bool snk_h_set_b{};
 
 template <class T> T clamp(T low, T x, T high);
 

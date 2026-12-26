@@ -30,19 +30,19 @@ void pairs()
 
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_index_1{"index"};
-    Any t = py::dyn::unbound();  SNK_CHECK(8);
-    Any a = py::dyn::unbound();  SNK_CHECK(8);
-    Any b = py::dyn::unbound();  SNK_CHECK(8);
-    Any c = py::dyn::unbound();  SNK_CHECK(8);
-    Any x = py::dyn::unbound();  SNK_CHECK(8);
-    Any y = py::dyn::unbound();  SNK_CHECK(8);
-    Any q = py::dyn::unbound();  SNK_CHECK(8);
-    Any r = py::dyn::unbound();  SNK_CHECK(8);
-    Any first = py::dyn::unbound();  SNK_CHECK(8);
-    Any second = py::dyn::unbound();  SNK_CHECK(8);
-    Any u = py::dyn::unbound();  SNK_CHECK(8);
-    Any v = py::dyn::unbound();  SNK_CHECK(8);
-    Any w = py::dyn::unbound();  SNK_CHECK(8);
+    Any t = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any c = py::dyn::unbound();
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any q = py::dyn::unbound();
+    Any r = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any second = py::dyn::unbound();
+    Any u = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(t, a, b, c, x, y, q, r, first, second, u, v, w,
                     (std::tuple<Any, Any, Any>) values_1, (Any) held10, (Int) held10_2,
                     (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
@@ -183,12 +183,12 @@ void tables()
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_items_3{"items"};
-    Any d = py::dyn::unbound();  SNK_CHECK(28);
-    Any k = py::dyn::unbound();  SNK_CHECK(28);
-    Any v = py::dyn::unbound();  SNK_CHECK(28);
-    Any keys = py::dyn::unbound();  SNK_CHECK(28);
-    Any counts = py::dyn::unbound();  SNK_CHECK(28);
-    Any w = py::dyn::unbound();  SNK_CHECK(28);
+    Any d = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any keys = py::dyn::unbound();
+    Any counts = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(d, k, v, keys, counts, w, (Any) held29, (Any) held29_2, (Any) held29_3,
                     (Any) held29_4, (Any) held29_5, (Int) held29_6, (Any) held32, (Any) held32_2,
                     (Any) held32_3, (Any) held32_4, (Any) tmp_1, (Any) held32_5, (Any) item33_8,
@@ -344,10 +344,10 @@ void groups()
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_issubset_1{"issubset"};
     static constinit const py::dyn::Site site_issubset_2{"issubset"};
-    Any s = py::dyn::unbound();  SNK_CHECK(54);
-    Any a = py::dyn::unbound();  SNK_CHECK(54);
-    Any b = py::dyn::unbound();  SNK_CHECK(54);
-    Any c = py::dyn::unbound();  SNK_CHECK(54);
+    Any s = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any c = py::dyn::unbound();
             SNK_ROOTS(s, a, b, c, (Any) held57, (Int) held57_2, (Any) held57_5, (Any) held57_6,
                     (Any) held57_7, (Any) comp, (Any) held60, (Any) held60_2, (Any) held60_3,
                     (Any) held60_4, (Any) tmp_1, (Any) held60_7, (Any) tmp_2, (Any) tmp_3,
@@ -454,15 +454,15 @@ void walks()
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
-    Any r = py::dyn::unbound();  SNK_CHECK(72);
-    Any i = py::dyn::unbound();  SNK_CHECK(72);
-    Any ch = py::dyn::unbound();  SNK_CHECK(72);
-    Any p = py::dyn::unbound();  SNK_CHECK(72);
-    Any q = py::dyn::unbound();  SNK_CHECK(72);
-    Any it = py::dyn::unbound();  SNK_CHECK(72);
-    Any n = py::dyn::unbound();  SNK_CHECK(72);
-    Any late = py::dyn::unbound();  SNK_CHECK(72);
-    Any words = py::dyn::unbound();  SNK_CHECK(72);
+    Any r = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any ch = py::dyn::unbound();
+    Any p = py::dyn::unbound();
+    Any q = py::dyn::unbound();
+    Any it = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any late = py::dyn::unbound();
+    Any words = py::dyn::unbound();
             SNK_ROOTS(r, i, ch, p, q, it, n, late, words, (Any) held73, (Int) held73_2,
                     (Any) held73_3, (Any) held73_4, (Any) held73_7, (Any) tmp_1, (Any) held73_8,
                     (Any) tmp_2, (Any) held73_9, (py::shadow::ErasedWide) held, (str) counted74_17,

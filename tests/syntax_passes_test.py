@@ -110,6 +110,10 @@ CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *KEPT, *CACHES, *DYNAMIC] + [
     "def f(x, x): pass\n", "def f(x, *, x): pass\n", "def f(x, *x): pass\n", "def f(*x, **x): pass\n", "def f(x, /, x): pass\n", "lambda x, x: 1\n", "class C:\n    def f(self, a, self): pass\n",
     "try: pass\nexcept: pass\nexcept E: pass\n", "try: pass\nexcept E: pass\nexcept: pass\n", "def f[T: 1()](): pass\n", "class C[T: 1()]: pass\n", "@1()\ndef f(): pass\n", "def f(x: 1() = 2()) -> 3(): pass\n",
     "match x:\n    case C(y) if 1(): pass\n", "match 1():\n    case 1: pass\n", "with 1() as 2[0]: pass\n", "x: 1() = 2()\n", "x[1()]: int = 2()\n", "raise 1() from 2()\n", "return 1()\n", "(1()[0] := 2)\n",
+    *(f"def f(x, y):\n    for j in y:\n        try: pass\n        finally:\n            {s.replace('K', k)}\n" for k in ("return 1()", "break", "continue", "pass") for s in (
+        "K", "if x: K", "if x: pass\n            else: K", "for i in y: K", "for i in y: pass\n            else: K", "while x: K", "while x: pass\n            else: K", "with x: K", "def g(): K",
+        "try: K\n            except E: pass", "try: pass\n            except E: K", "try: pass\n            finally: K", "for i in y:\n                try: K\n                finally: K",
+        "match x:\n                case 1: K", "async def g():\n                try: K\n                finally: K", "class C:\n                def m(self): K")),
     # private names
     "class C:\n    __x = 1\n    __y__ = 2\n    __ = 3\n    ___ = 4\n    def __m(self, __a, *__b, __c=__d, **__e):\n        self.__x = __a.__f(__k=__v)\n        global __g\n        return lambda __p: __p\n",
     "class __C:\n    __x = 1\nclass _:\n    __x = 1\nclass ___:\n    __x = 1\n", "class A:\n    class __B(__D, metaclass=__M):\n        __x: __T = __v\n    def f(self):\n        class E:\n            __y = __z\n",

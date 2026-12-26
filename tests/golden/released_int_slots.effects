@@ -1,0 +1,22 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+collect: may raise ValueError; noalloc
+[released_int_slots.py]
+A.__init__: noraise; noalloc
+A.m: noraise; noalloc
+B.__init__: noraise; noalloc
+B.m: noraise; may allocate: line 21 makes an int that has no range (`self.b` is a field of plain int), which may be a big int, which allocates
+C.__init__: noraise; noalloc
+C.m: noraise; may allocate: line 31 makes an int that has no range (`self.c` is a field of plain int), which may be a big int, which allocates
+D.__init__: noraise; noalloc
+D.m: noraise; may allocate: line 41 makes an int that has no range (`self.d` is a field of plain int), which may be a big int, which allocates
+Keep.__init__: noraise; may allocate: line 46 allocates a list
+Keep.f: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 53 allocates a A object (it escapes: stored in a list at line 53)
+products: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 69 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+Five.__init__: noraise; noalloc
+One.__init__: noraise; noalloc
+Pages.__init__: noraise; may allocate: line 90 allocates a list
+Pages.f: noraise; may allocate: line 95 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+Pages.heavy: may raise ValueError; may allocate: line 99 allocates a list
+paged: may raise ValueError; may allocate: line 115 allocates a list
+main: may raise ZeroDivisionError, ValueError, IndexError; may allocate: line 123 makes an int that has no range (its exponent is not a constant), which may be a big int, which allocates

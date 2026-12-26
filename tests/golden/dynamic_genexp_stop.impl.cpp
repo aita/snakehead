@@ -462,13 +462,14 @@ Any lambda_closure_10::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held21, (Any) tmp_3, (Any) held22,
-            (Any) tmp_4, (Any) held23, (Any) tmp_5, (Any) held26, (Any) tmp_6, (Any) held27,
-            (Any) tmp_7, (Any) held28, (Any) tmp_8, (Any) held29, (Any) tmp_9, (Any) held32,
-            (Any) tmp_10, (Any) held33, (Any) tmp_11, (Any) held34, (list<Any>) comp, (Any) x,
-            (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1, (Any) held35);
 
-    dynamic_genexp_stop::xs = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_genexp_stop::xs = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held21, (Any) tmp_3,
+                    (Any) held22, (Any) tmp_4, (Any) held23, (Any) tmp_5, (Any) held26, (Any) tmp_6,
+                    (Any) held27, (Any) tmp_7, (Any) held28, (Any) tmp_8, (Any) held29, (Any) tmp_9,
+                    (Any) held32, (Any) tmp_10, (Any) held33, (Any) tmp_11, (Any) held34,
+                    (list<Any>) comp, (Any) x, (Iterator<Any>*) tmp_12,
+                    (Iterator<Any>*) generator_1, (Any) held35);
 
     dynamic_genexp_stop::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();

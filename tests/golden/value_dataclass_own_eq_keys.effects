@@ -1,0 +1,12 @@
+[../../stdlib/math.py]
+copysign: noraise; noalloc
+$init: may raise ValueError; noalloc
+[value_dataclass_own_eq_keys.py]
+Never.__eq__: noraise; noalloc
+Never.__hash__: noraise; noalloc
+Signed.__eq__: noraise; noalloc
+Signed.__hash__: noraise; noalloc
+give: noraise; may allocate: line 32 allocates a Never object (it escapes: returned at line 32)
+main: may raise KeyError, ValueError; may allocate: line 36 allocates a Never object (it escapes: passed to a built-in at line 37)
+$init: may raise ValueError, KeyError; may allocate: line 44 calls main, which allocates a Never object (it escapes: passed to a built-in at line 37) (line 36)
+$start: may raise ValueError, KeyError; may allocate: line 5 calls $init, which calls main, which allocates a Never object (it escapes: passed to a built-in at line 37) (line 36)

@@ -121,7 +121,7 @@ void main()
     SNK_DEF("main", 28, void);
 
     static constinit const py::dyn::Site site_get_1{"get"};
-    Any d = py::dyn::unbound();  SNK_CHECK(29);
+    Any d = py::dyn::unbound();
     str s = "alphabet";
             SNK_ROOTS(d, s, (Any) first, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_8, (Any) tmp_9, (Int) snk_u, (Int) snk_u_1, (str) item_1,

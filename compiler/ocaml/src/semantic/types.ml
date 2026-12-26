@@ -487,6 +487,11 @@ let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list o
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -628,6 +633,8 @@ let rec ann_ty menv (e : A.expr) : ty =
     (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
+    (* a bare generic in dynamic code is one of Anys, as mypy takes it (SPEC.md 3.2) *)
+    | Some (GClass c) when c.tparams <> [] && Hashtbl.mem dynamic_mods !cur_mod -> TClass (instantiate c (List.map (fun _ -> TAny) c.tparams))
     | Some (GClass c) when c.tparams <> [] ->
       error e.loc "the generic class %s needs its type arguments here: %s[%s]" n n
         (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) c.tparams))
@@ -638,6 +645,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GTyping "Any") -> TAny
     | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
+    | _ when n = "list" && Hashtbl.mem dynamic_mods !cur_mod -> TList TAny
+    | _ when n = "tuple" && Hashtbl.mem dynamic_mods !cur_mod -> TTupleOf TAny
+    (* (no dict or set has keys of any type but as an Any) *)
+    | _ when (n = "dict" || n = "set" || n = "frozenset") && Hashtbl.mem dynamic_mods !cur_mod -> TAny
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
@@ -672,6 +683,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     error e.loc "a tuple type with items unpacked in it (*tuple[T, ...]) is not supported yet: write tuple[A, B] of a fixed length, or tuple[T, ...]"
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
+  | A.Subscript ({ desc = A.Name "tuple"; _ }, t) -> TTuple [ ann_ty menv t ]
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
     when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
@@ -715,7 +727,14 @@ let rec ann_ty menv (e : A.expr) : ty =
     union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (match args.desc with A.Tuple ts -> ts | _ -> [ args ]))
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
-    union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+    let ls = leaves e in
+    (* (a dict or a set of dynamic code, held as an Any, beside another type: an Any holds either) *)
+    let held (x : A.expr) = match x.desc with
+      | A.Name ("dict" | "set" | "frozenset") -> Hashtbl.mem dynamic_mods !cur_mod && ann_ty menv x = TAny
+      | _ -> false in
+    let none (x : A.expr) = x.desc = A.Constant A.None_ in
+    if List.exists held ls && List.exists (fun x -> not (held x || none x)) ls then (List.iter (fun x -> if not (none x) then ignore (ann_ty menv x)) ls; TAny)
+    else union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) ls)
   | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
     (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
     let kt = ann_ty menv k in
@@ -887,11 +906,6 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
-
 (* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
 let own_value_over ?(known = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
@@ -1030,8 +1044,9 @@ let enum_as_value (e : expr) =
 (* -- Any ----------------------------------------------------------------------------- *)
 
 (* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
+let any_use_text = "an Any value must be narrowed before "   (* (Unchecked says it of dynamic code) *)
 let any_use loc what =
-  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" what
+  error loc "%s%s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" any_use_text what
 
 let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 
@@ -1224,6 +1239,12 @@ let rec fresh (e : expr) =
   match e.e with
   | _ when (match e.ty with TIter _ | TGen _ | TDictView _ -> true | _ -> false) -> false   (* (it gives what another list holds) *)
   | ListLit xs -> flat || List.for_all fresh xs
+  (* (what struct's unpack() gives, a tuple made at the end of its reads: Struct_expand) *)
+  | Comp (b, r) when (match e.ty, List.rev b with
+      | (TTuple _ | TTupleOf _), { s = Assign (r', ({ e = TupleLit _ | Call (Builtin _, _, _); _ } as x)); _ } :: _ -> r' == r && Names.is_hidden r.vname && fresh x
+      | _ -> false) -> true
+  | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
+    Stdmods.is_std_module f.fmod && not (copied e.ty)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1239,7 +1260,10 @@ let rec fresh (e : expr) =
     List.for_all (fun (x : expr) -> (match x.ty with TInt | TFloat | TStr | TBool | TBytes -> true | t -> (equal_ty t e.ty && flat) || not (holds t))) xs
   | _ -> false
 (* ... or of a type that a hint gives (a typed module's result too): copied, as docs/differences.md says *)
-let hinted_value (e : expr) = hinted_place e || match e.e with
+let hinted_temps : (int, unit) Hashtbl.t = Hashtbl.create 16   (* the compiler's own names that hold one for a moment: an item of a loop, a part of an unpacking *)
+let rec hinted_value (e : expr) = hinted_place e || match e.e with
+  | Local v -> Hashtbl.mem hinted_temps v.vid
+  | Index (x, _) -> hinted_value x
   | Call (Func f, _, _) ->
     (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
   | Call (Method m, _, _) ->
@@ -1257,11 +1281,43 @@ let takes_anys (ps : param list) =
   List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
 let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
 
+(* Whether the program asks which object a value is, `x is y` or id(x), of values that may be tuples (once seen, so for
+   all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
+   object each time, which nothing else shows of a tuple of plain values *)
+let identity_asked = ref false
+let tuples_made = ref false
+let note_identity () =
+  if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
+    identity_asked := true;
+    if !tuples_made then Anys.imports_asked := true
+  end
+let rec may_be_tuple = function
+  | TAny | TTuple _ | TTupleOf _ -> true
+  | TOptional t | TMaybe t -> may_be_tuple t
+  | TUnion ts -> List.exists may_be_tuple ts
+  | _ -> false
+(* (not one that may hold a container, whose repr could lead back to the tuple) *)
+let rec plain_tuple = function
+  | TTuple ts -> List.for_all plain_tuple ts
+  | TTupleOf t | TOptional t -> plain_tuple t
+  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | _ -> false
+let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
+(* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
+   tuple there: `a is b`), and how many took it *)
+let one_box : (var * var * int ref) option ref = ref None
+let note_temp (v : var) (from : expr) =
+  (* (`_dyn_` ones are Dynamic's) *)
+  if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
+  match (e.e, !one_box) with
+  | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
+  | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
+    | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
@@ -1333,7 +1389,8 @@ let note_reach op (args : expr list) =
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "setattr" | "builtin:getattr" | "builtin:setattr"), _ -> note Everything
+      | ("getattr" | "builtin:getattr"), _ -> note Any_read
+      | ("setattr" | "builtin:setattr"), _ -> note Any_set
       | _ -> ())
   end
 
@@ -1437,6 +1494,11 @@ let rec deep_copied (t : ty) =
      | TUnion _ -> dyn_reads_as t
      | _ -> false
 
+(* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
+let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
+let any_test target =
+  Printf.sprintf "isinstance(x, %s)" (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
   let e = match target with
@@ -1500,7 +1562,7 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | Implicit.PRet i -> bind ("the result of " ^ Implicit.short i.fkey) i.binding (fun t -> i.binding <- Some t)
     | Implicit.PYield i -> bind ("what " ^ Implicit.short i.fkey ^ " yields") i.yields (fun t -> i.yields <- Some t)
     | Implicit.PPartial _ -> settle loc target e.ty; e
-    | Implicit.PFunc _ -> e)
+    | Implicit.PFunc _ -> (match e.ty with TVar m when m <> n -> ignore (Implicit.grouped n m) | _ -> ()); e)
   | TFunc (ps, r) when Implicit.is_placeholder e.ty -> (
     match e.ty with
     | TVar n -> (
@@ -1613,6 +1675,13 @@ let iterate_object (e : expr) : expr option =
     | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
     | None -> None)
   | _ -> None
+(* Whether the module's names without hints have types that are looked for: a dynamic module that is not all Anys *)
+let types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
+
+(* A `T | None` of dynamic code, whose operations are T's behind one test of None *)
+let but_none = function TOptional t | TUnion [ t; TNone ] -> Some t | _ -> None
+let may_be_none (e : expr) = types_looked_for () && but_none e.ty <> None
+
 (* A value of type `T | Any` (TMaybe), read as the `T | None` it is held as *)
 let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | _ -> false
 
@@ -1620,7 +1689,9 @@ let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | 
 let settle (use : none_use) (e : expr) =
   match e.e with
   | Widen ({ ty = TMaybe t; _ } as x) -> mk (NotNone ({ x with ty = or_none t }, use)) t e.loc
-  | _ -> e
+  | _ -> match but_none e.ty with
+    | Some t when may_be_none e -> mk (NotNone (e, use)) t e.loc
+    | _ -> e
 
 (* The scope being checked, for what expect_ty makes of a value there (settled_items) *)
 let scope : fscope option ref = ref None
@@ -1743,8 +1814,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     expect_ty loc ~target (Builtin_facts.call_ (AnyGet (TTupleOf TAny)) (TTupleOf TAny) loc [ e ] [ 0 ])
   | _ when e.ty = TAny && !any_checked && any_reads_as target -> Builtin_facts.call_ (AnyGet target) target loc [ e ] [ 0 ]
   | _ when e.ty = TAny ->
-    error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
-      (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+    error loc "%s: narrow it first (%s); Any never flows into a typed place unchecked" (any_place_text target) (any_test target)
   | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
     Option.get (!cdata_converted target e)
   | TOptional (TClass { chost = Some _; _ } as t), _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty t e.ty) && !cdata_converted t e <> None | _ -> false) ->
@@ -1789,6 +1859,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
          && List.for_all2 (fun t (x : expr) -> equal_ty t x.ty || (t = TFloat && x.ty = TInt)) ts xs ->
     (* (1, 2) where a tuple[float, float] is expected: each int converted *)
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
+  (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
+  | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
@@ -1847,6 +1919,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TTuple us -> (match e.e with
           | TupleLit xs -> List.length us = List.length xs && List.for_all2 (fun u (x : expr) -> equal_ty u x.ty || (u = TFloat && x.ty = TInt)) us xs
           | _ -> false)
+      | TTupleOf u -> (match e.ty with TTuple us -> List.for_all (equal_ty u) us | _ -> false)
       | _ -> false in
     match find 0 ts with
     | Some (k, m) ->
@@ -2155,4 +2228,5 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 
 let () =
   Implicit.equal_hook := equal_ty;
+  Implicit.joins_functions := mixed_now;
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

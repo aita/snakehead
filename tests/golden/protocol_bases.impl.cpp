@@ -76,7 +76,7 @@ SNK_SMALL void Text::flush()
 // L61: def read(self, n: int) -> str:
 SNK_SMALL str Loud::read(Int n)
 {
-    SNK_DEF("read", 61, str);  SNK_ROOTS(n);
+    SNK_DEF("read", 61, str);  SNK_ROOTS(this, n);
 
     py::print("read", n);  SNK_CHECK_GC(62);
     // L63: return super().read(n)

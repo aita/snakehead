@@ -28,24 +28,24 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
 {
     SNK_LIB_FRAME(std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>);
 
-    Any year_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any month_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any day_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any hour_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any minute_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any sec_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any micros_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any zulu_time = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_sign_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_hour_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_minute_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any year = py::dyn::unbound();  SNK_CHECK(55);
-    Any month = py::dyn::unbound();  SNK_CHECK(55);
-    Any day = py::dyn::unbound();  SNK_CHECK(55);
-    Any hour = py::dyn::unbound();  SNK_CHECK(55);
-    Any minute = py::dyn::unbound();  SNK_CHECK(55);
-    Any sec = py::dyn::unbound();  SNK_CHECK(55);
-    Any micros = py::dyn::unbound();  SNK_CHECK(55);
+    Any year_str = py::dyn::unbound();
+    Any month_str = py::dyn::unbound();
+    Any day_str = py::dyn::unbound();
+    Any hour_str = py::dyn::unbound();
+    Any minute_str = py::dyn::unbound();
+    Any sec_str = py::dyn::unbound();
+    Any micros_str = py::dyn::unbound();
+    Any zulu_time = py::dyn::unbound();
+    Any offset_sign_str = py::dyn::unbound();
+    Any offset_hour_str = py::dyn::unbound();
+    Any offset_minute_str = py::dyn::unbound();
+    Any year = py::dyn::unbound();
+    Any month = py::dyn::unbound();
+    Any day = py::dyn::unbound();
+    Any hour = py::dyn::unbound();
+    Any minute = py::dyn::unbound();
+    Any sec = py::dyn::unbound();
+    Any micros = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), match, year_str, month_str, day_str, hour_str, minute_str,
                     sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
                     offset_minute_str, year, month, day, hour, minute, sec, micros,
@@ -203,7 +203,7 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 {
     SNK_LIB_FRAME(Any);
 
-    Any sign = py::dyn::unbound();  SNK_CHECK(93);
+    Any sign = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), hour_str, minute_str, sign_str, sign, (str) tmp_2, (Int) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (std::variant<double, Int>) tmp_6, (str) tmp_7,
                     (Int) tmp_8, (Any) tmp_9, (std::variant<double, Int>) tmp_11);
@@ -255,11 +255,11 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 {
     SNK_LIB_FRAME(::snk::datetime::snk_h_type_time*);
 
-    Any hour_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any minute_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any sec_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any micros_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any micros = py::dyn::unbound();  SNK_CHECK(103);
+    Any hour_str = py::dyn::unbound();
+    Any minute_str = py::dyn::unbound();
+    Any sec_str = py::dyn::unbound();
+    Any micros_str = py::dyn::unbound();
+    Any micros = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
                     (tuple_of<Optional<str>>) groups_1, (std::tuple<Any, Any, Any, Any>) values_1,
                     (Int) value_1, (str) tmp_2, (str) tmp_5, (Int) tmp_6, (str) tmp_7, (Int) tmp_8);
@@ -329,12 +329,12 @@ Any match_to_number(::snk::re::Match<str>* match, Any parse_float)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1,
-            (::snk::re::Pattern<str>*) compile_2);
+    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1, (str) TIME_RE_STR_1,
+            (::snk::re::Pattern<str>*) compile_2, (str) TIME_RE_STR_2);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
-    _re::TYPE_CHECKING = py::stored_global<Any>(Any());
+    _re::TYPE_CHECKING = py::stored_global<Any>(py::dyn::unbound());
 
     _re::TYPE_CHECKING = py::stored_global<Any>(py::box(false));
     // L12: if TYPE_CHECKING:
@@ -345,6 +345,8 @@ void snk_h_top()
 
     _re::TIME_RE_STR_ = py::stored_global<str>(
             "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\\.([0-9]{1,6})[0-9]*)?");
+
+    _re::snk_h_set_ZuTIME_RE_STR = true;
 
     // L21: RE_NUMBER: re.Pattern[str] = re.compile(
     //          r"""
@@ -371,11 +373,15 @@ void snk_h_top()
             "\n0\n(?:\n    x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*   # hex\n    |\n    b[01](?:_?[01])*                 # bin\n    |\n    o[0-7](?:_?[0-7])*               # oct\n)\n|\n[+-]?(?:0|[1-9](?:_?[0-9])*)         # dec, integer part\n(?P<floatpart>\n    (?:\\.[0-9](?:_?[0-9])*)?         # optional fractional part\n    (?:[eE][+-]?[0-9](?:_?[0-9])*)?  # optional exponent part\n)\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_1); SNK_CHECK(21);
     _re::RE_NUMBER = py::stored_global<::snk::re::Pattern<str>*>(compile_1);  SNK_CHECK(21);
+
+    _re::snk_h_set_RE_NUMBER = true;
     // L40: RE_LOCALTIME: re.Pattern[str] = re.compile(_TIME_RE_STR)
+    str TIME_RE_STR_1 = _re::TIME_RE_STR_;  SNK_KEEP(TIME_RE_STR_1);
     ::snk::re::Pattern<str>* compile_2 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, _re::TIME_RE_STR_}, 0);  SNK_KEEP(compile_2); SNK_CHECK(40);
+            std::in_place_index<1>, TIME_RE_STR_1}, 0);  SNK_KEEP(compile_2); SNK_CHECK(40);
     _re::RE_LOCALTIME = py::stored_global<::snk::re::Pattern<str>*>(compile_2);  SNK_CHECK(40);
+    _re::snk_h_set_RE_LOCALTIME = true;
     // L41: RE_DATETIME: re.Pattern[str] = re.compile(
     //          rf"""
     //      ([0-9]{{4}})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27
@@ -387,15 +393,17 @@ void snk_h_top()
     //      """,
     //          flags=re.VERBOSE,
     //      )
+    str TIME_RE_STR_2 = _re::TIME_RE_STR_;  SNK_KEEP(TIME_RE_STR_2);
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             py::format(
             "\n([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27\n(?:\n    [Tt ]\n    ",
-            _re::TIME_RE_STR_,
+            TIME_RE_STR_2,
             "\n    (?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?  # optional time offset\n)?\n")},
             enum_value_(::snk::re::VERBOSE));  SNK_CHECK(41);
     _re::RE_DATETIME = py::stored_global<::snk::re::Pattern<str>*>(compile_3);  SNK_CHECK(41);
+    _re::snk_h_set_RE_DATETIME = true;
 }
 
 // The module's initialisation (../../stdlib/tomllib/_re.py's top): it runs once, at the first

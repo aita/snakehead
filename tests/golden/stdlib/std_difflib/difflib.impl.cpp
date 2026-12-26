@@ -98,16 +98,16 @@ SNK_SMALL Int Match::snk_u_ZuZulen_Zu()
 }
 
 // L65: def __getitem__(self, i):
-SNK_SMALL Any Match::snk_u_ZuZugetitem_Zu(Any i)
+Any Match::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, i);
 
     // L66: return (self.a, self.b, self.size)[i]
-    Any tmp_1 =
-            py::dyn::getitem(
+    Any part_sliced =
             py::box(std::tuple<Any, Any, Any>{py::box(this->a), py::box(this->b),
-            py::box(this->size)}), i);  SNK_CHECK(66);
-    return tmp_1;
+            py::box(this->size)});
+    Any part_sliced_result = py::dyn::getitem(part_sliced, i);  SNK_CHECK(66);
+    return part_sliced_result;
 }
 
 // L68: def __eq__(self, other):
@@ -198,55 +198,55 @@ bool SequenceMatcher_get_grouped_opcodes::body_1(Any& out)
             //           yield group
             //           group = []
             //           i1, j1 = max(i1, i2-n), max(j1, j2-n)
-            tmp_27 = py::dyn::eq(tag, py::box(str("equal")));
+            tmp_19 = py::dyn::eq(tag, py::box(str("equal")));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            and_1 = tmp_27;
+            and_1 = tmp_19;
             if (and_1) {
-                tmp_28 = py::dyn::sub(i2, i1);
+                tmp_20 = py::dyn::sub(i2, i1);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_29 = py::dyn::gt(tmp_28, nn);
+                tmp_21 = py::dyn::gt(tmp_20, nn);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                and_1 = tmp_29;
+                and_1 = tmp_21;
             }
             if (and_1) {
                 // L632: group.append((tag, i1, min(i2, i1+n), j1, min(j2, j1+n)))
-                tmp_30 = py::dyn::method_there(site_append_1, group);
+                tmp_22 = py::dyn::method_there(site_append_1, group);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_31 = py::dyn::add(i1, py::box(n));
+                tmp_23 = py::dyn::add(i1, py::box(n));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_32 = py::dyn::lesser(i2, tmp_31);
+                tmp_24 = py::dyn::lesser(i2, tmp_23);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_33 = py::dyn::add(j1, py::box(n));
+                tmp_25 = py::dyn::add(j1, py::box(n));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_34 = py::dyn::lesser(j2, tmp_33);
+                tmp_26 = py::dyn::lesser(j2, tmp_25);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                py::dyn::callmethod(site_append_2, tmp_30,
+                py::dyn::callmethod(site_append_2, tmp_22,
                         {
-                        py::box(std::tuple<Any, Any, Any, Any, Any>{tag, i1, tmp_32, j1, tmp_34})});
+                        py::box(std::tuple<Any, Any, Any, Any, Any>{tag, i1, tmp_24, j1, tmp_26})});
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -262,27 +262,27 @@ bool SequenceMatcher_get_grouped_opcodes::body_1(Any& out)
                 }
                 group = py::box(list<Any>());
                 // L635: i1, j1 = max(i1, i2-n), max(j1, j2-n)
-                tmp_35 = py::dyn::sub(i2, py::box(n));
+                tmp_27 = py::dyn::sub(i2, py::box(n));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_36 = py::dyn::greater(i1, tmp_35);
+                tmp_28 = py::dyn::greater(i1, tmp_27);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_37 = py::dyn::sub(j2, py::box(n));
+                tmp_29 = py::dyn::sub(j2, py::box(n));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_38 = py::dyn::greater(j1, tmp_37);
+                tmp_30 = py::dyn::greater(j1, tmp_29);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                values_4 = std::pair<Any, Any>{tmp_36, tmp_38};
+                values_4 = std::pair<Any, Any>{tmp_28, tmp_30};
                 i1 = values_4.first;
                 j1 = values_4.second;
             }
@@ -311,214 +311,22 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        codes = tmp_1;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_2;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i1 = tmp_3;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i2 = tmp_4;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j1 = tmp_5;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j2 = tmp_6;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        nn = tmp_7;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        group = tmp_8;
+        codes = py::dyn::unbound();
+        tag = py::dyn::unbound();
+        i1 = py::dyn::unbound();
+        i2 = py::dyn::unbound();
+        j1 = py::dyn::unbound();
+        j2 = py::dyn::unbound();
+        nn = py::dyn::unbound();
+        group = py::dyn::unbound();
 
         // L615: codes = self._opcodes()
         _opcodes_1 = self->_opcodes();  SNK_LEAVE_PASS();
         codes = _opcodes_1;
         // L616: if not codes:
         //           codes = [("equal", 0, 1, 0, 1)]
-        tmp_9 = py::dyn::truth(codes);  SNK_LEAVE_PASS();
-        if (!tmp_9) {
+        tmp_1 = py::dyn::truth(codes);  SNK_LEAVE_PASS();
+        if (!tmp_1) {
             codes =
                     py::box(
                     list<Any>{
@@ -528,16 +336,16 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
         // L619: if codes[0][0] == 'equal':
         //           tag, i1, i2, j1, j2 = codes[0]
         //           codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
-        tmp_10 = py::dyn::getitem(codes, py::box(Int(0)));  SNK_LEAVE_PASS();
-        tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_LEAVE_PASS();
-        tmp_12 = py::dyn::eq(tmp_11, py::box(str("equal")));  SNK_LEAVE_PASS();
-        if (tmp_12) {
+        tmp_2 = py::dyn::getitem(codes, py::box(Int(0)));  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::getitem(tmp_2, py::box(Int(0)));  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::eq(tmp_3, py::box(str("equal")));  SNK_LEAVE_PASS();
+        if (tmp_4) {
             // L620: tag, i1, i2, j1, j2 = codes[0]
-            tmp_13 = py::dyn::getitem(codes, py::box(Int(0)));  SNK_LEAVE_PASS();
+            tmp_5 = py::dyn::getitem(codes, py::box(Int(0)));  SNK_LEAVE_PASS();
             values_1 =
                     [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any>{
                     py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2),
-                    py::dyn::item(t, 3), py::dyn::item(t, 4)}; }(py::dyn::unpacked(tmp_13, 5));
+                    py::dyn::item(t, 3), py::dyn::item(t, 4)}; }(py::dyn::unpacked(tmp_5, 5));
                     SNK_LEAVE_PASS();
             tag = std::get<0>(values_1);
             i1 = std::get<1>(values_1);
@@ -545,26 +353,26 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
             j1 = std::get<3>(values_1);
             j2 = std::get<4>(values_1);
             // L621: codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
-            tmp_14 = py::dyn::sub(i2, py::box(n));  SNK_LEAVE_PASS();
-            tmp_15 = py::dyn::greater(i1, tmp_14);  SNK_LEAVE_PASS();
-            tmp_16 = py::dyn::sub(j2, py::box(n));  SNK_LEAVE_PASS();
-            tmp_17 = py::dyn::greater(j1, tmp_16);  SNK_LEAVE_PASS();
-            snk_u = py::box(std::tuple<Any, Any, Any, Any, Any>{tag, tmp_15, i2, tmp_17, j2});
+            tmp_6 = py::dyn::sub(i2, py::box(n));  SNK_LEAVE_PASS();
+            tmp_7 = py::dyn::greater(i1, tmp_6);  SNK_LEAVE_PASS();
+            tmp_8 = py::dyn::sub(j2, py::box(n));  SNK_LEAVE_PASS();
+            tmp_9 = py::dyn::greater(j1, tmp_8);  SNK_LEAVE_PASS();
+            snk_u = py::box(std::tuple<Any, Any, Any, Any, Any>{tag, tmp_7, i2, tmp_9, j2});
             py::dyn::setitem(codes, py::box(Int(0)), snk_u);  SNK_LEAVE_PASS();
         }
         // L622: if codes[-1][0] == 'equal':
         //           tag, i1, i2, j1, j2 = codes[-1]
         //           codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
-        tmp_18 = py::dyn::getitem(codes, py::box(Int(-1)));  SNK_LEAVE_PASS();
-        tmp_19 = py::dyn::getitem(tmp_18, py::box(Int(0)));  SNK_LEAVE_PASS();
-        tmp_20 = py::dyn::eq(tmp_19, py::box(str("equal")));  SNK_LEAVE_PASS();
-        if (tmp_20) {
+        tmp_10 = py::dyn::getitem(codes, py::box(Int(-1)));  SNK_LEAVE_PASS();
+        tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_LEAVE_PASS();
+        tmp_12 = py::dyn::eq(tmp_11, py::box(str("equal")));  SNK_LEAVE_PASS();
+        if (tmp_12) {
             // L623: tag, i1, i2, j1, j2 = codes[-1]
-            tmp_21 = py::dyn::getitem(codes, py::box(Int(-1)));  SNK_LEAVE_PASS();
+            tmp_13 = py::dyn::getitem(codes, py::box(Int(-1)));  SNK_LEAVE_PASS();
             values_2 =
                     [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any>{
                     py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2),
-                    py::dyn::item(t, 3), py::dyn::item(t, 4)}; }(py::dyn::unpacked(tmp_21, 5));
+                    py::dyn::item(t, 3), py::dyn::item(t, 4)}; }(py::dyn::unpacked(tmp_13, 5));
                     SNK_LEAVE_PASS();
             tag = std::get<0>(values_2);
             i1 = std::get<1>(values_2);
@@ -572,19 +380,19 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
             j1 = std::get<3>(values_2);
             j2 = std::get<4>(values_2);
             // L624: codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
-            tmp_22 = py::dyn::add(i1, py::box(n));  SNK_LEAVE_PASS();
-            tmp_23 = py::dyn::lesser(i2, tmp_22);  SNK_LEAVE_PASS();
-            tmp_24 = py::dyn::add(j1, py::box(n));  SNK_LEAVE_PASS();
-            tmp_25 = py::dyn::lesser(j2, tmp_24);  SNK_LEAVE_PASS();
-            snk_u_1 = py::box(std::tuple<Any, Any, Any, Any, Any>{tag, i1, tmp_23, j1, tmp_25});
+            tmp_14 = py::dyn::add(i1, py::box(n));  SNK_LEAVE_PASS();
+            tmp_15 = py::dyn::lesser(i2, tmp_14);  SNK_LEAVE_PASS();
+            tmp_16 = py::dyn::add(j1, py::box(n));  SNK_LEAVE_PASS();
+            tmp_17 = py::dyn::lesser(j2, tmp_16);  SNK_LEAVE_PASS();
+            snk_u_1 = py::box(std::tuple<Any, Any, Any, Any, Any>{tag, i1, tmp_15, j1, tmp_17});
             py::dyn::setitem(codes, py::box(Int(-1)), snk_u_1);  SNK_LEAVE_PASS();
         }
 
         nn = py::box(n + n);
         group = py::box(list<Any>());
         // L628: for tag, i1, i2, j1, j2 in codes:
-        tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {codes}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_26;
+        tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {codes}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_18;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -593,16 +401,16 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
                 SNK_LEAVE_PASS();
         // L637: if group and not (len(group)==1 and group[0][0] == 'equal'):
         //           yield group
-        tmp_39 = py::dyn::truth(group);  SNK_LEAVE_PASS();
-        and_3 = tmp_39;
+        tmp_31 = py::dyn::truth(group);  SNK_LEAVE_PASS();
+        and_3 = tmp_31;
         if (and_3) {
-            tmp_40 = py::dyn::len(group);  SNK_LEAVE_PASS();
-            and_2 = tmp_40 == 1;
+            tmp_32 = py::dyn::len(group);  SNK_LEAVE_PASS();
+            and_2 = tmp_32 == 1;
             if (and_2) {
-                tmp_41 = py::dyn::getitem(group, py::box(Int(0)));  SNK_LEAVE_PASS();
-                tmp_42 = py::dyn::getitem(tmp_41, py::box(Int(0)));  SNK_LEAVE_PASS();
-                tmp_43 = py::dyn::eq(tmp_42, py::box(str("equal")));  SNK_LEAVE_PASS();
-                and_2 = tmp_43;
+                tmp_33 = py::dyn::getitem(group, py::box(Int(0)));  SNK_LEAVE_PASS();
+                tmp_34 = py::dyn::getitem(tmp_33, py::box(Int(0)));  SNK_LEAVE_PASS();
+                tmp_35 = py::dyn::eq(tmp_34, py::box(str("equal")));  SNK_LEAVE_PASS();
+                and_2 = tmp_35;
             }
             and_3 = !and_2;
         }
@@ -669,23 +477,23 @@ bool unified_diff::body_1(str& out)
             //            todate = '\t{}'.format(tofiledate) if tofiledate else ''
             //            yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
             //            yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-            tmp_15 = py::dyn::truth(started);
+            tmp_1 = py::dyn::truth(started);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (!tmp_15) {
+            if (!tmp_1) {
                 started = py::box(true);
                 fromdate = py::box(py::len(fromfiledate) != 0 ? py::format("\t", fromfiledate)
                         : "");
                 todate = py::box(py::len(tofiledate) != 0 ? py::format("\t", tofiledate) : "");
                 // L1185: yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
+                tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = py::format("--- ", fromfile, tmp_16, lineterm);
+                out = py::format("--- ", fromfile, tmp_2, lineterm);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -694,12 +502,12 @@ bool unified_diff::body_1(str& out)
                     return false;
                 }
                 // L1186: yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-                tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
+                tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = py::format("+++ ", tofile, tmp_17, lineterm);
+                out = py::format("+++ ", tofile, tmp_3, lineterm);
                 tstate_1 = 2;
                 return true;
             case 2:;
@@ -710,65 +518,65 @@ bool unified_diff::body_1(str& out)
             }
 
             // L1188: first, last = group[0], group[-1]
-            tmp_18 = py::dyn::getitem(group, py::box(Int(0)));
+            tmp_4 = py::dyn::getitem(group, py::box(Int(0)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_19 = py::dyn::getitem(group, py::box(Int(-1)));
+            tmp_5 = py::dyn::getitem(group, py::box(Int(-1)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            values_1 = std::pair<Any, Any>{tmp_18, tmp_19};
+            values_1 = std::pair<Any, Any>{tmp_4, tmp_5};
             first = values_1.first;
             last = values_1.second;
             // L1189: file1_range = _format_range_unified(first[1], last[2])
-            tmp_20 = py::dyn::getitem(first, py::box(Int(1)));
+            tmp_6 = py::dyn::getitem(first, py::box(Int(1)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_21 = py::dyn::getitem(last, py::box(Int(2)));
+            tmp_7 = py::dyn::getitem(last, py::box(Int(2)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_unified_1 = difflib::_format_range_unified(tmp_20, tmp_21);
+            _format_range_unified_1 = difflib::_format_range_unified(tmp_6, tmp_7);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file1_range = _format_range_unified_1;
             // L1190: file2_range = _format_range_unified(first[3], last[4])
-            tmp_22 = py::dyn::getitem(first, py::box(Int(3)));
+            tmp_8 = py::dyn::getitem(first, py::box(Int(3)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_23 = py::dyn::getitem(last, py::box(Int(4)));
+            tmp_9 = py::dyn::getitem(last, py::box(Int(4)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_unified_2 = difflib::_format_range_unified(tmp_22, tmp_23);
+            _format_range_unified_2 = difflib::_format_range_unified(tmp_8, tmp_9);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file2_range = _format_range_unified_2;
             // L1191: yield '@@ -{} +{} @@{}'.format(file1_range, file2_range, lineterm)
-            tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
+            tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_25 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
+            tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = py::format("@@ -", tmp_24, " +", tmp_25, " @@", lineterm);
+            out = py::format("@@ -", tmp_10, " +", tmp_11, " @@", lineterm);
             tstate_1 = 3;
             return true;
         case 3:;
@@ -778,12 +586,12 @@ bool unified_diff::body_1(str& out)
             }
 
             // L1193: for tag, i1, i2, j1, j2 in group:
-            tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
+            tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            generator_1 = tmp_26;
+            generator_1 = tmp_12;
         case 4:;
             if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 4;
@@ -838,24 +646,24 @@ bool unified_diff::body_2(str& out)
             //            for line in a[i1:i2]:
             //                yield ' ' + line
             //            continue
-            tmp_27 = py::dyn::eq(tag, py::box(str("equal")));
+            tmp_13 = py::dyn::eq(tag, py::box(str("equal")));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_27) {
+            if (tmp_13) {
                 // L1195: for line in a[i1:i2]:
-                tmp_28 = py::dyn::getslice(a, i1, i2, Any());
+                tmp_14 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_29 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_28}));
+                tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_14}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_2 = tmp_29;
+                generator_2 = tmp_15;
             case 1:;
                 if (py::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
@@ -870,30 +678,30 @@ bool unified_diff::body_2(str& out)
             // L1198: if tag in {'replace', 'delete'}:
             //            for line in a[i1:i2]:
             //                yield '-' + line
-            tmp_32 = py::dyn::run(py::dyn::Op(49), "set_of",
+            tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
                     {py::box(str("replace")), py::box(str("delete"))});
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_33 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_32}));
+            tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_18}));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_33) {
+            if (tmp_19) {
                 // L1199: for line in a[i1:i2]:
-                tmp_34 = py::dyn::getslice(a, i1, i2, Any());
+                tmp_20 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_35 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_34}));
+                tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_20}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_3 = tmp_35;
+                generator_3 = tmp_21;
             case 2:;
                 if (py::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_2 = 2;
@@ -907,30 +715,30 @@ bool unified_diff::body_2(str& out)
             // L1201: if tag in {'replace', 'insert'}:
             //            for line in b[j1:j2]:
             //                yield '+' + line
-            tmp_38 = py::dyn::run(py::dyn::Op(49), "set_of",
+            tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of",
                     {py::box(str("replace")), py::box(str("insert"))});
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_39 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_38}));
+            tmp_25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_24}));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_39) {
+            if (tmp_25) {
                 // L1202: for line in b[j1:j2]:
-                tmp_40 = py::dyn::getslice(b, j1, j2, Any());
+                tmp_26 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_41 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_40}));
+                tmp_27 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_26}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_4 = tmp_41;
+                generator_4 = tmp_27;
             case 3:;
                 if (py::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_2 = 3;
@@ -959,17 +767,17 @@ bool unified_diff::body_3(str& out)
         while (generator_2->next(_dyn_line_1195_16)) {
             line = _dyn_line_1195_16;
             // L1196: yield ' ' + line
-            tmp_30 = py::dyn::add(py::box(str(" ")), line);
+            tmp_16 = py::dyn::add(py::box(str(" ")), line);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_31 = py::dyn::to_str(tmp_30);
+            tmp_17 = py::dyn::to_str(tmp_16);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            out = tmp_31;
+            out = tmp_17;
             tstate_3 = 1;
             return true;
         case 1:;
@@ -995,17 +803,17 @@ bool unified_diff::body_4(str& out)
         while (generator_3->next(_dyn_line_1199_16)) {
             line = _dyn_line_1199_16;
             // L1200: yield '-' + line
-            tmp_36 = py::dyn::add(py::box(str("-")), line);
+            tmp_22 = py::dyn::add(py::box(str("-")), line);
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            tmp_37 = py::dyn::to_str(tmp_36);
+            tmp_23 = py::dyn::to_str(tmp_22);
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            out = tmp_37;
+            out = tmp_23;
             tstate_4 = 1;
             return true;
         case 1:;
@@ -1031,17 +839,17 @@ bool unified_diff::body_5(str& out)
         while (generator_4->next(_dyn_line_1202_16)) {
             line = _dyn_line_1202_16;
             // L1203: yield '+' + line
-            tmp_42 = py::dyn::add(py::box(str("+")), line);
+            tmp_28 = py::dyn::add(py::box(str("+")), line);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_43 = py::dyn::to_str(tmp_42);
+            tmp_29 = py::dyn::to_str(tmp_28);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_43;
+            out = tmp_29;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -1068,566 +876,20 @@ bool unified_diff::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        started = tmp_1;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        group = tmp_2;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromdate = tmp_3;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        todate = tmp_4;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        first = tmp_5;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        last = tmp_6;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        file1_range = tmp_7;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        file2_range = tmp_8;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_9;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_10 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i1 = tmp_10;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_11 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i2 = tmp_11;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_12 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j1 = tmp_12;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_13 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j2 = tmp_13;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_14 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line = tmp_14;
+        started = py::dyn::unbound();
+        group = py::dyn::unbound();
+        fromdate = py::dyn::unbound();
+        todate = py::dyn::unbound();
+        first = py::dyn::unbound();
+        last = py::dyn::unbound();
+        file1_range = py::dyn::unbound();
+        file2_range = py::dyn::unbound();
+        tag = py::dyn::unbound();
+        i1 = py::dyn::unbound();
+        i2 = py::dyn::unbound();
+        j1 = py::dyn::unbound();
+        j2 = py::dyn::unbound();
+        line = py::dyn::unbound();
 
         difflib::_check_types(a, b, tuple_of<Any>{py::box(fromfile), py::box(tofile),
                 py::box(fromfiledate), py::box(tofiledate), py::box(lineterm)});  SNK_LEAVE_PASS();
@@ -1703,23 +965,23 @@ bool context_diff::body_1(str& out)
             //            todate = '\t{}'.format(tofiledate) if tofiledate else ''
             //            yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
             //            yield '--- {}{}{}'.format(tofile, todate, lineterm)
-            tmp_19 = py::dyn::truth(started);
+            tmp_2 = py::dyn::truth(started);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (!tmp_19) {
+            if (!tmp_2) {
                 started = py::box(true);
                 fromdate = py::box(py::len(fromfiledate) != 0 ? py::format("\t", fromfiledate)
                         : "");
                 todate = py::box(py::len(tofiledate) != 0 ? py::format("\t", tofiledate) : "");
                 // L1274: yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
+                tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = py::format("*** ", fromfile, tmp_20, lineterm);
+                out = py::format("*** ", fromfile, tmp_3, lineterm);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -1728,12 +990,12 @@ bool context_diff::body_1(str& out)
                     return false;
                 }
                 // L1275: yield '--- {}{}{}'.format(tofile, todate, lineterm)
-                tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
+                tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = py::format("--- ", tofile, tmp_21, lineterm);
+                out = py::format("--- ", tofile, tmp_4, lineterm);
                 tstate_1 = 2;
                 return true;
             case 2:;
@@ -1744,17 +1006,17 @@ bool context_diff::body_1(str& out)
             }
 
             // L1277: first, last = group[0], group[-1]
-            tmp_22 = py::dyn::getitem(group, py::box(Int(0)));
+            tmp_5 = py::dyn::getitem(group, py::box(Int(0)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_23 = py::dyn::getitem(group, py::box(Int(-1)));
+            tmp_6 = py::dyn::getitem(group, py::box(Int(-1)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            values_1 = std::pair<Any, Any>{tmp_22, tmp_23};
+            values_1 = std::pair<Any, Any>{tmp_5, tmp_6};
             first = values_1.first;
             last = values_1.second;
             // L1278: yield '***************' + lineterm
@@ -1768,29 +1030,29 @@ bool context_diff::body_1(str& out)
             }
 
             // L1280: file1_range = _format_range_context(first[1], last[2])
-            tmp_24 = py::dyn::getitem(first, py::box(Int(1)));
+            tmp_7 = py::dyn::getitem(first, py::box(Int(1)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_25 = py::dyn::getitem(last, py::box(Int(2)));
+            tmp_8 = py::dyn::getitem(last, py::box(Int(2)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_context_1 = difflib::_format_range_context(tmp_24, tmp_25);
+            _format_range_context_1 = difflib::_format_range_context(tmp_7, tmp_8);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file1_range = _format_range_context_1;
             // L1281: yield '*** {} ****{}'.format(file1_range, lineterm)
-            tmp_26 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
+            tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = py::format("*** ", tmp_26, " ****", lineterm);
+            out = py::format("*** ", tmp_9, " ****", lineterm);
             tstate_1 = 4;
             return true;
         case 4:;
@@ -1809,11 +1071,11 @@ bool context_diff::body_1(str& out)
             snk_h_part_running_1283_11 = false;
 
             SNK_TRY {
-                Iterator<Any>* tmp_27 = py::dyn::iterate(
+                Iterator<Any>* tmp_10 = py::dyn::iterate(
                         py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised())
                     return;
-                Iterator<Any>* generator_1 = tmp_27;
+                Iterator<Any>* generator_1 = tmp_10;
                 while (generator_1->next(snk_h_item1283_48_1283_11)) {
                     snk_h_part_running_1283_11 = true;
 
@@ -1833,15 +1095,15 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_of",
+                        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "set_of",
                                 {py::box(str("replace")), py::box(str("delete"))});
                         if (py::raised())
                             return;
-                        bool tmp_29 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1283_11, tmp_28}));
+                        bool tmp_12 = py::dyn::as_bool(
+                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1283_11, tmp_11}));
                         if (py::raised())
                             return;
-                        if (tmp_29) {
+                        if (tmp_12) {
                             snk_h_comp_1283_11 = true;
 
                             break;
@@ -1867,12 +1129,12 @@ bool context_diff::body_1(str& out)
 
             if (snk_h_comp_1283_11) {
                 // L1284: for tag, i1, i2, _, _ in group:
-                tmp_30 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
+                tmp_13 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_2 = tmp_30;
+                generator_2 = tmp_13;
             case 5:;
                 if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                     tstate_1 = 5;
@@ -1885,29 +1147,29 @@ bool context_diff::body_1(str& out)
             }
 
             // L1289: file2_range = _format_range_context(first[3], last[4])
-            tmp_37 = py::dyn::getitem(first, py::box(Int(3)));
+            tmp_20 = py::dyn::getitem(first, py::box(Int(3)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_38 = py::dyn::getitem(last, py::box(Int(4)));
+            tmp_21 = py::dyn::getitem(last, py::box(Int(4)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_context_2 = difflib::_format_range_context(tmp_37, tmp_38);
+            _format_range_context_2 = difflib::_format_range_context(tmp_20, tmp_21);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file2_range = _format_range_context_2;
             // L1290: yield '--- {} ----{}'.format(file2_range, lineterm)
-            tmp_39 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
+            tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = py::format("--- ", tmp_39, " ----", lineterm);
+            out = py::format("--- ", tmp_22, " ----", lineterm);
             tstate_1 = 6;
             return true;
         case 6:;
@@ -1926,11 +1188,11 @@ bool context_diff::body_1(str& out)
             snk_h_part_running_1292_11 = false;
 
             SNK_TRY {
-                Iterator<Any>* tmp_40 = py::dyn::iterate(
+                Iterator<Any>* tmp_23 = py::dyn::iterate(
                         py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised())
                     return;
-                Iterator<Any>* generator_4 = tmp_40;
+                Iterator<Any>* generator_4 = tmp_23;
                 while (generator_4->next(snk_h_item1292_48_1292_11)) {
                     snk_h_part_running_1292_11 = true;
 
@@ -1950,15 +1212,15 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        Any tmp_41 = py::dyn::run(py::dyn::Op(49), "set_of",
+                        Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of",
                                 {py::box(str("replace")), py::box(str("insert"))});
                         if (py::raised())
                             return;
-                        bool tmp_42 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1292_11, tmp_41}));
+                        bool tmp_25 = py::dyn::as_bool(
+                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1292_11, tmp_24}));
                         if (py::raised())
                             return;
-                        if (tmp_42) {
+                        if (tmp_25) {
                             snk_h_comp_1292_11 = true;
 
                             break;
@@ -1984,12 +1246,12 @@ bool context_diff::body_1(str& out)
 
             if (snk_h_comp_1292_11) {
                 // L1293: for tag, _, _, j1, j2 in group:
-                tmp_43 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
+                tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_5 = tmp_43;
+                generator_5 = tmp_26;
             case 7:;
                 if (py::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_1 = 7;
@@ -2039,24 +1301,24 @@ bool context_diff::body_2(str& out)
             // L1285: if tag != 'insert':
             //            for line in a[i1:i2]:
             //                yield prefix[tag] + line
-            tmp_31 = py::dyn::ne(tag, py::box(str("insert")));
+            tmp_14 = py::dyn::ne(tag, py::box(str("insert")));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_31) {
+            if (tmp_14) {
                 // L1286: for line in a[i1:i2]:
-                tmp_32 = py::dyn::getslice(a, i1, i2, Any());
+                tmp_15 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_33 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_32}));
+                tmp_16 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_15}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_3 = tmp_33;
+                generator_3 = tmp_16;
             case 1:;
                 if (py::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
@@ -2085,22 +1347,22 @@ bool context_diff::body_3(str& out)
         while (generator_3->next(_dyn_line_1286_20)) {
             line = _dyn_line_1286_20;
             // L1287: yield prefix[tag] + line
-            tmp_34 = py::dyn::getitem(prefix, tag);
+            tmp_17 = py::dyn::getitem(prefix, tag);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_35 = py::dyn::add(tmp_34, line);
+            tmp_18 = py::dyn::add(tmp_17, line);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_36 = py::dyn::to_str(tmp_35);
+            tmp_19 = py::dyn::to_str(tmp_18);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            out = tmp_36;
+            out = tmp_19;
             tstate_3 = 1;
             return true;
         case 1:;
@@ -2147,24 +1409,24 @@ bool context_diff::body_4(str& out)
             // L1294: if tag != 'delete':
             //            for line in b[j1:j2]:
             //                yield prefix[tag] + line
-            tmp_44 = py::dyn::ne(tag, py::box(str("delete")));
+            tmp_27 = py::dyn::ne(tag, py::box(str("delete")));
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            if (tmp_44) {
+            if (tmp_27) {
                 // L1295: for line in b[j1:j2]:
-                tmp_45 = py::dyn::getslice(b, j1, j2, Any());
+                tmp_28 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                tmp_46 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_45}));
+                tmp_29 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_28}));
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                generator_6 = tmp_46;
+                generator_6 = tmp_29;
             case 1:;
                 if (py::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_4 = 1;
@@ -2193,22 +1455,22 @@ bool context_diff::body_5(str& out)
         while (generator_6->next(_dyn_line_1295_20)) {
             line = _dyn_line_1295_20;
             // L1296: yield prefix[tag] + line
-            tmp_47 = py::dyn::getitem(prefix, tag);
+            tmp_30 = py::dyn::getitem(prefix, tag);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_48 = py::dyn::add(tmp_47, line);
+            tmp_31 = py::dyn::add(tmp_30, line);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_49 = py::dyn::to_str(tmp_48);
+            tmp_32 = py::dyn::to_str(tmp_31);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_49;
+            out = tmp_32;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -2235,745 +1497,31 @@ bool context_diff::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        prefix = tmp_1;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        started = tmp_2;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        group = tmp_3;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromdate = tmp_4;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        todate = tmp_5;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        first = tmp_6;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        last = tmp_7;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        file1_range = tmp_8;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_9;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_10 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i1 = tmp_10;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_11 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i2 = tmp_11;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_12 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        _ = tmp_12;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_13 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        _ = tmp_13;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_14 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line = tmp_14;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_15 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        file2_range = tmp_15;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_16 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j1 = tmp_16;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_17 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j2 = tmp_17;
+        prefix = py::dyn::unbound();
+        started = py::dyn::unbound();
+        group = py::dyn::unbound();
+        fromdate = py::dyn::unbound();
+        todate = py::dyn::unbound();
+        first = py::dyn::unbound();
+        last = py::dyn::unbound();
+        file1_range = py::dyn::unbound();
+        tag = py::dyn::unbound();
+        i1 = py::dyn::unbound();
+        i2 = py::dyn::unbound();
+        _ = py::dyn::unbound();
+        _ = py::dyn::unbound();
+        line = py::dyn::unbound();
+        file2_range = py::dyn::unbound();
+        j1 = py::dyn::unbound();
+        j2 = py::dyn::unbound();
 
         difflib::_check_types(a, b, tuple_of<Any>{py::box(fromfile), py::box(tofile),
                 py::box(fromfiledate), py::box(tofiledate), py::box(lineterm)});  SNK_LEAVE_PASS();
         // L1267: prefix = dict(insert='+ ', delete='- ', replace='! ', equal='  ')
-        tmp_18 = py::dyn::run(py::dyn::Op(49), "dict/insert,delete,replace,equal",
+        tmp_1 = py::dyn::run(py::dyn::Op(49), "dict/insert,delete,replace,equal",
                 {py::box(str("+ ")), py::box(str("- ")), py::box(str("! ")), py::box(str("  "))});
                 SNK_LEAVE_PASS();
-        prefix = tmp_18;
+        prefix = tmp_1;
         started = py::box(false);
         // L1269: for group in SequenceMatcher(None,a,b).get_grouped_opcodes(n):
         sequencematcher_1 = py::init_rooted(py::make<SequenceMatcher>(), Any(), a, b, true);
@@ -3025,8 +1573,7 @@ Any decode_closure_0::operator()(Any s)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
-    Any msg = py::dyn::unbound();  SNK_CHECK(1334);
-            SNK_ROOTS_IN(py::ctx(), s, msg, (str) tmp_3, (str) tmp_4);
+    Any msg = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), s, msg, (str) tmp_3, (str) tmp_4);
     // L1334: if not isinstance(s, (bytes, bytearray)):
     //            msg = ('all arguments must be bytes, not %s (%r)' %
     //                   (type(s).__name__, s))
@@ -3081,17 +1628,17 @@ bool diff_bytes::body_1(bytes& out)
         while (generator_3->next(_dyn_line_1343_4)) {
             line = _dyn_line_1343_4;
             // L1344: yield line.encode('latin-1')
-            tmp_7 = py::dyn::callmethod(site_encode_1, line, {py::box(str("latin-1"))});
+            tmp_5 = py::dyn::callmethod(site_encode_1, line, {py::box(str("latin-1"))});
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_8 = py::dyn::to_bytes(tmp_7);
+            tmp_6 = py::dyn::to_bytes(tmp_5);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_8;
+            out = tmp_6;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -3118,33 +1665,13 @@ bool diff_bytes::snk_h_step(bytes& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1324: r"""
-        //        Compare `a` and `b`, two sequences of lines represented as bytes rather
-        //        than str. This is a wrapper for `dfunc`, which is typically either
-        //        unified_diff() or context_diff(). Inputs are losslessly converted to
-        //        strings so that `dfunc` only has to worry about strings, and encoded
-        //        back to bytes on return. This is necessary to compare files with
-        //        unknown or inconsistent encoding. All other inputs (except `n`) must be
-        //        bytes rather than str.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lines = tmp_1;
-        // L1324: r"""
-        //        Compare `a` and `b`, two sequences of lines represented as bytes rather
-        //        than str. This is a wrapper for `dfunc`, which is typically either
-        //        unified_diff() or context_diff(). Inputs are losslessly converted to
-        //        strings so that `dfunc` only has to worry about strings, and encoded
-        //        back to bytes on return. This is necessary to compare files with
-        //        unknown or inconsistent encoding. All other inputs (except `n`) must be
-        //        bytes rather than str.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line = tmp_2;
+        lines = py::dyn::unbound();
+        line = py::dyn::unbound();
         decode = decode_closure_0{};
         snk_h_comp_1339_8 = list<Any>();
         // L1339: [decode(x) for x in a]
-        tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {a}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_3;
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {a}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_1;
         while (generator_1->next(snk_h_v_x_1339_8)) {
             // L1339: [decode(x) for x in a]
             result_1 = decode(snk_h_v_x_1339_8);  SNK_LEAVE_PASS();
@@ -3154,8 +1681,8 @@ bool diff_bytes::snk_h_step(bytes& out)
         a = py::box(snk_h_comp_1339_8);
         snk_h_comp_1340_8 = list<Any>();
         // L1340: [decode(x) for x in b]
-        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));  SNK_LEAVE_PASS();
-        generator_2 = tmp_4;
+        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));  SNK_LEAVE_PASS();
+        generator_2 = tmp_2;
         while (generator_2->next(snk_h_v_x_1340_8)) {
             // L1340: [decode(x) for x in b]
             result_2 = decode(snk_h_v_x_1340_8);  SNK_LEAVE_PASS();
@@ -3172,13 +1699,13 @@ bool diff_bytes::snk_h_step(bytes& out)
         result_6 = decode(py::box(tofiledate));  SNK_LEAVE_PASS();
         snk_u = py::box(n);
         result_7 = decode(py::box(lineterm));  SNK_LEAVE_PASS();
-        tmp_5 =
+        tmp_3 =
                 py::dyn::call(dfunc, {a, b, result_3, result_4, result_5, result_6, snk_u,
                 result_7});  SNK_LEAVE_PASS();
-        lines = tmp_5;
+        lines = tmp_3;
         // L1343: for line in lines:
-        tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));  SNK_LEAVE_PASS();
-        generator_3 = tmp_6;
+        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));  SNK_LEAVE_PASS();
+        generator_3 = tmp_4;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -3233,23 +1760,21 @@ bool Differ_Zudump::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L916: """Generate comparison results for a same-tagged range."""
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i = tmp_1;
-        tmp_5 = py::box(py::dyn::index_value(lo));  SNK_LEAVE_PASS();
-        tmp_6 = py::dyn::to_int(tmp_5);  SNK_LEAVE_PASS();
-        _dyn_i_917_8_from_1 = tmp_6;
-        tmp_7 = py::box(py::dyn::index_value(hi));  SNK_LEAVE_PASS();
-        tmp_8 = py::dyn::to_int(tmp_7);  SNK_LEAVE_PASS();
-        _dyn_i_917_8_to_1 = tmp_8;
+        i = py::dyn::unbound();
+        tmp_4 = py::box(py::dyn::index_value(lo));  SNK_LEAVE_PASS();
+        tmp_5 = py::dyn::to_int(tmp_4);  SNK_LEAVE_PASS();
+        _dyn_i_917_8_from_1 = tmp_5;
+        tmp_6 = py::box(py::dyn::index_value(hi));  SNK_LEAVE_PASS();
+        tmp_7 = py::dyn::to_int(tmp_6);  SNK_LEAVE_PASS();
+        _dyn_i_917_8_to_1 = tmp_7;
         _dyn_i_917_8_range_1 = py::RangeLoop<true>(_dyn_i_917_8_from_1, _dyn_i_917_8_to_1, 1);
         for (; _dyn_i_917_8_range_1.next(_dyn_i_917_8); ) {
             i = py::box(_dyn_i_917_8);
             // L918: yield '%s %s' % (tag, x[i])
-            tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tag}));  SNK_LEAVE_PASS();
-            tmp_3 = py::dyn::getitem(x, i);  SNK_LEAVE_PASS();
-            tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));  SNK_LEAVE_PASS();
-            out = py::box(py::format(tmp_2, " ", tmp_4));  SNK_KEEP(out);
+            tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tag}));  SNK_LEAVE_PASS();
+            tmp_2 = py::dyn::getitem(x, i);  SNK_LEAVE_PASS();
+            tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));  SNK_LEAVE_PASS();
+            out = py::box(py::format(tmp_1, " ", tmp_3));  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -3290,39 +1815,6 @@ Differ_Zuplain_replace::Differ_Zuplain_replace(Differ* self, Any a, Any alo, Any
 {
 }
 
-// L932: for: the body, to its next yield (false when it ends)
-bool Differ_Zuplain_replace::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_from_value_932_12)) {
-            // L932: yield from g
-            out = _dyn_from_value_932_12;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            py::take_sent<true>(_dyn_from_sent_932_12, sent, "Any");
-            if (!_dyn_from_sent_932_12.is_none()) {
-                py::dyn::callmethod(site_send_1, _dyn_from_it_932_12, {_dyn_from_sent_932_12});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool Differ_Zuplain_replace::snk_h_step(Any& out)
 {
@@ -3332,21 +1824,15 @@ bool Differ_Zuplain_replace::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        first = py::dyn::unbound();
+        second = py::dyn::unbound();
+        g = py::dyn::unbound();
         // L921: assert alo < ahi and blo < bhi
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        first = tmp_1;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        second = tmp_2;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        g = tmp_3;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_4 = py::dyn::lt(alo, ahi);  SNK_LEAVE_PASS();
-        and_1 = tmp_4;
+        tmp_1 = py::dyn::lt(alo, ahi);  SNK_LEAVE_PASS();
+        and_1 = tmp_1;
         if (and_1) {
-            tmp_5 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
-            and_1 = tmp_5;
+            tmp_2 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
+            and_1 = tmp_2;
         }
         if (!and_1) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_LEAVE_PASS();
@@ -3357,10 +1843,10 @@ bool Differ_Zuplain_replace::snk_h_step(Any& out)
         //       else:
         //           first  = self._dump('-', a, alo, ahi)
         //           second = self._dump('+', b, blo, bhi)
-        tmp_6 = py::dyn::sub(bhi, blo);  SNK_LEAVE_PASS();
-        tmp_7 = py::dyn::sub(ahi, alo);  SNK_LEAVE_PASS();
-        tmp_8 = py::dyn::lt(tmp_6, tmp_7);  SNK_LEAVE_PASS();
-        if (tmp_8) {
+        tmp_3 = py::dyn::sub(bhi, blo);  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::sub(ahi, alo);  SNK_LEAVE_PASS();
+        tmp_5 = py::dyn::lt(tmp_3, tmp_4);  SNK_LEAVE_PASS();
+        if (tmp_5) {
             // L925: first  = self._dump('+', b, blo, bhi)
             _dump_1 = self->_dump(py::box(str("+")), b, blo, bhi);
             first = py::dyn::from_generator(_dump_1);
@@ -3384,39 +1870,24 @@ bool Differ_Zuplain_replace::snk_h_step(Any& out)
 
             g = _dyn_g_931_8;
             // L932: yield from g
-            tmp_9 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
-            _dyn_from_it_932_12 = tmp_9;
+            tmp_6 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
+            snk_h_from_it = tmp_6;
             // L932: yield from g
-            tmp_10 = py::box(py::dyn::delegates(_dyn_from_it_932_12));  SNK_LEAVE_PASS();
-            tmp_11 = py::dyn::to_int(tmp_10);  SNK_LEAVE_PASS();
-            _dyn_from_kind_932_12 = tmp_11;
-            if (_dyn_from_kind_932_12 == 1) {
-                _dyn_from_it_932_12 = py::dyn::from_generator(
-                        py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_932_12));
+            tmp_7 = py::dyn::delegates(snk_h_from_it);  SNK_LEAVE_PASS();
+            if (!tmp_7) {
+                snk_h_from_it = py::dyn::from_generator(
+                        py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));
             }
-            if (_dyn_from_kind_932_12 == 0) {
-                // L932: yield from g
-                tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_932_12}));
-                        SNK_LEAVE_PASS();
-                generator_1 = tmp_12;
-            case 1:;
-                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                    state = 1;
-                    return true;
-                }
-                        SNK_LEAVE_PASS();
-            } else {
-                // L932: yield from g
-                inner_1 = py::dyn::to_generator(_dyn_from_it_932_12);
-            case 2:;
-                inner_1->sent = sent;
-                sent = py::none_value<decltype(sent)>();
-                if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
-                    state = 2;
-                    return true;
-                }
-                        SNK_KEEP(out); SNK_LEAVE_PASS();
+            // L932: yield from g
+            inner_1 = py::dyn::to_generator(snk_h_from_it);
+        case 1:;
+            inner_1->sent = sent;
+            sent = py::none_value<decltype(sent)>();
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+                state = 1;
+                return true;
             }
+                    SNK_KEEP(out); SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -3441,13 +1912,6 @@ bool Differ_Zuplain_replace::next(Any& out)
     return yielded_;
 }
 
-// Lets go of the exceptions it kept, when it has finished.
-void Differ_Zuplain_replace::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
 Differ_Zufancy_helper::Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo,
         Any bhi)
     : self(self),
@@ -3460,40 +1924,6 @@ Differ_Zufancy_helper::Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any a
 {
 }
 
-// L1036: for: the body, to its next yield (false when it ends)
-bool Differ_Zufancy_helper::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_from_value_1036_8)) {
-            // L1036: yield from g
-            out = _dyn_from_value_1036_8;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            py::take_sent<true>(_dyn_from_sent_1036_8, sent, "Any");
-
-            if (!_dyn_from_sent_1036_8.is_none()) {
-                py::dyn::callmethod(site_send_1, _dyn_from_it_1036_8, {_dyn_from_sent_1036_8});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool Differ_Zufancy_helper::snk_h_step(Any& out)
 {
@@ -3503,9 +1933,7 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1027: g = []
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        g = tmp_1;
+        g = py::dyn::unbound();
         g = py::box(list<Any>());
         // L1028: if alo < ahi:
         //            if blo < bhi:
@@ -3514,14 +1942,14 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
         //                g = self._dump('-', a, alo, ahi)
         //        elif blo < bhi:
         //            g = self._dump('+', b, blo, bhi)
-        tmp_2 = py::dyn::lt(alo, ahi);  SNK_LEAVE_PASS();
-        if (tmp_2) {
+        tmp_1 = py::dyn::lt(alo, ahi);  SNK_LEAVE_PASS();
+        if (tmp_1) {
             // L1029: if blo < bhi:
             //            g = self._plain_replace(a, alo, ahi, b, blo, bhi)
             //        else:
             //            g = self._dump('-', a, alo, ahi)
-            tmp_3 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
-            if (tmp_3) {
+            tmp_2 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
+            if (tmp_2) {
                 // L1030: g = self._plain_replace(a, alo, ahi, b, blo, bhi)
                 _plain_replace_1 = self->_plain_replace(a, alo, ahi, b, blo, bhi);
                 g = py::dyn::from_generator(_plain_replace_1);
@@ -3533,8 +1961,8 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
         } else {
             // L1033: elif blo < bhi:
             //            g = self._dump('+', b, blo, bhi)
-            tmp_4 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
-            if (tmp_4) {
+            tmp_3 = py::dyn::lt(blo, bhi);  SNK_LEAVE_PASS();
+            if (tmp_3) {
                 // L1034: g = self._dump('+', b, blo, bhi)
                 _dump_2 = self->_dump(py::box(str("+")), b, blo, bhi);
                 g = py::dyn::from_generator(_dump_2);
@@ -3542,42 +1970,26 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
         }
 
         // L1036: yield from g
-        tmp_5 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
-        _dyn_from_it_1036_8 = tmp_5;
+        tmp_4 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
+        snk_h_from_it = tmp_4;
 
         // L1036: yield from g
-        tmp_6 = py::box(py::dyn::delegates(_dyn_from_it_1036_8));  SNK_LEAVE_PASS();
-        tmp_7 = py::dyn::to_int(tmp_6);  SNK_LEAVE_PASS();
-        _dyn_from_kind_1036_8 = tmp_7;
-
-        if (_dyn_from_kind_1036_8 == 1) {
-            _dyn_from_it_1036_8 = py::dyn::from_generator(
-                    py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_1036_8));
+        tmp_5 = py::dyn::delegates(snk_h_from_it);  SNK_LEAVE_PASS();
+        if (!tmp_5) {
+            snk_h_from_it = py::dyn::from_generator(
+                    py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));
         }
 
-        if (_dyn_from_kind_1036_8 == 0) {
-            // L1036: yield from g
-            tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_1036_8}));
-                    SNK_LEAVE_PASS();
-            generator_1 = tmp_8;
-        case 1:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 1;
-                return true;
-            }
-                    SNK_LEAVE_PASS();
-        } else {
-            // L1036: yield from g
-            inner_1 = py::dyn::to_generator(_dyn_from_it_1036_8);
-        case 2:;
-            inner_1->sent = sent;
-            sent = py::none_value<decltype(sent)>();
-            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
-                state = 2;
-                return true;
-            }
-                    SNK_KEEP(out); SNK_LEAVE_PASS();
+        // L1036: yield from g
+        inner_1 = py::dyn::to_generator(snk_h_from_it);
+    case 1:;
+        inner_1->sent = sent;
+        sent = py::none_value<decltype(sent)>();
+        if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+            state = 1;
+            return true;
         }
+                SNK_KEEP(out); SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -3599,13 +2011,6 @@ bool Differ_Zufancy_helper::next(Any& out)
     const bool yielded_ = snk_h_next(out);
     py::unlink_running(running_);
     return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void Differ_Zufancy_helper::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
 }
 
 Differ_Zuqformat::Differ_Zuqformat(Differ* self, Any aline, Any bline, Any atags, Any btags)
@@ -3718,514 +2123,46 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        cutoff = tmp_1;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        cruncher = tmp_2;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        crqr = tmp_3;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        cqr = tmp_4;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        cr = tmp_5;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        WINDOW = tmp_6;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        best_i = tmp_7;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        best_j = tmp_8;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        dump_i = tmp_9;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_10 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        dump_j = tmp_10;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_11 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        j = tmp_11;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_12 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        aequiv = tmp_12;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_13 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        arange = tmp_13;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_14 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        best_ratio = tmp_14;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_15 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i = tmp_15;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_16 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        aelt = tmp_16;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_17 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        belt = tmp_17;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_18 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        atags = tmp_18;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_19 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        btags = tmp_19;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_20 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_20;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_21 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        ai1 = tmp_21;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_22 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        ai2 = tmp_22;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_23 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        bj1 = tmp_23;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_24 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        bj2 = tmp_24;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_25 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        la = tmp_25;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_26 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lb = tmp_26;
+        cutoff = py::dyn::unbound();
+        cruncher = py::dyn::unbound();
+        crqr = py::dyn::unbound();
+        cqr = py::dyn::unbound();
+        cr = py::dyn::unbound();
+        WINDOW = py::dyn::unbound();
+        best_i = py::dyn::unbound();
+        best_j = py::dyn::unbound();
+        dump_i = py::dyn::unbound();
+        dump_j = py::dyn::unbound();
+        j = py::dyn::unbound();
+        aequiv = py::dyn::unbound();
+        arange = py::dyn::unbound();
+        best_ratio = py::dyn::unbound();
+        i = py::dyn::unbound();
+        aelt = py::dyn::unbound();
+        belt = py::dyn::unbound();
+        atags = py::dyn::unbound();
+        btags = py::dyn::unbound();
+        tag = py::dyn::unbound();
+        ai1 = py::dyn::unbound();
+        ai2 = py::dyn::unbound();
+        bj1 = py::dyn::unbound();
+        bj2 = py::dyn::unbound();
+        la = py::dyn::unbound();
+        lb = py::dyn::unbound();
         cutoff = py::box(0.74999);
         // L961: cruncher = SequenceMatcher(self.charjunk)
         sequencematcher_1 = py::init_rooted(py::make<SequenceMatcher>(), self->charjunk,
                 py::box(str("")), py::box(str("")), true);  SNK_LEAVE_PASS();
         cruncher = py::box(sequencematcher_1);
         // L962: crqr = cruncher.real_quick_ratio
-        tmp_27 = py::dyn::getattr(site_real_quick_ratio_1, cruncher);  SNK_LEAVE_PASS();
-        crqr = tmp_27;
+        tmp_1 = py::dyn::getattr(site_real_quick_ratio_1, cruncher);  SNK_LEAVE_PASS();
+        crqr = tmp_1;
         // L963: cqr = cruncher.quick_ratio
-        tmp_28 = py::dyn::getattr(site_quick_ratio_1, cruncher);  SNK_LEAVE_PASS();
-        cqr = tmp_28;
+        tmp_2 = py::dyn::getattr(site_quick_ratio_1, cruncher);  SNK_LEAVE_PASS();
+        cqr = tmp_2;
         // L964: cr = cruncher.ratio
-        tmp_29 = py::dyn::getattr(site_ratio_1, cruncher);  SNK_LEAVE_PASS();
-        cr = tmp_29;
+        tmp_3 = py::dyn::getattr(site_ratio_1, cruncher);  SNK_LEAVE_PASS();
+        cr = tmp_3;
 
         WINDOW = py::box(Int(10));
         best_i = Any();
@@ -4234,39 +2171,39 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
         values_1 = std::pair<Any, Any>{alo, blo};
         dump_i = values_1.first;
         dump_j = values_1.second;
-        tmp_30 = py::box(py::dyn::index_value(blo));  SNK_LEAVE_PASS();
-        tmp_31 = py::dyn::to_int(tmp_30);  SNK_LEAVE_PASS();
-        _dyn_j_969_8_from_1 = tmp_31;
-        tmp_32 = py::box(py::dyn::index_value(bhi));  SNK_LEAVE_PASS();
-        tmp_33 = py::dyn::to_int(tmp_32);  SNK_LEAVE_PASS();
-        _dyn_j_969_8_to_1 = tmp_33;
+        tmp_4 = py::box(py::dyn::index_value(blo));  SNK_LEAVE_PASS();
+        tmp_5 = py::dyn::to_int(tmp_4);  SNK_LEAVE_PASS();
+        _dyn_j_969_8_from_1 = tmp_5;
+        tmp_6 = py::box(py::dyn::index_value(bhi));  SNK_LEAVE_PASS();
+        tmp_7 = py::dyn::to_int(tmp_6);  SNK_LEAVE_PASS();
+        _dyn_j_969_8_to_1 = tmp_7;
         _dyn_j_969_8_range_1 = py::RangeLoop<true>(_dyn_j_969_8_from_1, _dyn_j_969_8_to_1, 1);
         for (; _dyn_j_969_8_range_1.next(_dyn_j_969_8); ) {
             j = py::box(_dyn_j_969_8);
             // L970: cruncher.set_seq2(b[j])
-            tmp_34 = py::dyn::method_there(site_set_seq2_1, cruncher);  SNK_LEAVE_PASS();
-            tmp_35 = py::dyn::getitem(b, j);  SNK_LEAVE_PASS();
-            static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(tmp_34)
-                    ? (py::dyn::as_a<SequenceMatcher>(tmp_34)->set_seq2(tmp_35) , Any())
-                    : py::dyn::callmethod(site_set_seq2_2, tmp_34, {tmp_35}));  SNK_LEAVE_PASS();
+            tmp_8 = py::dyn::method_there(site_set_seq2_1, cruncher);  SNK_LEAVE_PASS();
+            tmp_9 = py::dyn::getitem(b, j);  SNK_LEAVE_PASS();
+            static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(tmp_8)
+                    ? (py::dyn::as_a<SequenceMatcher>(tmp_8)->set_seq2(tmp_9) , Any())
+                    : py::dyn::callmethod(site_set_seq2_2, tmp_8, {tmp_9}));  SNK_LEAVE_PASS();
             // L973: aequiv = alo + (j - blo)
-            tmp_36 = py::dyn::sub(j, blo);  SNK_LEAVE_PASS();
-            tmp_37 = py::dyn::add(alo, tmp_36);  SNK_LEAVE_PASS();
-            aequiv = tmp_37;
+            tmp_10 = py::dyn::sub(j, blo);  SNK_LEAVE_PASS();
+            tmp_11 = py::dyn::add(alo, tmp_10);  SNK_LEAVE_PASS();
+            aequiv = tmp_11;
             // L974: arange = range(max(aequiv - WINDOW, dump_i),
             //                      min(aequiv + WINDOW + 1, ahi))
-            tmp_38 = py::dyn::sub(aequiv, WINDOW);  SNK_LEAVE_PASS();
-            tmp_39 = py::dyn::greater(tmp_38, dump_i);  SNK_LEAVE_PASS();
-            tmp_40 = py::dyn::add(aequiv, WINDOW);  SNK_LEAVE_PASS();
-            tmp_41 = py::dyn::add(tmp_40, py::box(Int(1)));  SNK_LEAVE_PASS();
-            tmp_42 = py::dyn::lesser(tmp_41, ahi);  SNK_LEAVE_PASS();
-            tmp_43 = py::dyn::run(py::dyn::Op(49), "range", {tmp_39,
-                    tmp_42});  SNK_LEAVE_PASS();
-            arange = tmp_43;
+            tmp_12 = py::dyn::sub(aequiv, WINDOW);  SNK_LEAVE_PASS();
+            tmp_13 = py::dyn::greater(tmp_12, dump_i);  SNK_LEAVE_PASS();
+            tmp_14 = py::dyn::add(aequiv, WINDOW);  SNK_LEAVE_PASS();
+            tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_LEAVE_PASS();
+            tmp_16 = py::dyn::lesser(tmp_15, ahi);  SNK_LEAVE_PASS();
+            tmp_17 = py::dyn::run(py::dyn::Op(49), "range", {tmp_13,
+                    tmp_16});  SNK_LEAVE_PASS();
+            arange = tmp_17;
             // L976: if not arange: # likely exit if `a` is shorter than `b`
             //           break
-            tmp_44 = py::dyn::truth(arange);  SNK_LEAVE_PASS();
-            if (!tmp_44) {
+            tmp_18 = py::dyn::truth(arange);  SNK_LEAVE_PASS();
+            if (!tmp_18) {
                 break;
             }
             best_ratio = cutoff;
@@ -4278,41 +2215,41 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             //                 and cqr() > best_ratio
             //                 and cr() > best_ratio):
             //               best_i, best_j, best_ratio = i, j, cr()
-            tmp_45 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {arange}));
+            tmp_19 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {arange}));
                     SNK_LEAVE_PASS();
-            generator_1 = tmp_45;
+            generator_1 = tmp_19;
             while (generator_1->next(_dyn_i_979_12)) {
                 i = _dyn_i_979_12;
                 // L980: cruncher.set_seq1(a[i])
-                tmp_46 = py::dyn::method_there(site_set_seq1_1, cruncher);  SNK_LEAVE_PASS();
-                tmp_47 = py::dyn::getitem(a, i);  SNK_LEAVE_PASS();
-                static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(tmp_46)
-                        ? (py::dyn::as_a<SequenceMatcher>(tmp_46)->set_seq1(tmp_47) , Any())
-                        : py::dyn::callmethod(site_set_seq1_2, tmp_46, {tmp_47}));
+                tmp_20 = py::dyn::method_there(site_set_seq1_1, cruncher);  SNK_LEAVE_PASS();
+                tmp_21 = py::dyn::getitem(a, i);  SNK_LEAVE_PASS();
+                static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(tmp_20)
+                        ? (py::dyn::as_a<SequenceMatcher>(tmp_20)->set_seq1(tmp_21) , Any())
+                        : py::dyn::callmethod(site_set_seq1_2, tmp_20, {tmp_21}));
                         SNK_LEAVE_PASS();
                 // L983: if (crqr() > best_ratio
                 //             and cqr() > best_ratio
                 //             and cr() > best_ratio):
                 //           best_i, best_j, best_ratio = i, j, cr()
-                tmp_48 = py::dyn::call(crqr, {});  SNK_LEAVE_PASS();
-                tmp_49 = py::dyn::gt(tmp_48, best_ratio);  SNK_LEAVE_PASS();
-                and_1 = tmp_49;
+                tmp_22 = py::dyn::call(crqr, {});  SNK_LEAVE_PASS();
+                tmp_23 = py::dyn::gt(tmp_22, best_ratio);  SNK_LEAVE_PASS();
+                and_1 = tmp_23;
                 if (and_1) {
-                    tmp_50 = py::dyn::call(cqr, {});  SNK_LEAVE_PASS();
-                    tmp_51 = py::dyn::gt(tmp_50, best_ratio);  SNK_LEAVE_PASS();
+                    tmp_24 = py::dyn::call(cqr, {});  SNK_LEAVE_PASS();
+                    tmp_25 = py::dyn::gt(tmp_24, best_ratio);  SNK_LEAVE_PASS();
                     and_1 =
-                            tmp_51;
+                            tmp_25;
                 }
                 if (and_1) {
-                    tmp_52 = py::dyn::call(cr, {});  SNK_LEAVE_PASS();
-                    tmp_53 = py::dyn::gt(tmp_52, best_ratio);  SNK_LEAVE_PASS();
+                    tmp_26 = py::dyn::call(cr, {});  SNK_LEAVE_PASS();
+                    tmp_27 = py::dyn::gt(tmp_26, best_ratio);  SNK_LEAVE_PASS();
                     and_1 =
-                            tmp_53;
+                            tmp_27;
                 }
                 if (and_1) {
                     // L986: best_i, best_j, best_ratio = i, j, cr()
-                    tmp_54 = py::dyn::call(cr, {});  SNK_LEAVE_PASS();
-                    values_2 = std::tuple<Any, Any, Any>{i, j, tmp_54};
+                    tmp_28 = py::dyn::call(cr, {});  SNK_LEAVE_PASS();
+                    values_2 = std::tuple<Any, Any, Any>{i, j, tmp_28};
                     best_i = std::get<0>(values_2);
                     best_j = std::get<1>(values_2);
                     best_ratio = std::get<2>(values_2);
@@ -4337,9 +2274,9 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             }
                     SNK_KEEP(out); SNK_LEAVE_PASS();
             // L996: aelt, belt = a[best_i], b[best_j]
-            tmp_55 = py::dyn::getitem(a, best_i);  SNK_LEAVE_PASS();
-            tmp_56 = py::dyn::getitem(b, best_j);  SNK_LEAVE_PASS();
-            values_3 = std::pair<Any, Any>{tmp_55, tmp_56};
+            tmp_29 = py::dyn::getitem(a, best_i);  SNK_LEAVE_PASS();
+            tmp_30 = py::dyn::getitem(b, best_j);  SNK_LEAVE_PASS();
+            values_3 = std::pair<Any, Any>{tmp_29, tmp_30};
             aelt = values_3.first;
             belt = values_3.second;
             // L997: if aelt != belt:
@@ -4364,8 +2301,8 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             //       else:
             //           # the synch pair is identical
             //           yield '  ' + aelt
-            tmp_57 = py::dyn::ne(aelt, belt);  SNK_LEAVE_PASS();
-            if (tmp_57) {
+            tmp_31 = py::dyn::ne(aelt, belt);  SNK_LEAVE_PASS();
+            if (tmp_31) {
                 atags = py::box(str(""));
                 btags = py::box(str(""));
                 static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
@@ -4386,12 +2323,12 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 //                btags += ' ' * lb
                 //            else:
                 //                raise ValueError('unknown tag %r' % (tag,))
-                tmp_58 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                tmp_32 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
                         ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
                         : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
-                tmp_59 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_58}));
+                tmp_33 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_32}));
                         SNK_LEAVE_PASS();
-                generator_2 = tmp_59;
+                generator_2 = tmp_33;
                 while (generator_2->next(snk_h_item1001_20)) {
                     // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
                     values_4 = [](const Any& t) {
@@ -4410,9 +2347,9 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                     bj1 = _dyn_bj1_1001_16;
                     bj2 = _dyn_bj2_1001_16;
                     // L1002: la, lb = ai2 - ai1, bj2 - bj1
-                    tmp_60 = py::dyn::sub(ai2, ai1);  SNK_LEAVE_PASS();
-                    tmp_61 = py::dyn::sub(bj2, bj1);  SNK_LEAVE_PASS();
-                    values_5 = std::pair<Any, Any>{tmp_60, tmp_61};
+                    tmp_34 = py::dyn::sub(ai2, ai1);  SNK_LEAVE_PASS();
+                    tmp_35 = py::dyn::sub(bj2, bj1);  SNK_LEAVE_PASS();
+                    values_5 = std::pair<Any, Any>{tmp_34, tmp_35};
                     la = values_5.first;
                     lb = values_5.second;
                     // L1003: if tag == 'replace':
@@ -4427,16 +2364,16 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                     //            btags += ' ' * lb
                     //        else:
                     //            raise ValueError('unknown tag %r' % (tag,))
-                    tmp_62 = py::dyn::eq(tag, py::box(str("replace")));  SNK_LEAVE_PASS();
-                    if (tmp_62) {
+                    tmp_36 = py::dyn::eq(tag, py::box(str("replace")));  SNK_LEAVE_PASS();
+                    if (tmp_36) {
                         // L1004: atags += '^' * la
-                        tmp_63 = py::dyn::mul(py::box(str("^")), la);  SNK_LEAVE_PASS();
-                        tmp_64 = py::dyn::iadd(atags, tmp_63);  SNK_LEAVE_PASS();
-                        atags = tmp_64;
+                        tmp_37 = py::dyn::mul(py::box(str("^")), la);  SNK_LEAVE_PASS();
+                        tmp_38 = py::dyn::iadd(atags, tmp_37);  SNK_LEAVE_PASS();
+                        atags = tmp_38;
                         // L1005: btags += '^' * lb
-                        tmp_65 = py::dyn::mul(py::box(str("^")), lb);  SNK_LEAVE_PASS();
-                        tmp_66 = py::dyn::iadd(btags, tmp_65);  SNK_LEAVE_PASS();
-                        btags = tmp_66;
+                        tmp_39 = py::dyn::mul(py::box(str("^")), lb);  SNK_LEAVE_PASS();
+                        tmp_40 = py::dyn::iadd(btags, tmp_39);  SNK_LEAVE_PASS();
+                        btags = tmp_40;
                     } else {
                         // L1006: elif tag == 'delete':
                         //            atags += '-' * la
@@ -4447,12 +2384,12 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                         //            btags += ' ' * lb
                         //        else:
                         //            raise ValueError('unknown tag %r' % (tag,))
-                        tmp_67 = py::dyn::eq(tag, py::box(str("delete")));  SNK_LEAVE_PASS();
-                        if (tmp_67) {
+                        tmp_41 = py::dyn::eq(tag, py::box(str("delete")));  SNK_LEAVE_PASS();
+                        if (tmp_41) {
                             // L1007: atags += '-' * la
-                            tmp_68 = py::dyn::mul(py::box(str("-")), la);  SNK_LEAVE_PASS();
-                            tmp_69 = py::dyn::iadd(atags, tmp_68);  SNK_LEAVE_PASS();
-                            atags = tmp_69;
+                            tmp_42 = py::dyn::mul(py::box(str("-")), la);  SNK_LEAVE_PASS();
+                            tmp_43 = py::dyn::iadd(atags, tmp_42);  SNK_LEAVE_PASS();
+                            atags = tmp_43;
                         } else {
                             // L1008: elif tag == 'insert':
                             //            btags += '+' * lb
@@ -4461,35 +2398,35 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                             //            btags += ' ' * lb
                             //        else:
                             //            raise ValueError('unknown tag %r' % (tag,))
-                            tmp_70 = py::dyn::eq(tag, py::box(str("insert")));  SNK_LEAVE_PASS();
-                            if (tmp_70) {
+                            tmp_44 = py::dyn::eq(tag, py::box(str("insert")));  SNK_LEAVE_PASS();
+                            if (tmp_44) {
                                 // L1009: btags += '+' * lb
-                                tmp_71 = py::dyn::mul(py::box(str("+")), lb);  SNK_LEAVE_PASS();
-                                tmp_72 = py::dyn::iadd(btags, tmp_71);  SNK_LEAVE_PASS();
-                                btags = tmp_72;
+                                tmp_45 = py::dyn::mul(py::box(str("+")), lb);  SNK_LEAVE_PASS();
+                                tmp_46 = py::dyn::iadd(btags, tmp_45);  SNK_LEAVE_PASS();
+                                btags = tmp_46;
                             } else {
                                 // L1010: elif tag == 'equal':
                                 //            atags += ' ' * la
                                 //            btags += ' ' * lb
                                 //        else:
                                 //            raise ValueError('unknown tag %r' % (tag,))
-                                tmp_73 = py::dyn::eq(tag, py::box(str("equal")));  SNK_LEAVE_PASS();
-                                if (tmp_73) {
+                                tmp_47 = py::dyn::eq(tag, py::box(str("equal")));  SNK_LEAVE_PASS();
+                                if (tmp_47) {
                                     // L1011: atags += ' ' * la
-                                    tmp_74 = py::dyn::mul(py::box(str(" ")), la);  SNK_LEAVE_PASS();
-                                    tmp_75 = py::dyn::iadd(atags, tmp_74);  SNK_LEAVE_PASS();
-                                    atags = tmp_75;
+                                    tmp_48 = py::dyn::mul(py::box(str(" ")), la);  SNK_LEAVE_PASS();
+                                    tmp_49 = py::dyn::iadd(atags, tmp_48);  SNK_LEAVE_PASS();
+                                    atags = tmp_49;
                                     // L1012: btags += ' ' * lb
-                                    tmp_76 = py::dyn::mul(py::box(str(" ")), lb);  SNK_LEAVE_PASS();
-                                    tmp_77 = py::dyn::iadd(btags, tmp_76);  SNK_LEAVE_PASS();
-                                    btags = tmp_77;
+                                    tmp_50 = py::dyn::mul(py::box(str(" ")), lb);  SNK_LEAVE_PASS();
+                                    tmp_51 = py::dyn::iadd(btags, tmp_50);  SNK_LEAVE_PASS();
+                                    btags = tmp_51;
                                 } else {
                                     // L1014: raise ValueError('unknown tag %r' % (tag,))
-                                    tmp_78 = py::dyn::as_str(
+                                    tmp_52 = py::dyn::as_str(
                                             py::dyn::run(py::dyn::Op(30), "", {tag}));
                                             SNK_LEAVE_PASS();
                                     py::raise(py::exception_with<ValueError>(
-                                            py::box(py::format("unknown tag ", tmp_78))));
+                                            py::box(py::format("unknown tag ", tmp_52))));
                                     state = -1;
                                     return py::raised_out(this);
                                 }
@@ -4510,17 +2447,17 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                         SNK_KEEP(out); SNK_LEAVE_PASS();
             } else {
                 // L1018: yield '  ' + aelt
-                tmp_79 = py::dyn::add(py::box(str("  ")), aelt);  SNK_LEAVE_PASS();
-                out = tmp_79;  SNK_KEEP(out);
+                tmp_53 = py::dyn::add(py::box(str("  ")), aelt);  SNK_LEAVE_PASS();
+                out = tmp_53;  SNK_KEEP(out);
                 state = 3;
                 return true;
             case 3:;  SNK_LEAVE_PASS();
                 sent = py::none_value<decltype(sent)>();
             }
             // L1019: dump_i, dump_j = best_i + 1, best_j + 1
-            tmp_80 = py::dyn::add(best_i, py::box(Int(1)));  SNK_LEAVE_PASS();
-            tmp_81 = py::dyn::add(best_j, py::box(Int(1)));  SNK_LEAVE_PASS();
-            values_6 = std::pair<Any, Any>{tmp_80, tmp_81};
+            tmp_54 = py::dyn::add(best_i, py::box(Int(1)));  SNK_LEAVE_PASS();
+            tmp_55 = py::dyn::add(best_j, py::box(Int(1)));  SNK_LEAVE_PASS();
+            values_6 = std::pair<Any, Any>{tmp_54, tmp_55};
             dump_i = values_6.first;
             dump_j = values_6.second;
             best_i = Any();
@@ -4599,12 +2536,12 @@ bool Differ_compare::body_1(str& out)
             //           g = self._dump(' ', a, alo, ahi)
             //       else:
             //           raise ValueError('unknown tag %r' % (tag,))
-            tmp_10 = py::dyn::eq(tag, py::box(str("replace")));
+            tmp_3 = py::dyn::eq(tag, py::box(str("replace")));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (tmp_10) {
+            if (tmp_3) {
                 // L903: g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
                 _fancy_replace_1 = self->_fancy_replace(a, alo, ahi, b, blo, bhi);
                 g = py::dyn::from_generator(_fancy_replace_1);
@@ -4617,12 +2554,12 @@ bool Differ_compare::body_1(str& out)
                 //           g = self._dump(' ', a, alo, ahi)
                 //       else:
                 //           raise ValueError('unknown tag %r' % (tag,))
-                tmp_11 = py::dyn::eq(tag, py::box(str("delete")));
+                tmp_4 = py::dyn::eq(tag, py::box(str("delete")));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_11) {
+                if (tmp_4) {
                     // L905: g = self._dump('-', a, alo, ahi)
                     _dump_1 = self->_dump(py::box(str("-")), a, alo, ahi);
                     g = py::dyn::from_generator(_dump_1);
@@ -4633,12 +2570,12 @@ bool Differ_compare::body_1(str& out)
                     //           g = self._dump(' ', a, alo, ahi)
                     //       else:
                     //           raise ValueError('unknown tag %r' % (tag,))
-                    tmp_12 = py::dyn::eq(tag, py::box(str("insert")));
+                    tmp_5 = py::dyn::eq(tag, py::box(str("insert")));
                     if (py::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    if (tmp_12) {
+                    if (tmp_5) {
                         // L907: g = self._dump('+', b, blo, bhi)
                         _dump_2 = self->_dump(py::box(str("+")), b, blo, bhi);
                         g = py::dyn::from_generator(_dump_2);
@@ -4647,24 +2584,24 @@ bool Differ_compare::body_1(str& out)
                         //           g = self._dump(' ', a, alo, ahi)
                         //       else:
                         //           raise ValueError('unknown tag %r' % (tag,))
-                        tmp_13 = py::dyn::eq(tag, py::box(str("equal")));
+                        tmp_6 = py::dyn::eq(tag, py::box(str("equal")));
                         if (py::raised()) {
                             tstate_1 = 0;
                             return false;
                         }
-                        if (tmp_13) {
+                        if (tmp_6) {
                             // L909: g = self._dump(' ', a, alo, ahi)
                             _dump_3 = self->_dump(py::box(str(" ")), a, alo, ahi);
                             g = py::dyn::from_generator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
-                            tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tag}));
+                            tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tag}));
                             if (py::raised()) {
                                 tstate_1 = 0;
                                 return false;
                             }
                             py::raise(py::exception_with<ValueError>(
-                                    py::box(py::format("unknown tag ", tmp_14))));
+                                    py::box(py::format("unknown tag ", tmp_7))));
                             tstate_1 = 0;
                             return false;
                         }
@@ -4673,12 +2610,12 @@ bool Differ_compare::body_1(str& out)
             }
 
             // L913: yield from g
-            tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));
+            tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            generator_2 = tmp_15;
+            generator_2 = tmp_8;
         case 1:;
             if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 1;
@@ -4705,12 +2642,12 @@ bool Differ_compare::body_2(str& out)
     case 0:
         while (generator_2->next(_dyn_from_913_12)) {
             // L913: yield from g
-            tmp_16 = py::dyn::to_str(_dyn_from_913_12);
+            tmp_9 = py::dyn::to_str(_dyn_from_913_12);
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            out = tmp_16;
+            out = tmp_9;
             tstate_2 = 1;
             return true;
         case 1:;
@@ -4737,199 +2674,24 @@ bool Differ_compare::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        cruncher = tmp_1;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_2;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        alo = tmp_3;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        ahi = tmp_4;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        blo = tmp_5;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        bhi = tmp_6;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        g = tmp_7;
+        cruncher = py::dyn::unbound();
+        tag = py::dyn::unbound();
+        alo = py::dyn::unbound();
+        ahi = py::dyn::unbound();
+        blo = py::dyn::unbound();
+        bhi = py::dyn::unbound();
+        g = py::dyn::unbound();
 
         // L900: cruncher = SequenceMatcher(self.linejunk, a, b)
         sequencematcher_1 = py::init_rooted(py::make<SequenceMatcher>(), self->linejunk, a, b,
                 true);  SNK_LEAVE_PASS();
         cruncher = py::box(sequencematcher_1);
         // L901: for tag, alo, ahi, blo, bhi in cruncher._opcodes():
-        tmp_8 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+        tmp_1 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
                 ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
                 : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
-        tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_9;
+        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_2;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -5033,83 +2795,13 @@ bool _line_iterator::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lines = tmp_1;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_lines = tmp_2;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_blanks_pending = tmp_3;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_blanks_to_yield = tmp_4;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        s = tmp_5;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_6;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_7;
+        lines = py::dyn::unbound();
+        num_lines = py::dyn::unbound();
+        num_blanks_pending = py::dyn::unbound();
+        num_blanks_to_yield = py::dyn::unbound();
+        s = py::dyn::unbound();
+        from_line = py::dyn::unbound();
+        to_line = py::dyn::unbound();
         lines = py::box(list<Any>());
         num_lines = py::box(list<Any>{py::box(Int(0)), py::box(Int(0))});
         // L1457: num_blanks_pending, num_blanks_to_yield = 0, 0
@@ -5120,24 +2812,23 @@ bool _line_iterator::snk_h_step(Any& out)
             // L1462: while len(lines) < 4:
             //            lines.append(next(diff_lines_iterator, 'X'))
             while (true) {
-                tmp_8 = py::dyn::len(lines);  SNK_LEAVE_PASS();
-                if (!(tmp_8 < 4))
+                tmp_1 = py::dyn::len(lines);  SNK_LEAVE_PASS();
+                if (!(tmp_1 < 4))
                     break;
                 // L1463: lines.append(next(diff_lines_iterator, 'X'))
-                tmp_9 = py::dyn::method_there(site_append_1, lines);  SNK_LEAVE_PASS();
-                tmp_10 = py::dyn::run(py::dyn::Op(42), "",
-                        {diff_lines_iterator, py::box(str("X"))});  SNK_LEAVE_PASS();
-                py::dyn::callmethod(site_append_2, tmp_9, {tmp_10});  SNK_LEAVE_PASS();
+                tmp_2 = py::dyn::method_there(site_append_1, lines);  SNK_LEAVE_PASS();
+                tmp_3 = py::dyn::run(py::dyn::Op(42), "", {diff_lines_iterator, py::box(str("X"))});
+                        SNK_LEAVE_PASS();
+                py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_LEAVE_PASS();
             }
             // L1464: s = ''.join([line[0] for line in lines])
             snk_h_comp_1464_20 = list<str>();
-            tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
-                    SNK_LEAVE_PASS();
-            generator_1 = tmp_11;
+            tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));  SNK_LEAVE_PASS();
+            generator_1 = tmp_4;
             while (generator_1->next(snk_h_v_line_1464_20)) {
-                tmp_12 = py::dyn::getitem(snk_h_v_line_1464_20, py::box(Int(0)));  SNK_LEAVE_PASS();
-                tmp_13 = py::dyn::to_str(tmp_12);  SNK_LEAVE_PASS();
-                snk_h_comp_1464_20.append(tmp_13);
+                tmp_5 = py::dyn::getitem(snk_h_v_line_1464_20, py::box(Int(0)));  SNK_LEAVE_PASS();
+                tmp_6 = py::dyn::to_str(tmp_5);  SNK_LEAVE_PASS();
+                snk_h_comp_1464_20.append(tmp_6);
             }
                     SNK_LEAVE_PASS();
             s = py::box(str("").join(snk_h_comp_1464_20));
@@ -5197,10 +2888,10 @@ bool _line_iterator::snk_h_step(Any& out)
             //            yield
             //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
             //            continue
-            tmp_14 = py::dyn::callmethod(site_startswith_1, s, {py::box(str("X"))});
+            tmp_7 = py::dyn::callmethod(site_startswith_1, s, {py::box(str("X"))});
                     SNK_LEAVE_PASS();
-            tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
-            if (tmp_15) {
+            tmp_8 = py::dyn::truth(tmp_7);  SNK_LEAVE_PASS();
+            if (tmp_8) {
                 num_blanks_to_yield = num_blanks_pending;
             } else {
                 // L1470: elif s.startswith('-?+?'):
@@ -5254,10 +2945,10 @@ bool _line_iterator::snk_h_step(Any& out)
                 //            yield
                 //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                 //            continue
-                tmp_16 = py::dyn::callmethod(site_startswith_2, s, {py::box(str("-?+?"))});
+                tmp_9 = py::dyn::callmethod(site_startswith_2, s, {py::box(str("-?+?"))});
                         SNK_LEAVE_PASS();
-                tmp_17 = py::dyn::truth(tmp_16);  SNK_LEAVE_PASS();
-                if (tmp_17) {
+                tmp_10 = py::dyn::truth(tmp_9);  SNK_LEAVE_PASS();
+                if (tmp_10) {
                     // L1472: yield _make_line(lines,'?',0,num_lines),
                     //         _make_line(lines,'?',1,num_lines), True
                     _make_line_1 = difflib::_make_line(lines, py::box(str("?")), py::box(Int(0)),
@@ -5319,14 +3010,14 @@ bool _line_iterator::snk_h_step(Any& out)
                     //            yield
                     //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                     //            continue
-                    tmp_18 = py::dyn::callmethod(site_startswith_3, s, {py::box(str("--++"))});
+                    tmp_11 = py::dyn::callmethod(site_startswith_3, s, {py::box(str("--++"))});
                             SNK_LEAVE_PASS();
-                    tmp_19 = py::dyn::truth(tmp_18);  SNK_LEAVE_PASS();
-                    if (tmp_19) {
+                    tmp_12 = py::dyn::truth(tmp_11);  SNK_LEAVE_PASS();
+                    if (tmp_12) {
                         // L1477: num_blanks_pending -= 1
-                        tmp_20 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
+                        tmp_13 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
                                 SNK_LEAVE_PASS();
-                        num_blanks_pending = tmp_20;
+                        num_blanks_pending = tmp_13;
                         // L1478: yield _make_line(lines,'-',0,num_lines), None, True
                         _make_line_3 = difflib::_make_line(lines, py::box(str("-")),
                                 py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
@@ -5382,12 +3073,12 @@ bool _line_iterator::snk_h_step(Any& out)
                         //            yield
                         //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                         //            continue
-                        tmp_21 = py::dyn::callmethod(site_startswith_4, s,
+                        tmp_14 = py::dyn::callmethod(site_startswith_4, s,
                                 {
                                 py::box(std::tuple<Any, Any, Any>{py::box(str("--?+")),
                                 py::box(str("--+")), py::box(str("- "))})});  SNK_LEAVE_PASS();
-                        tmp_22 = py::dyn::truth(tmp_21);  SNK_LEAVE_PASS();
-                        if (tmp_22) {
+                        tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
+                        if (tmp_15) {
                             // L1483: from_line,to_line = _make_line(lines,'-',0,num_lines), None
                             _make_line_4 = difflib::_make_line(lines, py::box(str("-")),
                                     py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
@@ -5396,9 +3087,9 @@ bool _line_iterator::snk_h_step(Any& out)
                             to_line = values_2.second;
                             // L1484: num_blanks_to_yield,num_blanks_pending =
                             //         num_blanks_pending-1,0
-                            tmp_23 = py::dyn::sub(num_blanks_pending, py::box(Int(1)));
+                            tmp_16 = py::dyn::sub(num_blanks_pending, py::box(Int(1)));
                                     SNK_LEAVE_PASS();
-                            values_3 = std::pair<Any, Any>{tmp_23, py::box(Int(0))};
+                            values_3 = std::pair<Any, Any>{tmp_16, py::box(Int(0))};
                             num_blanks_to_yield = values_3.first;
                             num_blanks_pending = values_3.second;
                         } else {
@@ -5439,10 +3130,10 @@ bool _line_iterator::snk_h_step(Any& out)
                             //            yield
                             //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                             //            continue
-                            tmp_24 = py::dyn::callmethod(site_startswith_5, s,
+                            tmp_17 = py::dyn::callmethod(site_startswith_5, s,
                                     {py::box(str("-+?"))});  SNK_LEAVE_PASS();
-                            tmp_25 = py::dyn::truth(tmp_24);  SNK_LEAVE_PASS();
-                            if (tmp_25) {
+                            tmp_18 = py::dyn::truth(tmp_17);  SNK_LEAVE_PASS();
+                            if (tmp_18) {
                                 // L1487: yield _make_line(lines,None,0,num_lines),
                                 //         _make_line(lines,'?',1,num_lines), True
                                 _make_line_5 = difflib::_make_line(lines, Any(), py::box(Int(0)),
@@ -5493,10 +3184,10 @@ bool _line_iterator::snk_h_step(Any& out)
                                 //            yield
                                 //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                 //            continue
-                                tmp_26 = py::dyn::callmethod(site_startswith_6, s,
+                                tmp_19 = py::dyn::callmethod(site_startswith_6, s,
                                         {py::box(str("-?+"))});  SNK_LEAVE_PASS();
-                                tmp_27 = py::dyn::truth(tmp_26);  SNK_LEAVE_PASS();
-                                if (tmp_27) {
+                                tmp_20 = py::dyn::truth(tmp_19);  SNK_LEAVE_PASS();
+                                if (tmp_20) {
                                     // L1491: yield _make_line(lines,'?',0,num_lines),
                                     //         _make_line(lines,None,1,num_lines), True
                                     _make_line_7 = difflib::_make_line(lines, py::box(str("?")),
@@ -5545,14 +3236,14 @@ bool _line_iterator::snk_h_step(Any& out)
                                     //            yield
                                     //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                     //            continue
-                                    tmp_28 = py::dyn::callmethod(site_startswith_7, s,
+                                    tmp_21 = py::dyn::callmethod(site_startswith_7, s,
                                             {py::box(str("-"))});  SNK_LEAVE_PASS();
-                                    tmp_29 = py::dyn::truth(tmp_28);  SNK_LEAVE_PASS();
-                                    if (tmp_29) {
+                                    tmp_22 = py::dyn::truth(tmp_21);  SNK_LEAVE_PASS();
+                                    if (tmp_22) {
                                         // L1495: num_blanks_pending -= 1
-                                        tmp_30 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
+                                        tmp_23 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
                                                 SNK_LEAVE_PASS();
-                                        num_blanks_pending = tmp_30;
+                                        num_blanks_pending = tmp_23;
                                         // L1496: yield _make_line(lines,'-',0,num_lines), None,
                                         //         True
                                         _make_line_9 = difflib::_make_line(lines, py::box(str("-")),
@@ -5593,22 +3284,22 @@ bool _line_iterator::snk_h_step(Any& out)
                                         //            yield
                                         //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                         //            continue
-                                        tmp_31 = py::dyn::callmethod(site_startswith_8, s,
+                                        tmp_24 = py::dyn::callmethod(site_startswith_8, s,
                                                 {py::box(str("+--"))});  SNK_LEAVE_PASS();
-                                        tmp_32 = py::dyn::truth(tmp_31);  SNK_LEAVE_PASS();
-                                        if (tmp_32) {
+                                        tmp_25 = py::dyn::truth(tmp_24);  SNK_LEAVE_PASS();
+                                        if (tmp_25) {
                                             // L1501: num_blanks_pending += 1
-                                            tmp_33 = py::dyn::iadd(num_blanks_pending,
+                                            tmp_26 = py::dyn::iadd(num_blanks_pending,
                                                     py::box(Int(1)));  SNK_LEAVE_PASS();
-                                            num_blanks_pending = tmp_33;
+                                            num_blanks_pending = tmp_26;
                                             // L1502: yield None, _make_line(lines,'+',1,num_lines),
                                             //         True
-                                            tmp_34 = Any();
+                                            tmp_27 = Any();
                                             _make_line_10 = difflib::_make_line(lines,
                                                     py::box(str("+")), py::box(Int(1)), num_lines);
                                                     SNK_LEAVE_PASS();
                                             out =
-                                                    py::box(std::tuple<Any, Any, Any>{tmp_34,
+                                                    py::box(std::tuple<Any, Any, Any>{tmp_27,
                                                     _make_line_10, py::box(true)});  SNK_KEEP(out);
                                             state = 6;
                                             return true;
@@ -5634,27 +3325,27 @@ bool _line_iterator::snk_h_step(Any& out)
                                             //            yield
                                             //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                             //            continue
-                                            tmp_35 = py::dyn::callmethod(site_startswith_9, s,
+                                            tmp_28 = py::dyn::callmethod(site_startswith_9, s,
                                                     {
                                                     py::box(std::pair<Any, Any>{py::box(str("+ ")),
                                                     py::box(str("+-"))})});  SNK_LEAVE_PASS();
-                                            tmp_36 = py::dyn::truth(tmp_35);  SNK_LEAVE_PASS();
-                                            if (tmp_36) {
+                                            tmp_29 = py::dyn::truth(tmp_28);  SNK_LEAVE_PASS();
+                                            if (tmp_29) {
                                                 // L1506: from_line, to_line = None,
                                                 //         _make_line(lines,'+',1,num_lines)
-                                                tmp_37 = Any();
+                                                tmp_30 = Any();
                                                 _make_line_11 = difflib::_make_line(lines,
                                                         py::box(str("+")), py::box(Int(1)),
                                                         num_lines);  SNK_LEAVE_PASS();
-                                                values_4 = std::pair<Any, Any>{tmp_37,
+                                                values_4 = std::pair<Any, Any>{tmp_30,
                                                         _make_line_11};
                                                 from_line = values_4.first;
                                                 to_line = values_4.second;
                                                 // L1507: num_blanks_to_yield,num_blanks_pending =
                                                 //         num_blanks_pending+1,0
-                                                tmp_38 = py::dyn::add(num_blanks_pending,
+                                                tmp_31 = py::dyn::add(num_blanks_pending,
                                                         py::box(Int(1)));  SNK_LEAVE_PASS();
-                                                values_5 = std::pair<Any, Any>{tmp_38,
+                                                values_5 = std::pair<Any, Any>{tmp_31,
                                                         py::box(Int(0))};
                                                 num_blanks_to_yield = values_5.first;
                                                 num_blanks_pending = values_5.second;
@@ -5672,24 +3363,24 @@ bool _line_iterator::snk_h_step(Any& out)
                                                 //            yield
                                                 //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                                 //            continue
-                                                tmp_39 = py::dyn::callmethod(site_startswith_10, s,
+                                                tmp_32 = py::dyn::callmethod(site_startswith_10, s,
                                                         {py::box(str("+"))});  SNK_LEAVE_PASS();
-                                                tmp_40 = py::dyn::truth(tmp_39);  SNK_LEAVE_PASS();
-                                                if (tmp_40) {
+                                                tmp_33 = py::dyn::truth(tmp_32);  SNK_LEAVE_PASS();
+                                                if (tmp_33) {
                                                     // L1510: num_blanks_pending += 1
-                                                    tmp_41 = py::dyn::iadd(num_blanks_pending,
+                                                    tmp_34 = py::dyn::iadd(num_blanks_pending,
                                                             py::box(Int(1)));  SNK_LEAVE_PASS();
-                                                    num_blanks_pending = tmp_41;
+                                                    num_blanks_pending = tmp_34;
                                                     // L1511: yield None,
                                                     //         _make_line(lines,'+',1,num_lines),
                                                     //         True
-                                                    tmp_42 = Any();
+                                                    tmp_35 = Any();
                                                     _make_line_12 = difflib::_make_line(lines,
                                                             py::box(str("+")), py::box(Int(1)),
                                                             num_lines);  SNK_LEAVE_PASS();
                                                     out =
                                                             py::box(std::tuple<Any, Any, Any>{
-                                                            tmp_42, _make_line_12, py::box(true)});
+                                                            tmp_35, _make_line_12, py::box(true)});
                                                             SNK_KEEP(out);
                                                     state = 7;
                                                     return true;
@@ -5703,18 +3394,18 @@ bool _line_iterator::snk_h_step(Any& out)
                                                     //            yield
                                                     //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                                     //            continue
-                                                    tmp_43 = py::dyn::callmethod(site_startswith_11,
+                                                    tmp_36 = py::dyn::callmethod(site_startswith_11,
                                                             s, {py::box(str(" "))});
                                                             SNK_LEAVE_PASS();
-                                                    tmp_44 = py::dyn::truth(tmp_43);
+                                                    tmp_37 = py::dyn::truth(tmp_36);
                                                             SNK_LEAVE_PASS();
-                                                    if (tmp_44) {
+                                                    if (tmp_37) {
                                                         // L1515: yield
                                                         //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                        tmp_45 = py::dyn::getslice(lines, Any(),
+                                                        tmp_38 = py::dyn::getslice(lines, Any(),
                                                                 Any(), Any());  SNK_LEAVE_PASS();
                                                         _make_line_13 =
-                                                                difflib::_make_line(tmp_45, Any(),
+                                                                difflib::_make_line(tmp_38, Any(),
                                                                 py::box(Int(0)), num_lines);
                                                                 SNK_LEAVE_PASS();
                                                         _make_line_14 =
@@ -5745,12 +3436,12 @@ bool _line_iterator::snk_h_step(Any& out)
             //            num_blanks_to_yield += 1
             //            yield None,('','\n'),True
             while (true) {
-                tmp_46 = py::dyn::lt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
-                if (!tmp_46)
+                tmp_39 = py::dyn::lt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
+                if (!tmp_39)
                     break;
                 // L1520: num_blanks_to_yield += 1
-                tmp_47 = py::dyn::iadd(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
-                num_blanks_to_yield = tmp_47;
+                tmp_40 = py::dyn::iadd(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
+                num_blanks_to_yield = tmp_40;
                 // L1521: yield None,('','\n'),True
                 out =
                         py::box(std::tuple<Any, Any, Any>{Any(),
@@ -5765,12 +3456,12 @@ bool _line_iterator::snk_h_step(Any& out)
             //            num_blanks_to_yield -= 1
             //            yield ('','\n'),None,True
             while (true) {
-                tmp_48 = py::dyn::gt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
-                if (!tmp_48)
+                tmp_41 = py::dyn::gt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
+                if (!tmp_41)
                     break;
                 // L1523: num_blanks_to_yield -= 1
-                tmp_49 = py::dyn::isub(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
-                num_blanks_to_yield = tmp_49;
+                tmp_42 = py::dyn::isub(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
+                num_blanks_to_yield = tmp_42;
                 // L1524: yield ('','\n'),None,True
                 out =
                         py::box(std::tuple<Any, Any, Any>{
@@ -5785,19 +3476,19 @@ bool _line_iterator::snk_h_step(Any& out)
             //            return
             //        else:
             //            yield from_line,to_line,True
-            tmp_50 = py::dyn::callmethod(site_startswith_12, s, {py::box(str("X"))});
+            tmp_43 = py::dyn::callmethod(site_startswith_12, s, {py::box(str("X"))});
                     SNK_LEAVE_PASS();
-            tmp_51 = py::dyn::truth(tmp_50);  SNK_LEAVE_PASS();
-            if (tmp_51) {
+            tmp_44 = py::dyn::truth(tmp_43);  SNK_LEAVE_PASS();
+            if (tmp_44) {
                 // L1526: return
                 returned = Any();
                 state = -1;
                 return false;
             } else {
                 // L1528: yield from_line,to_line,True
-                tmp_52 = py::dyn::bound(from_line, "from_line");  SNK_LEAVE_PASS();
-                tmp_53 = py::dyn::bound(to_line, "to_line");  SNK_LEAVE_PASS();
-                out = py::box(std::tuple<Any, Any, Any>{tmp_52, tmp_53, py::box(true)});
+                tmp_45 = py::dyn::bound(from_line, "from_line");  SNK_LEAVE_PASS();
+                tmp_46 = py::dyn::bound(to_line, "to_line");  SNK_LEAVE_PASS();
+                out = py::box(std::tuple<Any, Any, Any>{tmp_45, tmp_46, py::box(true)});
                         SNK_KEEP(out);
                 state = 11;
                 return true;
@@ -5835,81 +3526,18 @@ bool _line_pair_iterator::snk_h_step(Any& out)
 {
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_10, (std::tuple<Any, Any, Any>) values_2);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_3, (std::tuple<Any, Any, Any>) values_2);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromlines = tmp_1;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tolines = tmp_2;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_3;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_4;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        found_diff = tmp_5;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromDiff = tmp_6;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_diff = tmp_7;
+        fromlines = py::dyn::unbound();
+        tolines = py::dyn::unbound();
+        from_line = py::dyn::unbound();
+        to_line = py::dyn::unbound();
+        found_diff = py::dyn::unbound();
+        fromDiff = py::dyn::unbound();
+        to_diff = py::dyn::unbound();
         // L1540: fromlines,tolines=[],[]
         values_1 = std::pair<Any, Any>{py::box(list<Any>()), py::box(list<Any>())};
         fromlines = values_1.first;
@@ -5925,25 +3553,25 @@ bool _line_pair_iterator::snk_h_step(Any& out)
             //            if to_line is not None:
             //                tolines.append((to_line,found_diff))
             while (true) {
-                tmp_8 = py::dyn::len(fromlines);  SNK_LEAVE_PASS();
-                or_1 = tmp_8 == 0;
+                tmp_1 = py::dyn::len(fromlines);  SNK_LEAVE_PASS();
+                or_1 = tmp_1 == 0;
                 if (!or_1) {
-                    tmp_9 = py::dyn::len(tolines);  SNK_LEAVE_PASS();
-                    or_1 = tmp_9 == 0;
+                    tmp_2 = py::dyn::len(tolines);  SNK_LEAVE_PASS();
+                    or_1 = tmp_2 == 0;
                 }
                 if (!or_1)
                     break;
                 SNK_TRY {
                     {
                         // L1545: from_line, to_line, found_diff = next(line_iterator)
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(42), "", {line_iterator});
-                                SNK_KEEP(tmp_10);
+                        Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {line_iterator});
+                                SNK_KEEP(tmp_3);
                         if (py::raised())
                             return;
                         std::tuple<Any, Any, Any> values_2 =
                                 [](const Any& t) { return std::tuple<Any, Any, Any>{
                                 py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
-                                }(py::dyn::unpacked(tmp_10, 3));  SNK_KEEP(values_2);
+                                }(py::dyn::unpacked(tmp_3, 3));  SNK_KEEP(values_2);
                         if (py::raised())
                             return;
                         from_line = std::get<0>(values_2);
@@ -5970,20 +3598,20 @@ bool _line_pair_iterator::snk_h_step(Any& out)
                 }
             }
             // L1553: from_line, fromDiff = fromlines.pop(0)
-            tmp_11 = py::dyn::callmethod(site_pop_1, fromlines, {py::box(Int(0))});
+            tmp_4 = py::dyn::callmethod(site_pop_1, fromlines, {py::box(Int(0))});
                     SNK_LEAVE_PASS();
-            values_3 = py::dyn::as_pair(py::dyn::unpacked(tmp_11, 2));  SNK_LEAVE_PASS();
+            values_3 = py::dyn::as_pair(py::dyn::unpacked(tmp_4, 2));  SNK_LEAVE_PASS();
             from_line = values_3.first;
             fromDiff = values_3.second;
             // L1554: to_line, to_diff = tolines.pop(0)
-            tmp_12 = py::dyn::callmethod(site_pop_2, tolines, {py::box(Int(0))});  SNK_LEAVE_PASS();
-            values_4 = py::dyn::as_pair(py::dyn::unpacked(tmp_12, 2));  SNK_LEAVE_PASS();
+            tmp_5 = py::dyn::callmethod(site_pop_2, tolines, {py::box(Int(0))});  SNK_LEAVE_PASS();
+            values_4 = py::dyn::as_pair(py::dyn::unpacked(tmp_5, 2));  SNK_LEAVE_PASS();
             to_line = values_4.first;
             to_diff = values_4.second;
             // L1555: yield (from_line,to_line,fromDiff or to_diff)
             snk_h_boolop_1555_33 = fromDiff;
-            tmp_13 = py::dyn::truth(snk_h_boolop_1555_33);  SNK_LEAVE_PASS();
-            if (!tmp_13) {
+            tmp_6 = py::dyn::truth(snk_h_boolop_1555_33);  SNK_LEAVE_PASS();
+            if (!tmp_6) {
                 snk_h_boolop_1555_33 = to_diff;
             }
             out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, snk_h_boolop_1555_33});
@@ -6025,43 +3653,10 @@ _mdiff::_mdiff(Any fromlines, Any tolines, Any context, Any linejunk, Any charju
 {
 }
 
-// L1599: for: the body, to its next yield (false when it ends)
+// L1634: try (except): the body, to its next yield (false when it ends)
 bool _mdiff::body_1(Any& out)
 {
     switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_from_value_1599_8)) {
-            // L1599: yield from line_pair_iterator
-            out = _dyn_from_value_1599_8;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            py::take_sent<true>(_dyn_from_sent_1599_8, sent, "Any");
-            if (!_dyn_from_sent_1599_8.is_none()) {
-                py::dyn::callmethod(site_send_1, _dyn_from_it_1599_8, {_dyn_from_sent_1599_8});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// L1634: try (except): the body, to its next yield (false when it ends)
-bool _mdiff::body_2(Any& out)
-{
-    switch (tstate_2) {
     case 0:
         // L1635: while(lines_to_write):
         //            from_line, to_line, found_diff = next(line_pair_iterator)
@@ -6072,24 +3667,24 @@ bool _mdiff::body_2(Any& out)
         //                lines_to_write -= 1
         //            yield from_line, to_line, found_diff
         while (true) {
-            tmp_30 = py::dyn::truth(lines_to_write);
+            tmp_19 = py::dyn::truth(lines_to_write);
             if (py::raised()) {
-                tstate_2 = 0;
+                tstate_1 = 0;
                 return false;
             }
-            if (!tmp_30)
+            if (!tmp_19)
                 break;
             // L1636: from_line, to_line, found_diff = next(line_pair_iterator)
-            tmp_31 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+            tmp_20 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
             if (py::raised()) {
-                tstate_2 = 0;
+                tstate_1 = 0;
                 return false;
             }
             values_3 =
                     [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_31, 3));
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_20, 3));
             if (py::raised()) {
-                tstate_2 = 0;
+                tstate_1 = 0;
                 return false;
             }
             from_line = std::get<0>(values_3);
@@ -6099,41 +3694,41 @@ bool _mdiff::body_2(Any& out)
             //            lines_to_write = context-1
             //        else:
             //            lines_to_write -= 1
-            tmp_32 = py::dyn::truth(found_diff);
+            tmp_21 = py::dyn::truth(found_diff);
             if (py::raised()) {
-                tstate_2 = 0;
+                tstate_1 = 0;
                 return false;
             }
-            if (tmp_32) {
+            if (tmp_21) {
                 // L1639: lines_to_write = context-1
-                tmp_33 = py::dyn::sub(context, py::box(Int(1)));
+                tmp_22 = py::dyn::sub(context, py::box(Int(1)));
                 if (py::raised()) {
-                    tstate_2 = 0;
+                    tstate_1 = 0;
                     return false;
                 }
-                lines_to_write = tmp_33;
+                lines_to_write = tmp_22;
             } else {
                 // L1641: lines_to_write -= 1
-                tmp_34 = py::dyn::isub(lines_to_write, py::box(Int(1)));
+                tmp_23 = py::dyn::isub(lines_to_write, py::box(Int(1)));
                 if (py::raised()) {
-                    tstate_2 = 0;
+                    tstate_1 = 0;
                     return false;
                 }
-                lines_to_write = tmp_34;
+                lines_to_write = tmp_23;
             }
             // L1642: yield from_line, to_line, found_diff
             out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff});
-            tstate_2 = 1;
+            tstate_1 = 1;
             return true;
         case 1:;
             if (py::raised()) {
-                tstate_2 = 0;
+                tstate_1 = 0;
                 return false;
             }
             sent = py::none_value<decltype(sent)>();
         }
     }
-    tstate_2 = 0;
+    tstate_1 = 0;
     return false;
 }
 
@@ -6142,322 +3737,25 @@ bool _mdiff::snk_h_step(Any& out)
 {
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_20, (std::tuple<Any, Any, Any>) values_2);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_9, (std::tuple<Any, Any, Any>) values_2);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        diff_lines_iterator = tmp_1;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line_pair_iterator = tmp_2;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lines_to_write = tmp_3;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        index = tmp_4;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        contextLines = tmp_5;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        found_diff = tmp_6;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_7;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_8;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i = tmp_9;
+        diff_lines_iterator = py::dyn::unbound();
+        line_pair_iterator = py::dyn::unbound();
+        lines_to_write = py::dyn::unbound();
+        index = py::dyn::unbound();
+        contextLines = py::dyn::unbound();
+        found_diff = py::dyn::unbound();
+        from_line = py::dyn::unbound();
+        to_line = py::dyn::unbound();
+        i = py::dyn::unbound();
         // L1559: IS_CHARACTER_JUNK
-        tmp_10 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
-        tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_10}));
+        tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_1}));
                 SNK_LEAVE_PASS();
-        if (tmp_11) {
+        if (tmp_2) {
             charjunk = difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
         }
         diff_lines_iterator = py::dyn::from_iterator(
@@ -6468,49 +3766,34 @@ bool _mdiff::snk_h_step(Any& out)
                 py::dyn::from_generator(py::make<difflib::_line_iterator>(diff_lines_iterator))));
         if (context.is_none()) {
             // L1599: yield from line_pair_iterator
-            tmp_12 = py::dyn::iterator_of(line_pair_iterator);  SNK_LEAVE_PASS();
-            _dyn_from_it_1599_8 = tmp_12;
+            tmp_3 = py::dyn::iterator_of(line_pair_iterator);  SNK_LEAVE_PASS();
+            snk_h_from_it = tmp_3;
             // L1599: yield from line_pair_iterator
-            tmp_13 = py::box(py::dyn::delegates(_dyn_from_it_1599_8));  SNK_LEAVE_PASS();
-            tmp_14 = py::dyn::to_int(tmp_13);  SNK_LEAVE_PASS();
-            _dyn_from_kind_1599_8 = tmp_14;
-            if (_dyn_from_kind_1599_8 == 1) {
-                _dyn_from_it_1599_8 = py::dyn::from_generator(
-                        py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_1599_8));
+            tmp_4 = py::dyn::delegates(snk_h_from_it);  SNK_LEAVE_PASS();
+            if (!tmp_4) {
+                snk_h_from_it = py::dyn::from_generator(
+                        py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));
             }
-            if (_dyn_from_kind_1599_8 == 0) {
-                // L1599: yield from line_pair_iterator
-                tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_1599_8}));
-                        SNK_LEAVE_PASS();
-                generator_1 = tmp_15;
-            case 1:;
-                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                    state = 1;
-                    return true;
-                }
-                        SNK_LEAVE_PASS();
-            } else {
-                // L1599: yield from line_pair_iterator
-                inner_1 = py::dyn::to_generator(_dyn_from_it_1599_8);
-            case 2:;
-                inner_1->sent = sent;
-                sent = py::none_value<decltype(sent)>();
-                if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
-                    state = 2;
-                    return true;
-                }
-                        SNK_KEEP(out); SNK_LEAVE_PASS();
+            // L1599: yield from line_pair_iterator
+            inner_1 = py::dyn::to_generator(snk_h_from_it);
+        case 1:;
+            inner_1->sent = sent;
+            sent = py::none_value<decltype(sent)>();
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+                state = 1;
+                return true;
             }
+                    SNK_KEEP(out); SNK_LEAVE_PASS();
         } else {
             // L1603: context += 1
-            tmp_16 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-            context = tmp_16;
+            tmp_5 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+            context = tmp_5;
             lines_to_write = py::box(Int(0));
             while (true) {
                 // L1609: index, contextLines = 0, [None]*(context)
-                tmp_18 = py::box(Int(0));
-                tmp_17 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
-                values_1 = std::pair<Any, Any>{tmp_18, tmp_17};
+                tmp_7 = py::box(Int(0));
+                tmp_6 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
+                values_1 = std::pair<Any, Any>{tmp_7, tmp_6};
                 index = values_1.first;
                 contextLines = values_1.second;
                 found_diff = py::box(false);
@@ -6523,22 +3806,22 @@ bool _mdiff::snk_h_step(Any& out)
                 //            contextLines[i] = (from_line, to_line, found_diff)
                 //            index += 1
                 while (true) {
-                    tmp_19 =
+                    tmp_8 =
                             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
                             {found_diff, py::box(false)}));  SNK_LEAVE_PASS();
-                    if (!tmp_19)
+                    if (!tmp_8)
                         break;
                     SNK_TRY {
                         {
                             // L1613: from_line, to_line, found_diff = next(line_pair_iterator)
-                            Any tmp_20 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
-                                    SNK_KEEP(tmp_20);
+                            Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+                                    SNK_KEEP(tmp_9);
                             if (py::raised())
                                 return;
                             std::tuple<Any, Any, Any> values_2 =
                                     [](const Any& t) { return std::tuple<Any, Any, Any>{
                                     py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
-                                    }(py::dyn::unpacked(tmp_20, 3));  SNK_KEEP(values_2);
+                                    }(py::dyn::unpacked(tmp_9, 3));  SNK_KEEP(values_2);
                             if (py::raised())
                                 return;
                             from_line = std::get<0>(values_2);
@@ -6555,14 +3838,14 @@ bool _mdiff::snk_h_step(Any& out)
                         return false;
                     }
                     // L1616: i = index % context
-                    tmp_21 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_21;
+                    tmp_10 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_10;
                     py::dyn::setitem(contextLines, i,
                             py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff}));
                             SNK_LEAVE_PASS();
                     // L1618: index += 1
-                    tmp_22 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_22;
+                    tmp_11 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_11;
                 }
                 // L1621: if index > context:
                 //            yield None, None, None
@@ -6570,13 +3853,13 @@ bool _mdiff::snk_h_step(Any& out)
                 //        else:
                 //            lines_to_write = index
                 //            index = 0
-                tmp_23 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
-                if (tmp_23) {
+                tmp_12 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
+                if (tmp_12) {
                     // L1622: yield None, None, None
                     out = py::box(std::tuple<Any, Any, Any>{Any(), Any(), Any()});  SNK_KEEP(out);
-                    state = 3;
+                    state = 2;
                     return true;
-                case 3:;  SNK_LEAVE_PASS();
+                case 2:;  SNK_LEAVE_PASS();
                     sent = py::none_value<decltype(sent)>();
                     lines_to_write = context;
                 } else {
@@ -6589,43 +3872,43 @@ bool _mdiff::snk_h_step(Any& out)
                 //            yield contextLines[i]
                 //            lines_to_write -= 1
                 while (true) {
-                    tmp_24 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
-                    if (!tmp_24)
+                    tmp_13 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
+                    if (!tmp_13)
                         break;
                     // L1628: i = index % context
-                    tmp_25 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_25;
+                    tmp_14 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_14;
                     // L1629: index += 1
-                    tmp_26 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_26;
+                    tmp_15 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_15;
                     // L1630: yield contextLines[i]
-                    tmp_27 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
-                    out = tmp_27;  SNK_KEEP(out);
-                    state = 4;
+                    tmp_16 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
+                    out = tmp_16;  SNK_KEEP(out);
+                    state = 3;
                     return true;
-                case 4:;  SNK_LEAVE_PASS();
+                case 3:;  SNK_LEAVE_PASS();
                     sent = py::none_value<decltype(sent)>();
                     // L1631: lines_to_write -= 1
-                    tmp_28 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    lines_to_write = tmp_28;
+                    tmp_17 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    lines_to_write = tmp_17;
                 }
                 // L1633: lines_to_write = context-1
-                tmp_29 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-                lines_to_write = tmp_29;
+                tmp_18 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+                lines_to_write = tmp_18;
                 // L1634: try:
-            case 5:;
-                if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
-                    state = 5;
+            case 4:;
+                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                    state = 4;
                     return true;
                 }
                 if (py::raised_is<StopIteration>()) {
                     // L1643: except StopIteration:
-                    py::generator_handle(this, py::take_raised(), hprev_2);
+                    py::generator_handle(this, py::take_raised(), hprev_1);
                     // L1645: return
                     returned = Any();
                     state = -1;
                     return false;
-                    py::generator_unhandle(this, hprev_2);
+                    py::generator_unhandle(this, hprev_1);
                 } else {  SNK_LEAVE_PASS();
                 }
             }
@@ -6658,8 +3941,7 @@ void _mdiff::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
-    hexc_2 = nullptr;
-    hprev_2 = nullptr;
+    hprev_1 = nullptr;
 }
 
 }  // namespace snk::difflib
@@ -6677,29 +3959,29 @@ bool restore::body_1(str& out)
             line = _dyn_line_2108_4;
             // L2109: if line[:2] in prefixes:
             //            yield line[2:]
-            tmp_8 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
+            tmp_5 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_8, prefixes}));
+            tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, prefixes}));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (tmp_9) {
+            if (tmp_6) {
                 // L2110: yield line[2:]
-                tmp_10 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
+                tmp_7 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_11 = py::dyn::to_str(tmp_10);
+                tmp_8 = py::dyn::to_str(tmp_7);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = tmp_11;
+                out = tmp_8;
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -6722,106 +4004,40 @@ bool restore::body_1(str& out)
 bool restore::snk_h_step(str& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_4, (Any) tmp_6);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (Any) tmp_3);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_1;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        prefixes = tmp_2;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line = tmp_3;
+        tag = py::dyn::unbound();
+        prefixes = py::dyn::unbound();
+        line = py::dyn::unbound();
         SNK_TRY {
             {
                 // L2103: tag = {1: "- ", 2: "+ "}[int(which)]
-                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
                         {py::box(Int(1)), py::box(str("- ")), py::box(Int(2)), py::box(str("+ "))});
-                        SNK_KEEP(tmp_4);
+                        SNK_KEEP(tmp_1);
                 if (py::raised())
                     return;
-                Any tmp_5 = py::dyn::getitem(tmp_4, py::box(which));
+                Any tmp_2 = py::dyn::getitem(tmp_1, py::box(which));
                 if (py::raised())
                     return;
-                tag = tmp_5;
+                tag = tmp_2;
             }
         } SNK_EXCEPT(KeyError) {
             // L2105: raise ValueError('unknown delta choice (must be 1 or 2): %r'
             //                           % which) from None
-            Any tmp_6 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
-                    py::box(which));  SNK_KEEP(tmp_6);
+            Any tmp_3 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
+                    py::box(which));  SNK_KEEP(tmp_3);
             if (py::raised())
                 return;
-            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_6), nullptr));
+            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_3), nullptr));
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         prefixes = py::box(std::pair<Any, Any>{py::box(str("  ")), tag});
         // L2108: for line in delta:
-        tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_7;
+        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_4;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -6946,19 +4162,19 @@ bool HtmlDiff_Zuline_wrapper::body_1(Any& out)
             //                todata = ('',' ')
             //            yield fromdata,todata,flag
             while (true) {
-                tmp_11 = py::dyn::truth(fromlist);
+                tmp_2 = py::dyn::truth(fromlist);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                or_1 = tmp_11;
+                or_1 = tmp_2;
                 if (!or_1) {
-                    tmp_12 = py::dyn::truth(tolist);
+                    tmp_3 = py::dyn::truth(tolist);
                     if (py::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    or_1 = tmp_12;
+                    or_1 = tmp_3;
                 }
                 if (!or_1)
                     break;
@@ -6966,19 +4182,19 @@ bool HtmlDiff_Zuline_wrapper::body_1(Any& out)
                 //            fromdata = fromlist.pop(0)
                 //        else:
                 //            fromdata = ('',' ')
-                tmp_13 = py::dyn::truth(fromlist);
+                tmp_4 = py::dyn::truth(fromlist);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_13) {
+                if (tmp_4) {
                     // L1891: fromdata = fromlist.pop(0)
-                    tmp_14 = py::dyn::callmethod(site_pop_1, fromlist, {py::box(Int(0))});
+                    tmp_5 = py::dyn::callmethod(site_pop_1, fromlist, {py::box(Int(0))});
                     if (py::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    fromdata = tmp_14;
+                    fromdata = tmp_5;
                 } else {
                     fromdata = py::box(std::pair<Any, Any>{py::box(str("")), py::box(str(" "))});
                 }
@@ -6986,19 +4202,19 @@ bool HtmlDiff_Zuline_wrapper::body_1(Any& out)
                 //            todata = tolist.pop(0)
                 //        else:
                 //            todata = ('',' ')
-                tmp_15 = py::dyn::truth(tolist);
+                tmp_6 = py::dyn::truth(tolist);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_15) {
+                if (tmp_6) {
                     // L1895: todata = tolist.pop(0)
-                    tmp_16 = py::dyn::callmethod(site_pop_2, tolist, {py::box(Int(0))});
+                    tmp_7 = py::dyn::callmethod(site_pop_2, tolist, {py::box(Int(0))});
                     if (py::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    todata = tmp_16;
+                    todata = tmp_7;
                 } else {
                     todata = py::box(std::pair<Any, Any>{py::box(str("")), py::box(str(" "))});
                 }
@@ -7032,37 +4248,19 @@ bool HtmlDiff_Zuline_wrapper::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromdata = tmp_1;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        todata = tmp_2;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        flag = tmp_3;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromline = tmp_4;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromtext = tmp_5;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        toline = tmp_6;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        totext = tmp_7;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromlist = tmp_8;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tolist = tmp_9;
+        fromdata = py::dyn::unbound();
+        todata = py::dyn::unbound();
+        flag = py::dyn::unbound();
+        fromline = py::dyn::unbound();
+        fromtext = py::dyn::unbound();
+        toline = py::dyn::unbound();
+        totext = py::dyn::unbound();
+        fromlist = py::dyn::unbound();
+        tolist = py::dyn::unbound();
 
         // L1876: for fromdata,todata,flag in diffs:
-        tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {diffs}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_10;
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {diffs}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -7243,17 +4441,17 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     static constinit const py::dyn::Site site_bpopular_1{"bpopular"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_add_2{"add"};
-    Any b = py::dyn::unbound();  SNK_CHECK(316);
-    Any b2j = py::dyn::unbound();  SNK_CHECK(316);
-    Any i = py::dyn::unbound();  SNK_CHECK(316);
-    Any elt = py::dyn::unbound();  SNK_CHECK(316);
-    Any indices = py::dyn::unbound();  SNK_CHECK(316);
-    Any junk = py::dyn::unbound();  SNK_CHECK(316);
-    Any isjunk = py::dyn::unbound();  SNK_CHECK(316);
-    Any popular = py::dyn::unbound();  SNK_CHECK(316);
-    Any n = py::dyn::unbound();  SNK_CHECK(316);
-    Any ntest = py::dyn::unbound();  SNK_CHECK(316);
-    Any idxs = py::dyn::unbound();  SNK_CHECK(316);
+    Any b = py::dyn::unbound();
+    Any b2j = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any elt = py::dyn::unbound();
+    Any indices = py::dyn::unbound();
+    Any junk = py::dyn::unbound();
+    Any isjunk = py::dyn::unbound();
+    Any popular = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any ntest = py::dyn::unbound();
+    Any idxs = py::dyn::unbound();
     b = this->b;
             SNK_ROOTS_IN(py::ctx(), this, b, b2j, i, elt, indices, junk, isjunk, popular, n, ntest,
                     idxs, (Any) chained317_8, (Int) count319_22, (Any) counted319_22,
@@ -7410,9 +4608,9 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
 {
     SNK_LIB_FRAME(Match*);
 
-    Any i = py::dyn::unbound();  SNK_CHECK(345);
-    Any j = py::dyn::unbound();  SNK_CHECK(345);
-    Any k = py::dyn::unbound();  SNK_CHECK(345);
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, i, j, k, (Any) alo_1, (Int) value_1,
                     (Any) ahi_1, (Any) blo_1, (Int) value_2, (Any) bhi_1, (Any) _longest_1,
                     (std::tuple<Any, Any, Any>) values_1);
@@ -7464,20 +4662,20 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_get_3{"get"};
-    Any a = py::dyn::unbound();  SNK_CHECK(406);
-    Any b = py::dyn::unbound();  SNK_CHECK(406);
-    Any b2j = py::dyn::unbound();  SNK_CHECK(406);
-    Any isbjunk = py::dyn::unbound();  SNK_CHECK(406);
-    Any besti = py::dyn::unbound();  SNK_CHECK(406);
-    Any bestj = py::dyn::unbound();  SNK_CHECK(406);
-    Any bestsize = py::dyn::unbound();  SNK_CHECK(406);
-    Any j2len = py::dyn::unbound();  SNK_CHECK(406);
-    Any nothing = py::dyn::unbound();  SNK_CHECK(406);
-    Any i = py::dyn::unbound();  SNK_CHECK(406);
-    Any j2lenget = py::dyn::unbound();  SNK_CHECK(406);
-    Any newj2len = py::dyn::unbound();  SNK_CHECK(406);
-    Any j = py::dyn::unbound();  SNK_CHECK(406);
-    Any k = py::dyn::unbound();  SNK_CHECK(406);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any b2j = py::dyn::unbound();
+    Any isbjunk = py::dyn::unbound();
+    Any besti = py::dyn::unbound();
+    Any bestj = py::dyn::unbound();
+    Any bestsize = py::dyn::unbound();
+    Any j2len = py::dyn::unbound();
+    Any nothing = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any j2lenget = py::dyn::unbound();
+    Any newj2len = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any k = py::dyn::unbound();
     // L407: a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
     Any tmp_1 = this->a;
     Any tmp_2 = this->b;
@@ -8098,25 +5296,25 @@ list<Match*> SequenceMatcher::get_matching_blocks()
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_matching_blocks_3{"matching_blocks"};
     static constinit const py::dyn::Site site_matching_blocks_4{"matching_blocks"};
-    Any la = py::dyn::unbound();  SNK_CHECK(462);
-    Any lb = py::dyn::unbound();  SNK_CHECK(462);
-    Any queue = py::dyn::unbound();  SNK_CHECK(462);
-    Any matching_blocks = py::dyn::unbound();  SNK_CHECK(462);
-    Any alo = py::dyn::unbound();  SNK_CHECK(462);
-    Any ahi = py::dyn::unbound();  SNK_CHECK(462);
-    Any blo = py::dyn::unbound();  SNK_CHECK(462);
-    Any bhi = py::dyn::unbound();  SNK_CHECK(462);
-    Any i = py::dyn::unbound();  SNK_CHECK(462);
-    Any j = py::dyn::unbound();  SNK_CHECK(462);
-    Any k = py::dyn::unbound();  SNK_CHECK(462);
-    Any x = py::dyn::unbound();  SNK_CHECK(462);
-    Any i1 = py::dyn::unbound();  SNK_CHECK(462);
-    Any j1 = py::dyn::unbound();  SNK_CHECK(462);
-    Any k1 = py::dyn::unbound();  SNK_CHECK(462);
-    Any non_adjacent = py::dyn::unbound();  SNK_CHECK(462);
-    Any i2 = py::dyn::unbound();  SNK_CHECK(462);
-    Any j2 = py::dyn::unbound();  SNK_CHECK(462);
-    Any k2 = py::dyn::unbound();  SNK_CHECK(462);
+    Any la = py::dyn::unbound();
+    Any lb = py::dyn::unbound();
+    Any queue = py::dyn::unbound();
+    Any matching_blocks = py::dyn::unbound();
+    Any alo = py::dyn::unbound();
+    Any ahi = py::dyn::unbound();
+    Any blo = py::dyn::unbound();
+    Any bhi = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any x = py::dyn::unbound();
+    Any i1 = py::dyn::unbound();
+    Any j1 = py::dyn::unbound();
+    Any k1 = py::dyn::unbound();
+    Any non_adjacent = py::dyn::unbound();
+    Any i2 = py::dyn::unbound();
+    Any j2 = py::dyn::unbound();
+    Any k2 = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, la, lb, queue, matching_blocks, alo, ahi, blo, bhi, i, j,
                     k, x, i1, j1, k1, non_adjacent, i2, j2, k2, (Any) tmp_1, (Any) tmp_2,
                     (Int) tmp_4, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7,
@@ -8411,13 +5609,13 @@ Any SequenceMatcher::_opcodes()
     static constinit const py::dyn::Site site_opcodes_3{"opcodes"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any i = py::dyn::unbound();  SNK_CHECK(564);
-    Any j = py::dyn::unbound();  SNK_CHECK(564);
-    Any answer = py::dyn::unbound();  SNK_CHECK(564);
-    Any ai = py::dyn::unbound();  SNK_CHECK(564);
-    Any bj = py::dyn::unbound();  SNK_CHECK(564);
-    Any size = py::dyn::unbound();  SNK_CHECK(564);
-    Any tag = py::dyn::unbound();  SNK_CHECK(564);
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any answer = py::dyn::unbound();
+    Any ai = py::dyn::unbound();
+    Any bj = py::dyn::unbound();
+    Any size = py::dyn::unbound();
+    Any tag = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, i, j, answer, ai, bj, size, tag, (Any) tmp_1,
                     (Any) chained567_8, (list<Match*>) get_matching_blocks_1, (Match*) item568_12,
                     (Any) tmp_3, (std::tuple<Any, Any, Any>) held, (Any) tmp_9);
@@ -8537,7 +5735,7 @@ double SequenceMatcher::ratio()
 {
     SNK_LIB_FRAME(double);
 
-    Any matches = py::dyn::unbound();  SNK_CHECK(641);
+    Any matches = py::dyn::unbound();
 
     // L662: matches = sum(triple[-1] for triple in self.get_matching_blocks())
     list<Any> comp;
@@ -8589,12 +5787,12 @@ double SequenceMatcher::quick_ratio()
     static constinit const py::dyn::Site site_fullbcount_3{"fullbcount"};
     static constinit const py::dyn::Site site_contains_1{"__contains__"};
     static constinit const py::dyn::Site site_get_2{"get"};
-    Any fullbcount = py::dyn::unbound();  SNK_CHECK(666);
-    Any elt = py::dyn::unbound();  SNK_CHECK(666);
-    Any avail = py::dyn::unbound();  SNK_CHECK(666);
-    Any availhas = py::dyn::unbound();  SNK_CHECK(666);
-    Any matches = py::dyn::unbound();  SNK_CHECK(666);
-    Any numb = py::dyn::unbound();  SNK_CHECK(666);
+    Any fullbcount = py::dyn::unbound();
+    Any elt = py::dyn::unbound();
+    Any avail = py::dyn::unbound();
+    Any availhas = py::dyn::unbound();
+    Any matches = py::dyn::unbound();
+    Any numb = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, fullbcount, elt, avail, availhas, matches, numb,
                     (Any) tmp_1, (Any) chained676_12, (Any) _dyn_elt_677_12,
                     (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_5,
@@ -8688,9 +5886,8 @@ double SequenceMatcher::real_quick_ratio()
 {
     SNK_LIB_FRAME(double);
 
-    Any la = py::dyn::unbound();  SNK_CHECK(695);
-    Any lb = py::dyn::unbound();  SNK_CHECK(695);
-            SNK_ROOTS_IN(py::ctx(), this, la, lb, (Any) tmp_2, (Any) tmp_5);
+    Any la = py::dyn::unbound();
+    Any lb = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, la, lb, (Any) tmp_2, (Any) tmp_5);
     // L701: la, lb = len(self.a), len(self.b)
 
     Int tmp_1 = py::dyn::len(this->a);  SNK_CHECK(701);
@@ -8923,13 +6120,13 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    Any size = py::dyn::unbound();  SNK_CHECK(1818);
-    Any max = py::dyn::unbound();  SNK_CHECK(1818);
-    Any i = py::dyn::unbound();  SNK_CHECK(1818);
-    Any n = py::dyn::unbound();  SNK_CHECK(1818);
-    Any mark = py::dyn::unbound();  SNK_CHECK(1818);
-    Any line1 = py::dyn::unbound();  SNK_CHECK(1818);
-    Any line2 = py::dyn::unbound();  SNK_CHECK(1818);
+    Any size = py::dyn::unbound();
+    Any max = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any mark = py::dyn::unbound();
+    Any line1 = py::dyn::unbound();
+    Any line2 = py::dyn::unbound();
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
                     (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2, (Int) size_2,
                     (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16, (Any) tmp_18,
@@ -9150,12 +6347,12 @@ Any HtmlDiff::_collect_lines(Any diffs)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_append_6{"append"};
     static constinit const py::dyn::Site site_append_7{"append"};
-    Any fromlist = py::dyn::unbound();  SNK_CHECK(1901);
-    Any tolist = py::dyn::unbound();  SNK_CHECK(1901);
-    Any flaglist = py::dyn::unbound();  SNK_CHECK(1901);
-    Any fromdata = py::dyn::unbound();  SNK_CHECK(1901);
-    Any todata = py::dyn::unbound();  SNK_CHECK(1901);
-    Any flag = py::dyn::unbound();  SNK_CHECK(1901);
+    Any fromlist = py::dyn::unbound();
+    Any tolist = py::dyn::unbound();
+    Any flaglist = py::dyn::unbound();
+    Any fromdata = py::dyn::unbound();
+    Any todata = py::dyn::unbound();
+    Any flag = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, diffs, fromlist, tolist, flaglist, fromdata, todata, flag,
                     (std::tuple<Any, Any, Any>) values_1, (Any) item1909_12, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1, (std::tuple<Any, Any, Any>) held, (Any) tmp_2,
@@ -9240,7 +6437,7 @@ Any HtmlDiff::_format_line(Any side, Any flag, Any linenum, Any text)
     static constinit const py::dyn::Site site_replace_3{"replace"};
     static constinit const py::dyn::Site site_replace_4{"replace"};
     static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
-    Any id = py::dyn::unbound();  SNK_CHECK(1922);
+    Any id = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, side, flag, linenum, text, id, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (str) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (str) tmp_9, (str) tmp_10, (str) tmp_11);
@@ -9293,9 +6490,8 @@ void HtmlDiff::_make_prefix()
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_prefix_1{"_prefix"};
-    Any fromprefix = py::dyn::unbound();  SNK_CHECK(1945);
-    Any toprefix = py::dyn::unbound();  SNK_CHECK(1945);
-            SNK_ROOTS_IN(py::ctx(), this, fromprefix, toprefix);
+    Any fromprefix = py::dyn::unbound();
+    Any toprefix = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, fromprefix, toprefix);
 
     fromprefix = py::dyn::mod(py::box(str("from%d_")),
             difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix);
@@ -9318,14 +6514,14 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_prefix_1{"_prefix"};
-    Any toprefix = py::dyn::unbound();  SNK_CHECK(1956);
-    Any next_id = py::dyn::unbound();  SNK_CHECK(1956);
-    Any next_href = py::dyn::unbound();  SNK_CHECK(1956);
-    Any num_chg = py::dyn::unbound();  SNK_CHECK(1956);
-    Any in_change = py::dyn::unbound();  SNK_CHECK(1956);
-    Any last = py::dyn::unbound();  SNK_CHECK(1956);
-    Any i = py::dyn::unbound();  SNK_CHECK(1956);
-    Any flag = py::dyn::unbound();  SNK_CHECK(1956);
+    Any toprefix = py::dyn::unbound();
+    Any next_id = py::dyn::unbound();
+    Any next_href = py::dyn::unbound();
+    Any num_chg = py::dyn::unbound();
+    Any in_change = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any flag = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, fromlist, tolist, flaglist, context, numlines, toprefix,
                     next_id, next_href, num_chg, in_change, last, i, flag, (Any) tmp_1,
                     (list<Any>) tmp_2, (Int) tmp_3, (list<Any>) value_1, (list<Any>) tmp_4,
@@ -9513,18 +6709,18 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
     static constinit const py::dyn::Site site_replace_3{"replace"};
     static constinit const py::dyn::Site site_replace_4{"replace"};
     static constinit const py::dyn::Site site_replace_5{"replace"};
-    Any context_lines = py::dyn::unbound();  SNK_CHECK(2004);
-    Any diffs = py::dyn::unbound();  SNK_CHECK(2004);
-    Any fromlist = py::dyn::unbound();  SNK_CHECK(2004);
-    Any tolist = py::dyn::unbound();  SNK_CHECK(2004);
-    Any flaglist = py::dyn::unbound();  SNK_CHECK(2004);
-    Any next_href = py::dyn::unbound();  SNK_CHECK(2004);
-    Any next_id = py::dyn::unbound();  SNK_CHECK(2004);
-    Any s = py::dyn::unbound();  SNK_CHECK(2004);
-    Any fmt = py::dyn::unbound();  SNK_CHECK(2004);
-    Any i = py::dyn::unbound();  SNK_CHECK(2004);
-    Any header_row = py::dyn::unbound();  SNK_CHECK(2004);
-    Any table = py::dyn::unbound();  SNK_CHECK(2004);
+    Any context_lines = py::dyn::unbound();
+    Any diffs = py::dyn::unbound();
+    Any fromlist = py::dyn::unbound();
+    Any tolist = py::dyn::unbound();
+    Any flaglist = py::dyn::unbound();
+    Any next_href = py::dyn::unbound();
+    Any next_id = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any fmt = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any header_row = py::dyn::unbound();
+    Any table = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, fromlines, tolines, fromdesc, todesc, numlines,
                     context_lines, diffs, fromlist, tolist, flaglist, next_href, next_id, s, fmt, i,
                     header_row, table, (Any) _tab_newline_replace_1, (std::pair<Any, Any>) values_1,
@@ -9794,9 +6990,9 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_ratio_2{"ratio"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any result = py::dyn::unbound();  SNK_CHECK(708);
-    Any s = py::dyn::unbound();  SNK_CHECK(708);
-    Any x = py::dyn::unbound();  SNK_CHECK(708);
+    Any result = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any x = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), word, possibilities, n, result, s, x, (str) value_1,
                     (SequenceMatcher*) sequencematcher_1, (Any) _dyn_x_743_4,
                     (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1, (Any) tmp_2, (Any) tmp_4,
@@ -10008,8 +7204,8 @@ Any _format_range_unified(Any start, Any stop)
 {
     SNK_LIB_FRAME(Any);
 
-    Any beginning = py::dyn::unbound();  SNK_CHECK(1127);
-    Any length = py::dyn::unbound();  SNK_CHECK(1127);
+    Any beginning = py::dyn::unbound();
+    Any length = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), start, stop, beginning, length, (str) tmp_2, (str) tmp_4,
                     (str) tmp_5);
     beginning = py::dyn::add(start, py::box(Int(1)));  SNK_KEEP(beginning); SNK_CHECK(1129);
@@ -10043,8 +7239,8 @@ Any _format_range_context(Any start, Any stop)
 {
     SNK_LIB_FRAME(Any);
 
-    Any beginning = py::dyn::unbound();  SNK_CHECK(1211);
-    Any length = py::dyn::unbound();  SNK_CHECK(1211);
+    Any beginning = py::dyn::unbound();
+    Any length = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), start, stop, beginning, length, (str) tmp_3, (Any) tmp_4,
                     (Any) arg1, (str) tmp_5);
     beginning = py::dyn::add(start, py::box(Int(1)));  SNK_KEEP(beginning); SNK_CHECK(1213);
@@ -10090,7 +7286,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
                     (Iterator<Any>*) generator_1, (str) tmp_20);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any arg = py::dyn::unbound();  SNK_KEEP(arg); SNK_CHECK(1305);
+    Any arg = py::dyn::unbound();  SNK_KEEP(arg);
     // L1305: if a and not isinstance(a[0], str):
     //            raise TypeError('lines to compare must be str, not %s (%r)' %
     //                            (type(a[0]).__name__, a[0]))
@@ -10180,10 +7376,10 @@ Any _marker_runs(Any markers)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any runs = py::dyn::unbound();  SNK_CHECK(1385);
-    Any i = py::dyn::unbound();  SNK_CHECK(1385);
-    Any begin = py::dyn::unbound();  SNK_CHECK(1385);
-    Any mark = py::dyn::unbound();  SNK_CHECK(1385);
+    Any runs = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any begin = py::dyn::unbound();
+    Any mark = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), markers, runs, i, begin, mark, (Int) tmp_1, (str) tmp_3,
                     (Int) tmp_4);
     runs = py::box(list<Any>());  SNK_KEEP(runs);
@@ -10208,7 +7404,7 @@ Any _marker_runs(Any markers)
         //            while i < len(markers) and markers[i] == mark:
         //                i += 1
         //            runs.append((mark, (begin, i)))
-        str tmp_3 = py::dyn::to_str(mark);  SNK_KEEP(tmp_3); SNK_CHECK(1392);
+        str tmp_3 = py::dyn::str_to_find(mark);  SNK_KEEP(tmp_3); SNK_CHECK(1392);
         if (py::text_has("+-^", tmp_3)) {
             // L1393: while i < len(markers) and markers[i] == mark:
             //            i += 1
@@ -10243,12 +7439,12 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_pop_3{"pop"};
     static constinit const py::dyn::Site site_pop_4{"pop"};
-    Any text = py::dyn::unbound();  SNK_CHECK(1400);
-    Any markers = py::dyn::unbound();  SNK_CHECK(1400);
-    Any sub_info = py::dyn::unbound();  SNK_CHECK(1400);
-    Any key = py::dyn::unbound();  SNK_CHECK(1400);
-    Any begin = py::dyn::unbound();  SNK_CHECK(1400);
-    Any end = py::dyn::unbound();  SNK_CHECK(1400);
+    Any text = py::dyn::unbound();
+    Any markers = py::dyn::unbound();
+    Any sub_info = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any begin = py::dyn::unbound();
+    Any end = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), lines, format_key, side, num_lines, text, markers, sub_info,
                     key, begin, end, (Any) aug_item1415_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_5, (Any) tmp_6, (std::pair<Any, Any>) values_1, (Any) item1427_12,
@@ -10366,8 +7562,8 @@ Any _charrefs(Any text, Any charset)
 
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
-    Any name = py::dyn::unbound();  SNK_CHECK(1714);
-    Any limit = py::dyn::unbound();  SNK_CHECK(1714);
+    Any name = py::dyn::unbound();
+    Any limit = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), text, charset, name, limit, (Any) tmp_1, (str) tmp_10,
                     (list<str>) comp, (Any) c, (Iterator<Any>*) tmp_11,
                     (Iterator<Any>*) generator_1, (Any) tmp_12, (Any) value_1, (Any) tmp_14,
@@ -10464,17 +7660,19 @@ namespace snk::difflib {
 // ../../stdlib/difflib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    difflib::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = py::stored_global<Any>(Any());
-    difflib::_file_template = py::stored_global<Any>(Any());
-    difflib::_styles = py::stored_global<Any>(Any());
-    difflib::_table_template = py::stored_global<Any>(Any());
-    difflib::_legend = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = py::stored_global<Any>(Any());
-    difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = py::stored_global<Any>(Any());
+    difflib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = py::stored_global<Any>(py::dyn::unbound());
+    difflib::_file_template = py::stored_global<Any>(py::dyn::unbound());
+    difflib::_styles = py::stored_global<Any>(py::dyn::unbound());
+    difflib::_table_template = py::stored_global<Any>(py::dyn::unbound());
+    difflib::_legend = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template =
+            py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix =
+            py::stored_global<Any>(py::dyn::unbound());
 
     difflib::snk_h_default_diff_bytesZd_fromfile =
             py::stored_global<bytes>(py::bytes_literal<"">());
@@ -10645,58 +7843,50 @@ void SequenceMatcher_get_grouped_opcodes::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_i2_628_8);
     py::trace(t, this->_dyn_j1_628_8);
     py::trace(t, this->_dyn_j2_628_8);
+    py::trace(t, this->_opcodes_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
-    py::trace(t, this->_opcodes_1);
     py::trace(t, this->tmp_9);
+    py::trace(t, this->snk_u);
     py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_11);
     py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_13);
-    py::trace(t, this->values_1);
+    py::trace(t, this->values_2);
     py::trace(t, this->tmp_14);
     py::trace(t, this->tmp_15);
     py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_17);
-    py::trace(t, this->snk_u);
+    py::trace(t, this->snk_u_1);
     py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_31);
+    py::trace(t, this->and_3);
+    py::trace(t, this->tmp_32);
+    py::trace(t, this->and_2);
+    py::trace(t, this->tmp_33);
+    py::trace(t, this->tmp_34);
+    py::trace(t, this->tmp_35);
+    py::trace(t, this->values_3);
     py::trace(t, this->tmp_19);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
-    py::trace(t, this->values_2);
     py::trace(t, this->tmp_22);
     py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
-    py::trace(t, this->snk_u_1);
     py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->and_3);
-    py::trace(t, this->tmp_40);
-    py::trace(t, this->and_2);
-    py::trace(t, this->tmp_41);
-    py::trace(t, this->tmp_42);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->values_3);
     py::trace(t, this->tmp_27);
-    py::trace(t, this->and_1);
     py::trace(t, this->tmp_28);
     py::trace(t, this->tmp_29);
     py::trace(t, this->tmp_30);
-    py::trace(t, this->tmp_31);
-    py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_33);
-    py::trace(t, this->tmp_34);
-    py::trace(t, this->tmp_35);
-    py::trace(t, this->tmp_36);
-    py::trace(t, this->tmp_37);
-    py::trace(t, this->tmp_38);
     py::trace(t, this->values_4);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
@@ -10748,54 +7938,40 @@ void unified_diff::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_line_1195_16);
     py::trace(t, this->_dyn_line_1199_16);
     py::trace(t, this->_dyn_line_1202_16);
+    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
+    py::trace(t, this->_format_range_unified_1);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
+    py::trace(t, this->_format_range_unified_2);
     py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_11);
     py::trace(t, this->tmp_12);
+    py::trace(t, this->values_2);
     py::trace(t, this->tmp_13);
     py::trace(t, this->tmp_14);
-    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_16);
-    py::trace(t, this->tmp_17);
     py::trace(t, this->tmp_18);
     py::trace(t, this->tmp_19);
-    py::trace(t, this->values_1);
     py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
-    py::trace(t, this->_format_range_unified_1);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->_format_range_unified_2);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
     py::trace(t, this->tmp_26);
-    py::trace(t, this->values_2);
     py::trace(t, this->tmp_27);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_28);
     py::trace(t, this->tmp_29);
-    py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_33);
-    py::trace(t, this->tmp_34);
-    py::trace(t, this->tmp_35);
-    py::trace(t, this->tmp_38);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->tmp_40);
-    py::trace(t, this->tmp_41);
-    py::trace(t, this->tmp_30);
-    py::trace(t, this->tmp_31);
-    py::trace(t, this->tmp_36);
-    py::trace(t, this->tmp_37);
-    py::trace(t, this->tmp_42);
-    py::trace(t, this->tmp_43);
     py::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -10880,54 +8056,37 @@ void context_diff::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_j2_1293_12);
     py::trace(t, this->_dyn_line_1295_20);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
+    py::trace(t, this->_format_range_context_1);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_21);
+    py::trace(t, this->_format_range_context_2);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->tmp_26);
+    py::trace(t, this->values_3);
     py::trace(t, this->tmp_14);
     py::trace(t, this->tmp_15);
     py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_17);
     py::trace(t, this->tmp_18);
-    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_19);
-    py::trace(t, this->tmp_20);
-    py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_24);
-    py::trace(t, this->tmp_25);
-    py::trace(t, this->_format_range_context_1);
-    py::trace(t, this->tmp_26);
+    py::trace(t, this->values_5);
+    py::trace(t, this->tmp_27);
+    py::trace(t, this->tmp_28);
+    py::trace(t, this->tmp_29);
     py::trace(t, this->tmp_30);
-    py::trace(t, this->tmp_37);
-    py::trace(t, this->tmp_38);
-    py::trace(t, this->_format_range_context_2);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->values_3);
     py::trace(t, this->tmp_31);
     py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_33);
-    py::trace(t, this->tmp_34);
-    py::trace(t, this->tmp_35);
-    py::trace(t, this->tmp_36);
-    py::trace(t, this->values_5);
-    py::trace(t, this->tmp_44);
-    py::trace(t, this->tmp_45);
-    py::trace(t, this->tmp_46);
-    py::trace(t, this->tmp_47);
-    py::trace(t, this->tmp_48);
-    py::trace(t, this->tmp_49);
     py::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -10974,11 +8133,9 @@ void diff_bytes::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_comp_1340_8);
     py::trace(t, this->_dyn_line_1343_4);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);
     py::trace(t, this->result_1);
-    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_2);
     py::trace(t, this->generator_2);
     py::trace(t, this->result_2);
     py::trace(t, this->result_3);
@@ -10987,10 +8144,10 @@ void diff_bytes::trace_fields(py::Tracer& t) const
     py::trace(t, this->result_6);
     py::trace(t, this->snk_u);
     py::trace(t, this->result_7);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
     py::trace(t, this->generator_3);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -11011,17 +8168,16 @@ void Differ_Zudump::trace_fields(py::Tracer& t) const
     py::trace(t, this->hi);
     py::trace(t, this->i);
     py::trace(t, this->_dyn_i_917_8);
-    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
     py::trace(t, this->_dyn_i_917_8_from_1);
+    py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
     py::trace(t, this->_dyn_i_917_8_to_1);
     py::trace(t, this->_dyn_i_917_8_range_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
 }
 
 SNK_GENERATOR_TABLES(Differ_Zudump, "Differ__dump");
@@ -11040,32 +8196,21 @@ void Differ_Zuplain_replace::trace_fields(py::Tracer& t) const
     py::trace(t, this->second);
     py::trace(t, this->g);
     py::trace(t, this->_dyn_g_931_8);
-    py::trace(t, this->_dyn_from_it_932_12);
-    py::trace(t, this->_dyn_from_kind_932_12);
-    py::trace(t, this->_dyn_from_value_932_12);
-    py::trace(t, this->_dyn_from_sent_932_12);
+    py::trace(t, this->snk_h_from_it);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
-    py::trace(t, this->and_1);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
     py::trace(t, this->_dump_3);
     py::trace(t, this->_dump_4);
     py::trace(t, this->_dump_1);
     py::trace(t, this->_dump_2);
     py::trace(t, this->_dyn_g_931_8_seq_1);
     py::trace(t, this->_dyn_g_931_8_it_1);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
     py::trace(t, this->inner_1);
 }
 
@@ -11088,24 +8233,15 @@ void Differ_Zufancy_helper::trace_fields(py::Tracer& t) const
     py::trace(t, this->blo);
     py::trace(t, this->bhi);
     py::trace(t, this->g);
-    py::trace(t, this->_dyn_from_it_1036_8);
-    py::trace(t, this->_dyn_from_kind_1036_8);
-    py::trace(t, this->_dyn_from_value_1036_8);
-    py::trace(t, this->_dyn_from_sent_1036_8);
+    py::trace(t, this->snk_h_from_it);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->_dump_2);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->_dump_2);
+    py::trace(t, this->tmp_2);
     py::trace(t, this->_dump_1);
     py::trace(t, this->_plain_replace_1);
+    py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
     py::trace(t, this->inner_1);
 }
 
@@ -11183,13 +8319,18 @@ void Differ_Zufancy_replace::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_ai2_1001_16);
     py::trace(t, this->_dyn_bj1_1001_16);
     py::trace(t, this->_dyn_bj2_1001_16);
+    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->_dyn_j_969_8_from_1);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
+    py::trace(t, this->_dyn_j_969_8_to_1);
+    py::trace(t, this->_dyn_j_969_8_range_1);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
     py::trace(t, this->tmp_10);
@@ -11202,80 +8343,49 @@ void Differ_Zufancy_replace::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_17);
     py::trace(t, this->tmp_18);
     py::trace(t, this->tmp_19);
+    py::trace(t, this->generator_1);
     py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
     py::trace(t, this->tmp_22);
     py::trace(t, this->tmp_23);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
     py::trace(t, this->tmp_26);
-    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_27);
     py::trace(t, this->tmp_28);
+    py::trace(t, this->values_2);
     py::trace(t, this->tmp_29);
-    py::trace(t, this->values_1);
     py::trace(t, this->tmp_30);
+    py::trace(t, this->values_3);
     py::trace(t, this->tmp_31);
-    py::trace(t, this->_dyn_j_969_8_from_1);
+    py::trace(t, this->tmp_53);
     py::trace(t, this->tmp_32);
     py::trace(t, this->tmp_33);
-    py::trace(t, this->_dyn_j_969_8_to_1);
-    py::trace(t, this->_dyn_j_969_8_range_1);
+    py::trace(t, this->generator_2);
+    py::trace(t, this->values_4);
     py::trace(t, this->tmp_34);
     py::trace(t, this->tmp_35);
+    py::trace(t, this->values_5);
     py::trace(t, this->tmp_36);
+    py::trace(t, this->tmp_41);
+    py::trace(t, this->tmp_44);
+    py::trace(t, this->tmp_47);
+    py::trace(t, this->tmp_52);
+    py::trace(t, this->tmp_48);
+    py::trace(t, this->tmp_49);
+    py::trace(t, this->tmp_50);
+    py::trace(t, this->tmp_51);
+    py::trace(t, this->tmp_45);
+    py::trace(t, this->tmp_46);
+    py::trace(t, this->tmp_42);
+    py::trace(t, this->tmp_43);
     py::trace(t, this->tmp_37);
     py::trace(t, this->tmp_38);
     py::trace(t, this->tmp_39);
     py::trace(t, this->tmp_40);
-    py::trace(t, this->tmp_41);
-    py::trace(t, this->tmp_42);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->tmp_44);
-    py::trace(t, this->tmp_45);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tmp_46);
-    py::trace(t, this->tmp_47);
-    py::trace(t, this->tmp_48);
-    py::trace(t, this->tmp_49);
-    py::trace(t, this->and_1);
-    py::trace(t, this->tmp_50);
-    py::trace(t, this->tmp_51);
-    py::trace(t, this->tmp_52);
-    py::trace(t, this->tmp_53);
     py::trace(t, this->tmp_54);
-    py::trace(t, this->values_2);
     py::trace(t, this->tmp_55);
-    py::trace(t, this->tmp_56);
-    py::trace(t, this->values_3);
-    py::trace(t, this->tmp_57);
-    py::trace(t, this->tmp_79);
-    py::trace(t, this->tmp_58);
-    py::trace(t, this->tmp_59);
-    py::trace(t, this->generator_2);
-    py::trace(t, this->values_4);
-    py::trace(t, this->tmp_60);
-    py::trace(t, this->tmp_61);
-    py::trace(t, this->values_5);
-    py::trace(t, this->tmp_62);
-    py::trace(t, this->tmp_67);
-    py::trace(t, this->tmp_70);
-    py::trace(t, this->tmp_73);
-    py::trace(t, this->tmp_78);
-    py::trace(t, this->tmp_74);
-    py::trace(t, this->tmp_75);
-    py::trace(t, this->tmp_76);
-    py::trace(t, this->tmp_77);
-    py::trace(t, this->tmp_71);
-    py::trace(t, this->tmp_72);
-    py::trace(t, this->tmp_68);
-    py::trace(t, this->tmp_69);
-    py::trace(t, this->tmp_63);
-    py::trace(t, this->tmp_64);
-    py::trace(t, this->tmp_65);
-    py::trace(t, this->tmp_66);
-    py::trace(t, this->tmp_80);
-    py::trace(t, this->tmp_81);
     py::trace(t, this->values_6);
     py::trace(t, this->inner_1);
     py::trace(t, this->inner_2);
@@ -11310,28 +8420,21 @@ void Differ_compare::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_blo_901_8);
     py::trace(t, this->_dyn_bhi_901_8);
     py::trace(t, this->_dyn_from_913_12);
+    py::trace(t, this->sequencematcher_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
-    py::trace(t, this->sequencematcher_1);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->tmp_14);
     py::trace(t, this->_dump_3);
     py::trace(t, this->_dump_2);
     py::trace(t, this->_dump_1);
     py::trace(t, this->_fancy_replace_1);
-    py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -11374,58 +8477,51 @@ void _line_iterator::trace_fields(py::Tracer& t) const
     py::trace(t, this->to_line);
     py::trace(t, this->snk_h_v_line_1464_20);
     py::trace(t, this->snk_h_comp_1464_20);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
+    py::trace(t, this->generator_1);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
-    py::trace(t, this->values_1);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
     py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_11);
-    py::trace(t, this->generator_1);
     py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_13);
     py::trace(t, this->tmp_14);
     py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_17);
     py::trace(t, this->tmp_18);
     py::trace(t, this->tmp_19);
+    py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
     py::trace(t, this->tmp_22);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
-    py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_27);
     py::trace(t, this->tmp_28);
     py::trace(t, this->tmp_29);
-    py::trace(t, this->tmp_31);
     py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_35);
+    py::trace(t, this->tmp_33);
     py::trace(t, this->tmp_36);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->tmp_40);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->tmp_44);
-    py::trace(t, this->tmp_45);
+    py::trace(t, this->tmp_37);
+    py::trace(t, this->tmp_38);
     py::trace(t, this->_make_line_13);
     py::trace(t, this->_make_line_14);
-    py::trace(t, this->tmp_41);
-    py::trace(t, this->tmp_42);
+    py::trace(t, this->tmp_34);
+    py::trace(t, this->tmp_35);
     py::trace(t, this->_make_line_12);
-    py::trace(t, this->tmp_37);
+    py::trace(t, this->tmp_30);
     py::trace(t, this->_make_line_11);
     py::trace(t, this->values_4);
-    py::trace(t, this->tmp_38);
+    py::trace(t, this->tmp_31);
     py::trace(t, this->values_5);
-    py::trace(t, this->tmp_33);
-    py::trace(t, this->tmp_34);
+    py::trace(t, this->tmp_26);
+    py::trace(t, this->tmp_27);
     py::trace(t, this->_make_line_10);
-    py::trace(t, this->tmp_30);
+    py::trace(t, this->tmp_23);
     py::trace(t, this->_make_line_9);
     py::trace(t, this->_make_line_7);
     py::trace(t, this->_make_line_8);
@@ -11433,20 +8529,20 @@ void _line_iterator::trace_fields(py::Tracer& t) const
     py::trace(t, this->_make_line_6);
     py::trace(t, this->_make_line_4);
     py::trace(t, this->values_2);
-    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_16);
     py::trace(t, this->values_3);
-    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_13);
     py::trace(t, this->_make_line_3);
     py::trace(t, this->_make_line_1);
     py::trace(t, this->_make_line_2);
+    py::trace(t, this->tmp_39);
+    py::trace(t, this->tmp_40);
+    py::trace(t, this->tmp_41);
+    py::trace(t, this->tmp_42);
+    py::trace(t, this->tmp_43);
+    py::trace(t, this->tmp_44);
+    py::trace(t, this->tmp_45);
     py::trace(t, this->tmp_46);
-    py::trace(t, this->tmp_47);
-    py::trace(t, this->tmp_48);
-    py::trace(t, this->tmp_49);
-    py::trace(t, this->tmp_50);
-    py::trace(t, this->tmp_51);
-    py::trace(t, this->tmp_52);
-    py::trace(t, this->tmp_53);
 }
 
 SNK_GENERATOR_TABLES(_line_iterator, "_line_iterator");
@@ -11463,22 +8559,15 @@ void _line_pair_iterator::trace_fields(py::Tracer& t) const
     py::trace(t, this->fromDiff);
     py::trace(t, this->to_diff);
     py::trace(t, this->snk_h_boolop_1555_33);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
     py::trace(t, this->values_1);
-    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->or_1);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_4);
     py::trace(t, this->values_3);
-    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_5);
     py::trace(t, this->values_4);
-    py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_6);
     py::trace(t, this->returning);
 }
 
@@ -11501,53 +8590,36 @@ void _mdiff::trace_fields(py::Tracer& t) const
     py::trace(t, this->from_line);
     py::trace(t, this->to_line);
     py::trace(t, this->i);
-    py::trace(t, this->_dyn_from_it_1599_8);
-    py::trace(t, this->_dyn_from_kind_1599_8);
-    py::trace(t, this->_dyn_from_value_1599_8);
-    py::trace(t, this->_dyn_from_sent_1599_8);
+    py::trace(t, this->snk_h_from_it);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
     py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_16);
-    py::trace(t, this->tmp_18);
-    py::trace(t, this->tmp_17);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_19);
-    py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->tmp_24);
-    py::trace(t, this->tmp_25);
-    py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_27);
-    py::trace(t, this->tmp_28);
-    py::trace(t, this->tmp_29);
     py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_13);
     py::trace(t, this->tmp_14);
     py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_30);
-    py::trace(t, this->tmp_31);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_19);
+    py::trace(t, this->tmp_20);
     py::trace(t, this->values_3);
-    py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_34);
-    py::trace(t, this->tmp_33);
+    py::trace(t, this->tmp_21);
+    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_22);
     py::trace(t, this->returning);
-    py::trace(t, this->generator_1);
+    py::trace(t, this->inner_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
-    py::trace(t, this->inner_1);
-    py::trace(t, this->tstate_2);
-    py::trace(t, this->hexc_2);
-    py::trace(t, this->hprev_2);
+    py::trace(t, this->hprev_1);
 }
 
 const py::GcType _mdiff::gc_type{sizeof(_mdiff), &py::trace_object<_mdiff>, nullptr, true, 0,
@@ -11564,14 +8636,11 @@ void restore::trace_fields(py::Tracer& t) const
     py::trace(t, this->prefixes);
     py::trace(t, this->line);
     py::trace(t, this->_dyn_line_2108_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -11603,27 +8672,18 @@ void HtmlDiff_Zuline_wrapper::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_unpacked1881_12_0);
     py::trace(t, this->snk_h_unpacked1881_32_1);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
     py::trace(t, this->values_1);
     py::trace(t, this->values_2);
     py::trace(t, this->values_3);
     py::trace(t, this->values_4);
     py::trace(t, this->values_5);
-    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_2);
     py::trace(t, this->or_1);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->tmp_14);
-    py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

@@ -23,15 +23,15 @@ using py::Any, py::Int, py::Iterator, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_star_of_failed.py";
 
 // L6: def parts(s):
-Any parts(Any s)
+Any parts(str s)
 {
     SNK_DEF("parts", 6, Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(7);
-    Any n = py::dyn::unbound();  SNK_CHECK(7);
+    Any out_ = py::dyn::unbound();
+    Any n = py::dyn::unbound();
             SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) unpacked11_8,
                     (std::pair<Any, Any>) items11_8, (Any) word, (Any) rest);
@@ -44,7 +44,8 @@ Any parts(Any s)
     //          out.append([word, rest])
     //          if len(out) == 2:
     //              break
-    Any tmp_1 = py::dyn::callmethod(site_split_1, s, {n});  SNK_KEEP(tmp_1); SNK_CHECK(10);
+    Any tmp_1 = py::dyn::callmethod(site_split_1, py::box(s), {n});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{n}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
@@ -80,7 +81,7 @@ void snk_h_top()
 
     // L18: print(parts("{a b c}|{d}|"))
 
-    Any parts_1 = dynamic_star_of_failed::parts(py::box(str("{a b c}|{d}|")));
+    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
             SNK_KEEP(parts_1); SNK_CHECK_GC(18);
     py::print(parts_1);  SNK_DROP(parts_1); SNK_CHECK_GC(18);
 }

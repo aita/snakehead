@@ -136,18 +136,14 @@ void main()
 
     py::Cell<Any>* a = py::make<py::Cell<Any>>();
     py::Cell<Any>* b = py::make<py::Cell<Any>>();
-    Any vs = py::dyn::unbound();  SNK_CHECK(53);
-    // L53: vs = [A(), Same(), Own(), Shy(), Other(), 3]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(53);
-    a->value = py::stored<Any>(a, tmp_1);  SNK_CHECK(53);
-    // L53: vs = [A(), Same(), Own(), Shy(), Other(), 3]
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(53);
-    b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(53);
-    Any names = py::dyn::unbound();  SNK_CHECK(53);
-            SNK_ROOTS(a, b, vs, tmp_1, tmp_2, names, (Any) _dyn_a_54_4, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) _dyn_b_55_8, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_2, (str) tmp_5, (str) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9);
+    Any vs = py::dyn::unbound();
+    a->value = py::stored<Any>(a, py::dyn::unbound());
+    b->value = py::stored<Any>(b, py::dyn::unbound());
+    Any names = py::dyn::unbound();
+            SNK_ROOTS(a, b, vs, names, (Any) _dyn_a_54_4, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (Any) _dyn_b_55_8, (Iterator<Any>*) tmp_2,
+                    (Iterator<Any>*) generator_2, (str) tmp_3, (str) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7);
     vs =
             py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
             py::box(py::make<Own>()), py::box(py::make<Shy>()), py::box(py::make<Other>()),
@@ -158,9 +154,9 @@ void main()
     //              names = type(a).__name__ + " " + type(b).__name__
     //              tried(names + " +", lambda: a + b)
     //              tried(names + " -", lambda: a - b)
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
         a->value = py::stored<Any>(a, _dyn_a_54_4);
         Any _dyn_b_55_8;  SNK_KEEP(_dyn_b_55_8);
@@ -168,37 +164,37 @@ void main()
         //          names = type(a).__name__ + " " + type(b).__name__
         //          tried(names + " +", lambda: a + b)
         //          tried(names + " -", lambda: a - b)
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-                SNK_KEEP(tmp_4); SNK_CHECK(55);
-        Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
+        Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
+                SNK_KEEP(tmp_2); SNK_CHECK(55);
+        Iterator<Any>* generator_2 = tmp_2;  SNK_KEEP(generator_2);
         while (generator_2->next(_dyn_b_55_8)) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
             b->value = py::stored<Any>(b, _dyn_b_55_8);
             // L56: names = type(a).__name__ + " " + type(b).__name__
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(56);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
-                    SNK_KEEP(tmp_6); SNK_CHECK(56);
-            names = py::box(py::format(tmp_5, " ", tmp_6));  SNK_KEEP(names);
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
+                    SNK_KEEP(tmp_3); SNK_CHECK(56);
+            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
+                    SNK_KEEP(tmp_4); SNK_CHECK(56);
+            names = py::box(py::format(tmp_3, " ", tmp_4));  SNK_KEEP(names);
             // L57: tried(names + " +", lambda: a + b)
-            Any tmp_7 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_7); SNK_CHECK(57);
-            Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
+            Any tmp_5 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_5); SNK_CHECK(57);
+            Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
                     return &info; }(),
                     [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-                    SNK_KEEP(tmp_8); SNK_CHECK(57);
-            dynamic_operator_order::tried(tmp_7, tmp_8);  SNK_CHECK(57);
+                    SNK_KEEP(tmp_6); SNK_CHECK(57);
+            dynamic_operator_order::tried(tmp_5, tmp_6);  SNK_CHECK(57);
             // L58: tried(names + " -", lambda: a - b)
-            Any tmp_9 = py::dyn::add(names, py::box(str(" -")));  SNK_KEEP(tmp_9); SNK_CHECK(58);
-            Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_1{b, a}),
+            Any tmp_7 = py::dyn::add(names, py::box(str(" -")));  SNK_KEEP(tmp_7); SNK_CHECK(58);
+            Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_1{b, a}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
                     return &info; }(),
                     [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-                    SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(58);
-            dynamic_operator_order::tried(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(58);
+                    SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(58);
+            dynamic_operator_order::tried(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(58);
         }
-                SNK_DROP(_dyn_b_55_8, generator_2, tmp_4); SNK_CHECK(55);
+                SNK_DROP(_dyn_b_55_8, generator_2, tmp_2); SNK_CHECK(55);
     }
             SNK_KEEP(_dyn_a_54_4); SNK_CHECK(54);
 }

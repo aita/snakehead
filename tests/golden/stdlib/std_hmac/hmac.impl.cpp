@@ -116,7 +116,7 @@ HMAC* HMAC::copy()
     static constinit const py::dyn::Site site_inner_1{"_inner"};
     static constinit const py::dyn::Site site_outer_1{"_outer"};
     static constinit const py::dyn::Site site_digest_size_1{"digest_size"};
-    Any other = py::dyn::unbound();  SNK_CHECK(107);
+    Any other = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
                     (::snk::hashlib::Hash_*) copy_2);
     // L111: other = HMAC(b"", None, self._inner.name)
@@ -125,11 +125,23 @@ HMAC* HMAC::copy()
     other = py::box(hmac_1);  SNK_KEEP(other);
     // L112: other._inner = self._inner.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_inner->copy();  SNK_KEEP(copy_1); SNK_CHECK(112);
-    py::dyn::setattr(site_inner_1, other, py::box(copy_1));  SNK_DROP(copy_1); SNK_CHECK(112);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->_inner =
+            py::stored<::snk::hashlib::Hash_*>(py::dyn::as_a<HMAC>(other), copy_1))
+            : py::dyn::setattr(site_inner_1, other, py::box(copy_1)));
+            SNK_DROP(copy_1); SNK_CHECK(112);
     // L113: other._outer = self._outer.copy()
     ::snk::hashlib::Hash_* copy_2 = this->_outer->copy();  SNK_KEEP(copy_2); SNK_CHECK(113);
-    py::dyn::setattr(site_outer_1, other, py::box(copy_2));  SNK_DROP(copy_2); SNK_CHECK(113);
-    py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size));  SNK_CHECK(114);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->_outer =
+            py::stored<::snk::hashlib::Hash_*>(py::dyn::as_a<HMAC>(other), copy_2))
+            : py::dyn::setattr(site_outer_1, other, py::box(copy_2)));
+            SNK_DROP(copy_2); SNK_CHECK(113);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->digest_size =
+            py::stored<Int>(py::dyn::as_a<HMAC>(other), this->digest_size))
+            : py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size)));
+            SNK_CHECK(114);
     // L115: return other
     HMAC* tmp_1 = py::dyn::to_object<HMAC>(other, false);  SNK_CHECK(115);
     return tmp_1;
@@ -143,17 +155,20 @@ bytes HMAC::digest()
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
-    Any h = py::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(py::ctx(), this, h, (Any) tmp_1, (bytes) digest_1);
+    Any h = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, h, (::snk::hashlib::Hash_*) copy_1, (Any) tmp_1,
+                    (bytes) digest_1);
     // L124: h = self._outer.copy()
-    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
+    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_KEEP(copy_1); SNK_CHECK(124);
     h = py::box(copy_1);  SNK_KEEP(h);
     // L125: h.update(self._inner.digest())
     Any tmp_1 = py::dyn::method_there(site_update_1, h);  SNK_KEEP(tmp_1); SNK_CHECK(125);
     bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    py::dyn::callmethod(site_update_2, tmp_1, {py::box(digest_1)});
-            SNK_DROP(digest_1, tmp_1); SNK_CHECK(125);
+    static_cast<void>(py::dyn::is_exactly_plainly<HMAC>(tmp_1)
+            ? (py::dyn::as_a<HMAC>(tmp_1)->update(digest_1) , Any())
+            : py::dyn::callmethod(site_update_2, tmp_1, {py::box(digest_1)}));
+            SNK_DROP(copy_1, digest_1, tmp_1); SNK_CHECK(125);
     // L126: return h.digest()
     Any tmp_2 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
             : py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
@@ -197,7 +212,7 @@ bool compare_digest(Any a, Any b)
 {
     SNK_LIB_FRAME(bool);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(36);
+    Any x = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, b, x, (str) tmp_1, (str) tmp_2, (bytes) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_x_52_4, (str) tmp_9, (Any) tmp_10,
                     (bytes) tmp_11);
@@ -336,7 +351,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(18);
-    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 
     hmac::snk_h_default_ZuhashZd_data = py::stored_global<bytes>(py::bytes_literal<"">());
 }

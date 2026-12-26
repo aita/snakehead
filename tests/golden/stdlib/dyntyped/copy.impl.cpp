@@ -86,9 +86,9 @@ Any copy(Any x)
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_module_1{"__module__"};
-    Any cls = py::dyn::unbound();  SNK_CHECK(74);
-    Any copier = py::dyn::unbound();  SNK_CHECK(74);
-    Any rv = py::dyn::unbound();  SNK_CHECK(74);
+    Any cls = py::dyn::unbound();
+    Any copier = py::dyn::unbound();
+    Any rv = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) snk_u, (Any) tmp_10, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
     cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
@@ -188,8 +188,8 @@ Any _reduced(Any x, Any how)
 {
     SNK_LIB_FRAME(Any);
 
-    Any reductor = py::dyn::unbound();  SNK_CHECK(100);
-    Any name = py::dyn::unbound();  SNK_CHECK(100);
+    Any reductor = py::dyn::unbound();
+    Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
                     (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
                     (str) tmp_8);
@@ -276,11 +276,11 @@ Any _deepcopy(Any x, Any memo)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_module_1{"__module__"};
-    Any cls = py::dyn::unbound();  SNK_CHECK(122);
-    Any d = py::dyn::unbound();  SNK_CHECK(122);
-    Any y = py::dyn::unbound();  SNK_CHECK(122);
-    Any copier = py::dyn::unbound();  SNK_CHECK(122);
-    Any rv = py::dyn::unbound();  SNK_CHECK(122);
+    Any cls = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any copier = py::dyn::unbound();
+    Any rv = py::dyn::unbound();
             SNK_ROOTS(x, memo, cls, d, y, copier, rv, (Any) tmp_5, (Any) snk_u, (Any) tmp_11,
                     (Any) tmp_13, (Any) tmp_15, (Any) tmp_17, (list<Any>) comp, (Any) a_2,
                     (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_1, (Any) tmp_20,
@@ -617,9 +617,9 @@ Any _deepcopy_list(Any x, Any memo)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any y = py::dyn::unbound();  SNK_CHECK(166);
-    Any append = py::dyn::unbound();  SNK_CHECK(166);
-    Any a = py::dyn::unbound();  SNK_CHECK(166);
+    Any y = py::dyn::unbound();
+    Any append = py::dyn::unbound();
+    Any a = py::dyn::unbound();
             SNK_ROOTS(x, memo, y, append, a, (Any) tmp_1, (Any) _dyn_a_169_4,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
     y = py::box(list<Any>());  SNK_KEEP(y); SNK_GC();
@@ -648,9 +648,9 @@ Any _deepcopy_tuple(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any y = py::dyn::unbound();  SNK_CHECK(175);
-    Any k = py::dyn::unbound();  SNK_CHECK(175);
-    Any j = py::dyn::unbound();  SNK_CHECK(175);
+    Any y = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any j = py::dyn::unbound();
     list<Any> comp;
     Any a;
             SNK_ROOTS(x, memo, y, k, j, comp, a, (Iterator<Any>*) tmp_1,
@@ -711,9 +711,9 @@ Any _deepcopy_dict(Any x, Any memo)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-    Any y = py::dyn::unbound();  SNK_CHECK(187);
-    Any key = py::dyn::unbound();  SNK_CHECK(187);
-    Any value = py::dyn::unbound();  SNK_CHECK(187);
+    Any y = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS(x, memo, y, key, value, (Any) tmp_1, (Any) item189_8, (Any) tmp_2,
                     (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
                     (py::shadow::ErasedWide) held, (Any) _deepcopy_1);
@@ -748,11 +748,11 @@ Any _deepcopy_object(Any x, Any memo)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_get_1{"get"};
-    Any y = py::dyn::unbound();  SNK_CHECK(195);
-    Any name = py::dyn::unbound();  SNK_CHECK(195);
-    Any held = py::dyn::unbound();  SNK_CHECK(195);
-    Any key = py::dyn::unbound();  SNK_CHECK(195);
-    Any first = py::dyn::unbound();  SNK_CHECK(195);
+    Any y = py::dyn::unbound();
+    Any name = py::dyn::unbound();
+    Any held = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any first = py::dyn::unbound();
             SNK_ROOTS(x, memo, y, name, held, key, first, (Any) tmp_1, (Any) _dyn_name_197_4,
                     (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
                     (Any) tmp_9, (Any) tmp_10, (list<Any>) comp, (Any) value,
@@ -925,12 +925,12 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any deep = py::dyn::unbound();  SNK_CHECK(235);
-    Any y = py::dyn::unbound();  SNK_CHECK(235);
-    Any slotstate = py::dyn::unbound();  SNK_CHECK(235);
-    Any key = py::dyn::unbound();  SNK_CHECK(235);
-    Any value = py::dyn::unbound();  SNK_CHECK(235);
-    Any item = py::dyn::unbound();  SNK_CHECK(235);
+    Any deep = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any slotstate = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any item = py::dyn::unbound();
             SNK_ROOTS(x, memo, func, args, state_, listiter, dictiter, deep, y, slotstate, key,
                     value, item, (list<Any>) comp, (Any) arg, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7,
@@ -1171,7 +1171,7 @@ Any replace(Any obj, dict<str, Any> changes)
 {
     SNK_LIB_FRAME(Any);
 
-    Any func = py::dyn::unbound();  SNK_CHECK(280);
+    Any func = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
     func = py::dyn::run(py::dyn::Op(49), "getattr", {obj, py::box(str("__replace__")), Any()});
             SNK_KEEP(func); SNK_CHECK(285);
@@ -1193,8 +1193,8 @@ Any replace(Any obj, dict<str, Any> changes)
 // ../../../stdlib/copy.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    copy::error = py::stored_global<Any>(Any());
-    copy::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    copy::error = py::stored_global<Any>(py::dyn::unbound());
+    copy::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
     copy::error = py::stored_global<Any>(py::box(&Error::descriptor));
 }
 

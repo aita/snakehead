@@ -3,7 +3,10 @@
 
 from __future__ import annotations
 
-from hir.hir import Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
+from hir.hir import Closure, Expr, Func, Meth, Module, Stmt, children, stmt_exprs, sub_blocks
+
+
+LAMBDA_DEFAULT = "_dyn_default_"  # what the parameters of a lambda that holds another's defaults are named by (Hir.lambda_default)
 
 
 def find_closures(body: list[Stmt], out: list[int]) -> None:
@@ -24,6 +27,11 @@ def in_expr(x: Expr, out: list[int]) -> None:
                 in_expr(y, out)
 
 
+def written(f: Func | Meth) -> str:
+    """Its name in the source: a decorated function's own (Syntax.Decorate)."""
+    return f.name if f.traceback_name is None else f.traceback_name
+
+
 def qualnames(m: Module, out: dict[int, str]) -> None:
     """Each closure's, by its index: of the first function that makes it."""
     inner = m.closures + m.method_closures
@@ -35,8 +43,8 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
         for i in made:
             if i != f.index and i not in makers:
                 makers[i] = f.index
-    for body, name in [(f.body, f.name) for f in m.funcs] + [
-        (x.body, f"{c.name}.{x.name}") for c in m.classes for x in c.methods
+    for body, name in [(f.body, written(f)) for f in m.funcs] + [
+        (x.body, f"{c.name}.{written(x)}") for c in m.classes for x in c.methods
     ]:
         tops: list[int] = []
         find_closures(body, tops)
@@ -45,14 +53,18 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 outers[i] = name
     for f, outer in zip(m.closures, m.closure_outers):
         if f.index not in outers:
-            outers[f.index] = outer.name
-    owns = {f.index: "<lambda>" if f.name == "lambda" else f.name for f in inner}
+            outers[f.index] = written(outer)
+    holders = {f.index: True for f in inner if len(f.params) > 0 and f.params[0].name.startswith(LAMBDA_DEFAULT)}
+    owns = {f.index: "<lambda>" if f.name == "lambda" else written(f) for f in inner}
     for f in inner:
         parts = [owns[f.index]]
         at = f.index
         while at in makers:
             at = makers[at]
-            parts.append(owns[at])
+            if at in holders:  # (a lambda inside the one that holds its defaults: that one's name)
+                parts[-1] = owns[at]
+            else:
+                parts.append(owns[at])
         if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
             parts.append(outers[at])
         out[f.index] = ".<locals>.".join(reversed(parts))

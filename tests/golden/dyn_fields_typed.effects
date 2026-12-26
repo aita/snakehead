@@ -5,4 +5,4 @@ Base.loop: may raise NotImplementedError; noalloc
 NB.loop: may raise IndexError; may allocate: line 31 calls Sys.__init__, which allocates a Body object (it escapes: stored in a literal at line 13) (line 13)
 NB._ok: noraise; noalloc
 $init: may raise IndexError; may allocate: line 40 calls NB.loop, which calls Sys.__init__, which allocates a Body object (it escapes: stored in a literal at line 13) (line 13)
-$start: may raise IndexError; may allocate: line 40 calls $init, which makes the text it prints, which allocates (line 40)
+$start: may raise IndexError; may allocate: line 40 calls $init, which calls NB.loop, which calls Sys.__init__, which allocates a Body object (it escapes: stored in a literal at line 13) (line 13)

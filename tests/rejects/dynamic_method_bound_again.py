@@ -1,4 +1,4 @@
-# error: 11:5: run, a method of the class, given another value in its body is not supported yet
+# error: 11:5: run is a value of the class A (line 11) and a method of it (line 8): not supported yet, give one of them another name
 # snakehead: dynamic
 def other(self):
     return "other"

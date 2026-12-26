@@ -120,6 +120,10 @@ Else the first of these that adds any (`Anys.widen`):
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
 
+A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
+tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
+such question is met after that, the program is loaded again with every tuple held as one object.
+
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
 finitely many names. Of 428 programs of the tests that compile with their hints taken out, it is reached by 4. A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
@@ -158,6 +162,33 @@ stay. This is the commonest shape in programs that keep objects in fields. Not b
 **Several types.** A function called with an int here and a float there has one version for each, as inference
 already makes them (a type parameter with constraints), where its body allows it; else the parameter is an `Any`.
 
+**Constants through a call** (`Const_params`). What `struct.unpack()` gives has a type where the format is known when
+compiling: `struct.unpack_from("<hh", d, i)` is a `tuple[int, int]`, read in place where `d` is a bytes, a bytearray, a
+view or an array, and by the module's own function where that is not known. Where only counts are computed (`"<%dH" % n`,
+`f"<{n}H"`), it is a `tuple[int, ...]`. A format is known too where it is a local that one statement binds, one of
+two (`"<hhi" if big else "<hhI"`, where both give one type), or an f-string of constants; and a field's `struct.Struct` where one
+statement of the whole program stores an attribute of that name and none is stored by a computed name. A function without hints that gives a parameter to `struct` as the format, or to
+`getattr(o, name)` as the name, has a copy for each constant that a call passes there: `rows(data, "<hh", 4)` calls one
+whose result is a `list[tuple[int, int]]`, and `field(p, "x")` one that reads `p.x`. A call that passes what is computed
+calls the function as it is written, and so does a call past the eighth copy of a function, or the 64th of the
+program. It is one call deep: a function that passes its parameter on as part of another format has no copies of its own.
+A method has copies where one class alone defines its name; one called on an `Any` keeps its written form for all calls.
+The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
+without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
+
+**What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
+dynamic module an attribute, a method call, an index, a call or an operator on one is that operation of T behind one test of
+None (`Hir.NotNone`), which raises CPython's error where CPython does: once the index, the arguments of a function
+or the other operand are evaluated. So no name becomes an `Any` for it; typed code keeps asking for the test. An operator
+whose operand is of a class stays as it was where the class's own method would be given the None, and a value of more
+types than `T | None` is not one of these. So is an item of `[None] * n`, `[None, None]` or `[None for _ in range(n)]`:
+the first store of another value says T. A field that is None first and `[]`, `{}` or one of these in another method is that
+list or dict, or None.
+
+**What says nothing of a result** (`Check.given_by_family`). A method whose body only raises, and an abstract one without a
+body that no subclass asks `super()` for, gives what the first method below it gives, or else the one above. No object of a
+class that leaves the abstract one so can be made, which the checker says already.
+
 ## 3. What the program does not show
 
 Inference is sound for the values that reach a name through code the compiler sees. The rest:
@@ -176,6 +207,35 @@ A list of typed items cannot become an `Any` without a copy, nor an iterator tha
 becomes a new object each time (`is` tells), so a name that would is an `Any` too, and so is a function's
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
+
+### Functions kept in one place
+
+`self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.
+
+- A call of the value may be of any of them, so each function of the group gets the types of the arguments, as if it were called
+  by its name, and the call gives the join of their results.
+- The groups are found in the inference runs and kept from one to the next. A function that comes to its group after a call of it is
+  checked with that call's types once every module has been.
+- Functions that have no one type (another number of parameters, results that do not join) end as before: the checker finds the
+  error, and its names are Anys.
+
+### An attribute that one class has
+
+`o.pending` of an Any `o` gives an Any, which spreads to all that it is stored in. Where the whole program shows what the name can be, it has a type:
+
+- **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
+  holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
+  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+- **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
+  one alone. A built-in type's names count for nothing there.
+- **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
+  asks for the few classes first (`Known_classes.read_as`), reads the field itself, and else goes by `attr_as` or `object_attr`.
+- **A store** (`o.pending = v`) settles the field's type as one to an object of the class does. An object of another class may be given
+  the name too: `v` is of the type, or the fields of the name are Anys (`Anys.Set`), and then the reads are.
+- **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
+  the call gives its result.
+
+`tests/whose_random_test.py` compares random classes, holders and functions with CPython.
 
 ## 4. Containers
 

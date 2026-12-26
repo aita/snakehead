@@ -63,7 +63,7 @@ void main()
 
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
-    Any d2 = py::dyn::unbound();  SNK_CHECK(22);
+    Any d2 = py::dyn::unbound();
             SNK_ROOTS(d2, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
                     (Any) snk_u_3, (Any) tmp_3, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_4,
                     (Any) snk_u_6, (Any) snk_u_7, (Any) tmp_5, (Any) snk_u_8, (Any) snk_u_9,

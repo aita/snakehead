@@ -82,8 +82,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_double_2{"double"};
     static constinit const py::dyn::Site site_triple_1{"triple"};
     static constinit const py::dyn::Site site_double_3{"double"};
-    dynamic_properties::p = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_properties::q = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_properties::p = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_properties::q = py::stored_global<Any>(py::dyn::unbound());
 
     // L19: print(f(P(4)))
     Any f_1 = dynamic_properties::f(py::box(py::init(py::make<P>(), 4)));

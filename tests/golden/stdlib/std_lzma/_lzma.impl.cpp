@@ -54,9 +54,9 @@ void LZMACompressor::init_(Int format, Int check, Optional<Int> preset, Optional
 {
     SNK_LIB_FRAME(void);
 
-    Any level = py::dyn::unbound();  SNK_CHECK(244);
-    Any chain = py::dyn::unbound();  SNK_CHECK(244);
-    Any reply = py::dyn::unbound();  SNK_CHECK(244);
+    Any level = py::dyn::unbound();
+    Any chain = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, format, check, preset, filters, level, chain, reply,
                     (Int) value_1, (str) value_2, (bytes) value_3, (Int) tmp_1, (bytes) tmp_2);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(244);
@@ -118,7 +118,7 @@ SNK_SMALL bytes LZMACompressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), this, data, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), data, reply);
     reply = py::lzma::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(269);
     // L270: return _data(reply)
@@ -131,7 +131,7 @@ SNK_SMALL bytes LZMACompressor::flush()
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(273);  SNK_ROOTS_IN(py::ctx(), this, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, reply);
     reply = py::lzma::compress(this->_stream, py::bytes_literal<"">(), true);
             SNK_KEEP(reply); SNK_CHECK(279);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(280);
@@ -146,8 +146,8 @@ void LZMADecompressor::init_(Int format, Optional<Int> memlimit, Optional<list<A
 {
     SNK_LIB_FRAME(void);
 
-    Any limit = py::dyn::unbound();  SNK_CHECK(307);
-    Any reply = py::dyn::unbound();  SNK_CHECK(307);
+    Any limit = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, format, memlimit, filters, limit, reply, (str) value_1,
                     (Int) tmp_1, (bytes) value_2);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(307);
@@ -209,11 +209,11 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any given = py::dyn::unbound();  SNK_CHECK(329);
-    Any reply = py::dyn::unbound();  SNK_CHECK(329);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(329);
-    Any left = py::dyn::unbound();  SNK_CHECK(329);
-    Any rest = py::dyn::unbound();  SNK_CHECK(329);
+    Any given = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any left = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, given, reply, out_, left, rest,
                     (Any) snk_u, (Any) value_1, (Int) tmp_6, (Any) tmp_7);
     if (max_length > std::int64_t{9223372036854775807} ||
@@ -407,7 +407,7 @@ void snk_u_Zuraise(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    Any failure = py::dyn::unbound();  SNK_CHECK(132);
+    Any failure = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, failure, (str) tmp_3, (str) tmp_5);
     // L133: failure = _failure(reply)
     Int tmp_1 = py::lzma::failure(reply);  SNK_CHECK(133);
@@ -538,14 +538,14 @@ bytes _packed(Any spec)
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any filter_id = py::dyn::unbound();  SNK_CHECK(181);
-    Any names = py::dyn::unbound();  SNK_CHECK(181);
-    Any given = py::dyn::unbound();  SNK_CHECK(181);
-    Any values = py::dyn::unbound();  SNK_CHECK(181);
-    Any known = py::dyn::unbound();  SNK_CHECK(181);
-    Any i = py::dyn::unbound();  SNK_CHECK(181);
-    Any name = py::dyn::unbound();  SNK_CHECK(181);
-    Any value = py::dyn::unbound();  SNK_CHECK(181);
+    Any filter_id = py::dyn::unbound();
+    Any names = py::dyn::unbound();
+    Any given = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any known = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any name = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), spec, filter_id, names, given, values, known, i, name, value,
                     (Any) tmp_3, (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19,
                     (Any) counted191_19, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
@@ -738,7 +738,7 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
 
     static constinit const py::dyn::Site site_compress_1{"compress"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any comp = py::dyn::unbound();  SNK_CHECK(370);
+    Any comp = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), data, format, check, preset, filters, comp, (Any) tmp_1);
     // L377: comp = LZMACompressor(format, check, preset, filters)
     LZMACompressor* lzmacompressor_1 =
@@ -746,7 +746,9 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
             SNK_DROP(check, format, preset); SNK_CHECK(377);
     comp = py::box(lzmacompressor_1);  SNK_KEEP(comp);
     // L378: return comp.compress(data) + comp.flush()
-    Any tmp_1 = py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
+    Any tmp_1 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->compress(data))
+            : py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
     Any tmp_2 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
             ? py::box(py::dyn::as_a<LZMACompressor>(comp)->flush())
@@ -765,8 +767,8 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
     static constinit const py::dyn::Site site_decompress_1{"decompress"};
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
-    Any decomp = py::dyn::unbound();  SNK_CHECK(383);
-    Any res = py::dyn::unbound();  SNK_CHECK(383);
+    Any decomp = py::dyn::unbound();
+    Any res = py::dyn::unbound();
     list<bytes> results;
             SNK_ROOTS_IN(py::ctx(), data, format, memlimit, filters, decomp, res, results);
     while (true) {
@@ -809,11 +811,10 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::is_exactly<LZMADecompressor>(decomp)
-                ? py::box(py::dyn::as_a<LZMADecompressor>(decomp)->unused_data)
-                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::is_exactly<LZMADecompressor>(decomp)
+                ? py::dyn::as_a<LZMADecompressor>(decomp)->unused_data
+                : py::dyn::attr_as<bytes>(site_unused_data_1, decomp);
+                SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }
@@ -838,11 +839,11 @@ SNK_SMALL bool is_check_supported(Int check_id)
 // ../../stdlib/_lzma.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    _lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::DELTA_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::BCJ_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::WRONG_ = py::stored_global<Any>(Any());
+    _lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::DELTA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::BCJ_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::WRONG_ = py::stored_global<Any>(py::dyn::unbound());
 
     _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{py::box(str("preset")),

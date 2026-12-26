@@ -1,0 +1,9 @@
+S.__setitem__: noraise; may allocate: line 6 makes the text it prints, which allocates
+S.__delitem__: noraise; may allocate: line 7 makes the text it prints, which allocates
+S.say: noraise; may allocate: line 8 makes the text it prints, which allocates
+T.__str__: noraise; noalloc
+T.__repr__: noraise; noalloc
+f: noraise; may allocate: line 16 makes the text it prints, which allocates
+g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 allocates a list
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 25 allocates a S object (it escapes: stored in a module variable at line 25)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which allocates a S object (it escapes: stored in a module variable at line 25) (line 25)

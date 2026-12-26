@@ -103,7 +103,7 @@ void ZstdFile::init_(
 {
     SNK_LIB_FRAME(void);
 
-    Any kind = py::dyn::unbound();  SNK_CHECK(71);
+    Any kind = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, file, mode, level, options, zstd_dict, kind,
                     (::snk::_zstd::ZstdCompressor*) compressor, (str) tmp_5, (Any) tmp_6,
                     (str) tmp_7, (::snk::io::BinaryBase_*) underlying_1, (Any) snk_u, (Any) snk_u_1,
@@ -214,8 +214,7 @@ bytes ZstdFile::_rest()
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_CHECK(117);
-            SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_1);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_1);
     c = py::box(this->_compressor);  SNK_KEEP(c);
     // L118: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
@@ -230,7 +229,9 @@ bytes ZstdFile::_rest()
     if (or_1) {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     } else {
-        Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(118);
+        Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+                ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(Int(2)))
+                : py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(118);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(118);
@@ -271,7 +272,7 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_CHECK(128);
+    Any c = py::dyn::unbound();
             SNK_ROOTS(this, mode, c, (Any) tmp_1, (::snk::io::BinaryBase_*) self_1, (Any) tmp_3,
                     (bytes) tmp_4);
     c = py::box(this->_compressor);  SNK_KEEP(c); SNK_GC();
@@ -300,7 +301,9 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     }
     // L146: self._fp.write(c.flush(mode))
     ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
-    Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
+    Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+            ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(mode))
+            : py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
             SNK_KEEP(tmp_3); SNK_DROP(mode); SNK_CHECK_GC(146);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(146);
     self_1->write(tmp_4);  SNK_DROP(self_1, tmp_4); SNK_CHECK(146);
@@ -330,8 +333,8 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
 {
     SNK_LIB_FRAME(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
 
-    Any text = py::dyn::unbound();  SNK_CHECK(165);
-    Any binary = py::dyn::unbound();  SNK_CHECK(165);
+    Any text = py::dyn::unbound();
+    Any binary = py::dyn::unbound();
     // L193: text = check_text(mode, encoding, errors, newline, '"')
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
             "\"");  SNK_CHECK(193);
@@ -375,7 +378,7 @@ void snk_h_top()
 
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first

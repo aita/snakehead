@@ -57,6 +57,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
     | TClass c when c.dataclass && List.memq (generic_of c) !seen -> true
     | TClass c when c.dataclass && c.drepr ->
       seen := generic_of c :: !seen;
+      if c.subclasses <> [] then Type_args.print loc c;   (* (one below it may have a __repr__ of its own) *)
       (* the object may be of a subclass, whose repr_ (a dataclass's) overrides this one's *)
       shown := generic_of c :: !shown;
       let below = ref [] in

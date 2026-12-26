@@ -36,7 +36,7 @@ str Here::snk_u_ZuZufspath_Zu()
 // L19: def __fspath__(self) -> str:
 SNK_SMALL str There::snk_u_ZuZufspath_Zu()
 {
-    SNK_DEF("__fspath__", 19, str);
+    SNK_DEF("__fspath__", 19, str);  SNK_ROOTS(this);
 
     return Here::snk_u_ZuZufspath_Zu() + "/there";
 }

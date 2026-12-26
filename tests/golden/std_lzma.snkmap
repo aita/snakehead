@@ -1837,38 +1837,38 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 741 370 """Compress a block of data.
 744 377 comp = LZMACompressor(format, check, preset, filters)
 749 378 return comp.compress(data) + comp.flush()
-761 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-768 383 """Decompress a block of data.
-770 390 results: list[bytes] = []
-772 391 while True:
-775 392 decomp = LZMADecompressor(format, memlimit, filters)
-779 393 try:
-781 394 res = decomp.decompress(data)
-l 780 784
-785 396 if results:
-786 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-790 398 raise  # Error on the first iteration; bail out.
-l 785 791
-792 393 try:
-795 399 results.append(res)
-800 400 if not decomp.eof:
-807 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-813 402 data = decomp.unused_data
-817 403 if not data:
-818 404 break
-822 405 return b"".join(results)
-829 408 def is_check_supported(check_id: int, /) -> bool:
-834 413 return _is_check_supported(_c_int(check_id))
-839 0 
-847 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-852 165 _DELTA_OPTIONS = ("dist",)
-853 166 _BCJ_OPTIONS = ("start_offset",)
-855 167 _WRONG = 1 << 9
-857 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-859 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-862 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-864 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-869 0 
+763 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+770 383 """Decompress a block of data.
+772 390 results: list[bytes] = []
+774 391 while True:
+777 392 decomp = LZMADecompressor(format, memlimit, filters)
+781 393 try:
+783 394 res = decomp.decompress(data)
+l 782 786
+787 396 if results:
+788 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+792 398 raise  # Error on the first iteration; bail out.
+l 787 793
+794 393 try:
+797 399 results.append(res)
+802 400 if not decomp.eof:
+809 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+814 402 data = decomp.unused_data
+818 403 if not data:
+819 404 break
+823 405 return b"".join(results)
+830 408 def is_check_supported(check_id: int, /) -> bool:
+835 413 return _is_check_supported(_c_int(check_id))
+840 0 
+848 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+853 165 _DELTA_OPTIONS = ("dist",)
+854 166 _BCJ_OPTIONS = ("start_offset",)
+856 167 _WRONG = 1 << 9
+858 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+860 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+863 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+865 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+870 0 
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py

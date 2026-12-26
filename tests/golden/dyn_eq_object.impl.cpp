@@ -154,14 +154,14 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
+    dyn_eq_object::x = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_14, (Any) tmp_16, (Any) snk_u,
                     (Any) tmp_17, (Any) tmp_18, (Any) held44_4, (Any) tmp_19, (Any) held44_6,
                     (Any) held44_7, (Any) tmp_20, (Any) tmp_21, (Any) tmp_23, (Any) tmp_24,
                     (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28);
-    dyn_eq_object::x = py::stored_global<Any>(Any());  SNK_GC();
-
     // L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+
     Any tmp_1 = py::box(str("one"));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(str("two"));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(Int(3));  SNK_KEEP(tmp_3); SNK_GC();

@@ -482,9 +482,11 @@ class Lexer:
             if v > 0o377:
                 raise self.invalid_escape(line, col, True, first, self.i)
             self.code(buf, v, is_bytes)
+        elif c >= 0x80:  # CPython keeps the backslash and does not warn; the character is read next
+            buf.append(BACKSLASH)
+            self.i = first
         else:
-            n = 1 if c < 0x80 else 4 if c >= 0xF0 else 3 if c >= 0xE0 else 2
-            raise self.invalid_escape(line, col, False, first, min(first + n, self.stop))
+            raise self.invalid_escape(line, col, False, first, min(first + 1, self.stop))
 
     def code(self, buf: bytearray, v: int, is_bytes: bool) -> None:
         if is_bytes:

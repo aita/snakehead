@@ -316,11 +316,13 @@ let run (p : program) =
     List.iter (fun n ->
         (match n with Callgraph.F f -> enter_mod f.fmod | M me -> enter_mod me.mcls.cmod | _ -> ());
         let k = Callgraph.key_of n in
-        (* (with what it was: the copies of a generic or inner function have one key, and their bodies may say different things) *)
-        let was = Hashtbl.find by_key k and now = eval n in
-        let now = if Array.length was.uses <> Array.length now.uses then now
-          else { uses = Array.map2 both was.uses now.uses; seen = was.seen || now.seen; anys = was.anys || now.anys } in
-        if was <> now then (Hashtbl.replace by_key k now; again := true)) all
+        let now = eval n in
+        (* (with what was found before: a lambda checked twice is two functions of one key) *)
+        let now = match Hashtbl.find_opt by_key k with
+          | Some was when Array.length was.uses = Array.length now.uses ->
+            { uses = Array.map2 both was.uses now.uses; seen = was.seen || now.seen; anys = was.anys || now.anys }
+          | _ -> now in
+        if Hashtbl.find_opt by_key k <> Some now then (Hashtbl.replace by_key k now; again := true)) all
   done;
   if Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then
     List.iter (fun n ->

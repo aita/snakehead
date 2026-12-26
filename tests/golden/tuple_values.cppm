@@ -40,7 +40,10 @@ struct Point {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L14: def main() -> None:
+// L14: def single(x: int) -> tuple[int]:
+SNK_SMALL std::tuple<Int> single(Int x);
+
+// L18: def main() -> None:
 void main();
 
 }  // namespace snk::tuple_values
