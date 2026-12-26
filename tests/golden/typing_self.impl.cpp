@@ -668,9 +668,7 @@ void main()
     // L160: print(t.total(), t.copy())
     Int print_arg0 = t->total();  SNK_KEEP(print_arg0); SNK_CHECK(160);
     Tree* print_arg1 = t->copy();  SNK_KEEP(print_arg1); SNK_DROP(t); SNK_CHECK(160);
-    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(160);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(160);
-    py::print(print_text1);  SNK_CHECK_GC(160);
+    py::print(print_arg0, py::text_of(print_arg1));  SNK_DROP(print_arg1); SNK_CHECK_GC(160);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

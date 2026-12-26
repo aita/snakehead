@@ -54,7 +54,7 @@ str kept()
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<C>(), 1));
     global_narrowed_again::U = py::stored_global<std::variant<Int, str, std::monostate>>(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5});
-            SNK_ROOTS(result, (Int) n, (str) tmp_1, (str) print_text1);
+            SNK_ROOTS(result, (Int) n, (str) tmp_1);
     if (global_narrowed_again::LAST != none) {
         Int n = global_narrowed_again::LAST->n;  SNK_KEEP(n);
         global_narrowed_again::clear();
@@ -67,10 +67,7 @@ str kept()
             returning = true;
         } SNK_EXCEPT(AttributeError, e) {
             returning = false;
-            // L35: print(n, e)
-            py::print_with(" ", " ", n);  SNK_CHECK_GC(35);
-            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(35);
-            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
+            py::print(n, py::text_of_exception(e));  SNK_CHECK_GC(35);
         } SNK_END_TRY
         if (returning)
             return result;
@@ -86,7 +83,7 @@ Int sub()
     Int result = 0;
     bool returning = false;
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<D>(), 4));
-            SNK_ROOTS(result, (Int) k, (str) print_text1);
+            SNK_ROOTS(result, (Int) k);
     if (py::is<D>(global_narrowed_again::LAST)) {
         // L43: k = LAST.low()
         SNK_REQUIRE((py::narrowed_ok<D, C>(global_narrowed_again::LAST, nullptr, "low", false)),
@@ -101,10 +98,7 @@ Int sub()
             returning = true;
         } SNK_EXCEPT(AttributeError, e) {
             returning = false;
-            // L48: print(k, e)
-            py::print_with(" ", " ", k);  SNK_CHECK_GC(48);
-            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(48);
-            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(48);
+            py::print(k, py::text_of_exception(e));  SNK_CHECK_GC(48);
         } SNK_END_TRY
         if (returning)
             return result;
@@ -152,7 +146,6 @@ void snk_h_top()
     global_narrowed_again::LAST = py::stored_global<C*>(nullptr);
     global_narrowed_again::U = py::stored_global<std::variant<Int, str, std::monostate>>(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
-            SNK_ROOTS((str) print_text1);
 
     py::print("start");  SNK_GC();
     // L53: print(kept())
@@ -170,10 +163,7 @@ void snk_h_top()
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_again::LAST, "n"), 60);
             py::print(py::not_none(global_narrowed_again::LAST)->n);  SNK_CHECK_GC(60);
         } SNK_EXCEPT(AttributeError, e) {
-            // L62: print("top", e)
-            py::print_with(" ", " ", "top");  SNK_GC();
-            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(62);
-            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(62);
+            py::print("top", py::text_of_exception(e));  SNK_CHECK_GC(62);
         } SNK_END_TRY
     }
 

@@ -78,75 +78,75 @@ c 549 578 82 stubborn
 f 614 618 27 show
 621 92 def main() -> None:
 625 93 g = echo()
-634 94 try:
-635 95 g.send(5)
-l 635 636
-638 97 print("TypeError:", e)
-l 637 641
-642 98 g2 = echo()
-644 99 print(next(g2))
-647 100 print(g2.send(6))
-650 101 print(g2.send(7))
-652 102 g2.close()
-654 104 w = words()
-656 105 print(next(w))
-659 106 print(w.send("one"))
-661 107 try:
-662 108 w.send("third")
-l 662 663
-664 110 print("words done")
-l 664 665
-667 112 p = points()
-669 113 print(next(p))
-672 114 print(p.send(Point(4)))
-674 115 try:
-675 116 p.send(Point(5))
-l 675 676
-677 118 print("points done")
-l 677 678
-680 120 ei = either()
-683 121 print(next(ei))
-686 122 print(ei.send(3))
-689 123 try:
-690 124 ei.send("s")
-l 690 691
-692 126 print("either done")
-l 692 693
-695 128 s = selfish()
-696 129 holder.g = s
-699 130 print(next(s))
-702 131 print(next(s))
-704 132 try:
-705 133 next(s)
-l 705 706
-707 135 print("selfish done")
-l 707 708
-710 137 st = stubborn()
-713 138 print(next(st))
-715 139 try:
-716 140 st.close()
-l 716 717
-719 142 print("RuntimeError:", err)
-l 718 722
-724 143 print("still running:", next(st))
-726 144 try:
-727 145 next(st)
-l 727 728
-729 147 print("stubborn done")
-l 729 730
-732 149 fresh = echo()
-733 150 try:
-734 151 fresh.throw(KeyError("thrown"))
-l 734 736
-738 153 print("KeyError:", k)
-l 737 741
-742 154 try:
-743 155 next(fresh)
-l 743 744
-745 157 print("fresh done")
-l 745 746
-f 622 747 92 main
-750 50 holder = Holder()
-f 751 755 1 <module>
-778 92 def main() -> None:
-783 161 main()
+633 94 try:
+634 95 g.send(5)
+l 634 635
+636 97 print("TypeError:", e)
+l 636 637
+638 98 g2 = echo()
+640 99 print(next(g2))
+643 100 print(g2.send(6))
+646 101 print(g2.send(7))
+648 102 g2.close()
+650 104 w = words()
+652 105 print(next(w))
+655 106 print(w.send("one"))
+657 107 try:
+658 108 w.send("third")
+l 658 659
+660 110 print("words done")
+l 660 661
+663 112 p = points()
+665 113 print(next(p))
+668 114 print(p.send(Point(4)))
+670 115 try:
+671 116 p.send(Point(5))
+l 671 672
+673 118 print("points done")
+l 673 674
+676 120 ei = either()
+679 121 print(next(ei))
+682 122 print(ei.send(3))
+685 123 try:
+686 124 ei.send("s")
+l 686 687
+688 126 print("either done")
+l 688 689
+691 128 s = selfish()
+692 129 holder.g = s
+695 130 print(next(s))
+698 131 print(next(s))
+700 132 try:
+701 133 next(s)
+l 701 702
+703 135 print("selfish done")
+l 703 704
+706 137 st = stubborn()
+709 138 print(next(st))
+711 139 try:
+712 140 st.close()
+l 712 713
+714 142 print("RuntimeError:", err)
+l 714 715
+717 143 print("still running:", next(st))
+719 144 try:
+720 145 next(st)
+l 720 721
+722 147 print("stubborn done")
+l 722 723
+725 149 fresh = echo()
+726 150 try:
+727 151 fresh.throw(KeyError("thrown"))
+l 727 729
+730 153 print("KeyError:", k)
+l 730 731
+732 154 try:
+733 155 next(fresh)
+l 733 734
+735 157 print("fresh done")
+l 735 736
+f 622 737 92 main
+740 50 holder = Holder()
+f 741 745 1 <module>
+768 92 def main() -> None:
+773 161 main()

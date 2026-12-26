@@ -385,8 +385,7 @@ Any Buf::has(Any v)
 // L16: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 16, void);
-    SNK_ROOTS(f, (Any) result_1, (str) tmp_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("show", 16, void);  SNK_ROOTS(f, (Any) result_1, (str) tmp_1, (str) print_arg0);
 
     SNK_TRY {
         // L18: print(repr(f()))
@@ -397,9 +396,7 @@ void show(fn<Any()> f)
     } SNK_EXCEPT(Exception, e) {
         // L20: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(20);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(20);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(20);
     } SNK_END_TRY
 }
 

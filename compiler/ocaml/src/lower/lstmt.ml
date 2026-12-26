@@ -98,6 +98,33 @@ let flag_tested = ref false
 (* Whether the statements being lowered are in an outer loop's copy for values past 64 bits (lfor_range) *)
 let in_cold_copy = ref false
 
+(* print("a", x), where making x's text may run code of the program's, which may print or raise: what is before it is
+   written first (Check). As three statements, `print_with(" ", " ", "a"); str t = <x's text>; print(t);`, unless x is the
+   last: then it is one, print() asking x for its text once the rest is written (str.hpp, StrOf). Nothing that comes after
+   x is in the call, so nothing else is to be kept while the text is made. *)
+let print_at_once (xs : C.stmt list) =
+  let late = function
+    | C.Call (C.Id "snakehead::exception_str", [ (C.Id _ as e) ]) -> Some (C.Call (C.Id "snakehead::text_of_exception", [ e ]))
+    | C.Call (C.Id "snakehead::exception_own_str", [ (C.Id _ as e) ]) -> Some (C.Call (C.Id "snakehead::own_text_of_exception", [ e ]))
+    (* (a mark says how little the method does: without it Shadow takes the most) *)
+    | C.Call ((C.Arrow ((C.Id o as e), "str_") | C.Lined (_, C.Arrow ((C.Id o as e), "str_"))), []) when not (String.contains o ':') && o <> "this" -> Some (C.Call (C.Id "snakehead::text_of", [ e ]))
+    | _ -> None in
+  let blank = C.Id "\" \"" in
+  let is_test (x : C.stmt) = match x.st with C.Test (C.TCheck _) -> true | _ -> false in
+  let rec go (xs : C.stmt list) = match xs with
+    | ({ C.st = C.ExprS (C.Call (C.Id first, sep :: end_ :: before)); _ } as p) :: rest
+      when (first = "snakehead::print_with" || first = "snakehead::print_stderr_with") && sep = blank && end_ = blank -> (
+      let rest' = match rest with t :: tl when is_test t -> tl | _ -> rest in
+      match rest' with
+      | { C.st = C.Decl ("snakehead::str", t, C.Eq made); _ } :: test :: { C.st = C.ExprS (C.Call (C.Id last, [ C.Id t' ])); _ } :: tl
+        when t = t' && is_test test && first = last ^ "_with" && late made <> None ->
+        let tl = match tl with x :: tl when is_test x -> tl | _ -> tl in
+        { p with C.st = C.ExprS (C.Call (C.Id last, before @ [ Option.get (late made) ])) } :: test :: go tl
+      | _ -> p :: go rest)
+    | x :: rest -> x :: go rest
+    | [] -> [] in
+  go xs
+
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -525,7 +552,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | Comp (b, _) ->
       (* a statement's value is not read: a comprehension's loops (or a print() that held its
          arguments before converting them) run for their effects only *)
-      split (lblock fx sx b) []
+      (match print_at_once (lblock fx sx b) with
+       | [ { C.st = C.ExprS _; _ }; { C.st = C.Test _; _ } ] as one -> split [] one
+       | several -> split several [])
     | _ -> (
       let pre, ce = lexpr fx sx x in
       match (pre, unread ce) with

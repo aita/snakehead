@@ -4,7 +4,8 @@
 
 - **Windows.** Of every three Python statements that follow each other in a function, the share whose C++ is at most
   six lines (blank lines, comments and lone braces not counted): what one sees at a glance beside the program. By the
-  source maps (.snkmap). It may not fall under WINDOWS by more than SLACK_WINDOWS.
+  source maps (.snkmap). Typed and dynamic code apart; neither may fall under its WINDOWS
+  by more than SLACK_WINDOWS.
 - **Words.** What a function does for the runtime (SNK_KEEP, SNK_CHECK, SNK_GC, ...) stands behind its statement, or on a
   line of its own two levels further in: never at a statement's own indentation, but in a function's head.
 - **Long lines.** The share of the lines over 100 columns may not rise over LONG_LINES by more than SLACK_LINES.
@@ -26,8 +27,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
-WINDOWS = 44.0   # about this share or more, in percent
-LONG_LINES = 22.8   # about so many of 100,000 lines, or fewer
+# about these shares or more, in percent: of the typed code, and of the files with operations of dynamic code
+# (py::dyn::), each of which is a call with boxes around it. Apart, so that new programs of the one kind do not move the other's.
+WINDOWS = {"typed": 46.7, "dynamic": 25.2}
+LONG_LINES = 21.7   # about so many of 100,000 lines, or fewer
 # how far a share may move without a word, either way: a new test program changes them a little
 SLACK_WINDOWS, SLACK_LINES = 0.5, 3.0
 
@@ -44,9 +47,10 @@ def counted(line: str) -> bool:
     return s != "" and not s.startswith("//") and not BRACE.fullmatch(s)
 
 
-def windows(smap: Path) -> tuple[int, int]:
-    """Of a program's functions: the windows of three statements, and those of at most six lines."""
-    total = small = 0
+def windows(smap: Path) -> Counter[tuple[str, str]]:
+    """Of a program's functions, those of typed files and of dynamic ones apart: the windows of three statements ("all"), and
+    those of at most six lines ("small")."""
+    out: Counter[tuple[str, str]] = Counter()
     files: list[tuple[Path, list[int], list[tuple[int, int]]]] = []
     for line in smap.read_text(encoding="utf-8").splitlines():
         what, _, rest = line.partition(" ")
@@ -64,14 +68,16 @@ def windows(smap: Path) -> tuple[int, int]:
     for path, records, functions in files:
         if not path.name.endswith(".impl.cpp") or not functions:
             continue
-        lines = path.read_text(encoding="utf-8").splitlines()
+        text = path.read_text(encoding="utf-8")
+        kind = "dynamic" if "py::dyn::" in text else "typed"
+        lines = text.splitlines()
         for first, last in functions:
             at = sorted(r for r in records if first <= r <= last)
             sizes = [sum(counted(x) for x in lines[a - 1:b - 1]) for a, b in zip(at, at[1:] + [last + 1])]
             for i in range(len(sizes) - 2):
-                total += 1
-                small += sum(sizes[i:i + 3]) <= 6
-    return total, small
+                out[kind, "all"] += 1
+                out[kind, "small"] += sum(sizes[i:i + 3]) <= 6
+    return out
 
 
 def misplaced(lines: list[str]) -> list[int]:
@@ -103,11 +109,10 @@ def main() -> int:
     ap.add_argument("--golden", type=Path, default=GOLDEN)
     args = ap.parse_args()
     failed = False
-    total = small = 0
+    seen: Counter[tuple[str, str]] = Counter()
     for smap in sorted(args.golden.rglob("*.snkmap")):
-        t, s = windows(smap)
-        total, small = total + t, small + s
-    share = round(100 * small / max(total, 1), 1)
+        seen += windows(smap)
+    shares = {kind: round(100 * seen[kind, "small"] / max(seen[kind, "all"], 1), 1) for kind in WINDOWS}
     long: Counter[str] = Counter()
     wrong: list[str] = []
     all_lines = 0
@@ -121,13 +126,14 @@ def main() -> int:
             long[name] = over
         wrong += [f"{name}:{n}" for n in misplaced(text.decode("utf-8").split("\n"))]
     lines = round(100_000 * sum(long.values()) / max(all_lines, 1), 1)
-    print(f"windows of three statements in at most six lines: {share:.1f}% of {total} ({WINDOWS}% wanted)")
+    for kind, wanted in WINDOWS.items():
+        print(f"windows of three statements in at most six lines, {kind} code: {shares[kind]:.1f}% of {seen[kind, 'all']} ({wanted}% wanted)")
     print(f"words at a statement's indentation: {len(wrong)}")
     print(f"lines over {WIDTH} columns: {lines:.1f} of 100,000, {sum(long.values())} in all ({LONG_LINES} wanted)")
     if args.show:
         for name, n in long.most_common(15):
             print(f"  {n:5d} {name}")
-    if share < WINDOWS - SLACK_WINDOWS:
+    if any(shares[kind] < wanted - SLACK_WINDOWS for kind, wanted in WINDOWS.items()):
         failed = True
         print("FAIL: fewer statements are seen at a glance")
     if wrong:
@@ -136,9 +142,9 @@ def main() -> int:
     if lines > LONG_LINES + SLACK_LINES:
         failed = True
         print("FAIL: more long lines")
-    if share > WINDOWS + SLACK_WINDOWS or lines < LONG_LINES - SLACK_LINES:
+    if any(shares[kind] > wanted + SLACK_WINDOWS for kind, wanted in WINDOWS.items()) or lines < LONG_LINES - SLACK_LINES:
         failed = True
-        print(f"FAIL: better than the numbers in this file: set WINDOWS = {share:.1f} and LONG_LINES = {lines:.1f}")
+        print(f"FAIL: better than the numbers in this file: set WINDOWS = {shares} and LONG_LINES = {lines:.1f}")
     return 1 if failed else 0
 
 

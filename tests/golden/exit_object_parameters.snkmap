@@ -49,53 +49,53 @@ c 137 160 67 use
 174 68 with m:
 c 164 195 67 use
 229 9 def show(x: object) -> None:
-234 10 if x is None:
-235 11 print("none")
-237 12 elif isinstance(x, BaseException):
-239 13 print("exception", x)
-246 14 elif isinstance(x, str):
-248 15 print("str", x)
-251 17 print("other")
-f 230 258 9 show
-261 6 kept: list[object] = []
-279 73 for x in use(Below()):
-287 74 print(x)
-l 282 291
-l 292 293
-294 75 try:
-295 76 for x in use(Base()):
-301 77 print(x)
-l 298 305
+233 10 if x is None:
+234 11 print("none")
+236 12 elif isinstance(x, BaseException):
+238 13 print("exception", x)
+243 14 elif isinstance(x, str):
+245 15 print("str", x)
+248 17 print("other")
+f 230 255 9 show
+258 6 kept: list[object] = []
+276 73 for x in use(Below()):
+284 74 print(x)
+l 279 288
+l 289 290
+291 75 try:
+292 76 for x in use(Base()):
+298 77 print(x)
+l 295 302
+l 303 304
+l 292 305
+306 79 print("got", e)
 l 306 307
-l 295 308
-310 79 print("got", e)
-l 309 313
-314 80 with First():
-l 316 317
-320 82 try:
-321 83 with First():
-325 84 raise ValueError(3)
-l 323 326
-328 83 with First():
-l 321 329
-l 330 330
-331 87 try:
-332 88 with First(), Below():
-339 89 raise KeyError("k")
-l 337 340
-342 88 with First(), Below():
-l 334 343
-346 90 print("on")
-l 332 347
-348 92 print("end")
-l 348 349
-350 93 try:
-351 94 with Assigned():
-355 95 raise ValueError(4)
-l 353 356
-358 94 with Assigned():
-l 351 359
-361 97 print(e)
-l 360 363
-f 262 364 1 <module>
-368 6 kept: list[object] = []
+308 80 with First():
+l 310 311
+314 82 try:
+315 83 with First():
+319 84 raise ValueError(3)
+l 317 320
+322 83 with First():
+l 315 323
+l 324 324
+325 87 try:
+326 88 with First(), Below():
+333 89 raise KeyError("k")
+l 331 334
+336 88 with First(), Below():
+l 328 337
+340 90 print("on")
+l 326 341
+342 92 print("end")
+l 342 343
+344 93 try:
+345 94 with Assigned():
+349 95 raise ValueError(4)
+l 347 350
+352 94 with Assigned():
+l 345 353
+355 97 print(e)
+l 354 357
+f 259 358 1 <module>
+362 6 kept: list[object] = []

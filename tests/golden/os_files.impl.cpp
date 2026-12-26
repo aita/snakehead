@@ -708,8 +708,8 @@ void descriptors()
 {
     SNK_DEF("descriptors", 129, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) write_1, (bytes) read_1, (Optional<Int>) tmp_1,
-            (str) print_text1, (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f,
-            (Int) fd, (Int) lseek_1, (Int) dup_1, (::snk::io::BufferedWriter*) tmp_3,
+            (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f, (Int) fd,
+            (Int) lseek_1, (Int) dup_1, (::snk::io::BufferedWriter*) tmp_3,
             (::snk::io::BufferedWriter*) g, (Int) write_2, (::snk::io::BufferedReader*) tmp_4,
             (::snk::io::BufferedReader*) h);
 
@@ -734,9 +734,7 @@ void descriptors()
         // L138: print(e.errno == errno.EBADF, e)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
         bool print_arg0 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::EBADF_};  SNK_DROP(tmp_1);
-        py::print_with(" ", " ", print_arg0);  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(138);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(138);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_CHECK_GC(138);
     } SNK_END_TRY
     // L139: with open(Named("fd.bin"), "wb") as f:
     //           fd = f.fileno()
@@ -817,7 +815,7 @@ void environment()
 {
     SNK_DEF("environment", 151, void);
     SNK_ROOTS((str) _getitem_1, (Optional<str>) snk_u, (str) expandvars_1, (Optional<str>) pop_1,
-            (str) setdefault_1, (str) print_text1, (str) k,
+            (str) setdefault_1, (str) k,
             (::snk::snakehead_osbase::Environ_ZuZuiter_Zu*) Environ_iter_1, (Int) getpid_1,
             (Int) getppid_1);
 
@@ -858,10 +856,7 @@ void environment()
                 SNK_CHECK(158);
         py::print(_getitem_2);  SNK_CHECK_GC(158);
     } SNK_EXCEPT(KeyError, e) {
-        // L160: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(160);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(160);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(160);
     } SNK_END_TRY
     // L161: print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() >
     //         0, os.getppid() > 0)

@@ -285,8 +285,8 @@ void main()
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (::snk::threading::Thread*) t_item_3, (str) snk_u_2, (str) snk_u_3,
             (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_3,
-            (::snk::threading::Lock*) lock, (str) print_text1, (Worker*) item_3,
-            (str) print_text1_2, (fn<void()>) _call1_1, (Point*) last, (str) tmp_1);
+            (::snk::threading::Lock*) lock, (Worker*) item_3, (fn<void()>) _call1_1, (Point*) last,
+            (str) tmp_1);
 
     py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
     py::stack<::snk::threading::Lock> lock_obj;  SNK_KEEP(lock_obj);
@@ -420,10 +420,7 @@ void main()
     SNK_TRY {
         lock->release();  SNK_CHECK(143);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L145: print("RuntimeError:", e)
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(145);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(145);
+        py::print("RuntimeError:", py::text_of_exception(e));  SNK_CHECK_GC(145);
     } SNK_END_GUARD  SNK_DROP(lock); SNK_PASS();
     SNK_TRY {
         // L147: ws[0].start()
@@ -431,10 +428,7 @@ void main()
         SNK_REQUIRE(ws.item(0, item_3), 147);  SNK_KEEP(item_3);
         item_3->start();  SNK_DROP(item_3); SNK_CHECK(147);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L149: print("RuntimeError:", e)
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(149);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(149);
+        py::print("RuntimeError:", py::text_of_exception(e));  SNK_CHECK_GC(149);
     } SNK_END_GUARD  SNK_DROP(ws); SNK_PASS();
     // L150: print(go.wait(0.01), Event().wait(0.01))
     bool wait_1 = py::load_global(threads_objects::go)->wait(Optional<double>{py::some, 0.01});

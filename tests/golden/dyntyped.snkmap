@@ -259,37 +259,37 @@ g 90
 134 80 try:
 135 81 loose.use(Guard(1), True)
 l 135 137
-139 83 print("left", e)
-l 138 142
-144 84 loose.show(loose.make(Bag))
-146 85 b = Box()
-148 86 c = copy.deepcopy(b)
-151 87 c.xs.append(5)
-152 88 print(c.xs, c.ys, b.xs, b.ys)
-154 89 s = copy.copy(b)
-156 90 s.xs.append(6)
-157 91 print(b.xs, s.ys)
-158 92 b.xs.pop()
-159 93 loose.reads(b)
-160 94 n = Node("n")
-161 95 m = Node("m")
-162 96 n.peers.append(m)
-163 97 n.peers.append(n)
-164 98 m.other = n.peers
-165 99 m.peers = n.peers
-167 100 k = copy.deepcopy(n)
-171 101 k.peers.append(Node("new"))
-177 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
-189 103 shared = [1, 2]
-190 104 ds = [D(shared, shared), D(shared, [1, 2])]
-194 105 es = copy.deepcopy(ds)
-205 106 es[0].a.append(3)
-208 107 print(es, ds)
-209 108 h = Holder(Square(2.0))
-211 109 h.swap(Square(3.0))
-213 110 print(h.shape.area(), Node("a", n).first is n)
-f 121 216 77 main
-219 6 import copy
-225 113 main()
-f 220 226 1 <module>
-230 6 import copy
+138 83 print("left", e)
+l 138 139
+141 84 loose.show(loose.make(Bag))
+143 85 b = Box()
+145 86 c = copy.deepcopy(b)
+148 87 c.xs.append(5)
+149 88 print(c.xs, c.ys, b.xs, b.ys)
+151 89 s = copy.copy(b)
+153 90 s.xs.append(6)
+154 91 print(b.xs, s.ys)
+155 92 b.xs.pop()
+156 93 loose.reads(b)
+157 94 n = Node("n")
+158 95 m = Node("m")
+159 96 n.peers.append(m)
+160 97 n.peers.append(n)
+161 98 m.other = n.peers
+162 99 m.peers = n.peers
+164 100 k = copy.deepcopy(n)
+168 101 k.peers.append(Node("new"))
+174 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
+186 103 shared = [1, 2]
+187 104 ds = [D(shared, shared), D(shared, [1, 2])]
+191 105 es = copy.deepcopy(ds)
+202 106 es[0].a.append(3)
+205 107 print(es, ds)
+206 108 h = Holder(Square(2.0))
+208 109 h.swap(Square(3.0))
+210 110 print(h.shape.area(), Node("a", n).first is n)
+f 121 213 77 main
+216 6 import copy
+222 113 main()
+f 217 223 1 <module>
+227 6 import copy

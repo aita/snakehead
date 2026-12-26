@@ -164,25 +164,25 @@ f 295 308 148 <lambda>
 353 135 print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4), Version(2)]).n)
 364 136 print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
 376 137 print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"), Card(2, "a"), Card(3, "a")))
-390 138 print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
-402 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
-405 140 print(largest(mixed).name, smallest(mixed).name)
-410 141 s: Sorted[Version] = Sorted()
-411 142 for n in [3, 1, 2]:
-414 143 s.add(Version(n))
-418 144 print([v.n for v in s.items], s.top().n)
-428 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
-435 146 print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
-443 147 vs = [Version(1), Version(3), Version(5)]
-446 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
-455 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
-461 150 try:
-463 151 print(largest(xs).n)
-l 462 466
-468 153 print("raised", e)
-l 467 471
-f 312 474 133 main
-477 4 import bisect
-481 156 main()
-f 478 482 1 <module>
-486 4 import bisect
+389 138 print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
+401 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
+404 140 print(largest(mixed).name, smallest(mixed).name)
+409 141 s: Sorted[Version] = Sorted()
+410 142 for n in [3, 1, 2]:
+413 143 s.add(Version(n))
+417 144 print([v.n for v in s.items], s.top().n)
+427 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
+434 146 print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
+442 147 vs = [Version(1), Version(3), Version(5)]
+445 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+454 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
+460 150 try:
+462 151 print(largest(xs).n)
+l 461 465
+466 153 print("raised", e)
+l 466 467
+f 312 470 133 main
+473 4 import bisect
+477 156 main()
+f 474 478 1 <module>
+482 4 import bisect

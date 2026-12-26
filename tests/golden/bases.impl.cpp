@@ -261,39 +261,28 @@ bool lambda_closure_0::operator()(U* left, U* right)
 void same(U* a, U* b)
 {
     SNK_DEF("same", 98, void);
-    SNK_ROOTS(a, b, (Int) held100_2, (list<U*>) held100_3, (dict<U*, Int>) held100_4,
-            (Int) held100_6, (list<U*>) held100_7, (str) held100_8, (str) print_text1);
+    SNK_ROOTS(a, b, (Int) snk_u_1, (list<U*>) snk_u_2, (dict<U*, Int>) tmp_1, (Int) _add_1,
+            (list<U*>) tmp_2);
 
     SNK_TRY {
         // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
                 SNK_CHECK_GC(100);
-        bool held100 = eq_1;
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         Int _hash_1 = a->hash_();  SNK_CHECK(100);
-        Int held100_2 = py::hash_result(_hash_1);  SNK_KEEP(held100_2); SNK_GC();
-        list<U*> held100_3{a, b};  SNK_KEEP(held100_3);
-        dict<U*, Int> held100_4 = dict<U*, Int>{{a, 1}};  SNK_KEEP(held100_4); SNK_CHECK(100);
-        bool held100_5 = a->snk_u_ZuZult_Zu(b);  SNK_CHECK(100);
-        Int held100_6 = a->operator+(1);  SNK_KEEP(held100_6); SNK_CHECK(100);
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+        Int snk_u_1 = py::hash_result(_hash_1);  SNK_KEEP(snk_u_1); SNK_GC();
+        list<U*> snk_u_2 = list<U*>{a, b};  SNK_KEEP(snk_u_2);
+        dict<U*, Int> tmp_1 = dict<U*, Int>{{a, 1}};  SNK_KEEP(tmp_1); SNK_CHECK(100);
+        bool _lt_1 = a->snk_u_ZuZult_Zu(b);  SNK_CHECK(100);
+        Int _add_1 = a->operator+(1);  SNK_KEEP(_add_1); SNK_CHECK(100);
         list<U*> snk_u = list<U*>{a, b};
-        fn<bool(U*, U*)> snk_u_1 = lambda_closure_0{};
-        list<U*> held100_7 = py::sorted_less(snk_u, snk_u_1, false);
-                SNK_KEEP(held100_7); SNK_CHECK_GC(100);
-        str held100_8 = a->str_();  SNK_KEEP(held100_8); SNK_CHECK(100);
-        py::print_with(" ", " ", held100, held100_2);  SNK_CHECK_GC(100);
-        py::print_with(" ", " ", held100_3);  SNK_DROP(held100_3); SNK_CHECK_GC(100);
-        py::print_with(" ", " ", held100_4, held100_5, held100_6);
-                SNK_DROP(held100_4); SNK_CHECK_GC(100);
-        py::print_with(" ", "\n", held100_7, held100_8);
-                SNK_DROP(held100_7, held100_8); SNK_CHECK_GC(100);
+        fn<bool(U*, U*)> snk_u_3 = lambda_closure_0{};
+        list<U*> tmp_2 = py::sorted_less(snk_u, snk_u_3, false);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
+        str _str_1 = a->str_();  SNK_CHECK(100);
+        py::print(eq_1, snk_u_1, snk_u_2, tmp_1, _lt_1, _add_1, tmp_2, _str_1);
+                SNK_DROP(snk_u_2, tmp_1, tmp_2); SNK_CHECK_GC(100);
     } SNK_EXCEPT(Bad, e) {
-        // L102: print("Bad", e)
-        py::print_with(" ", " ", "Bad");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(102);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(102);
+        py::print("Bad", py::text_of_exception(e));  SNK_CHECK_GC(102);
     } SNK_END_TRY
 }
 

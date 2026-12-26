@@ -262,7 +262,7 @@ void parameters(::snk::sqlite3::Connection* con)
 {
     SNK_DEF("parameters", 46, void);
     SNK_ROOTS(con, (::snk::sqlite3::Cursor*) execute_1, (::snk::sqlite3::Cursor*) execute_2,
-            (list<Any>) nested, (list<Any>) wrong, (str) rows_4,
+            (list<Any>) nested, (list<Any>) wrong, (str) print_arg1, (str) rows_4,
             (::snk::sqlite3::Cursor*) execute_5, (Any) fetchone_1);
 
     // L47: print(rows(con.execute("select :a + :b, :a", {"a": 3, "b": 4, "unused": 5})))
@@ -319,10 +319,9 @@ void parameters(::snk::sqlite3::Connection* con)
                 py::print(turn, "no error");
             } SNK_EXCEPT_OF(Exception, (::snk::sqlite3::Error, OverflowError), e) {
                 // L73: print(turn, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", turn, print_arg1);  SNK_CHECK(73);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(73);
-                py::print(print_text2);  SNK_CHECK(73);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(turn, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(73);
             } SNK_END_TRY
         }
     }
@@ -486,8 +485,7 @@ void errors(::snk::sqlite3::Connection* con)
     SNK_DEF("errors", 121, void);
     SNK_ROOTS(con, (py::shadow::ErasedWide) held, (str) sql, (Int) print_arg2, (str) print_arg3,
             (::snk::sqlite3::Cursor*) cur, (Int) got, (Any) row,
-            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (str) print_text1_2, (str) tmp_1,
-            (str) tmp_2);
+            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (str) tmp_1, (str) tmp_2);
 
     {
         auto&& held = list<str>{"insert into t (id) values (1)",
@@ -526,10 +524,7 @@ void errors(::snk::sqlite3::Connection* con)
         }
                 SNK_KEEP(row); SNK_CHECK(133);
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
-        // L136: print(got, e)
-        py::print_with(" ", " ", got);  SNK_CHECK_GC(136);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(136);
-        py::print(print_text1_2);  SNK_CHECK_GC(136);
+        py::print(got, py::text_of_exception(e));  SNK_CHECK_GC(136);
     } SNK_END_TRY
     cur = con->execute("select cast(x'61ff62' as text) as c",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);

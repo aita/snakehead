@@ -36,7 +36,7 @@ void main()
             (str) hexdigest_3, (bytes) key_2, (Optional<bytes>) msg, (Any) tmp_2,
             (::snk::hmac::HMAC*) new_3, (bytes) digest_4, (bytes) digest_5, (bytes) key_3,
             (Optional<bytes>) msg_1, (Any) tmp_3, (::snk::hmac::HMAC*) new_4, (str) snk_u_4,
-            (::snk::hmac::HMAC*) hmac_1, (bytes) digest_6);
+            (::snk::hmac::HMAC*) hmac_1, (bytes) digest_6, (str) print_arg0);
 
     py::stack<::snk::hmac::HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
     list<bytes> keys{py::bytes_literal<"">(), py::bytes_literal<"key">(),
@@ -214,10 +214,9 @@ void main()
                 py::print("no error");
             } SNK_EXCEPT_OF(Exception, (ValueError, TypeError), e) {
                 // L33: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(33);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(33);
-                py::print(print_text1);  SNK_CHECK(33);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(33);
             } SNK_END_TRY
         }
     }

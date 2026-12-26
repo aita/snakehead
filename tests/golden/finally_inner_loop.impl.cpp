@@ -78,10 +78,7 @@ void nested()
                     SNK_RAISE(py::exception_with<ValueError>(py::box(str("boom"))), 32);
                 }
             } SNK_EXCEPT(ValueError, e) {
-                // L34: print("caught", e)
-                py::print_with(" ", " ", "caught");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(34);
-                py::print(print_text1);  SNK_CHECK(34);
+                py::print("caught", py::text_of_exception(e));  SNK_CHECK(34);
             } SNK_FINALLY {
                 for (std::int64_t j = 0; j < 5; j++) {  SNK_GC();
                     if (j == 2) {

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::int_wide {
 
 namespace py = snakehead;
-using py::Int, py::OverflowError, py::list, py::str;
+using py::Int, py::OverflowError, py::list;
 
 constexpr const char* snk_file_ = "int_wide.py";
 
@@ -246,7 +246,6 @@ void huge(Int x)
     SNK_DEF("huge", 71, void);
 
     std::int64_t a = static_cast<std::int64_t>(x.low_bits() & 9223372036854775807ULL);
-            SNK_ROOTS((str) print_text1);
     SNK_TRY {
         // L74: print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
         double value_1{};
@@ -254,10 +253,7 @@ void huge(Int x)
                 a * a * a * a, value_1), 74);
         py::print(value_1);  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
-        // L76: print("OverflowError", e)
-        py::print_with(" ", " ", "OverflowError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(76);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(76);
+        py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK_GC(76);
     } SNK_END_TRY
 }
 

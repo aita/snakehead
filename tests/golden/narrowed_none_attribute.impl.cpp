@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::narrowed_none_attribute {
 
 namespace py = snakehead;
-using py::AttributeError, py::str;
+using py::AttributeError;
 
 constexpr const char* snk_file_ = "narrowed_none_attribute.py";
 
@@ -46,8 +46,7 @@ SNK_SMALL void Holder::clear()
 // L23: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) print_text1, (str) print_text1_2);
+    SNK_DEF("main", 23, void);  SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
@@ -65,10 +64,7 @@ void main()
                     false)), 29);
             py::print(py::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
         } SNK_EXCEPT(AttributeError, e) {
-            // L31: print("AttributeError:", e)
-            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
-            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
+            py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(31);
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Circle>(), 3.0);
@@ -88,10 +84,7 @@ void main()
                     true)), 36);
             py::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
         } SNK_EXCEPT(AttributeError, e) {
-            // L38: print("AttributeError:", e)
-            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-            str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(38);
-            py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(38);
+            py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
 }

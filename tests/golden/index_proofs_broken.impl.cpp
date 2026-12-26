@@ -804,10 +804,7 @@ void main()
                                 SNK_CHECK(229);
                         py::print(strs_1);  SNK_CHECK(229);
                     } SNK_EXCEPT(IndexError, e) {
-                        // L231: print(k, n, e)
-                        py::print_with(" ", " ", k, n);  SNK_CHECK(231);
-                        str print_text2 = py::exception_str(e);  SNK_CHECK(231);
-                        py::print(print_text2);  SNK_CHECK(231);
+                        py::print(k, n, py::text_of_exception(e));  SNK_CHECK(231);
                     } SNK_END_TRY
                 }
             }

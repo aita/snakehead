@@ -2659,6 +2659,6 @@ f 35 103 8 one
 171 30 print(k, "ok")
 l 166 173
 176 32 print(k, type(e).__name__, e)
-l 174 182
-f 107 187 1 <module>
-191 4 import lzma
+l 174 181
+f 107 186 1 <module>
+190 4 import lzma

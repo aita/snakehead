@@ -623,21 +623,17 @@ void main()
     SNK_DEF("main", 92, void);
 
     Generator<Int, Int, py::NoneType>* g = py::make<generator_errors::echo>();
-            SNK_ROOTS(g, (str) print_text1, (Generator<Int, Int, py::NoneType>*) g2, (Int) tmp_1,
-                    (Int) tmp_2, (Int) tmp_3, (Generator<str, str, py::NoneType>*) w, (str) tmp_4,
-                    (str) tmp_5, (Generator<Int, Point*, py::NoneType>*) p, (Int) tmp_6,
-                    (Int) tmp_7, (Generator<Int, std::variant<Int, str>, py::NoneType>*) ei,
-                    (Int) tmp_8, (Int) tmp_9, (Generator<Int, Int, py::NoneType>*) s, (Int) tmp_10,
-                    (Int) tmp_11, (Generator<Int, py::NoneType, py::NoneType>*) st, (Int) tmp_12,
-                    (str) print_text1_2, (Int) tmp_13, (Generator<Int, Int, py::NoneType>*) fresh,
-                    (str) print_text1_3);
+            SNK_ROOTS(g, (Generator<Int, Int, py::NoneType>*) g2, (Int) tmp_1, (Int) tmp_2,
+                    (Int) tmp_3, (Generator<str, str, py::NoneType>*) w, (str) tmp_4, (str) tmp_5,
+                    (Generator<Int, Point*, py::NoneType>*) p, (Int) tmp_6, (Int) tmp_7,
+                    (Generator<Int, std::variant<Int, str>, py::NoneType>*) ei, (Int) tmp_8,
+                    (Int) tmp_9, (Generator<Int, Int, py::NoneType>*) s, (Int) tmp_10, (Int) tmp_11,
+                    (Generator<Int, py::NoneType, py::NoneType>*) st, (Int) tmp_12, (Int) tmp_13,
+                    (Generator<Int, Int, py::NoneType>*) fresh);
     SNK_TRY {
         py::send(g, 5);  SNK_CHECK_GC(95);
     } SNK_EXCEPT(TypeError, e) {
-        // L97: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(97);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(97);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(97);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     Generator<Int, Int, py::NoneType>* g2 = py::make<generator_errors::echo>();  SNK_KEEP(g2);
     // L99: print(next(g2))
@@ -715,10 +711,7 @@ void main()
     SNK_TRY {
         py::close_by_hand(st);  SNK_CHECK_GC(140);
     } SNK_EXCEPT(RuntimeError, err) {
-        // L142: print("RuntimeError:", err)
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(err);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(142);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(142);
+        py::print("RuntimeError:", py::text_of_exception(err));  SNK_CHECK_GC(142);
     } SNK_END_TRY
     // L143: print("still running:", next(st))
     Int tmp_13 = py::next_or_stop(st);  SNK_KEEP(tmp_13); SNK_CHECK_GC(143);
@@ -734,10 +727,7 @@ void main()
         py::throw_into(fresh, py::exception_with<KeyError>(py::box(str("thrown"))));
                 SNK_CHECK_GC(151);
     } SNK_EXCEPT(KeyError, k) {
-        // L153: print("KeyError:", k)
-        py::print_with(" ", " ", "KeyError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(k);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(153);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(153);
+        py::print("KeyError:", py::text_of_exception(k));  SNK_CHECK_GC(153);
     } SNK_END_TRY
     SNK_TRY {
         py::next_or_stop(fresh);  SNK_CHECK_GC(155);

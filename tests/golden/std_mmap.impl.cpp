@@ -39,7 +39,7 @@ constexpr const char* snk_file_ = "std_mmap.py";
 // L10: def error(what: str, f: Callable[[], object]) -> None:
 void error(str what, fn<Any()> f)
 {
-    SNK_DEF("error", 10, void);  SNK_ROOTS(what, f, (str) print_arg1, (str) print_text2);
+    SNK_DEF("error", 10, void);  SNK_ROOTS(what, f, (str) print_arg1);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(12);
@@ -48,9 +48,8 @@ void error(str what, fn<Any()> f)
             BufferError), e) {
         // L15: print(what, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(15);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(15);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(15);
+        py::print(what, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -217,10 +216,8 @@ void reads(::snk::mmap::mmap* m)
             std::in_place_index<1>, slice_3});  SNK_DROP(slice_3); SNK_CHECK(39);
     bytes print_arg5 = py::overload_member<0>(_getitem_5, "mmap.__getitem__", "bytes", "bytes|int");
             SNK_KEEP(print_arg5); SNK_CHECK_GC(39);
-    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
-            print_arg5);  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
-    str print_text6 = m->str_();  SNK_CHECK(39);
-    py::print(print_text6);  SNK_CHECK_GC(39);
+    py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
+            py::text_of(m));  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
     {
         auto&& held = list<Int>{15, -16,
                 (
@@ -514,9 +511,7 @@ void made(Int fd)
     } SNK_END_WITH  SNK_PASS();
     // L79: print(m.closed, m)
     bool print_arg0 = m->closed();  SNK_CHECK(79);
-    py::print_with(" ", " ", print_arg0);  SNK_GC();
-    str print_text1 = m->str_();  SNK_CHECK(79);
-    py::print(print_text1);  SNK_CHECK_GC(79);
+    py::print(print_arg0, py::text_of(m));  SNK_CHECK_GC(79);
 }
 
 Any lambda_closure_15::operator()()
@@ -600,9 +595,7 @@ void accesses(Int fd, ::snk::mmap::mmap* m)
             std::in_place_index<0>, 0});  SNK_CHECK(92);
     Int print_arg1 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
             SNK_KEEP(print_arg1); SNK_CHECK_GC(92);
-    py::print_with(" ", " ", print_arg0, print_arg1);  SNK_CHECK_GC(92);
-    str print_text2 = r->str_();  SNK_CHECK(92);
-    py::print(print_text2);  SNK_CHECK_GC(92);
+    py::print(print_arg0, print_arg1, py::text_of(r));  SNK_CHECK_GC(92);
     {
         auto&& held = list<::snk::mmap::mmap*>{r, c};  SNK_KEEP(held);
         for (::snk::mmap::mmap* x : held) {  SNK_KEEP(x); SNK_GC_POLL(93);
@@ -929,9 +922,7 @@ void views(Int fd, ::snk::mmap::mmap* m)
     m->close();  SNK_CHECK(119);
     // L120: print(m.closed, m)
     bool print_arg0 = m->closed();  SNK_CHECK(120);
-    py::print_with(" ", " ", print_arg0);  SNK_GC();
-    str print_text1 = m->str_();  SNK_CHECK(120);
-    py::print(print_text1);  SNK_CHECK_GC(120);
+    py::print(print_arg0, py::text_of(m));  SNK_CHECK_GC(120);
     std_mmap::error("read", lambda_closure_24{m});  SNK_CHECK(121);
     std_mmap::error("len", lambda_closure_25{m});  SNK_CHECK(122);
     std_mmap::error("read", lambda_closure_26{m});  SNK_CHECK(123);

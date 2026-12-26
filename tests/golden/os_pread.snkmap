@@ -1606,75 +1606,75 @@ file os_pread.cppm os_pread.py
 158 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
 file os_pread.impl.cpp os_pread.py
 37 14 def shown(name: str, call: Callable[[], bytes | int]) -> None:
-43 15 try:
-45 16 print(name, call())
-l 44 47
-49 18 print(name, "OSError", e.errno, e)
-l 48 54
-f 38 55 14 shown
-57 25 shown("some", lambda: os.pread(fd, 4, 2))
-f 58 64 25 <lambda>
-66 26 shown("past the end", lambda: os.pread(fd, 100, 7))
-f 67 73 26 <lambda>
-75 27 shown("at the end", lambda: os.pread(fd, 5, 10))
-f 76 82 27 <lambda>
-84 28 shown("none", lambda: os.pread(fd, 0, 0))
-f 85 91 28 <lambda>
-93 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
-f 94 101 29 <lambda>
-103 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
-f 104 111 30 <lambda>
-113 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
-f 114 121 31 <lambda>
-123 34 shown("negative length", lambda: os.pread(fd, -1, 0))
-f 124 130 34 <lambda>
-132 35 shown("negative length of read", lambda: os.read(fd, -1))
-f 133 139 35 <lambda>
-141 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
-f 142 148 36 <lambda>
-150 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
-f 151 158 37 <lambda>
-160 41 shown("closed", lambda: os.pread(fd, 1, 0))
-f 161 167 41 <lambda>
-169 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
-f 170 177 42 <lambda>
-180 21 def main() -> None:
-186 22 os.makedirs("build", exist_ok=True)
-188 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
-194 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
-198 25 shown("some", lambda: os.pread(fd, 4, 2))
-199 26 shown("past the end", lambda: os.pread(fd, 100, 7))
-200 27 shown("at the end", lambda: os.pread(fd, 5, 10))
-201 28 shown("none", lambda: os.pread(fd, 0, 0))
-202 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
-203 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
-204 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
-206 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
-210 33 print(os.pread(fd, 1 << 20, 0))
-212 34 shown("negative length", lambda: os.pread(fd, -1, 0))
-213 35 shown("negative length of read", lambda: os.read(fd, -1))
-214 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
-215 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
-217 38 big = bytes(range(256)) * 4096
-225 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
-230 40 os.close(fd)
-231 41 shown("closed", lambda: os.pread(fd, 1, 0))
-232 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
-233 43 r, w = os.pipe()
-235 44 try:
-236 45 os.pread(r, 1, 0)
-l 236 237
-239 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
-l 238 242
-243 48 os.close(r)
-244 49 os.close(w)
-245 50 os.remove(PATH)
-f 181 247 21 main
-250 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
-256 6 import errno
-257 7 import os
-259 11 PATH = os.path.join("build", "os_pread.bin")
-266 53 if __name__ == "__main__" and sys.platform != "win32":
-267 54 main()
-f 251 270 1 <module>
-274 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+42 15 try:
+44 16 print(name, call())
+l 43 46
+48 18 print(name, "OSError", e.errno, e)
+l 47 51
+f 38 52 14 shown
+54 25 shown("some", lambda: os.pread(fd, 4, 2))
+f 55 61 25 <lambda>
+63 26 shown("past the end", lambda: os.pread(fd, 100, 7))
+f 64 70 26 <lambda>
+72 27 shown("at the end", lambda: os.pread(fd, 5, 10))
+f 73 79 27 <lambda>
+81 28 shown("none", lambda: os.pread(fd, 0, 0))
+f 82 88 28 <lambda>
+90 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
+f 91 98 29 <lambda>
+100 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
+f 101 108 30 <lambda>
+110 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
+f 111 118 31 <lambda>
+120 34 shown("negative length", lambda: os.pread(fd, -1, 0))
+f 121 127 34 <lambda>
+129 35 shown("negative length of read", lambda: os.read(fd, -1))
+f 130 136 35 <lambda>
+138 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
+f 139 145 36 <lambda>
+147 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
+f 148 155 37 <lambda>
+157 41 shown("closed", lambda: os.pread(fd, 1, 0))
+f 158 164 41 <lambda>
+166 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
+f 167 174 42 <lambda>
+177 21 def main() -> None:
+183 22 os.makedirs("build", exist_ok=True)
+185 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
+191 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
+195 25 shown("some", lambda: os.pread(fd, 4, 2))
+196 26 shown("past the end", lambda: os.pread(fd, 100, 7))
+197 27 shown("at the end", lambda: os.pread(fd, 5, 10))
+198 28 shown("none", lambda: os.pread(fd, 0, 0))
+199 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
+200 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
+201 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
+203 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
+207 33 print(os.pread(fd, 1 << 20, 0))
+209 34 shown("negative length", lambda: os.pread(fd, -1, 0))
+210 35 shown("negative length of read", lambda: os.read(fd, -1))
+211 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
+212 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
+214 38 big = bytes(range(256)) * 4096
+222 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
+227 40 os.close(fd)
+228 41 shown("closed", lambda: os.pread(fd, 1, 0))
+229 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
+230 43 r, w = os.pipe()
+232 44 try:
+233 45 os.pread(r, 1, 0)
+l 233 234
+236 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
+l 235 239
+240 48 os.close(r)
+241 49 os.close(w)
+242 50 os.remove(PATH)
+f 178 244 21 main
+247 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+253 6 import errno
+254 7 import os
+256 11 PATH = os.path.join("build", "os_pread.bin")
+263 53 if __name__ == "__main__" and sys.platform != "win32":
+264 54 main()
+f 248 267 1 <module>
+271 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on

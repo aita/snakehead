@@ -2248,41 +2248,41 @@ l 393 394
 411 60 for x in results:
 413 61 print(x)
 l 408 416
-418 63 print("IndexError:", e)
-l 417 421
-422 64 by = {ex.submit(nap, n): n for n in range(4)}
-439 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
-l 448 457
-l 458 459
-l 442 460
-l 461 467
-469 66 pending = set(by)
-471 67 seen: list[int] = []
-472 68 while pending:
-474 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
-483 70 for f in done:
-488 71 seen.append(f.result())
-493 72 both = cf.wait(by)
-497 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
-504 74 try:
-506 75 ex.submit(nap, 20).result(timeout=0.001)
-l 505 512
-513 77 print(type(e).__name__)
-l 513 514
-l 283 515
-516 78 try:
-518 79 ex.submit(nap, 1)
-l 517 522
-524 81 print(e)
-l 523 526
-528 82 print(Pooled(2).run())
-532 83 left = ThreadPoolExecutor(1)
-535 84 for i in range(3):
-540 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
-f 210 561 48 main
-564 6 import concurrent.futures as cf
-570 10 table: dict[int, str] = {}
-f 565 572 1 <module>
-576 6 import concurrent.futures as cf
-592 48 def main() -> None:
-597 89 main()
+417 63 print("IndexError:", e)
+l 417 418
+419 64 by = {ex.submit(nap, n): n for n in range(4)}
+436 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
+l 445 454
+l 455 456
+l 439 457
+l 458 464
+466 66 pending = set(by)
+468 67 seen: list[int] = []
+469 68 while pending:
+471 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+480 70 for f in done:
+485 71 seen.append(f.result())
+490 72 both = cf.wait(by)
+494 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
+501 74 try:
+503 75 ex.submit(nap, 20).result(timeout=0.001)
+l 502 509
+510 77 print(type(e).__name__)
+l 510 511
+l 283 512
+513 78 try:
+515 79 ex.submit(nap, 1)
+l 514 519
+521 81 print(e)
+l 520 523
+525 82 print(Pooled(2).run())
+529 83 left = ThreadPoolExecutor(1)
+532 84 for i in range(3):
+537 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+f 210 558 48 main
+561 6 import concurrent.futures as cf
+567 10 table: dict[int, str] = {}
+f 562 569 1 <module>
+573 6 import concurrent.futures as cf
+589 48 def main() -> None:
+594 89 main()

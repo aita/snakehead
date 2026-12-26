@@ -17,19 +17,19 @@ f 82 89 14 d
 f 93 99 19 bad
 101 31 elif k == 4: print(max(xs, key=lambda x: -x))
 107 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
-111 25 for k in range(8):
-114 26 try:
-115 27 if k == 0: print(max(xs))
-119 28 elif k == 1: print(min(xs))
-123 29 elif k == 2: print(max(fs), min(fs))
-128 30 elif k == 3: print(min(ss))
-132 31 elif k == 4: print(max(xs, key=lambda x: -x))
-136 32 elif k == 5: print(max([x for x in xs if x > 100]))
-155 33 elif k == 6: print(max(xs, default=7))
-159 34 else: print(max(max(xs) for _ in range(1)))
-l 115 176
-178 36 print(k, type(e).__name__, e)
-l 177 182
+112 25 for k in range(8):
+115 26 try:
+116 27 if k == 0: print(max(xs))
+120 28 elif k == 1: print(min(xs))
+124 29 elif k == 2: print(max(fs), min(fs))
+129 30 elif k == 3: print(min(ss))
+133 31 elif k == 4: print(max(xs, key=lambda x: -x))
+137 32 elif k == 5: print(max([x for x in xs if x > 100]))
+156 33 elif k == 6: print(max(xs, default=7))
+160 34 else: print(max(max(xs) for _ in range(1)))
+l 116 177
+179 36 print(k, type(e).__name__, e)
+l 178 182
 f 108 185 24 mx
 188 39 def main() -> None:
 192 40 g = gen(1)
