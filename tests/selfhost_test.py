@@ -7,7 +7,7 @@ value are in them as `build` compiles them), the port prints the trees, and each
 file, the source map included, must be byte for byte the same; so must the function digests. The
 interface summaries (.snki) are not the printer's.
 
-Each module's tree is printed by itself too (print_cpp.py --trees), in both forms, with and without
+Each module's tree is printed by itself too (print_cpp.py --trees), with and without
 splitting the member functions from their classes (a release build without link-time optimisation
 does not), and compared with compiler/ocaml/tests/cpp_tree/replay.ml, which does the same with the OCaml
 printer.
@@ -38,6 +38,7 @@ mypy is installed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -69,6 +70,19 @@ REGISTERED = {"troupe", "roster"}
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env, **kw)  # type: ignore[call-overload, no-any-return]
+
+
+def in_parts(cmd: list[str], listed: Path) -> list[subprocess.CompletedProcess[str]]:
+    """[cmd] on the lines of [listed], a list of files to work through: as many processes at once as there are processors, each with
+    some of the lines. The port takes minutes for all of them, and one line's work needs no other's."""
+    lines = listed.read_text(encoding="utf-8").splitlines(keepends=True)
+    at_once = os.cpu_count() or 1
+    n = min(4 * at_once, len(lines)) or 1   # (more parts than processors: some programs take a hundred times as long as others)
+    parts = [listed.with_name(f"{listed.name}.{k}") for k in range(n)]
+    for k, part in enumerate(parts):
+        part.write_text("".join(lines[k::n]), encoding="utf-8")
+    with ThreadPoolExecutor(at_once) as pool:
+        return list(pool.map(lambda part: run([*cmd, str(part)], cwd=ROOT), parts))
 
 
 def programs() -> list[tuple[str, str]]:
@@ -113,6 +127,21 @@ def differences(want: Path, got: Path) -> list[str]:
     return out
 
 
+def distinct(out: Path, jobs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Those of [jobs] whose modules' trees no other before them has byte for byte: a program's are nearly always the same in the two forms,
+    and what --trees makes of them (each split in every way, and the digests) depends on nothing else in the document."""
+    seen: set[bytes] = set()
+    first = []
+    for form, name in jobs:
+        text = (out / f"{form}.{name}.json").read_bytes()
+        at = text.find(b'"mods":')
+        trees = hashlib.sha256(text[max(at, 0):]).digest()
+        if trees not in seen:
+            seen.add(trees)
+            first.append((form, name))
+    return first
+
+
 def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], kind: str, options: list[str]) -> bool:
     """Run the port on every tree and compare its files (kind: want or trees) with the OCaml's."""
     listed = out / f"{what}.{kind}.list"
@@ -124,10 +153,11 @@ def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], 
         dirs[form, name] = d
         lines.append(f"{out / f'{form}.{name}.json'} {d}\n")
     listed.write_text("".join(lines), encoding="utf-8")
-    r = run([*port, *options, str(listed)], cwd=ROOT)
-    if r.returncode != 0:
-        # (digests that differ, or an exception: the files written are compared all the same)
-        print(f"FAIL {what} {kind}: exit status {r.returncode}\n{r.stdout[-3000:]}{r.stderr[-3000:]}")
+    ran = in_parts([*port, *options], listed)
+    for r in ran:
+        if r.returncode != 0:
+            # (digests that differ, or an exception: the files written are compared all the same)
+            print(f"FAIL {what} {kind}: exit status {r.returncode}\n{r.stdout[-3000:]}{r.stderr[-3000:]}")
     failed = files = 0
     for (form, name), d in dirs.items():
         files += len(list(d.iterdir()))
@@ -135,8 +165,8 @@ def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], 
         if diffs:
             failed += 1
             print(f"FAIL {what} {form} {name}: " + "\n".join(diffs))
-    print(f"{what}, {kind}: {files} files of {len(jobs)} trees, {failed} trees differ; {r.stdout.strip()}")
-    return failed == 0 and r.returncode == 0
+    print(f"{what}, {kind}: {files} files of {len(jobs)} trees, {failed} trees differ; " + "; ".join(r.stdout.strip() for r in ran))
+    return failed == 0 and all(r.returncode == 0 for r in ran)
 
 
 # Two modules whose value structs need each other in no order C++ accepts (Cycle_unit.Order)
@@ -221,9 +251,9 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
     ok = not errors and reader_keys(d)
     for what, port in ports.items():
-        r = run([*port, str(listed)], cwd=ROOT)
-        ok &= r.returncode == 0
-        print(f"{what}, effects: {r.stdout.strip()}{r.stderr.strip()}")
+        for r in in_parts(port, listed):
+            ok &= r.returncode == 0
+            print(f"{what}, effects: {r.stdout.strip()}{r.stderr.strip()}")
     return ok
 
 
@@ -325,11 +355,11 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"
         jobs.write_text("".join(f"{d} {d.with_suffix('.' + what)}\n" for d in docs), encoding="utf-8")
-        r = run([*port, str(jobs)], cwd=ROOT)
+        ran = in_parts(port, jobs)
         same: set[str] = set()
         differ = refused = 0
         not_yet: Counter[str] = Counter()
-        for line in r.stdout.splitlines():
+        for line in (line for r in ran for line in r.stdout.splitlines()):
             kind, _, rest = line.partition(" ")
             path, _, why = rest.partition(" ")
             name = Path(path).stem
@@ -363,9 +393,10 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
             print(f"FAIL {what}: no longer the same: {' '.join(lost)}")
         if same - listed:
             print(f"{what}: the same, and not in {SAME.name} (--update-same): {' '.join(sorted(same - listed))}")
-        if r.returncode != 0 or seen != len(docs):
-            print(f"FAIL {what}, images: exit status {r.returncode}, {seen} of {len(docs)} programs\n{r.stderr[-3000:]}")
-        ok &= r.returncode == 0 and seen == len(docs) and differ == 0 and not lost
+        good = all(r.returncode == 0 for r in ran)
+        if not good or seen != len(docs):
+            print(f"FAIL {what}, images: exit status {[r.returncode for r in ran]}, {seen} of {len(docs)} programs\n" + "".join(r.stderr[-3000:] for r in ran))
+        ok &= good and seen == len(docs) and differ == 0 and not lost
         print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
         if differ and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
             print(f"  the port follows an earlier {VMGEN}: what changed since is\n"
@@ -441,17 +472,17 @@ def main() -> int:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
                     return 1
                 built["compiled"] = [r.stdout.splitlines()[-1]]
-        for form, name in jobs:
+        alone = distinct(out, jobs)
+        for form, name in alone:
             (out / "trees" / form / name).mkdir(parents=True)
         listed = out / "replay.list"
-        listed.write_text("".join(f"{out / f'{f}.{n}.json'} {out / 'trees' / f / n}\n" for f, n in jobs), encoding="utf-8")
-        r = run([str(args.replay), str(listed)])
-        ok &= r.returncode == 0
-        print(f"ocaml replay: {r.stdout.strip()}{r.stderr.strip()}")
-        with ThreadPoolExecutor(os.cpu_count()) as pool:
-            runs = [pool.submit(compare, what, port, out, jobs, kind, options)
-                    for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))]
-            ok &= all([c.result() for c in runs])
+        listed.write_text("".join(f"{out / f'{f}.{n}.json'} {out / 'trees' / f / n}\n" for f, n in alone), encoding="utf-8")
+        for r in in_parts([str(args.replay)], listed):
+            ok &= r.returncode == 0
+            print(f"ocaml replay: {r.stdout.strip()}{r.stderr.strip()}")
+        # (the digests are of the trees: compared once, with those of --trees)
+        ok &= all([compare(what, port, out, of, kind, options)
+                   for what, port in ports.items() for kind, of, options in (("want", jobs, ["--no-digests"]), ("trees", alone, ["--trees"]))])
         ok &= no_order(args.snakehead.resolve(), ports, out)
         ok &= effects(args.snakehead.resolve(), effects_ports, out, corpus)
         ok &= images(args.snakehead.resolve(), vmgen_ports, out, args.update_same)

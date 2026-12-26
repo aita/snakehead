@@ -35,7 +35,7 @@ using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::Value
 // L16: def __init__(self, made):
 SNK_SMALL void _writer::init_(Any made)
 {
-    this->_made = py::stored<Any>(this, made);
+    this->_snk_made = py::stored<Any>(this, made);
 }
 
 // L19: def writerow(self, row, /):
@@ -46,12 +46,12 @@ SNK_SMALL Any _writer::writerow(Any row)
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
             SNK_ROOTS_IN(py::ctx(), this, row);
-    // L21: return self._made.writerow(row)
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->_made)
-            ? py::dyn::as_a<_writer>(this->_made)->writerow(row)
-            : py::dyn::is_exactly_plainly<DictWriter>(this->_made)
-            ? py::dyn::as_a<DictWriter>(this->_made)->writerow(row)
-            : py::dyn::callmethod(site_writerow_1, this->_made, {row});
+    // L21: return self._snk_made.writerow(row)
+    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->_snk_made)
+            ? py::dyn::as_a<_writer>(this->_snk_made)->writerow(row)
+            : py::dyn::is_exactly_plainly<DictWriter>(this->_snk_made)
+            ? py::dyn::as_a<DictWriter>(this->_snk_made)->writerow(row)
+            : py::dyn::callmethod(site_writerow_1, this->_snk_made, {row});
             SNK_KEEP(row); SNK_CHECK(21);
     return tmp_1;
 }
@@ -66,17 +66,17 @@ void _writer::writerows(Any rows)
     Any _dyn_row_25_8;
             SNK_ROOTS_IN(py::ctx(), this, rows, row, _dyn_row_25_8, (Iterator<Any>*) generator_1);
     // L25: for row in rows:
-    //          self._made.writerow(row)
+    //          self._snk_made.writerow(row)
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rows}));
             SNK_CHECK(25);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_row_25_8)) {  SNK_KEEP(_dyn_row_25_8);
         row = _dyn_row_25_8;  SNK_KEEP(row);
-        static_cast<void>(py::dyn::is_exactly_plainly<_writer>(this->_made)
-                ? py::dyn::as_a<_writer>(this->_made)->writerow(row)
-                : py::dyn::is_exactly_plainly<DictWriter>(this->_made)
-                ? py::dyn::as_a<DictWriter>(this->_made)->writerow(row)
-                : py::dyn::callmethod(site_writerow_1, this->_made, {row}));
+        static_cast<void>(py::dyn::is_exactly_plainly<_writer>(this->_snk_made)
+                ? py::dyn::as_a<_writer>(this->_snk_made)->writerow(row)
+                : py::dyn::is_exactly_plainly<DictWriter>(this->_snk_made)
+                ? py::dyn::as_a<DictWriter>(this->_snk_made)->writerow(row)
+                : py::dyn::callmethod(site_writerow_1, this->_snk_made, {row}));
                 SNK_KEEP(row); SNK_CHECK(26);
     }
             SNK_KEEP(_dyn_row_25_8); SNK_CHECK(25);
@@ -478,7 +478,7 @@ void snk_h_init()
 
 void _writer::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_made);
+    py::trace(t, this->_snk_made);
     py::trace(t, this->dyn_attrs_);
 }
 

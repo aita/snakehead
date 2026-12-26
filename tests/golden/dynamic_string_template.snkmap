@@ -5,21 +5,21 @@ file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file _dyn_string.cppm ../../stdlib/_dyn_string.py
 53 23 class Template:
-83 31 def _pieces(self):
+83 31 def _snk_pieces(self):
 g 208
-209 31 def _pieces(self):
+209 31 def _snk_pieces(self):
 g 211
-212 31 def _pieces(self):
+212 31 def _snk_pieces(self):
 g 214
-215 31 def _pieces(self):
+215 31 def _snk_pieces(self):
 g 217
-218 31 def _pieces(self):
+218 31 def _snk_pieces(self):
 g 223
-224 31 def _pieces(self):
+224 31 def _snk_pieces(self):
 g 229
-230 31 def _pieces(self):
+230 31 def _snk_pieces(self):
 g 232
-233 31 def _pieces(self):
+233 31 def _snk_pieces(self):
 file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 48 32 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
 79 33 t = self.template
@@ -57,7 +57,7 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 300 27 if type(self) is not Template:
 303 28 raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
 308 29 self.template = template
-313 31 def _pieces(self):
+313 31 def _snk_pieces(self):
 319 65 def _invalid(self, i):
 324 66 lines = self.template[:i].splitlines(keepends=True)
 342 67 if not lines:
@@ -68,7 +68,7 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 361 73 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
 367 75 def substitute(self, mapping=_nothing, /, **kws):
 398 76 out = []
-400 77 for text, name, valid in self._pieces():
+400 77 for text, name, valid in self._snk_pieces():
 413 78 if not valid:
 415 79 self._invalid(text)
 417 80 if name is None:
@@ -79,7 +79,7 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 446 86 return "".join(out)
 452 88 def safe_substitute(self, mapping=_nothing, /, **kws):
 486 89 out = []
-488 90 for text, name, valid in self._pieces():
+488 90 for text, name, valid in self._snk_pieces():
 510 91 if not valid:
 512 92 out.append("$")
 513 93 elif name is None:
@@ -93,13 +93,13 @@ l 534 540
 l 541 542
 549 102 return "".join(out)
 555 104 def is_valid(self):
-559 105 for _, _, valid in self._pieces():
+559 105 for _, _, valid in self._snk_pieces():
 578 106 if not valid:
 580 107 return False
 584 108 return True
 588 110 def get_identifiers(self):
 593 111 ids = []
-602 112 for _, name, _ in self._pieces():
+602 112 for _, name, _ in self._snk_pieces():
 615 113 if name is not None and name not in ids:
 619 114 ids.append(name)
 624 115 return ids
@@ -175,107 +175,107 @@ g 316
 317 102 class defaultdict(DictBase):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 35 19 def __init__(self):
-40 20 self._d = {}
-45 22 def _held(self):
-50 23 return self._d
-55 25 def __len__(self):
-60 26 return len(self._d)
-68 28 def __iter__(self):
-73 29 return iter(self._d)
-81 31 def __reversed__(self):
-86 32 return reversed(self._d)
-94 34 def __contains__(self, key):
-99 35 return key in self._d
-109 37 def __getitem__(self, key):
-114 38 return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
-138 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-143 41 raise KeyError(key)
-147 43 def __setitem__(self, key, value):
-152 44 self._d[key] = value
-159 46 def __delitem__(self, key):
-164 47 del self._d[key]
-172 49 def __eq__(self, other):
-177 50 if isinstance(other, DictBase):
-179 51 return self._d == other._held()
-189 52 if isinstance(other, dict):
-198 53 return self._d == other
-205 54 return NotImplemented
-210 56 def keys(self):
-216 57 return self._d.keys()
-225 59 def values(self):
-231 60 return self._d.values()
-240 62 def items(self):
-246 63 return self._d.items()
-255 65 def get(self, key, default=None):
-261 66 return self._d.get(key, default)
-270 68 def setdefault(self, key, default=None):
-276 69 return self._d.setdefault(key, default)
-285 71 def pop(self, key, *default):
-296 72 if default:
-299 73 return self._d.pop(key, default[0])
-309 74 return self._d.pop(key)
-317 76 def popitem(self):
-323 77 return self._d.popitem()
-332 79 def clear(self):
-338 80 self._d.clear()
-346 82 def update(self, other=None, /, **kwds):
-353 83 if other is not None:
-356 84 _fill(self._d, other)
-363 85 for key in kwds:
-369 86 self._d[key] = kwds[key]
-378 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-385 113 if default_factory is not None and not callable(default_factory):
-393 114 raise TypeError("first argument must be callable or None")
-398 115 self._d = {}
-400 116 self.default_factory = default_factory
-401 117 self._in_repr = False
-402 118 if iterable is not None:
-404 119 _fill(self._d, iterable)
-411 120 for key in kwds:
-417 121 self._d[key] = kwds[key]
-426 123 def __getitem__(self, key):
-431 124 return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
-455 126 def __missing__(self, key):
-459 127 if self.default_factory is None:
-462 128 raise KeyError(key)
-464 129 value = self.default_factory()
-466 130 self._d[key] = value
-469 131 return value
-473 133 def __repr__(self):
-483 134 if self._in_repr:   # it holds itself
-486 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-491 136 self._in_repr = True
-492 137 try:
-494 138 return f"{type(self).__name__}({self.default_factory!r}, {self._d!r})"
-l 493 503
-504 140 self._in_repr = False
-l 504 505
-506 137 try:
-511 142 def copy(self):
-516 144 return _new(type(self), self.default_factory, self)
-525 146 def __copy__(self):
-530 147 return self.copy()
-535 149 def __or__(self, other):
-540 150 if not isinstance(other, dict):
-552 151 return NotImplemented
-555 152 new = self.copy()
-557 153 _fill(new._d, other)
-559 154 return new
-563 156 def __ror__(self, other):
-569 157 if not isinstance(other, dict):
-582 158 return NotImplemented
-585 159 new = _new(type(self), self.default_factory, other)
-589 160 new._d.update(self._d)
-593 161 return new
-597 163 def __ior__(self, other):
-602 164 _fill(self._d, other)
-607 165 return self
-617 89 def _fill(d, other):
-624 91 if isinstance(other, DictBase):
-626 92 d.update(other._held())
-630 94 d.update(other)
-635 97 def _new(cls, *args):
-642 99 return cls(*args)
+40 20 self._snk_d = {}
+46 22 def _snk_held(self):
+51 23 return self._snk_d
+56 25 def __len__(self):
+61 26 return len(self._snk_d)
+70 28 def __iter__(self):
+75 29 return iter(self._snk_d)
+84 31 def __reversed__(self):
+89 32 return reversed(self._snk_d)
+98 34 def __contains__(self, key):
+103 35 return key in self._snk_d
+113 37 def __getitem__(self, key):
+118 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+142 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+147 41 raise KeyError(key)
+151 43 def __setitem__(self, key, value):
+156 44 self._snk_d[key] = value
+163 46 def __delitem__(self, key):
+168 47 del self._snk_d[key]
+176 49 def __eq__(self, other):
+181 50 if isinstance(other, DictBase):
+183 51 return self._snk_d == other._snk_held()
+193 52 if isinstance(other, dict):
+202 53 return self._snk_d == other
+209 54 return NotImplemented
+214 56 def keys(self):
+220 57 return self._snk_d.keys()
+229 59 def values(self):
+235 60 return self._snk_d.values()
+244 62 def items(self):
+250 63 return self._snk_d.items()
+259 65 def get(self, key, default=None):
+265 66 return self._snk_d.get(key, default)
+274 68 def setdefault(self, key, default=None):
+280 69 return self._snk_d.setdefault(key, default)
+289 71 def pop(self, key, *default):
+300 72 if default:
+303 73 return self._snk_d.pop(key, default[0])
+313 74 return self._snk_d.pop(key)
+321 76 def popitem(self):
+327 77 return self._snk_d.popitem()
+336 79 def clear(self):
+342 80 self._snk_d.clear()
+350 82 def update(self, other=None, /, **kwds):
+357 83 if other is not None:
+360 84 _fill(self._snk_d, other)
+367 85 for key in kwds:
+373 86 self._snk_d[key] = kwds[key]
+382 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+389 113 if default_factory is not None and not callable(default_factory):
+397 114 raise TypeError("first argument must be callable or None")
+402 115 self._snk_d = {}
+405 116 self.default_factory = default_factory
+406 117 self._snk_in_repr = False
+407 118 if iterable is not None:
+409 119 _fill(self._snk_d, iterable)
+416 120 for key in kwds:
+422 121 self._snk_d[key] = kwds[key]
+431 123 def __getitem__(self, key):
+436 124 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+460 126 def __missing__(self, key):
+464 127 if self.default_factory is None:
+467 128 raise KeyError(key)
+469 129 value = self.default_factory()
+471 130 self._snk_d[key] = value
+474 131 return value
+478 133 def __repr__(self):
+488 134 if self._snk_in_repr:   # it holds itself
+491 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+496 136 self._snk_in_repr = True
+497 137 try:
+499 138 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 498 508
+509 140 self._snk_in_repr = False
+l 509 510
+511 137 try:
+516 142 def copy(self):
+521 144 return _new(type(self), self.default_factory, self)
+530 146 def __copy__(self):
+535 147 return self.copy()
+540 149 def __or__(self, other):
+545 150 if not isinstance(other, dict):
+557 151 return NotImplemented
+560 152 new = self.copy()
+562 153 _fill(new._snk_d, other)
+564 154 return new
+568 156 def __ror__(self, other):
+574 157 if not isinstance(other, dict):
+587 158 return NotImplemented
+590 159 new = _new(type(self), self.default_factory, other)
+594 160 new._snk_d.update(self._snk_d)
+599 161 return new
+603 163 def __ior__(self, other):
+608 164 _fill(self._snk_d, other)
+613 165 return self
+623 89 def _fill(d, other):
+630 91 if isinstance(other, DictBase):
+632 92 d.update(other._snk_held())
+636 94 d.update(other)
+641 97 def _new(cls, *args):
+648 99 return cls(*args)
 file dynamic_string_template.cppm dynamic_string_template.py
 36 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
 file dynamic_string_template.impl.cpp dynamic_string_template.py

@@ -78,7 +78,7 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 6. Run, besides those: `corpus_test`, `vm_test` and `vm_test --corpus`, `mypy_test`,
    `infer_roundtrip_test` (a hint only a dynamic module's `Any` explains is a known gap,
    `INTO_DYNAMIC`), `dynamic_tables_test`, and `spdx_test` after `git add`.
-7. Run `python tools/private_names.py`: it lists the private methods and fields that CPython's classes have not, whose names a program's class may not use.
+7. Run `python tools/private_names.py`: it lists the private methods and fields that CPython's classes have not, so that a program's of the same name is another member. In a dynamic module such a name is spelled `_snk_x`.
 8. Add its row to the table in stdlib.md: the tests that pass, what differs, what is left out.
 
 ## Forms of CPython's code that need a change
@@ -238,7 +238,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`runtime/vm/system.py`), a native per function.
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
   pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
-  there (clang, GCC and Emscripten; not MSVC), without the precompiled header, which clang takes
+  there (in the header form), without the precompiled header, which clang takes
   only at the optimisation it was made with: `re` is then 2.8 times CPython's time instead of 8, and a
   program's first build takes about 4 seconds more.
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly

@@ -104,7 +104,7 @@ SUITES = [
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
-    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/ocaml/src/semantic/private_names\.ml", script="tools/private_names.py", args="--check"),
+    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/(ocaml/src/semantic|python/hir)/private_names\.(ml|py)", script="tools/private_names.py", args="--check"),
     suite("generated-parsers", 1, r"compiler/polypact/", r"compiler/(python|ocaml/src)/syntax/pygram\.(py|ml)", script="compiler/polypact/generate.py", args="--check"),
     suite("number-tables", 5, r"tools/number_tables\.py", r"runtime/src/core_number_tables\.cpp", script="tools/number_tables.py", args="--check"),
     # the front end: records of what `snakehead check` says
@@ -163,6 +163,8 @@ SUITES = [
     suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),
     suite("loading", 60, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|dynamic))", r"runtime/vm/", r"stdlib/(importlib|_snakehead_)", r"tests/loading/",
           r"tests/image_listing", args="--fuzz 2000"),
+    suite("test_command", 90, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|infer|dynamic)|driver/(tests|exports|build)|lower/dyn_tables|cli/(test_cmd|main))", r"runtime/vm/",
+          r"runtime/src/dynamic", r"stdlib/importlib", r"tests/(tested|traps|names)/", r"tools/absent_names", r"runtime/src/(absent_names|errors)", args="--dev"),
     suite("ffi", 330, r"compiler/ocaml/src/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
     suite("expect", 420, r"tests/expect/", args=""),
     suite("expect-part", 80, CPP, RUNTIME, STDLIB, script="tests/expect_test.py", args="--shard 1/6", part="5 of 6 parts of expect_test"),
@@ -187,7 +189,7 @@ SUITES = [
 ]
 
 ALWAYS_LEFT = ("the module form, GCC, MSVC and WebAssembly; the release profile, the sanitizers, --stress, --all-threads, "
-               "--store-entry, --poison-freed, --assert-ranges and --no-opt")
+               "--store-entry, --assert-ranges and --no-opt")
 # files whose change no test sees, or that are the CI's own
 NO_TEST = re.compile(r"(\.github/|\.gitignore$|LICENSE|bench/|backend/|runtime/bench/|tools/(bench_drafts|buildbench|jobs_bench|rtti_bench)|.*\.opam$)")
 

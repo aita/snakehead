@@ -3,15 +3,19 @@
 expected `snakehead check --checks` output (each list index that keeps its bounds check, and why); and
 the ordinary classes held by value (`snakehead check --values`) of the programs of tests/cases that
 tests/checks/values has a *.txt for; and the types found for names without hints, with how many are Anys
-(`snakehead check --show-inferred`), of those that tests/checks/inferred has one for.
+(`snakehead check --show-inferred`), of those that tests/checks/inferred has one for; and the programs
+without hints that lose every type for one error (tests/types_lost.py), against tests/checks/types_lost.txt.
 
     python tests/checks_test.py [--update] [--snakehead PATH]
 """
 import argparse
+import difflib
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+import types_lost
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,6 +39,16 @@ def main() -> int:
         elif r.returncode != 0 or got != expected.read_text(encoding="utf-8"):
             print(f"FAIL {f.name}\n{r.stderr}{got}")
             failed += 1
+    # a mend shortens the list; a program that joins it should do so by its own nature (getattr() of a name computed)
+    lost = types_lost.report(types_lost.look_all(args.snakehead.resolve(), types_lost.corpus()))
+    held = checks / "types_lost.txt"
+    if args.update:
+        held.write_text(lost, encoding="utf-8", newline="\n")
+    elif lost != held.read_text(encoding="utf-8"):
+        print("FAIL types_lost (python tests/types_lost.py says where)")
+        print("".join(difflib.unified_diff(held.read_text(encoding="utf-8").splitlines(True), lost.splitlines(True), "expected", "got", n=0)))
+        failed += 1
+    files.append((held, "", held))
     print(f"{len(files) - failed} of {len(files)} check reports equal")
     return 1 if failed else 0
 

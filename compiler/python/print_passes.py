@@ -14,12 +14,14 @@ import sys
 from time import perf_counter
 
 from base.hostio import read_text, write_text
-from syntax import cpython_warnings, ctxmgr, decorate, dynamic, mangle, suspend, threads, walrus
+from syntax import cpython_warnings, ctxmgr, decorate, dynamic, mangle, own_member, suspend, threads, walrus
 from syntax.ast_text import read_module, write_module
 from syntax.ast_walk import blocks, contains_yield, yield_in_cleanup
 from syntax.pyast import ClassDef, FunctionDef, SourceError, Stmt
 
-PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle", "dynamic"]
+PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle", "own_member", "dynamic"]
+# the names that own_member takes for ones a program and our standard library both have
+OWN = ["_index", "_next", "_state", "x", "name", "n", "items"]
 
 
 def run(name: str, body: list[Stmt], facts: ctxmgr.Facts, is_dynamic: bool) -> list[Stmt]:
@@ -38,6 +40,8 @@ def run(name: str, body: list[Stmt], facts: ctxmgr.Facts, is_dynamic: bool) -> l
             return decorate.module(body, facts, "prog.py", is_dynamic)
         case "mangle":
             return mangle.module(body)
+        case "own_member":
+            return own_member.module(body, OWN)
         case "dynamic":
             return dynamic.module(body, [])  # (of every program, as if it said it is dynamic code)
         case _:

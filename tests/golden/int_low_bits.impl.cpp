@@ -30,7 +30,7 @@ constexpr const char* snk_file_ = "int_low_bits.py";
 // L12: def __init__(self, seed: int) -> None:
 SNK_SMALL void Rng::init_(Int seed)
 {
-    this->state_ = py::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
+    this->state_ = static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL);
 }
 
 // L15: def below(self, n: int) -> int:
@@ -38,12 +38,10 @@ SNK_SMALL Int Rng::below(Int n)
 {
     SNK_DEF_LEAF("below", 15, Int);
 
-    this->state_ =
-            py::small(static_cast<std::int64_t>(this->state_.low_bits() * 1103515245ULL +
-            12345ULL & 2147483647ULL));
+    this->state_ = this->state_ * 1103515245 + 12345 & 2147483647;
     // L17: return self.state % n
     Int mod_1{};
-    SNK_REQUIRE(py::mod(this->state_, n, mod_1), 17);
+    SNK_REQUIRE(py::mod(py::small(this->state_), n, mod_1), 17);
     return mod_1;
 }
 
@@ -143,7 +141,7 @@ void main()
         for (Int a : held) {  SNK_KEEP(a); SNK_GC_POLL(59);
             {
                 auto&& held_2 = list<Int>{3, -5, std::int64_t{4611686018427387903},
-                        (-std::int64_t{9223372036854775807} - 1),
+                        py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                         (
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {1u, 0u, 1024u}};
@@ -153,11 +151,12 @@ void main()
                     list<Int> masked_1 = int_low_bits::masked(a, b);
                             SNK_KEEP(masked_1); SNK_CHECK(61);
                     list<Int> remainders_1 = int_low_bits::remainders(a, b);  SNK_CHECK(61);
-                    py::print(a, b, masked_1, remainders_1);  SNK_CHECK(61);
+                    py::print(a, b, masked_1, remainders_1);  SNK_DROP(masked_1); SNK_CHECK(61);
                     // L62: print(widths(a, b), one_value(a))
                     std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths_1 =
                             int_low_bits::widths(a, b);  SNK_KEEP(widths_1); SNK_CHECK(62);
-                    py::print(widths_1, int_low_bits::one_value(a));  SNK_CHECK(62);
+                    py::print(widths_1, int_low_bits::one_value(a));
+                            SNK_DROP(widths_1); SNK_CHECK(62);
                 }
             }
         }
@@ -175,7 +174,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
-    py::print(comp, shifted_2);  SNK_CHECK_GC(63);
+    py::print(comp, shifted_2);  SNK_DROP(comp); SNK_CHECK_GC(63);
     SNK_TRY {
         // L65: print(shifted(1, -1))
         Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
@@ -200,6 +199,7 @@ void main()
             sum_of_comp += item_1;  SNK_KEEP(sum_of_comp);
         }
     }
+            SNK_DROP(xs);
     py::print(sum_of_comp, rng->state_);  SNK_CHECK_GC(70);
     // L71: print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
@@ -218,17 +218,17 @@ void main()
             comp_2.append(below_2);
         }
     }
-    py::print(comp_2);  SNK_CHECK_GC(71);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(71);
     SNK_TRY {
         rng->below(0);  SNK_CHECK(73);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         py::print("ZeroDivisionError:", rng->state_);  SNK_CHECK_GC(75);
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(rng); SNK_PASS();
     py::print(7,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()),
-            std::int64_t{5076944270305263616});  SNK_CHECK_GC(76);
+            py::int_constant<std::int64_t{5076944270305263616}>());  SNK_CHECK_GC(76);
 }
 
 // int_low_bits.py's top, which the initialisation runs.
@@ -243,11 +243,11 @@ void snk_h_top()
             py::int_constant<std::int64_t{4611686018427387904}>(),
             -std::int64_t{4611686018427387904},
             py::int_constant<std::int64_t{-4611686018427387905}>(),
-            std::int64_t{9223372036854775807},
+            py::int_constant<std::int64_t{9223372036854775807}>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
-            (-std::int64_t{9223372036854775807} - 1),
+            py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
@@ -265,7 +265,7 @@ void snk_h_top()
             4, {12345u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }()),
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            -4, {1u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }())});  SNK_GC();
+            -4, {1u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }())});
 }
 
 // The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the

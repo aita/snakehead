@@ -72,6 +72,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import shard
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -206,12 +208,14 @@ UNTYPED = {
     **{("tests/cases/dynamic_types_kept.py", f"smaller[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a in ("bool", "float", "int", "str") for b in ("bool", "float", "int", "str")
        if (a, b) not in (("int", "bool"), ("int", "float"), ("str", "str"), ("bool", "int"), ("float", "int"))},
+    **{("tests/cases/dynamic_paths.py", f"f[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a, b in (("Path", "int"), ("int", "Path"), ("int", "str"), ("str", "int"), ("str", "str"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
-    ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
-    ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
+    **{(f"tests/cases/{f}.py", f"RawConfigParser.{m}"): "no local: an empty dict, by the field it goes to"
+       for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
 }
 
 
@@ -226,7 +230,8 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
-            ("dynamic_class_lambdas.py", "g"),
+            ("dynamic_deque_items.py", "Q.__init__"), ("dynamic_class_lambdas.py", "g"), ("dynamic_paths.py", "f[int, int]"),
+            ("dynamic_deque_values.py", "lambda (value)"), ("dynamic_re_values.py", "lambda (value)"), ("dynamic_paths_files.py", "lambda (value)"),
             ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
@@ -973,16 +978,19 @@ def main() -> int:
     ap.add_argument("--corpus", action="store_true")
     ap.add_argument("--hint-free", action="store_true", help="the verified inference on the test programs without their hints")
     ap.add_argument("--reasons", action="store_true", help="with --corpus or --hint-free, why functions are outside the slice")
+    ap.add_argument("--shard", type=shard.parse, default=shard.Shard(), metavar="K/N", help="with --corpus, only the K-th of N parts of its programs (tests/shard.py)")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="programs of the corpus checked at a time")
     ap.add_argument("--lists", action="store_true", help="write anew all the test compares with: --update --corpus --hint-free, and README's figures")
     args = ap.parse_args()
     if args.lists:
         return lists(sys.argv[1:])
     args.snakehead, args.formal = args.snakehead.resolve(), args.formal.resolve()
+    if args.update and args.shard.n > 1:
+        ap.error("--update writes the lists of the whole corpus: not with --shard")
     if not args.formal.is_file():
         ap.error(f"{args.formal}: not built: dune build compiler/ocaml/formal/main.exe")
     failed = 0
-    files = sorted((ROOT / "tests" / "formal").glob("*.py"))
+    files = sorted((ROOT / "tests" / "formal").glob("*.py")) if args.shard.k == 1 else []
     for f in files:
         r = check(args.formal, f)
         got = "".join(line + "\n" for line in r.stdout.splitlines())
@@ -1002,11 +1010,13 @@ def main() -> int:
             print(f"FAIL {f.name}: the verified interpreter and CPython differ\n{d}")
             failed += 1
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
-    failed += verified_infer(args.formal, args.update)
-    failed += controls(args.formal, args.update)
+    if args.shard.k == 1:
+        failed += verified_infer(args.formal, args.update)
+        failed += controls(args.formal, args.update)
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
         corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+        corpus = args.shard.of(corpus)
         n: Counter[str] = Counter()
         reasons: Counter[str] = Counter()
         lines: list[str] = []
@@ -1056,7 +1066,7 @@ def main() -> int:
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"held by value: {n['by_value']} programs with ordinary classes that a build holds so checked again, {n['by_value_runs']} run by the "
               f"interpreter; {n['by_value_rewritten']} of them with the rewrites too, {n['by_value_rewritten_runs']} run")
-        if n["by_value"] < 50:
+        if n["by_value"] < 50 and args.shard.n == 1:
             print("FAIL fewer than 50 programs have classes held by value")
             failed += 1
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "

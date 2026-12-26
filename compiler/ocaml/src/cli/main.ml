@@ -1,9 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
-(* The release this source is or leads to (docs/releases.md): "0.2.1-dev" between 0.2.0 and 0.2.1 *)
-let version = "0.4.0-dev"
-
 let usage =
   {|usage: snakehead COMMAND FILE [options]
        snakehead --version
@@ -20,6 +17,12 @@ let usage =
   build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build),
                      or with --kind to another form
   run FILE [-- ARGS] build, then run with ARGS
+  test FILE [TESTS...]
+                     run the tests of the program FILE: the functions test* of the test files (test_*.py and
+                     *_test.py; default those beside FILE and below) on the register VM; with --native they
+                     run there, and what they test is the release build's compiled C++. One process runs all
+                     the files, as with pytest; --each-file: one for each. A file that raises at its import
+                     stops the run, but with --continue-on-collection-errors (docs/usage.md, "Tests")
   symbolize PROG.js [REPORT]
                      an error report of a WebAssembly build (REPORT, default stdin) with each
                      wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
@@ -231,6 +234,7 @@ type opts = {
   mutable values : bool;
   mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
+  mutable tests : string list option;  (** test: the files after the first *)
   mutable project : string option;
   mutable explain : bool;
   mutable modules : bool option;  (** --modules / --no-modules; the project's build(modules=...) otherwise *)
@@ -348,8 +352,8 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "write-record" -> o.write_record <- value
   | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
-let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; project = None; explain = false;
+let parse_opts ?tests args =
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
@@ -365,6 +369,7 @@ let parse_opts args =
       | Some (option, value, rest) -> o.given <- o.given @ [ (option, value) ]; take o option value; go rest
       | None ->
         if String.length x > 0 && x.[0] <> '-' && o.file = None then (o.file <- Some x; go rest)
+        else if String.length x > 0 && x.[0] <> '-' && o.tests <> None then (o.tests <- Option.map (fun ts -> ts @ [ x ]) o.tests; go rest)
         else (prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2)
       | exception Syntax.Options.Wrong why -> prerr_endline why; exit 2
   in
@@ -444,7 +449,7 @@ let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~
 let () =
   let argv = Array.to_list Sys.argv in
   let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
-  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ version); exit 0);
+  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ Version.number); exit 0);
   if cmd = "parse" then begin
     match rest with
     | [ "--dump"; file ] -> (
@@ -601,7 +606,8 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:(match program with f :: _ -> f | [] -> "repl") l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
-  let o = parse_opts rest in
+  let native = cmd = "test" && List.mem "--native" rest in
+  let o = if cmd = "test" then parse_opts ~tests:[] (List.filter (fun a -> a <> "--native" && a <> "--each-file" && a <> "--continue-on-collection-errors") rest) else parse_opts rest in
   (* (a VM image runs on any system) *)
   if cmd <> "vm" then
     Syntax.Implicit_import.target :=
@@ -665,7 +671,7 @@ let () =
     if program = None then
       take_comment o file ~uses:(function
           | "kind" -> builds && not (match o.cc_given with Some c -> Kinds.emscripten c | None -> false)
-          | "gc" -> builds || o.vm_run
+          | "gc" -> builds || o.vm_run || cmd = "test"
           | _ -> true);
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
@@ -846,6 +852,30 @@ let () =
         List.iter2 (fun kind (out, _) ->
             List.iter print_endline (Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~kind file out)) kinds built
       else exit ((snd (List.hd built)) ())
+    | "test" ->
+      if o.args <> [] then failwith "test: a test takes no arguments (after --)";
+      let build_dir = Filename.concat (Option.value o.out ~default:"build") "test" in
+      let t = try Driver.Tests.prepare ~project ~given:(Option.value o.tests ~default:[]) file
+        with Driver.Tests.No_tests (status, why) -> prerr_endline ("snakehead test: " ^ why); exit status in
+      Syntax.Place.moved := false;
+      if native then begin
+        compile_with_gc o;
+        let release = Option.value o.release ~default:true in
+        let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ?cpu:project.cpu o ~build_dir in
+        (match tc.kind with Driver.Toolchain.Emscripten _ -> failwith "test --native runs the program here: not with --cc wasm" | _ -> ());
+        let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~go_on:(List.mem "--continue-on-collection-errors" rest) (exe, [])
+          ~note:(Some (Printf.sprintf "note: tested: the C++ of a %s build made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
+                         (if release then "release" else "dev")))
+      end
+      else begin
+        if o.release <> None then failwith "--release and --dev are of compiled C++: give them with test --native";
+        let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc t.project in
+        let image = Kinds.image ~kind:"bytecode" ~project t.source in
+        let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir t.source image in
+        let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~go_on:(List.mem "--continue-on-collection-errors" rest) (shvm, [ out ]) ~note:None
+      end
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) ->

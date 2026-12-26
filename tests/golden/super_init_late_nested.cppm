@@ -31,7 +31,7 @@ export namespace snk::super_init_late_nested {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self) -> None:

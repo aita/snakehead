@@ -10,7 +10,7 @@ def _range_length(start: int, stop: int, step: int) -> int: may raise ValueError
 class Random: heap
   field _state: list[u32]
   field _index: int
-  field _gauss_next: float | None
+  field gauss_next: Any
   def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
@@ -36,7 +36,7 @@ class Random: heap
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
-  def gauss(mu: float, sigma: float) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
   def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
   def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
   def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -56,4 +56,4 @@ def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterator[fl
 def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError; may allocate
 def choices[T](population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface d3b21c8dd4398b7010b9c1acf54dc24c
+cpp-interface ca2bf657f0e600258a4693055cd3df8d

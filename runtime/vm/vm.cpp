@@ -463,7 +463,10 @@ snakehead::Any over(Word w);
 inline Word to_w(const snakehead::Any& a) { return back(a); }
 template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
-inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
+inline bool is_shared_list(const Object* o)
+{
+    return o->type == &ListObject<snakehead::Any>::gc_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+}
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
 struct Holding {
@@ -631,7 +634,14 @@ struct FieldListW final : ListObject<Word> {
     }
 };
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
-inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || snakehead::dyn::is_lent(o); }
+inline bool is_lent_list(const Object* o)
+{
+    if (!snakehead::dyn::is_lent(o, &ListObject<Word>::gc_type))
+        return false;
+    snakehead::dyn::check_kept(o);   // (every operation on it asks here first)
+    return true;
+}
+inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || is_lent_list(o); }
 using snakehead::dyn::Given;
 const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
 const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
@@ -1338,7 +1348,7 @@ Object* new_object(VClass* c)
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
 #if UINTPTR_MAX > 0xffffffffu
-#define SNAKEHEAD_VM_REGISTERS 524288
+#define SNAKEHEAD_VM_REGISTERS 2097152   // (41 a frame at the most frames)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
@@ -1367,17 +1377,20 @@ Word* regs_used = regs;
 
 struct GenObj;
 
+// (without initialisers: its array is all zeros in bss, which takes no memory before a recursion gets there; with them it was
+// filled in when the program started)
 struct Frame {
     const Func* fn;
     const std::uint32_t* ip;   // the instruction under way (stored before each runs)
     Word* base;
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
-    ResumeMode mode = M_NEXT;
-    GenObj* gen = nullptr;     // a generator's frame: the generator
+    ResumeMode mode;
+    GenObj* gen;               // a generator's frame: the generator
 #if SNAKEHEAD_VM_JIT
-    void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
+    void* jret;                // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
+static_assert(std::is_trivially_default_constructible_v<Frame> && M_NEXT == 0);
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 // The frames there may be, more or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
@@ -2156,6 +2169,7 @@ Word ose_attribute(Word* a, int which)
 // __context__); what was handled before is the result, given back to handling_leave at the end
 Word handling_enter(Word e);
 // a Protocol's value's method and field by name (CALLM, attr.get, attr.set)
+bool read_property(const Word* a, Word* r);
 const Func* method_by_name(Object* o, const std::uint32_t* at, Word name);
 int field_by_name(Object* o, Word name);
 void handling_leave(Word prev);
@@ -2232,9 +2246,7 @@ struct NativeEntry {
     Native fn;
 };
 #if defined(SNAKEHEAD_VM_USES)
-// The natives the VM itself calls by name (dynamic.inc's find_native), which no image lists
-constexpr std::string_view own_natives[] = {"list.insert", "list.pop", "list.reverse", "list.clear", "list.copy"};
-constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name) || is_listed(own_natives, name); }
+constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name); }
 // The rows the image uses, picked when this is compiled: the functions of the others are not linked.
 template <std::size_t N>
 consteval std::size_t count_used(const NativeEntry (&all)[N])
@@ -2897,6 +2909,7 @@ constexpr NativeEntry native_table[] = {
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
     {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
     {"import.path", NV(x) *r = wp(search_path()); NE},
+    {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
@@ -3354,9 +3367,9 @@ constexpr NativeEntry native_table[] = {
     {"reflect.get_optional", NV(x) reflect_native(9, a, r); NE},
     {"reflect.get_list", NV(x) reflect_native(10, a, r); NE},
     {"reflect.get_dict", NV(x) reflect_native(10, a, r); NE},
-    // a Protocol's attribute of an object of any class that conforms: its field by name
+    // a Protocol's attribute of an object of any class that conforms: its field by name, or its property (whose getter runs)
     {"attr.get", NV(x)
-        const int i = field_by_name(a[0].p, a[1]);
+        const int i = read_property(a, r) ? -1 : field_by_name(a[0].p, a[1]);
         if (i >= 0 && !read_field(a[0].p, static_cast<std::uint32_t>(i), r))
             snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].data());
         NE},
@@ -4740,7 +4753,8 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o) || snakehead::dyn::is_copy(o);
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || is_lent_list(o)
+        || snakehead::dyn::is_copy(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 
@@ -5473,8 +5487,12 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
     const char* expected = any_expected(im, cls, what);
     if (narrow)
         snakehead::detail::narrow_any_failed(expected, to_any(w));
-    else
+    else {
+#if SNAKEHEAD_VM_LOADING
+        snakehead::loading::note_hint(expected, any_type_name(w));
+#endif
         snakehead::detail::raise_unbox(to_any(w), expected, where);
+    }
     return false;
 }
 
@@ -6700,6 +6718,18 @@ const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
     return f;
 }
 
+// the property a[1] of a[0], whose getter runs, into *r; false where it is a field
+bool is_property(const VClass* c, std::string_view name);
+bool read_property(const Word* a, Word* r)
+{
+    const std::string_view name = as_str(a[1]).view();
+    if (a[0].p == nullptr || !is_property(class_of(a[0].p), name))
+        return false;
+    Word self = a[0];
+    *r = call_function(find_method(class_of(a[0].p), name), &self, 1);
+    return true;
+}
+
 // a Protocol's attribute of o by name (attr.get, attr.set): its field's index, or -1 (raised)
 int field_by_name(Object* o, Word name)
 {
@@ -6878,6 +6908,9 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
+        // (not a private one of a standard module's that CPython's class has not)
+        if (c->fields[i].starts_with('<') || c->fields[i].starts_with("_snk_"))
+            return;
         const Word v = raised() ? Word() : box_field(fields_of(o)[i], c->image, c->field_types[i]);
         if (!raised())
             dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);
@@ -8786,7 +8819,7 @@ bool foreign_to_typed(Word fn)
 {
     if (!static_cast<FnObj*>(fn.p)->fn->image->loaded || (native_image != nullptr && native_image->loaded))
         return false;
-    throw_text<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
+    throw_refused<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
     return true;
 }
 Word call_typed(Word fn, const Word* args, std::uint32_t n) { return foreign_to_typed(fn) ? Word() : call_value(fn, args, n); }
@@ -9473,6 +9506,35 @@ std::string verify(const std::uint8_t*, std::size_t, const std::string&) { retur
 #endif
 
 }  // namespace snakehead::vm
+
+#if SNAKEHEAD_VM_LOADING
+namespace snakehead::loading {
+namespace {
+std::string& first_refused()
+{
+    static std::string why;
+    return why;
+}
+}  // namespace
+void note_refused(std::string_view why)
+{
+    if (first_refused().empty())
+        first_refused() = why;
+}
+void note_hint(std::string_view type, std::string_view got)
+{
+    note_refused("expected " + std::string(type) + ", got " + std::string(got) + ": a hint says the type, which CPython does not look at");
+}
+str refused()
+{
+    snakehead::dyn::watch_lists();   // (the runner of `snakehead test` asks, before the first test too)
+    snakehead::dyn::check_copies();
+    const str why{std::string_view{first_refused()}};
+    first_refused().clear();
+    return why;
+}
+}  // namespace snakehead::loading
+#endif
 
 #if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
 // importlib of a program compiled to C++ (modules.hpp)

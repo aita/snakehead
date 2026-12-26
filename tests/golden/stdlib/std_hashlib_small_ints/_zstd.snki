@@ -25,8 +25,8 @@ def _frame_size(frame: bytes) -> Any: may allocate
 def _frame_info(frame: bytes) -> Any: may allocate
 def _raise(reply: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate
 class FrameInfo: heap
-  field _decompressed_size: int | None
-  field _dictionary_id: int
+  field _snk_decompressed_size: int | None
+  field _snk_dictionary_id: int
   def __init__(decompressed_size: int | None, dictionary_id: int) -> None: noalloc; escapes decompressed_size, dictionary_id
   def decompressed_size() -> int | None: noalloc
   def dictionary_id() -> int: noalloc
@@ -34,7 +34,7 @@ class FrameInfo: heap
 def get_frame_info(frame_buffer: bytes) -> FrameInfo: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate
 def get_frame_size(frame_buffer: bytes) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate
 class ZstdDict: heap
-  field _dict: Any
+  field _snk_dict: Any
   field dict_content: bytes
   field dict_id: int
   def __init__(dict_content: bytes, is_raw: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception; may allocate; escapes dict_content
@@ -57,13 +57,13 @@ def _c_int(value: int) -> int: may raise OverflowError; noalloc; escapes value
 def _set_options(stream: Any, options: dict[int, int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate
 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict
 class ZstdCompressor: heap
-  field _stream: Any
+  field _snk_stream: Any
   field last_mode: int
   classvar CONTINUE: int = 0
   classvar FLUSH_BLOCK: int = 1
   classvar FLUSH_FRAME: int = 2
   def __init__(level: int | None, options: dict[int, int] | None, zstd_dict: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict
-  def _run(data: bytes, mode: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
+  def _snk_run(data: bytes, mode: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
   def compress(data: bytes, mode: int) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
   def flush(mode: int) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
   def set_pledged_input_size(size: int | None) -> None: may raise ValueError, Exception, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate
@@ -71,8 +71,8 @@ class ZstdCompressor: heap
   def $get0_FLUSH_BLOCK() -> int: noalloc
   def $get0_FLUSH_FRAME() -> int: noalloc
 class ZstdDecompressor: heap
-  field _stream: Any
-  field _input: bytes
+  field _snk_stream: Any
+  field _snk_input: bytes
   field eof: bool
   field needs_input: bool
   field unused_data: bytes
@@ -83,4 +83,4 @@ def decompress(data: bytes, zstd_dict: Any, options: dict[int, int] | None) -> b
 def CompressionParameter_bounds(self: CompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
 def DecompressionParameter_bounds(self: DecompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 84984049ce7db19db67bf5fb4c24bcea
+cpp-interface 901739f372220d940569bf383c1f88b0
