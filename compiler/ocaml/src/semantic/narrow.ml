@@ -809,6 +809,13 @@ let marked marks fs (x : expr) =
   | None -> false
 let is_exhausted fs x = marked exhausted fs x
 
+(* Of what a test tells where it does not hold: the key of what has no value left there, if anything has (a field of
+   a Literal type or an Enum is known only while no code has run since the tests before) *)
+let leaves_nothing narrowed =
+  List.find_map (fun (id, t) -> match t with
+      | TLiteral (_, []) -> Some (match Hashtbl.find_opt lit_ids id with Some (key, _) -> (key, Defassign.Still) | None -> (id, Defassign.Shared))
+      | _ -> Option.map (fun key -> (key, Defassign.Shared)) (Hashtbl.find_opt exhausted id)) narrowed
+
 (* The same of a `T | None` that a test left None of: `is None` leaves nothing else *)
 let no_object : (int, int) Hashtbl.t = Hashtbl.create 16
 let none_left key = let id, t = nothing_left key in Hashtbl.remove exhausted id; Hashtbl.replace no_object id key; (id, t)

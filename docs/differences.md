@@ -28,6 +28,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
   union has `int`, and is converted if it has only `float`.
 
+- Tests of a field that leave no other type (`if isinstance(self.v, int): return ...`, then `if isinstance(self.v, str):
+  return ...`) and end a function raise `AssertionError` where a call between them changed the field, so that none holds.
+  CPython returns None from it (SPEC.md 4.3 row 10a).
+
 - None in a value of type `T | Any` (`Match.group()`) is a TypeError where the value is passed,
   returned or assigned as a `T`, where CPython goes on ([types.md](types.md#t--any)).
 

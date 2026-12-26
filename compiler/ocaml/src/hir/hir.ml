@@ -1504,6 +1504,19 @@ let stmt_blocks (s : stmt) =
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
   | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> []
 
+(* The statement with each of those blocks changed *)
+let map_blocks f (s : stmt) =
+  match s.s with
+  | If (c, a, b) -> { s with s = If (c, f a, f b) }
+  | While (c, b) -> { s with s = While (c, f b) }
+  | ForRange (v, x, y, step, b) -> { s with s = ForRange (v, x, y, step, f b) }
+  | ForList (v, x, b) -> { s with s = ForList (v, x, f b) }
+  | ForIter (v, x, b) -> { s with s = ForIter (v, x, f b) }
+  | With (m, v, enter, exit, b) -> { s with s = With (m, v, enter, exit, f b) }
+  | Try (b, hs, o, fin) -> { s with s = Try (f b, List.map (fun h -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
+  | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> s
+
 (* The statements of the comprehensions in an expression (not those inside them, which are
    found from their own statements). *)
 let rec comp_blocks (x : expr) =

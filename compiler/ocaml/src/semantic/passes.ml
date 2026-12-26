@@ -23,6 +23,60 @@
 
 open Hir
 
+(* [b] with an else for each if of Defassign.closed: its block in the place of the statement where no other code can
+   change what it tests, so that the test always holds; else a stop, where CPython would go on past it. *)
+let rec close_ifs (b : stmt list) : stmt list = List.concat_map (fun (s : stmt) ->
+    match s.s with
+    | If (c, body, []) when Hashtbl.mem Defassign.closed s.id ->
+      let body = close_ifs body in
+      let holds = match Hashtbl.find Defassign.covering s.id with
+        | Own v -> not (v.boxed || v.vglobal <> None) && test_only c
+        | Still -> not !Syntax.Threads.on && (match c.e with Compare (_, a, b) -> test_only ~field:true a && test_only ~field:true b | _ -> false)
+        | Shared -> (match c.e with Bool true -> true | _ -> false) in
+      if holds then body
+      else begin
+        let text = "a value changed between the tests of its type: none of them holds" in
+        let stop = Builtins.call_builtin AssertFail TNone s.sloc [ { e = Str text; ty = TStr; loc = s.sloc } ] in
+        [ { s with s = If (c, body, [ Guards.mk_stmt (ExprStmt stop) s.sloc ]) } ]
+      end
+    | _ -> [ map_blocks close_ifs s ]) b
+
+(* An expression that only reads locals and compares; with [~field], a field too *)
+and test_only ?(field = false) (x : expr) =
+  match x.e with
+  | Local _ | EnumMember _ | Int _ | Str _ | Bool _ | None_ | TypeRef _ -> true
+  | Self | Field _ -> field && List.for_all (test_only ~field) (children x)
+  | Compare _ | IsNone _ | IsInstance _ | InstanceOf _ | TypeOf _ | Not _ | And _ | Or _ | Truth _ | Widen _ | UnionGet _ ->
+    List.for_all (test_only ~field) (children x)
+  | _ -> false
+
+(* [check], of a function whose body is [body]: where it is refused, again with the ifs that cover every value taken
+   as such (Defassign.covering), and the body written so *)
+let checked_closed check body set =
+  try check () with Syntax.Diag.Error _ when Hashtbl.length Defassign.covering > 0 ->
+    Hashtbl.reset Defassign.closed;
+    Defassign.at_breaks := [];
+    Defassign.close := true;
+    Fun.protect ~finally:(fun () -> Defassign.close := false) check;
+    set (close_ifs body)
+
+(* (a constrained generic function's body is its instances', one after the other) *)
+let rec check_func (f : func) =
+  if Hashtbl.length Defassign.covering > 0 && f.mono <> [] then begin
+    let before = List.map (fun (_, (g : func)) -> g.body) f.mono in
+    List.iter (fun (_, g) -> check_func g) f.mono;
+    if not (List.for_all2 (fun b (_, (g : func)) -> b == g.body) before f.mono) then f.body <- Numeric_args.func_body f
+  end;
+  checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b)
+
+let rec check_meth (m : meth) =
+  if Hashtbl.length Defassign.covering > 0 && m.mmono <> [] then begin
+    let before = List.map (fun (_, (g : meth)) -> g.mbody) m.mmono in
+    List.iter (fun (_, g) -> check_meth g) m.mmono;
+    if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
+  end;
+  checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b)
+
 let definite_assignment (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
@@ -33,11 +87,11 @@ let definite_assignment (p : program) =
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
-          | IFunc f -> Defassign.check_func f
-          | IClass c -> List.iter Defassign.check_meth c.methods
+          | IFunc f -> check_func f
+          | IClass c -> List.iter check_meth c.methods
           | IConst _ | IEnum _ -> ()) m.items;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in
+      List.iter (fun ((c : func), _) -> check_func c) m.closures;
+      List.iter (fun ((c : func), _) -> check_func c) m.method_closures) p.modules in
   (* again while a function shows one more local its closures may read unbound (dynamic code's) *)
   let rec go known =
     check ();
