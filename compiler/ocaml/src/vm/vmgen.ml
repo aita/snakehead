@@ -2310,9 +2310,12 @@ and attr_native fc loc name args order d =
 
 (* A type object (T_TYPE: its descriptor's address) of a type named when compiling *)
 and type_ref fc loc (t : ty) d =
-  let builtin n = abx fc "LOADI" d (32768 - n) in
+  (* (a variable's register, whose type a loaded image is held to, takes no number) *)
+  let at = if Hashtbl.fold (fun _ r any -> any || r = d) fc.vars false then temps loc fc 1 else d in
+  let builtin n = abx fc "LOADI" at (32768 - n) in
   let call name n =
-    abx fc "CALLN" d n; word fc (native name) in
+    abx fc "CALLN" at n; word fc (native name);
+    if at <> d then abc fc "MOV" d at 0 in
   match t with
   | TInt | TFixed _ -> builtin 1; call "type.ref" 1
   | TFloat -> builtin 2; call "type.ref" 1
@@ -2325,7 +2328,7 @@ and type_ref fc loc (t : ty) d =
   | TTuple _ -> builtin 9; call "type.ref" 1
   | TBytes -> builtin 10; call "type.ref" 1
   | TByteArray -> builtin 11; call "type.ref" 1
-  | TClass c when not (is_generic_cls c) -> abx fc "LOADI" d (classref c + 32768); call "type.ref" 1
+  | TClass c when not (is_generic_cls c) -> abx fc "LOADI" at (classref c + 32768); call "type.ref" 1
   | TEnum en ->
     let base = temps loc fc 2 in
     abx fc "LOADI" base (type_index loc t + 32768);
