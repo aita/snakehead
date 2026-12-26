@@ -2,6 +2,8 @@ $ (no option)
 exit 0
 
 $ --pedantic
-tests/pedantic/untyped_every.py:7:24: error: no type found: the parameter x of __init__ is an Any, and 4 more names with it: on line 12, `getattr(p, name)` may be of any attribute, so every name without a hint is an Any [untyped]
+tests/pedantic/untyped_every.py:7:24: error: no type found: the parameter x of __init__ is an Any, and 1 more name with it: on line 12, `getattr(p, name)` may be of any method, so what calls it is not known [untyped]
   hint: write its type, `x: T`, or Any for T where any value is meant
+tests/pedantic/untyped_every.py:11:1: error: no type found: the result of read is an Any: on line 12, what `getattr(p, name)` gives has no type known when compiling [untyped]
+  hint: write its type, `-> T`, or Any for T where any value is meant
 exit 1

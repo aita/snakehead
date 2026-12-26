@@ -17,6 +17,7 @@ type cause =
   | Error of string * A.loc * string   (* the checker's, in a file: the types there have no one answer *)
   | Value of string * A.loc * string * bool   (* what an operation gives, by its text; true: its items *)
   | Unseen of string   (* a function called where the compiler does not see the call *)
+  | Any_method   (* getattr() of a name computed when the program runs may find the function *)
   | Unbound of Anys.key   (* a name that may have no value where it is read *)
   | Set_by_name of string   (* a field that an operation on an Any may set *)
   | Every of string   (* every name of the program's *)
@@ -208,10 +209,10 @@ let add_warnings ~left_out (p : program) =
   let uncalled path l = match function_at path l with
     | None -> false
     | Some (_, fn) ->
-      let k = match Anys.params fn @ Anys.result fn with k :: _ -> Hashtbl.find_opt Anys.causes k | [] -> None in
+      let k = match Anys.params fn @ Anys.result fn with k :: _ when Anys.is path k -> Hashtbl.find_opt Anys.causes k | _ -> None in
       let n = match fn.f.fname, fn.cls with "__init__", Some c -> c | n, _ -> n in
       (match k with Some Anys.No_call_seen -> true | Some (Anys.Stopped (_, _, m)) -> m = "is never called" | _ -> false)
-      && not (mem (Called n) || mem (Read n) || mem (Value n) || mem Any_read) in
+      && not (mem (Called n) || mem (Read n) || mem (Value n)) in
   (* (what is passed to __exit__ has the types that the language gives it) *)
   let exit_parameter key = match key with
     | Anys.Local (path, l, n) -> (match function_at path l with
@@ -288,12 +289,13 @@ let add_warnings ~left_out (p : program) =
     match Hashtbl.find_opt Anys.causes k with
     | Some (Follows k') -> (match answer k' with Unknown -> of_operation k gs | a -> a)
     | Some (Stopped (_, _, "is never called") | No_call_seen) -> unseen (function_name ())
+    | Some (Stopped (_, _, msg)) when String.starts_with ~prefix:"returning getattr()'s result" msg -> of_operation k gs
     | Some (Stopped (file, l, msg)) -> (match of_copies gs with Unknown -> of_error file l msg | a -> a)
     | Some Unbound -> Because (Unbound k)
     | Some (By (Set n)) -> Because (Set_by_name n)
     | Some (By (Read n | Called n | Result_of n)) -> unseen n
     | Some (By (Value n)) -> Because (Unseen n)
-    | Some (By Any_read) -> unseen (function_name ())
+    | Some (By Any_read) -> Because Any_method
     | Some (By Any_set) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
     | Some (By Any_set) | None -> of_operation k gs
   and of_operation k gs =
@@ -353,17 +355,20 @@ let add_warnings ~left_out (p : program) =
       Printf.sprintf "%s may be unbound where it is read (an except clause's name, or one that a function reads)"
         (match k with _ when k = f.key -> "it" | Local (_, _, n) | Global (_, n) | Field n -> n | _ -> "a name")
     | Set_by_name n -> Printf.sprintf "a value whose class is not known when compiling has its attribute %s set, which may be this one" n
-    | Every why -> (
-      (* (Anys.close says that a name is computed, not where) *)
+    | (Any_method | Every _) as c -> (
+      (* (Anys says that a name is computed, not where) *)
       let computed (src : source) = List.find_map (fun (e : A.expr) -> match e.desc with
           | A.Call ({ desc = A.Name ("getattr" | "setattr"); _ }, _ :: x :: _, _) when (match x.desc with A.Constant _ -> false | _ -> true) -> Some (src, e.loc)
           | _ -> None) in
       let rec exprs (s : A.stmt) =
         List.concat_map every (W.own_exprs s) @ List.concat_map (List.concat_map exprs) (W.blocks s)
         @ (match s.s with A.FunctionDef { body; _ } | A.ClassDef { cbody = body; _ } -> List.concat_map exprs body | _ -> []) in
-      match if String.starts_with ~prefix:"getattr()" why then List.find_map (fun (_, src) -> computed src (List.concat_map exprs src.tree.body)) own else None with
-      | Some (src, l) -> Printf.sprintf "%s, `%s` may be of any attribute, so every name without a hint is an Any" (at src.display l f) (short (src.text l))
-      | None -> Printf.sprintf "every name without a hint is an Any, for: %s" (short_error why)) in
+      let place () = List.find_map (fun (_, src) -> computed src (List.concat_map exprs src.tree.body)) own in
+      match c, (match c with Every why when not (String.starts_with ~prefix:"getattr()" why) -> None | _ -> place ()) with
+      | Any_method, Some (src, l) -> Printf.sprintf "%s, `%s` may be of any method, so what calls it is not known" (at src.display l f) (short (src.text l))
+      | Every _, Some (src, l) -> Printf.sprintf "%s, `%s` may be of any attribute, so every name without a hint is an Any" (at src.display l f) (short (src.text l))
+      | Every why, None -> Printf.sprintf "every name without a hint is an Any, for: %s" (short_error why)
+      | _ -> "an attribute whose name is computed may be any method, so what calls it is not known") in
   let hint f = function
     | Unbound (Local (_, _, n) | Global (_, n)) ->
       Printf.sprintf "use the name %s for one thing: another in the except clause, or a value given to it on every path" n

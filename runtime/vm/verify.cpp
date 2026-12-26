@@ -109,7 +109,7 @@ constexpr BuiltinRule builtin_rules[] = {
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
     {"setattr", 0, many, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
     {"tuple_of", 1, 1, 'a'},
-    {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 1, 'a'},
+    {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 2, 'a'},
     {"zip", 0, many, 'a'},
 };
 
@@ -1048,7 +1048,7 @@ struct Verifier {
                     for (std::uint32_t k = 1; same && k < f.nparams; k++)
                         same = f.ptypes[k] == g.ptypes[k];
                     if (!same)
-                        for (std::uint32_t k = at; k != nothing && j < classes[k].loose.size(); k = classes[k].base)
+                        for (std::uint32_t k = c.base; k != nothing && j < classes[k].loose.size(); k = classes[k].base)
                             classes[k].loose[j] = true;
                 }
             }
@@ -1559,6 +1559,8 @@ struct Verifier {
                     need(n % 2 == 0, "a key without a value");
                 if (f == "bound" || f == "free" || f == "seq_index" || f == "typeis" || f == "isinstance_builtin")
                     letter(b + 1, 's');
+                if (f == "vars" && n == 2)
+                    letter(b + 1, 's');
                 if (f == "typeobj") {
                     letter(b, 's');
                     need(at(b).x != 0 && known_.type(consts[static_cast<std::size_t>(at(b).x - 1)].text), "an unknown type");
@@ -1823,7 +1825,7 @@ struct Verifier {
         settle_types();
         for (Global& g : globals) {
             g.type = type_at(g.type);
-            if (g.name.find("_dyncls_") != std::string_view::npos && g.type != s_any)
+            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any)   // (not mod.$set__dyncls_C$_x, whether it is set)
                 refuse("the class attribute " + std::string(g.name) + " is no Any");
         }
         settle_functions();

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# An attribute whose name is computed may be any: then no name keeps a type
+# An attribute whose name is computed may be any method: what calls one is not known then
 
 
 class Point:
@@ -12,4 +12,4 @@ def read(p, name):
     return getattr(p, name)
 
 
-print(read(Point(1), "x"))
+print(read(Point(1), "".join(["x"])))

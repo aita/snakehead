@@ -47,9 +47,12 @@ def with_import(source: str) -> str:
         else:
             break
     lines = source.split("\n")
-    if line == 0:   # the first line may be a comment the compiler reads (# env: ..., # snakehead: dynamic)
-        while line < len(lines) and lines[line].startswith("#"):
-            line += 1
+    # comments there may be options that the compiler reads before the first statement (# env: ..., # snakehead: dynamic)
+    after = line
+    while after < len(lines) and (not lines[after].strip() or lines[after].startswith("#")):
+        after += 1
+        if lines[after - 1].startswith("#"):
+            line = after
     return "\n".join([*lines[:line], f"import {PROBE}", *lines[line:]])
 
 
