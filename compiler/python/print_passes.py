@@ -98,7 +98,7 @@ def main() -> None:
                     out.extend(show_facts(facts))
             except SourceError as e:
                 at = e.loc
-                out.append(f"== {name} error {at.line} {at.col} {at.end_line} {at.end_col} {e.text}\n")
+                out.append(f"== {name} error {at.line} {at.col} {at.end_line} {at.end_col} {own_member.shown(e.text)}\n")
         yields(body, out)
         write_text(to, "".join(out))
         programs += 1

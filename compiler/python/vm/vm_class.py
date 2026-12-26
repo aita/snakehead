@@ -40,6 +40,7 @@ from hir.hir import (
     generic_of,
     is_default_text,
 )
+from syntax.own_member import MARK
 from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
 from vm.vm_expr import expr
@@ -126,7 +127,7 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         for f in inits:
             kind = "keyword_only" if f.keyword_only else "positional"
             var = Var(-1, f.ty, False, False, False, f.name)
-            params.append(Param(f.name, f.ty, kind, f.default if f.factory is None else f.factory, var))
+            params.append(Param(f.name.removesuffix(MARK), f.ty, kind, f.default if f.factory is None else f.factory, var))
     frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), params, NONE)
     frame.types = [f.ty for f in inits]
     emit_func(g, frame, code)

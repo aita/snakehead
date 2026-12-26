@@ -81,8 +81,11 @@ let obj (j : json) f =
 let node j f = obj j (fun o -> let k = get o "k" text in f k o)
 let unknown what k = bad "%S is no %s" k what
 
+(* a text of the program's: a constant *)
+let constant_text j = match j with `String s -> s | j -> obj j (fun o -> get o "hex" hex)
+
 let str j =
-  let s = match j with `String s -> s | j -> obj j (fun o -> get o "hex" hex) in
+  let s = constant_text j in
   (* (a name with the mark of the program's own, beside which the C++ names are chosen: Syntax.Own_member) *)
   if Syntax.Own_member.is_own s then Hashtbl.replace Syntax.Own_member.names (Syntax.Own_member.unmarked s) ();
   s
@@ -95,7 +98,7 @@ let constant j : A.constant =
       | "int" -> A.Int (get o "text" str)
       | "float" -> Float (get o "bits" float_bits, get o "text" str)
       | "imag" -> Imag (get o "bits" float_bits)
-      | "str" -> Str (get o "value" str)
+      | "str" -> Str (get o "value" constant_text)
       | "bytes" -> Bytes (get o "hex" hex)
       | "bool" -> Bool (get o "value" bool)
       | "none" -> None_
@@ -262,7 +265,7 @@ and literal j =
   node j (fun k o ->
       match k with
       | "int" -> LInt (get o "value" int64)
-      | "str" -> LStr (get o "value" str)
+      | "str" -> LStr (get o "value" constant_text)
       | "bool" -> LBool (get o "value" bool)
       | "enum" -> LEnum (get o "member" int)
       | k -> unknown "literal" k)
@@ -274,7 +277,7 @@ and enum r j = entry r.enums (fun j ->
     let emod = get o "module" str and ename = get o "name" str in
     let value j = node j (fun k o -> match k with
         | "int" -> EInt (get o "value" int64)
-        | "str" -> EStr (get o "value" str)
+        | "str" -> EStr (get o "value" constant_text)
         | k -> unknown "member's value" k) in
     if emod = Semantic.Reflect_types.runtime_mod && ename = Semantic.Reflect_types.kind_enum.ename then Semantic.Reflect_types.kind_enum
     else
@@ -377,7 +380,7 @@ and expr r j : expr =
           BigInt (match Syntax.Bigint.of_string_opt s with Some n -> n | None -> bad "%S is no integer" s)
         | "float" -> Float (get o "bits" float_bits, get o "text" str)
         | "bool" -> Bool (get o "value" bool)
-        | "str" -> Str (get o "value" str)
+        | "str" -> Str (get o "value" constant_text)
         | "bytes" -> Bytes (get o "hex" hex)
         | "none" -> None_
         | "local" -> Local (get o "var" (var r))
@@ -427,7 +430,7 @@ and expr r j : expr =
 and fpart r j =
   node j (fun k o ->
       match k with
-      | "text" -> FLit (get o "value" str)
+      | "text" -> FLit (get o "value" constant_text)
       | "value" -> FValue (get o "value" (expr r))
       | "fixed" -> FFixed (get o "value" (expr r), get o "digits" int)
       | k -> unknown "part of a format" k)
@@ -607,7 +610,7 @@ let rec tag r j =
       | "int" -> TagInt (get o "value" int64)
       | "float" -> TagFloat (get o "bits" float_bits, get o "text" str)
       | "bool" -> TagBool (get o "value" bool)
-      | "str" -> TagStr (get o "value" str)
+      | "str" -> TagStr (get o "value" constant_text)
       | "none" -> TagNone
       | "enum" -> TagEnum (get o "enum" (enum r), get o "member" int)
       | "value" -> TagValue (get o "class" (cls r), get o "fields" (list (tag r)))
