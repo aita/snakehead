@@ -148,15 +148,15 @@ hold anything, and where.
 class that has it and call stored methods by name: are-we-fast-yet with the marker, the names without a hint that
 are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
 
-| | names | `Any` without the pass | with it | names the solver has no one type for | s without | s with |
-|---|---:|---:|---:|---:|---:|---:|
-| DeltaBlue | 387 | 151 | 141 | 50 of the 76 names of the set | 1.52 | 1.89 |
-| Havlak | 345 | 138 | 135 | 62 of 67 | 0.63 | 0.91 |
-| Json | 164 | 21 | 16 | 6 of 8 | 0.74 | 0.92 |
-| Storage | 50 | 2 | 2 | 2 of 2 | 0.11 | 0.11 |
-| Mandelbrot, NBody | 162 | 4 | 4 | (the harness's, no names of the set) | 0.10 to 0.15 | 0.10 to 0.14 |
-| Richards, Bounce, List, Permute, Queens, Sieve, Towers | 516 | 0 | 0 | | 0.09 to 0.27 | 0.09 to 0.22 |
-| CD | 320 | 320 | 320 | (every name an `Any`: the program falls back whole) | 0.40 | 0.45 |
+| | names | `Any` without the pass | with it | s without | s with |
+|---|---:|---:|---:|---:|---:|
+| DeltaBlue | 389 | 147 | 129 | 1.37 | 1.60 |
+| Havlak | 346 | 138 | 135 | 0.72 | 1.08 |
+| Json | 164 | 21 | 16 | 0.63 | 0.75 |
+| CD | 309 | 170 | 169 | 1.10 | 1.29 |
+| Storage | 50 | 2 | 2 | 0.10 | 0.10 |
+| Mandelbrot, NBody | 162 | 4 | 4 | 0.11 to 0.12 | 0.09 to 0.13 |
+| Richards, Bounce, List, Permute, Queens, Sieve, Towers | 516 | 0 | 0 | | |
 
 Those rules leave little for this pass on these programs. What stays `Any` in DeltaBlue and Havlak is almost
 all names for which the sets give **no one type**: a container class of the program's own (`Vector`,
@@ -280,16 +280,17 @@ iteration with and without:
 
 | | uses of an `Any` by a name | the object known | fewer classes asked for | instructions |
 |---|---:|---:|---:|---:|
-| Havlak | 92 | 58 | 13 | 0.994 |
-| DeltaBlue | 222 | 152 | 38 | 0.991 |
-| CD | 596 | 433 | 99 | 0.968 |
+| Havlak | 92 | 58 | 13 | 0.997 |
+| DeltaBlue | 108 | 66 | 10 | 0.989 |
+| CD | 523 | 386 | 69 | 0.977 |
+| Json | 14 | 14 | 0 | 1.002 |
 
 That is little, and the reason is in where Havlak's instructions are: the collector about 17% (marking, the lists
 of `Any`s traced, new buffers cleared); the operations of the container classes on their own storage, which is an
 `Any` and no list (`setitem`, `len`, the list looked for in the `Any`, identity, the general operation by its
 number: about 20%); the functions given to `for_each` and their boxes about 5%; the look-up by name at a use, which
 is all that a test of the class can take away, 3 to 4%. Giving `Vector._storage` and `Dictionary._buckets` the hint
-`list[Any]` by hand did not help either: 10% more instructions. So for these three programs what a place holds is
+`list[Any]` by hand did not help either: 10% more instructions. So for these programs what a place holds is
 known, and the cost is in what holds it.
 
 ## 8. What comes next

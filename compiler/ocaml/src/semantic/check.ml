@@ -618,7 +618,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n <> "" && n.[0] = '<' && List.mem_assoc n Typed_loops.tests ->
     let t = List.assoc n Typed_loops.tests and x = check_expr fs a in
     let is t = call_builtin (AnyIs t) TBool loc [ x ] in
-    if x.ty <> TAny then mk (Bool (x.ty = t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
+    if x.ty <> TAny then mk (Bool (equal_ty x.ty t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
     else if t = TInt then is Typed_loops.just_int
     else if n = Typed_loops.is_bytes then mk (Or [ is TBytes; is TByteArray ]) TBool loc
     else is t
@@ -1578,7 +1578,7 @@ and optional_items fs (items : A.expr list) : ty option =
       | _ ->
         let one (x : A.expr) = (unwiden (check_expr fs x)).ty in
         let join acc t = match acc with
-          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && a <> t -> Some TFloat
+          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && not (equal_ty a t) -> Some TFloat
           | Some a -> Implicit.join a t
           | None -> None in
         (match List.map one some with
@@ -1913,10 +1913,10 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
   | _ when !Implicit.active ->
-    let key = "lambda@" ^ place_key loc in
+    let key = "lambda@" ^ place_key loc and home = !cur_mod in
     let names = List.map (fun (x : A.arg) -> x.name) args.args in
     let call loc' tys =
-      closure_instance loc' key tys names (fun _ ->
+      closure_instance ~home loc' key tys names (fun _ ->
           match (check_lambda fs ~expected:(TFunc (tys, TVar "?lambda'")) loc args body).ty with
           | TFunc (_, r) -> r
           | _ -> TNone) in
@@ -3954,6 +3954,13 @@ and compare_checked fs loc ops xs =
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     order_check loc c;
     mk (Compare (op, x, y)) TBool loc
+  (* ... or None *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when (let member (t : ty) = match t with
+          | TEnum e | TOptional (TEnum e) | TMaybe (TEnum e) | TUnion ([ TEnum e; TNone ] | [ TNone; TEnum e ]) -> Some e
+          | _ -> None in
+        (match (x.ty, y.ty) with TEnum _, TEnum _ -> false | _ -> true) && match (member x.ty, member y.ty) with Some a, Some b -> a == b | _ -> false) ->
+    compare_checked fs loc [ (if op = A.Is then A.Eq else A.NotEq) ] xs
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum en; _ } as x); y ]
     when en.ekind = EPlain || equal_ty x.ty y.ty ->
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -3991,7 +3998,7 @@ and compare_checked fs loc ops xs =
           List.for_all (fun (x : expr) -> equal_ty x.ty t) xs && sortable t
           && List.for_all (fun o -> o <> A.Eq && o <> A.NotEq) ops
         | _ -> false) in
-    let tvar_ok = lists_ok || (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> x.ty = (List.hd xs).ty) xs | _ -> false) in
+    let tvar_ok = lists_ok || (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> equal_ty x.ty (List.hd xs).ty) xs | _ -> false) in
     let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
     let xs =
       if tvar_ok then xs
@@ -8339,7 +8346,9 @@ and field_by_name fs loc (b : expr) attr : (ty * (cls * field) list) option =
     | cs -> (
       match (try Anys.tried (fun () -> Anys.unreached (fun () -> List.map field cs)) with Syntax.Diag.Error _ -> [ None ]) with
       | Some (t, _) :: _ as all when List.for_all (function Some (u, _) -> equal_ty t u | None -> false) all -> Some (t, List.map (fun x -> snd (Option.get x)) all)
-      | _ -> None)
+      | _ -> None
+      (* (no call before this one says the field's type, and what is checked is not put off until one does: an Any) *)
+      | exception Implicit.Unfilled _ when not (Implicit.may_wait ()) -> None)
 
 and read_by_name fs loc (b : expr) attr =
   let name = "getattr:" ^ attr in
@@ -8387,7 +8396,8 @@ and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
                       && List.for_all (fun (k : A.keyword) -> List.exists (fun p -> Some p.pname = k.arg) ps) kws in
            match if not fits then None
              (* (an error in the body is the body's own, which says what names to add) *)
-             else if !Implicit.active && implicit_meth m then Some (Anys.unreached call)
+             else if !Implicit.active && implicit_meth m then
+               (match Anys.unreached call with x -> Some x | exception Implicit.Unfilled _ when not (Implicit.may_wait ()) -> None)
              else (try Some (Anys.tried (fun () -> Anys.unreached call)) with Syntax.Diag.Error _ -> None) with
            | Some r when (r.ty = TNone || kept_in_any r.ty)
                       && (!Implicit.active || List.for_all (fun (p : param) -> p.pty = TAny || kept_in_any p.pty) m.msig.params) ->
@@ -11004,7 +11014,7 @@ and static_test fs (test : A.expr) : bool option =
       | _ -> None in
     let types = List.map named (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
     match lookup_local fs n with
-    | Some { vty = (TStr | TBytes | TByteArray | TInt | TFloat | TBool) as ty; _ } when types <> [] && List.for_all Option.is_some types -> Some (List.mem (Some ty) types)
+    | Some { vty = (TStr | TBytes | TByteArray | TInt | TFloat | TBool) as ty; _ } when types <> [] && List.for_all Option.is_some types -> Some (List.exists (function Some t -> equal_ty t ty | None -> false) types)
     | _ -> None)
   | _ -> None
 
@@ -11438,7 +11448,7 @@ and function_value key name (call : A.loc -> ty list -> ty) =
   let own = { Implicit.fv_call = call; fv_sig = (fun () -> None); fv_name = name } in
   let any_of g = { own with fv_call = fun loc tys ->
       let g = Implicit.group g in
-      if not (List.mem (loc, tys) (Hashtbl.find_all Implicit.group_calls g)) then Hashtbl.add Implicit.group_calls g (loc, tys);
+      if not (List.exists (fun (l, us) -> l = loc && List.length us = List.length tys && List.for_all2 equal_ty us tys) (Hashtbl.find_all Implicit.group_calls g)) then Hashtbl.add Implicit.group_calls g (loc, tys);
       let given = List.filter_map (fun (k, (v : Implicit.fvalue)) ->
           if Implicit.group k = g then Some (v.fv_call loc tys) else None) (List.rev !Implicit.functions) in
       let first = List.hd given in
@@ -11470,8 +11480,9 @@ and placeholder_call fs loc (c : expr) args kws =
     | _ -> error loc "this call is not supported")
   | _ -> error loc "this call is not supported"
 
-(* An instance of a lambda or a nested function, recorded as an implicit template's. *)
-and closure_instance loc key (tys : ty list) (names : string list) (check : Implicit.inst -> ty) =
+(* An instance of a lambda or a nested function of the module [home], recorded as an implicit template's: what calls it may
+   be another module's. *)
+and closure_instance ~home loc key (tys : ty list) (names : string list) (check : Implicit.inst -> ty) =
   let ikey = key ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called key;
   match Hashtbl.find_opt Implicit.instances ikey with
@@ -11487,8 +11498,15 @@ and closure_instance loc key (tys : ty list) (names : string list) (check : Impl
     Implicit.order := i :: !Implicit.order;
     let saved = !Implicit.stack in
     Implicit.stack := i :: saved;
-    let r = (try check i with ex -> Implicit.stack := saved; Hashtbl.remove Implicit.instances ikey; raise ex) in
-    Implicit.stack := saved;
+    let from = !cur_mod in
+    let restore () = Implicit.stack := saved; if home <> from then enter_mod from in
+    let r = (try if home <> from then enter_mod home; check i with ex ->
+        (* (an error in the body is one of its module's file) *)
+        let file = !Syntax.Diag.file in
+        restore (); Hashtbl.remove Implicit.instances ikey;
+        (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
+        raise ex) in
+    restore ();
     i.ret <- Some r; i.done_ <- true;
     r
 
@@ -14358,11 +14376,11 @@ and nested_def fs loc (f : A.funcdef) =
   if implicit then begin
     (* a nested function whose types are inferred: each call checks it for its argument types,
        under a name of its own *)
-    let key = "def@" ^ place_key loc in
+    let key = "def@" ^ place_key loc and home = !cur_mod in
     let names = List.map (fun (x : A.arg) -> x.name) f.fargs.args in
     let count = ref 0 in
     let call _ tys =
-      closure_instance loc key tys names (fun i ->
+      closure_instance ~home loc key tys names (fun i ->
           incr count;
           let retv = Implicit.fresh_var "r" (Implicit.PRet i) in
           let args = List.mapi (fun k (x : A.arg) ->

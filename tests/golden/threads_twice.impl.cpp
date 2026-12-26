@@ -100,7 +100,7 @@ void change(Box* box)
         snk_u_1.extend(value_2);  SNK_DROP(snk_u_1);
         // L51: box.floats.extend([1.0] * (k % 30))
         list<double> snk_u_2 = py::load(box->floats);  SNK_KEEP(snk_u_2);
-        list<double> value_3 = list<double>{1.0} * (k % 30);  SNK_CHECK(51);
+        list<double> value_3 = list<double>::filled(k % 30, 1.0);  SNK_CHECK(51);
         snk_u_2.extend(value_3);  SNK_DROP(snk_u_2);
         if (k % 3 == 0) {
             py::load(box->words).clear();

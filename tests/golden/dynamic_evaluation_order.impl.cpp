@@ -27,9 +27,9 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopI
 constexpr const char* snk_file_ = "dynamic_evaluation_order.py";
 
 // L6: def __init__(self, n):
-SNK_SMALL void Square::init_(Any n)
+SNK_SMALL void Square::init_(Int n)
 {
-    this->n = py::stored<Any>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L9: def label(self, sep="=", end="."):
@@ -38,9 +38,9 @@ Any Square::label(Any sep, Any end)
     SNK_DEF("label", 9, Any);  SNK_ROOTS(this, sep, end, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
 
     // L10: return "sq" + sep + str(self.n) + end
-    Any tmp_1 = py::dyn::add(py::box(str("sq")), sep);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->n}));
-            SNK_KEEP(tmp_2); SNK_DROP(sep); SNK_CHECK_GC(10);
+    Any tmp_1 = py::dyn::add(py::box(str("sq")), sep);
+            SNK_KEEP(tmp_1); SNK_DROP(sep); SNK_CHECK_GC(10);
+    str tmp_2 = py::to_str(this->n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(10);
     Any tmp_4 = py::dyn::add(tmp_3, end);  SNK_CHECK(10);
@@ -73,9 +73,9 @@ SNK_SMALL Any Tile::label(Any sep, Any end)
     SNK_DEF("label", 14, Any);  SNK_ROOTS(this, sep, end, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
 
     // L15: return "tile" + sep + str(self.n) + end
-    Any tmp_1 = py::dyn::add(py::box(str("tile")), sep);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->n}));
-            SNK_KEEP(tmp_2); SNK_DROP(sep); SNK_CHECK_GC(15);
+    Any tmp_1 = py::dyn::add(py::box(str("tile")), sep);
+            SNK_KEEP(tmp_1); SNK_DROP(sep); SNK_CHECK_GC(15);
+    str tmp_2 = py::to_str(this->n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(15);
     Any tmp_4 = py::dyn::add(tmp_3, end);  SNK_CHECK(15);
@@ -125,7 +125,7 @@ void Wide::init_(Any names)
                     (Any) kinds, (Any) given, (Any) defaults, (Any) tmp_1, (Any) tmp_2,
                     (Any) keywords, (Any) _super_args_53_8, (list<Any>) held53, (Any) tmp_3,
                     (Any) tmp_4, (Any) held53_2);
-    Any part_keyword_0 = dynamic_evaluation_order::grow(names, py::box(str("s")));
+    Any part_keyword_0 = dynamic_evaluation_order::grow(names, "s");
             SNK_KEEP(part_keyword_0); SNK_CHECK_GC(53);
     // L53: super().__init__(*names, last=grow(names, "s"))
     Any name = py::box(str("Row.__init__"));  SNK_KEEP(name); SNK_GC();
@@ -289,15 +289,13 @@ void show(Square* s)
 }
 
 // L27: def grow(xs, x):
-SNK_SMALL Any grow(Any xs, Any x)
+SNK_SMALL Any grow(Any xs, str x)
 {
     SNK_DEF("grow", 27, Any);
 
-    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(x, (Any) tmp_1);
-    py::dyn::callmethod(site_append_1, xs, {x});  SNK_CHECK_GC(28);
-    // L29: return "g" + x
-    Any tmp_1 = py::dyn::add(py::box(str("g")), x);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(29);
-    return tmp_1;
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, x);
+    py::dyn::callmethod(site_append_1, xs, {py::box(x)});  SNK_DROP(xs); SNK_CHECK_GC(28);
+    return py::box("g" + x);
 }
 
 // L32: def only(*a, start="", end=""):
@@ -395,8 +393,8 @@ void snk_h_top()
     dynamic_evaluation_order::names = py::stored_global<Any>(py::dyn::unbound());
 
     {
-        auto&& held = list<Square*>{py::init(py::make<Square>(), py::box(Int(1))),
-                py::init(py::make<Tile>(), py::box(Int(2)))};  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<Square*>{py::init(py::make<Square>(), 1), py::init(py::make<Tile>(), 2)};
+                SNK_KEEP(held);
 
         for (Square* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
             dynamic_evaluation_order::s = s_item_1;  SNK_POLL(22);
@@ -423,8 +421,8 @@ void snk_h_top()
     Any names_1 = dynamic_evaluation_order::names;  SNK_KEEP(names_1);
     Any part_spread = names_1;  SNK_KEEP(part_spread);
     Any names_2 = dynamic_evaluation_order::names;  SNK_KEEP(names_2);
-    Any part_keyword_0 = dynamic_evaluation_order::grow(names_2, py::box(str("p")));
-            SNK_KEEP(part_keyword_0); SNK_CHECK_GC(41);
+    Any part_keyword_0 = dynamic_evaluation_order::grow(names_2, "p");
+            SNK_KEEP(part_keyword_0); SNK_CHECK(41);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_evaluation_order::only>,
             fn<Any(tuple_of<Any>, Any, Any)>>(dynamic_evaluation_order::only,
@@ -463,8 +461,7 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
     Any snk_u_1 = py::box(str("end"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any names_5 = dynamic_evaluation_order::names;  SNK_KEEP(names_5);
-    Any grow_1 = dynamic_evaluation_order::grow(names_5, py::box(str("q")));
-            SNK_KEEP(grow_1); SNK_CHECK_GC(42);
+    Any grow_1 = dynamic_evaluation_order::grow(names_5, "q");  SNK_KEEP(grow_1); SNK_CHECK(42);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u_1, grow_1});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
     Any held42 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_3, tmp_4, tmp_5});
@@ -489,8 +486,7 @@ void snk_h_top()
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*1", {names_7});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(43);
     Any names_8 = dynamic_evaluation_order::names;  SNK_KEEP(names_8);
-    Any grow_2 = dynamic_evaluation_order::grow(names_8, py::box(str("r")));
-            SNK_KEEP(grow_2); SNK_CHECK_GC(43);
+    Any grow_2 = dynamic_evaluation_order::grow(names_8, "r");  SNK_KEEP(grow_2); SNK_CHECK(43);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*10", {tmp_7, grow_2});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
@@ -510,8 +506,8 @@ void snk_h_top()
     Any names_11 = dynamic_evaluation_order::names;  SNK_KEEP(names_11);
     Any part_spread_2 = names_11;  SNK_KEEP(part_spread_2);
     Any names_12 = dynamic_evaluation_order::names;  SNK_KEEP(names_12);
-    Any part_keyword_0_2 = dynamic_evaluation_order::grow(names_12, py::box(str("t")));
-            SNK_KEEP(part_keyword_0_2); SNK_CHECK_GC(57);
+    Any part_keyword_0_2 = dynamic_evaluation_order::grow(names_12, "t");
+            SNK_KEEP(part_keyword_0_2); SNK_CHECK(57);
     Any snk_u_2 = py::box(&Row::descriptor);  SNK_KEEP(snk_u_2); SNK_GC();
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
             {py::box(str("last")), part_keyword_0_2});  SNK_KEEP(tmp_10); SNK_CHECK_GC(57);

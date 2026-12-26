@@ -1248,6 +1248,18 @@ public:
         count = request_bytes(size, times > 0 ? static_cast<std::uint64_t>(times) : 0);
         return check_request(request_bytes(count, 8), request_bytes(count, sizeof(Slot)));
     }
+    // [x] * n of a constant x
+    static SNAKEHEAD_INLINE list filled(Int n, const T& x)
+    {
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(1, n, times, count)) [[unlikely]]
+            return unfilled<list>();
+        list out;
+        if (count != 0)
+            out.o_->items.assign(static_cast<std::size_t>(count), x);
+        return out;
+    }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
         list out;

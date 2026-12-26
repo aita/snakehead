@@ -1,0 +1,9 @@
+lateread.py:9: def Sign.__init__(self, text: str) -> None
+lateread.py:14: def Motion.__init__(self, sign: Sign, a: int) -> None
+lateread.py:18: def Motion.shown(self) -> str
+lateread.py:22: def shown(motions: Vector) -> None
+lateread.py:23: out: list[Any]
+lateread.py:34: def later(m: Motion) -> Any
+lateread.py:41: def main() -> None
+vec.py: 8 names without hints: 6 are Any (parameters 4 of 4, results 1 of 1, locals 0 of 1, fields 1 of 2), 0 hold Any items
+lateread.py: 23 names without hints: 10 are Any (parameters 5 of 10, results 5 of 8, locals 0 of 2, fields 0 of 3), 1 hold Any items

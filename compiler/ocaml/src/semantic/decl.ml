@@ -2012,7 +2012,7 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
   && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
       else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
-      else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+      else if b.ret = TNone || m.ret = TNone then equal_ty b.ret m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
 
 (* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
 let default_as ty (p : param) =
@@ -2241,8 +2241,8 @@ let dynamic_instances classes =
                 | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
                 | t -> map_ty any t in
               let kind (p : param) = match any p.pty with
-                | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
-                | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
+                | TIter t when Dynamic.items_name t <> None -> Some (TAny, `Items (Option.get (Dynamic.items_name t)))
+                | TOptional (TIter t) when Dynamic.items_name t <> None -> Some (TAny, `Items_or_none (Option.get (Dynamic.items_name t)))
                 | t when dyn_reads_as t -> Some (t, `Same)
                 | _ -> None in
               let kinds = List.map kind m.msig.params in
@@ -2258,9 +2258,9 @@ let dynamic_instances classes =
                   let call n = e (A.Call (e (A.Name n), [ x ], [])) in
                   match how with
                   | `Same -> x
-                  | `Items t -> call (List.assoc t Dynamic.items_names)
-                  | `Items_or_none t ->
-                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in
+                  | `Items name -> call name
+                  | `Items_or_none name ->
+                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call name ], [])) in
                     e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), items)) in
                 let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
                 let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
@@ -2604,7 +2604,7 @@ let add_makers menv classes =
               let wrong (m : ty) = match m with
                 | TAny ->
                   List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
-                    (List.filter (fun m -> not (List.mem m (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
+                    (List.filter (fun m -> not (List.exists (equal_ty m) (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
                   @ [ stmt (raises (must ^ "a value of another type")) ]
                 | TClass _ ->
                   let name = e (A.Attribute (e (A.Call (e (A.Name "type"), [ arg i ], [])), "__name__")) in

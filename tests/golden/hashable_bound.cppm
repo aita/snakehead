@@ -350,7 +350,7 @@ template <class T> list<Int> buckets(list<T> xs, Int n)
     SNK_ROOTS(xs, n, (list<Int>) value_1, (list<Int>) out_, (T) x);
 
     // L77: out = [0] * n
-    list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+    list<Int> value_1 = list<Int>::filled(n, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
     list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1

@@ -575,7 +575,7 @@ str join_strs(list<str> row, Dialect* d)
             SNK_ROOTS_IN(py::ctx(), row, d, attribute_value_2, (list<bool>) value_1);
     // L190: return join_row(row, [wrap] * n, [False] * n, d)
     list<bool> value_1 = list<bool>{wrap} * n;  SNK_KEEP(value_1); SNK_CHECK(190);
-    list<bool> value_2 = list<bool>{false} * n;  SNK_CHECK(190);
+    list<bool> value_2 = list<bool>::filled(n, false);  SNK_CHECK(190);
     str join_row_1 = _core::join_row(row, value_1, value_2, d);  SNK_CHECK(190);
     return join_row_1;
 }

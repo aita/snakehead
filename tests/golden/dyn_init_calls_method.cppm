@@ -23,8 +23,7 @@ using py::Any, py::Int, py::Object, py::fn, py::str;
 
 export namespace snk::dyn_init_calls_method {
 
-struct Reg;
-Any peek(Reg* o);
+Any peek(Any o);
 
 // L6: class Store:
 struct Store : Object {
@@ -113,7 +112,7 @@ struct Num;
 // L102: lambda:
 struct lambda_closure_0 {
     Num* self_;
-    Int k;
+    Any k;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,10 +127,10 @@ struct Num : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L101: def __init__(self, k):
-    void init_(Int k);
+    void init_(Any k);
 
     // L106: def setup(self, k):
-    void setup(Int k);
+    void setup(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -194,7 +193,7 @@ inline Sheets* t{};
 inline Sub* s{};
 
 // L51: def peek(o):
-Any peek(Reg* o);
+Any peek(Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -404,21 +403,18 @@ inline const py::dyn::Param snk_dyn_Num_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Param snk_dyn_Num_params1_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_Num_methods_[] = {
     {"__init__", snk_dyn_Num_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Num*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Num*>(o)->init_(a[0]);
+        return Any(); }},
     {"setup", snk_dyn_Num_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Num*>(o)->setup(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Num*>(o)->setup(a[0]);
+        return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Num_init_[] = {{"k", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Num_{&Num::descriptor, snk_dyn_Num_fields_, 2,
         snk_dyn_Num_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Num*>(o)->dyn_attrs_; }, snk_dyn_Num_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Num>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Num>(), a[0]))); },
         "Num.__init__", 0, nullptr, 0, &py::dyn::clone_object<Num>};
 inline const bool snk_dyn_Num_registered_ = py::dyn::register_class(&snk_dyn_Num_);
 

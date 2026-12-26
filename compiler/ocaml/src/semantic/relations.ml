@@ -1531,7 +1531,7 @@ and stmt fn (s : stmt) =
     ask_operands fn op x vx;
     match (vo, vx) with
     (* (a fixed width converts an int before it divides by it) *)
-    | Num _, Num _ when (match v.vty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && x.ty <> v.vty | _ -> false) ->
+    | Num _, Num _ when (match v.vty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && not (equal_ty x.ty v.vty) | _ -> false) ->
       bind fn v (any_value fn v.vty v.vname)
     | Num a, Num b when is_num v.vty ->
       note_bounds fn x vx;
@@ -1574,7 +1574,7 @@ and stmt fn (s : stmt) =
     let vx = ev fn x in
     ask_operands fn op x vx;
     match (old, vx) with
-    | Num a, Num b when is_num ty && not (match ty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && x.ty <> ty | _ -> false) ->
+    | Num a, Num b when is_num ty && not (match ty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && not (equal_ty x.ty ty) | _ -> false) ->
       store_field fn vo c f (result fn ty ~name:("." ^ f.fname) (fun () -> arith fn op a b)) s.sloc
     | Obj l, _ when (match ty with TList _ | TByteArray -> true | _ -> false) -> (
       let since = since (Printf.sprintf "changes the field `%s` in place" f.fname) in

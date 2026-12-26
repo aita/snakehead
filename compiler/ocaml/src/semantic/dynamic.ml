@@ -1439,6 +1439,7 @@ let to_int_name = "<int>"
 let to_float_name = "<float>"
 (* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
 let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
+let items_name t = Option.map snd (List.find_opt (fun (u, _) -> Hir.equal_ty t u) items_names)
 
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =

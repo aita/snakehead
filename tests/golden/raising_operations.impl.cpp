@@ -172,7 +172,7 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             r = py::to_str(tmp_19);  SNK_KEEP(r); SNK_GC();
         } else if (k == 25) {
             // L38: r = str([0] * n)
-            list<Int> value_8 = list<Int>{0} * n;  SNK_KEEP(value_8); SNK_CHECK_GC(38);
+            list<Int> value_8 = list<Int>::filled(n, 0);  SNK_KEEP(value_8); SNK_CHECK_GC(38);
             str tmp_20 = str(repr_text(value_8));
                     SNK_KEEP(tmp_20); SNK_DROP(value_8); SNK_CHECK_GC(38);
             r = tmp_20;  SNK_KEEP(r); SNK_DROP(tmp_20);

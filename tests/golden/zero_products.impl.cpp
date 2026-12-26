@@ -57,7 +57,7 @@ void main()
     Int total_1 = zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);
     py::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0, 0 * c->n);
             SNK_DROP(c, xs); SNK_CHECK_GC(21);
-    py::print(str("ab") * 0 == "", py::len(list<Int>{1} * 0));  SNK_GC();
+    py::print(str("ab") * 0 == "", py::len(list<Int>::filled(0, 1)));  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

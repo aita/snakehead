@@ -238,6 +238,9 @@ let is_dyn_operation f =
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
       "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
 
+(* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
+let filled = "::filled"
+
 let reach_of (g : C.expr) =
   match g with
   | C.Id f when List.mem f dyn_quiet || starts "snakehead::dyn::is_a" f || starts "snakehead::dyn::is_exactly" f || starts "snakehead::dyn::as_a<" f -> Quiet
@@ -249,7 +252,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::unset<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
-  | C.Id f when is_access f -> Quiet
+  | C.Id f when is_access f || String.ends_with ~suffix:filled f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps

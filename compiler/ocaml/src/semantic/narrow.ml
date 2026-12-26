@@ -531,7 +531,7 @@ and basic fs (e : A.expr) =
   | A.Compare (a, [ (A.Is | A.IsNot) ], [ b ]) -> if quiet a && quiet b then Some TBool else None
   | A.Compare (a, ops, bs) -> if List.for_all some (a :: bs) && not (List.exists (fun o -> o = A.Is || o = A.IsNot) ops) then Some TBool else None
   | A.BoolOp (_, xs) -> if List.for_all (fun x -> basic x = Some TBool) xs then Some TBool else None
-  | A.IfExp (c, a, b) when some c -> (match basic a, basic b with Some t, Some u when t = u -> Some t | _ -> None)
+  | A.IfExp (c, a, b) when some c -> (match basic a, basic b with Some t, Some u when equal_ty t u -> Some t | _ -> None)
   | A.JoinedStr xs -> if List.for_all (fun (x : A.expr) -> match x.desc with
       | A.Constant _ -> true
       | A.FormattedValue (v, _, None) -> some v
@@ -545,7 +545,7 @@ and basic fs (e : A.expr) =
     | "float", [ x ] when number x <> None -> Some TFloat
     | "bool", [ x ] when some x || held x -> Some TBool
     | "abs", [ x ] -> (match number x with Some TBool -> Some TInt | t -> t)
-    | ("min" | "max"), x :: _ :: _ -> (match number x with Some t when List.for_all (fun y -> basic y = Some t) args -> Some t | _ -> None)
+    | ("min" | "max"), x :: _ :: _ -> (match number x with Some t when List.for_all (fun y -> match basic y with Some u -> equal_ty t u | None -> false) args -> Some t | _ -> None)
     | _ -> None)
   | _ -> None
 

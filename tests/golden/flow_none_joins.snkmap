@@ -19,44 +19,44 @@ file flow_none_joins.impl.cpp flow_none_joins.py
 30 11 self.owner = None
 34 13 def last(self):
 38 14 node = self
-41 15 while node.next is not None:
-46 16 node = node.next
-51 17 return node
-f 35 52 13 last
-55 21 def __init__(self, name):
-57 22 self.name = name
-58 23 self.first = None
-62 25 def add(self, value):
-66 26 node = Node(value)
-67 27 node.owner = self
-68 28 if self.first is None:
-69 29 self.first = node
-72 31 self.first.last().next = node
-77 32 return node
-f 63 78 25 add
-81 34 def find(self, value):
-85 35 node = self.first
-86 36 while node is not None:
-87 37 if node.value == value:
-88 38 return node
-90 39 node = node.next
-92 40 return None
-f 82 93 34 find
-96 46 def note(node):
-98 48 latest = node
-102 51 def main():
-106 52 o = Owner("o")
-108 53 print(o.find(1) is None)
-112 54 for v in [3, 1, 2]:
-116 55 note(o.add(v))
-120 56 found = o.find(1)
-121 57 if found is not None and found.owner is not None:
-123 58 print(found.value, found.owner.name, found.next is not None)
-129 59 print(o.find(7) is None, latest is not None)
-131 60 if latest is not None:
-133 61 print(latest.value, latest.last().value)
-f 103 141 51 main
-144 43 latest = None
-150 64 main()
-f 145 151 1 <module>
-155 43 latest = None
+39 15 while node.next is not None:
+41 16 node = node.next
+44 17 return node
+f 35 45 13 last
+48 21 def __init__(self, name):
+50 22 self.name = name
+51 23 self.first = None
+55 25 def add(self, value):
+59 26 node = Node(value)
+60 27 node.owner = self
+61 28 if self.first is None:
+62 29 self.first = node
+65 31 self.first.last().next = node
+69 32 return node
+f 56 70 25 add
+73 34 def find(self, value):
+77 35 node = self.first
+78 36 while node is not None:
+79 37 if node.value == value:
+80 38 return node
+82 39 node = node.next
+84 40 return None
+f 74 85 34 find
+88 46 def note(node):
+90 48 latest = node
+94 51 def main():
+98 52 o = Owner("o")
+100 53 print(o.find(1) is None)
+104 54 for v in [3, 1, 2]:
+108 55 note(o.add(v))
+112 56 found = o.find(1)
+113 57 if found is not None and found.owner is not None:
+115 58 print(found.value, found.owner.name, found.next is not None)
+121 59 print(o.find(7) is None, latest is not None)
+123 60 if latest is not None:
+125 61 print(latest.value, latest.last().value)
+f 95 132 51 main
+135 43 latest = None
+141 64 main()
+f 136 142 1 <module>
+146 43 latest = None

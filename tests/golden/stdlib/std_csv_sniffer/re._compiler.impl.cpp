@@ -1248,7 +1248,7 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     SNK_LIB_FRAME(list<Int>);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>{0} * py::len(prefix);  SNK_CHECK(504);
+    list<Int> value_1 = list<Int>::filled(py::len(prefix), 0);  SNK_CHECK(504);
     list<Int> table = value_1;
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]

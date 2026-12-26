@@ -26,17 +26,17 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str, py::tu
 export namespace snk::dynamic_evaluation_order {
 
 struct Bag;
-Any grow(Any xs, Any x);
+Any grow(Any xs, str x);
 
 // L5: class Square:
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     // L9: def label(self, sep="=", end="."):
     virtual Any label(Any sep = py::box(str("=")), Any end = py::box(str(".")));
@@ -159,7 +159,7 @@ struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 void show(Square* s);
 
 // L27: def grow(xs, x):
-SNK_SMALL Any grow(Any xs, Any x);
+SNK_SMALL Any grow(Any xs, str x);
 
 // L32: def only(*a, start="", end=""):
 SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any start = py::box(str("")), Any end = py::box(str("")));
@@ -206,14 +206,17 @@ void snk_h_start();
 
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Square_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Square*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Square*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Square*>(o)->n = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Square_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Param snk_dyn_Square_params1_[] = {{"sep", 0, true}, {"end", 0, true}};
 inline const py::dyn::Method snk_dyn_Square_methods_[] = {
     {"__init__", snk_dyn_Square_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Square*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Square*>(o)->init_(a0_); return Any(); }},
     {"label", snk_dyn_Square_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("="))) : a[0]);
@@ -225,8 +228,9 @@ inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Sq
         snk_dyn_Square_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Square*>(o)->dyn_attrs_; },
         snk_dyn_Square_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
 inline const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
 
@@ -242,8 +246,9 @@ inline const py::dyn::Method snk_dyn_Tile_methods_[] = {
 inline const py::dyn::Param snk_dyn_Tile_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Tile_{&Tile::descriptor, nullptr, 0, snk_dyn_Tile_methods_,
         1, nullptr, 0, nullptr, snk_dyn_Tile_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Tile>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Tile>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tile>};
 inline const bool snk_dyn_Tile_registered_ = py::dyn::register_class(&snk_dyn_Tile_);
 

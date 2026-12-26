@@ -59,6 +59,8 @@ let all_declared = ref false
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
    modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
 let last_chance = ref false
+(* Whether what is checked now is put off by an Unfilled, and not an error with it *)
+let may_wait () = !in_root && not !last_chance
 let rec run_postponed ?(last = true) ~go_on () =
   all_declared := true;
   match List.rev !postponed with
@@ -361,7 +363,7 @@ let param_placeholder = TVar "?param"
 
 (* -- joins ------------------------------------------------------------------------------- *)
 
-let equal_hook : (ty -> ty -> bool) ref = ref ( = )
+let equal_hook : (ty -> ty -> bool) ref = ref equal_ty
 let union_hook : (ty list -> ty) ref = ref (fun ts -> TUnion ts)
 
 (* Two cdata of different C types as one that takes both (Cdata_check) *)
