@@ -277,7 +277,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file is fixed too, at 524,288 slots (`SNAKEHEAD_VM_REGISTERS`).
+- **On a desktop:** the file is fixed too, at 2,097,152 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 

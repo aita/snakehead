@@ -55,8 +55,10 @@ crash, and `sys.setrecursionlimit` is safe.
   stack alone (`nested_too_deep()`). `repr` cut what was nested deeper than 100 to `...`; it now shows it whole, and a
   list or dict that holds itself as `[...]` or `{...}`, as CPython does.
 - **WebAssembly**: the stack that runs out is V8's, which cannot be read. The limit under way is at most 200.
-- **The register VM** has its frames in a fixed array: 1001 by default, and in a 64-bit VM room for 50,001 (`SNAKEHEAD_VM_MOST_FRAMES`) and 524,288
-  registers, 9 MB of address space that no program touches before it recurses so deep. `frame_limit` is at most that, and its compiled code (the
+- **The register VM** has its frames in a fixed array: 1001 by default, and in a 64-bit VM room for 50,001 (`SNAKEHEAD_VM_MOST_FRAMES`) and 2,097,152
+  registers: 41 a frame at that depth, so a function of more locals and temporaries reaches its `RecursionError` sooner. That is 22 MB of zeros in
+  bss, which Linux and macOS give no memory for before a recursion gets there (`vm_jit_test.py` looks at what a program that does nothing holds). Windows counts it to what the process has
+  committed, 13 MB more than with the 524,288 registers there were at first, though it too gives no page before it is touched. `frame_limit` is at most that, and its compiled code (the
   JIT's) compares with `frame_last`. Its walks of nested values, which recurse in C++, test the stack.
 
 ## Why 1000
