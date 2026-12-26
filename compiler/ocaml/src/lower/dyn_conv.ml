@@ -27,6 +27,19 @@ let rec has_typed_list (t : ty) =
 let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
                         && c.origin = None && not (is_protocol c) && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
+(* The type for the runtime's typed dicts and sets, which is to know what may be None: a C* does not say it (dynamic.hpp, Maybe) *)
+let rec hint (t : ty) =
+  match t with
+  | TOptional (TClass k) when not k.value -> "snakehead::dyn::Maybe<" ^ cty t ^ ">"
+  | TOptional (TList _ | TDict _ | TSet _) -> "snakehead::dyn::Maybe<" ^ cty t ^ ">"
+  | TDict (k, v) -> "snakehead::dict<" ^ hint k ^ ", " ^ hint v ^ ">"
+  | TSet e -> "snakehead::set<" ^ hint e ^ ">"
+  | TFrozenSet e -> "snakehead::frozenset<" ^ hint e ^ ">"
+  | TTuple [ a; b ] -> ignore (cty t); "std::pair<" ^ hint a ^ ", " ^ hint b ^ ">"
+  | TTuple ts -> ignore (cty t); "std::tuple<" ^ String.concat ", " (List.map hint ts) ^ ">"
+  | _ -> cty t
+let hinted t = hint t <> cty t
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -40,6 +53,8 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* ... with a typed list in it: that one by reference *)
   | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")
   (* a typed dict or set: the one it is, by reference *)
+  | (TDict _ | TSet _ | TFrozenSet _ | TOptional (TDict _ | TSet _ | TFrozenSet _)) when Semantic.Types.table (inner t) && tables (inner t) && hinted (inner t) ->
+    Some (Printf.sprintf "snakehead::dyn::boxed_as<%s>(%s)" (hint (inner t)) c)
   | TDict _ | TSet _ | TFrozenSet _ when Semantic.Types.table t && tables t -> boxed c
   | TOptional e when Semantic.Types.table e && tables e -> boxed c
   | TUnion [ a; b ] when (a = TNone && Semantic.Types.table b && tables b) || (b = TNone && Semantic.Types.table a && tables a) -> boxed c
@@ -75,6 +90,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
     else None
   | _ -> None
 
+and inner = function TOptional e -> e | t -> t
 and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
@@ -125,7 +141,8 @@ let rec to_text (t : ty) (v : string) =
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when to_text e "x" <> None ->
-    Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
+    Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e)
+                  (match e with TOptional (TClass k) when not k.value -> ", true" | _ -> "") v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TTupleOf e when to_text e "x" <> None ->
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
@@ -136,9 +153,9 @@ let rec to_text (t : ty) (v : string) =
     let call f args = Some (Printf.sprintf "snakehead::dyn::%s(%s, %s, snakehead::dyn::Given::%s, %s)" f v (c_string (ty_name t)) how args) in
     (match t with
      | TDict (k, e) -> (match by k, by e with
-         | Some fk, Some fe -> call (Printf.sprintf "to_dict_by<%s, %s>" (cty k) (cty e)) (fk ^ ", " ^ fe)
+         | Some fk, Some fe -> call (Printf.sprintf "to_dict_by<%s, %s%s>" (cty k) (cty e) (if hinted t then ", " ^ hint t else "")) (fk ^ ", " ^ fe)
          | _ -> None)
-     | TSet e | TFrozenSet e -> Option.bind (by e) (call (Printf.sprintf "to_set_by<%s, %s>" (cty t) (cty e)))
+     | TSet e | TFrozenSet e -> Option.bind (by e) (call (Printf.sprintf "to_set_by<%s, %s%s>" (cty t) (cty e) (if hinted t then ", " ^ hint t else "")))
      | _ -> None)
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
   | TFunc (ps, r) when !callables ->

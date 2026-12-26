@@ -277,7 +277,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
 - A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
-  another type, a `TypeError` that says so. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
+  another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
   hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
   it is a `TypeError`. `pop()` of such a set by dynamic code is one too. ([design/typed-tables.md](design/typed-tables.md))
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:

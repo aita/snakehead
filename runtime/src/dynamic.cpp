@@ -9108,10 +9108,10 @@ Any typed_table(TableOf what, Object* of, const TableKind* kind, const char* tex
     t->text = text;
     return Any::of_object(what == TableOf::Dict ? &TypedTable::descriptor : what == TableOf::Set ? &TypedTable::set_type : &TypedTable::frozenset_type, t);
 }
-Object* table_of_type(const Any& a, const Descriptor* type)
+Object* table_of_type(const Any& a, const Descriptor* type, std::uint64_t nones)
 {
     const TypedTable* const t = is_dict(a) || is_set(a) ? typed_of(a) : nullptr;
-    return t != nullptr && t->kind->type == type ? t->of : nullptr;
+    return t != nullptr && t->kind->type == type && t->kind->nones == nones ? t->of : nullptr;
 }
 int KeyOf<Int>::of(const Any& x, Int& out)
 {
