@@ -35,7 +35,7 @@ SNK_SMALL void Named::init_(str name, Int n)
 // L74: def get(self) -> str:
 SNK_SMALL str Named::get()
 {
-    SNK_DEF("get", 74, str);
+    SNK_DEF("get", 74, str);  SNK_ROOTS(this);
 
     return py::format("<", Box<str>::get(), ">");
 }

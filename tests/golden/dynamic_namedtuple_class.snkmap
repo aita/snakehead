@@ -22,9 +22,9 @@ f 33 47 8 _make
 56 18 def t(f, *a, **k):
 65 19 try:
 67 20 print(f(*a, **k))
-l 66 74
-76 22 print(type(e).__name__, e)
-l 75 78
+l 66 72
+74 22 print(type(e).__name__, e)
+l 73 78
 f 57 79 18 t
 81 29 t(lambda: q._replace(1, a=2))
 f 82 89 29 <lambda>

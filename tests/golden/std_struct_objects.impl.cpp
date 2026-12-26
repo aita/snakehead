@@ -94,25 +94,25 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 31, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (str) print_arg0,
+            (str) print_text1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     SNK_TRY {
         // L33: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
     } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(35);
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(35);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(35);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -550,7 +550,10 @@ void resized()
                         py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
                                 SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(94);
                     } SNK_EXCEPT(BufferError, e) {
-                        py::print("BufferError", py::text_of_exception(e));  SNK_CHECK(96);
+                        // L96: print("BufferError", e)
+                        py::print_with(" ", " ", "BufferError");
+                        str print_text1 = py::exception_str(e);  SNK_CHECK(96);
+                        py::print(print_text1);  SNK_CHECK(96);
                     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
                 }
             }
@@ -570,7 +573,7 @@ void made_again()
     static constinit const py::dyn::Site site_pack_1{"pack"};
     Any s = py::dyn::unbound();  SNK_CHECK(103);
             SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1, (py::shadow::ErasedWide) held,
-                    (str) bad, (Any) held110, (Any) held110_2, (Any) held110_3);
+                    (str) bad, (Any) tmp_1, (Any) tmp_2);
     // L103: s = struct.Struct(">h")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
@@ -588,12 +591,11 @@ void made_again()
                 py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY
             // L110: print(s.format, s.size, s.pack(1, 2))
-            Any held110 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(held110); SNK_CHECK(110);
-            Any held110_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held110_2); SNK_CHECK(110);
-            Any held110_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
-                    SNK_KEEP(held110_3); SNK_CHECK(110);
-            py::print_in_turn(held110, held110_2, held110_3);
-                    SNK_DROP(held110, held110_2, held110_3); SNK_CHECK(110);
+            Any tmp_1 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(110);
+            Any tmp_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_2); SNK_CHECK(110);
+            Any tmp_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
+                    SNK_CHECK(110);
+            py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(110);
         }
     }
 }

@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file dynamic_len_large.cppm dynamic_len_large.py
+28 6 class C:
+g 75
+76 6 class C:
+g 78
+79 6 class C:
+g 81
+82 6 class C:
+file dynamic_len_large.impl.cpp dynamic_len_large.py
+27 7 def __init__(self, n):
+29 8 self.n = n
+33 10 def __len__(self):
+38 11 return self.n
+f 34 40 10 __len__
+43 13 def __index__(self):
+45 14 return 1
+49 17 def f(n):
+55 18 try:
+57 19 return len(C(n))
+l 56 61
+64 21 return type(e).__name__, str(e)
+l 62 69
+70 18 try:
+f 50 73 17 f
+76 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
+104 25 print(f(n))
+f 77 109 1 <module>
+113 24 for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):

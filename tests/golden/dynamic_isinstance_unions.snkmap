@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file dynamic_isinstance_unions.cppm dynamic_isinstance_unions.py
+28 26 class A:
+37 30 class B(A):
+file dynamic_isinstance_unions.impl.cpp dynamic_isinstance_unions.py
+26 8 def f(v):
+28 10 n += 1
+30 11 return v
+34 14 def g():
+45 16 isinstance(f([]), (int, str)),
+49 17 isinstance(f("a"), int | str),
+53 18 isinstance(f(1.5), (int, (str, float))),
+58 15 return (
+f 35 60 14 g
+63 34 def h(x):
+73 35 return [
+80 38 isinstance(x, list | dict),
+88 35 return [
+f 64 91 34 h
+94 46 def k(x):
+98 47 if isinstance(x, int | float):
+100 48 return x * 2
+104 49 if isinstance(x, str | None):
+106 50 return x or "none"
+115 51 return type(x).__name__
+f 95 118 46 k
+121 5 n = 0
+132 23 print(g())
+137 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
+161 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
+f 122 177 1 <module>
+181 5 n = 0

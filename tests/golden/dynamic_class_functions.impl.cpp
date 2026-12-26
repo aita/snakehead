@@ -76,7 +76,7 @@ SNK_SMALL Int A::p()
 // L31: def m(self):
 SNK_SMALL Any B::m()
 {
-    SNK_DEF("m", 31, Any);  SNK_ROOTS((Any) tmp_1, (Any) m_1, (Any) add_1);
+    SNK_DEF("m", 31, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) m_1, (Any) add_1);
 
     // L32: return "b", A.m(self), A.add(self, k=5)
     Any tmp_1 = py::box(str("b"));  SNK_KEEP(tmp_1); SNK_GC();

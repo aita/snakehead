@@ -165,7 +165,7 @@ SNK_SMALL Int Op::prop()
 // L70: def go(self) -> int:
 SNK_SMALL Int SubOp::go()
 {
-    SNK_DEF("go", 70, Int);  SNK_ROOTS((Int) go_1);
+    SNK_DEF("go", 70, Int);  SNK_ROOTS(this, (Int) go_1);
 
     // L71: return super().go()
     Int go_1 = Op::go();  SNK_KEEP(go_1); SNK_CHECK_GC(71);
@@ -247,7 +247,7 @@ SNK_SMALL void Base::init_(Int k)
 // L126: def __init__(self, k: int) -> None:
 SNK_SMALL void Derived::init_(Int k)
 {
-    SNK_DEF("__init__", 126, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 126, void);
 
     Base::init_(k);  SNK_CHECK_GC(127);
 }
@@ -267,7 +267,7 @@ SNK_SMALL void Below::init_(Int k)
 // L143: def __init__(self, k: int) -> None:
 SNK_SMALL void PostBelow::init_(Int k)
 {
-    SNK_DEF("__init__", 143, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 143, void);
 
     Post::init_(k);  SNK_GC();
 }

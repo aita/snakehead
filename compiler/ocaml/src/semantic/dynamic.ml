@@ -737,6 +737,62 @@ let enums (body : A.stmt list) =
         | _ -> [ s ]) body
   end
 
+(* A function that is an attribute of a class is its method:
+
+       class C:                                       class C:
+           __eq__ = lambda self, o: True     -->          def __eq__(self, o): return True
+           area = module_function                         def area(self, *a, **k): return module_function(self, *a, **k)
+
+   [body]: a module's top. Not a name the class binds more than once, nor a function that takes nothing by position. *)
+let function_attrs (body : A.stmt list) =
+  let functions = Hashtbl.create 16 in
+  let methods (c : A.classdef) =
+    let binds (b : A.stmt) = match b.s with
+      | A.Assign (ts, _) -> List.concat_map target_names ts
+      | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target_names t
+      | _ -> Option.to_list (Ast_walk.def_name b) in
+    let bound = List.concat_map binds c.cbody in
+    let once n = List.length (List.filter (( = ) n) bound) = 1 in
+    List.map (fun (b : A.stmt) ->
+        let def fname fargs value =
+          { b with s = A.FunctionDef { A.fname; fargs; body = [ { A.s = A.Return (Some value); sloc = b.sloc } ]; decorators = []; returns = None;
+                                       type_params = []; is_async = false } } in
+        match b.s with
+        | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Lambda (a, value); _ }) when once n && a.posonlyargs @ a.args <> [] -> def n a value
+        | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Name f; _ } as callee)) when once n && Hashtbl.mem functions f && not (List.mem f bound) ->
+          let (a : A.arguments) = Hashtbl.find functions f in
+          let mk d = A.mk d callee.loc in
+          let arg name = { A.name; annotation = None; aloc = callee.loc } in
+          let name (x : A.arg) = mk (A.Name x.name) in
+          let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+          if a.vararg = None && a.kwarg = None && a.kwonlyargs = [] && a.defaults = [] then
+            let ps = List.map (fun (x : A.arg) -> arg x.name) (a.posonlyargs @ a.args) in
+            def n { none with args = ps } (mk (A.Call (callee, List.map name ps, [])))
+          else
+            let self = arg "self" and rest = arg "args" and named = arg "kwargs" in
+            def n { none with args = [ self ]; vararg = Some rest; kwarg = Some named }
+              (mk (A.Call (callee, [ name self; mk (A.Starred (name rest)) ], [ { A.arg = None; value = name named; kloc = callee.loc } ])))
+        | _ -> b) c.cbody in
+  List.map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f when f.decorators = [] && f.fargs.posonlyargs @ f.fargs.args <> [] -> Hashtbl.replace functions f.fname f.fargs; s
+      | A.ClassDef c when not (is_enum c) -> { s with s = A.ClassDef { c with cbody = methods c } }
+      | _ -> s) body
+
+(* `max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement *)
+let own_built_ins (body : A.stmt list) =
+  let named = [ "abs"; "all"; "any"; "ascii"; "bin"; "bool"; "bytearray"; "bytes"; "callable"; "chr"; "dict"; "dir"; "divmod"; "enumerate"; "filter";
+                "float"; "format"; "frozenset"; "getattr"; "hasattr"; "hash"; "hex"; "id"; "input"; "int"; "isinstance"; "issubclass"; "iter"; "len";
+                "list"; "map"; "max"; "min"; "next"; "object"; "oct"; "open"; "ord"; "pow"; "print"; "range"; "repr"; "reversed"; "round"; "set";
+                "setattr"; "slice"; "sorted"; "str"; "sum"; "tuple"; "type"; "vars"; "zip" ] in
+  let own (s : A.stmt) = match s.s with
+    | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when n = m && List.mem n named -> Some n
+    | _ -> None in
+  if List.for_all (fun s -> own s = None) body then body
+  else
+    let assigned = Ast_walk.assigned_names (List.filter (fun s -> own s = None) body) in
+    let bound n = Hashtbl.mem assigned n || List.exists (fun s -> own s = None && Ast_walk.def_name s = Some n) body in
+    List.map (fun s -> match own s with Some n when not (bound n) -> { s with A.s = A.Pass } | _ -> s) body
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1020,7 +1076,7 @@ let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it 
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
 let from_name = "<yield from>"
-let iterator_name = "<iter>"
+let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
 let as_generator_name = "<as_generator>"
 
@@ -1082,7 +1138,7 @@ let built_in_values ~known (body : A.stmt list) =
 let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums body)) in
+  let body, built_in = built_in_values ~known (base_inits (enums (function_attrs (own_built_ins body)))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

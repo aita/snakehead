@@ -601,7 +601,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.iterator_name ->
     dyn "builtin:iter" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.delegates_name ->
-    dyn_to loc ~target:TInt (dyn "builtin:delegates" TAny loc [ check_expr fs a ])
+    dyn "builtin:delegates" TBool loc [ check_expr fs a ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.as_generator_name ->
     dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
@@ -4236,7 +4236,10 @@ and dyn_dict_items fs name loc (items : (A.expr option * A.expr) list) =
 (* A call of dynamic code with spread arguments: its positional arguments as a list and its
    keyword arguments as a dict, bound when it runs ("callmethod:m/*", "call:/*") *)
 and dyn_spread_call fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
-  let pos () = dyn_items fs "list" loc args in
+  let pos () = match args with
+    (* (f( *xs, k=v): xs as it is, whose items the call takes once the keywords' values are computed) *)
+    | [ { desc = A.Starred x; _ } ] when kws <> [] && (check_any fs x).ty = TAny -> as_bound (check_any fs x)
+    | _ -> dyn_items fs "list" loc args in
   let named () = dyn_dict_items fs "kwargs" loc (List.map (fun (k : A.keyword) ->
       (Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.kloc) k.arg, k.value)) kws) in
   match f.desc with
@@ -6250,12 +6253,19 @@ and sum_by_adding fs loc (x : expr) (start : expr option) =
 and builtin_isinstance fs loc args kws =
   match (args, kws) with
   (* isinstance(x, A | B) *)
-  | [ a; ({ desc = A.BinOp (_, A.BitOr, _); _ } as t) ], [] when not (dynamic_now ()) ->
+  | [ a; ({ desc = A.BinOp (_, A.BitOr, _); _ } as t) ], [] ->
     let rec leaves (t : A.expr) = match t.desc with A.BinOp (l, A.BitOr, r) -> leaves l @ leaves r | _ -> [ t ] in
     builtin_isinstance fs loc [ a; { t with desc = A.Tuple (leaves t) } ] kws
   (* None in such a union, and types.NoneType *)
   | [ a; t ], [] when (match t.desc with A.Constant A.None_ -> true | A.Name "NoneType" -> global_of fs "NoneType" = Some (GTyping "NoneType") | _ -> false) ->
     check_expr fs (A.mk (A.Compare (a, [ A.Is ], [ A.mk (A.Constant A.None_) t.loc ])) loc)
+  (* (dynamic code's x may be any expression: into a local first) *)
+  | [ a; ({ desc = A.Tuple (_ :: _); _ } as t) ], []
+    when dynamic_now () && walrus_name a == a && (match (whole (check_expr fs a)).e with
+        | Local _ | Const _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
+    bind_first ~always:true fs "asked" a.loc (check_expr fs a) (function
+        | { e = Local v; _ } -> builtin_isinstance fs loc [ a_name v.vname a.loc; t ] kws
+        | _ -> assert false)
   | [ a; { desc = A.Tuple types; loc = tloc } ], [] ->
     (* isinstance(x, (A, B)): one test per type, on x read once each *)
     let x = check_expr fs a in
@@ -12349,20 +12359,32 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
   (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
   let known what target (x : expr) =
     if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
-  let x = known "to_raise" (TClass (base_exception fs.menv)) (made e) in
+  let raised x = known "to_raise" (TClass (base_exception fs.menv)) x in
+  let class_named (e : A.expr) = match e.desc with
+    | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GClass _) -> true | _ -> false)
+    | _ -> false in
   (* raise X from Y: X, then Y, evaluated; Y (an exception or None) becomes X's __cause__ and
      __suppress_context__ is set (snakehead::with_cause gives X back) *)
   let x = match cause with
-    | None -> x
+    | None -> raised (made e)
     | Some ce ->
-      let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) (made ce) in
-      (match y.ty with
-       | TNone -> ()
-       | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
-       | t -> error ce.loc "exception causes must derive from BaseException (not %s)" (ty_name t));
-      (* it gives X back: every argument escapes *)
-      call_rt (runtime ~allocates:nothing ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_cause"))
-        x.ty loc [ x; y ] in
+      let with_cause (x : expr) y0 =
+        let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) y0 in
+        (match y.ty with
+         | TNone -> ()
+         | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
+         | t -> error ce.loc "exception causes must derive from BaseException (not %s)" (ty_name t));
+        (* it gives X back: every argument escapes *)
+        call_rt (runtime ~allocates:nothing ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_cause"))
+          x.ty loc [ x; y ] in
+      (* a class is called, and an Any looked at, once both are evaluated: X first, then Y *)
+      let held name (e : A.expr) k =
+        if class_named e then k (fun () -> made e) else bind_first ~always:true fs name e.loc (made e) (fun v -> k (fun () -> v)) in
+      if ce.desc = A.Constant A.None_ then with_cause (raised (made e)) (made ce)
+      else if class_named e || (dynamic_now () && (made e).ty = TAny) then
+        held "raised" e (fun x -> held "cause" ce (fun y ->
+            with_cause (raised (x ())) (y ())))
+      else with_cause (raised (made e)) (made ce) in
   match x.ty with
   | TClass c when subclass c (base_exception fs.menv) ->
     (* SystemExit ends the program with its code, KeyboardInterrupt as interrupted (the runtime's
@@ -13605,32 +13627,22 @@ and nested_generator fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
-(* `yield from g` of a value of dynamic code, any iterable. An iterator that takes what is sent or thrown is given it: a
-   generator of dynamic code runs inside this one, as a typed one does, another goes through one that does it as PEP 380 writes it
-   out ([delegate], _dyn_builtins.delegate_); the rest are walked. [target]: the name its result is for. *)
+(* `yield from g` of a value of dynamic code, any iterable: a generator of dynamic code runs inside this one, as a typed one
+   does; another iterator through one that walks it, or does what PEP 380 writes out ([delegate], _dyn_builtins.delegate_).
+   [target]: the name its result is for. The hidden name is one for all of the function's. *)
 and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
-  let hid what = Printf.sprintf "_dyn_from_%s_%d_%d" what loc.line loc.col in
-  let name n = a_name (hid n) loc in
   let e d = A.mk d loc and st s = { A.s; sloc = loc } in
-  let none = e (A.Constant A.None_) in
-  let set n v = st (A.Assign ([ name n ], v)) in
-  let let_ n v = st (A.AnnAssign (name n, a_name "Any" loc, Some v, true)) in
-  let has k = a_cmp (name "kind") A.Eq (a_int k loc) loc in
-  let asks = e (A.Compare (name "sent", [ A.IsNot ], [ none ])) in
-  let send = st (A.Expr (e (A.Call (e (A.Attribute (name "it", "send")), [ name "sent" ], [])))) in   (* (CPython's AttributeError) *)
-  let result = match target with
-    | Some (l, n, _) -> [ { A.s = A.Assign ([ A.mk (A.Name n) l ], name "result"); sloc = loc } ]
-    | None -> [] in
-  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ name "it" ] loc)) in
-  List.concat_map (check_stmt fs)
-    ((if target = None then [] else [ let_ "result" none ])
-     @ [ let_ "it" (a_call Dynamic.iterator_name [ g ] loc);
-       a_assign (hid "kind") (a_call Dynamic.delegates_name [ name "it" ] loc) loc;
-       a_if (has 1) [ set "it" (e (A.Call (delegate, [ name "it" ], []))) ] [] loc;
-       a_if (has 0)
-         [ st (A.For (name "value", name "it", [ st (A.Assign ([ name "sent" ], e (A.Yield (Some (name "value"))))); a_if asks [ send ] [] loc ], [])) ]
-         [ (match target with None -> st (A.Expr inner) | Some _ -> set "result" inner) ] loc ]
-     @ result)
+  let it = Hidden.h "from_it" in
+  let given = e (A.Call (a_name Dynamic.iterator_name loc, [ g ], [])) in
+  let set v = if lookup_local fs it <> None then a_assign it v loc else st (A.AnnAssign (a_name it loc, a_name "Any" loc, Some v, true)) in
+  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ a_name it loc ] loc)) in
+  let first = check_stmt fs (set given) in
+  let other = e (A.UnaryOp (A.Not, a_call Dynamic.delegates_name [ a_name it loc ] loc)) in
+  first
+  @ check_stmt fs (a_if other [ set (e (A.Call (delegate, [ a_name it loc ], []))) ] [] loc)
+  @ check_stmt fs (match target with
+      | Some (l, n, _) -> { A.s = A.Assign ([ A.mk (A.Name n) l ], inner); sloc = loc }
+      | None -> st (A.Expr inner))
 
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),

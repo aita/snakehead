@@ -75,7 +75,7 @@ SNK_SMALL bool F::exit_(const py::Descriptor* a, BaseException* b, py::Traceback
 {
     SNK_DEF("__exit__", 37, bool);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     C::exit_(nullptr, nullptr, nullptr);  SNK_CHECK_GC(43);
     py::print("F", a == none, c == none);  SNK_GC();
     // L45: return super().__exit__(a, b, c)
@@ -92,14 +92,17 @@ bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceba
     Any a = py::box(a_given);
     Any b = py::box(static_cast<const Object*>(b_given));
     Any c = py::box(static_cast<const Object*>(c_given));
-            SNK_ROOTS(b, (py::stack<A>) a_obj, (ValueError*) print_arg1,
+            SNK_ROOTS(this, b, (py::stack<A>) a_obj, (ValueError*) print_arg1, (str) print_text1,
                     (py::shadow::ErasedWide) held);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     if (py::any_is_object<ValueError>(b)) {
         // L51: print("D", b)
         ValueError* print_arg1 = py::unbox_object<ValueError>(b, nullptr);
                 SNK_KEEP(print_arg1); SNK_CHECK_GC(51);
-        py::print("D", py::text_of_exception(print_arg1));  SNK_DROP(print_arg1); SNK_CHECK_GC(51);
+        py::print_with(" ", " ", "D");  SNK_GC();
+        str print_text1 = py::exception_str(print_arg1);
+                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(51);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(51);
         A::exit_(a_given, b_given, c_given);  SNK_CHECK(52);
     }
             SNK_DROP(b); SNK_GC();
@@ -146,7 +149,7 @@ bool Typed::exit_(BaseException* b)
 // L86: def close(self) -> None:
 SNK_SMALL void Closing::close()
 {
-    SNK_DEF("close", 86, void);  SNK_ROOTS((ValueError*) b);
+    SNK_DEF("close", 86, void);  SNK_ROOTS(this, (ValueError*) b);
 
     Typed::exit_(nullptr);  SNK_CHECK_GC(87);
     // L88: super().__exit__(ValueError, ValueError(5), made("tb"))
@@ -158,7 +161,7 @@ SNK_SMALL void Closing::close()
 // L92: def close(self) -> bool:
 bool ClosingObjects::close()
 {
-    SNK_DEF("close", 92, bool);
+    SNK_DEF("close", 92, bool);  SNK_ROOTS(this);
 
     A::exit_(none, none, none);  SNK_CHECK_GC(93);
     // L94: return super().__exit__(KeyError, KeyError(6), None)
@@ -179,7 +182,7 @@ SNK_SMALL py::Traceback* made(str text)
 // L97: def f(m: A, e: Exception | None) -> None:
 void f(A* m, Exception* e)
 {
-    SNK_DEF("f", 97, void);  SNK_ROOTS(m, e);
+    SNK_DEF("f", 97, void);  SNK_ROOTS(m, e, (str) print_text1);
 
     SNK_TRY {
         SNK_WITH(m, 99, void) {
@@ -189,14 +192,17 @@ void f(A* m, Exception* e)
             }
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(Exception, x) {
-        py::print("out", py::text_of_exception(x));  SNK_CHECK_GC(103);
+        // L103: print("out", x)
+        py::print_with(" ", " ", "out");  SNK_GC();
+        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(103);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(103);
     } SNK_END_TRY
 }
 
 // L106: def g(m: C) -> None:
 void g(C* m)
 {
-    SNK_DEF("g", 106, void);  SNK_ROOTS(m);
+    SNK_DEF("g", 106, void);  SNK_ROOTS(m, (str) print_text1);
 
     SNK_TRY {
         SNK_WITH(m, 108, void) {
@@ -204,7 +210,10 @@ void g(C* m)
             SNK_RAISE(py::exception_with<ValueError>(py::box(Int(3))), 109);
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(ValueError, x) {
-        py::print("out", py::text_of_exception(x));  SNK_CHECK_GC(111);
+        // L111: print("out", x)
+        py::print_with(" ", " ", "out");  SNK_GC();
+        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(111);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(111);
     } SNK_END_TRY
 }
 

@@ -72,6 +72,8 @@ std::int64_t len_of(const Any& a)
 {
     if (int_val(a) < Int(0))
         return raise_kind(FaultKind::ValueError, "__len__() should return >= 0"), 0;
+    if (int_val(a) > INT64_MAX)
+        return raise_kind(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer"), 0;
     return int_of(a);
 }
 double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : snakehead::to_float(int_val(a)); }
@@ -277,7 +279,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
 
 bool compare(Op op, const Any& a, const Any& b, bool& out)
 {
-    if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && (op == Op::Eq || op == Op::Ne)) {
+    // (an object beside a type may have an __eq__)
+    if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && a.object() == nullptr && b.object() == nullptr && (op == Op::Eq || op == Op::Ne)) {
         // type objects: the same class (a class has no metaclass here: == is `is`)
         const bool same = a.kind() == b.kind() && a.type_value() == b.type_value();
         out = (op == Op::Eq) == same;
@@ -1636,7 +1639,6 @@ dict<str, Any> sdict_of(const Any& a)
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
 DynIterator* dyn_iter(const Any& a) { return static_cast<DynIterator*>(a.object()); }
-bool full_generator(const Any& a) { return a.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(dyn_iter(a))->full; }
 FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 // The object that `is` compares: v's own, a function's closure
 // (of a typed field's list, the list it was read from)
@@ -4432,12 +4434,17 @@ const Any* items_of(const list<Any>& l) { return static_cast<ListObject<Any>*>(l
 
 bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
 
+Any spread_display(std::string_view name, const Any* x, std::size_t n);
+
 // the arguments of a spread call, positional then by keyword, into all; its Spec
 Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
 {
     Spec s;
     s.name = spec.substr(0, spec.size() - 2);
-    for (const Any& a : list_of(x[0]))
+    const Any given = x[0].type() == list_desc() ? x[0] : spread_display("list*1", x, 1);   // (f(*xs, k=v)'s xs, any iterable)
+    if (raised())
+        return {};
+    for (const Any& a : list_of(given))
         all.append(a);
     s.npos = static_cast<std::size_t>(all.size().value());
     if (raised())
@@ -5365,7 +5372,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
     if (is_range(self) && (name == "index" || name == "count") && !is_num(args[0])) {   // (by ==, one after another)
         const Any items = list_any(values_of(self));
         if (name == "index" && !contains_any(items, args[0]) && !raised())
-            return raise_kind(FaultKind::ValueError, "range.index(x): x not in range"), Any();
+            return raise_kind(FaultKind::ValueError, "sequence.index(x): x not in sequence"), Any();
         return raised() ? Any() : list_method(items, name, args, 1);
     }
     if (is_range(self) && (name == "index" || name == "count")) {
@@ -5375,7 +5382,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if (name == "count")
             return Any::of_int(in ? 1 : 0);
         if (!in)
-            return raise_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not in range"; }), Any();
+            return raise_kind(FaultKind::ValueError, args[0].kind() == Kind::Float ? "sequence.index(x): x not in sequence" : "range.index(x): x not in range"), Any();
         const RangeObj* r = range_obj(self);
         return Any::of_int((float_or_int(args[0]) - r->start) / r->step);
     }
@@ -6329,21 +6336,9 @@ bool is_namedtuple_method(std::string_view name)
     return name == "_replace" || name == "_asdict" || name == "index" || name == "count";
 }
 
-Int delegates(const Any& it)
-{
-    if (full_generator(it))
-        return 2;
-    return (is_iter(it) && std::string_view(it.type()->name) == "generator") || has_table(it) ? 1 : 0;
-}
+void no_generator(const Any& a) { return type_error(std::string("expected a generator, got ") + type_name(a)); }
 
 Any iterator_of(const Any& v) { return make_iter(v, false); }
-
-Generator<Any, Any, Any>* to_generator(const Any& a)
-{
-    if (!full_generator(a))
-        return type_error(std::string("expected a generator, got ") + type_name(a)), nullptr;
-    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(dyn_iter(a))->it);
-}
 
 bool has_builtin_method(std::string_view type, std::string_view name)
 {

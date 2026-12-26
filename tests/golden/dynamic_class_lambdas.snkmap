@@ -1,0 +1,212 @@
+snakehead-sourcemap 1
+file dynamic_class_lambdas.cppm dynamic_class_lambdas.py
+32 6 class L:
+76 41 class R:
+88 49 class Q:
+136 91 class P:
+151 99 class S(P):
+162 107 class T(P):
+176 112 class U(T):
+187 117 class V(P):
+g 245
+246 117 class V(P):
+g 248
+249 117 class V(P):
+g 251
+252 117 class V(P):
+g 254
+255 117 class V(P):
+g 257
+258 117 class V(P):
+g 260
+261 117 class V(P):
+g 263
+264 117 class V(P):
+g 266
+267 117 class V(P):
+g 269
+270 117 class V(P):
+g 272
+273 117 class V(P):
+g 275
+276 117 class V(P):
+g 289
+290 117 class V(P):
+g 307
+308 117 class V(P):
+g 310
+311 117 class V(P):
+g 313
+314 117 class V(P):
+g 317
+318 117 class V(P):
+g 320
+321 117 class V(P):
+g 323
+324 117 class V(P):
+g 326
+327 117 class V(P):
+g 329
+330 117 class V(P):
+g 332
+333 117 class V(P):
+g 335
+336 117 class V(P):
+g 338
+339 117 class V(P):
+g 341
+342 117 class V(P):
+g 344
+345 117 class V(P):
+g 358
+359 117 class V(P):
+g 361
+362 117 class V(P):
+g 375
+376 117 class V(P):
+g 389
+390 117 class V(P):
+g 392
+393 117 class V(P):
+g 406
+407 117 class V(P):
+file dynamic_class_lambdas.impl.cpp dynamic_class_lambdas.py
+28 7 __eq__ = lambda self, o: True
+34 8 __len__ = lambda self: 3
+40 9 __str__ = lambda self: "L!"
+46 10 __add__ = lambda self, o: ("add", o)
+52 11 __getitem__ = lambda self, i: i * 2
+f 53 59 11 __getitem__
+62 12 __contains__ = lambda self, x: x == 5
+f 63 69 12 __contains__
+72 13 __call__ = lambda self, x: x + 1
+f 73 79 13 __call__
+82 14 __bool__ = lambda self: False
+88 15 __lt__ = lambda self, o: True
+94 16 __iter__ = lambda self: iter([1, 2])
+f 95 102 16 __iter__
+105 17 __hash__ = lambda self: 7
+111 45 def __contains__(self, o):
+113 46 return True
+117 50 __radd__ = lambda self, o: "ql"
+123 51 __repr__ = lambda self: "Q!"
+129 52 __format__ = lambda self, spec: "F" + spec
+136 53 __iadd__ = lambda self, o: "i"
+142 54 __setitem__ = lambda self, k, v: print("set", k, v)
+f 143 148 54 __setitem__
+151 55 __delitem__ = lambda self, k: print("del", k)
+f 152 157 55 __delitem__
+160 56 __int__ = lambda self: 9
+166 57 __float__ = lambda self: 1.5
+172 58 __index__ = lambda self: 2
+178 59 __neg__ = lambda self: "neg"
+184 60 __abs__ = lambda self: "abs"
+190 61 __enter__ = lambda self: "in"
+196 62 __reversed__ = lambda self: iter("rev")
+f 197 203 62 __reversed__
+206 92 def x(self, a):
+208 93 return a
+212 95 def y(self):
+214 96 return "Py"
+218 100 x = lambda self, q: q * 2
+f 219 225 100 x
+228 108 x = other
+f 229 236 108 x
+239 109 y = lambda self: "Ty"
+245 113 def x(self, a):
+249 114 return "U", a
+f 246 250 113 x
+253 20 def f(o):
+274 22 o == 1,
+275 21 return (
+276 22 o == 1,
+277 23 o != 1,
+278 21 return (
+279 23 o != 1,
+280 24 len(o),
+281 21 return (
+282 24 len(o),
+283 25 str(o),
+285 21 return (
+286 25 str(o),
+287 26 o + 2,
+288 27 o[4],
+289 28 5 in o,
+291 21 return (
+292 28 5 in o,
+293 29 o(1),
+294 30 bool(o),
+295 21 return (
+296 30 bool(o),
+297 31 o < 3,
+298 21 return (
+299 31 o < 3,
+300 32 list(o),
+301 33 hash(o),
+303 21 return (
+305 26 o + 2,
+306 27 o[4],
+307 29 o(1),
+308 32 list(o),
+309 33 hash(o),
+f 254 310 20 f
+313 65 def g(q):
+321 66 q[1] = 2
+322 67 del q[3]
+337 69 1 + q,
+338 70 repr(q),
+340 68 r = [
+341 70 repr(q),
+342 71 f"{q}",
+344 68 r = [
+345 71 f"{q}",
+346 72 f"{q:x}",
+348 68 r = [
+349 72 f"{q:x}",
+350 73 int(q),
+351 68 r = [
+352 73 int(q),
+353 74 float(q),
+354 68 r = [
+355 74 float(q),
+356 75 [5, 6, 7][q],
+370 68 r = [
+371 75 [5, 6, 7][q],
+372 76 -q,
+373 77 abs(q),
+374 78 list(reversed(q)),
+378 68 r = [
+379 80 str(q),
+381 68 r = [
+382 80 str(q),
+383 68 r = [
+384 69 1 + q,
+385 76 -q,
+386 77 abs(q),
+387 78 list(reversed(q)),
+390 82 q += 1
+391 83 r.append(q)
+392 84 return r
+f 314 393 65 g
+396 103 def other(self, a):
+400 104 return "other", a
+f 397 401 103 other
+404 125 def k(o):
+412 126 return o.x(3), hasattr(o, "x"), callable(o.x)
+f 405 420 125 k
+423 0 
+434 37 for o in [L()]:
+448 38 print(f(o))
+453 87 for q in [Q()]:
+462 88 print(g(q))
+468 118 x = None
+470 121 for s in [S(), P(), T(), U()]:
+480 122 print(s.x(1), s.y())
+489 129 print(k(S()), k(T()))
+492 130 try:
+493 131 k(V())
+l 493 494
+496 133 print(e)
+l 495 498
+f 424 499 1 <module>
+503 0 

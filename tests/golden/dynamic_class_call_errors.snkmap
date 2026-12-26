@@ -45,10 +45,10 @@ f 108 113 58 __init__
 151 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
 167 71 try:
 169 72 c(*args, **kw)
-176 73 print(c.__name__, args, kw, "ok")
-l 168 180
-182 75 print(c.__name__, args, kw, e)
-l 181 187
+174 73 print(c.__name__, args, kw, "ok")
+l 168 176
+178 75 print(c.__name__, args, kw, e)
+l 177 187
 f 117 194 67 main
 197 0 
 204 25 z = 1

@@ -2,30 +2,37 @@ snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 124 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 142 given = yield value
-59 125 """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
-69 126 given = None
-70 127 thrown = None
-71 128 while True:
-72 129 try:
-73 130 if thrown is not None:
-74 131 if not hasattr(it, "throw"):
-86 132 raise thrown
-96 133 value = it.throw(thrown)
-103 134 elif given is None:
-104 135 value = next(it)
-112 137 value = it.send(given)
-l 73 120
-122 139 return stop.value
-l 121 124
-125 129 try:
-129 140 thrown = None
-132 141 try:
-141 144 if hasattr(it, "close"):
-145 145 it.close()
-148 146 raise
-152 141 try:
-156 148 thrown = e
+34 127 for value in it:
+36 128 given = yield value
+45 129 if given is not None:
+46 130 it.send(given)  # (CPython's AttributeError)
+68 148 given = yield value
+93 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+110 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+122 127 for value in it:
+131 131 return None
+135 132 given = None
+136 133 thrown = None
+137 134 while True:
+138 135 try:
+139 136 if thrown is not None:
+140 137 if not hasattr(it, "throw"):
+152 138 raise thrown
+163 139 value = it.throw(thrown)
+170 140 elif given is None:
+171 141 value = next(it)
+179 143 value = it.send(given)
+l 139 187
+189 145 return stop.value
+l 188 191
+192 135 try:
+196 146 thrown = None
+199 147 try:
+208 150 if hasattr(it, "close"):
+212 151 it.close()
+215 152 raise
+219 147 try:
+223 154 thrown = e
 file graphlib.cppm ../../stdlib/graphlib.py
 45 25 class _NodeInfo:
 73 40 class CycleError(ValueError):

@@ -61,7 +61,7 @@ SNK_SMALL str S::repr_()
 {
     SNK_DEF("__repr__", 16, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) _repr_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) _repr_1);
     // L17: return "S" + super().__repr__()
     str _repr_1 = R::repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(17);
     return "S" + _repr_1;

@@ -1,0 +1,37 @@
+L.__eq__: noraise; noalloc
+L.__len__: noraise; noalloc
+L.__str__: noraise; noalloc
+L.__add__: noraise; noalloc
+L.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
+L.__contains__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+L.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
+L.__bool__: noraise; noalloc
+L.__lt__: noraise; noalloc
+L.__iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 allocates a list
+L.__hash__: noraise; noalloc
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 runs a dynamic operation, which may do anything
+R.__contains__: noraise; noalloc
+Q.__radd__: noraise; noalloc
+Q.__repr__: noraise; noalloc
+Q.__format__: noraise; may allocate: line 52 allocates a str
+Q.__iadd__: noraise; noalloc
+Q.__setitem__: noraise; may allocate: line 54 makes the text it prints, which allocates
+Q.__delitem__: noraise; may allocate: line 55 makes the text it prints, which allocates
+Q.__int__: noraise; noalloc
+Q.__float__: noraise; noalloc
+Q.__index__: noraise; noalloc
+Q.__neg__: noraise; noalloc
+Q.__abs__: noraise; noalloc
+Q.__enter__: noraise; noalloc
+Q.__reversed__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 runs a dynamic operation, which may do anything
+g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 66 runs a dynamic operation, which may do anything
+P.x: noraise; noalloc
+P.y: noraise; noalloc
+S.x: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
+other: noraise; may allocate: line 104 makes an object of what it stores as Any, which allocates
+T.x: noraise; may allocate: line 108 calls other, which makes an object of what it stores as Any, which allocates (line 104)
+T.y: noraise; noalloc
+U.x: noraise; may allocate: line 114 makes an object of what it stores as Any, which allocates
+k: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 37 allocates a L object (it escapes: stored in a literal at line 37)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which allocates a L object (it escapes: stored in a literal at line 37) (line 37)

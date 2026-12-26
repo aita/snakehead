@@ -175,6 +175,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
+  after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
+  CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
