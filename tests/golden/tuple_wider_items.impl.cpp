@@ -501,8 +501,8 @@ void Dog::trace_fields(py::Tracer& t) const
 const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
         0, &Dog::descriptor};
 const py::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
-        py::type_id("__main__", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>, 1,
-        py::ancestors<Animal>};
+        py::type_id("__main__", "Dog"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dog>, 1, py::ancestors<Animal>};
 
 void Record::trace_fields(py::Tracer& t) const
 {
@@ -510,7 +510,10 @@ void Record::trace_fields(py::Tracer& t) const
     py::trace(t, this->note);
 }
 
-SNK_CLASS_TABLES(Record, "Record", "__main__");
+const py::GcType Record::gc_type{sizeof(Record), &py::trace_object<Record>, nullptr, false, 0,
+        &Record::descriptor};
+const py::Descriptor Record::descriptor{"Record", nullptr, &Record::gc_type, "__main__",
+        py::type_id("__main__", "Record"), py::Kind::Class, 0, py::object_offset_of<Record>};
 
 void keys::trace_fields(py::Tracer& t) const
 {

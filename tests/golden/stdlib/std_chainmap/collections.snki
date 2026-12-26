@@ -55,4 +55,4 @@ class ChainMap: heap
   def __eq__(other: ChainMap[K, V]) -> bool: may raise ValueError, KeyError, IndexError; may allocate
   def __or__(value: dict[K, V]) -> ChainMap[K, V]: may raise IndexError; may allocate; escapes value
   def __ior__(value: dict[K, V]) -> ChainMap[K, V]: may raise IndexError; may allocate; escapes self, value
-cpp-interface f17bc2f9297072dc9920dd6ba35153e5
+cpp-interface 37e510c069b7d9a2ca984bf3565193fc

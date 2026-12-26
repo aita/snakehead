@@ -1563,9 +1563,8 @@ bool Pattern::eq_(Any other)
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(347);
         Any pattern_2 = tmp_7->pattern();  SNK_KEEP(pattern_2); SNK_CHECK(347);
         Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {pattern_2});
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(347);
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_6, tmp_8}));
-                SNK_DROP(pattern_1, pattern_2, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(347);
+                SNK_KEEP(tmp_8); SNK_DROP(pattern_1, pattern_2, tmp_7); SNK_CHECK_GC(347);
+        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6, tmp_8); SNK_CHECK_GC(347);
         and_1 = tmp_9;
     }
             SNK_DROP(flags_1, flags_2, tmp_2, tmp_4);
@@ -1916,7 +1915,8 @@ void Match::trace_fields(py::Tracer& t) const
 const py::GcType Match::gc_type{sizeof(Match), &py::trace_object<Match>, nullptr, false, 0,
         &Match::descriptor};
 const py::Descriptor Match::descriptor{"re.Match", nullptr, &Match::gc_type, "re",
-        py::type_id("re", "Match"), py::Kind::Class, 0, py::object_offset_of<Match>};
+        py::type_id("re", "Match"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Match>};
 
 void Pattern::trace_fields(py::Tracer& t) const
 {

@@ -294,19 +294,22 @@ void Lists::trace_fields(py::Tracer&) const {}
 
 const py::GcType Lists::gc_type{sizeof(Lists), nullptr, nullptr, false, 0, &Lists::descriptor};
 const py::Descriptor Lists::descriptor{"Lists", nullptr, &Lists::gc_type, "__main__",
-        py::type_id("__main__", "Lists"), py::Kind::Class, 0, py::object_offset_of<Lists>};
+        py::type_id("__main__", "Lists"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lists>};
 
 void Colors::trace_fields(py::Tracer&) const {}
 
 const py::GcType Colors::gc_type{sizeof(Colors), nullptr, nullptr, false, 0, &Colors::descriptor};
 const py::Descriptor Colors::descriptor{"Colors", nullptr, &Colors::gc_type, "__main__",
-        py::type_id("__main__", "Colors"), py::Kind::Class, 0, py::object_offset_of<Colors>};
+        py::type_id("__main__", "Colors"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Colors>};
 
 void Deep::trace_fields(py::Tracer&) const {}
 
 const py::GcType Deep::gc_type{sizeof(Deep), nullptr, nullptr, false, 0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {

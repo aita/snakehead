@@ -59,20 +59,16 @@ Any Steps::by_name(Int k, Any o)
 }
 
 // L40: def by_place(self, k, o=None):
-Any Steps::by_place(Any k, Any o)
+Any Steps::by_place(Int k, Any o)
 {
     SNK_DEF_RECURSIVE("by_place", 40, Any);
-    SNK_ROOTS(this, k, o, (Any) value_1, (Any) tmp_2, (Any) by_place_1);
 
     // L41: return (k, o) if k > 5 else self.by_place(k + 1)
-    bool tmp_1 = py::dyn::gt(k, py::box(Int(5)));  SNK_CHECK_GC(41);
-    Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
-        value_1 = py::box(std::pair<Any, Any>{k, o});  SNK_KEEP(value_1); SNK_GC();
+    Any value_1;  SNK_ROOTS(this, k, o, value_1, (Any) by_place_1);
+    if (k > 5) {
+        value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Any tmp_2 = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-        Any by_place_1 = by_place(tmp_2, Any());
-                SNK_KEEP(by_place_1); SNK_DROP(tmp_2); SNK_CHECK_GC(41);
+        Any by_place_1 = by_place(k + 1, Any());  SNK_KEEP(by_place_1); SNK_CHECK_GC(41);
         value_1 = by_place_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -134,7 +130,7 @@ Any swapped(Any x, Any a, Any b)
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(16);
     if (!tmp_1) {
         // L17: return a is b
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, b}));  SNK_CHECK_GC(17);
+        bool tmp_2 = py::dyn::is_same(a, b);  SNK_CHECK_GC(17);
         return py::box(tmp_2);
     }
     // L18: return swapped(x - 1, b, a)
@@ -176,8 +172,8 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) held44,
-            (Any) held44_2);
+    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) by_name_1,
+            (Any) by_place_1);
 
     py::stack<Steps> steps_obj;  SNK_KEEP(steps_obj);
     py::stack<Steps> steps_obj_1;  SNK_KEEP(steps_obj_1);
@@ -189,12 +185,10 @@ void snk_h_top()
     recursion_defaults::main();  SNK_CHECK(30);
 
     // L44: print(Steps().by_name(1), Steps().by_place(1))
-    Any held44 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(held44); SNK_CHECK_GC(44);
-
-    Any held44_2 = steps_obj_1.make()->by_place(py::box(Int(1)), Any());
-            SNK_KEEP(held44_2); SNK_CHECK_GC(44);
-
-    py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
+    Any by_name_1 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(44);
+    Any by_place_1 = steps_obj_1.make()->by_place(1, Any());
+            SNK_KEEP(by_place_1); SNK_CHECK_GC(44);
+    py::print(by_name_1, by_place_1);  SNK_DROP(by_name_1, by_place_1); SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (recursion_defaults.py's top): it runs once, at the first import of

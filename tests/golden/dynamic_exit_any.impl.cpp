@@ -111,8 +111,7 @@ void go(Any m)
         SNK_TRY {
             x = _dyn_with_got_32_9;  SNK_KEEP(x);
             // L33: print(x is m)
-            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, m}));
-                    SNK_CHECK_GC(33);
+            bool tmp_1 = py::dyn::is_same(x, m);  SNK_CHECK_GC(33);
             py::print(tmp_1);  SNK_GC();
             // L34: raise ValueError(1)
             SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);

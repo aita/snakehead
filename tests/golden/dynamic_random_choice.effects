@@ -81,7 +81,7 @@ sample: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 choices: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 runs a dynamic operation, which may do anything
 $init: may raise ValueError, IndexError; may allocate: line 12 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
 [dynamic_random_choice.py]
-go: may raise IndexError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 calls Random.__init__, which allocates a list (line 107)
+go: may raise IndexError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 7 calls Random.__init__, which allocates a list (line 107)
 Tens.__len__: noraise; noalloc
 Tens.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
 show: may raise AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 calls seed, which calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 614)

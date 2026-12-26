@@ -58,7 +58,8 @@ void go(Any p)
     static constinit const py::dyn::Site site_open_5{"open"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
-            SNK_ROOTS(p, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) f, (Any) tmp_1,
+    Any f = py::dyn::unbound();
+            SNK_ROOTS(p, f, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) tmp_1,
                     (Any) tmp_2, (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9,
                     (list<Any>) comp, (Any) line_2, (Iterator<Any>*) tmp_4,
                     (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_6, (Any) line,
@@ -71,7 +72,6 @@ void go(Any p)
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
             SNK_KEEP(_dyn_with_got_8_9); SNK_CHECK(8);
     bool _dyn_with_left_8_9 = false;
-    Any f;  SNK_KEEP(f);
     SNK_TRY {
         SNK_TRY {
             f = _dyn_with_got_8_9;  SNK_KEEP(f);

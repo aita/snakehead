@@ -3637,61 +3637,61 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1546 345 if self is other:
 1549 346 return True
 1553 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1584 349 def __hash__(self):
-1590 350 return hash((self.flags, self.pattern))
-1599 352 def __repr__(self):
-1605 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1633 18 def _no_text(string, of_str):
-1637 20 if isinstance(string, str):
-1638 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1643 22 if of_str and isinstance(string, (bytes, bytearray)):
-1656 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1661 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1668 27 def _str(string) -> str:
-1672 28 if isinstance(string, str):
-1674 29 return string
-1678 30 raise _no_text(string, True)
-1686 33 def _bytes(string) -> bytes:
-1692 34 if isinstance(string, bytes):
-1697 35 return string
-1702 36 if isinstance(string, bytearray):
-1707 37 return bytes(string)
-1712 38 raise _no_text(string, False)
-1722 41 def _group(group):
-1726 43 if isinstance(group, (int, str)):
-1727 44 return group
-1730 45 raise IndexError("no such group")
-1738 360 def compile(pattern, flags: int = 0):
-1744 361 "Compile a regular expression pattern, returning a Pattern object."
-1749 362 if isinstance(pattern, Pattern):
-1750 363 if flags:
-1752 364 raise ValueError("cannot process flags argument with a compiled pattern")
-1755 365 return pattern
-1759 366 if not isinstance(pattern, (str, bytes)):
-1768 367 raise TypeError("first argument must be string or compiled pattern")
-1771 368 bits = flags
-1773 369 key = (type(pattern), pattern, bits)
-1776 370 p = _known.get(key)
-1777 371 if p is None:
-1780 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1804 373 if len(_known) >= _MAXCACHE:
-1807 374 _known.clear()
-1811 375 if not bits & 128:   # (DEBUG)
-1814 376 _known[key] = p
-1817 377 return p
-1825 442 def finditer(pattern, string, flags: int = 0):
-1832 447 return compile(pattern, flags).finditer(string)
-1838 12 import re
-1843 0 
-1854 15 _END = 9223372036854775807
-1857 267 def match(self, string, pos=0, endpos=_END):
-1859 273 def fullmatch(self, string, pos=0, endpos=_END):
-1861 279 def search(self, string, pos=0, endpos=_END):
-1863 287 def finditer(self, string, pos=0, endpos=_END):
-1865 295 def findall(self, string, pos=0, endpos=_END):
-1867 356 _MAXCACHE = 512
-1869 357 _known = {}
-1875 12 import re
+1583 349 def __hash__(self):
+1589 350 return hash((self.flags, self.pattern))
+1598 352 def __repr__(self):
+1604 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1632 18 def _no_text(string, of_str):
+1636 20 if isinstance(string, str):
+1637 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1642 22 if of_str and isinstance(string, (bytes, bytearray)):
+1655 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1660 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1667 27 def _str(string) -> str:
+1671 28 if isinstance(string, str):
+1673 29 return string
+1677 30 raise _no_text(string, True)
+1685 33 def _bytes(string) -> bytes:
+1691 34 if isinstance(string, bytes):
+1696 35 return string
+1701 36 if isinstance(string, bytearray):
+1706 37 return bytes(string)
+1711 38 raise _no_text(string, False)
+1721 41 def _group(group):
+1725 43 if isinstance(group, (int, str)):
+1726 44 return group
+1729 45 raise IndexError("no such group")
+1737 360 def compile(pattern, flags: int = 0):
+1743 361 "Compile a regular expression pattern, returning a Pattern object."
+1748 362 if isinstance(pattern, Pattern):
+1749 363 if flags:
+1751 364 raise ValueError("cannot process flags argument with a compiled pattern")
+1754 365 return pattern
+1758 366 if not isinstance(pattern, (str, bytes)):
+1767 367 raise TypeError("first argument must be string or compiled pattern")
+1770 368 bits = flags
+1772 369 key = (type(pattern), pattern, bits)
+1775 370 p = _known.get(key)
+1776 371 if p is None:
+1779 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1803 373 if len(_known) >= _MAXCACHE:
+1806 374 _known.clear()
+1810 375 if not bits & 128:   # (DEBUG)
+1813 376 _known[key] = p
+1816 377 return p
+1824 442 def finditer(pattern, string, flags: int = 0):
+1831 447 return compile(pattern, flags).finditer(string)
+1837 12 import re
+1842 0 
+1853 15 _END = 9223372036854775807
+1856 267 def match(self, string, pos=0, endpos=_END):
+1858 273 def fullmatch(self, string, pos=0, endpos=_END):
+1860 279 def search(self, string, pos=0, endpos=_END):
+1862 287 def finditer(self, string, pos=0, endpos=_END):
+1864 295 def findall(self, string, pos=0, endpos=_END):
+1866 356 _MAXCACHE = 512
+1868 357 _known = {}
+1874 12 import re
 file dynamic_groupindex.cppm dynamic_groupindex.py
 46 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
 file dynamic_groupindex.impl.cpp dynamic_groupindex.py
