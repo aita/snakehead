@@ -88,7 +88,7 @@ let definite_assignment (p : program) =
       enter_mod m.mod_name;
       List.iter (function
           | IFunc f -> check_func f
-          | IClass c -> List.iter check_meth c.methods
+          | IClass c -> Defassign.check_post_init c; List.iter check_meth c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((c : func), _) -> check_func c) m.closures;
       List.iter (fun ((c : func), _) -> check_func c) m.method_closures) p.modules in

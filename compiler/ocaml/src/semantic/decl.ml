@@ -1517,12 +1517,10 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
    | Some v -> set_default v);
   if initvar && (!factory <> None || not !init) then error loc "an InitVar takes a plain default only";
   (* a field outside __init__ is made by the constructor: from a default, or a factory that only
-     builds a literal (which neither raises nor runs code) *)
+     builds a literal (which neither raises nor runs code); without either, by __post_init__ (Defassign.check_post_init) *)
   if not !init then begin
-    match (!default, !factory) with
-    | None, None ->
-      error loc "field %s is not in __init__ (init=False) and has no default: give it a default or a default_factory" f
-    | _, Some fx when not (literal_value fx) ->
+    match !factory with
+    | Some fx when not (literal_value fx) ->
       error fx.loc "a field outside __init__ (init=False) made by a default_factory other than a literal (list, dict, set, a lambda giving a literal) is not supported yet"
     | _ -> ()
   end;

@@ -3306,8 +3306,12 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | Some m -> block k m.mbody
     | None when k.dataclass ->
       let fields = List.filter (fun (f : field) -> not f.fopts.finitvar) (dc_fields k) in
-      seq (List.map (fun (f : field) -> F.Set_ (number f.fname)) fields
-           @ [ F.Fail; (if find_method k "__post_init__" <> None then F.See else F.Skip) ])
+      let post, given = List.partition by_post_init fields in
+      seq (List.map (fun (f : field) -> F.Set_ (number f.fname)) given
+           @ F.Fail :: (match find_method k "__post_init__" with
+               | Some m when post <> [] -> [ block k m.mbody; F.See ]
+               | Some _ -> [ F.See ]
+               | None -> []))
     | None -> base k
   and base k =
     match k.base with
@@ -3327,6 +3331,8 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | BaseInit (m, args, _) -> seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
     | ExprStmt { e = Call (Method ({ mname = "__init__"; _ } as m), { e = Self; _ } :: args, _); _ } ->
       seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
+    | ExprStmt { e = Call (Super ({ mname = "__post_init__"; _ } as m), { e = Self; _ } :: args, _); _ } when m.mcls.dataclass ->
+      seq (List.map expr args @ [ block k m.mbody ])
     | SuperInit -> base k
     (* a host method cannot re-enter script code (SPEC.md 5.2 B19) *)
     | ExprStmt { e = Call (Method { mhost = Some _; mname = "init"; _ }, { e = Self; _ } :: args, _); _ } ->

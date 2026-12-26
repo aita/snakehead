@@ -98,6 +98,56 @@ let rec one_order fresh (s : stmt) =
   | With (_, _, _, _, b) -> List.for_all (one_order fresh) b
   | _ -> List.for_all (fun b -> all b = []) (stmt_blocks s)
 
+(* A class's own __post_init__ *)
+let own_post_init (c : cls) = List.find_opt (fun m -> m.mname = "__post_init__") (generic_of c).methods
+
+(* super().__post_init__(...) as a statement: the method it calls *)
+let base_post_init (s : stmt) =
+  match s.s with
+  | ExprStmt { e = Call (Super ({ mname = "__post_init__"; _ } as m), { e = Self; _ } :: xs, _); _ } -> Some (m, xs)
+  | _ -> None
+
+(* Whether a statement of a __post_init__ lets self be seen, the base's __post_init__ it calls looked into *)
+let rec post_sees (s : stmt) =
+  match base_post_init s with
+  | Some (m, xs) -> List.exists sees_self xs || List.exists post_sees m.mbody
+  | None -> stmt_sees_self s
+
+(* Whether [f], a field of [c]'s that __post_init__ assigns (Hir.by_post_init), may be read before that: self may be
+   seen first, in [c]'s __post_init__ or in one of a class below that runs in its place; or, in a program that
+   reflects, the paths assign such fields in different orders *)
+let rec post_late (c : cls) f =
+  let rec late = function
+    | [] -> false
+    | (s : stmt) :: rest ->
+      let sets = match base_post_init s with
+        | Some (m, _) -> List.exists (fun (g : field) -> g.fname = f) (dc_fields m.mcls)
+        | None -> List.mem f (set_fields s) in
+      (* (a statement that sets it and shows self: which comes first is not looked at, but where it stores the value) *)
+      let first = match s.s, base_post_init s with
+        | _, Some (m, _) -> late m.mbody
+        | SetField ({ e = Self; _ }, _, _, v), _ -> sees_self v
+        | _ -> stmt_sees_self s in
+      if sets then first || (!program_reflects && stmt_blocks s <> [] && not (one_order (fun _ -> true) s))
+      else post_sees s || late rest in
+  (match own_post_init c with Some m -> late m.mbody | None -> false)
+  || List.exists (fun d -> post_late d f) (generic_of c).subclasses
+
+(* The fields that a dataclass's __post_init__ assigns, in its order *)
+let rec post_order (c : cls) =
+  let mine = List.filter_map (fun (f : field) -> if by_post_init f then Some f.fname else None) (dc_fields c) in
+  match find_method c "__post_init__" with
+  | Some m ->
+    let sets = List.concat_map (fun s -> match base_post_init s with
+        | Some (b, _) -> post_order (generic_of b.mcls)
+        | None -> set_fields s) m.mbody in
+    distinct (List.filter (fun n -> List.mem n mine) sets)
+  | None -> []
+
+(* The fields of an object of dataclass [c] in the order that making it assigns them *)
+let dc_order (c : cls) =
+  List.filter_map (fun (f : field) -> if by_post_init f then None else Some f.fname) (dc_fields c) @ post_order c
+
 (* The fields of [c]'s own that may be read before they are set:
 
    - late fields: assigned after super().__init__() (or a statement that may run it), whose construction lets `self` be seen, or
@@ -115,7 +165,10 @@ let late_fields (c : cls) =
   match own_init c with
   (* (the fields an ordinary class without an __init__ declares, `x: T` in its body) *)
   | None when not c.dataclass && c.ckind = CKPlain -> List.map (fun (f : field) -> f.fname) c.fields
-  | None -> class_values
+  | None ->
+    let post = List.filter by_post_init (if c.dataclass then dc_fields c else []) in
+    List.filter_map (fun (f : field) ->
+        if List.mem f.fname class_values || (List.memq f post && post_late c f.fname) then Some f.fname else None) c.fields
   | Some m ->
     let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in
     let after_super = ref false and returned = ref false and unset = ref [] and seen = ref [] in
@@ -259,7 +312,7 @@ let init_order (c : cls) =
           | _ -> List.fold_left add acc (List.filter (fun n -> List.exists (fun (f : field) -> f.fname = n) g.fields) (set_fields s))) [] m.mbody
     | None when g.dataclass ->
       (* not a field outside __init__ with a constant default: the generated __init__ leaves it *)
-      List.fold_left add (base ()) (List.filter_map (fun (f : field) -> if class_attribute_only g f.fname then None else Some f.fname) (dc_fields g))
+      List.fold_left add (if post_order g = [] then base () else []) (List.filter (fun n -> not (class_attribute_only g n)) (dc_order g))
     | None -> base () in
   let all = List.concat_map (fun (k : cls) -> List.map (fun (f : field) -> f.fname) k.fields) (List.rev (chain c)) in
   let all = List.filter (fun n -> not (class_attribute_only c n)) all in
@@ -466,6 +519,6 @@ let rec vars_order ?(nested = false) (c : cls) : string list =
     if (not nested) && (c.skips_base_init || c.maybe_unset <> []) && List.length order < List.length (all c) then
       List.fold_left add (vars_order ~nested:true c) (all c)
     else order
-  | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)
+  | None when c.dataclass -> dc_order c
   | None -> (match c.base with Some b when has_table b -> vars_order ~nested b | _ -> [])
 
