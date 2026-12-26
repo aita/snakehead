@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file aug_mult_wide.cppm aug_mult_wide.py
-24 2 class C:
-45 33 def inner() -> None:
+17 2 class C:
+38 33 def inner() -> None:
 file aug_mult_wide.impl.cpp aug_mult_wide.py
-23 3 def __init__(self) -> None:
-27 4 self.v = 3
-28 5 self.d = {1: 3}
-f 24 29 3 __init__
-32 7 def wide(self) -> int:
-34 8 self.v = 5
-35 9 return 2**33
-39 15 def g() -> None:
-41 17 G *= 2**40
-45 33 def inner() -> None:
-47 35 k += 3
-48 36 k *= 2**40
-52 20 def main() -> None:
-60 21 c = C()
-61 22 c.v *= 2**40
-62 23 xs = [3, -1]
-63 24 xs[0] *= 2**40
-64 25 xs[1] *= -(2**32)
-65 26 d = {1: 3}
-67 27 d[1] *= 2**40
-71 28 c.d[1] *= 2**33 + 1
-75 29 n = 3
-76 30 n *= 2**40
-77 31 k = 0
-79 33 def inner() -> None:
-81 38 inner()
-82 39 g()
-83 40 print(c.v, xs, d, c.d, n, k, G)
-84 41 big = 2**40
-85 42 for i in range(big, big + 2):
-89 43 xs[0] *= i
-92 44 c.v *= i
-93 45 d[1] *= i
-97 46 c.v *= c.wide()
-100 47 print(c.v, xs, d)
-f 53 101 20 main
-104 12 G = 3
-110 50 main()
-f 105 111 1 <module>
-115 12 G = 3
+18 3 def __init__(self) -> None:
+23 4 self.v = 3
+24 5 self.d = {1: 3}
+f 19 27 3 __init__
+30 7 def wide(self) -> int:
+32 8 self.v = 5
+33 9 return 2**33
+50 15 def g() -> None:
+52 17 G *= 2**40
+56 33 def inner() -> None:
+58 35 k += 3
+59 36 k *= 2**40
+68 20 def main() -> None:
+80 21 c = C()
+84 22 c.v *= 2**40
+85 23 xs = [3, -1]
+87 24 xs[0] *= 2**40
+88 25 xs[1] *= -(2**32)
+89 26 d = {1: 3}
+93 27 d[1] *= 2**40
+97 28 c.d[1] *= 2**33 + 1
+101 29 n = 3
+102 30 n *= 2**40
+103 31 k = 0
+104 33 def inner() -> None:
+106 38 inner()
+109 39 g()
+110 40 print(c.v, xs, d, c.d, n, k, G)
+116 41 big = 2**40
+117 42 for i in range(big, big + 2):
+124 43 xs[0] *= i
+127 44 c.v *= i
+128 45 d[1] *= i
+132 46 c.v *= c.wide()
+135 47 print(c.v, xs, d)
+f 69 143 20 main
+146 12 G = 3
+152 50 main()
+f 147 155 1 <module>
+158 12 G = 3

@@ -435,16 +435,18 @@ void frozen(const F& v)
     SNK_ENTER();
     snakehead::list<snakehead::str> seen;
     SNK_ROOTS(depth_.context(), decltype(v), snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::str, snakehead::str, F, snakehead::str, snakehead::str, F, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int, snakehead::str);
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, F, F, snakehead::str,
+              F, snakehead::str, F, F, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
+              snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, seen);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            v.operator+(2);
+            static_cast<void>(v + 2);
             SNK_CHECK(92);
+            snakehead::shadow::safe_point();
             seen.append("after a statement");
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -464,10 +466,13 @@ void frozen(const F& v)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::Int y = v.operator+(2);
+            snakehead::Int y = v + 2;
+            snakehead::shadow::root<3>(snk_roots_, y);
             SNK_CHECK(97);
+            snakehead::shadow::safe_point();
             seen.append("after an assignment");
             snakehead::print(y);
+            snakehead::shadow::root<3>(snk_roots_, y);
             SNK_CHECK(99);
             snakehead::shadow::safe_point();
         },
@@ -475,12 +480,12 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L101: print(e)
             snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
         }));
@@ -490,8 +495,10 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L103: if v + 2 > 0:
             //           seen.append("after a condition")
-            snakehead::Int _add_1 = v.operator+(2);
+            snakehead::Int _add_1 = v + 2;
+            snakehead::shadow::root<5>(snk_roots_, _add_1);
             SNK_CHECK(103);
+            snakehead::shadow::safe_point();
             if (_add_1 > 0) {
                 seen.append("after a condition");
             }
@@ -501,25 +508,28 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L107: print(e)
             snakehead::str tmp_3 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
             SNK_CHECK(107);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_3);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(107);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     F w = snakehead::unset<F>();
-    snakehead::shadow::root<5>(snk_roots_, w);
+    snakehead::shadow::root<7>(snk_roots_, w);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L109: w = v - 2
-            F _sub_1 = v.operator-(2);
+            F _sub_1 = v - 2;
+            snakehead::shadow::root<8>(snk_roots_, _sub_1);
             SNK_CHECK(109);
-            snakehead::shadow::root<5>(snk_roots_, w = _sub_1);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<7>(snk_roots_, w = _sub_1);
+            snakehead::shadow::unroot<8>(snk_roots_);
             seen.append("after a value");
             snakehead::print(w.x);
             SNK_CHECK(111);
@@ -529,12 +539,12 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L113: print(e)
             snakehead::str tmp_4 = snakehead::exception_str(e);
-            snakehead::shadow::root<6>(snk_roots_, tmp_4);
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
             SNK_CHECK(113);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_4);
-            snakehead::shadow::root<6>(snk_roots_, tmp_4);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::root<9>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(113);
             snakehead::shadow::safe_point();
         }));
@@ -542,11 +552,14 @@ void frozen(const F& v)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::shadow::root<5>(snk_roots_, w = v);
+            snakehead::shadow::root<7>(snk_roots_, w = v);
             // L116: w -= 2
-            F _sub_2 = w.operator-(2);
+            F _sub_2 = w - 2;
+            snakehead::shadow::root<10>(snk_roots_, _sub_2);
             SNK_CHECK(116);
-            snakehead::shadow::root<5>(snk_roots_, w = _sub_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<7>(snk_roots_, w = _sub_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
             seen.append("after -=");
             snakehead::print(w.x);
             SNK_CHECK(118);
@@ -556,44 +569,48 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L120: print(e)
             snakehead::str tmp_5 = snakehead::exception_str(e);
-            snakehead::shadow::root<7>(snk_roots_, tmp_5);
+            snakehead::shadow::root<11>(snk_roots_, tmp_5);
             SNK_CHECK(120);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_5);
-            snakehead::shadow::root<7>(snk_roots_, tmp_5);
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::root<11>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(120);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L122: seen.append(str((v - 1 - 2).x))
-            F _sub_3 = v.operator-(1);
+            F _sub_3 = v - 1;
+            snakehead::shadow::root<12>(snk_roots_, _sub_3);
             SNK_CHECK(122);
-            F _sub_4 = _sub_3.operator-(2);
-            snakehead::shadow::root<8>(snk_roots_, _sub_4);
+            snakehead::shadow::safe_point();
+            F _sub_4 = _sub_3 - 2;
+            snakehead::shadow::root<13>(snk_roots_, _sub_4);
+            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(122);
+            snakehead::shadow::safe_point();
             snakehead::str tmp_6 = snakehead::to_str(_sub_4.x);
-            snakehead::shadow::root<9>(snk_roots_, tmp_6);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::root<14>(snk_roots_, tmp_6);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(122);
             snakehead::shadow::safe_point();
             seen.append(tmp_6);
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             // L124: print(e)
             snakehead::str tmp_7 = snakehead::exception_str(e);
-            snakehead::shadow::root<10>(snk_roots_, tmp_7);
+            snakehead::shadow::root<15>(snk_roots_, tmp_7);
             SNK_CHECK(124);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_7);
-            snakehead::shadow::root<10>(snk_roots_, tmp_7);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::root<15>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(124);
             snakehead::shadow::safe_point();
         }));
@@ -604,29 +621,31 @@ void frozen(const F& v)
             // L126: for i in range(v + 2):
             //           seen.append("a round")
             snakehead::Int i_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<11>(snk_roots_, i_from_1);
-            snakehead::Int _add_2 = v.operator+(2);
+            snakehead::shadow::root<16>(snk_roots_, i_from_1);
+            snakehead::Int _add_2 = v + 2;
+            snakehead::shadow::root<17>(snk_roots_, _add_2);
             SNK_CHECK(126);
+            snakehead::shadow::safe_point();
             snakehead::Int i_to_1 = _add_2;
-            snakehead::shadow::root<12>(snk_roots_, i_to_1);
+            snakehead::shadow::root<18>(snk_roots_, i_to_1);
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            snakehead::shadow::root<11>(snk_roots_, i_from_1);
-            snakehead::shadow::root<12>(snk_roots_, i_to_1);
+            snakehead::shadow::root<16>(snk_roots_, i_from_1);
+            snakehead::shadow::root<18>(snk_roots_, i_to_1);
             if (i_cut_1) {
                 snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1,
                                                                                   1);
-                snakehead::shadow::root<13>(snk_roots_, i_range_1);
-                snakehead::shadow::root<11>(snk_roots_, i_from_1);
-                snakehead::shadow::root<12>(snk_roots_, i_to_1);
+                snakehead::shadow::root<19>(snk_roots_, i_range_1);
+                snakehead::shadow::root<16>(snk_roots_, i_from_1);
+                snakehead::shadow::root<18>(snk_roots_, i_to_1);
                 snakehead::shadow::safe_point();
                 snakehead::Int i_big_1;
-                snakehead::shadow::root<14>(snk_roots_, i_big_1);
+                snakehead::shadow::root<20>(snk_roots_, i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
-                    snakehead::shadow::root<14>(snk_roots_, i_big_1);
-                    snakehead::shadow::root_moved<13>(snk_roots_, i_range_1);
+                    snakehead::shadow::root<20>(snk_roots_, i_big_1);
+                    snakehead::shadow::root_moved<19>(snk_roots_, i_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(126);
                     seen.append("a round");
@@ -648,12 +667,12 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L129: print(e)
             snakehead::str tmp_8 = snakehead::exception_str(e);
-            snakehead::shadow::root<15>(snk_roots_, tmp_8);
+            snakehead::shadow::root<21>(snk_roots_, tmp_8);
             SNK_CHECK(129);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_8);
-            snakehead::shadow::root<15>(snk_roots_, tmp_8);
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::root<21>(snk_roots_, tmp_8);
+            snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(129);
             snakehead::shadow::safe_point();
         }));
@@ -662,12 +681,11 @@ void frozen(const F& v)
         [&] {
             SNK_FRAME(void);
             // L131: t = (v + 2, add(seen, "a later part"))
-            snakehead::Int _add_3 = v.operator+(2);
-            snakehead::shadow::root<16>(snk_roots_, _add_3);
+            snakehead::Int _add_3 = v + 2;
+            snakehead::shadow::root<22>(snk_roots_, _add_3);
             SNK_CHECK(131);
-            snakehead::Int add_1 = ::snk::value_operators_raise::add(seen, "a later part");
-            snakehead::shadow::root<17>(snk_roots_, add_1);
             snakehead::shadow::safe_point();
+            snakehead::Int add_1 = ::snk::value_operators_raise::add(seen, "a later part");
             std::pair<snakehead::Int, snakehead::Int> t = std::pair<snakehead::Int, snakehead::Int>{_add_3,
                                                                                                     add_1};
             snakehead::print(2);
@@ -677,12 +695,12 @@ void frozen(const F& v)
             SNK_FRAME(void);
             // L134: print(e)
             snakehead::str tmp_9 = snakehead::exception_str(e);
-            snakehead::shadow::root<18>(snk_roots_, tmp_9);
+            snakehead::shadow::root<23>(snk_roots_, tmp_9);
             SNK_CHECK(134);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_9);
-            snakehead::shadow::root<18>(snk_roots_, tmp_9);
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::root<23>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(134);
             snakehead::shadow::safe_point();
         }));
@@ -727,7 +745,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<V>, snakehead::stack<V>,
-              snakehead::list<snakehead::str>, snakehead::Int, F);
+              snakehead::list<snakehead::str>, snakehead::Int, F, F);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     snakehead::stack<V> v_obj_1;
@@ -746,15 +764,19 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, _add_1);
     SNK_CHECK(161);
     snakehead::shadow::safe_point();
-    F _sub_1 = F{3}.operator-(1);
+    F _sub_1 = F{3} - 1;
+    snakehead::shadow::root<4>(snk_roots_, _sub_1);
     SNK_CHECK(161);
-    F _sub_2 = _sub_1.operator-(1);
-    snakehead::shadow::root<4>(snk_roots_, _sub_2);
+    snakehead::shadow::safe_point();
+    F _sub_2 = _sub_1 - 1;
+    snakehead::shadow::root<5>(snk_roots_, _sub_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(161);
+    snakehead::shadow::safe_point();
     snakehead::print(seen, _add_1, _sub_2.x);
     snakehead::shadow::root<3>(snk_roots_, _add_1);
     snakehead::shadow::root<2>(snk_roots_, seen);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(161);
     snakehead::shadow::safe_point();

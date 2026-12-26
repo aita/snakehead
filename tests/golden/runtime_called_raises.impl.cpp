@@ -305,7 +305,7 @@ void main()
               snakehead::Int>, snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::set<K*>, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::list<K*>, snakehead::str, K*, snakehead::str, snakehead::str,
+              snakehead::list<K*>, snakehead::str, K*, snakehead::str, snakehead::str, V,
               snakehead::str);
     snakehead::stack<D> d_obj;
     snakehead::shadow::root<0>(snk_roots_, d_obj);
@@ -752,7 +752,14 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::print(V{1.0} + V{-1.0});
+            // L148: print(V(1.0) + V(-1.0))
+            V _add_1 = V{1.0} + V{-1.0};
+            snakehead::shadow::root<29>(snk_roots_, _add_1);
+            SNK_CHECK(148);
+            snakehead::shadow::safe_point();
+            snakehead::print(_add_1);
+            snakehead::shadow::root<29>(snk_roots_, _add_1);
+            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(148);
             snakehead::shadow::safe_point();
         },
@@ -760,12 +767,12 @@ void main()
             SNK_FRAME(void);
             // L150: print("add", e)
             snakehead::str tmp_20 = snakehead::exception_str(e);
-            snakehead::shadow::root<29>(snk_roots_, tmp_20);
+            snakehead::shadow::root<30>(snk_roots_, tmp_20);
             SNK_CHECK(150);
             snakehead::shadow::safe_point();
             snakehead::print("add", tmp_20);
-            snakehead::shadow::root<29>(snk_roots_, tmp_20);
-            snakehead::shadow::unroot<29>(snk_roots_);
+            snakehead::shadow::root<30>(snk_roots_, tmp_20);
+            snakehead::shadow::unroot<30>(snk_roots_);
             SNK_CHECK(150);
             snakehead::shadow::safe_point();
         }));

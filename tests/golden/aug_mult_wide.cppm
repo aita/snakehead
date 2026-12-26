@@ -11,58 +11,50 @@ export module aug_mult_wide;
 
 import snakehead;
 
-namespace snk::aug_mult_wide {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::dict;
-
-}  // namespace snk::aug_mult_wide
-
 export namespace snk::aug_mult_wide {
 
 // L2: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
-    dict<Int, Int> d{};
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
+    snakehead::dict<snakehead::Int, snakehead::Int> d{};
 
     // L3: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L7: def wide(self) -> int:
-    SNK_SMALL Int wide();
+    SNK_SMALL snakehead::Int wide();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int G{};
+inline snakehead::Int G{};
 
 // L15: def g() -> None:
 SNK_SMALL void g();
 
 // L33: def inner() -> None:
 struct inner_closure_0 {
-    py::Cell<Int>* k;
+    snakehead::Cell<snakehead::Int>* k;
     void operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, G);
+    snakehead::trace(snk_h_tracer, G);
 }
 
 // aug_mult_wide.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L12: G = 3 def g() -> None:
