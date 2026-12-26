@@ -5246,11 +5246,16 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         const std::string_view shown = t->init_name;
         if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
             return type_error(std::string(shown) + "() takes no arguments"), Any();
-        if (s.nkw == 0 && s.npos == t->ninit && plain_params(t->init_params, t->ninit)) [[likely]]
+        if (s.nkw == 0 && s.npos == t->ninit && plain_params(t->init_params, t->ninit)) [[likely]] {
+            const Unrooted unrooted(held);   // (as call_bound's)
             return t->make(args);
+        }
         Any bound[max_params];
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
-        return raised() ? Any() : t->make(bound);
+        if (raised())
+            return Any();
+        const Unrooted unrooted(held);
+        return t->make(bound);
     }
     if (is_func(f))
         return call_function(func_obj(f), args, s.npos, s.kw.data(), s.nkw, held);
