@@ -68,14 +68,7 @@ void main()
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Circle>(), 3.0);
-    // L33: if isinstance(h.item, Circle):
-    //          h.clear()
-    //          try:
-    //              h.item.r = 1.0
-    //          except AttributeError as e:
-    //              print("AttributeError:", e)
-    SNK_REQUIRE(py::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);  SNK_GC();
-    if (py::is<Circle>(py::not_none(h->item))) {
+    if (py::is<Circle>(h->item)) {
         h->clear();
         SNK_TRY {
             // L36: h.item.r = 1.0

@@ -6787,7 +6787,8 @@ and whole (x : expr) =
 and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     let x = check_expr fs a in
     (* (what an assignment alone tells of x is not what the test asks: `v = 5`, isinstance(v, int)) *)
-    let x = if assigned_read fs x <> None then whole x else x in
+    (* (nor what a test found before a call that may have changed the field) *)
+    let x = if assigned_read fs x <> None || not (still_so fs x) then whole x else x in
     (* a union narrowed to one member, asked for another (`v = 5`, then isinstance(v, str)): the
        union asked, which says no *)
     let x = match x.ty, whole x, t.A.desc with
