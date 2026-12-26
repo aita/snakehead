@@ -589,7 +589,7 @@ bool by_identity(const VClass* c)
     }
     return c->by_identity == 1;
 }
-bool equal_fast(DOp op, Word a, Word b, Word* out)
+bool equal_fast(DOp op, Word a, Word b, Word* out, Cell* cell)
 {
     if (op != DOp::Eq && op != DOp::Ne)
         return false;
@@ -599,6 +599,9 @@ bool equal_fast(DOp op, Word a, Word b, Word* out)
     };
     if ((a.u != 0 && !plain(a)) || (b.u != 0 && !plain(b)))
         return false;
+    // (the class for the stencil's own test: same_value, stencils.cpp)
+    if (cell != nullptr && (a.u != 0 || b.u != 0) && (a.u == 0 || b.u == 0 || a.p->type == b.p->type))
+        __atomic_store_n(&cell->place, reinterpret_cast<std::uint64_t>((a.u != 0 ? a : b).p->type), __ATOMIC_RELEASE);
     *out = wi((a.u == b.u) == (op == DOp::Eq));
     return true;
 }
@@ -650,7 +653,7 @@ JH(h_dyn)
     if ((ins & 0xff) == DYN2) {
         Word x[2] = {R[b], R[opC(ins)]};
         if (op == DOp::GetItem ? item_fast(x, &R[a])
-                               : equal_fast(op, x[0], x[1], &R[a]) || dyn_ints(op, x[0], x[1], &R[a]) || dyn_fast(op, x, &R[a]) || dyn_strs(op, x[0], x[1], &R[a]))
+                               : equal_fast(op, x[0], x[1], &R[a], cell) || dyn_ints(op, x[0], x[1], &R[a]) || dyn_fast(op, x, &R[a]) || dyn_strs(op, x[0], x[1], &R[a]))
             return 0;
         v = dyn_exec(op, const_name(im, w >> 8), x, 2);
     } else {
@@ -666,6 +669,66 @@ JH(h_dyn)
         return 1;
     R[a] = v;
     return 0;
+}
+// The builtins a loop asks most, each by a function of its own: found by the name when the code is made (what a
+// module defines itself under such a name, or assigns later, is no Builtin operation)
+template <bool Less>
+JH(h_least)
+{
+    const Word x = R[opB(ins)], y = R[opB(ins) + 1];
+    if (anyw::is_int48(x) && anyw::is_int48(y)) {
+        const auto i = static_cast<std::int64_t>(x.u << 16), j = static_cast<std::int64_t>(y.u << 16);
+        R[opA(ins)] = (Less ? j < i : j > i) ? y : x;
+        return 0;
+    }
+    if (anyw::is_float(x) && anyw::is_float(y)) {
+        const double i = any_float(x), j = any_float(y);
+        R[opA(ins)] = (Less ? j < i : j > i) ? y : x;
+        return 0;
+    }
+    return h_dyn(R, ins, im, ip, cell);
+}
+JH(h_range)
+{
+    const std::uint32_t n = opC(ins);
+    for (std::uint32_t i = 0; i < n; i++)
+        if (!anyw::is_int48(R[opB(ins) + i]))
+            return h_dyn(R, ins, im, ip, cell);
+    const Word v = dyn_range(R + opB(ins), n);
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_isinstance)
+{
+    SNAKEHEAD_VM_DEFER(any_foreign(R + opB(ins), 2), h_dyn(R, ins, im, ip, cell))
+    const Word v = dyn_isinstance(R + opB(ins));
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_index_of)
+{
+    if (!anyw::is_int48(R[opB(ins)]))
+        return h_dyn(R, ins, im, ip, cell);
+    R[opA(ins)] = R[opB(ins)];
+    return 0;
+}
+Helper builtin_helper(std::string_view name, std::uint32_t n)
+{
+    if (n == 2 && name == "min")
+        return &h_least<true>;
+    if (n == 2 && name == "max")
+        return &h_least<false>;
+    if (n >= 1 && n <= 3 && name == "range")
+        return &h_range;
+    if (n == 2 && name == "isinstance")
+        return &h_isinstance;
+    if (n == 1 && name == "index_of")
+        return &h_index_of;
+    return &h_dyn;
 }
 JH(h_eqt)
 {
@@ -1121,12 +1184,20 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     DB(case DOp::Xor: case DOp::IXor:, DXOR)
     DB(case DOp::LShift: case DOp::ILShift:, DSHL)
     DB(case DOp::RShift: case DOp::IRShift:, DSHR)
-    DB(case DOp::Eq:, DEQ)
-    DB(case DOp::Ne:, DNE)
+    case DOp::Eq:
+    case DOp::Ne: {
+        static constexpr StencilId eq[] = T8(DEQ), ne[] = T8(DNE);
+        dbinary(pc, static_cast<DOp>(w & 0xff) == DOp::Eq ? eq : ne, b, c).v[H_CELL] = reinterpret_cast<std::uint64_t>(new_cell());
+        wrote_t(a);
+        return true;
+    }
     DB(case DOp::Lt:, DLT)
     DB(case DOp::Le:, DLE)
     DB(case DOp::Gt:, DGT)
     DB(case DOp::Ge:, DGE)
+    case DOp::Neg: by_dyn(emit(ST_DNEG, pc)); wrote_t(a); return true;
+    case DOp::Int: by_dyn(emit(ST_DINT, pc)); wrote_t(a); return true;
+    case DOp::Len: by_dyn(emit(ST_DLEN, pc)); wrote_t(a); return true;
     case DOp::Truth:
         by_dyn(emit(ST_DTRUTH, pc));
         wrote_t(a);
@@ -1185,7 +1256,8 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             wrote_t(a);
             return true;
         }
-        [[fallthrough]];
+        helper(pc, two ? &h_dyn : builtin_helper(name, opC(ins)), a);
+        return true;
     }
     default:
         helper(pc, &h_dyn, a);
@@ -1557,6 +1629,13 @@ bool Compiler::run(FnCode* out)
             case H_regs_end: v = reinterpret_cast<std::uint64_t>(regs + SNAKEHEAD_VM_REGISTERS); break;
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
+            case H_str_type: v = reinterpret_cast<std::uint64_t>(&StrObject::gc_type); break;
+            case H_bytes_type: v = reinterpret_cast<std::uint64_t>(&BytesObject::gc_type); break;
+#if defined(SNAKEHEAD_THREADS)   // (one's bytes are read under its lock)
+            case H_bytearray_type: v = 1; break;
+#else
+            case H_bytearray_type: v = reinterpret_cast<std::uint64_t>(&ByteArrayObject::gc_type); break;
+#endif
             case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
             case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
             case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;

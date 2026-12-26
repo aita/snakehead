@@ -36,7 +36,7 @@ extern int J_nframes;
 extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
-extern char J_regs_end[], J_list_word_type[];
+extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
@@ -356,7 +356,7 @@ STENCIL(KEEP)
 {
     const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
     fr->ip = ip;
-    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, nullptr) != 0))
+    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, reinterpret_cast<Cell*>(H64(J_CELL))) != 0))
         return H64(J_RAISED);
     t = REG(A).i;
     NEXT;
@@ -666,8 +666,52 @@ DYN2(DTRUEDIV, if (unlikely(y == 0)) SLOW; r = float_word(to_double(x >> 16) / t
     else r = int_tag | (p WHAT q)
 DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; SLOW)
 DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; SLOW)
-DYN2(DEQ, r = u64{x == y} << 1, r = u64{x == y} << 1)
-DYN2(DNE, r = u64{x != y} << 1, r = u64{x != y} << 1)
+// == and != of what is no number: 1 or 0 for None and the bools, None beside a number, objects of the class the cell holds
+// (one whose == is `is`: h_dyn) and None, and strs that are one or differ in length; -1: h_dyn's
+AI int same_value(u64 b, u64 c)
+{
+    if (b <= 7 && b == c)
+        return 1;
+    if ((b == 0 && c > 5 && !is_ref(c)) || (c == 0 && b > 5 && !is_ref(b)))
+        return 0;
+    if ((b != 0 && !is_ref(b)) || (c != 0 && !is_ref(c)))
+        return -1;
+    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place;
+    const u64 k = b == 0 ? place : *reinterpret_cast<const u64*>(b), l = c == 0 ? place : *reinterpret_cast<const u64*>(c);
+    if (k == place && l == place)
+        return b == c;
+    if (b == 0 || c == 0 || k != l || k != NEAR(J_str_type))
+        return -1;
+    if (b == c)
+        return 1;
+    // (a str's word of its size has two flags above it: StrObject)
+    return ((reinterpret_cast<const u64*>(b)[1] ^ reinterpret_cast<const u64*>(c)[1]) << 2) != 0 ? 0 : -1;
+}
+#define EQUAL_ANY(B_, C_, NAME, IS) \
+    STENCIL(NAME##_##B_##C_) \
+    { \
+        const u64 b = U_##B_(B), c = U_##C_(C); \
+        u64 r; \
+        double x, y; \
+        if (likely(both_int48(b, c))) { \
+            r = u64{(high(b) == high(c)) == IS} << 1; \
+        } else if (likely(number(b, &x) && number(c, &y))) { \
+            r = u64{(x == y) == IS} << 1; \
+        } else { \
+            const int e = same_value(b, c); \
+            if (e < 0) \
+                SLOW; \
+            r = u64{(e != 0) == IS} << 1; \
+        } \
+        t = static_cast<i64>(r); \
+        REG(A).u = r; \
+        NEXT; \
+    }
+#define EQUAL(NAME, IS, INT, FLOAT) \
+    EQUAL_ANY(M, M, NAME, IS) EQUAL_ANY(M, T, NAME, IS) EQUAL_ANY(T, M, NAME, IS) EQUAL_ANY(T, T, NAME, IS) \
+    DYN2_K(M, NAME, INT, FLOAT) DYN2_K(T, NAME, INT, FLOAT) DYN2_F(M, NAME, FLOAT) DYN2_F(T, NAME, FLOAT)
+EQUAL(DEQ, true, r = u64{x == y} << 1, r = u64{x == y} << 1)
+EQUAL(DNE, false, r = u64{x != y} << 1, r = u64{x != y} << 1)
 DYN2(DLT, r = u64{x < y} << 1, r = u64{x < y} << 1)
 DYN2(DLE, r = u64{x <= y} << 1, r = u64{x <= y} << 1)
 DYN2(DGT, r = u64{x > y} << 1, r = u64{x > y} << 1)
@@ -688,6 +732,54 @@ STENCIL(DTRUTH)
         t = i64{b == 7} << 1;
     else
         SLOW;
+    REG(A).i = t;
+    NEXT;
+}
+
+STENCIL(DNEG)
+{
+    const u64 b = REG(B).u;
+    u64 r;
+    if (is_int48(b)) {
+        i64 s;
+        if (unlikely(__builtin_sub_overflow(i64{0}, high(b), &s)))
+            SLOW;
+        r = int_word(s);
+    } else if (likely(is_float(b))) {
+        r = float_word(-as_double(b));
+    } else {
+        SLOW;
+    }
+    t = static_cast<i64>(r);
+    REG(A).u = r;
+    NEXT;
+}
+// int(x) of an int, a bool and a float below 2 ** 46: a typed int
+STENCIL(DINT)
+{
+    const u64 b = REG(B).u;
+    if (likely(is_int48(b))) {
+        t = payload(b) * 2;
+    } else if (is_float(b)) {
+        const double x = as_double(b);
+        if (unlikely(!(x < 0x1p46 && x > -0x1p46)))
+            SLOW;
+        t = static_cast<i64>(x) * 2;
+    } else if (likely(b == 6 || b == 7)) {
+        t = i64{b == 7} * 2;
+    } else {
+        SLOW;
+    }
+    REG(A).i = t;
+    NEXT;
+}
+// len(x) of a list of Anys
+STENCIL(DLEN)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != NEAR(J_list_word_type)))
+        SLOW;
+    t = static_cast<i64>(reinterpret_cast<const L*>(b)->size) * 2;
     REG(A).i = t;
     NEXT;
 }
@@ -734,14 +826,43 @@ AI L* any_list(u64 b, u64 i, i64* at)
     *at = k;
     return l;
 }
+// ... of a bytes or a bytearray: where the item is, or null
+AI unsigned char* any_byte(u64 b, u64 i, bool changes)
+{
+    if (!is_ref(b) || !is_int48(i))
+        return nullptr;
+    const u64 type = *reinterpret_cast<const u64*>(b);
+    unsigned char* data;
+    i64 n;
+    if (type == NEAR(J_bytearray_type)) {
+        L* const l = reinterpret_cast<L*>(b);
+        data = static_cast<unsigned char*>(l->data);
+        n = static_cast<i64>(l->size);
+    } else if (!changes && type == NEAR(J_bytes_type)) {
+        n = reinterpret_cast<const i64*>(b)[1];
+        data = reinterpret_cast<unsigned char*>(b) + 16;
+    } else {
+        return nullptr;
+    }
+    i64 k = payload(i);
+    if (unlikely(k < 0))
+        k += n;
+    return static_cast<u64>(k) < static_cast<u64>(n) ? data + k : nullptr;
+}
 #define DGETITEM(B_, C_) \
     STENCIL(DGETITEM_##B_##C_) \
     { \
         i64 at; \
-        const L* const l = any_list(U_##B_(B), U_##C_(C), &at); \
-        if (unlikely(l == nullptr)) \
-            SLOW; \
-        t = static_cast<const i64*>(l->data)[at]; \
+        const u64 b = U_##B_(B), i = U_##C_(C); \
+        const L* const l = any_list(b, i, &at); \
+        if (likely(l != nullptr)) { \
+            t = static_cast<const i64*>(l->data)[at]; \
+        } else { \
+            const unsigned char* const c = any_byte(b, i, false); \
+            if (c == nullptr) \
+                SLOW; \
+            t = static_cast<i64>(int_tag | *c); \
+        } \
         REG(A).i = t; \
         NEXT; \
     }
@@ -752,8 +873,15 @@ STENCIL(DSETITEM)
     const W* const x = &REG(B);
     i64 at;
     const L* const l = any_list(x[0].u, x[1].u, &at);
-    if (unlikely(l == nullptr))
-        SLOW;
+    if (unlikely(l == nullptr)) {
+        unsigned char* const c = x[2].u - int_tag <= 255 ? any_byte(x[0].u, x[1].u, true) : nullptr;
+        if (c == nullptr)
+            SLOW;
+        *c = static_cast<unsigned char>(x[2].u);
+        t = 0;
+        REG(A).i = 0;
+        NEXT;
+    }
     BARRIER;
     static_cast<u64*>(l->data)[at] = x[2].u;
     t = 0;
