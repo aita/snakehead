@@ -1,9 +1,9 @@
-# indexes: 2605 of 3051; 2391 of 2855; 1189 of 1317
-# divisors: 116 of 117; 93 of 94; 47 of 47
-# shift counts: 331 of 333; 225 of 225; 44 of 48
+# indexes: 2627 of 3074; 2412 of 2878; 1209 of 1338
+# divisors: 118 of 119; 95 of 96; 50 of 50
+# shift counts: 339 of 341; 229 of 229; 50 of 55
 # pop()s: 101 of 121; 100 of 120; 60 of 64
-# bounds: 20820 of 21803; none claimed; none claimed
-# programs with threads, not checked: 98 of 1352; 98 of 1340; 85 of 1227
+# bounds: 21054 of 22043; none claimed; none claimed
+# programs with threads, not checked: 98 of 1362; 98 of 1350; 85 of 1236
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -224,12 +224,14 @@ tests/cases/dynamic_bytes_errors.py:
 tests/cases/dynamic_bytes_objects.py:
 tests/cases/dynamic_call_errors.py:
 tests/cases/dynamic_callee_keeps.py:
+tests/cases/dynamic_chain_raises.py:
 tests/cases/dynamic_class_call_errors.py:
 tests/cases/dynamic_copy_frozen.py:
 tests/cases/dynamic_cpp.py:
 tests/cases/dynamic_cpp_classes.py:
 tests/cases/dynamic_cpp_containers.py:
 tests/cases/dynamic_cpp_functions.py:
+tests/cases/dynamic_dataclass_eq.py:
 tests/cases/dynamic_dict_changed_in_loop.py:
 tests/cases/dynamic_dict_or.py:
 tests/cases/dynamic_dict_probes.py:
@@ -257,6 +259,7 @@ tests/cases/dynamic_int_or_float.py:
 tests/cases/dynamic_item_equality.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_lists_by_reference.py:
+tests/cases/dynamic_log_enums.py:
 tests/cases/dynamic_map_function_stops.py:
 tests/cases/dynamic_math_floor.py:
   main: index (x4)
@@ -273,6 +276,7 @@ tests/cases/dynamic_operator_defaults.py:
 tests/cases/dynamic_operator_order.py:
 tests/cases/dynamic_properties.py:
 tests/cases/dynamic_property_called.py:
+tests/cases/dynamic_raising_operations.py:
 tests/cases/dynamic_repr_cycles.py:
 tests/cases/dynamic_set_changed_by_eq.py:
 tests/cases/dynamic_set_small_table.py:
@@ -288,6 +292,7 @@ tests/cases/dynamic_typed_list_places.py:
 tests/cases/dynamic_typed_list_raises.py:
 tests/cases/dynamic_typed_list_reads.py:
 tests/cases/dynamic_typed_place_keeps.py:
+tests/cases/dynamic_unhashable_below.py:
 tests/cases/dynamic_when_run.py:
 tests/cases/dynamic_when_run_mixed.py:
 tests/cases/element_errors.py:
@@ -454,6 +459,7 @@ tests/cases/generic_base.py:
 tests/cases/generic_base_match.py:
 tests/cases/generic_base_members.py:
 tests/cases/generic_base_operators.py:
+tests/cases/generic_base_text.py:
 tests/cases/generic_class_bounds.py:
 tests/cases/generic_class_constrained.py:
 tests/cases/generic_class_more.py:
@@ -1051,6 +1057,10 @@ tests/cases/relations_claims.py:
   Ring.push: bound 1 to 281474976710656
   Ring.push: divisor
   Ring.push: index
+tests/cases/released_int_shapes.py:
+  loop: bound 0 to (x5)
+tests/cases/released_int_slots.py:
+tests/cases/repeat_order.py:
 tests/cases/replace_of_expression.py:
 tests/cases/replace_rebinding.py:
 tests/cases/reraise_nothing.py:
@@ -2559,3 +2569,8 @@ tests/corpus/mandel_jobs.py:
 tests/corpus/paths.py:
 tests/corpus/pixels.py:
   main: index (x2)
+tests/corpus/private_names_of_std.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
