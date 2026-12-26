@@ -26,7 +26,7 @@ when the operation is done, as libmpdec does.
 
 import math
 from collections.abc import Iterator
-from typing import NamedTuple, overload
+from typing import Final, NamedTuple, overload
 
 from snakehead_rational import Rational
 
@@ -268,7 +268,18 @@ def _to_str(n: int) -> str:
     return _to_str(high) + _to_str(low).zfill(half)
 
 
+@cpp("snakehead::decimal::product", raises=False, allocates="allocates a str")
+def _product(a: str, b: str, /) -> str:
+    """the digits of the product of two numbers given by theirs, none with zeros in front but "0" itself"""
+    ...
+
+
+_MOST_DIGITS: Final = 10000000000  # past this no machine has the memory for an int, nor the time
+
+
 def _pow10(n: int) -> int:
+    if n > _MOST_DIGITS:  # (a precision near MAX_PREC that a result would have to fill)
+        raise MemoryError
     result = 1
     base = 10
     while n > 0:
@@ -1234,7 +1245,7 @@ class Decimal:
                 context._signal(_INVALID, "InvalidOperation")
                 return _nan()
             return _infinity(sign)
-        return _make(sign, _to_str(_to_int(self._int) * _to_int(other._int)), self._exp + other._exp, "")
+        return _make(sign, _product(self._int, other._int), self._exp + other._exp, "")
 
     # -- the neighbours, classes and logical operations --------------------------------------------
 
@@ -1670,7 +1681,7 @@ class Decimal:
             return _make(sign, other._int, exp, "")._fix(context)
         if other._int == "1":
             return _make(sign, self._int, exp, "")._fix(context)
-        return _make(sign, _to_str(_to_int(self._int) * _to_int(other._int)), exp, "")._fix(context)
+        return _make(sign, _product(self._int, other._int), exp, "")._fix(context)
 
     def _by_zero(self, sign: int, context: "Context") -> "Decimal":
         """x / 0"""
@@ -1699,23 +1710,34 @@ class Decimal:
             exp = self._exp - other._exp
             coeff = 0
         else:
-            shift = len(other._int) - len(self._int) + context.prec + 1
-            exp = self._exp - other._exp - shift
-            a = _to_int(self._int)
-            b = _to_int(other._int)
-            if shift >= 0:
-                coeff, remainder = divmod(a * _pow10(shift), b)
-            else:
-                coeff, remainder = divmod(a, b * _pow10(-shift))
-            if remainder:
-                if coeff % 5 == 0:
-                    coeff += 1
-            else:
-                ideal = self._exp - other._exp
-                while exp < ideal and coeff % 10 == 0:
-                    coeff //= 10
-                    exp += 1
+            # an exact quotient has at most so many digits (1 / b ends where b divides a power of 10, by which four
+            # digits for each of b's are enough): it is looked for first where the precision is far above that, which
+            # only an inexact one fills
+            prec = context.prec
+            enough = len(self._int) + 4 * len(other._int)
+            exp, coeff, exact = self._quotient(other, enough if prec > 4 * enough + 1000 else prec)
+            if not exact and prec > 4 * enough + 1000:
+                exp, coeff, exact = self._quotient(other, prec)
         return _make(sign, _to_str(coeff), exp, "")._fix(context)
+
+    def _quotient(self, other: "Decimal", prec: int) -> tuple[int, int, bool]:
+        """the exponent and the coefficient of self / other (neither 0) to more than prec digits, the last one not
+        0 or 5 where digits are lost, and whether none are"""
+        shift = len(other._int) - len(self._int) + prec + 1
+        exp = self._exp - other._exp - shift
+        a = _to_int(self._int)
+        b = _to_int(other._int)
+        if shift >= 0:
+            coeff, remainder = divmod(a * _pow10(shift), b)
+        else:
+            coeff, remainder = divmod(a, b * _pow10(-shift))
+        if remainder:
+            return (exp, coeff + 1 if coeff % 5 == 0 else coeff, False)
+        ideal = self._exp - other._exp
+        while exp < ideal and coeff % 10 == 0:
+            coeff //= 10
+            exp += 1
+        return (exp, coeff, True)
 
     def _divide(self, other: "Decimal", context: "Context") -> "tuple[Decimal, Decimal]":
         """(self // other, self % other); neither is a NaN, self is finite and other not zero"""
@@ -1732,8 +1754,9 @@ class Decimal:
             else:
                 b *= _pow10(other._exp - self._exp)
             q, r = divmod(a, b)
-            if q < _pow10(context.prec):
-                return (_make(sign, _to_str(q), 0, ""), _make(self._sign, _to_str(r), ideal_exp, ""))
+            quotient = _to_str(q)
+            if len(quotient) <= context.prec:
+                return (_make(sign, quotient, 0, ""), _make(self._sign, _to_str(r), ideal_exp, ""))
         context._signal(_INVALID, "DivisionImpossible")
         return (_nan(), _nan())
 
@@ -1899,19 +1922,9 @@ class Decimal:
         context._rounding = rounding
         return ans
 
-    def _sqrt(self, context: "Context") -> "Decimal":
-        if self._special:
-            nan = self._nans(None, context)
-            if nan is not None:
-                return nan
-            if self._isinfinity() and self._sign == 0:
-                return self._copy()
-        if self.is_zero():
-            return _make(self._sign, "0", self._exp // 2, "")._fix(context)
-        if self._sign == 1:
-            context._signal(_INVALID, "InvalidOperation")
-            return _nan()
-        prec = context.prec + 1
+    def _root(self, prec: int) -> tuple[int, int, bool]:
+        """the exponent and the coefficient of the square root of self (above 0) to prec digits, the last one not 0
+        or 5 where digits are lost, and whether none are"""
         e = self._exp >> 1
         c = _to_int(self._int)
         if self._exp & 1:
@@ -1942,6 +1955,27 @@ class Decimal:
             e += shift
         elif n % 5 == 0:
             n += 1
+        return (e, n, exact)
+
+    def _sqrt(self, context: "Context") -> "Decimal":
+        if self._special:
+            nan = self._nans(None, context)
+            if nan is not None:
+                return nan
+            if self._isinfinity() and self._sign == 0:
+                return self._copy()
+        if self.is_zero():
+            return _make(self._sign, "0", self._exp // 2, "")._fix(context)
+        if self._sign == 1:
+            context._signal(_INVALID, "InvalidOperation")
+            return _nan()
+        # an exact root has half the digits: looked for first where the precision is far above that
+        prec = context.prec
+        enough = len(self._int) + 1
+        far = prec > 4 * enough + 1000
+        e, n, exact = self._root(enough if far else prec + 1)
+        if far and not exact:
+            e, n, exact = self._root(prec + 1)
         return _make(0, _to_str(n), e, "")._half_even(context)
 
     def _expe(self, context: "Context") -> "Decimal":

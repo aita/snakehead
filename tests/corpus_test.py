@@ -338,6 +338,8 @@ PROGRAMS += [
      "tests/modules/std_argparse/std_argparse.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
+    ("std_decimal_large", "tests/modules/std_decimal_large/std_decimal_large.py",
+     "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",

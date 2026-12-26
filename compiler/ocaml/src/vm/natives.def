@@ -111,6 +111,7 @@ bytes.of_count
 bytes.of_ints
 bytes.of_view
 chr
+decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
 decline = snakehead::decline
 dict.clear
