@@ -1,5 +1,6 @@
-"""A frozen dataclass or a NamedTuple held by value with an `__eq__` of its own: a container asks whether the two are the
-same object before it calls the `__eq__`, as CPython does; `==` always calls it."""
+"""A frozen dataclass or a NamedTuple of values with an `__eq__` of its own that may say that an object is not equal to itself:
+a container asks whether the two are the same object before it calls the `__eq__`, so the class is held by reference, not by
+value. `Plain`'s `__eq__` is sure of itself, and it is held by value."""
 from __future__ import annotations
 
 import math
@@ -44,6 +45,21 @@ class Signed:
 
 
 @dataclass(frozen=True)
+class Plain:
+    x: int
+    y: int
+    note: float = 0.5
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Plain):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+@dataclass(frozen=True)
 class Two:
     a: Never
     b: int
@@ -75,6 +91,9 @@ def never() -> None:
     print([n] == [n], [n] != [n], (n, 1) == (n, 1), (n, 1) == (Never(2), 1))
     ns.remove(n)
     print(len(ns), n in ns)
+    print(Never(1) in [n], [n].count(Never(1)), [n] == [Never(1)], (n, 1) == (Never(1), 1), n is n)
+    m = Plain(1, 2)
+    print(m == m, m in [m], Plain(1, 2, 1.5) in [m], Plain(1, 3) in [m], len({m, Plain(1, 2), Plain(2, 2)}))
     d = {n: "one"}
     print(d[n], n in d, d.get(Never(4), "none"), len({n, n, Never(5)}))
     d[n] = "two"
@@ -92,12 +111,12 @@ def signed() -> None:
     a, b = Signed(Close(1.0), 0.0), Signed(Close(1.0), -0.0)
     print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
     c = Signed(Close(math.nan), math.nan)
-    print(c == c, c in [a, c], [c].count(c))
+    print(c == c, c in [a, c], [c].count(c), Signed(Close(1.0), 0.0) in [a], Close(math.inf) in [Close(math.inf)])
 
 
 def point() -> None:
     t = Two(Never(1), 2)
-    print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t])
+    print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t], Two(Never(1), 2) in [t], Two(Never(1), 2) == t)
     p = Point(1, 2)
     print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
     h = Hashed(1, "a")

@@ -10,7 +10,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module value_dataclass_own_eq_keys;
@@ -20,14 +19,20 @@ import math;
 
 namespace snk::value_dataclass_own_eq_keys {
 
+// (the __init__ @dataclass generates)
+void Never::init_(snakehead::Int x)
+{
+    this->x = snakehead::stored<snakehead::Int>(this, x);
+}
+
 // L13: def __eq__(self, other: object) -> bool:
-SNK_SMALL bool Never::eq_(const Never& other) const
+SNK_SMALL bool Never::eq_(Never* other)
 {
     return false;
 }
 
 // L16: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Never::hash_() const
+SNK_SMALL snakehead::Int Never::hash_()
 {
     return x;
 }
@@ -36,22 +41,32 @@ void Never::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->x);
 }
-const snakehead::Descriptor Never::descriptor{"Never", nullptr, nullptr, "__main__",
+
+const snakehead::GcType Never::gc_type{sizeof(Never), &snakehead::trace_object<Never>, nullptr,
+                                       false, 0, &Never::descriptor};
+const snakehead::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Never"),
-                                              snakehead::Kind::Value};
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Never>};
+
+// (the __init__ @dataclass generates)
+void Signed::init_(double v)
+{
+    this->v = v;
+}
 
 // L24: def __eq__(self, other: object) -> bool:
-SNK_SMALL bool Signed::eq_(const Signed& other) const
+SNK_SMALL bool Signed::eq_(Signed* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "value_dataclass_own_eq_keys.py", 24};
     SNK_FRAME(bool);
     SNK_ENTER();
-    return v == other.v && snakehead::math::copysign(1.0,
-                                                     v) == snakehead::math::copysign(1.0, other.v);
+    return v == other->v && snakehead::math::copysign(1.0,
+                                                      v) == snakehead::math::copysign(1.0, other->v);
 }
 
 // L27: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Signed::hash_() const
+SNK_SMALL snakehead::Int Signed::hash_()
 {
     return 2;
 }
@@ -60,15 +75,20 @@ void Signed::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->v);
 }
-const snakehead::Descriptor Signed::descriptor{"Signed", nullptr, nullptr, "__main__",
+
+const snakehead::GcType Signed::gc_type{sizeof(Signed), nullptr, nullptr, false, 0,
+                                        &Signed::descriptor};
+const snakehead::Descriptor Signed::descriptor{"Signed", nullptr, &Signed::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Signed"),
-                                               snakehead::Kind::Value};
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Signed>};
 
 // L31: def give(n: int) -> Never | None:
-SNK_SMALL std::variant<Never, std::monostate> give(snakehead::Int n)
+SNK_SMALL Never* give(snakehead::Int n)
 {
-    return n != 0 ? std::variant<Never, std::monostate>{std::in_place_index<0>,
-                                                        Never{n}} : std::variant<Never, std::monostate>{std::in_place_index<1>};
+    SNK_ROOTS(snakehead::ctx(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    return n != 0 ? snakehead::init_rooted(snakehead::make<Never>(), n) : nullptr;
 }
 
 // L35: def main() -> None:
@@ -77,27 +97,28 @@ void main()
     static constexpr snakehead::Function fn_{"main", "value_dataclass_own_eq_keys.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    Never n{1};
-    SNK_ROOTS(depth_.context(), Never, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::dict<Signed, snakehead::Int>, snakehead::Int, std::variant<Never,
-              std::monostate>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), Never*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::dict<Signed*, snakehead::Int>, snakehead::Int, Never*, snakehead::Int);
+    Never* n = snakehead::init_rooted(snakehead::make<Never>(), 1);
     snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::print(snakehead::py_eq(snakehead::dict<Never, snakehead::str>{{n, "two"}}, snakehead::dict<Never, snakehead::str>{{n, "two"}}),
-                     snakehead::py_eq(snakehead::dict<Never, snakehead::str>{{n, "two"}}, snakehead::dict<Never, snakehead::str>{{n, "three"}}),
-                     snakehead::py_eq(snakehead::set<Never>{n}, snakehead::set<Never>{n}));
-    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    auto snk_held_1 = std::pair<Signed, Signed>{Signed{0.0}, Signed{-0.0}};
+    snakehead::print(snakehead::py_eq(snakehead::dict<Never*, snakehead::str>{{n, "two"}}, snakehead::dict<Never*, snakehead::str>{{n, "two"}}),
+                     snakehead::py_eq(snakehead::dict<Never*, snakehead::str>{{n, "two"}}, snakehead::dict<Never*, snakehead::str>{{n, "three"}}),
+                     snakehead::py_eq(snakehead::set<Never*>{n}, snakehead::set<Never*>{n}));
+    snakehead::shadow::safe_point();
+    auto snk_held_1 = std::pair<Signed*, Signed*>{snakehead::init_rooted(snakehead::make<Signed>(), 0.0),
+                                                  snakehead::init_rooted(snakehead::make<Signed>(), -0.0)};
     snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+    snakehead::shadow::safe_point();
     auto& [a, b] = snk_held_1;
-    // L39: print(len({a, b, a}), {a: 1, b: 2}[b])
-    snakehead::set<Signed> tmp_1 = snakehead::set<Signed>{a, b, a};
+    // L39: print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
+    snakehead::set<Signed*> tmp_1 = snakehead::set<Signed*>{a, b, a};
     SNK_CHECK(39);
     snakehead::Int tmp_2 = snakehead::len(tmp_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(39);
-    snakehead::dict<Signed, snakehead::Int> tmp_3 = snakehead::dict<Signed, snakehead::Int>{{a, 1},
-                                                                                            {b, 2}};
+    snakehead::dict<Signed*, snakehead::Int> tmp_3 = snakehead::dict<Signed*, snakehead::Int>{{a, 1},
+                                                                                              {b, 2}};
     snakehead::shadow::root<3>(snk_roots_, tmp_3);
     SNK_CHECK(39);
     snakehead::Int item_1{};
@@ -105,36 +126,37 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, item_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_2, item_1);
+    snakehead::print(tmp_2, item_1,
+                     snakehead::len(snakehead::set<Never*>{n, snakehead::init_rooted(snakehead::make<Never>(), 1)}));
     snakehead::shadow::root<4>(snk_roots_, item_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    std::variant<Never, std::monostate> o = ::snk::value_dataclass_own_eq_keys::give(1);
+    Never* o = ::snk::value_dataclass_own_eq_keys::give(1);
     snakehead::shadow::root<5>(snk_roots_, o);
-    // L41: print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o])
-    bool snk_u = snakehead::py_contains(snakehead::list<std::variant<Never, std::monostate>>{o}, o);
+    // L41: print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
+    bool snk_u = snakehead::py_contains(snakehead::list<Never*>{o}, o);
     snakehead::shadow::root<5>(snk_roots_, o);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_4 = snakehead::py_index(snakehead::list<std::variant<Never,
-                                               std::monostate>>{o, std::variant<Never, std::monostate>{std::in_place_index<1>}},
-                                               o);
+    snakehead::Int tmp_4 = snakehead::py_index(snakehead::list<Never*>{o, nullptr}, o);
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
     snakehead::shadow::root<5>(snk_roots_, o);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    bool snk_u_1 = snakehead::py_eq(snakehead::list<std::variant<Never, std::monostate>>{o},
-                                    snakehead::list<std::variant<Never, std::monostate>>{o});
+    bool snk_u_1 = snakehead::py_eq(snakehead::list<Never*>{o}, snakehead::list<Never*>{o});
     snakehead::shadow::safe_point();
-    bool snk_u_2 = snakehead::py_eq(std::pair<std::variant<Never, std::monostate>,
-                                    snakehead::Int>{o, 1}, std::pair<std::variant<Never,
-                                    std::monostate>, snakehead::Int>{o, 1});
+    bool snk_u_2 = snakehead::py_eq(std::pair<Never*, snakehead::Int>{o, 1}, std::pair<Never*,
+                                    snakehead::Int>{o, 1});
     snakehead::shadow::safe_point();
-    bool snk_u_3 = snakehead::py_contains(snakehead::list<std::variant<Never, std::monostate>>{o},
+    bool snk_u_3 = snakehead::py_contains(snakehead::list<Never*>{o},
                                           ::snk::value_dataclass_own_eq_keys::give(0));
+    snakehead::shadow::safe_point();
+    bool snk_u_4 = snakehead::py_contains(snakehead::list<Never*>{o},
+                                          ::snk::value_dataclass_own_eq_keys::give(1));
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_4, snk_u_1, snk_u_2, snk_u_3);
+    snakehead::print(snk_u, tmp_4, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();

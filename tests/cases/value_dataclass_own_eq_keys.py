@@ -36,9 +36,9 @@ def main() -> None:
     n = Never(1)
     print({n: "two"} == {n: "two"}, {n: "two"} == {n: "three"}, {n} == {n})
     a, b = Signed(0.0), Signed(-0.0)
-    print(len({a, b, a}), {a: 1, b: 2}[b])
+    print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
     o = give(1)
-    print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o])
+    print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
 
 
 main()
