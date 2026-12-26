@@ -40,7 +40,7 @@ env:
 jobs:
   plan:
     name: Plan
-    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || github.ref_name == '0.4' || contains(github.event.head_commit.message, 'CI-Jobs:')
+    if: "    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || github.ref_name == '0.4' || (contains(github.event.head_commit.message, 'CI-Jobs:') && !contains(github.event.head_commit.message, 'CI-Jobs: mobile'))"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

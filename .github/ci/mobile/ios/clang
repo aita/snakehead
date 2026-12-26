@@ -1,0 +1,19 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# As ../android/clang++, for the iOS simulator: X.elf is the program, X a script that runs it with simctl spawn.
+tool=$(basename "$0")
+sdk=${SNK_SDK:-iphonesimulator}
+target=(-target "arm64-apple-ios${SNK_IOS:-16.0}$([ $sdk = iphonesimulator ] && echo -simulator)")
+link=1 out=
+args=("$@")
+for ((i = 0; i < $#; i++)); do
+    case "${args[i]}" in
+        -c|--version|--precompile|c++-header|-E|-M|-MM|-print-*) link=0 ;;
+        -o) out=${args[i+1]}; at=$((i + 1)) ;;
+    esac
+done
+[ $link = 0 ] || [ -z "$out" ] && exec xcrun --sdk $sdk "$tool" "${target[@]}" "$@"
+args[at]=$out.elf
+xcrun --sdk $sdk "$tool" "${target[@]}" "${args[@]}" || exit $?
+cp "$(dirname "$0")/run-in-simulator" "$out"
+chmod +x "$out"
