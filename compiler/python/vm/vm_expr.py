@@ -522,6 +522,10 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             pack(g, code, line, elt_of(line, x.ty), xs, spread, d)
         case Format() as fmt:
             format_(g, code, line, fmt, d)
+        case Comp(body, result) if isinstance(x.ty, TNone) and not isinstance(result.ty, TNone):
+            # (a print() or a log call with statements before it: its local, of any type, is no value of it)
+            vm_stmt.stmts(g, code, body)
+            code.abc(LOADNIL, d, 0, 0)
         case Comp(body, result):
             vm_stmt.stmts(g, code, body)
             code.move(d, code.reg_of(result, line))
