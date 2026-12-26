@@ -56,7 +56,7 @@ template <class K> struct Counter;
 
 template <class K> struct Counter;
 
-// L824: lambda item:
+// L823: lambda item:
 template <class K>
 struct lambda_closure_0 {
     Int operator()(std::pair<K, Int> item);
@@ -65,7 +65,7 @@ struct lambda_closure_0 {
 
 template <class K> void lambda_closure_0<K>::trace_fields(py::Tracer&) const {}
 
-// L770: class Counter[K]:
+// L769: class Counter[K]:
 // Dict subclass for counting hashable items.  Sometimes called a bag
 // or multiset.  Elements are stored as dictionary keys and their counts
 // are stored as dictionary values.
@@ -166,7 +166,7 @@ template <class K> const py::Descriptor Counter<K>::descriptor{"collections.Coun
         &Counter<K>::gc_type, "collections", py::type_id("collections", "Counter"), py::Kind::Class,
         0, py::object_offset_of<Counter<K>>};
 
-// L829: def elements(self) -> Iterator[K]:
+// L828: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K>
@@ -179,13 +179,13 @@ struct Counter_elements final : Generator<K, py::NoneType, py::NoneType> {
     using py::Generator<K, py::NoneType, py::NoneType>::sent;
     using py::Generator<K, py::NoneType, py::NoneType>::returned;
     Counter<K>* self = nullptr;
-    std::pair<K, Int> snk_h_item831_12;
+    std::pair<K, Int> snk_h_item830_12;
     K elem = snakehead::unset<K>();
     Int count;
     Int _;
-    typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item831_12_seq_1;
+    typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item830_12_seq_1;
     py::iterator_of<typename dict<K,
-            Int>::template view<typename dict<K, Int>::Item>> snk_h_item831_12_it_1;
+            Int>::template view<typename dict<K, Int>::Item>> snk_h_item830_12_it_1;
     std::pair<K, Int> values_1;
     Int _from_1;
     Int _to_1;
@@ -217,20 +217,20 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        snk_h_item831_12_seq_1 = self->_d.items();
-        snk_h_item831_12_it_1 = snk_h_item831_12_seq_1.begin();
-        while (snk_h_item831_12_it_1 != snk_h_item831_12_seq_1.end()) {
-            snk_h_item831_12 = *snk_h_item831_12_it_1;
-            ++snk_h_item831_12_it_1;
-            // L831: for elem, count in self._d.items():
-            values_1 = snk_h_item831_12;
+        snk_h_item830_12_seq_1 = self->_d.items();
+        snk_h_item830_12_it_1 = snk_h_item830_12_seq_1.begin();
+        while (snk_h_item830_12_it_1 != snk_h_item830_12_seq_1.end()) {
+            snk_h_item830_12 = *snk_h_item830_12_it_1;
+            ++snk_h_item830_12_it_1;
+            // L830: for elem, count in self._d.items():
+            values_1 = snk_h_item830_12;
             elem = values_1.first;
             count = values_1.second;
             _from_1 = Int(0);
             _to_1 = count;
             _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
-                // L833: yield elem
+                // L832: yield elem
                 out = elem;  SNK_KEEP(out);
                 state = 1;
                 return true;
@@ -264,12 +264,12 @@ template <class K> void Counter_elements<K>::trace_fields(py::Tracer& t) const
 {
     Generator<K, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
-    py::trace(t, this->snk_h_item831_12);
+    py::trace(t, this->snk_h_item830_12);
     py::trace(t, this->elem);
     py::trace(t, this->count);
     py::trace(t, this->_);
-    py::trace(t, this->snk_h_item831_12_seq_1);
-    py::trace(t, this->snk_h_item831_12_it_1);
+    py::trace(t, this->snk_h_item830_12_seq_1);
+    py::trace(t, this->snk_h_item830_12_it_1);
     py::trace(t, this->values_1);
     py::trace(t, this->_from_1);
     py::trace(t, this->_to_1);
@@ -282,7 +282,7 @@ template <class K> const py::Descriptor Counter_elements<K>::descriptor{"Counter
         &Counter_elements<K>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<Counter_elements<K>>};
 
-// L778: def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None
+// L777: def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None
 //         = None) -> None:
 // Create a new, empty Counter object.  And if given, count elements
 // from an input iterable.  Or, initialize the count from another mapping
@@ -292,28 +292,28 @@ template <class K> void Counter<K>::init_(Iterator<K>* iterable, Optional<dict<K
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping);
 
     this->_d = py::stored<dict<K, Int>>(this, dict<K, Int>());
-    update(iterable, _mapping);  SNK_CHECK(784);
+    update(iterable, _mapping);  SNK_CHECK(783);
 }
 
-// L786: def _dict(self) -> dict[K, int]:
+// L785: def _dict(self) -> dict[K, int]:
 template <class K> dict<K, Int> Counter<K>::_dict()
 {
     return this->_d;
 }
 
-// L789: def _as_dict(self) -> dict[K, int]:
+// L788: def _as_dict(self) -> dict[K, int]:
 template <class K> dict<K, Int> Counter<K>::_as_dict()
 {
     return this->_d;
 }
 
-// L792: def __len__(self) -> int:
+// L791: def __len__(self) -> int:
 template <class K> Int Counter<K>::snk_u_ZuZulen_Zu()
 {
     return py::len(this->_d);
 }
 
-// L795: def __iter__(self) -> Iterator[K]:
+// L794: def __iter__(self) -> Iterator[K]:
 template <class K> Iterator<K>* Counter<K>::snk_u_ZuZuiter_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -321,7 +321,7 @@ template <class K> Iterator<K>* Counter<K>::snk_u_ZuZuiter_Zu()
     return py::iter_view(this->_d.keys_view());
 }
 
-// L798: def __reversed__(self) -> Iterator[K]:
+// L797: def __reversed__(self) -> Iterator[K]:
 template <class K> Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -329,37 +329,37 @@ template <class K> Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
     return py::reversed_view(this->_d.keys_view());
 }
 
-// L801: def __contains__(self, key: K, /) -> bool:
+// L800: def __contains__(self, key: K, /) -> bool:
 template <class K> bool Counter<K>::snk_u_ZuZucontains_Zu(K key)
 {
     return this->_d.contains(key);
 }
 
-// L804: def __getitem__(self, key: K, /) -> int:
+// L803: def __getitem__(self, key: K, /) -> int:
 // The count of elements not in the Counter is zero.
 template <class K> Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
 {
     return this->_d.get(key, 0);
 }
 
-// L808: def __setitem__(self, key: K, value: int, /) -> None:
+// L807: def __setitem__(self, key: K, value: int, /) -> None:
 template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, Int value)
 {
     this->_d.set(key, value);
 }
 
-// L811: def __delitem__(self, elem: K, /) -> None:
+// L810: def __delitem__(self, elem: K, /) -> None:
 // Like dict.__delitem__() but does not raise KeyError for missing values.
 template <class K> void Counter<K>::snk_u_ZuZudelitem_Zu(K elem)
 {
     SNK_LIB_FRAME(void);
 
     if (this->_d.contains(elem)) {
-        this->_d.erase(elem);  SNK_CHECK(814);
+        this->_d.erase(elem);  SNK_CHECK(813);
     }
 }
 
-// L816: def total(self) -> int:
+// L815: def total(self) -> int:
 // Sum of the counts
 template <class K> Int Counter<K>::total()
 {
@@ -368,7 +368,7 @@ template <class K> Int Counter<K>::total()
     return py::list_sum(this->_d.values_view().list());
 }
 
-// L820: def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
+// L819: def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
 // List the n most common elements and their counts from the most
 // common to the least.  If n is None, then list all element counts.
 template <class K> list<std::pair<K, Int>> Counter<K>::most_common(Optional<Int> n)
@@ -376,25 +376,25 @@ template <class K> list<std::pair<K, Int>> Counter<K>::most_common(Optional<Int>
     SNK_LIB_FRAME(list<std::pair<K, Int>>);
     SNK_ROOTS_IN(py::ctx(), this, n, (list<std::pair<K, Int>>) items);
 
-    // L824: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+    // L823: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
     list<std::pair<K, Int>> snk_u = this->_d.items_view().list();
     fn<Int(std::pair<K, Int>)> snk_u_1 = lambda_closure_0<K>{};
     list<std::pair<K, Int>> items = py::sorted_by(snk_u, snk_u_1, true);
-            SNK_KEEP(items); SNK_CHECK(824);
+            SNK_KEEP(items); SNK_CHECK(823);
     if (n == none) {
         return items;
     }
     return items.slice(0, py::max_of<Int>(*n, 0));
 }
 
-// L829: def elements(self) -> Iterator[K]:
+// L828: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
 template <class K> Iterator<K>* Counter<K>::elements()
 {
     return py::make<collections::Counter_elements<K>>(this);
 }
 
-// L835: def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None =
+// L834: def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None =
 //         None) -> None:
 // Like dict.update() but add counts instead of replacing them.
 //
@@ -405,33 +405,33 @@ template <class K> void Counter<K>::update(Iterator<K>* iterable, Optional<dict<
 
     K elem = py::unset<K>();
             SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, elem, (Iterator<K>*) generator_1,
-                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item844_16, (Int) count);
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item843_16, (Int) count);
     if (iterable != none) {
-        // L841: for elem in iterable:
+        // L840: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) + 1
         Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
         while (generator_1->next(elem)) {  SNK_KEEP(elem);
             this->_d.set(elem, this->_d.get(elem, 0) + 1);
         }
-                SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(841);
+                SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(840);
     }
             SNK_DROP(iterable);
     if (_mapping != none) {
         {
             auto&& held = (*_mapping).items();  SNK_KEEP(held);
-            for (std::pair<K, Int> item844_16 : held) {  SNK_KEEP(item844_16);
-                // L844: for elem, count in _mapping.items():
-                std::pair<K, Int> values_1 = item844_16;
+            for (std::pair<K, Int> item843_16 : held) {  SNK_KEEP(item843_16);
+                // L843: for elem, count in _mapping.items():
+                std::pair<K, Int> values_1 = item843_16;
                 elem = values_1.first;  SNK_KEEP(elem);
                 Int count = values_1.second;  SNK_KEEP(count);
                 this->_d.set(elem, count + this->_d.get(elem, 0));
             }
         }
-                SNK_CHECK(844);
+                SNK_CHECK(843);
     }
 }
 
-// L847: def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None
+// L846: def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None
 //         = None) -> None:
 // Like dict.update() but subtracts counts instead of replacing them.
 // Counts can be reduced below zero.  Both the inputs and outputs are
@@ -444,33 +444,33 @@ template <class K> void Counter<K>::subtract(Iterator<K>* iterable, Optional<dic
 
     K elem = py::unset<K>();
             SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, elem, (Iterator<K>*) generator_1,
-                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item858_16, (Int) count);
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item857_16, (Int) count);
     if (iterable != none) {
-        // L855: for elem in iterable:
+        // L854: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) - 1
         Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
         while (generator_1->next(elem)) {  SNK_KEEP(elem);
             this->_d.set(elem, this->_d.get(elem, 0) - 1);
         }
-                SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(855);
+                SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(854);
     }
             SNK_DROP(iterable);
     if (_mapping != none) {
         {
             auto&& held = (*_mapping).items();  SNK_KEEP(held);
-            for (std::pair<K, Int> item858_16 : held) {  SNK_KEEP(item858_16);
-                // L858: for elem, count in _mapping.items():
-                std::pair<K, Int> values_1 = item858_16;
+            for (std::pair<K, Int> item857_16 : held) {  SNK_KEEP(item857_16);
+                // L857: for elem, count in _mapping.items():
+                std::pair<K, Int> values_1 = item857_16;
                 elem = values_1.first;  SNK_KEEP(elem);
                 Int count = values_1.second;  SNK_KEEP(count);
                 this->_d.set(elem, this->_d.get(elem, 0) - count);
             }
         }
-                SNK_CHECK(858);
+                SNK_CHECK(857);
     }
 }
 
-// L861: def popitem(self) -> tuple[K, int]:
+// L860: def popitem(self) -> tuple[K, int]:
 // Remove and return a (key, value) pair as a 2-tuple.
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
@@ -479,35 +479,35 @@ template <class K> std::pair<K, Int> Counter<K>::popitem()
 {
     SNK_LIB_FRAME(std::pair<K, Int>);
 
-    // L867: return self._d.popitem()
-    std::pair<K, Int> tmp_1 = this->_d.popitem();  SNK_CHECK(867);
+    // L866: return self._d.popitem()
+    std::pair<K, Int> tmp_1 = this->_d.popitem();  SNK_CHECK(866);
     return tmp_1;
 }
 
-// L869: def copy(self) -> "Counter[K]":
+// L868: def copy(self) -> "Counter[K]":
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::copy()
 {
     SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L871: return Counter(_mapping=self._d)
+    // L870: return Counter(_mapping=self._d)
     Counter<K>* counter_1 = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::some, this->_d});  SNK_CHECK(871);
+            Optional<dict<K, Int>>{py::some, this->_d});  SNK_CHECK(870);
     return counter_1;
 }
 
-// L873: def __copy__(self) -> "Counter[K]":
+// L872: def __copy__(self) -> "Counter[K]":
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L875: return self.copy()
-    Counter<K>* copy_1 = copy();  SNK_CHECK(875);
+    // L874: return self.copy()
+    Counter<K>* copy_1 = copy();  SNK_CHECK(874);
     return copy_1;
 }
 
-// L877: def __repr__(self) -> str:
+// L876: def __repr__(self) -> str:
 template <class K> str Counter<K>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -520,36 +520,36 @@ template <class K> str Counter<K>::repr_()
         return "Counter()";
     }
     dict<K, Int> comp;  SNK_KEEP(comp);
-    // L880: {elem: count for elem, count in self.most_common()}
+    // L879: {elem: count for elem, count in self.most_common()}
     list<std::pair<K, Int>> most_common_1 = most_common(Optional<Int>{py::nothing});
-            SNK_KEEP(most_common_1); SNK_CHECK(880);
+            SNK_KEEP(most_common_1); SNK_CHECK(879);
     for (auto held : most_common_1) {  SNK_KEEP(held);
         auto& [elem, count] = held;
         comp.set(elem, count);
     }
     dict<K, Int> shown = comp;  SNK_KEEP(shown);
-    // L881: return f"Counter({shown!r})"
-    str value_1 = py::format("Counter(", shown, ")");  SNK_CHECK(881);
+    // L880: return f"Counter({shown!r})"
+    str value_1 = py::format("Counter(", shown, ")");  SNK_CHECK(880);
     return value_1;
 }
 
-// L883: def __eq__(self, other: object) -> bool:
+// L882: def __eq__(self, other: object) -> bool:
 // True if all counts agree. Missing counts are treated as zero.
 template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L887: return self <= other and other <= self
-    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK(887);
+    // L886: return self <= other and other <= self
+    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK(886);
     bool and_1 = _le_1;
     if (and_1) {
-        bool _le_2 = other->snk_u_ZuZule_Zu(this);  SNK_CHECK(887);
+        bool _le_2 = other->snk_u_ZuZule_Zu(this);  SNK_CHECK(886);
         and_1 = _le_2;
     }
     return and_1;
 }
 
-// L889: def __le__(self, other: "Counter[K]", /) -> bool:
+// L888: def __le__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a subset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 {
@@ -562,61 +562,61 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
             return false;
         }
     }
-            SNK_CHECK(891);
+            SNK_CHECK(890);
     for (K elem_item_2 : other->_d) {
         elem = elem_item_2;
         if (snk_u_ZuZugetitem_Zu(elem) > other->snk_u_ZuZugetitem_Zu(elem)) {
             return false;
         }
     }
-            SNK_CHECK(894);
+            SNK_CHECK(893);
     return true;
 }
 
-// L899: def __lt__(self, other: "Counter[K]", /) -> bool:
+// L898: def __lt__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a proper subset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L901: return self <= other and self != other
-    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK(901);
+    // L900: return self <= other and self != other
+    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK(900);
     bool and_1 = _le_1;
     if (and_1) {
-        bool ne_1 = !this->eq_(other);  SNK_CHECK(901);
+        bool ne_1 = !this->eq_(other);  SNK_CHECK(900);
         and_1 = ne_1;
     }
     return and_1;
 }
 
-// L903: def __ge__(self, other: "Counter[K]", /) -> bool:
+// L902: def __ge__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZuge_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L905: return other <= self
-    bool _le_1 = other->snk_u_ZuZule_Zu(this);  SNK_CHECK(905);
+    // L904: return other <= self
+    bool _le_1 = other->snk_u_ZuZule_Zu(this);  SNK_CHECK(904);
     return _le_1;
 }
 
-// L907: def __gt__(self, other: "Counter[K]", /) -> bool:
+// L906: def __gt__(self, other: "Counter[K]", /) -> bool:
 // True if all counts in self are a proper superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L909: return self >= other and self != other
-    bool _ge_1 = snk_u_ZuZuge_Zu(other);  SNK_CHECK(909);
+    // L908: return self >= other and self != other
+    bool _ge_1 = snk_u_ZuZuge_Zu(other);  SNK_CHECK(908);
     bool and_1 = _ge_1;
     if (and_1) {
-        bool ne_1 = !this->eq_(other);  SNK_CHECK(909);
+        bool ne_1 = !this->eq_(other);  SNK_CHECK(908);
         and_1 = ne_1;
     }
     return and_1;
 }
 
-// L911: def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L910: def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Add counts from two counters.
 template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 {
@@ -624,17 +624,17 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item914_12, (Int) newcount,
-                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item918_12);
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item913_12, (Int) newcount,
+                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item917_12);
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(913);
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(912);
     K elem = py::unset<K>();  SNK_KEEP(elem);
     Int count;  SNK_KEEP(count);
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
-        for (std::pair<K, Int> item914_12 : held) {  SNK_KEEP(item914_12);
-            // L914: for elem, count in self._d.items():
-            std::pair<K, Int> values_1 = item914_12;
+        for (std::pair<K, Int> item913_12 : held) {  SNK_KEEP(item913_12);
+            // L913: for elem, count in self._d.items():
+            std::pair<K, Int> values_1 = item913_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             Int newcount = count + other->snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(newcount);
@@ -643,12 +643,12 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(914);
+            SNK_CHECK(913);
     {
         auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
-        for (std::pair<K, Int> item918_12 : held_2) {  SNK_KEEP(item918_12);
-            // L918: for elem, count in other._d.items():
-            std::pair<K, Int> values_2 = item918_12;
+        for (std::pair<K, Int> item917_12 : held_2) {  SNK_KEEP(item917_12);
+            // L917: for elem, count in other._d.items():
+            std::pair<K, Int> values_2 = item917_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             if (!this->_d.contains(elem) && count > 0) {
@@ -656,11 +656,11 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(918);
+            SNK_CHECK(917);
     return result;
 }
 
-// L923: def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L922: def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Subtract count, but keep only results with positive counts.
 template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 {
@@ -668,17 +668,17 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item926_12, (Int) newcount,
-                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item930_12);
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item925_12, (Int) newcount,
+                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item929_12);
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(925);
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(924);
     K elem = py::unset<K>();  SNK_KEEP(elem);
     Int count;  SNK_KEEP(count);
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
-        for (std::pair<K, Int> item926_12 : held) {  SNK_KEEP(item926_12);
-            // L926: for elem, count in self._d.items():
-            std::pair<K, Int> values_1 = item926_12;
+        for (std::pair<K, Int> item925_12 : held) {  SNK_KEEP(item925_12);
+            // L925: for elem, count in self._d.items():
+            std::pair<K, Int> values_1 = item925_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             Int newcount = count - other->snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(newcount);
@@ -687,12 +687,12 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(926);
+            SNK_CHECK(925);
     {
         auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
-        for (std::pair<K, Int> item930_12 : held_2) {  SNK_KEEP(item930_12);
-            // L930: for elem, count in other._d.items():
-            std::pair<K, Int> values_2 = item930_12;
+        for (std::pair<K, Int> item929_12 : held_2) {  SNK_KEEP(item929_12);
+            // L929: for elem, count in other._d.items():
+            std::pair<K, Int> values_2 = item929_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             if (!this->_d.contains(elem) && count < 0) {
@@ -700,28 +700,28 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(930);
+            SNK_CHECK(929);
     return result;
 }
 
-// L935: def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L934: def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Union is the maximum of value in either of the input counters.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
     SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-            (py::shadow::ErasedWide) held, (std::pair<K, Int>) item938_12, (Int) newcount,
-            (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item942_12);
+            (py::shadow::ErasedWide) held, (std::pair<K, Int>) item937_12, (Int) newcount,
+            (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item941_12);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(937);
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(936);
     K elem = py::unset<K>();  SNK_KEEP(elem);
     Int count;  SNK_KEEP(count);
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
-        for (std::pair<K, Int> item938_12 : held) {  SNK_KEEP(item938_12);
-            // L938: for elem, count in self._d.items():
-            std::pair<K, Int> values_1 = item938_12;
+        for (std::pair<K, Int> item937_12 : held) {  SNK_KEEP(item937_12);
+            // L937: for elem, count in self._d.items():
+            std::pair<K, Int> values_1 = item937_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             Int newcount = py::max_of<Int>(count, other->snk_u_ZuZugetitem_Zu(elem));
@@ -731,12 +731,12 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(938);
+            SNK_CHECK(937);
     {
         auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
-        for (std::pair<K, Int> item942_12 : held_2) {  SNK_KEEP(item942_12);
-            // L942: for elem, count in other._d.items():
-            std::pair<K, Int> values_2 = item942_12;
+        for (std::pair<K, Int> item941_12 : held_2) {  SNK_KEEP(item941_12);
+            // L941: for elem, count in other._d.items():
+            std::pair<K, Int> values_2 = item941_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             if (!this->_d.contains(elem) && count > 0) {
@@ -744,11 +744,11 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(942);
+            SNK_CHECK(941);
     return result;
 }
 
-// L947: def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L946: def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Intersection is the minimum of corresponding counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
 {
@@ -757,8 +757,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
             (py::shadow::ErasedWide) held_2, (Int) newcount);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(949);
-    // L950: for elem, count in self._d.items():
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(948);
+    // L949: for elem, count in self._d.items():
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -770,11 +770,11 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(950);
+            SNK_CHECK(949);
     return result;
 }
 
-// L956: def __pos__(self) -> "Counter[K]":
+// L955: def __pos__(self) -> "Counter[K]":
 // Adds an empty counter, effectively stripping negative and zero counts
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
 {
@@ -783,8 +783,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
             (py::shadow::ErasedWide) held_2);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(958);
-    // L959: for elem, count in self._d.items():
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(957);
+    // L958: for elem, count in self._d.items():
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -794,11 +794,11 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
             }
         }
     }
-            SNK_CHECK(959);
+            SNK_CHECK(958);
     return result;
 }
 
-// L964: def __neg__(self) -> "Counter[K]":
+// L963: def __neg__(self) -> "Counter[K]":
 // Subtracts from an empty counter.  Strips positive and zero counts,
 // and flips the sign on negative counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
@@ -808,8 +808,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
             (py::shadow::ErasedWide) held_2);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
-            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(968);
-    // L969: for elem, count in self._d.items():
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(967);
+    // L968: for elem, count in self._d.items():
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -819,17 +819,17 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
             }
         }
     }
-            SNK_CHECK(969);
+            SNK_CHECK(968);
     return result;
 }
 
-// L974: def _keep_positive(self) -> "Counter[K]":
+// L973: def _keep_positive(self) -> "Counter[K]":
 // Internal method to strip elements with a negative or zero count
 template <class K> Counter<K>* Counter<K>::_keep_positive()
 {
     SNK_LIB_FRAME(Counter<K>*);
 
-    // L976: for elem in [elem for elem, count in self._d.items() if not count > 0]:
+    // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
     list<K> comp;
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
@@ -844,12 +844,12 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
         }
     }
     for (K elem : comp) {  SNK_KEEP(elem);
-        this->_d.erase(elem);  SNK_CHECK(977);
+        this->_d.erase(elem);  SNK_CHECK(976);
     }
     return this;
 }
 
-// L980: def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L979: def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace add from another counter, keeping only positive counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
 {
@@ -857,23 +857,23 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
     SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    // L982: for elem, count in other._d.items():
+    // L981: for elem, count in other._d.items():
     {
         auto&& held = other->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [elem, count] = held_2;
-            Int aug_item983_12 = snk_u_ZuZugetitem_Zu(elem);
-            aug_item983_12 += count;
-            snk_u_ZuZusetitem_Zu(elem, aug_item983_12);
+            Int aug_item982_12 = snk_u_ZuZugetitem_Zu(elem);
+            aug_item982_12 += count;
+            snk_u_ZuZusetitem_Zu(elem, aug_item982_12);
         }
     }
-            SNK_CHECK(982);
-    // L984: return self._keep_positive()
-    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(984);
+            SNK_CHECK(981);
+    // L983: return self._keep_positive()
+    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(983);
     return _keep_positive_1;
 }
 
-// L986: def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L985: def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace subtract counter, but keep only results with positive counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
 {
@@ -881,23 +881,23 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
     SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    // L988: for elem, count in other._d.items():
+    // L987: for elem, count in other._d.items():
     {
         auto&& held = other->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [elem, count] = held_2;
-            Int aug_item989_12 = snk_u_ZuZugetitem_Zu(elem);
-            aug_item989_12 -= count;
-            snk_u_ZuZusetitem_Zu(elem, aug_item989_12);
+            Int aug_item988_12 = snk_u_ZuZugetitem_Zu(elem);
+            aug_item988_12 -= count;
+            snk_u_ZuZusetitem_Zu(elem, aug_item988_12);
         }
     }
-            SNK_CHECK(988);
-    // L990: return self._keep_positive()
-    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(990);
+            SNK_CHECK(987);
+    // L989: return self._keep_positive()
+    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(989);
     return _keep_positive_1;
 }
 
-// L992: def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L991: def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace union is the maximum of value from either counter.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
 {
@@ -905,7 +905,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
     SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    // L994: for elem, other_count in other._d.items():
+    // L993: for elem, other_count in other._d.items():
     {
         auto&& held = other->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -915,13 +915,13 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
             }
         }
     }
-            SNK_CHECK(994);
-    // L997: return self._keep_positive()
-    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(997);
+            SNK_CHECK(993);
+    // L996: return self._keep_positive()
+    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(996);
     return _keep_positive_1;
 }
 
-// L999: def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+// L998: def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
 // Inplace intersection is the minimum of corresponding counts.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
 {
@@ -929,7 +929,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
     SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    // L1001: for elem, count in self._d.items():
+    // L1000: for elem, count in self._d.items():
     {
         auto&& held = this->_d.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -939,12 +939,12 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
             }
         }
     }
-            SNK_DROP(other); SNK_CHECK(1001);
-    // L1004: return self._keep_positive()
-    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(1004);
+            SNK_DROP(other); SNK_CHECK(1000);
+    // L1003: return self._keep_positive()
+    Counter<K>* _keep_positive_1 = _keep_positive();  SNK_CHECK(1003);
     return _keep_positive_1;
 }
-// L824: lambda item:
+// L823: lambda item:
 template <class K> Int lambda_closure_0<K>::operator()(std::pair<K, Int> item)
 {
     return std::get<1>(item);

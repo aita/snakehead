@@ -4417,6 +4417,19 @@ bool contains_any(const Any& c, const Any& x)
                 return !raised();
         return false;
     }
+// a + b of two tuples, one of them empty: the other, itself, as in CPython (null: a new tuple)
+const Any* tuple_unchanged(const Any& a, const Any& b)
+{
+    const Any* const one = list_of(b).size() == 0 ? &a : list_of(a).size() == 0 ? &b : nullptr;
+    return one != nullptr && is_plain_tuple(*one) ? one : nullptr;
+}
+
+// A slice of the tuple t, its items given: t itself where they are all of it, as in CPython
+Any tuple_slice(const Any& t, const list<Any>& items, Int step)
+{
+    return is_plain_tuple(t) && step == 1 && items.size() == list_of(t).size() ? t : tuple_any(items);
+}
+
     if (is_dict(c))
         return dict_find(c, x).has_value();
     if (is_set(c))
@@ -5711,6 +5724,8 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     }
     return binary_error(o, a, b, in), Any();
 }
+        if (const Any* one = ta ? tuple_unchanged(a, b) : nullptr; one != nullptr)
+            return *one;
 
 // a op= b: a list, a set or a dict changed in place (another name of it sees the change), an
 // object's __iadd__ and the rest, else a op b
@@ -5738,6 +5753,8 @@ Any inplace(Op o, const Any& a, const Any& b)
         (void)set_method(a, o == Op::Or ? "update" : o == Op::And ? "intersection_update" : o == Op::Sub ? "difference_update"
                                                                                           : "symmetric_difference_update", &b, 1);
         return a;
+        if (is_plain_tuple(l) && (times == 1 || items.size() == 0))   // (as CPython's: no other tuple of the same items)
+            return l;
     }
     if (is_dict(a) && o == Op::Or) {
         (void)dict_method(a, "update", &b, 1);
@@ -7812,7 +7829,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (is_list(x[0]))
             return list_any(list_of(x[0]).slice(lo, hi, step));
         if (is_tuple(x[0]))
-            return tuple_any(list_of(x[0]).slice(lo, hi, step));
+            return tuple_slice(x[0], list_of(x[0]).slice(lo, hi, step), step);
         if (is_range(x[0]))
             return range_slice(range_obj(x[0]), lo, hi, step);
         if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
@@ -8179,6 +8196,8 @@ Any mod(Any a, Any b)
 }
 Any lshift(Any a, Any b)
 {
+        if (const Any* one = a.type() == &tuple_type ? tuple_unchanged(a, b) : nullptr; one != nullptr)
+            return settled(*one);
     if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(32)) {
         const std::int64_t x = a.int_value().value();
         if (x >= -(std::int64_t{1} << 28) && x < std::int64_t{1} << 28)
@@ -8617,7 +8636,7 @@ bool plain_slice(const Any* x, Any& out)
     if (!(of_list || x[0].type() == &tuple_type) || !at.read(x))
         return false;
     const list<Any> l = list_of(x[0]).slice(at.from, at.to, at.step);
-    out = of_list ? list_any(l) : tuple_any(l);
+    out = of_list ? list_any(l) : tuple_slice(x[0], l, at.step);
     return true;
 }
 // x[from:to:step] = v, both lists; false: any other

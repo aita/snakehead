@@ -96,7 +96,7 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 402 92 d.update(other._snk_held())
 410 94 d.update(other)
 419 0 
-424 792 def update(self, other=(), /, **kwds):
+424 791 def update(self, other=(), /, **kwds):
 430 0 
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 10 class ObjectDict(DictBase):

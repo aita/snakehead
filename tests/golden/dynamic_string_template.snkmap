@@ -236,49 +236,47 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 434 123 def __getitem__(self, key):
 439 124 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 463 126 def __missing__(self, key):
-467 127 if self.default_factory is None:
-470 128 raise KeyError(key)
-472 129 value = self.default_factory()
-474 130 self._snk_d[key] = value
-477 131 return value
-481 133 def __repr__(self):
-491 134 if self._snk_in_repr:   # it holds itself
-494 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-499 136 self._snk_in_repr = True
-500 137 try:
-502 138 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
-l 501 511
-512 140 self._snk_in_repr = False
-l 512 513
-514 137 try:
-519 142 def copy(self):
-524 144 return _new(type(self), self.default_factory, self)
-533 146 def __copy__(self):
-538 147 return self.copy()
-543 149 def __or__(self, other):
-548 150 if not isinstance(other, dict):
-560 151 return NotImplemented
-563 152 new = self.copy()
-565 153 _fill(new._snk_d, other)
-567 154 return new
-571 156 def __ror__(self, other):
-578 157 if not isinstance(other, dict):
-590 158 return NotImplemented
-593 159 new = _new(type(self), self.default_factory, other)
-597 160 new._snk_d.update(self._snk_d)
-603 161 return new
-607 163 def __ior__(self, other):
-612 164 _fill(self._snk_d, other)
-617 165 return self
-627 89 def _fill(d, other):
-635 91 if isinstance(other, DictBase):
-637 92 d.update(other._snk_held())
-642 94 d.update(other)
-647 97 def _new(cls, *args):
-654 99 return cls(*args)
-665 0 
-670 792 def update(self, other=(), /, **kwds):
-676 0 
+470 127 if self.default_factory is None:
+472 128 raise KeyError(key)
+475 130 return self._snk_d.setdefault(key, self.default_factory())
+488 132 def __repr__(self):
+498 133 if self._snk_in_repr:   # it holds itself
+501 134 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+506 135 self._snk_in_repr = True
+507 136 try:
+509 137 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 508 518
+519 139 self._snk_in_repr = False
+l 519 520
+521 136 try:
+526 141 def copy(self):
+531 143 return _new(type(self), self.default_factory, self)
+540 145 def __copy__(self):
+545 146 return self.copy()
+550 148 def __or__(self, other):
+555 149 if not isinstance(other, dict):
+567 150 return NotImplemented
+570 151 new = self.copy()
+572 152 _fill(new._snk_d, other)
+574 153 return new
+578 155 def __ror__(self, other):
+585 156 if not isinstance(other, dict):
+597 157 return NotImplemented
+600 158 new = _new(type(self), self.default_factory, other)
+604 159 new._snk_d.update(self._snk_d)
+610 160 return new
+614 162 def __ior__(self, other):
+619 163 _fill(self._snk_d, other)
+624 164 return self
+634 89 def _fill(d, other):
+642 91 if isinstance(other, DictBase):
+644 92 d.update(other._snk_held())
+649 94 d.update(other)
+654 97 def _new(cls, *args):
+661 99 return cls(*args)
+672 0 
+677 791 def update(self, other=(), /, **kwds):
+683 0 
 file dynamic_string_template.cppm dynamic_string_template.py
 37 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
 file dynamic_string_template.impl.cpp dynamic_string_template.py
