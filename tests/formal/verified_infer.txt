@@ -30,5 +30,7 @@ packed_arguments.py: exit 0
   verified inference: 0 functions typed by it, 0 outside its slice (the compiler's inference)
 recursion.py: exit 0
   verified inference: 14 functions typed by it, 0 outside its slice (the compiler's inference)
+type_parameter_names.py: exit 0
+  verified inference: 18 functions typed by it, 0 outside its slice (the compiler's inference)
 union_field.py: exit 0
   verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)
