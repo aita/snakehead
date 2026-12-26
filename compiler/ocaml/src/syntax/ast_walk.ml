@@ -124,6 +124,15 @@ let blocks (s : A.stmt) : A.stmt list list =
   | A.Match (_, cases) -> List.map (fun (c : A.match_case) -> c.mbody) cases
   | _ -> []
 
+(* Whether a `break` in the block leaves the loop whose body it is: one in a nested loop's body leaves that loop, one in
+   its else block this one *)
+let rec breaks (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Break -> true
+      | A.For (_, _, _, o) | A.While (_, _, o) -> breaks o
+      | A.FunctionDef _ | A.ClassDef _ -> false
+      | _ -> List.exists breaks (blocks s)) body
+
 (* The statement with each of those blocks changed. *)
 let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
   match s.s with

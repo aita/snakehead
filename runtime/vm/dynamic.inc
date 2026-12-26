@@ -3920,7 +3920,7 @@ snakehead::Any shared_any(Word w);
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetAttr, name, {v, x}))
-    if (const VClass* c = script_class(v); any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor) && (c == nullptr || field_of(c, name) < 0)) {
+    if (const VClass* c = script_class(v); any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor) && (c == nullptr || (field_of(c, name) < 0 && find_method(c, name) == nullptr && class_attr(c, name) == nullptr))) {
         const snakehead::Any items = name == "args" ? shared_any(dyn_aslist(x)) : snakehead::Any();
         if (raised() || snakehead::dyn::set_exception_attr(v.p, name, to_any(x), items))
             return;

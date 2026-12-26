@@ -4520,7 +4520,7 @@ let compile_dc_init file (c : cls) =
 (* An object of a plain class of dynamic code carries the attributes set after __init__ (`p.y = 5`)
    in one more field, "<attrs>": an Any, a dict of them once one is set. *)
 let rec carries_attrs (c : cls) =
-  let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
+  let rec plain (c : cls) = match c.base with None -> true | Some b -> if b.cbuiltin then subclass b Semantic.Exceptions.base_exc else plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
   || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && Semantic.Decl.has_dict c
       && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
