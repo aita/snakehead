@@ -242,8 +242,8 @@ Piece* _set(str stuff)
         for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
             str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
-            std::int64_t end = (k < py::small(py::len(chunks).value() - 1)
-                    ? Int(py::len(chunk).value() - 1) : py::len(chunk)).value();
+            std::int64_t end = k < py::small(py::len(chunks).value() - 1)
+                    ? py::len(chunk).value() - 1 : py::len(chunk).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
                         SNK_KEEP(chars);
@@ -325,7 +325,7 @@ list<str> _chunks(str pat, Int i, Int j)
     // L215: k = i + 2 if pat[i] == "!" else i + 1
     char32_t code_1{};
     SNK_REQUIRE(pat.code(i, code_1), 215);
-    Int k = code_1 == U'!' ? Int(i.value() + 2) : Int(i.value() + 1);  SNK_KEEP(k);
+    Int k = code_1 == U'!' ? py::small(i.value() + 2) : py::small(i.value() + 1);  SNK_KEEP(k);
     while (true) {
         k = pat.find("-", k, j);  SNK_KEEP(k);
         if (k < 0) {

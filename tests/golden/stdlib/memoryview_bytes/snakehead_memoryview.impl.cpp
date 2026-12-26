@@ -763,7 +763,7 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), this, sep, bytes_per_sep, (bytes) tobytes_1, (str) text, (Int) tmp_1,
-            (Int) size, (list<str>) groups, (list<str>) comp, (Int) part_range_step, (Int) i);
+            (Int) size, (list<str>) groups, (list<str>) comp, (Int) i);
 
     // L414: text = self.tobytes().hex()
     bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(tobytes_1); SNK_CHECK(414);
@@ -786,26 +786,25 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
     if (size == 0 || size >= py::len(text)) {
         return text;
     }
-    std::int64_t first = (bytes_per_sep > 0 ? Int(py::mod64(py::len(text).value(), size.value()))
-            : Int(0)).value();
+    std::int64_t first = bytes_per_sep > 0 ? py::mod64(py::len(text).value(), size.value())
+            : Int(0).value();
     list<str> groups = first != 0 ? list<str>{text.slice(0, first)} : list<str>();
             SNK_KEEP(groups);
     // L427: groups += [text[i:i + size] for i in range(first, len(text), size)]
     list<str> comp;  SNK_KEEP(comp);
     std::int64_t part_range_start = first;
     std::int64_t part_range_stop = py::len(text).value();
-    Int part_range_step = size;  SNK_KEEP(part_range_step);
+    std::int64_t part_range_step = size.value();
     if (part_range_step == 0) {
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 427);
     }
             SNK_DROP(bytes_per_sep, tobytes_1);
     std::int64_t part_range_count = py::floordiv64(part_range_stop - part_range_start +
-            part_range_step.value() - (part_range_step > 0 ? Int(1) : Int(0 - 1)).value(),
-            part_range_step.value());
+            part_range_step - (part_range_step > 0 ? Int(1) : Int(0 - 1)).value(), part_range_step);
     for (std::int64_t part_range_at_427_45 = 0; part_range_at_427_45 < part_range_count;
             part_range_at_427_45++) {
-        Int i = Int(part_range_start + py::Wide(part_range_at_427_45) * part_range_step.value());
+        Int i = Int(part_range_start + py::Wide(part_range_at_427_45) * part_range_step);
                 SNK_KEEP(i);
         comp.append(text.slice(i, i + size));
     }
@@ -825,7 +824,7 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
         list<Int> items = tolist();  SNK_KEEP(items); SNK_CHECK(432);
         std::int64_t n = py::len(items).value();
         Int first = start < 0 ? py::max_of<Int>(start + py::small(n), 0) : start;  SNK_KEEP(first);
-        Int last = stop == none ? Int(n)
+        Int last = stop == none ? py::small(n)
                 : py::min_of<Int>(*stop < 0 ? *stop + py::small(n) : *stop, n);
         Int i_from_1 = first;
         Int i_to_1 = last;

@@ -99,7 +99,7 @@ inline Int snk_u_Zudyndef_with_defaultZd_k{};
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Int state_, Any work);
 
-template <class T> Queue* start(T state_, Any work);
+template <class T> SNK_SMALL Queue* start(T state_, Any work);
 
 template <> inline Queue* start<Int>(Int state_, Any work)
 {

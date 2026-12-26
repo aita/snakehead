@@ -408,10 +408,7 @@ void main()
                 SNK_KEEP(w_5);
         w = w_5;  SNK_KEEP(w);
         // L55: w.write(bytes([i for i in range(200)]) * 200)
-        list<Int> comp;  SNK_KEEP(comp);
-        for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
-            comp.append(py::small(i));
-        }
+        list<Int> comp = py::range_list(0, 200, 1);  SNK_KEEP(comp); SNK_GC();
         bytes tmp_12 = bytes::of_ints(comp);  SNK_KEEP(tmp_12); SNK_DROP(comp); SNK_CHECK_GC(55);
         bytes value_1 = tmp_12 * 200;  SNK_KEEP(value_1); SNK_DROP(tmp_12); SNK_CHECK_GC(55);
         w->write(value_1);  SNK_DROP(value_1); SNK_CHECK(55);

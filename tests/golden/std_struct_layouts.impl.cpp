@@ -113,10 +113,7 @@ void t0()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(39);
     SNK_TRY {
         // L41: struct.pack_into('@ b2sH2Q0x', buf, -24, -128, b'', 0, 1, 14087796811221747965)
@@ -201,10 +198,7 @@ void t0()
         std::tuple<Int, bytes, Int, Int, Int> x;  SNK_KEEP(x);
         // L50: for x in struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
         //          print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 49; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 49, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(50);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 24);
@@ -339,10 +333,7 @@ void t1()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(63);
     } SNK_END_TRY
     // L64: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(64);
     SNK_TRY {
         // L66: struct.pack_into('@s1d', buf, -1, b'\x97', 1.5)
@@ -403,10 +394,7 @@ void t1()
         std::pair<bytes, double> x;  SNK_KEEP(x);
         // L75: for x in struct.iter_unpack('@s1d', bytes(range(1, 34))):
         //          print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 34, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(75);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
@@ -527,10 +515,7 @@ void t2()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(88);
     } SNK_END_TRY
     // L89: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(89);
     SNK_TRY {
         // L91: struct.pack_into('>I1p', buf, 1, 1, b'X\xbb\xbf,\xe0')
@@ -591,10 +576,7 @@ void t2()
         std::pair<Int, bytes> x;  SNK_KEEP(x);
         // L100: for x in struct.iter_unpack('>I1p', bytes(range(1, 11))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 11; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 11, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(100);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 5);
@@ -732,10 +714,7 @@ void t3()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(113);
     } SNK_END_TRY
     // L114: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(114);
     SNK_TRY {
         // L116: struct.pack_into('>2qp 0Ql', buf, -21, 0, 7558645880288028715, b'\x02\xc4Bi\xda',
@@ -816,10 +795,7 @@ void t3()
         std::tuple<Int, Int, bytes, Int> x;  SNK_KEEP(x);
         // L125: for x in struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 44; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 44, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(125);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 21);
@@ -971,10 +947,7 @@ void t4()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(138);
     } SNK_END_TRY
     // L139: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(139);
     SNK_TRY {
         // L141: struct.pack_into('< d3L2f', buf, -1, -2.25, 0, 1, 0, 1.5, -2.25)
@@ -1054,10 +1027,7 @@ void t4()
         std::tuple<double, Int, Int, Int, double, double> x;  SNK_KEEP(x);
         // L150: for x in struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 57; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 57, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(150);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 28);
@@ -1186,10 +1156,7 @@ void t5()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(163);
     } SNK_END_TRY
     // L164: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(164);
     SNK_TRY {
         // L166: struct.pack_into('h0h', buf, 1, 1)
@@ -1241,10 +1208,7 @@ void t5()
         std::tuple<Int> x;  SNK_KEEP(x);
         // L175: for x in struct.iter_unpack('h0h', bytes(range(1, 5))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 5; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 5, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(175);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 2);
@@ -1372,10 +1336,7 @@ void t6()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(188);
     } SNK_END_TRY
     // L189: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(189);
     SNK_TRY {
         // L191: struct.pack_into('=2fil1d', buf, 0, -2.25, 0.0, 7, 1, 3)
@@ -1449,10 +1410,7 @@ void t6()
         std::tuple<double, double, Int, Int, double> x;  SNK_KEEP(x);
         // L200: for x in struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 50; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 50, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(200);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 24);
@@ -1582,10 +1540,7 @@ void t7()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(213);
     } SNK_END_TRY
     // L214: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(214);
     SNK_TRY {
         // L216: struct.pack_into('!0f0cHb 0I', buf, 3, 0, 1)
@@ -1653,10 +1608,7 @@ void t7()
         std::pair<Int, Int> x;  SNK_KEEP(x);
         // L225: for x in struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 7; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 7, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(225);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 3);
@@ -1783,10 +1735,7 @@ void t8()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(238);
     } SNK_END_TRY
     // L239: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(239);
     SNK_TRY {
         // L241: struct.pack_into('<q 3d', buf, 3, 0, -0.0, 0.1, 0.0)
@@ -1852,10 +1801,7 @@ void t8()
         std::tuple<Int, double, double, double> x;  SNK_KEEP(x);
         // L250: for x in struct.iter_unpack('<q 3d', bytes(range(1, 65))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 65; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 65, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(250);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 32);
@@ -2010,10 +1956,7 @@ void t9()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(263);
     } SNK_END_TRY
     // L264: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(264);
     SNK_TRY {
         // L266: struct.pack_into('=? 0i3Q2L L', buf, 1, True, 18446744073709551616, 0, 0, 9,
@@ -2128,10 +2071,7 @@ void t9()
         std::tuple<bool, Int, Int, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L275: for x in struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 76; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 76, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(275);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 37);
@@ -2274,10 +2214,7 @@ void t10()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(288);
     } SNK_END_TRY
     // L289: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(289);
     SNK_TRY {
         // L291: struct.pack_into('@fQ', buf, 1, 0.1, 16431771713230441611)
@@ -2343,10 +2280,7 @@ void t10()
         std::pair<double, Int> x;  SNK_KEEP(x);
         // L300: for x in struct.iter_unpack('@fQ', bytes(range(1, 34))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 34, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(300);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
@@ -2460,10 +2394,7 @@ void t11()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(313);
     } SNK_END_TRY
     // L314: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(314);
     SNK_TRY {
         // L316: struct.pack_into('=1c', buf, 40, b"a")
@@ -2520,10 +2451,7 @@ void t11()
         std::tuple<bytes> x;  SNK_KEEP(x);
         // L325: for x in struct.iter_unpack('=1c', bytes(range(1, 3))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 3; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 3, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(325);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 1);
@@ -2633,10 +2561,7 @@ void t12()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(338);
     } SNK_END_TRY
     // L339: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(339);
     SNK_TRY {
         // L341: struct.pack_into('1e d', buf, 1, 70000.0, -2.25)
@@ -2695,10 +2620,7 @@ void t12()
         std::pair<double, double> x;  SNK_KEEP(x);
         // L350: for x in struct.iter_unpack('1e d', bytes(range(1, 34))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 34, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(350);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
@@ -2848,10 +2770,7 @@ void t13()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(363);
     } SNK_END_TRY
     // L364: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(364);
     SNK_TRY {
         // L366: struct.pack_into('<3I p f0I2s', buf, -20, 0, 0, 4294967296, b'j\x9de~', 1e-7, b'')
@@ -2934,10 +2853,7 @@ void t13()
         std::tuple<Int, Int, Int, bytes, double, bytes> x;  SNK_KEEP(x);
         // L375: for x in struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 39; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 39, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(375);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 19);
@@ -3074,10 +2990,7 @@ void t14()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(388);
     } SNK_END_TRY
     // L389: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(389);
     SNK_TRY {
         // L391: struct.pack_into('<f', buf, -1, -2.25)
@@ -3134,10 +3047,7 @@ void t14()
         std::tuple<double> x;  SNK_KEEP(x);
         // L400: for x in struct.iter_unpack('<f', bytes(range(1, 9))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 9; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 9, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(400);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 4);
@@ -3268,10 +3178,7 @@ void t15()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(413);
     } SNK_END_TRY
     // L414: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(414);
     SNK_TRY {
         // L416: struct.pack_into('@3Bb 2e', buf, 3, 0, 0, 255, 0, 1.5, 65504.0)
@@ -3348,10 +3255,7 @@ void t15()
         std::tuple<Int, Int, Int, Int, double, double> x;  SNK_KEEP(x);
         // L425: for x in struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 17; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 17, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(425);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 8);
@@ -3484,10 +3388,7 @@ void t16()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(438);
     } SNK_END_TRY
     // L439: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(439);
     SNK_TRY {
         // L441: struct.pack_into('@ fI', buf, -8, 1e39, 9)
@@ -3550,10 +3451,7 @@ void t16()
         std::pair<double, Int> x;  SNK_KEEP(x);
         // L450: for x in struct.iter_unpack('@ fI', bytes(range(1, 17))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 17; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 17, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(450);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 8);
@@ -3698,10 +3596,7 @@ void t17()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(463);
     } SNK_END_TRY
     // L464: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(464);
     SNK_TRY {
         // L466: struct.pack_into('= Le1s3i', buf, 3, 1, 0.0, b'\xd5\t\x1f\xb5F@', 1, 275186883,
@@ -3789,10 +3684,7 @@ void t17()
         std::tuple<Int, double, bytes, Int, Int, Int> x;  SNK_KEEP(x);
         // L475: for x in struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 39; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 39, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(475);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 19);
@@ -3947,10 +3839,7 @@ void t18()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(488);
     } SNK_END_TRY
     // L489: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(489);
     SNK_TRY {
         // L491: struct.pack_into('>ep3f0i', buf, -1, 1e-7, b'h', 0.1, 0.1, 0.1)
@@ -4023,10 +3912,7 @@ void t18()
         std::tuple<double, bytes, double, double, double> x;  SNK_KEEP(x);
         // L500: for x in struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 31; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 31, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(500);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 15);
@@ -4204,10 +4090,7 @@ void t19()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(513);
     } SNK_END_TRY
     // L514: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(514);
     SNK_TRY {
         // L516: struct.pack_into('! 1b3l?2c', buf, 40, 127, -2147483648, 0, 1, True, b"\x00",
@@ -4306,10 +4189,7 @@ void t19()
         std::tuple<Int, Int, Int, Int, bool, bytes, bytes> x;  SNK_KEEP(x);
         // L525: for x in struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 33; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 33, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(525);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
@@ -4479,10 +4359,7 @@ void t20()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(538);
     } SNK_END_TRY
     // L539: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(539);
     SNK_TRY {
         // L541: struct.pack_into('=3?H2LI', buf, 100, True, False, True, 65535, 4294967295,
@@ -4585,10 +4462,7 @@ void t20()
         std::tuple<bool, bool, bool, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L550: for x in struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 35; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 35, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(550);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 17);
@@ -4748,10 +4622,7 @@ void t21()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(563);
     } SNK_END_TRY
     // L564: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(564);
     SNK_TRY {
         // L566: struct.pack_into('>2p3HH', buf, -1, b'', 0, 17903, 0, 8)
@@ -4828,10 +4699,7 @@ void t21()
         std::tuple<bytes, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L575: for x in struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 21; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 21, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(575);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);
@@ -4958,10 +4826,7 @@ void t22()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(588);
     } SNK_END_TRY
     // L589: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(589);
     SNK_TRY {
         // L591: struct.pack_into('0s', buf, 40, b'\xfc9')
@@ -5013,10 +4878,7 @@ void t22()
         std::tuple<bytes> x;  SNK_KEEP(x);
         // L600: for x in struct.iter_unpack('0s', bytes(range(1, 2))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 2; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 2, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(600);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 0);
@@ -5131,10 +4993,7 @@ void t23()
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(613);
     } SNK_END_TRY
     // L614: buf = bytearray(range(60))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(614);
     SNK_TRY {
         // L616: struct.pack_into('@x2H0d 0IH', buf, 0, 0, 7, 4)
@@ -5200,10 +5059,7 @@ void t23()
         std::tuple<Int, Int, Int> x;  SNK_KEEP(x);
         // L625: for x in struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
         //           print(x)
-        list<Int> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t elt_2 = 1; elt_2 < 22; elt_2++) {  SNK_GC();
-            comp_2.append(py::small(elt_2));
-        }
+        list<Int> comp_2 = py::range_list(1, 22, 1);  SNK_KEEP(comp_2); SNK_GC();
         bytes part_struct_buffer_5 = bytes::of_ints(comp_2);
                 SNK_KEEP(part_struct_buffer_5); SNK_DROP(comp_2); SNK_CHECK_GC(625);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);

@@ -4490,7 +4490,7 @@ Int _mktime(Int t, Int fold)
     Int b = 0;
     Int u2;
     if (t1 == t) {
-        u2 = u1 + (fold != 0 ? Int(max_fold_seconds) : Int(-max_fold_seconds));
+        u2 = u1 + (fold != 0 ? py::small(max_fold_seconds) : py::small(-max_fold_seconds));
         b = py::time::local_offset(u2);  SNK_CHECK(2020);
         if (a == b) {
             return u1;

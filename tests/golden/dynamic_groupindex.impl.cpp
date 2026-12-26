@@ -20,7 +20,7 @@ import re;
 namespace snk::dynamic_groupindex {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_groupindex.py";
 
@@ -149,12 +149,10 @@ void snk_h_top()
                     (Any) tmp_15, (Any) held16, (Any) tmp_16, (Any) held16_2, (Any) held16_3,
                     (Any) held16_5, (Any) tmp_18, (Any) held16_6, (Any) tmp_19, (Any) tmp_20,
                     (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) held20, (Any) held20_2,
-                    (Any) held20_3, (list<Any>) comp, (Any) k, (Iterator<Any>*) tmp_24,
-                    (Iterator<Any>*) generator_1, (Any) held20_4, (Any) tmp_25, (Any) held20_5,
-                    (Any) tmp_26, (Any) finditer_1, (Iterator<Any>*) tmp_28,
-                    (Iterator<Any>*) generator_2, (Any) comp_2, (Any) item23_29, (Any) m_1),
-                    ((Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Iterator<Any>*) generator_3,
-                    (py::shadow::ErasedWide) held));
+                    (Any) held20_3, (list<Any>) comp, (Any) k, (py::dyn::Loop) loop_1,
+                    (Any) held20_4, (Any) tmp_24, (Any) held20_5, (Any) tmp_25, (Any) finditer_1,
+                    (py::dyn::Loop) loop_2, (Any) comp_2, (Any) item23_29, (Any) m_1, (Any) tmp_28,
+                    (py::dyn::Loop) loop_3), ((py::shadow::ErasedWide) held));
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
@@ -332,62 +330,63 @@ void snk_h_top()
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
     list<Any> comp;  SNK_KEEP(comp);
     Any k;  SNK_KEEP(k);
-    Iterator<Any>* tmp_24 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {dynamic_groupindex::g}));
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(20);
-    Iterator<Any>* generator_1 = tmp_24;  SNK_KEEP(generator_1);
-    while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(20);
+    py::dyn::Loop loop_1 = py::dyn::loop(dynamic_groupindex::g);
+            SNK_KEEP(loop_1); SNK_CHECK_GC(20);
+    while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(20);
         comp.append(k);  SNK_CHECK(20);
     }
-            SNK_KEEP(k); SNK_CHECK(20);
+            SNK_KEEP(k); SNK_CHECK_GC(20);
     Any held20_4 = py::box(comp);  SNK_KEEP(held20_4); SNK_GC();
-    Any tmp_25 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(dynamic_groupindex::g)
+    Any tmp_24 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(dynamic_groupindex::g)
             ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(dynamic_groupindex::g)->values()
             : py::dyn::callmethod(site_values_2, dynamic_groupindex::g, {});
-            SNK_KEEP(tmp_25); SNK_CHECK(20);
-    Any held20_5 = py::dyn::run(py::dyn::Op(49), "max", {tmp_25});
+            SNK_KEEP(tmp_24); SNK_CHECK(20);
+    Any held20_5 = py::dyn::run(py::dyn::Op(49), "max", {tmp_24});
             SNK_KEEP(held20_5); SNK_CHECK_GC(20);
     py::print_in_turn(held20, held20_2, held20_3, held20_4, held20_5);  SNK_CHECK_GC(20);
     // L21: print({'a': 1, 'b': 2} == g)
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(21);
-    bool tmp_27 = py::dyn::eq(tmp_26, dynamic_groupindex::g);  SNK_CHECK(21);
-    py::print(tmp_27);  SNK_GC();
+            SNK_KEEP(tmp_25); SNK_CHECK_GC(21);
+    bool tmp_26 = py::dyn::eq(tmp_25, dynamic_groupindex::g);  SNK_CHECK(21);
+    py::print(tmp_26);  SNK_GC();
     // L22: for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
     //          print({n: m.group(i) for n, i in m.re.groupindex.items()})
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("(?P<k>\\w)=(?P<v>\\w)")),
             py::box(str("a=1 b=2")), 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(22);
-    Iterator<Any>* tmp_28 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {finditer_1}));
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(22);
-    Iterator<Any>* generator_2 = tmp_28;  SNK_KEEP(generator_2);
-    while (generator_2->next(m)) {  SNK_GC_POLL(22);
+    py::dyn::Loop loop_2 = py::dyn::loop(finditer_1);  SNK_KEEP(loop_2); SNK_CHECK_GC(22);
+    while (loop_2.next(m)) {  SNK_GC_POLL(22);
         dynamic_groupindex::snk_h_set_m = true;
         // L23: print({n: m.group(i) for n, i in m.re.groupindex.items()})
         Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK(23);
         Any item23_29;  SNK_KEEP(item23_29);
         Any m_1 = dynamic_groupindex::m;  SNK_KEEP(m_1);
-        Any tmp_29 = py::dyn::is_exactly<::snk::_dyn_re::Match>(m_1)
+        Any tmp_27 = py::dyn::is_exactly<::snk::_dyn_re::Match>(m_1)
                 ? py::dyn::as_a<::snk::_dyn_re::Match>(m_1)->re : py::dyn::getattr(site_re_1, m_1);
-                SNK_KEEP(tmp_29); SNK_CHECK(23);
-        Any tmp_30 = py::dyn::getattr(site_groupindex_4, tmp_29);  SNK_KEEP(tmp_30); SNK_CHECK(23);
-        Any tmp_31 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_30)
-                ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_30)->items()
-                : py::dyn::callmethod(site_items_2, tmp_30, {});  SNK_KEEP(tmp_31); SNK_CHECK(23);
-        Iterator<Any>* tmp_32 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_31}));
-                SNK_DROP(m_1, tmp_29, tmp_30, tmp_31); SNK_CHECK(23);
-        Iterator<Any>* generator_3 = tmp_32;  SNK_KEEP(generator_3);
-        while (generator_3->next(item23_29)) {  SNK_KEEP(item23_29); SNK_GC_POLL(23);
+                SNK_DROP(m_1); SNK_CHECK(23);
+        Any tmp_28 = py::dyn::getattr(site_groupindex_4, tmp_27);  SNK_KEEP(tmp_28); SNK_CHECK(23);
+        Any tmp_29 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_28)
+                ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_28)->items()
+                : py::dyn::callmethod(site_items_2, tmp_28, {});  SNK_DROP(tmp_28); SNK_CHECK(23);
+        py::dyn::Loop loop_3 = py::dyn::loop(tmp_29);  SNK_KEEP(loop_3); SNK_CHECK(23);
+        while (loop_3.next(item23_29)) {  SNK_KEEP(item23_29); SNK_GC_POLL(23);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item23_29, 2));  SNK_KEEP(held);
             auto& [n, i] = held;  SNK_CHECK(23);
             Any m_2 = dynamic_groupindex::m;
-            Any tmp_33 = py::dyn::callmethod(site_group_1, m_2, {i});  SNK_CHECK(23);
-            py::dyn::setitem(comp_2, n, tmp_33);  SNK_CHECK(23);
+            Any tmp_30 = py::dyn::callmethod(site_group_1, m_2, {i});  SNK_CHECK(23);
+            py::dyn::setitem(comp_2, n, tmp_30);  SNK_CHECK(23);
         }
-                SNK_DROP(generator_3, item23_29); SNK_CHECK(23);
+                SNK_DROP(loop_3, item23_29); SNK_CHECK(23);
         py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(23);
     }
-            SNK_CHECK(22);
+            SNK_DROP(compile_1, compile_2, finditer_1, loop_1, loop_2, comp, held14_6, held14_2);
+            SNK_DROP(held14_3, held14_4, held14, held14_5, held15_2, held15_3, held15_4, held15_5);
+            SNK_DROP(held15, held16_2, held16_3, held16, held16_5, held16_6, held20_3, held20_4);
+            SNK_DROP(held20_5, held20, held20_2, held6_3, held6_4, held6_6, held6, held6_9);
+            SNK_DROP(held6_2, k, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_groupindex.py's top): it runs once, at the first import of

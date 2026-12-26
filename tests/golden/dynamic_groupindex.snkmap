@@ -3503,195 +3503,195 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 369 139 if len(groups) == 1:
 372 140 return self._snk_one(groups[0])
 377 141 return tuple([self._snk_one(g) for g in groups])
-393 143 def __getitem__(self, group, /):
-398 145 return self._snk_one(group)
-403 147 def groups(self, default=None):
-412 148 """Return a tuple containing all the subgroups of the match, from 1.
-419 152 out = []
-423 153 for i in range(1, self.re.groups + 1):
-442 154 part = self._snk_one(i)
-444 155 out.append(default if part is None else part)
-452 153 for i in range(1, self.re.groups + 1):
-453 154 part = self._snk_one(i)
-455 155 out.append(default if part is None else part)
-462 156 return tuple(out)
-467 158 def groupdict(self, default=None):
-472 159 """Return a dictionary containing all the named subgroups of the match, keyed by the subgroup name.
-477 163 out = {}
-482 164 for name in self.re.groupindex:
-488 165 part = self._snk_one(name)
-489 166 out[name] = default if part is None else part
-492 167 return out
-497 169 def start(self, group=0, /):
-503 171 return self._snk_s.start(_group(group)) if self._snk_s is not None else self._snk_of_b().start(_group(group))
-537 173 def end(self, group=0, /):
-543 175 return self._snk_s.end(_group(group)) if self._snk_s is not None else self._snk_of_b().end(_group(group))
-577 177 def span(self, group=0, /):
-582 179 return self.start(group), self.end(group)
-590 181 def expand(self, template):
-596 183 if self._snk_s is not None:
-598 184 return self._snk_s.expand(_str(template))
-605 185 return self._snk_of_b().expand(_bytes(template))
-614 188 def pos(self):
-619 190 return self._snk_s.pos if self._snk_s is not None else self._snk_of_b().pos
-632 193 def endpos(self):
-637 195 return self._snk_s.endpos if self._snk_s is not None else self._snk_of_b().endpos
-650 198 def lastindex(self):
-655 200 return self._snk_s.lastindex if self._snk_s is not None else self._snk_of_b().lastindex
-668 203 def lastgroup(self):
-673 205 return self._snk_s.lastgroup if self._snk_s is not None else self._snk_of_b().lastgroup
-685 208 def regs(self):
-691 209 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-724 211 def __repr__(self):
-730 212 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-763 216 while True:
-765 217 m: re.Match[str] | None = next(found, None)
-767 218 if m is None:
-769 219 return
-774 220 yield Match(of, string, m, None)
-825 224 while True:
-827 225 m: re.Match[bytes] | None = next(found, None)
-829 226 if m is None:
-831 227 return
-836 228 yield Match(of, string, None, m)
-876 234 def __init__(self, s: re.Pattern[str] | None, b: re.Pattern[bytes] | None):
-880 235 self._snk_s: re.Pattern[str] | None = s
-881 236 self._snk_b: re.Pattern[bytes] | None = b
-884 237 self.groups: int = self._snk_s.groups if self._snk_s is not None else self._snk_of_b().groups   # The number of capturing groups in the pattern.
-903 239 def _snk_of_b(self) -> re.Pattern[bytes]:
-908 240 b: re.Pattern[bytes] | None = self._snk_b
-911 241 if b is None:
-913 242 raise RuntimeError("a pattern of neither a str nor a bytes")
-916 243 return b
-921 246 def pattern(self):
-926 248 return self._snk_s.pattern if self._snk_s is not None else self._snk_of_b().pattern
-946 251 def flags(self):
-951 253 return self._snk_s.flags if self._snk_s is not None else self._snk_of_b().flags
-970 256 def groupindex(self):
-976 258 names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else self._snk_of_b().groupindex
-995 259 return mappingproxy({name: names[name] for name in names})
-1009 261 def _snk_of_str(self, string, m: re.Match[str] | None):
-1014 262 return None if m is None else Match(self, string, m, None)
-1026 264 def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
-1031 265 return None if m is None else Match(self, string, None, m)
-1044 267 def match(self, string, pos=0, endpos=_END):
-1058 269 if self._snk_s is not None:
-1061 270 return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
-1077 271 return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
-1090 273 def fullmatch(self, string, pos=0, endpos=_END):
-1104 275 if self._snk_s is not None:
-1107 276 return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
-1124 277 return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos, endpos))
-1139 279 def search(self, string, pos=0, endpos=_END):
-1153 283 if self._snk_s is not None:
-1156 284 return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
-1172 285 return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
-1187 287 def finditer(self, string, pos=0, endpos=_END):
-1203 291 if self._snk_s is not None:
-1206 292 return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
-1223 293 return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos, endpos))
-1235 295 def findall(self, string, pos=0, endpos=_END):
-1248 296 """Return a list of all non-overlapping matches of pattern in string."""
-1255 295 def findall(self, string, pos=0, endpos=_END):
-1259 297 out = []
-1266 298 for m in self.finditer(string, pos, endpos):
-1276 299 if self.groups <= 1:
-1279 300 out.append(m.group(self.groups) or m.string[:0])
-1298 302 out.append(m.groups(m.string[:0]))
-1313 303 return out
-1317 305 def split(self, string, maxsplit=0):
-1323 306 """Split string by the occurrences of pattern."""
-1332 307 out = []
-1339 308 if self._snk_s is not None:
-1343 309 for s in self._snk_s.split(_str(string), maxsplit):
-1356 310 out.append(s)
-1361 312 for b in self._snk_of_b().split(_bytes(string), maxsplit):
-1370 313 out.append(b)
-1373 314 return out
-1379 316 def sub(self, repl, string, count=0):
-1384 318 return self.subn(repl, string, count)[0]
-1390 320 def subn(self, repl, string, count=0):
-1403 321 """Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl."""
-1419 322 if not callable(repl):
-1424 323 if self._snk_s is not None:
-1427 324 return self._snk_s.subn(_str(repl), _str(string), count)
-1445 325 return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
-1457 326 out = []
-1458 327 last = n = 0
-1471 328 for m in self.finditer(string):
-1480 329 if count and n >= count:
-1484 330 break
-1489 331 if last < m.start():
-1493 332 out.append(string[last:m.start()])
-1501 333 item = repl(m)
-1502 334 if item is not None:
-1503 335 out.append(item)
-1505 336 last = m.end()
-1506 337 n += 1
-1511 338 if last < len(string):
-1515 339 out.append(string[last:])
-1521 340 return string[:0].join(out), n
-1529 342 def __eq__(self, other):
-1537 343 if not isinstance(other, Pattern):
-1539 344 return NotImplemented
-1546 345 if self is other:
-1549 346 return True
-1553 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1583 349 def __hash__(self):
-1589 350 return hash((self.flags, self.pattern))
-1598 352 def __repr__(self):
-1604 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1632 18 def _no_text(string, of_str):
-1636 20 if isinstance(string, str):
-1637 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1642 22 if of_str and isinstance(string, (bytes, bytearray)):
-1655 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1660 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1667 27 def _str(string) -> str:
-1671 28 if isinstance(string, str):
-1673 29 return string
-1677 30 raise _no_text(string, True)
-1685 33 def _bytes(string) -> bytes:
-1691 34 if isinstance(string, bytes):
-1696 35 return string
-1701 36 if isinstance(string, bytearray):
-1706 37 return bytes(string)
-1711 38 raise _no_text(string, False)
-1721 41 def _group(group):
-1725 43 if isinstance(group, (int, str)):
-1726 44 return group
-1729 45 raise IndexError("no such group")
-1737 360 def compile(pattern, flags: int = 0):
-1743 361 "Compile a regular expression pattern, returning a Pattern object."
-1748 362 if isinstance(pattern, Pattern):
-1749 363 if flags:
-1751 364 raise ValueError("cannot process flags argument with a compiled pattern")
-1754 365 return pattern
-1758 366 if not isinstance(pattern, (str, bytes)):
-1767 367 raise TypeError("first argument must be string or compiled pattern")
-1770 368 bits = flags
-1772 369 key = (type(pattern), pattern, bits)
-1775 370 p = _known.get(key)
-1776 371 if p is None:
-1779 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1803 373 if len(_known) >= _MAXCACHE:
-1806 374 _known.clear()
-1810 375 if not bits & 128:   # (DEBUG)
-1813 376 _known[key] = p
-1816 377 return p
-1824 442 def finditer(pattern, string, flags: int = 0):
-1831 447 return compile(pattern, flags).finditer(string)
-1837 12 import re
-1842 0 
-1853 15 _END = 9223372036854775807
-1856 267 def match(self, string, pos=0, endpos=_END):
-1858 273 def fullmatch(self, string, pos=0, endpos=_END):
-1860 279 def search(self, string, pos=0, endpos=_END):
-1862 287 def finditer(self, string, pos=0, endpos=_END):
-1864 295 def findall(self, string, pos=0, endpos=_END):
-1866 356 _MAXCACHE = 512
-1868 357 _known = {}
-1874 12 import re
+391 143 def __getitem__(self, group, /):
+396 145 return self._snk_one(group)
+401 147 def groups(self, default=None):
+410 148 """Return a tuple containing all the subgroups of the match, from 1.
+417 152 out = []
+421 153 for i in range(1, self.re.groups + 1):
+440 154 part = self._snk_one(i)
+442 155 out.append(default if part is None else part)
+450 153 for i in range(1, self.re.groups + 1):
+451 154 part = self._snk_one(i)
+453 155 out.append(default if part is None else part)
+460 156 return tuple(out)
+465 158 def groupdict(self, default=None):
+470 159 """Return a dictionary containing all the named subgroups of the match, keyed by the subgroup name.
+475 163 out = {}
+480 164 for name in self.re.groupindex:
+484 165 part = self._snk_one(name)
+485 166 out[name] = default if part is None else part
+488 167 return out
+493 169 def start(self, group=0, /):
+499 171 return self._snk_s.start(_group(group)) if self._snk_s is not None else self._snk_of_b().start(_group(group))
+533 173 def end(self, group=0, /):
+539 175 return self._snk_s.end(_group(group)) if self._snk_s is not None else self._snk_of_b().end(_group(group))
+573 177 def span(self, group=0, /):
+578 179 return self.start(group), self.end(group)
+586 181 def expand(self, template):
+592 183 if self._snk_s is not None:
+594 184 return self._snk_s.expand(_str(template))
+601 185 return self._snk_of_b().expand(_bytes(template))
+610 188 def pos(self):
+615 190 return self._snk_s.pos if self._snk_s is not None else self._snk_of_b().pos
+628 193 def endpos(self):
+633 195 return self._snk_s.endpos if self._snk_s is not None else self._snk_of_b().endpos
+646 198 def lastindex(self):
+651 200 return self._snk_s.lastindex if self._snk_s is not None else self._snk_of_b().lastindex
+664 203 def lastgroup(self):
+669 205 return self._snk_s.lastgroup if self._snk_s is not None else self._snk_of_b().lastgroup
+681 208 def regs(self):
+687 209 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+720 211 def __repr__(self):
+726 212 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+759 216 while True:
+761 217 m: re.Match[str] | None = next(found, None)
+763 218 if m is None:
+765 219 return
+770 220 yield Match(of, string, m, None)
+821 224 while True:
+823 225 m: re.Match[bytes] | None = next(found, None)
+825 226 if m is None:
+827 227 return
+832 228 yield Match(of, string, None, m)
+872 234 def __init__(self, s: re.Pattern[str] | None, b: re.Pattern[bytes] | None):
+876 235 self._snk_s: re.Pattern[str] | None = s
+877 236 self._snk_b: re.Pattern[bytes] | None = b
+880 237 self.groups: int = self._snk_s.groups if self._snk_s is not None else self._snk_of_b().groups   # The number of capturing groups in the pattern.
+899 239 def _snk_of_b(self) -> re.Pattern[bytes]:
+904 240 b: re.Pattern[bytes] | None = self._snk_b
+907 241 if b is None:
+909 242 raise RuntimeError("a pattern of neither a str nor a bytes")
+912 243 return b
+917 246 def pattern(self):
+922 248 return self._snk_s.pattern if self._snk_s is not None else self._snk_of_b().pattern
+942 251 def flags(self):
+947 253 return self._snk_s.flags if self._snk_s is not None else self._snk_of_b().flags
+966 256 def groupindex(self):
+972 258 names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else self._snk_of_b().groupindex
+991 259 return mappingproxy({name: names[name] for name in names})
+1005 261 def _snk_of_str(self, string, m: re.Match[str] | None):
+1010 262 return None if m is None else Match(self, string, m, None)
+1022 264 def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
+1027 265 return None if m is None else Match(self, string, None, m)
+1040 267 def match(self, string, pos=0, endpos=_END):
+1054 269 if self._snk_s is not None:
+1057 270 return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
+1073 271 return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
+1086 273 def fullmatch(self, string, pos=0, endpos=_END):
+1100 275 if self._snk_s is not None:
+1103 276 return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
+1120 277 return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos, endpos))
+1135 279 def search(self, string, pos=0, endpos=_END):
+1149 283 if self._snk_s is not None:
+1152 284 return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
+1168 285 return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
+1183 287 def finditer(self, string, pos=0, endpos=_END):
+1199 291 if self._snk_s is not None:
+1202 292 return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
+1219 293 return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos, endpos))
+1231 295 def findall(self, string, pos=0, endpos=_END):
+1244 296 """Return a list of all non-overlapping matches of pattern in string."""
+1251 295 def findall(self, string, pos=0, endpos=_END):
+1255 297 out = []
+1262 298 for m in self.finditer(string, pos, endpos):
+1270 299 if self.groups <= 1:
+1273 300 out.append(m.group(self.groups) or m.string[:0])
+1292 302 out.append(m.groups(m.string[:0]))
+1307 303 return out
+1311 305 def split(self, string, maxsplit=0):
+1317 306 """Split string by the occurrences of pattern."""
+1326 307 out = []
+1333 308 if self._snk_s is not None:
+1337 309 for s in self._snk_s.split(_str(string), maxsplit):
+1350 310 out.append(s)
+1355 312 for b in self._snk_of_b().split(_bytes(string), maxsplit):
+1364 313 out.append(b)
+1367 314 return out
+1373 316 def sub(self, repl, string, count=0):
+1378 318 return self.subn(repl, string, count)[0]
+1384 320 def subn(self, repl, string, count=0):
+1397 321 """Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl."""
+1413 322 if not callable(repl):
+1418 323 if self._snk_s is not None:
+1421 324 return self._snk_s.subn(_str(repl), _str(string), count)
+1439 325 return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
+1451 326 out = []
+1452 327 last = n = 0
+1465 328 for m in self.finditer(string):
+1471 329 if count and n >= count:
+1475 330 break
+1480 331 if last < m.start():
+1484 332 out.append(string[last:m.start()])
+1492 333 item = repl(m)
+1493 334 if item is not None:
+1494 335 out.append(item)
+1496 336 last = m.end()
+1497 337 n += 1
+1502 338 if last < len(string):
+1506 339 out.append(string[last:])
+1512 340 return string[:0].join(out), n
+1520 342 def __eq__(self, other):
+1528 343 if not isinstance(other, Pattern):
+1530 344 return NotImplemented
+1537 345 if self is other:
+1540 346 return True
+1544 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
+1574 349 def __hash__(self):
+1580 350 return hash((self.flags, self.pattern))
+1589 352 def __repr__(self):
+1595 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1623 18 def _no_text(string, of_str):
+1627 20 if isinstance(string, str):
+1628 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1633 22 if of_str and isinstance(string, (bytes, bytearray)):
+1646 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1651 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1658 27 def _str(string) -> str:
+1662 28 if isinstance(string, str):
+1664 29 return string
+1668 30 raise _no_text(string, True)
+1676 33 def _bytes(string) -> bytes:
+1682 34 if isinstance(string, bytes):
+1687 35 return string
+1692 36 if isinstance(string, bytearray):
+1697 37 return bytes(string)
+1702 38 raise _no_text(string, False)
+1712 41 def _group(group):
+1716 43 if isinstance(group, (int, str)):
+1717 44 return group
+1720 45 raise IndexError("no such group")
+1728 360 def compile(pattern, flags: int = 0):
+1734 361 "Compile a regular expression pattern, returning a Pattern object."
+1739 362 if isinstance(pattern, Pattern):
+1740 363 if flags:
+1742 364 raise ValueError("cannot process flags argument with a compiled pattern")
+1745 365 return pattern
+1749 366 if not isinstance(pattern, (str, bytes)):
+1758 367 raise TypeError("first argument must be string or compiled pattern")
+1761 368 bits = flags
+1763 369 key = (type(pattern), pattern, bits)
+1766 370 p = _known.get(key)
+1767 371 if p is None:
+1770 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1794 373 if len(_known) >= _MAXCACHE:
+1797 374 _known.clear()
+1801 375 if not bits & 128:   # (DEBUG)
+1804 376 _known[key] = p
+1807 377 return p
+1815 442 def finditer(pattern, string, flags: int = 0):
+1822 447 return compile(pattern, flags).finditer(string)
+1828 12 import re
+1833 0 
+1844 15 _END = 9223372036854775807
+1847 267 def match(self, string, pos=0, endpos=_END):
+1849 273 def fullmatch(self, string, pos=0, endpos=_END):
+1851 279 def search(self, string, pos=0, endpos=_END):
+1853 287 def finditer(self, string, pos=0, endpos=_END):
+1855 295 def findall(self, string, pos=0, endpos=_END):
+1857 356 _MAXCACHE = 512
+1859 357 _known = {}
+1865 12 import re
 file dynamic_groupindex.cppm dynamic_groupindex.py
 46 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
 file dynamic_groupindex.impl.cpp dynamic_groupindex.py
@@ -3715,33 +3715,32 @@ f 91 99 14 <lambda>
 f 102 110 14 <lambda>
 f 113 120 14 <lambda>
 123 3 import re
-160 0 
-162 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
-166 5 g = p.groupindex
-170 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
-193 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 198
-199 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 206
-207 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 212
-213 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 218
-219 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 224
-225 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-g 230
-231 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
-237 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
-277 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
-305 18 print(f(**g))
-g 311
-312 18 print(f(**g))
-321 19 c = g.copy(); c['new'] = 1
-329 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
-352 21 print({'a': 1, 'b': 2} == g)
-359 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
-367 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
-390 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
-f 124 391 1 <module>
-395 3 import re
+158 0 
+160 4 p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
+164 5 g = p.groupindex
+168 6 print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
+191 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 196
+197 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 204
+205 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 210
+211 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 216
+217 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 222
+223 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+g 228
+229 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
+235 15 print(g.get('other'), g.get('b'), list(g.keys()), list(g.values()), list(g.items()), g == {'a': 1, 'b': 2}, g == p.groupindex, g != {}, bool(g), bool(re.compile('x').groupindex))
+275 16 print(g | {'c': 9}, {'c': 9} | g, {**g, 'z': 1}, isinstance(g, dict), g.copy(), list(reversed(g)))
+303 18 print(f(**g))
+g 309
+310 18 print(f(**g))
+319 19 c = g.copy(); c['new'] = 1
+327 20 print(g, c, sorted(g), [k for k in g], max(g.values()))
+348 21 print({'a': 1, 'b': 2} == g)
+355 22 for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
+361 23 print({n: m.group(i) for n, i in m.re.groupindex.items()})
+f 124 390 1 <module>
+394 3 import re

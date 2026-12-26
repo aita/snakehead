@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dyn_dict_items {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::RuntimeError, py::TypeError,
+using py::Any, py::Exception, py::Int, py::KeyError, py::RuntimeError, py::TypeError,
         py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_dict_items.py";
@@ -280,8 +280,7 @@ void mixed(Int n)
                     (Int) i_big_1, (Any) tmp_2, (Any) tmp_3, (Any) r, (Any) tmp_4, (Any) kind,
                     (str) tmp_6, (Any) tmp_9, (Any) what, (Any) tmp_14, (Int) held92,
                     (Any) held92_2, (Any) tmp_15, (Any) held92_3, (Any) tmp_16, (Any) tmp_17,
-                    (Any) held92_4, (list<Any>) out_, (Any) _dyn_k_95_8, (Iterator<Any>*) tmp_18,
-                    (Iterator<Any>*) generator_1);
+                    (Any) held92_4, (list<Any>) out_, (Any) _dyn_k_95_8, (py::dyn::Loop) loop_1);
     // L72: d, seed, seen = {}, 12345, 0
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     std::tuple<Any, Any, Any> values_1 =
@@ -415,10 +414,12 @@ void mixed(Int n)
             SNK_KEEP(held92_3); SNK_CHECK_GC(92);
     Any tmp_16 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_16); SNK_CHECK(92);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {tmp_16});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(92);
+            SNK_KEEP(tmp_17); SNK_DROP(n, seed, seen, tmp_1, tmp_15, tmp_16, values_1);
+            SNK_CHECK_GC(92);
     Any held92_4 = py::dyn::getslice(tmp_17, Any(), py::box(Int(6)), Any());
-            SNK_KEEP(held92_4); SNK_CHECK_GC(92);
-    py::print_in_turn(held92, held92_2, held92_3, held92_4);  SNK_CHECK_GC(92);
+            SNK_KEEP(held92_4); SNK_DROP(tmp_17); SNK_CHECK_GC(92);
+    py::print_in_turn(held92, held92_2, held92_3, held92_4);
+            SNK_DROP(held92_2, held92_3, held92_4); SNK_CHECK_GC(92);
     list<Any> out_;  SNK_KEEP(out_);
     SNK_TRY {
         Any _dyn_k_95_8;  SNK_KEEP(_dyn_k_95_8);
@@ -426,17 +427,15 @@ void mixed(Int n)
         //          out.append(k)
         //          if len(out) == 3:
         //              d["new"] = 1
-        Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-                SNK_KEEP(tmp_18); SNK_CHECK_GC(95);
-        Iterator<Any>* generator_1 = tmp_18;  SNK_KEEP(generator_1); SNK_DROP(tmp_18);
-        while (generator_1->next(_dyn_k_95_8)) {  SNK_KEEP(_dyn_k_95_8); SNK_GC_POLL(95);
+        py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(95);
+        while (loop_1.next(_dyn_k_95_8)) {  SNK_KEEP(_dyn_k_95_8); SNK_GC_POLL(95);
             k = _dyn_k_95_8;  SNK_KEEP(k);
             out_.append(k);  SNK_CHECK(96);
             if (py::len(out_) == 3) {
                 py::dyn::setitem(d, py::box(str("new")), py::box(Int(1)));  SNK_CHECK(98);
             }
         }
-                SNK_KEEP(_dyn_k_95_8); SNK_CHECK(95);
+                SNK_DROP(_dyn_k_95_8, loop_1); SNK_CHECK_GC(95);
     } SNK_EXCEPT(RuntimeError, e) {
         // L100: print(e, len(out))
         std::int64_t print_arg1 = py::len(out_).value();
