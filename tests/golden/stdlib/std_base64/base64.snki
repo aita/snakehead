@@ -2,23 +2,27 @@ snakehead-interface 1
 module base64 (../../stdlib/base64.py)
 imports binascii
 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes: may raise ValueError; may allocate; escapes to_a, to_b
-def b64encode(s: bytes, altchars: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
-def b64decode(s: bytes, altchars: bytes, validate: bool) -> bytes: may raise AssertionError, ValueError, binascii.Error, IndexError; may allocate
-def standard_b64encode(s: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
-def urlsafe_b64encode(s: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
-def urlsafe_b64decode(s: bytes) -> bytes: may raise ValueError, AssertionError, binascii.Error, IndexError; may allocate
-def _b32encode(alphabet: bytes, s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
-def _b32decode(alphabet: bytes, s: bytes, casefold: bool, map01: bytes) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
-def b32encode(s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
-def b32decode(s: bytes, casefold: bool, map01: bytes) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
-def b32hexencode(s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
-def b32hexdecode(s: bytes, casefold: bool) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
-def b16encode(s: bytes) -> bytes: may raise ValueError, TypeError, IndexError; may allocate
-def b16decode(s: bytes, casefold: bool) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
-def b85encode(b: bytes, pad: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate
-def b85decode(b: bytes) -> bytes: may raise IndexError, MemoryError, OverflowError, ValueError, KeyError; may allocate
+def _plain(s: bytearray | bytes) -> bytes: may allocate; escapes s
+def _bytes_from_decode_data(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError; may allocate; escapes s
+def b64encode(s: bytearray | bytes, altchars: bytearray | bytes | None) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s, altchars
+def b64decode(s: bytearray | bytes | str, altchars: bytearray | bytes | str | None, validate: bool) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s, altchars
+def standard_b64encode(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s
+def urlsafe_b64encode(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s
+def urlsafe_b64decode(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s
+def _b32encode(alphabet: bytes, data: bytearray | bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate; escapes data
+def _b32decode(alphabet: bytes, data: bytearray | bytes | str, casefold: bool, map01: bytearray | bytes | str | None) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, binascii.Error, AssertionError, KeyError; may allocate; escapes data, map01
+def b32encode(s: bytearray | bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate; escapes s
+def b32decode(s: bytearray | bytes | str, casefold: bool, map01: bytearray | bytes | str | None) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, binascii.Error, AssertionError, KeyError; may allocate; escapes s, map01
+def b32hexencode(s: bytearray | bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate; escapes s
+def b32hexdecode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, binascii.Error, AssertionError, KeyError; may allocate; escapes s
+def b16encode(s: bytearray | bytes) -> bytes: may raise ValueError, TypeError, IndexError; may allocate; escapes s
+def b16decode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, binascii.Error, IndexError; may allocate; escapes s
+def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate
+def b85encode(b: bytearray | bytes, pad: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate; escapes b
+def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes: may raise IndexError, MemoryError, OverflowError, ValueError, KeyError; may allocate; escapes alphabet
+def b85decode(b: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, MemoryError, OverflowError, KeyError; may allocate; escapes b
 const _MAXBINSIZE: int = 57
-def encodebytes(s: bytes) -> bytes: may raise IndexError, ValueError; may allocate; escapes s
-def decodebytes(s: bytes) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
-def $init() -> None: may allocate
-cpp-interface 89e8c5202b7b61f270111ee2867a1dee
+def encodebytes(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError; may allocate; escapes s
+def decodebytes(s: bytearray | bytes) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate; escapes s
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface 7ef89e804418ea0ade26851b6688d67b

@@ -7,6 +7,7 @@ module;
 
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module std_base64;

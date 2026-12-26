@@ -1164,18 +1164,15 @@ class Pieces:
         **{f"GetoptTests.test_{name}": "a function the module does not export" for name in (
             "short_has_arg", "long_has_args", "do_shorts", "do_longs")}}),
     "base64": Suite(["test_base64.py"], changes=[
-        (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
+        (r"(?m)^from array import array$", ""),
+        # the lines that give a memoryview or an array
+        (r"(?m)^ *eq\((base64\.\w+|f)\(.*\b(memoryview|array)\(.*\n( {11,}.*\n)*", ""),
+        (r"(?m)^ *(multidimensional|int_data) = .*\n.*\n", "")], not_run={
         "LazyImportTest.*": "uses CPython's own test helpers",
         "TestMain.*": "needs os and the command line",
         **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
-        **{f"BaseXYTestCase.test_{name}": BYTES for name in (
-            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold", "b32decode_map01", "b32decode_error",
-            "b32hexdecode_error")},
-        **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
-            "b64decode_padding_error", "b16decode")},
-        **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
-            "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
-            "z85decode_errors", "decode_nonascii_str")},
+        **dict.fromkeys(["BaseXYTestCase.test_b64decode_altchars", "BaseXYTestCase.test_b32decode_map01"], "bytes % args"),
+        "BaseXYTestCase.test_a85decode_errors": "a call that is an error when compiling (ignorechars given a str)",
         "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
     "binascii": Suite(["test_binascii.py"], changes=[
         (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
