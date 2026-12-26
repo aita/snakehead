@@ -142,19 +142,21 @@ void snk_h_top()
     // L27: print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]),
     //         groups([(nan, "a"), (nan, "a")]))
     Any held27 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{dynamic_groupby_nan::nan, dynamic_groupby_nan::nan}), Any());
-            SNK_KEEP(held27); SNK_CHECK_GC(27);
+            py::box(list<Any>{py::box(dynamic_groupby_nan::nan),
+            py::box(dynamic_groupby_nan::nan)}), Any());  SNK_KEEP(held27); SNK_CHECK_GC(27);
     Any held27_2 = dynamic_groupby_nan::groups(
             py::box(list<Any>{py::box(dynamic_groupby_nan::one), py::box(dynamic_groupby_nan::one),
             py::box(py::make<Never>())}), Any());  SNK_KEEP(held27_2); SNK_CHECK_GC(27);
     Any held27_3 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{py::box(str("a")), dynamic_groupby_nan::nan, dynamic_groupby_nan::nan,
-            py::box(Int(1))}), Any());  SNK_KEEP(held27_3); SNK_CHECK_GC(27);
+            py::box(list<Any>{py::box(str("a")), py::box(dynamic_groupby_nan::nan),
+            py::box(dynamic_groupby_nan::nan), py::box(Int(1))}), Any());
+            SNK_KEEP(held27_3); SNK_CHECK_GC(27);
     Any held27_4 = dynamic_groupby_nan::groups(
             py::box(
-            list<Any>{py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))}),
-            py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))})}), Any());
-            SNK_KEEP(held27_4); SNK_CHECK_GC(27);
+            list<Any>{
+            py::box(std::pair<Any, Any>{py::box(dynamic_groupby_nan::nan), py::box(str("a"))}),
+            py::box(std::pair<Any, Any>{py::box(dynamic_groupby_nan::nan), py::box(str("a"))})}),
+            Any());  SNK_KEEP(held27_4); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4);  SNK_CHECK_GC(27);
     // L28: old = list(itertools.groupby([1, 1, 2]))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",

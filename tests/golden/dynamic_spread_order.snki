@@ -3,7 +3,7 @@ module dynamic_spread_order (dynamic_spread_order.py)
 imports _dyn_builtins
 def only(_dyn_a: tuple[Any, ...], end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, end
 def both(_dyn_a: tuple[Any, ...], end: Any, _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, end, _dyn_k
-def grow(xs: Any, x: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, x
+def grow(xs: Any, x: str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, x
 def put(d: Any, k: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, k
 class M: heap
   def only(_dyn_a: tuple[Any, ...], end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, end
@@ -18,4 +18,4 @@ def _genexpr_65_62_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise Ty
 def _genexpr_65_62_gen2(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface f8fc0336f18c6581d35fa5083be3d130
+cpp-interface a0d229d441453b1f78adc8def7888ed7

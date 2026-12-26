@@ -21,14 +21,14 @@ f 35 39 26 g
 102 15 for c in name:
 108 16 print(c, end=" ")
 112 17 print()
-113 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-118 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-130 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
-142 31 g(ba)
-146 32 print(ba, type(name).__name__, type(ba) is bytearray)
-155 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-168 34 e = b""
-170 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-185 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
-f 43 200 1 <module>
-204 0 
+114 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
+121 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
+133 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
+145 31 g(ba)
+149 32 print(ba, type(name).__name__, type(ba) is bytearray)
+158 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+171 34 e = b""
+173 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+188 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 43 203 1 <module>
+207 0 

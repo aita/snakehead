@@ -306,8 +306,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Tally::gc_type.finalize,
         false, 0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Tally::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, 0, py::object_offset_of<More>, 1,
-        py::ancestors<Tally>};
+        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<More>, 1, py::ancestors<Tally>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

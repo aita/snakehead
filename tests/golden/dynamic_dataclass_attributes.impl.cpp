@@ -452,7 +452,9 @@ void L::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(L, "L", "__main__");
+const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
+const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
+        py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>};
 static const bool L_repr_registered_ =
         py::register_object_repr(&L::descriptor,
         [](Object* o) -> str { return static_cast<L*>(o)->repr_(); });
@@ -477,7 +479,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void G::trace_fields(py::Tracer& t) const
 {
@@ -486,7 +490,9 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(G, "G", "__main__");
+const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
+const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
+        py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G>};
 static const bool G_repr_registered_ =
         py::register_object_repr(&G::descriptor,
         [](Object* o) -> str { return static_cast<G*>(o)->repr_(); });
@@ -497,14 +503,18 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void F::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>};
 static const bool F_repr_registered_ =
         py::register_object_repr(&F::descriptor,
         [](Object* o) -> str { return static_cast<F*>(o)->repr_(); });

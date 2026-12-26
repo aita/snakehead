@@ -799,14 +799,13 @@ Any Pattern::_snk_of_bytes(Any string, ::snk::re::Match<bytes>* m)
 Any Pattern::match(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_1,
-            (::snk::re::Pattern<str>*) self_1, (::snk::re::Pattern<bytes>*) self_2);
+    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
+            (::snk::re::Pattern<bytes>*) self_2);
 
     // L203: _END
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(203);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {endpos, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK(203);
+    Any tmp_1 = py::dyn::left_out();  SNK_CHECK(203);
+    bool tmp_2 = py::dyn::is_same(endpos, tmp_1);  SNK_CHECK(203);
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_matchZd_endpos;  SNK_KEEP(endpos);
     }
@@ -847,14 +846,13 @@ Any Pattern::match(Any string, Any pos, Any endpos)
 Any Pattern::fullmatch(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_1,
-            (::snk::re::Pattern<str>*) self_1, (::snk::re::Pattern<bytes>*) self_2);
+    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
+            (::snk::re::Pattern<bytes>*) self_2);
 
     // L209: _END
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(209);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {endpos, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK(209);
+    Any tmp_1 = py::dyn::left_out();  SNK_CHECK(209);
+    bool tmp_2 = py::dyn::is_same(endpos, tmp_1);  SNK_CHECK(209);
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_fullmatchZd_endpos;  SNK_KEEP(endpos);
     }
@@ -898,14 +896,13 @@ Any Pattern::fullmatch(Any string, Any pos, Any endpos)
 Any Pattern::search(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_1,
-            (::snk::re::Pattern<str>*) self_1, (::snk::re::Pattern<bytes>*) self_2);
+    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
+            (::snk::re::Pattern<bytes>*) self_2);
 
     // L215: _END
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(215);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {endpos, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK(215);
+    Any tmp_1 = py::dyn::left_out();  SNK_CHECK(215);
+    bool tmp_2 = py::dyn::is_same(endpos, tmp_1);  SNK_CHECK(215);
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_searchZd_endpos;  SNK_KEEP(endpos);
     }
@@ -948,16 +945,15 @@ Any Pattern::search(Any string, Any pos, Any endpos)
 Any Pattern::finditer(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_1, (Any) tmp_3,
+    SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_3,
             (::snk::re::Pattern<str>*) self_1, (Iterator<::snk::re::Match<str>*>*) finditer_1,
             (Any) tmp_6, (::snk::re::Pattern<bytes>*) self_2,
             (Iterator<::snk::re::Match<bytes>*>*) finditer_2);
 
     // L223: _END
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(223);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {endpos, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK(223);
+    Any tmp_1 = py::dyn::left_out();  SNK_CHECK(223);
+    bool tmp_2 = py::dyn::is_same(endpos, tmp_1);  SNK_CHECK(223);
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_finditerZd_endpos;  SNK_KEEP(endpos);
     }
@@ -1016,9 +1012,8 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
                     (Any) tmp_9);
     // L231: _END
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(231);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {endpos, tmp_1}));
-            SNK_CHECK(231);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(231);
+    bool tmp_2 = py::dyn::is_same(endpos, tmp_1);  SNK_CHECK(231);
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_findallZd_endpos;  SNK_KEEP(endpos);
     }
@@ -1236,7 +1231,7 @@ Any Pattern::subn(Any repl, Any string, Any count)
     //           last = m.end()
     //           n += 1
     Any pos = py::box(Int(0));  SNK_KEEP(pos);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_5); SNK_CHECK(264);
+    Any tmp_5 = py::dyn::left_out();  SNK_KEEP(tmp_5); SNK_CHECK(264);
     Any finditer_1 = finditer(string, pos, tmp_5);  SNK_KEEP(finditer_1); SNK_CHECK(264);
     Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {finditer_1}));
             SNK_DROP(finditer_1, pos, tmp_1, tmp_5); SNK_CHECK(264);
@@ -1331,9 +1326,8 @@ bool Pattern::eq_(Any other)
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(283);
         Any pattern_2 = tmp_7->pattern();  SNK_KEEP(pattern_2); SNK_CHECK(283);
         Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {pattern_2});
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(283);
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_6, tmp_8}));
-                SNK_DROP(pattern_1, pattern_2, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(283);
+                SNK_KEEP(tmp_8); SNK_DROP(pattern_1, pattern_2, tmp_7); SNK_CHECK_GC(283);
+        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6, tmp_8); SNK_CHECK_GC(283);
         and_1 = tmp_9;
     }
             SNK_DROP(flags_1, flags_2, tmp_2, tmp_4);
@@ -1762,7 +1756,8 @@ void Match::trace_fields(py::Tracer& t) const
 const py::GcType Match::gc_type{sizeof(Match), &py::trace_object<Match>, nullptr, false, 0,
         &Match::descriptor};
 const py::Descriptor Match::descriptor{"re.Match", nullptr, &Match::gc_type, "re",
-        py::type_id("re", "Match"), py::Kind::Class, 0, py::object_offset_of<Match>};
+        py::type_id("re", "Match"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Match>};
 static const bool Match_repr_registered_ =
         py::register_object_repr(&Match::descriptor,
         [](Object* o) -> str { return static_cast<Match*>(o)->repr_(); });

@@ -222,7 +222,7 @@ void partial::trace_fields(py::Tracer& t) const
 const py::GcType partial::gc_type{sizeof(partial), &py::trace_object<partial>, nullptr, false, 0,
         &partial::descriptor};
 const py::Descriptor partial::descriptor{"functools.partial", nullptr, &partial::gc_type,
-        "functools", py::type_id("functools", "partial"), py::Kind::Class, 0,
-        py::object_offset_of<partial>};
+        "functools", py::type_id("functools", "partial"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<partial>};
 
 }  // namespace snk::_dyn_functools

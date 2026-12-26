@@ -300,7 +300,9 @@ void S::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(S, "S", "__main__");
+const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, nullptr, false, 0, &S::descriptor};
+const py::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>};
 
 void T::trace_fields(py::Tracer& t) const
 {
@@ -330,7 +332,9 @@ void E::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(E, "E", "__main__");
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", nullptr, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>};
 
 void M::trace_fields(py::Tracer& t) const
 {
@@ -349,7 +353,9 @@ void N::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(N, "N", "__main__");
+const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
+const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
+        py::type_id("__main__", "N"), py::Kind::Class, 0, py::object_offset_of<N>};
 
 void O::trace_fields(py::Tracer& t) const
 {
@@ -368,7 +374,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->only);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void W::trace_fields(py::Tracer& t) const
 {
@@ -376,6 +384,8 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 
 }  // namespace snk::dynamic_slots

@@ -49,12 +49,11 @@ inline bool snk_h_set_Zudyndef_gZd_f{};
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<Int>(Int x, Any seen)
 {
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(this, x, seen, (Any) tmp_1);
+    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen, (Any) tmp_1);
 
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    bool tmp_2 = py::dyn::is_same(seen, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     if (tmp_2) {
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
@@ -66,12 +65,11 @@ template <> inline Int C::m<Int>(Int x, Any seen)
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<str>(str x, Any seen)
 {
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(this, x, seen, (Any) tmp_1);
+    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen, (Any) tmp_1);
 
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    bool tmp_2 = py::dyn::is_same(seen, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     if (tmp_2) {
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
@@ -87,9 +85,8 @@ template <class T> T a(T x, Any f = Any::of_type(&py::dyn::omitted))
     SNK_DEF("a", 3, T);  SNK_ROOTS(x, f, (Any) tmp_1);
 
     // L3: []
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {f, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(3);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
+    bool tmp_2 = py::dyn::is_same(f, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(3);
     if (tmp_2) {
         f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;  SNK_KEEP(f);
     }

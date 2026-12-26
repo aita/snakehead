@@ -368,7 +368,7 @@ void snk_h_top()
     Any iterable =
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
             SNK_KEEP(iterable); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
+    Any tmp_8 = py::dyn::left_out();  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     Any held24 = ::snk::_dyn_functools::reduce(tmp_7, iterable, tmp_8);
             SNK_KEEP(held24); SNK_CHECK(24);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});

@@ -2,31 +2,31 @@ snakehead-sourcemap 1
 file dynamic_default_calls_later.cppm dynamic_default_calls_later.py
 34 7 class C:
 50 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-f 51 65 8 m
-f 68 82 8 m
-85 3 def a(x, f=[]):
-96 4 return inner(x, f)
-f 86 97 3 a
-100 5 def inner(o, f): return o
+f 51 64 8 m
+f 67 80 8 m
+83 3 def a(x, f=[]):
+93 4 return inner(x, f)
+f 84 94 3 a
+97 5 def inner(o, f): return o
 file dynamic_default_calls_later.impl.cpp dynamic_default_calls_later.py
 24 10 def helper(s): return len(s)
 f 25 31 10 helper
 34 12 def g(x, *, f=dict):
-48 13 if x is None: raise TypeError("x")
-54 14 return deep(x, f)
-f 35 56 12 g
-59 15 def deep(o, f):
-67 16 if isinstance(o, list): return [deep(v, f) for v in o]
-81 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
-105 18 return o
-f 60 106 15 deep
-109 0 
-121 3 def a(x, f=[]):
-124 6 print(a(1), a("a"))
-130 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-133 9 c = C()
-135 11 print(c.m(1), c.m("a"), C().m(2))
-144 12 def g(x, *, f=dict):
-150 19 print(g([1, {"a": "b"}]), g("a"))
-f 110 163 1 <module>
-167 0 
+47 13 if x is None: raise TypeError("x")
+53 14 return deep(x, f)
+f 35 55 12 g
+58 15 def deep(o, f):
+66 16 if isinstance(o, list): return [deep(v, f) for v in o]
+80 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
+104 18 return o
+f 59 105 15 deep
+108 0 
+120 3 def a(x, f=[]):
+123 6 print(a(1), a("a"))
+129 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
+132 9 c = C()
+134 11 print(c.m(1), c.m("a"), C().m(2))
+143 12 def g(x, *, f=dict):
+149 19 print(g([1, {"a": "b"}]), g("a"))
+f 109 162 1 <module>
+166 0 

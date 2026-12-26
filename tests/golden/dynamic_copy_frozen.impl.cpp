@@ -132,11 +132,9 @@ void main()
     str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b}));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
     Any tmp_5 = py::dyn::getattr(site_any_1, a);  SNK_KEEP(tmp_5); SNK_CHECK(35);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_5, held}));
-            SNK_CHECK_GC(35);
+    bool tmp_6 = py::dyn::is_same(tmp_5, held);  SNK_CHECK_GC(35);
     Any tmp_7 = py::dyn::getattr(site_any_2, b);  SNK_KEEP(tmp_7); SNK_CHECK(35);
-    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_7, held}));
-            SNK_CHECK_GC(35);
+    bool tmp_8 = py::dyn::is_same(tmp_7, held);  SNK_CHECK_GC(35);
     py::print(tmp_1, tmp_2, snk_u, tmp_3, tmp_4, tmp_6, tmp_8);  SNK_CHECK_GC(35);
     // L36: f = F(p, p, {"k": 1})
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
@@ -157,8 +155,7 @@ void main()
             : py::dyn::getattr(site_p_1, g);  SNK_KEEP(tmp_10); SNK_CHECK_GC(40);
     Any tmp_11 = py::dyn::is_exactly<F>(g) ? py::box(static_cast<P*>(py::dyn::as_a<F>(g)->q))
             : py::dyn::getattr(site_q_1, g);  SNK_KEEP(tmp_11); SNK_CHECK_GC(40);
-    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_10, tmp_11}));
-            SNK_CHECK_GC(40);
+    bool tmp_12 = py::dyn::is_same(tmp_10, tmp_11);  SNK_CHECK_GC(40);
     Any tmp_13 = py::dyn::is_exactly<F>(g) ? py::box(static_cast<P*>(py::dyn::as_a<F>(g)->p))
             : py::dyn::getattr(site_p_2, g);  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
     bool snk_u_1 = py::any_is(tmp_13, py::box(p));  SNK_GC();
@@ -177,8 +174,7 @@ void main()
             : py::dyn::getattr(site_v_2, e);  SNK_KEEP(tmp_18); SNK_CHECK(42);
     Any tmp_19 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->w
             : py::dyn::getattr(site_w_1, e);  SNK_KEEP(tmp_19); SNK_CHECK(42);
-    bool tmp_20 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_18, tmp_19}));
-            SNK_CHECK_GC(42);
+    bool tmp_20 = py::dyn::is_same(tmp_18, tmp_19);  SNK_CHECK_GC(42);
     Any tmp_21 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
             : py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_21); SNK_CHECK(42);
     py::print(tmp_17, tmp_20, py::any_is(tmp_21, py::box(p)));  SNK_CHECK_GC(42);
@@ -289,7 +285,9 @@ void F::trace_fields(py::Tracer& t) const
     py::trace(t, this->d);
 }
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -298,6 +296,9 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 
 }  // namespace snk::dynamic_copy_frozen

@@ -3165,11 +3165,10 @@ bool ItemsView::snk_u_ZuZucontains_Zu(Any item)
     bool returning = false;
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
-    Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, item, key, value, v, (std::pair<Any, Any>) values_1);
+    Any v = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, item, key, value, v);
     // L641: key, value = item
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item, 2));
-            SNK_KEEP(values_1); SNK_CHECK(641);
+            SNK_DROP(item); SNK_CHECK(641);
     key = values_1.first;  SNK_KEEP(key);
     value = values_1.second;  SNK_KEEP(value);
     SNK_TRY {
@@ -3179,12 +3178,11 @@ bool ItemsView::snk_u_ZuZucontains_Zu(Any item)
     } SNK_EXCEPT(KeyError) {
         result = false;
         returning = true;
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(key); SNK_PASS();
     if (returning)
         return result;
     // L646: return v is value or v == value
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v, value}));
-            SNK_DROP(item, key, values_1); SNK_CHECK(646);
+    bool tmp_2 = py::dyn::is_same(v, value);  SNK_CHECK(646);
     bool or_1 = tmp_2;
     if (!or_1) {
         bool tmp_3 = py::dyn::eq(v, value);  SNK_CHECK(646);
@@ -3209,23 +3207,21 @@ bool ValuesView::snk_u_ZuZucontains_Zu(Any value)
     Any key = py::dyn::unbound();
     Any v = py::dyn::unbound();
     Any _dyn_key_654_8;
-            SNK_ROOTS_IN(py::ctx(), this, value, key, v, _dyn_key_654_8, (Iterator<Any>*) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), this, value, key, v, _dyn_key_654_8,
                     (Iterator<Any>*) generator_1);
     // L654: for key in self._snk_mapping:
     //           v = self._snk_mapping[key]
     //           if v is value or v == value:
     //               return True
     Iterator<Any>* tmp_1 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {this->_snk_mapping}));
-            SNK_KEEP(tmp_1); SNK_CHECK(654);
+            py::dyn::run(py::dyn::Op(43), "", {this->_snk_mapping}));  SNK_CHECK(654);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_key_654_8)) {  SNK_KEEP(_dyn_key_654_8);
         key = _dyn_key_654_8;  SNK_KEEP(key);
         v = py::dyn::getitem(this->_snk_mapping, key);  SNK_KEEP(v); SNK_CHECK(655);
         // L656: if v is value or v == value:
         //           return True
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v, value}));
-                SNK_CHECK(656);
+        bool tmp_2 = py::dyn::is_same(v, value);  SNK_CHECK(656);
         bool or_1 = tmp_2;
         if (!or_1) {
             bool tmp_3 = py::dyn::eq(v, value);  SNK_CHECK(656);
@@ -3794,9 +3790,8 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     Any value = py::dyn::unbound();  SNK_KEEP(value);
 
     // L792: ()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(792);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {other, tmp_1}));
-            SNK_CHECK(792);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(792);
+    bool tmp_2 = py::dyn::is_same(other, tmp_1);  SNK_CHECK(792);
     if (tmp_2) {
         other = _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other;  SNK_KEEP(other);
     }
@@ -4142,7 +4137,8 @@ void View_::trace_fields(py::Tracer& t) const
 const py::GcType View_::gc_type{sizeof(View_), &py::trace_object<View_>, nullptr, false, 0,
         &View_::descriptor};
 const py::Descriptor View_::descriptor{"collections._View", nullptr, &View_::gc_type, "collections",
-        py::type_id("collections", "_View"), py::Kind::Class, 0, py::object_offset_of<View_>};
+        py::type_id("collections", "_View"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<View_>};
 static const bool View_Zu_repr_registered_ =
         py::register_object_repr(&View_::descriptor,
         [](Object* o) -> str { return static_cast<View_*>(o)->repr_(); });
@@ -4193,7 +4189,8 @@ const py::GcType odict_values::gc_type{sizeof(odict_values), &py::trace_object<o
         View_::gc_type.finalize, false, 0, &odict_values::descriptor};
 const py::Descriptor odict_values::descriptor{"collections.odict_values", &View_::descriptor,
         &odict_values::gc_type, "collections", py::type_id("collections", "odict_values"),
-        py::Kind::Class, 0, py::object_offset_of<odict_values>, 1, py::ancestors<View_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<odict_values>, 1,
+        py::ancestors<View_>};
 static const bool odict_values_repr_registered_ =
         py::register_object_repr(&odict_values::descriptor,
         [](Object* o) -> str { return static_cast<odict_values*>(o)->repr_(); });
@@ -4258,7 +4255,8 @@ const py::GcType ValuesView::gc_type{sizeof(ValuesView), &py::trace_object<Value
         View_::gc_type.finalize, false, 0, &ValuesView::descriptor};
 const py::Descriptor ValuesView::descriptor{"collections.ValuesView", &View_::descriptor,
         &ValuesView::gc_type, "collections", py::type_id("collections", "ValuesView"),
-        py::Kind::Class, 0, py::object_offset_of<ValuesView>, 1, py::ancestors<View_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ValuesView>, 1,
+        py::ancestors<View_>};
 
 void ChainMap::trace_fields(py::Tracer& t) const
 {

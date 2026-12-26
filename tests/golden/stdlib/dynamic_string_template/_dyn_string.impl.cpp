@@ -367,9 +367,8 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
     // L75: _nothing
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(75);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {mapping, tmp_1}));
-            SNK_CHECK(75);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(75);
+    bool tmp_2 = py::dyn::is_same(mapping, tmp_1);  SNK_CHECK(75);
     if (tmp_2) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping;  SNK_KEEP(mapping);
     }
@@ -460,9 +459,8 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
     // L88: _nothing
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(88);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {mapping, tmp_1}));
-            SNK_CHECK(88);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(88);
+    bool tmp_2 = py::dyn::is_same(mapping, tmp_1);  SNK_CHECK(88);
     if (tmp_2) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping;
                 SNK_KEEP(mapping);
@@ -723,7 +721,8 @@ void Template::trace_fields(py::Tracer& t) const
 const py::GcType Template::gc_type{sizeof(Template), &py::trace_object<Template>, nullptr, false, 0,
         &Template::descriptor};
 const py::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type, "string",
-        py::type_id("string", "Template"), py::Kind::Class, 0, py::object_offset_of<Template>};
+        py::type_id("string", "Template"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Template>};
 
 void Template_Zusnk_pieces::trace_fields(py::Tracer& t) const
 {

@@ -111,7 +111,7 @@ const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, fals
         &Box::descriptor};
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
         py::type_id("__main__", "Box"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Box>, 0, nullptr,
-        &Box_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Box>, 0, nullptr, &Box_table_};
 
 }  // namespace snk::field_ranges_computed_name

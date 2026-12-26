@@ -74,7 +74,7 @@ template <class F> F abstractmethod(F funcobj)
 inline const py::dyn::ClassTable snk_dyn_ABC_{&ABC::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
         nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<ABC>())); }, "ABC", 0, nullptr, 0,
+         return py::box(static_cast<const Object*>(py::make<ABC>())); }, "ABC", 64, nullptr, 0,
         &py::dyn::clone_object<ABC>};
 inline const bool snk_dyn_ABC_registered_ = py::dyn::register_class(&snk_dyn_ABC_);
 

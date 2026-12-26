@@ -490,8 +490,8 @@ const py::GcType Few::gc_type{sizeof(Few), &py::trace_object<Few>, nullptr, fals
         &Few::descriptor};
 const py::Descriptor Few::descriptor{"Few", nullptr, &Few::gc_type, "__main__",
         py::type_id("__main__", "Few"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Few>, 0, nullptr,
-        &Few_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Few>, 0, nullptr, &Few_table_};
 
 void More::trace_fields(py::Tracer& t) const
 {
@@ -502,7 +502,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Few::gc_type.finalize, false,
         0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Few::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<More>, 1, py::ancestors<Few>, &More_table_};
+        py::type_id("__main__", "More"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<More>, 1,
+        py::ancestors<Few>, &More_table_};
 
 }  // namespace snk::dynamic_vars_order

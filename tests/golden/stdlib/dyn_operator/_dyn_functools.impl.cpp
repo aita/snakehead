@@ -42,9 +42,8 @@ Any reduce(Any function, Any iterable, Any initial)
                     (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
     // L16: _missing
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));
-            SNK_CHECK(16);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(16);
+    bool tmp_2 = py::dyn::is_same(initial, tmp_1);  SNK_CHECK(16);
     if (tmp_2) {
         initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
     }
@@ -64,17 +63,13 @@ Any reduce(Any function, Any iterable, Any initial)
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
+    bool tmp_4 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(22);
     if (tmp_4) {
         value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
                 SNK_KEEP(value); SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_5 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {value, _dyn_functools::_missing}));  SNK_CHECK(24);
+        bool tmp_5 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(24);
         if (tmp_5) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(py::exception_with<TypeError>(

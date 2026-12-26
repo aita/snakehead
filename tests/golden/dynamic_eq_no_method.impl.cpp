@@ -115,8 +115,8 @@ void main()
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Loud*) loud,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (list<Any>) things, (Any) a, (str) row, (Any) b, (str) tmp_8,
-                    (Any) a_1, (Any) tmp_10, (Any) tmp_11, (Int) tmp_12, (Int) snk_u,
-                    (Plain*) item_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15);
+                    (Any) a_1, (Any) tmp_10, (Any) tmp_11, (Int) tmp_12, (Int) snk_u_1,
+                    (Plain*) item_1, (Any) tmp_16, (Any) snk_u, (Any) tmp_17, (Any) snk_u_2);
             SNK_KEEP(held, held_2, loud);
     // L62: things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"),
     //         Failed("a"), None, 1, "a"]
@@ -165,22 +165,22 @@ void main()
             list<Plain*>{q, p}.contains(p));  SNK_CHECK_GC(68);
     // L69: print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] ==
     //         [x], [p] == [q])
-    Int snk_u = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u_1 = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u_1); SNK_GC();
     Plain* item_1 = nullptr;
     SNK_REQUIRE((dict<Int, Plain*>{{1, p}}.item(1, item_1)), 69);  SNK_KEEP(item_1);
-    bool snk_u_1 = py::dyn::eq(py::box(item_1), py::box(p));  SNK_DROP(item_1); SNK_GC();
-    bool snk_u_2 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
-            py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_GC();
-    bool snk_u_3 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
-            py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_GC();
-    Any tmp_13 = py::box(w);  SNK_KEEP(tmp_13); SNK_CHECK_GC(69);
-    Any tmp_14 = py::box(list<Any>{tmp_13});  SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_GC();
-    bool chain_1 = false;
-    Any tmp_15 = py::box(x);  SNK_KEEP(tmp_15); SNK_CHECK_GC(69);
-    chain_1 = py::dyn::eq(tmp_14, py::box(list<Any>{tmp_15}));  SNK_DROP(tmp_14, tmp_15); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, chain_1,
-            py::dyn::eq(py::box(list<Any>{py::box(p)}), py::box(list<Any>{py::box(q)})));
+    bool tmp_13 = py::dyn::eq(py::box(item_1), py::box(p));  SNK_DROP(item_1); SNK_CHECK_GC(69);
+    bool tmp_14 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
+            py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_CHECK_GC(69);
+    bool tmp_15 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
+            py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_CHECK_GC(69);
+    Any tmp_16 = py::box(w);  SNK_KEEP(tmp_16); SNK_CHECK_GC(69);
+    Any snk_u = py::box(list<Any>{tmp_16});  SNK_KEEP(snk_u); SNK_DROP(tmp_16); SNK_GC();
+    Any tmp_17 = py::box(x);  SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
+    Any snk_u_2 = py::box(list<Any>{tmp_17});  SNK_KEEP(snk_u_2); SNK_DROP(tmp_17); SNK_GC();
+    bool tmp_18 = py::dyn::eq(snk_u, snk_u_2);  SNK_DROP(snk_u, snk_u_2); SNK_CHECK(69);
+    bool tmp_19 = py::dyn::eq(py::box(list<Any>{py::box(p)}), py::box(list<Any>{py::box(q)}));
             SNK_CHECK_GC(69);
+    py::print(snk_u_1, tmp_13, tmp_14, tmp_15, tmp_18, tmp_19);  SNK_CHECK_GC(69);
 }
 
 // dynamic_eq_no_method.py's top, which the initialisation runs.

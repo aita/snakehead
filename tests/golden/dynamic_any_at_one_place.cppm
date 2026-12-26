@@ -82,7 +82,7 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL Any fill(Any lo, Any hi, Any v);
+    SNK_SMALL Any fill(Int lo, Int hi, Any v);
 
     // L60: def add(self, i, v):
     SNK_SMALL Any add(Any i, Any v);
@@ -97,8 +97,8 @@ struct Buf : Object {
 };
 
 inline Any d{};
-inline Any c{};
 inline Any k{};
+inline Buf* c{};
 inline str _dyn_k_76_0{};
 inline bool snk_h_set_Zudyn_k_76_0{};
 inline bool snk_h_set_k{};
@@ -271,8 +271,8 @@ struct lambda_closure_22 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, d);
-    py::trace(tracer, c);
     py::trace(tracer, k);
+    py::trace(tracer, c);
     py::trace(tracer, _dyn_k_76_0);
 }
 
@@ -369,7 +369,8 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
     {"fill", snk_dyn_Buf_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Buf*>(o)->fill(a[0], a[1], a[2]); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return static_cast<Buf*>(o)->fill(a0_, a1_, a[2]); }},
     {"add", snk_dyn_Buf_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->add(a[0], a[1]); }},

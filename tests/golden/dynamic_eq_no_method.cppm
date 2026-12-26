@@ -252,8 +252,8 @@ inline const py::dyn::Field snk_dyn_Point_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}, {"y", 0, false}};
 inline const py::dyn::DataField snk_dyn_Point_data_[] = {
-    {"x", 7},
-    {"y", 7},
+    {"x", 15},
+    {"y", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
         nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_;
@@ -261,7 +261,7 @@ inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_, a1_))); },
-        "Point.__init__", 3, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
+        "Point.__init__", 131, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 // the names of class Failed for dynamic code (snakehead::dyn::ClassTable)
