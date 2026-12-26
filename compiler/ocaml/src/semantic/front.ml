@@ -962,7 +962,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Module_forms.module_ ~dynamic ast in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ ast else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
