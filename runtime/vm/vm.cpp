@@ -1059,6 +1059,7 @@ struct FieldEntry {
     // word, by its offset in the object; or a class attribute's global, while the object has no attributes of
     // its own (their dict's offset, or -1)
     std::int32_t at = -1, own = -1;
+    std::uint8_t how = 0;   // how a field that is read becomes an Any (field_boxes)
     const Word* global = nullptr;
 };
 inline Word& word_at(Object* o, std::int32_t offset) { return *reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + offset); }

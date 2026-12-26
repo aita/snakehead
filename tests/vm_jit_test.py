@@ -599,6 +599,107 @@ def bump(o):
     o.maybe = 7
 
 
+# fields of every kind read by code that knows no class, some of a class that records its writes
+class Kinds:
+    def __init__(self, k):
+        self.i = k * 2**59
+        self.f = k * 0.5
+        self.b = k % 2 == 1
+        self.s = "s" * k
+        self.o = None if k == 0 else Base(k)
+        self.l = [k]
+        self.a = k if k % 2 else "a"
+
+
+class Few(Kinds):
+    def __init__(self, k):
+        Kinds.__init__(self, k)
+        self.i = k - 2**47
+        if k == 1:
+            self.seen = 1.5
+
+
+class Slot:
+    i = f = b = s = o = l = a = "of the class"
+
+    def __init__(self, k):
+        if k:
+            self.i = k
+            self.f = None
+
+
+class Alike:
+    def __init__(self, k):
+        self.k = k
+
+    def __eq__(self, o):
+        return isinstance(o, Alike) and self.k == o.k
+
+
+class Vector:
+    def __init__(self):
+        self.items = []
+
+    def append(self, v):
+        self.items.append(v)
+
+    def add(self, v):
+        self.items.append(v)
+        return self
+
+
+def kinds(o):
+    n = 0 if o.o is None else 1
+    return (o.i, o.f, o.b, o.s, n, o.a, len(o.l))
+
+
+def same(a, b):
+    return (a == b, a != b, a is b, a is not b, type(a) is type(b))
+
+
+def adds(o, v):
+    o.append(v)
+    return len(o.items if isinstance(o, Vector) else o)
+
+
+def add_to(o, v):
+    o.add(v)
+    return len(o.items if isinstance(o, Vector) else o)
+
+
+def apply(f, v):
+    return f(v)
+
+
+def values(n):
+    out = {}
+    many = [k(i) for i in range(3) for k in (Kinds, Few, Slot)]
+    mixed = [Base(1), A(1), None, B(2), C(1), Alike(1), Alike(1), Alike(2), 1, 1.0, "s", (), True, D(3), E(4)]
+    lists = [Vector(), [], Vector()]
+    sets = [Vector(), set()]
+
+    def make(k):
+        j = k * 2
+        return lambda v: v + k * j
+
+    def own(v):
+        return v + n
+
+    fs = [make(1), abs, make(3), Base(4).m, own, B(5).m, lambda v: -v, make(2), F(3).m, str, lambda v: [v, n], lambda v: None]
+    for i in range(n):
+        o = many[i % len(many)]
+        r = [kinds(o)]
+        if i % 40 == 39:
+            many[i % len(many)].i = i
+        a, b = mixed[i % len(mixed)], mixed[(i // 7) % len(mixed)]
+        r.append(same(a, b))
+        adds(lists[i % 3], i)
+        add_to(sets[i % 2], i % 5)
+        r.append(apply(fs[(i // 3) % len(fs)], i % 4))
+        out[str(r)] = out.get(str(r), 0) + 1
+    return sorted(out.items()), [adds(o, 0) for o in lists], [add_to(o, 0) for o in sets]
+
+
 def rounds(classes, n):
     objects = [c(i) for i in range(3) for c in classes]
     seen = {}
@@ -622,10 +723,11 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     runs = "ALL = [Base, A, B, C, D, E, F]\nfor k in (1, 2, 4, 7, 3, 7):\n    for at in range(0, 7, 2):\n        print(rounds((ALL + ALL)[at:at + k], 300))\n"
     # (a method hidden by an object's own attribute, once compiled code calls it)
     hidden = "x = A(4)\nx.m = lambda a: 'its own'\nprint([call(o, 1) for o in (Base(1), x, A(4), B(2), C(1), x)])\nprint(rounds(ALL[:4], 100))\n"
+    kinds = "for n in (3, 30, 700):\n    print(values(n))\n"
     kept = "for c in (Base, A, B, C):\n    print(get(c(2)))\nprint(len(rounds([Base, A, B, C], ROUNDS)))\n"
     # (every attribute set from the start, none of the class: what a cell can hold)
     steady = CLASSES.replace("if k % 2 == 0:\n            self.maybe", "self.maybe").replace("self.last = k\n", "self.last = self.maybe = k\n").replace('maybe = "of the class"', "pass")
-    for name, text, modes in (("classes", CLASSES + runs + hidden, ("1", "2", "50", "off")),
+    for name, text, modes in (("classes", CLASSES + runs + hidden + kinds, ("1", "2", "50", "off")),
                               ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")

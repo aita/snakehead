@@ -121,18 +121,20 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 
 | stencil | learnt from | it tests | on another value |
 |---|---|---|---|
-| `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field with an `at`, one read (an Any that is no union's, a str) or written (an Any that is no union's, of a class neither frozen nor a named tuple, which does not record its fields' writes) as it is | the object's class: the cell's first, then the others (`ATTR_MORE`, `SETATTR_MORE`) | `h_attr`: the interpreter's functions, and the cell again |
+| `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field read or written as it is (`at`: an Any that is no union's; read also a str, an object of a class, or either or None; written of a class neither frozen nor a named tuple); in the cold code alone (`other_way`) one read as an int, a float or a bool, and one of a class that records its fields' writes | the object's class: the cell's first, then the others (`ATTR_MORE`, `SETATTR_MORE`); there the field's bit too where writes are recorded | `h_attr`: the interpreter's functions, and the cell again |
 | `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any; the result one, or a type `BOXED` knows | the object's class, as above (`DCALL_MORE`); the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
-| `CALLF`, `DYN` of a call (`h_callf`, `h_fill`), `CALLM`, `CALLV` | nothing: the function is looked up at each call | | |
+| `DCALLF` | `dyn_direct` as for `DCALL`, of a function value that is no bound method | the function: the cell's first, then the others (`DCALLF_MORE`); it has code; room for a frame | `h_fill` |
+| `CALLF` | nothing: the function is in the value | it is no bound method and has code | `h_callf` |
+| `DYN` of a call by keywords (`h_fill`), `CALLM` | nothing: the function is looked up at each call | | |
 | `CALL` | the callee is in the code | the callee has code: none once it is defined anew | the interpreter, by the image's table |
 | `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have, or a bytes or bytearray; an int of 48 bits, in range; room | `h_dyn`; `h_fill` for `DAPPEND` |
-| `DEQ`, `DNE` | `equal_fast`: a class without `__eq__` and `__ne__` in it and its bases, no dataclass, named tuple or exception | two numbers; None; two strs; both of the cell's class or None | `h_dyn`, which fills the cell |
+| `DEQ`, `DNE`; `EQT_SAME`, `NET_SAME` for typed objects | `equal_fast`: a class without `__eq__` and `__ne__` in it and its bases, no dataclass, named tuple or exception | two numbers; None; two strs; both of the cell's first class or None, then of any of its classes (`EQ_MORE`, `NE_MORE`) | `h_dyn`, `h_eqt`, which fill the cell |
 | `LSETW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
 | `LAPPENDW` | nothing | the same, and room | `h_append` |
 | `UNBOX_TYPE`, `ANYIS_TYPE` | the type of the image's table when the code is made | the object's type is that one | `h_unbox`, `h_more` |
 | `GETFC`, `SETFS` | the object's class, by `h_getfc` and `h_setfs` | the class, as above (`GETFC_MORE`, `SETFS_MORE`), and the field's bit | the same helper |
 | `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats (`DAND` to `DSHR`: ints alone); the result fits | `h_dyn` |
-| `DIS`, `DISNOT` | nothing | one side is None, a bool or missing, or both are the same such word | `h_dyn` |
+| `DIS`, `DISNOT` | `h_is_any`: the program's classes but for named tuples | one side is None, a bool or missing, or both are the same such word; both of the cell's classes (`EQ_MORE`, `NE_MORE`) | `h_is_any` |
 | `BOUND` | nothing | the local has a value | `h_dyn`, which raises |
 | `GETFK`, `SETFK` | the class's layout when the code is made | nothing: typed code | |
 
@@ -287,8 +289,30 @@ fannkuch's instructions.
 The branch after a `CMPIF` is `JF`'s own stencil, which reads the answer from `t`. One stencil for both was not made: duum compares so 71
 thousand times a frame of 78 million instructions, so five instructions less each time would be half a percent.
 
+**Several classes at one instruction, and what no cell held** (2026-12-26, that machine). A cell held the class met last, so an instruction
+that meets three or four in turn asked the VM each time: most of pyperformance's richards. It holds four now. A count of what was asked
+all the same (`SNAKEHEAD_VM_JIT=stats` says how often: "the cells asked for") showed instructions with one class whose cell stayed empty for ever:
+
+- a field with a type of its own (an int, a float, a bool, an object of a class) read by dynamic code, which has to make an `Any` of it:
+  2.3 million times an iteration in are-we-fast-yet's Richards;
+- every field of a class that records its fields' writes, which a class does as soon as one field is not set on every way through `__init__`: all of richards's tasks.
+
+Both are in the cells now, by way of the cold code. So are the functions that a call of a value goes to (`DCALLF`), objects compared by `is`,
+and a class's own `append` and `add`. `==` of typed objects whose class has no `__eq__` looked for the method by its name each time (`EQT_SAME` does not).
+
+| ms | one class | four | and these |
+|---|---|---|---|
+| pyperformance's richards | 21.2 | 12.6 | 7.9 |
+| are-we-fast-yet's Richards | 565 | 569 | 429 |
+| Towers | 87.9 | | 53.8 |
+| DeltaBlue | 99.7 | 98.1 | 80.8 |
+| Havlak | 1,394 | 1,402 | 1,360 |
+
+The other programs of the three suites are within 5% of what they were. A cell takes 32 bytes for 16. The code of an instruction with
+one is longer in the cold part: duum's 1,145 KB are 1,302 KB, richards's 35 KB 48.
+
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
-this list (`NOT_COMPILED`) and runs 16 common loops without hints, compiled after 100 calls or rounds: it fails where one leaves
+this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
 compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.
 
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,

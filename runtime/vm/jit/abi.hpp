@@ -37,6 +37,15 @@ struct L {
     std::size_t capacity;
 };
 
+// a function value (FnObj); what it captured follows
+struct Fn {
+    const void* type;
+    const void* fn;
+    void* self;
+    std::uint32_t captures;
+    bool loose;
+};
+
 struct TupleHead {
     const void* type;
     std::uint32_t n;   // its items
@@ -56,9 +65,14 @@ struct Target {
 // the others are asked in the cold code (ATTR_MORE and its like).
 constexpr int ways = 4;
 struct Cell {
-    std::uint64_t place[ways];     // an attribute's: the class's type (its low 48 bits) and the field's place in the
-                                   // object, in words (the high 16); 0: none
+    // the class's type (its low 48 bits) and in the high 16 an attribute's place in the object, in words, or nothing (==);
+    // 0: none. An attribute that takes more than the place has other_way in the low bits, so that the first test
+    // never finds it, and above them the field's number, a Boxes less 1 << how_shift and `recorded`
+    std::uint64_t place[ways];
 };
+constexpr std::uint64_t other_way = 1;
+constexpr int how_shift = 8;
+constexpr std::uint32_t recorded = 1 << 10;   // the class records its fields' writes: the field's bit says whether it is set
 struct CallCell {
     const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
