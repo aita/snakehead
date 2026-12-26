@@ -869,6 +869,93 @@ class Left:
                 return x
 
 
+class WrappedNames:
+    """functools.wraps(f) is dropped, so a wrapper of dynamic code has its own __name__, where CPython's has f's: an error
+    where the module reads it, its __qualname__ or its __wrapped__ of what a decorator of the module with @wraps gave: a def
+    under it, a variable set to a call of it, that call; or of the function given to one, where a def has two of them."""
+
+    def __init__(self, wraps: Names, ss: list[Stmt]) -> None:
+        self.wraps = wraps
+        self.wrapping: Names = {}
+        self.names: Names = {}
+        self.given: Names = {}
+        self.stacked = False
+        for s in ss:
+            match s.s:
+                case FunctionDef() as f:
+                    if self.inside(f.body):
+                        self.wrapping[f.name] = True
+                case _:
+                    pass
+        self.notes(ss)
+
+    def inside(self, ss: list[Stmt]) -> bool:
+        for s in ss:
+            match s.s:
+                case FunctionDef() as f:
+                    if any(is_wraps(self.wraps, d) for d in f.decorators) or self.inside(f.body):
+                        return True
+                case _:
+                    if any(self.inside(b) for b in blocks(s)):
+                        return True
+        return False
+
+    def is_call(self, x: Expr) -> bool:
+        match x.e:
+            case Call():
+                return root(x) in self.wrapping
+            case _:
+                return False
+
+    def notes(self, ss: list[Stmt]) -> None:
+        for s in ss:
+            match s.s:
+                case FunctionDef() as f:
+                    own = [d for d in f.decorators if root(d) in self.wrapping]
+                    if len(own) > 0:
+                        self.names[f.name] = True
+                    if len(own) > 1:
+                        self.stacked = True
+                    for d in f.decorators:
+                        match d.e:
+                            case Call(_, [Expr(e=Name(n))], []) if is_wraps(self.wraps, d):
+                                self.given[n] = True
+                            case _:
+                                pass
+                    self.notes(f.body)
+                case ClassDef() as c:
+                    self.notes(c.body)
+                case Assign(targets, v) if self.is_call(v):
+                    for t in targets:
+                        for n in target_names(t):
+                            self.names[n] = True
+                case _:
+                    pass
+            for b in blocks(s):
+                self.notes(b)
+
+    def read(self, x: Expr, n: str, loc: Loc) -> None:
+        match x.e:
+            case Name(v):
+                wrong = v in self.names or (self.stacked and v in self.given)
+            case _:
+                wrong = self.is_call(x)
+        if wrong and n in ("__name__", "__qualname__", "__wrapped__"):
+            what = f"{n} of a function under functools.wraps() is not supported in dynamic code: wraps() does nothing here"
+            why = "so it would be the wrapper's own, not that of the function it wraps (Snakehead 0.4 has it)"
+            raise SourceError(loc, f"{what}, {why}")
+
+    def check(self, x: Expr) -> Expr:
+        match x.e:
+            case Attribute(a, n):
+                self.read(a, n, x.loc)
+            case Call(Expr(e=Name("getattr")), [a, Expr(e=Constant("str", text)), *_], []):
+                self.read(a, text.decode(), x.loc)
+            case _:
+                pass
+        return x
+
+
 class Misuses:
     """What is left of functools.wraps and of the caches, whose import is gone: in each scope but where a local of the
     name hides it."""
@@ -968,6 +1055,8 @@ def module(ss: list[Stmt], facts: Facts, file: str, dynamic: bool) -> list[Stmt]
     """`file`: the module's path, whose name the methods' defs carry; `dynamic`: it is dynamic code."""
     wraps: Names = {}
     functools_wraps(ss, wraps)
+    if dynamic and len(wraps) > 0:
+        map_block(WrappedNames(wraps, ss).check, ss)
     caches: dict[str, str] = {}
     functools_caches(ss, caches)
     # (a name the module binds again itself is no longer functools')
