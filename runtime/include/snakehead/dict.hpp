@@ -95,7 +95,7 @@ std::size_t trace_entries(const Entries& entries, const Index& index, Tracer& t,
 // A key whose hash and equality are the runtime's own: no code of the program runs, and nothing
 // raises.
 template <class K>
-constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>;
+constexpr bool plain_key = std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str> || std::is_same_v<K, bytes>;
 template <class A, class B>
 constexpr bool plain_key<std::pair<A, B>> = plain_key<A> && plain_key<B>;
 template <class... Ts>

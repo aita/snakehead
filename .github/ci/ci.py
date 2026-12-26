@@ -185,6 +185,7 @@ JOBS = [
         py("tests/notices_test.py"),
         py("tests/argv_test.py"),
         py("tests/output_test.py"),
+        py("tests/hash_seed_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
     ]),
     Job("programs-clang", PUSH, DEBUG, [
@@ -310,7 +311,8 @@ JOBS = [
         py("tests/io_test.py", "--cc", "gcc", "--no-vm"),
     ]),
     expect("gcc", TURN[2], GCC, "--cc", "gcc"),
-    corpus("gcc", TURN[2], GCC, "--cc", "gcc", machines=3),
+    # (with another seed than the other jobs': nothing but the order of a set of strs depends on it)
+    corpus("gcc", TURN[2], GCC, "--cc", "gcc", "--hash-seed", "20261226", machines=3),
     # Windows, MSVC
     Job("front-end-windows", TURN[0], MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", NIGHT, MSVC, [

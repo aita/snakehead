@@ -149,7 +149,7 @@ def frames(text: str) -> list[str]:
 class Test:
     def __init__(self, snakehead: Path, shvm: Path | None, kinds: list[str]) -> None:
         self.snakehead, self.shvm, self.kinds = snakehead, shvm or Path("no-shvm"), kinds
-        self.env = dict(os.environ, SNAKEHEAD_SHVM=str(self.shvm), PYTHONUTF8="1", PYTHONHASHSEED="0")
+        self.env = dict(os.environ, SNAKEHEAD_SHVM=str(self.shvm), PYTHONUTF8="1", PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
         self.failures: list[str] = []
 
     def fail(self, what: str) -> None:
