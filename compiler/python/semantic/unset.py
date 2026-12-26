@@ -21,15 +21,18 @@ from hir.hir import (
     ExprStmt,
     Field,
     FieldRec,
+    If,
     Leaf,
     Meth,
     Program,
+    Raise,
     Return,
     SetField,
     Stmt,
     TClass,
     TVar,
     Ty,
+    With,
     children,
     find_method,
     generic_of,
@@ -89,6 +92,45 @@ def field_set_on_self(s: Stmt) -> FieldRec | None:
             return f
         case _:
             return None
+
+
+def fields_set(s: Stmt) -> list[str]:
+    """The fields of self that a statement assigns, in its blocks too, where they first come."""
+    f = field_set_on_self(s)
+    out: list[str] = []
+    if f is not None:
+        out.append(f.name)
+    else:
+        for b in stmt_blocks(s):
+            for n in fields_set_in(b):
+                add_name(out, n)
+    return out
+
+
+def fields_set_in(body: list[Stmt]) -> list[str]:
+    out: list[str] = []
+    for s in body:
+        for n in fields_set(s):
+            add_name(out, n)
+    return out
+
+
+def one_order(fresh: list[str], s: Stmt) -> bool:
+    """Whether the paths through a statement that end in it assign the fields `fresh` in one order."""
+
+    def set_in(b: list[Stmt]) -> list[str]:
+        return [n for n in fields_set_in(b) if n in fresh]
+
+    match s.s:
+        case If(_, then, orelse):
+            if not all(one_order(fresh, t) for t in then + orelse):
+                return False
+            raises = any(isinstance(t.s, Raise) for t in then + orelse)
+            return raises or set_in(then) == set_in(orelse)
+        case With(body=body):
+            return all(one_order(fresh, t) for t in body)
+        case _:
+            return all(len(set_in(b)) == 0 for b in stmt_blocks(s))
 
 
 def add_assigned(body: list[Stmt], out: dict[str, bool]) -> None:
@@ -212,6 +254,10 @@ def add_init_order(c: Cls, out: list[str]) -> None:
                 add_init_order(base, above)
                 for n in above:
                     add_name(out, n)
+            else:
+                for n in fields_set(s):
+                    if own_field(g, n) is not None:
+                        add_name(out, n)
         return
     if base is not None:
         add_init_order(base, out)
@@ -302,6 +348,10 @@ class VarsOrder:
                 for b in stmt_blocks(s):
                     for t in b:
                         self.inner(c, t, out)
+            else:
+                for n in fields_set(s):
+                    if own_field(c, n) is not None:
+                        add_name(out, n)
         # a field no path of the construction sets comes last
         if not self.nested and (c.skips_base_init or len(c.maybe_unset) > 0):
             every = table_fields(c)
@@ -488,11 +538,14 @@ class Unset:
         late: dict[str, bool] = {}
         seen: dict[str, bool] = {}
         for s in init.body:
-            f = field_set_on_self(s)
-            if f is not None and f.name not in seen:
-                seen[f.name] = True
-                if (after_super and base_sees) or returned:
-                    late[f.name] = True
+            block = len(stmt_blocks(s)) > 0
+            fresh = [n for n in fields_set(s) if n not in seen and own_field(c, n) is not None]
+            is_late = ((after_super or (block and runs_base_init(s))) and base_sees) or returned or (block and has_return(s))
+            if is_late or (block and self.p.reflects and not one_order(fresh, s)):
+                for n in fresh:
+                    late[n] = True
+            for n in fresh:
+                seen[n] = True
             # under an if, a loop or a try too: it may have run
             after_super = after_super or runs_base_init(s)
             returned = returned or has_return(s)

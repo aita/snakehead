@@ -172,10 +172,11 @@ let type_self (e : A.expr) = match e.desc with
   | _ -> false
 
 (* __init__ must give every object all its fields before anything can see it:
-   a new field is assigned at the top level of __init__ (not under an if or a
-   loop, where some objects would lack it), and until the last such assignment
-   `self` is used only to read or write fields already assigned (no method calls,
-   no passing it on, where a field could be read before it exists). *)
+   a new field is assigned on every path through __init__, and until the last such
+   assignment `self` is used only to read or write fields already assigned (no method
+   calls, no passing it on, where a field could be read before it exists). The fields
+   that a statement below the top level assigns first (an if's branches) are followed here
+   as if every branch ran; Defassign.check_meth follows the paths, on the checked body. *)
 let init_shape (c : cls) (body : A.stmt list) =
   (* (a host class's properties are there as its fields are: `self.x = v` and `self.x` call
      the host once its __init__ ran) *)
@@ -203,32 +204,39 @@ let init_shape (c : cls) (body : A.stmt list) =
     | A.Assign (ts, _) -> List.concat_map leaves ts
     | A.AnnAssign (t, _, _, _) -> [ t ]
     | _ -> [] in
-  let top_fields = List.concat_map (fun s -> List.filter_map self_target (targets s)) body in
+  let is_new f = not (List.mem f inherited) && const_owner c f = None in
+  (* the fields a statement assigns: at the top level, and new ones in its blocks *)
+  let rec below (s : A.stmt) =
+    List.concat_map (List.concat_map (fun (t : A.stmt) -> List.filter is_new (List.filter_map self_target (targets t)) @ below t)) (W.blocks s) in
+  let fields_of s = List.filter_map self_target (targets s) @ below s in
+  let all_fields = List.concat_map fields_of body in
   (* index of the last top-level statement that assigns a new field *)
   let last = ref (-1) and seen = Hashtbl.create 8 in
   List.iteri (fun i (s : A.stmt) ->
-      List.iter (fun t ->
-          match self_target t with
-          | Some f when not (Hashtbl.mem seen f) -> Hashtbl.replace seen f (); last := i
-          | _ -> ()) (targets s)) body;
-  let rec nested_assigns (s : A.stmt) =
+      List.iter (fun f -> if not (Hashtbl.mem seen f) then begin Hashtbl.replace seen f (); last := i end) (fields_of s)) body;
+  (* `self.n += 1` of a field that nothing assigns *)
+  let rec added (s : A.stmt) =
     List.iter (List.iter (fun (st : A.stmt) ->
-        let ts = match st.s with A.AugAssign (t, _, _) -> [ t ] | _ -> targets st in
-        List.iter (fun t ->
-            match self_target t with
-            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) && const_owner c f = None ->
-              error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
-            | _ -> ()) ts;
-        nested_assigns st)) (W.blocks s)
-  in
-  List.iter nested_assigns body;
+        (match st.s with
+         | A.AugAssign (t, _, _) ->
+           (match self_target t with
+            | Some f when is_new f && not (List.mem f all_fields) ->
+              error st.sloc "self.%s is assigned only on some paths: every path through __init__ must assign every field" f
+            | _ -> ())
+         | _ -> ());
+        added st)) (W.blocks s) in
+  List.iter added body;
   let assigned = Hashtbl.create 8 in
   if super_at = None then List.iter (fun f -> Hashtbl.replace assigned f ()) inherited;
   (* up to the last new field, and up to super().__init__ *)
   (match super_at with Some k when k > !last -> last := k | _ -> ());
+  (* (inside the last statement that assigns one, after the last field) *)
+  let nested = ref false in
+  let whole () = !nested && List.for_all (Hashtbl.mem assigned) (inherited @ all_fields) in
   let rec uses_self (e : A.expr) =
     match e.desc with
     | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f || held_by_exception c f -> ()
+    | (A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _)) when whole () -> ()
     | A.Attribute (t, _) when type_self t -> ()   (* its class *)
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
@@ -238,13 +246,12 @@ let init_shape (c : cls) (body : A.stmt list) =
       (generic_of c).init_skipped <- true
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
-    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
+    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" && not (whole ()) ->
       (* super().m(): the base's method gets self *)
       error e.loc "self is used before every field is assigned (super().%s() gets it): assign the fields first in __init__" m
     | _ -> List.iter uses_self (W.children e)
   in
-  List.iteri (fun i (s : A.stmt) ->
-      if i <= !last then begin
+  let rec step (s : A.stmt) =
         match s.s with
         (* `self.next = self`: a store into the object, which nothing reads then *)
         | (A.Assign (_, { desc = A.Name "self"; _ }) | A.AnnAssign (_, _, Some { desc = A.Name "self"; _ }, _))
@@ -258,8 +265,14 @@ let init_shape (c : cls) (body : A.stmt list) =
           List.iter uses_self (args @ List.map (fun (k : A.keyword) -> k.value) kws);
           List.iter (fun f -> Hashtbl.replace assigned f ()) inherited
         | A.Expr { desc = A.Constant (A.Str _); _ } -> ()
-        | _ -> List.iter uses_self (W.stmt_exprs s)
-      end) body
+        | _ when below s <> [] ->
+          List.iter uses_self (W.own_exprs s);
+          let outer = !nested in
+          nested := true;
+          List.iter (List.iter step) (W.blocks s);
+          nested := outer
+        | _ -> List.iter uses_self (W.stmt_exprs s) in
+  List.iteri (fun i s -> if i <= !last then step s) body
 
 (* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
    its block (Check.is_sys_exit) *)

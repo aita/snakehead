@@ -107,6 +107,11 @@ What follows is the full rules.
     dynamic type and every virtual call the base's version.
   - The rule has no exception and no trigger analysis: a class whose `__init__` only sets
     fields is made the same way (one more inlined call per object).
+  - Every path through `__init__` must assign every new field: at its top level, or in both branches of
+    an `if`, in a `try` and in its handlers, in every case of a `match` that covers its subject, in a
+    `with` (`Defassign.check_meth`; `tests/cases/init_fields_in_branches.py`). A path that raises
+    makes no object, and one that returns may leave fields unset (below). In a program that reads
+    `vars()`, a class whose paths assign fields in different orders records the order on each object.
   - Until every new field is assigned, `__init__` uses `self` only for the fields it has assigned
     already, and to give a field the object itself (`self.next = self`, a ring of one).
   - A field may then be read before it is set: one a subclass's `__init__` assigns after
@@ -875,8 +880,8 @@ index) pairs into the classes of the object's display.
 - `closed`: a generated class or dataclass whose bases are all closed; not an exception class, a
   NamedTuple, a generic class or a script class deriving from a host class (CPython gives those
   attributes no table lists). Only a closed class answers "absent".
-- `maybe_unset` and `complete`: the checker already makes `__init__` assign every new field at
-  its top level before `self` is used (`Decl.init_shape`). So a field may be unset where
+- `maybe_unset` and `complete`: the checker already makes `__init__` assign every new field on
+  every path before `self` is used (`Decl.init_shape`, `Defassign.check_meth`). So a field may be unset where
   reflection reads it only when it is assigned after `super().__init__()` and the base's
   construction lets `self` be seen (a method called on it, `self` passed on, a dataclass's
   `__post_init__`), or after a `return` in `__init__` (`Unset.classes`; such a field's direct
