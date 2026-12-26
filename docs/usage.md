@@ -61,7 +61,7 @@ VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md
 **The order of a set of strs, and `hash()` of a str or a bytes, change from run to run**, as CPython's do: each process draws a secret, so that nobody who
 sends a program its keys can choose thousands with one hash. (Dicts keep the order of insertion.) For runs that are the same:
 
-- `SNAKEHEAD_HASH_SEED=N` in the environment, 0 to 4294967295, gives what CPython gives under `PYTHONHASHSEED=N`; `random`, an empty value or none draws a secret. The register VM reads it too.
+- `SNAKEHEAD_HASH_SEED=N` in the environment, 0 to 4294967295, gives what CPython gives under `PYTHONHASHSEED=N`; `random`, an empty value or none draws a secret. Another value ends the program at its first such hash, with CPython's message. The register VM reads it too.
 - `--hash-seed N` (or `build(hash_seed=N)` in `snakehead.build`) makes the seed a constant of a program compiled to C++, which then does not read the variable: for a
   replay or a lockstep simulation. Anyone who has the program can then prepare such keys.
 - A build for a microcontroller or WebAssembly has the seed 0, unless the option says another.

@@ -284,10 +284,11 @@ source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRan
 What the building settled (2026-12-26):
 
 - **The number is read as CPython reads it**, by `strtoul`: `" 7"` and `"+5"` are seeds, `"1 "`, `"-1"` and `"4294967296"` are not. The message is CPython's with this variable's name, `Fatal error: SNAKEHEAD_HASH_SEED must be "random" or an
-  integer in range [0; 4294967295]`, and the process ends with status 1 as CPython's does, under a host too: no later hash could go on. CPython reads its variable as it starts, so there a program that hashes no str is
+  integer in range [0; 4294967295]`, and the program ends with status 1 as CPython's does. CPython reads its variable as it starts, so there a program that hashes no str is
   stopped as well.
 - **`PYTHONHASHSEED` is not read**: it is CPython's, and a program that starts a Python may have it for that one.
-- **Under a host the variable is read** too, unlike `SNAKEHEAD_LOG`: the first hash may come before the runtime knows whether it has one. A host that wants a seed whatever the environment says builds with the option.
+- **Under a host the variable is read** too, unlike `SNAKEHEAD_LOG`: the first hash may come before the runtime knows whether it has one. But a bad value never ends a host's process:
+  the message goes once to the host's sink of lines (`set_stream_sink`), or to stderr where there is none, and a secret is drawn. A host that wants a seed whatever the environment says builds with the option.
 
 **Hashes known before the program runs.** There are none today: neither the compiler nor the VM's image holds the hash of a str, and a literal used as a key of a plain dict is hashed at each use, like any str (what a str keeps once it is asked for is its `hash()`, above, and no image and no frozen block of another process holds that). It stays so, and costs nothing at start-up. If one is wanted later (a table laid out
 by the compiler, a kept hash):

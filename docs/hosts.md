@@ -428,6 +428,9 @@ goes out when the process exits, also in a process that is not the runtime's own
 
 A host may take the lines itself: `snakehead::set_stream_sink(sink, data)`, or `set_line_sink`, whose sink gets a `std::FILE*`, `stdout` or `stderr`, for the stream.
 
+**`SNAKEHEAD_HASH_SEED`** ([usage.md](usage.md)) is read under a host too. A bad value does not end the host's process: the sink above, or stderr where there is none, is told
+once, and a random secret is taken. A host that wants one seed whatever the environment says builds with `--hash-seed N`.
+
 ## The host API and the project file
 
 Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules

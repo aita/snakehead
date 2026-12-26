@@ -15,10 +15,10 @@
 // call (6% more instructions in one that only draws random numbers).
 #if defined(_MSC_VER) && !defined(__clang__)
 #define SNK_OUT __declspec(noinline)
-#define SNK_APART __declspec(noinline)
+#define SNK_NOT_INLINE __declspec(noinline)
 #else
 #define SNK_OUT [[gnu::cold]] [[gnu::noinline]]
-#define SNK_APART [[gnu::noinline]]   // (called often enough to be made for speed)
+#define SNK_NOT_INLINE [[gnu::noinline]]   // (called often enough to be made for speed)
 #endif
 
 extern "C" {

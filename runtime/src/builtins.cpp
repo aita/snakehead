@@ -228,7 +228,9 @@ snk_hash_secret drawn_secret()
 }
 
 // config_init_hash_seed (Python/initconfig.c): not set, empty or "random": a secret drawn; else strtoul's number
-snk_hash_secret chosen_secret()
+// (*bad: neither, and one is drawn)
+constexpr const char* bad_seed = "SNAKEHEAD_HASH_SEED must be \"random\" or an integer in range [0; 4294967295]";
+snk_hash_secret chosen_secret(bool* bad)
 {
 #if defined(_MSC_VER)
     char* text = nullptr;
@@ -248,8 +250,8 @@ snk_hash_secret chosen_secret()
     const bool past = errno == ERANGE;
     errno = before;
     if (*end != '\0' || past || seed > 0xFFFFFFFFu) {
-        detail::write_report("Fatal error: SNAKEHEAD_HASH_SEED must be \"random\" or an integer in range [0; 4294967295]\n", true);
-        fatal_exit(Fatal::value);   // (under a host too: no later hash could go on)
+        *bad = true;
+        return drawn_secret();
     }
     return snk_hash_secret_of_seed(static_cast<std::uint32_t>(seed));
 }
@@ -265,9 +267,22 @@ constinit std::mutex secret_mutex;
 
 extern "C" void snk_rt_hash_secret()
 {
-    const std::lock_guard<std::mutex> hold(secret_mutex);
-    if (!snk_hash_has_secret())
-        snk_hash_set_secret(chosen_secret());
+    bool bad = false;
+    {
+        const std::lock_guard<std::mutex> hold(secret_mutex);
+        if (snk_hash_has_secret())
+            return;
+        const snk_hash_secret s = chosen_secret(&bad);
+        if (bad && detail::stand_alone) {   // as CPython, which reads its variable as it starts
+            detail::write_report(std::string("Fatal error: ") + bad_seed + "\n", true);
+            fatal_exit(Fatal::value);
+        }
+        snk_hash_set_secret(s);
+    }
+    // Under a host, whose process this is, it goes on with a secret drawn, and says so once: to the host's sink, else to
+    // stderr. (No lock held, and the secret there: the sink may hash a str.)
+    if (bad)
+        write_text(Stream::err, std::string(bad_seed) + ": a random secret is taken\n");
 }
 #endif
 

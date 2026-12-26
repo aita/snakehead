@@ -281,7 +281,7 @@ SNK_FORCE_INLINE void ask_for_secret() {}
 #endif
 
 // The hash of a text that is not all ASCII. (Apart, so that the others' save no register for its loop.)
-SNK_APART static int64_t hash_wide(const char* t, size_t n)
+SNK_NOT_INLINE static int64_t hash_wide(const char* t, size_t n)
 {
     // the first byte of the largest code point says how wide each is
     uint8_t largest = 0;
