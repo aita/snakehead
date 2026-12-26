@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file dynamic_methods_give_family.cppm dynamic_methods_give_family.py
+27 3 class Value:
+43 14 class Text(Value):
+55 20 class Record(Value):
+g 105
+106 20 class Record(Value):
+g 108
+109 20 class Record(Value):
+g 111
+112 20 class Record(Value):
+g 131
+132 20 class Record(Value):
+g 151
+152 20 class Record(Value):
+g 154
+155 20 class Record(Value):
+g 157
+158 20 class Record(Value):
+g 160
+161 20 class Record(Value):
+file dynamic_methods_give_family.impl.cpp dynamic_methods_give_family.py
+23 15 def __init__(self, text):
+27 16 super().__init__()
+28 17 self.text = text
+f 24 29 15 __init__
+32 21 def __init__(self, items):
+36 22 super().__init__()
+37 23 self.items = items
+f 33 38 21 __init__
+41 25 def as_object(self):
+43 26 return self
+47 28 def other(self):
+52 29 return Record({"other": self})
+f 48 56 28 other
+59 31 def names(self):
+64 32 return sorted(self.items)
+f 60 67 31 names
+70 4 def __init__(self):
+74 5 self.up = None
+f 71 75 4 __init__
+78 7 def as_object(self):
+83 8 raise ValueError("no object")
+f 79 84 7 as_object
+87 10 def other(self):
+92 11 return Record({})
+f 88 95 10 other
+98 35 def show(kept, k):
+108 36 o = kept.get(k)
+109 37 try:
+111 38 print(o.as_object().names())
+l 110 117
+118 40 print("ValueError", e)
+l 118 119
+121 41 print(o.other().names())
+f 99 127 35 show
+130 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+157 45 for k in ("t", "r"):
+163 46 show(found, k)
+f 131 168 1 <module>
+172 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
