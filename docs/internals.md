@@ -339,7 +339,7 @@ python tests/docs_test.py                           # the documentation: every p
 python tests/docs_examples_test.py [--build]        # the programs of docs/examples/ on CPython and the VM (--build: compiled
                                                     # too), and the pages' blocks against their files
 python tests/formal_test.py                         # snakehead-formal's checks on the test programs
-python tests/cpython_lib_test.py [MODULE...]        # CPython's own tests of the modules in stdlib/
+python tests/cpython_lib_test.py [MODULE...] [--listed]  # CPython's own tests of the modules in stdlib/ (--listed: those said not to pass too)
 python tests/gc_mini_test.py                        # the mini collector's own tests (runtime/tests/gc_mini)
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model

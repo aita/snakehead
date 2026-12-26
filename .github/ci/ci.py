@@ -157,7 +157,7 @@ JOBS = [
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
-        py("tests/cpython_lib_test.py"),
+        py("tests/cpython_lib_test.py", "--listed"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
