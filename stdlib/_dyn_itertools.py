@@ -60,6 +60,9 @@ class _Groups:
         self.key = key
         self.value = None
         self.now = None
+        self.target = None
+        # target is now's own object, no element read since: equal before == is asked (so a nan key ends)
+        self.same = False
         self.id = 0
         self.more = True
 
@@ -70,10 +73,14 @@ class _Groups:
         else:
             self.value = value
             self.now = value if self.key is None else self.key(value)
+            self.same = False
+
+    def in_group(self):
+        return self.more and (self.same or self.target == self.now)
 
 
-def _grouper(g, target, id):
-    while g.more and g.id == id and g.now == target:
+def _grouper(g, id):
+    while g.id == id and g.in_group():
         yield g.value
         g.advance()
 
@@ -92,9 +99,10 @@ def groupby(iterable, key=None):
     g.advance()
     while g.more:
         g.id += 1
-        target = g.now
-        yield (target, _grouper(g, target, g.id))
-        while g.more and g.now == target:
+        g.target = g.now
+        g.same = True
+        yield (g.target, _grouper(g, g.id))
+        while g.in_group():
             g.advance()
 
 
