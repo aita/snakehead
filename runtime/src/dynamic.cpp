@@ -279,7 +279,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
 
 bool compare(Op op, const Any& a, const Any& b, bool& out)
 {
-    if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && (op == Op::Eq || op == Op::Ne)) {
+    // (an object beside a type may have an __eq__)
+    if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && a.object() == nullptr && b.object() == nullptr && (op == Op::Eq || op == Op::Ne)) {
         // type objects: the same class (a class has no metaclass here: == is `is`)
         const bool same = a.kind() == b.kind() && a.type_value() == b.type_value();
         out = (op == Op::Eq) == same;
