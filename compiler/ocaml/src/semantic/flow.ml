@@ -1540,3 +1540,35 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
     done;
     (!fns, !vars)
   end
+
+(* The names among [tried] that the checked program [p] only ever makes Anys of: a parameter or a local, a field,
+   the result of a function, each use of which is boxed. That costs more than the Any it was, so they are Anys
+   again (Front.load_program). *)
+let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
+  let s = s () in
+  let out = ref [] in
+  let uses = Hashtbl.create 64 and boxed = Hashtbl.create 64 in
+  let count t k = Hashtbl.replace t k (1 + Option.value (Hashtbl.find_opt t k) ~default:0) in
+  let path md = Option.map (fun (u : unit_in) -> u.path) (Hashtbl.find_opt s.by_cname md) in
+  let body md (loc : A.loc) (stmts : Hir.stmt list) =
+    match path md with
+    | None -> ()
+    | Some here ->
+      (* (what an expression is a use of: a local of this function, a field by its name, a function's result) *)
+      let key (x : Hir.expr) = match x.e with
+        | Hir.Local v -> Some (Anys.Local (here, Anys.at loc, v.vname))
+        | Hir.Field (_, _, f) -> Some (Anys.Field f.fname)
+        | Hir.Call ((Hir.Func f | Hir.Generic (f, _)), _, _) -> Option.map (fun p -> Anys.Result (p, Anys.at f.floc_)) (path f.fmod)
+        | Hir.Call ((Hir.Method m | Hir.GenericMethod (m, _) | Hir.Super m), _, _) -> Option.map (fun p -> Anys.Result (p, Anys.at m.mloc)) (path m.mcls.cmod)
+        | _ -> None in
+      let rec expr (x : Hir.expr) =
+        (match x.e with
+         | Hir.Call (Hir.Builtin { bk = Hir.AnyBox; _ }, [ y ], _) -> Option.iter (count boxed) (key y)
+         | _ -> ());
+        Option.iter (count uses) (key x);
+        List.iter expr (Hir.children x) in
+      List.iter (Hir.iter_stmt (fun st -> List.iter expr (Hir.stmt_exprs st))) stmts in
+  List.iter (fun (f : Hir.func) -> body f.fmod f.floc_ f.body) (Hir.program_funcs p);
+  List.iter (fun (c : Hir.cls) -> List.iter (fun (m : Hir.meth) -> body c.cmod m.mloc m.mbody) c.methods) (Hir.program_classes p);
+  Hashtbl.iter (fun k n -> if n = Hashtbl.find uses k && List.mem k tried && not (Hashtbl.mem support k) then out := k :: !out) boxed;
+  List.sort_uniq compare !out

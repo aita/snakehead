@@ -3192,6 +3192,12 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       let result = load false 0 in
       Anys.upgrading := false;
       match result with
+      (* (a name that is typed now and only ever made an Any of: it was better off as one) *)
+      | Some p when Flow.only_boxed p tried <> [] && tries < 8 ->
+        let boxed = Flow.only_boxed p tried in
+        if !Dynamic.why then prerr_endline ("flow: only used as Anys, so Anys again: " ^ String.concat ", " (List.map Anys.text boxed));
+        back boxed;
+        typed_more (tries + 1) p
       | Some p ->
         if stats then prerr_endline (Printf.sprintf "flow: %d names are typed that were Anys, %d stay Anys, in %d loads more; the solver took %.3f s"
                                        (List.length (List.filter (fun k -> not (Hashtbl.mem Flow.support k)) tried))

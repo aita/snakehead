@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_and_or_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::str;
+using py::Any, py::Optional, py::str;
 
 }  // namespace snk::dynamic_and_or_mixed
 
@@ -36,13 +36,13 @@ inline bool snk_h_set_Zudyn_c_32_8{};
 SNK_SMALL Any told(str name, Any v);
 
 // L11: def both(a, b, c):
-Any both(Any a, Optional<double> b, Any c);
+Any both(Any a, Any b, Any c);
 
 // L15: def either(a, b, c):
-Any either(Any a, Optional<double> b, Any c);
+Any either(Any a, Any b, Any c);
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Optional<double> b, Any c, Int d);
+Any nested(Any a, Any b, Any c, Any d);
 
 // L26: def kind(o):
 Any kind(Any o);

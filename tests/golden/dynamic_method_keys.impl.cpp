@@ -105,7 +105,7 @@ void of_class(const py::Descriptor* c, const py::Descriptor* d)
 }
 
 // L33: def of_values(xs, ys, o, n):
-void of_values(Any xs, Any ys, A* o, Int n)
+void of_values(Any xs, Any ys, Any o, Any n)
 {
     SNK_DEF("of_values", 33, void);
 
@@ -149,10 +149,10 @@ void of_values(Any xs, Any ys, A* o, Int n)
             SNK_KEEP(tmp_6); SNK_CHECK_GC(37);
     Any tmp_7 = py::dyn::getattr(site_append_6, xs);  SNK_KEEP(tmp_7); SNK_CHECK(37);
     Any held37 = py::dyn::callmethod(site_get_1, tmp_6, {tmp_7});  SNK_KEEP(held37); SNK_CHECK(37);
-    Any tmp_8 = py::dyn::getattr(site_m_1, py::box(o));  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
+    Any tmp_8 = py::dyn::getattr(site_m_1, o);  SNK_KEEP(tmp_8); SNK_CHECK(38);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_8, py::box(Int(2))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(38);
-    Any tmp_10 = py::dyn::getattr(site_m_2, py::box(o));  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
+    Any tmp_10 = py::dyn::getattr(site_m_2, o);  SNK_KEEP(tmp_10); SNK_CHECK(38);
     Any held38 = py::dyn::callmethod(site_get_2, tmp_9, {tmp_10});  SNK_KEEP(held38); SNK_CHECK(38);
     py::print_in_turn(held35, held36, held37, held38);  SNK_CHECK_GC(34);
     // L40: print(
@@ -160,15 +160,12 @@ void of_values(Any xs, Any ys, A* o, Int n)
     //          (6).bit_length == n.bit_length,
     //          len({xs.append, ys.append, xs.append, xs.pop}),
     //      )
-    Any tmp_11 = py::dyn::getattr(site_bit_length_1, py::box(n));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(41);
-    Any tmp_12 = py::dyn::getattr(site_bit_length_2, py::box(n));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(41);
+    Any tmp_11 = py::dyn::getattr(site_bit_length_1, n);  SNK_KEEP(tmp_11); SNK_CHECK(41);
+    Any tmp_12 = py::dyn::getattr(site_bit_length_2, n);  SNK_KEEP(tmp_12); SNK_CHECK(41);
     bool tmp_13 = py::dyn::eq(tmp_11, tmp_12);  SNK_CHECK(41);
     Any tmp_14 = py::dyn::getattr(site_bit_length_3, py::box(Int(6)));
             SNK_KEEP(tmp_14); SNK_CHECK_GC(42);
-    Any tmp_15 = py::dyn::getattr(site_bit_length_4, py::box(n));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(42);
+    Any tmp_15 = py::dyn::getattr(site_bit_length_4, n);  SNK_KEEP(tmp_15); SNK_CHECK(42);
     bool tmp_16 = py::dyn::eq(tmp_14, tmp_15);  SNK_CHECK(42);
     Any tmp_17 = py::dyn::getattr(site_append_7, xs);  SNK_KEEP(tmp_17); SNK_CHECK(43);
     Any tmp_18 = py::dyn::getattr(site_append_8, ys);  SNK_KEEP(tmp_18); SNK_CHECK(43);
@@ -204,8 +201,8 @@ void snk_h_top()
 
     dynamic_method_keys::of_class(&A::descriptor, &B::descriptor);  SNK_CHECK_GC(30);
 
-    dynamic_method_keys::of_values(py::box(list<Any>()), py::box(list<Any>()), py::make<A>(), 5);
-            SNK_CHECK_GC(47);
+    dynamic_method_keys::of_values(py::box(list<Any>()), py::box(list<Any>()),
+            py::box(py::make<A>()), py::box(Int(5)));  SNK_CHECK_GC(47);
     // L48: print(
     //          str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
     //      )

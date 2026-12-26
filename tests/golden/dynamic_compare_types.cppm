@@ -87,7 +87,7 @@ struct A2 : Object {
 };
 
 // L18: def f(a, b):
-Any f(Any a, C* b);
+Any f(Any a, Any b);
 
 // L43: def g(a, b):
 SNK_SMALL Any g(Any a, Any b);

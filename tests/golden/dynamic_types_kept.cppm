@@ -59,7 +59,7 @@ inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
 inline Any snk_h_default_scaledZd_by{};
-inline Int snk_h_default_scaledZd_times{};
+inline Any snk_h_default_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
@@ -248,7 +248,7 @@ template <> inline Any smaller<double, str>(double a, str b)
 Any total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Int times);
+SNK_SMALL Any scaled(Any x, Any by, Any times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);

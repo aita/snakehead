@@ -31,16 +31,16 @@ f 45 105 14 of_class
 152 38 {o.m: 2}.get(o.m),
 157 34 print(
 163 41 n.bit_length == n.bit_length,
-168 42 (6).bit_length == n.bit_length,
-173 43 len({xs.append, ys.append, xs.append, xs.pop}),
-182 40 print(
-183 41 n.bit_length == n.bit_length,
-184 42 (6).bit_length == n.bit_length,
-185 43 len({xs.append, ys.append, xs.append, xs.pop}),
-f 109 186 33 of_values
-189 30 of_class(A, B)
-207 47 of_values([], [], A(), 5)
-212 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-240 48 print(
-f 190 241 1 <module>
-245 30 of_class(A, B)
+166 42 (6).bit_length == n.bit_length,
+170 43 len({xs.append, ys.append, xs.append, xs.pop}),
+179 40 print(
+180 41 n.bit_length == n.bit_length,
+181 42 (6).bit_length == n.bit_length,
+182 43 len({xs.append, ys.append, xs.append, xs.pop}),
+f 109 183 33 of_values
+186 30 of_class(A, B)
+204 47 of_values([], [], A(), 5)
+209 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+237 48 print(
+f 187 238 1 <module>
+242 30 of_class(A, B)

@@ -29,23 +29,25 @@ constexpr const char* snk_file_ = "dynamic_lambda_defaults.py";
 void A::init_(Int n)
 {
     SNK_DEF("__init__", 42, void);
-    SNK_ROOTS(this, n, (Any) tmp_1, (py::shadow::ErasedWide) held, (str) k,
-            (fn<Any(Any, Any)>) tmp_2, (Any) result_1, (Any) tmp_3, (fn<Any(Any)>) tmp_4,
-            (Any) result_2, (Any) tmp_5);
 
+    Any k = py::dyn::unbound();  SNK_CHECK(43);
+            SNK_ROOTS(this, n, k, (Any) tmp_1, (py::shadow::ErasedWide) held, (str) _dyn_k_44_8,
+                    (fn<Any(Any, Any)>) tmp_2, (Any) result_1, (Any) tmp_3, (fn<Any(Any)>) tmp_4,
+                    (Any) result_2, (Any) tmp_5);
     // L43: self.fs = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     py::set_field(this, &A::fs, &A::fields_set_, 0) = py::stored<Any>(this, tmp_1);
     {
         auto&& held = str("abc").slice(0, n).chars();  SNK_KEEP(held); SNK_GC();
-        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(44);
+        for (str _dyn_k_44_8 : held) {  SNK_KEEP(_dyn_k_44_8); SNK_GC_POLL(44);
+            k = py::box(_dyn_k_44_8);  SNK_KEEP(k);
             // L45: self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
             fn<Any(Any, Any)> tmp_2 = lambda_closure_17{};  SNK_KEEP(tmp_2);
-            Any result_1 = tmp_2(py::box(this), py::box(k));
+            Any result_1 = tmp_2(py::box(this), k);
                     SNK_KEEP(result_1); SNK_DROP(tmp_2); SNK_CHECK(45);
             SNK_REQUIRE(py::field_set_ok(this, &A::fields_set_, 0, "fs"), 45);
-            py::dyn::setitem(py::get_field(this, &A::fs, &A::fields_set_, 0, "fs"), py::box(k),
-                    result_1);  SNK_DROP(result_1); SNK_CHECK(45);
+            py::dyn::setitem(py::get_field(this, &A::fs, &A::fields_set_, 0, "fs"), k, result_1);
+                    SNK_DROP(result_1); SNK_CHECK(45);
         }
     }
     // L46: self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
@@ -54,7 +56,7 @@ void A::init_(Int n)
     fn<Any(Any)> tmp_4 = lambda_closure_20{};  SNK_KEEP(tmp_4);
     Any result_2 = tmp_4(py::box(n));  SNK_KEEP(result_2); SNK_CHECK_GC(46);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_3, result_2});
-            SNK_KEEP(tmp_5); SNK_DROP(result_2, tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(46);
+            SNK_KEEP(tmp_5); SNK_DROP(k, result_2, tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(46);
     py::set_field(this, &A::order, &A::fields_set_, 1) = py::stored<Any>(this, tmp_5);
 }
 
@@ -205,38 +207,43 @@ Any loop(Int n)
 {
     SNK_DEF("loop", 6, Any);
 
+    Any i = py::dyn::unbound();  SNK_CHECK(7);
     list<Any> fs;
     // L8: for i in range(n):
     //         fs.append(lambda j=i: j * 10)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, fs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (fn<Any(Any)>) tmp_1, (fn<Any(Any)>) tmp_2, (list<Any>) comp, (Any) f,
-                    (Any) tmp_4, (list<Any>) comp_2, (Any) f_2, (Any) tmp_6, (list<Any>) comp_3,
-                    (Any) f_3, (Any) tmp_8);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
+    Int _dyn_i_8_4_from_1 = Int(0);
+    Int _dyn_i_8_4_to_1 = n;
+    std::int64_t _dyn_i_8_4_a_1 = 0;
+    std::int64_t _dyn_i_8_4_b_1 = 0;
+    bool _dyn_i_8_4_cut_1 = false;
+    py::range_bounds(_dyn_i_8_4_from_1, _dyn_i_8_4_to_1, 1, _dyn_i_8_4_a_1, _dyn_i_8_4_b_1, nullptr,
+            &_dyn_i_8_4_cut_1);
+            SNK_ROOTS(n, i, fs, _dyn_i_8_4_from_1, _dyn_i_8_4_to_1,
+                    (py::RangeLoop<true>) _dyn_i_8_4_range_1, (Int) _dyn_i_8_4_big_1,
+                    (list<Any>) comp, (Any) f, (Any) tmp_2, (list<Any>) comp_2, (Any) f_2,
+                    (Any) tmp_4, (list<Any>) comp_3, (Any) f_3, (Any) tmp_6);
+    if (_dyn_i_8_4_cut_1) {
+        py::RangeLoop<true> _dyn_i_8_4_range_1 =
+                py::RangeLoop<true>(_dyn_i_8_4_from_1, _dyn_i_8_4_to_1, 1);
+                SNK_KEEP(_dyn_i_8_4_range_1); SNK_GC();
+        Int _dyn_i_8_4_big_1;  SNK_KEEP(_dyn_i_8_4_big_1);
+        for (; _dyn_i_8_4_range_1.next(_dyn_i_8_4_big_1); ) {
+                    SNK_KEEP(_dyn_i_8_4_big_1); SNK_KEEP_MOVED(_dyn_i_8_4_range_1); SNK_GC_POLL(8);
+            i = py::box(_dyn_i_8_4_big_1);  SNK_KEEP(i);
             // L9: fs.append(lambda j=i: j * 10)
-            fn<Any(Any)> tmp_1 = lambda_closure_5{};  SNK_KEEP(tmp_1);
-            Any result_1 = tmp_1(py::box(i_big_1));  SNK_DROP(tmp_1); SNK_CHECK(9);
+            Any result_1 = lambda_closure_5{}(i);  SNK_CHECK(9);
             fs.append(result_1);  SNK_CHECK(9);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+        for (std::int64_t _dyn_i_8_4 = _dyn_i_8_4_a_1; _dyn_i_8_4 < _dyn_i_8_4_b_1; ) {
+                    SNK_GC_POLL(8);
+            const std::int64_t _dyn_i_8_4_end_1 =
+                    py::range_block_end(_dyn_i_8_4, _dyn_i_8_4_b_1, 1);
+            for (; _dyn_i_8_4 < _dyn_i_8_4_end_1; _dyn_i_8_4++) {  SNK_GC();
+                i = py::box(Int(_dyn_i_8_4));  SNK_KEEP(i);
                 // L9: fs.append(lambda j=i: j * 10)
-                fn<Any(Any)> tmp_2 = lambda_closure_5{};  SNK_KEEP(tmp_2);
-                Any result_2 = tmp_2(py::box(Int(i)));  SNK_DROP(tmp_2); SNK_CHECK(9);
+                Any result_2 = lambda_closure_5{}(i);  SNK_CHECK(9);
                 fs.append(result_2);  SNK_CHECK(9);
             }
         }
@@ -244,24 +251,24 @@ Any loop(Int n)
     // L10: return [f() for f in fs], [f(2) for f in fs], [f(j=3) for f in fs]
     list<Any> comp;  SNK_KEEP(comp);
     for (Any f : fs) {  SNK_KEEP(f); SNK_GC_POLL(10);
-        Any tmp_3 = py::dyn::call(f, {});  SNK_CHECK(10);
-        comp.append(tmp_3);  SNK_CHECK(10);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_CHECK(10);
+        comp.append(tmp_1);  SNK_CHECK(10);
     }
-    Any tmp_4 = py::box(comp);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (Any f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(10);
-        Any tmp_5 = py::dyn::call(f_2, {py::box(Int(2))});  SNK_CHECK(10);
-        comp_2.append(tmp_5);  SNK_CHECK(10);
+        Any tmp_3 = py::dyn::call(f_2, {py::box(Int(2))});  SNK_CHECK(10);
+        comp_2.append(tmp_3);  SNK_CHECK(10);
     }
-    Any tmp_6 = py::box(comp_2);  SNK_KEEP(tmp_6); SNK_GC();
+    Any tmp_4 = py::box(comp_2);  SNK_KEEP(tmp_4); SNK_GC();
     list<Any> comp_3;  SNK_KEEP(comp_3);
     for (Any f_3 : fs) {  SNK_KEEP(f_3); SNK_GC_POLL(10);
-        Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/j", {f_3, py::box(Int(3))});  SNK_CHECK(10);
-        comp_3.append(tmp_7);  SNK_CHECK(10);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/j", {f_3, py::box(Int(3))});  SNK_CHECK(10);
+        comp_3.append(tmp_5);  SNK_CHECK(10);
     }
-            SNK_DROP(fs, n, comp, comp_2);
-    Any tmp_8 = py::box(comp_3);  SNK_KEEP(tmp_8); SNK_DROP(comp_3); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_6, tmp_8});
+            SNK_DROP(fs, i, n, comp, comp_2);
+    Any tmp_6 = py::box(comp_3);  SNK_KEEP(tmp_6); SNK_DROP(comp_3); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, tmp_6});
 }
 
 Any lambda_closure_6::operator()(Any v, Any name)

@@ -65,7 +65,7 @@ struct Sheets : Object {
     SNK_SMALL void _read(Any data);
 
     // L35: def get(self, k):
-    Any get(str k);
+    SNK_SMALL Any get(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -292,8 +292,7 @@ inline const py::dyn::Method snk_dyn_Sheets_methods_[] = {
         return Any(); }},
     {"get", snk_dyn_Sheets_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return static_cast<Sheets*>(o)->get(a0_); }},
+         return static_cast<Sheets*>(o)->get(a[0]); }},
 };
 inline const py::dyn::Param snk_dyn_Sheets_init_[] = {{"store", 0, false}, {"early", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sheets_fields_, 3,

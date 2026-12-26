@@ -56,18 +56,18 @@ SNK_SMALL bool N2::eq_(Any o)
 }
 
 // L18: def f(a, b):
-Any f(Any a, C* b)
+Any f(Any a, Any b)
 {
     SNK_DEF("f", 18, Any);  SNK_ROOTS(a, b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8);
 
     // L19: return a == b, a != b, b == a, b != a
-    bool tmp_1 = py::dyn::eq(a, py::box(b));  SNK_CHECK_GC(19);
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(19);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    bool tmp_3 = py::dyn::ne(a, py::box(b));  SNK_CHECK_GC(19);
+    bool tmp_3 = py::dyn::ne(a, b);  SNK_CHECK(19);
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-    bool tmp_5 = py::dyn::eq(py::box(b), a);  SNK_CHECK_GC(19);
+    bool tmp_5 = py::dyn::eq(b, a);  SNK_CHECK(19);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    bool tmp_7 = py::dyn::ne(py::box(b), a);  SNK_DROP(a, b); SNK_CHECK_GC(19);
+    bool tmp_7 = py::dyn::ne(b, a);  SNK_DROP(a, b); SNK_CHECK(19);
     Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_4, tmp_6, tmp_8});
 }
@@ -127,11 +127,12 @@ void snk_h_top()
     //          f(range(2), C()),
     //          f(b"a", C()),
     //      )
-    Any held23 = dynamic_compare_types::f(py::box(&A::descriptor), py::make<C>());
+    Any held23 = dynamic_compare_types::f(py::box(&A::descriptor), py::box(py::make<C>()));
             SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any held24 = dynamic_compare_types::f(tmp_1, py::make<C>());  SNK_KEEP(held24); SNK_CHECK(24);
+    Any held24 = dynamic_compare_types::f(tmp_1, py::box(py::make<C>()));
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
@@ -140,28 +141,32 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    Any held25 = dynamic_compare_types::f(tmp_2, py::make<C>());  SNK_KEEP(held25); SNK_CHECK(25);
-    Any held26 = dynamic_compare_types::f(py::box(list<Any>{py::box(Int(1))}), py::make<C>());
-            SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any held27 = dynamic_compare_types::f(Any(), py::make<C>());
+    Any held25 = dynamic_compare_types::f(tmp_2, py::box(py::make<C>()));
+            SNK_KEEP(held25); SNK_CHECK_GC(25);
+    Any held26 = dynamic_compare_types::f(py::box(list<Any>{py::box(Int(1))}),
+            py::box(py::make<C>()));  SNK_KEEP(held26); SNK_CHECK_GC(26);
+    Any held27 = dynamic_compare_types::f(Any(), py::box(py::make<C>()));
             SNK_KEEP(held27); SNK_CHECK_GC(27);
-    Any held28 = dynamic_compare_types::f(py::box(std::tuple<Any>{py::box(Int(1))}), py::make<C>());
-            SNK_KEEP(held28); SNK_CHECK_GC(28);
-    Any held29 = dynamic_compare_types::f(py::box(str("a")), py::make<C>());
+    Any held28 = dynamic_compare_types::f(py::box(std::tuple<Any>{py::box(Int(1))}),
+            py::box(py::make<C>()));  SNK_KEEP(held28); SNK_CHECK_GC(28);
+    Any held29 = dynamic_compare_types::f(py::box(str("a")), py::box(py::make<C>()));
             SNK_KEEP(held29); SNK_CHECK_GC(29);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-    Any held30 = dynamic_compare_types::f(tmp_3, py::make<C>());  SNK_KEEP(held30); SNK_CHECK(30);
+    Any held30 = dynamic_compare_types::f(tmp_3, py::box(py::make<C>()));
+            SNK_KEEP(held30); SNK_CHECK_GC(30);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
-    Any held31 = dynamic_compare_types::f(tmp_4, py::make<C>());  SNK_KEEP(held31); SNK_CHECK(31);
-    Any held32 = dynamic_compare_types::f(py::box(1.5), py::make<C>());
+    Any held31 = dynamic_compare_types::f(tmp_4, py::box(py::make<C>()));
+            SNK_KEEP(held31); SNK_CHECK_GC(31);
+    Any held32 = dynamic_compare_types::f(py::box(1.5), py::box(py::make<C>()));
             SNK_KEEP(held32); SNK_CHECK_GC(32);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
-    Any held33 = dynamic_compare_types::f(tmp_5, py::make<C>());  SNK_KEEP(held33); SNK_CHECK(33);
-    Any held34 = dynamic_compare_types::f(py::box(py::bytes_literal<"a">()), py::make<C>());
-            SNK_KEEP(held34); SNK_CHECK_GC(34);
+    Any held33 = dynamic_compare_types::f(tmp_5, py::box(py::make<C>()));
+            SNK_KEEP(held33); SNK_CHECK_GC(33);
+    Any held34 = dynamic_compare_types::f(py::box(py::bytes_literal<"a">()),
+            py::box(py::make<C>()));  SNK_KEEP(held34); SNK_CHECK_GC(34);
 
     py::print_in_turn(held23, held24, held25, held26, held27, held28, held29, held30, held31,
             held32, held33, held34);  SNK_CHECK_GC(22);

@@ -126,6 +126,9 @@ it did not accept. A try is taken when its load has no error and no name would b
   with each, the names whose value goes to it as it is. They are `Any`s again, and the rest is tried once more.
 - An error that is about none of them takes one kind back at a time: the functions used as values first, then
   the fields, the results, the rest.
+- A try that passes is looked at once more (`Flow.only_boxed`): a parameter, local, field or result that is
+  typed now and whose every use in the checked program makes an `Any` of it would be boxed at each of them. It is an
+  `Any` again, and the rest is tried once more.
 - When none is left the program is loaded as it was before the tries. So a program is never refused for the pass,
   and has no `Any` that it had not without it.
 - In a try a name is not made an `Any` because no call of its function is seen, or because a dynamic operation may
@@ -146,21 +149,22 @@ under valgrind, now over before):
 
 | | names | `Any` before | `Any` now | s before | s now | instructions |
 |---|---:|---:|---:|---:|---:|---:|
-| Richards | 186 | 82 | 76 | 0.18 | 0.27 | 1.011 |
-| DeltaBlue | 389 | 202 | 194 | 1.31 | 1.46 | 1.005 |
-| CD | 306 | 202 | 187 | 0.85 | 0.99 | 1.000 |
-| Havlak | 336 | 180 | 168 | 0.67 | 0.86 | 0.989 |
-| NBody | 100 | 36 | 12 | 0.20 | 0.17 | 0.145 |
-| Towers | 63 | 28 | 18 | 0.17 | 0.17 | 0.961 |
-| Permute | 48 | 18 | 14 | 0.11 | 0.19 | 0.880 |
-| Queens | 59 | 21 | 17 | 0.10 | 0.17 | 0.911 |
-| Storage | 50 | 13 | 11 | 0.13 | 0.17 | 0.983 |
-| Bounce, Sieve | 102 | 27 | 23 | 0.12 to 0.16 | 0.18 | 1.000 |
-| List, Mandelbrot | 117 | 44 | 43 | 0.13 to 0.21 | 0.12 to 0.21 | 1.000 |
+| Richards | 186 | 82 | 80 | 0.18 | 0.35 | 0.999 |
+| DeltaBlue | 389 | 202 | 197 | 1.31 | 1.58 | 1.007 |
+| CD | 306 | 202 | 190 | 0.85 | 1.18 | 1.000 |
+| Havlak | 336 | 180 | 173 | 0.67 | 1.20 | 0.989 |
+| NBody | 100 | 36 | 12 | 0.20 | 0.18 | 0.145 |
+| Towers | 63 | 28 | 18 | 0.17 | 0.18 | 0.961 |
+| Permute | 48 | 18 | 15 | 0.11 | 0.11 | 0.880 |
+| Queens | 59 | 21 | 17 | 0.10 | 0.15 | 0.911 |
+| Storage | 50 | 13 | 11 | 0.13 | 0.10 | 0.983 |
+| Bounce, Sieve | 102 | 27 | 23 | 0.12 to 0.16 | 0.10 | 1.000 |
+| List, Mandelbrot | 117 | 44 | 43 | 0.13 to 0.21 | 0.15 | 1.000 |
 
-Json does not compile with or without it (`print` of an object of a class). Richards and DeltaBlue run 1.1% and
-0.5% more instructions: a name that is typed now and is only used by dynamic operations is boxed at each of them,
-where it was an `Any` all along. **Open**: such a name should stay an `Any`.
+Json does not compile with or without it (`print` of an object of a class). The seconds are of a machine whose
+load changed between the columns; the loads are what counts: one to seven more. DeltaBlue runs 0.7% more
+instructions: `Vector.at(idx: int)` and three parameters of a class are typed now and are given `Any`s, which each
+call converts. **Open**: whether a name that only `Any`s reach should stay one.
 
 The programs of `tests/cases` with their hints taken out and the marker added (1,175): none is refused that was
 not, none has more `Any`s, 220 change, and those have 5,234 `Any`s where they had 5,784. Of the 159 that have

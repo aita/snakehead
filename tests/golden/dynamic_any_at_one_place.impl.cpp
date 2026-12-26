@@ -93,9 +93,9 @@ SNK_SMALL Any Buf::item(Any i)
 }
 
 // L36: def ch(self, i):
-SNK_SMALL str Buf::ch(Any i)
+SNK_SMALL Any Buf::ch(Any i)
 {
-    SNK_DEF("ch", 36, str);
+    SNK_DEF("ch", 36, Any);
 
     // L37: return self.t[i]
     str tmp_1 = this->t;
@@ -111,14 +111,14 @@ SNK_SMALL str Buf::ch(Any i)
     }
             SNK_DROP(i); SNK_GC();
     str item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 37);
-    return item_1;
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 37);  SNK_DROP(tmp_1);
+    return py::box(item_1);
 }
 
 // L39: def by(self, i):
-SNK_SMALL Int Buf::by(Any i)
+SNK_SMALL Any Buf::by(Any i)
 {
-    SNK_DEF("by", 39, Int);
+    SNK_DEF("by", 39, Any);
 
     // L40: return self.raw[i]
     bytes tmp_1 = this->raw;
@@ -134,8 +134,8 @@ SNK_SMALL Int Buf::by(Any i)
     }
             SNK_DROP(i); SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 40);
-    return item_1;
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 40);  SNK_DROP(tmp_1);
+    return py::box(item_1);
 }
 
 // L42: def put(self, i, v):
@@ -290,12 +290,11 @@ Any Buf::cut3(Any lo, Any hi, Any st)
 }
 
 // L56: def fill(self, lo, hi, v):
-SNK_SMALL bytearray Buf::fill(Int lo, Int hi, Any v)
+SNK_SMALL bytearray Buf::fill(Any lo, Any hi, Any v)
 {
     SNK_DEF("fill", 56, bytearray);  SNK_ROOTS(this, lo, hi, v);
 
-    py::dyn::setslice(py::box(this->b), py::box(lo), py::box(hi), Any(), v);
-            SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
+    py::dyn::setslice(py::box(this->b), lo, hi, Any(), v);  SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
     return this->b;
 }
 
@@ -426,8 +425,8 @@ Any lambda_closure_2::operator()()
     // L80: c.ch(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-    str ch_1 = dynamic_any_at_one_place::c->ch(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(80);
-    return py::box(ch_1);
+    Any ch_1 = dynamic_any_at_one_place::c->ch(tmp_1);  SNK_CHECK(80);
+    return ch_1;
 }
 
 Any lambda_closure_3::operator()()
@@ -437,8 +436,8 @@ Any lambda_closure_3::operator()()
     // L81: c.by(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-    Int by_1 = dynamic_any_at_one_place::c->by(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(81);
-    return py::box(by_1);
+    Any by_1 = dynamic_any_at_one_place::c->by(tmp_1);  SNK_CHECK(81);
+    return by_1;
 }
 
 Any lambda_closure_4::operator()()
@@ -566,9 +565,11 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) value_1);
+    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) lo, (Any) hi, (Any) value_1);
 
     // L92: c.fill(1, 2, d[k] if k != "ix" else None)
+    Any lo = py::box(Int(1));  SNK_KEEP(lo); SNK_GC();
+    Any hi = py::box(Int(2));  SNK_KEEP(hi); SNK_GC();
     bool tmp_1 = py::dyn::ne(dynamic_any_at_one_place::k, py::box(str("ix")));  SNK_CHECK_GC(92);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
@@ -578,8 +579,8 @@ Any lambda_closure_14::operator()()
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2, value_1);
-            SNK_DROP(value_1); SNK_CHECK(92);
+    bytearray fill_1 = dynamic_any_at_one_place::c->fill(lo, hi, value_1);
+            SNK_DROP(hi, lo, value_1); SNK_CHECK(92);
     return py::box(fill_1);
 }
 
@@ -623,7 +624,7 @@ Any lambda_closure_18::operator()()
     SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((bytearray) fill_1);
 
     // L97: c.fill(1, 2, [1, 2, 3])
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    bytearray fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(97);
     return py::box(fill_1);
@@ -634,7 +635,7 @@ Any lambda_closure_19::operator()()
     SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((bytearray) fill_1);
 
     // L98: c.fill(1, 2, (4, 5))
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    bytearray fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(98);
     return py::box(fill_1);
@@ -645,7 +646,7 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((bytearray) fill_1);
 
     // L99: c.fill(1, 2, [1, 300])
-    bytearray fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
+    bytearray fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(99);
     return py::box(fill_1);

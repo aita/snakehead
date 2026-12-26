@@ -78,7 +78,7 @@ void Sheets::init_(Store* store, bool early)
     py::set_field(this, &Sheets::names, &Sheets::fields_set_, 1) =
             py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
     if (early) {
-        get("A");  SNK_CHECK(26);
+        get(py::box(str("A")));  SNK_CHECK_GC(26);
     }
     // L27: self._read(store.parts["A"])
     SNK_REQUIRE(py::field_set_ok(store, &Store::fields_set_, 1, "parts"), 27);
@@ -91,7 +91,7 @@ void Sheets::init_(Store* store, bool early)
             SNK_KEEP(tmp_2); SNK_DROP(store, tmp_1); SNK_CHECK_GC(28);
     py::set_field(this, &Sheets::cache, &Sheets::fields_set_, 2) = py::stored<Any>(this, tmp_2);
             SNK_DROP(tmp_2);
-    get("B");  SNK_CHECK(29);
+    get(py::box(str("B")));  SNK_CHECK_GC(29);
 }
 
 // L31: def _read(self, data):
@@ -114,37 +114,35 @@ SNK_SMALL void Sheets::_read(Any data)
 }
 
 // L35: def get(self, k):
-Any Sheets::get(str k)
+SNK_SMALL Any Sheets::get(Any k)
 {
     SNK_DEF("get", 35, Any);
 
     static constinit const py::dyn::Site site_parts_1{"parts"};
-            SNK_ROOTS(this, k, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L36: if k not in self.cache:
     //          self.cache[k] = self.store.parts[k]
-    Any snk_u = py::box(k);  SNK_KEEP(snk_u);
-    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 36);  SNK_GC();
+    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 36);
+            SNK_ROOTS(this, k, (Any) tmp_3);
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-            {snk_u, py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache")}));
-            SNK_DROP(snk_u); SNK_CHECK_GC(36);
+            {k, py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache")}));
+            SNK_CHECK_GC(36);
     if (tmp_1) {
         // L37: self.cache[k] = self.store.parts[k]
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 0, "store"), 37);
         Any tmp_2 = py::dyn::getattr(site_parts_1,
                 py::get_field(this, &Sheets::store, &Sheets::fields_set_, 0, "store"));
-                SNK_KEEP(tmp_2); SNK_CHECK(37);
-        Any tmp_3 = py::dyn::getitem(tmp_2, py::box(k));
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(37);
-        SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 37);  SNK_GC();
-        py::dyn::setitem(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache"),
-                py::box(k), tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(37);
+                SNK_CHECK(37);
+        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_KEEP(tmp_3); SNK_CHECK(37);
+        SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 37);
+        py::dyn::setitem(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache"), k,
+                tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(37);
     }
     // L38: return self.cache[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 38);
     Any tmp_4 =
             py::dyn::getitem(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache"),
-            py::box(k));  SNK_KEEP(tmp_4); SNK_DROP(k); SNK_CHECK_GC(38);
+            k);  SNK_CHECK(38);
     return tmp_4;
 }
 
@@ -418,7 +416,8 @@ void snk_h_top()
             "names");  SNK_KEEP(held43_3);
     Any held43_4 = py::dyn::getattr(site_width_1, py::box(dyn_init_calls_method::t));
             SNK_KEEP(held43_4); SNK_CHECK_GC(43);
-    Any held43_5 = dyn_init_calls_method::t->get("A");  SNK_KEEP(held43_5); SNK_CHECK(43);
+    Any held43_5 = dyn_init_calls_method::t->get(py::box(str("A")));
+            SNK_KEEP(held43_5); SNK_CHECK_GC(43);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 2, "cache"), 43);
     Any held43_6 = py::get_field(dyn_init_calls_method::t, &Sheets::cache, &Sheets::fields_set_, 2,
             "cache");  SNK_KEEP(held43_6);
