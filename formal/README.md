@@ -844,7 +844,7 @@ dune build --root formal
 There is no `Admitted` and no axiom but Rocq's primitive floats and integers:
 `tests/formal_proofs_test.py` builds the proofs, asks Rocq for the main theorems' assumptions, and
 compares the extraction with the code `snakehead-formal` is built with (but for white space: another
-Rocq 9 release may wrap its lines elsewhere). The CI's full set runs it, and the gate below
+Rocq 9 release may wrap its lines elsewhere). The CI runs it every night, and the gate below
 (`proofs` and `formal` in `.github/ci/ci.py`).
 
 `tests/formal_test.py --corpus --reasons` runs the gate on every test program, as many at a time

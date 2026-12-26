@@ -2,16 +2,16 @@
 # The CI (docs/internals.md, "The CI"). What the jobs run is .github/ci/ci.py's list, not here:
 # this file plans the jobs from it, builds the compiler once per system and runs them.
 name: CI
+# (.github/ci/night.sh reads from it which night was the last)
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} of {1}', inputs.jobs, github.ref_name) || '' }}
 
 on:
   push:
-    branches: ["**"]      # 0.2, 0.3 and 0.4: the full set; any other: what a CI-Jobs line asks for
-  schedule:
-    - cron: "23 18 * * *" # the full set, of the default branch (GitHub schedules no other)
-  workflow_dispatch:
+    branches: ["**"]      # 0.2, 0.3 and 0.4: the push set; any other: what a CI-Jobs line asks for
+  workflow_dispatch:      # (by hand, and by night.yml)
     inputs:
       jobs:
-        description: "fast, full, or job names and patterns (runtime-* corpus-clang)"
+        description: "push, night-1, release, full, or job names and patterns (runtime-* corpus-clang)"
         default: full
       repeat:
         description: "Run each job's commands this many times"
@@ -46,6 +46,9 @@ jobs:
     outputs:
       systems: ${{ steps.matrix.outputs.systems }}
       matrix: ${{ steps.matrix.outputs.matrix }}
+      later: ${{ steps.matrix.outputs.later }}
+      whole: ${{ steps.matrix.outputs.whole }}
+      parallel: ${{ steps.matrix.outputs.parallel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,13 +180,14 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
     defaults:
       run:
         shell: bash
-    steps:
+    steps: &tests
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -316,15 +320,62 @@ jobs:
           JOB: ${{ matrix.job }}
           SHARD: ${{ matrix.shard }}
           REPEAT: ${{ matrix.repeat }}
+      - name: What failed, for the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ strategy.job-index }}-${{ github.job }}
+          path: build/ci-reports
+          if-no-files-found: ignore
+          retention-days: 7
 
-  # One status for the whole run
+  # A release's other jobs, once the push set is green (ci.py, matrix)
+  later:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler, test]
+    if: needs.plan.outputs.later != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.later) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps: *tests
+
+  # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, test]
+    needs: [plan, compiler, test, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: '[ "$RESULTS" = "success success success" ]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true   # (no job came so far as to leave one)
+        with:
+          pattern: report-*
+          path: build/ci-reports
+      - run: mkdir -p build/ci-reports && python3 .github/ci/ci.py report build/ci-reports
+      # (the later jobs may be skipped only where there are none)
+      - run: '[ "$RESULTS" = "success success success" ] && { [ "$LATER" = success ] || { [ "$LATER" = skipped ] && [ -z "$PLANNED" ]; }; }'
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RESULTS: ${{ needs.plan.result }} ${{ needs.compiler.result }} ${{ needs.test.result }}
+          LATER: ${{ needs.later.result }}
+          PLANNED: ${{ needs.plan.outputs.later }}
+
+  # What a release's tag asks for (tag.sh): there only in a run that has every job of every set
+  release-result:
+    name: Release result
+    needs: [plan, result]
+    if: always() && needs.plan.outputs.whole == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: '[ "$RESULT" = success ]'
+        env:
+          RESULT: ${{ needs.result.result }}

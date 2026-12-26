@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# Starts the night's CI on the branch where development goes on (docs/internals.md, "The CI"). GitHub schedules the default
+# branch's workflows alone, so this one is of use on main; what runs is the other branch's own ci.yml.
+name: Night
+
+on:
+  schedule:
+    - cron: "23 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write    # start the CI
+  contents: read
+
+jobs:
+  start:
+    name: Start the night's CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash .github/ci/night.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: MIT
+"""The CI's own rules (.github/ci/, docs/internals.md, "The CI"): which jobs an event runs, which run lets a commit be
+tagged, which night comes next, and what the report says. GitHub is a stub: a `gh` that answers from files.
+
+    python tests/ci_test.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CI = ROOT / ".github" / "ci"
+failed = 0
+
+
+def expect(ok: bool, what: str) -> None:
+    global failed
+    if not ok:
+        failed += 1
+        print(f"FAIL {what}")
+
+
+def plan(tmp: Path, branch: str, message: str, by_hand: str = "") -> dict[str, str]:
+    """The outputs of ci.py matrix for a push, or for a run by hand."""
+    out = tmp / "output"
+    out.write_text("", encoding="utf-8")
+    env = {**os.environ, "CI_EVENT": "workflow_dispatch" if by_hand else "push", "CI_BRANCH": branch, "CI_MESSAGE": message,
+           "CI_INPUT_JOBS": by_hand, "CI_INPUT_REPEAT": "1", "GITHUB_OUTPUT": str(out)}
+    r = subprocess.run([sys.executable, str(CI / "ci.py"), "matrix"], env=env, capture_output=True, text=True)
+    return dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines()) if r.returncode == 0 else {}
+
+
+def names(matrix: str) -> set[str]:
+    return {e["job"] for e in json.loads(matrix)["include"]} if matrix else set()
+
+
+def sets(tmp: Path) -> None:
+    push, full = plan(tmp, "0.4", "x"), plan(tmp, "work", "x\n\nCI-Jobs: full")
+    every = names(full["matrix"])
+    expect("corpus-clang" in names(push["matrix"]) and "corpus-msvc" not in names(push["matrix"]) and push["later"] == "", "a push to 0.4 is the push set")
+    expect(push["whole"] == "false" and full["whole"] == "true" and full["later"] == "", "the full set at once may be tagged, a push may not")
+    release = plan(tmp, "0.4", "Version 0.4.0\n\nCI-Jobs: release")
+    expect(names(release["matrix"]) == names(push["matrix"]) and names(release["matrix"]) | names(release["later"]) == every and release["whole"] == "true",
+           "a release is the push set, then all the others")
+    expect(names(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == names(push["matrix"]), "on a release branch no push has less than the push set")
+    expect(names(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == {"corpus-gcc"}, "on another branch a job by name")
+    nights = [names(plan(tmp, "0.4", "", f"night-{k}")["matrix"]) for k in (1, 2, 3)]
+    expect(names(push["matrix"]) | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
+    every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
+    expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
+    expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
+
+
+def stub(tmp: Path, answers: dict[str, str]) -> dict[str, str]:
+    """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts is kept."""
+    bin_dir = tmp / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    (tmp / "answers.json").write_text(json.dumps(answers), encoding="utf-8")
+    (tmp / "posted").write_text("", encoding="utf-8")
+    gh = bin_dir / "gh"
+    gh.write_text(f"""#!{sys.executable}
+import json, subprocess, sys
+args = sys.argv[1:]
+if "POST" in args:
+    open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + "\\n")
+    sys.exit()
+for key, answer in json.load(open({str(tmp / 'answers.json')!r})).items():
+    if key in args[1]:
+        sys.exit(subprocess.run(["jq", "-r", args[args.index("--jq") + 1]], input=answer, text=True).returncode)
+sys.exit("no answer: " + args[1])
+""", encoding="utf-8")
+    gh.chmod(0o755)
+    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GITHUB_REPOSITORY": "o/r"}
+
+
+def tag(tmp: Path) -> None:
+    """tag.sh in a repository of its own, whose commit has the checks named."""
+    def git(*argv: str) -> str:
+        return subprocess.run(["git", *argv], cwd=tmp / "work", check=True, capture_output=True, text=True).stdout.strip()
+
+    for checks, tagged in [
+            ({"CI result": "success"}, False),                                    # a push's few jobs
+            ({"CI result": "success", "Release result": "skipped"}, False),       # the same, as GitHub lists the check that did not run
+            ({"CI result": "failure", "Release result": "failure"}, False),
+            ({"CI result": "success", "Release result": "success"}, True)]:
+        for d in ("work", "origin"):
+            shutil.rmtree(tmp / d, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(tmp / "origin")], check=True)
+        (tmp / "work" / "docs" / "releases").mkdir(parents=True)
+        git("init", "-q", "-b", "0.9")
+        git("config", "user.name", "t")
+        git("config", "user.email", "t@example.com")
+        git("config", "commit.gpgsign", "false")
+        git("remote", "add", "origin", str(tmp / "origin"))
+        (tmp / "work" / "snakehead.opam").write_text('version: "0.9.1"\n', encoding="utf-8")
+        git("add", ".")
+        git("commit", "-q", "-m", "0.9.1")
+        (tmp / "work" / "docs" / "releases" / "0.9.1.md").write_text(f"Commit: {git('rev-parse', 'HEAD')}\n\nFixes.\n", encoding="utf-8")
+        git("push", "-q", "origin", "0.9")
+        git("fetch", "-q", "origin")
+        runs = [{"name": n, "conclusion": c, "app": {"slug": "github-actions"}} for n, c in checks.items()]
+        # (GitHub filters by check_name: so does the stub, by the name in the path)
+        env = stub(tmp, {f"check_name={n.replace(' ', '%20')}&": json.dumps({"check_runs": [r for r in runs if r["name"] == n]}) for n in ("CI result", "Release result")})
+        r = subprocess.run(["bash", str(CI / "tag.sh")], cwd=tmp / "work", env=env, capture_output=True, text=True)
+        expect((r.returncode == 0 and "0.9.1" in git("ls-remote", "--tags", "origin")) == tagged, f"tag.sh with the checks {checks}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
+
+
+def night(tmp: Path) -> None:
+    def runs(*of: tuple[str, str, str]) -> str:
+        return json.dumps({"workflow_runs": [{"display_title": f"{jobs} of 0.10", "head_sha": sha, "conclusion": how} for jobs, sha, how in of]})
+
+    refs = json.dumps([{"ref": f"refs/heads/{b}"} for b in ("0.9", "0.10", "0.2", "0.9-try")])
+    for day, before, started in [
+            ("3", [], "night-1"), ("3", [("night-1", "old", "success")], "night-2"), ("3", [("night-3", "old", "failure"), ("night-2", "older", "success")], "night-1"),
+            ("3", [("night-1", "tip", "failure")], ""), ("3", [("night-2", "tip", "cancelled"), ("night-1", "old", "success")], "night-2"),
+            ("3", [("corpus-gcc", "tip", "success"), ("night-1", "old", "success")], "night-2"),
+            ("7", [("night-1", "tip", "success")], "full"), ("7", [("night-1", "tip", "success"), ("full", "tip", "success")], "")]:
+        env = stub(tmp, {"matching-refs": refs, "commits/0.10": json.dumps({"sha": "tip"}), "/runs?": runs(*before)})
+        r = subprocess.run(["bash", str(CI / "night.sh")], env={**env, "DAY": day}, capture_output=True, text=True)
+        posted = (tmp / "posted").read_text(encoding="utf-8")
+        expect(r.returncode == 0 and (f"inputs[jobs]={started}" in posted and "ref=0.10" in posted if started else posted == ""),
+               f"the night of day {day} after {before}: {posted!r}, not {started!r}\n{r.stderr}")
+
+
+def reports(tmp: Path) -> None:
+    d = tmp / "reports"
+    d.mkdir()
+    for job, what in (("corpus-msvc", ["bytes_words"]), ("corpus-gcc", ["bytes_words", "lists"])):
+        (d / f"{job}.json").write_text(json.dumps({"job": job, "part": "1/1", "minutes": 2, "failures": [{"command": "c", "runs": 1, "of": 1, "what": what}]}), encoding="utf-8")
+    r = subprocess.run([sys.executable, str(CI / "ci.py"), "report", str(d)], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "GITHUB_STEP_SUMMARY"})
+    expect("| bytes_words | corpus-gcc, corpus-msvc |\n| lists | corpus-gcc |" in r.stdout, f"the report names each failure once, with its jobs: {r.stdout}{r.stderr}")
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        for part in (sets, tag, night, reports):
+            here = Path(tmp, part.__name__)
+            here.mkdir()
+            part(here)
+    print("the CI's rules hold" if not failed else f"{failed} of the CI's rules do not hold")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a proposal; of it only what needs no decision is built (the steps, below)** (2026-12-26). Times are machine minutes of 0.3's last green full run (88 jobs,
+**Status: decided, 2026-12-26**; how far it is built is in "The steps". Times are machine minutes of 0.3's last green full run (88 jobs,
 913 minutes, 87 of waiting) and of 90 runs since 23 December; *est.* marks what is computed or guessed. 0.4 has no green
 full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the least; three days ago the full set was 160.
 
@@ -91,10 +91,10 @@ On `0.3` and `0.4` nothing, or `[skip ci]`. For a release `CI-Jobs: release` in 
 
 ## The steps
 
-1. The sets, the compiler's job, `Release result` and `tag.sh`, the report. A push no longer runs the full set.
+1. **Built.** The sets, the compiler's job, `Release result` and `tag.sh`, the report, the night's starter. A push no longer runs the full set.
 2. Changed programs on every toolchain, the seventh, parts by time, `threads-msvc` without its dev half.
 3. Keys for jobs, then for programs; `verify`; the weekly run.
 4. The three checks in one build; the precompiled header for MSVC.
 
-**To decide**: GitHub schedules only the default branch's workflow, and `main` moves only at a release. The night needs a small workflow there that
+**Decided too**: GitHub schedules only the default branch's workflow, and `main` moves only at a release. The night needs a small workflow there that
 starts `ci.yml` on `0.4`: it comes with the next 0.3 patch. Until then the night is started by hand.

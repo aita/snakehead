@@ -4,21 +4,24 @@
     python .github/ci/ci.py list                        # every job, its sets and its commands
     python .github/ci/ci.py run JOB [--shard K/N] [--repeat R] [-j J]   # what the CI runs, here
     python .github/ci/ci.py times RUN                   # tests/corpus_times.txt, from the logs of a run (needs gh)
+    python .github/ci/ci.py report DIR                  # what failed in a run, each once, from its jobs' files
     python .github/ci/ci.py matrix                      # the workflow's matrix, from its event
 
 JOBS is the one list: a new suite, toolchain or option is one more entry of it, and the workflow
 (.github/workflows/ci.yml) does not change. A ThreadSanitizer job, say, is
 
-    Job("runtime-clang-tsan", FULL, LLVM, [py("tests/runtime_test.py", "--tsan")]),
+    Job("runtime-clang-tsan", NIGHT, LLVM, [py("tests/runtime_test.py", "--tsan")]),
 
-Which jobs run: the full set on a push to a branch of FULL_BRANCHES and on the schedule; on a push
-to another branch none, unless the last commit asks. A run by hand (workflow_dispatch) names a set,
-or jobs by a pattern, and how many times to repeat them; so does a line of the last commit's message,
-on any branch but those (GitHub offers a run by hand only once the default branch has the workflow):
+Which jobs run (docs/internals.md, "The CI"): on a push to a branch of RELEASE_BRANCHES the push set, on one
+to another branch none, unless the last commit asks. A run by hand (workflow_dispatch) names a set, or jobs
+by a pattern, and how many times to repeat them; so does a line of the last commit's message:
 
-    CI-Jobs: full
-    CI-Jobs: corpus-clang-stress runtime-* x20
+    CI-Jobs: push                                # what a push to 0.4 runs
+    CI-Jobs: release                             # the push set and, if it is green, all the others: a commit to be tagged
+    CI-Jobs: full                                # all of them at once
+    CI-Jobs: corpus-clang-stress runtime-* x20   # by name (on the branches of RELEASE_BRANCHES a set alone)
 
+night-1, night-2 and night-3 are the night set with a third of the jobs of TURN (.github/ci/night.sh takes the next one).
 A repeated job runs its commands that many times on each of its machines, and fails if one run
 does; its log says how many did.
 """
@@ -44,9 +47,13 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
-FAST, FULL = "fast", "full"      # the fast set is part of the full one
+RELEASE_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+PUSH = "push"                    # at once, on every push to a release branch: under about 12 minutes of waiting
+NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little
+TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT: about as long as each other
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
+FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
+AT_NIGHT = 15                    # machines a night takes of the 20 that GitHub gives at once
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
 
@@ -110,10 +117,10 @@ FRONT_END = [py(f"tests/{t}.py") for t in (
 
 JOBS = [
     # the front end and the generated C++: no program is run
-    Job("front-end", FAST, FORMAL, [
+    Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -122,7 +129,7 @@ JOBS = [
         py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
     ]),
-    Job("front-end-slow", FULL, FRONT, [
+    Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/marker_test.py"),
@@ -134,16 +141,17 @@ JOBS = [
         py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
-    Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
-    Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
+    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus")]),
+    Job("formal-hint-free", PUSH, FORMAL, [py("tests/formal_test.py", "--hint-free")]),
+    Job("proofs", NIGHT, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
-    Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
-    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
-    Job("runtime-clang-variants", FULL, FFI, [
+    Job("dynamic-tables", NIGHT, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
+    Job("runtime-clang", PUSH, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
+    Job("runtime-clang-variants", NIGHT, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
         py("tests/runtime_test.py", "--store-entry"),
         py("tests/runtime_test.py", "--gc-mini"),
@@ -152,7 +160,7 @@ JOBS = [
         py("runtime/tests/gc/build.py"),
         py("runtime/tests/class/build.py"),
     ]),
-    Job("build-clang", FAST, DEBUG, [
+    Job("build-clang", PUSH, DEBUG, [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
@@ -168,16 +176,16 @@ JOBS = [
         py("tests/border_test.py"), py("tests/border_test.py", "--stress"),
     ]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
-    Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
+    Job("ship-linux", NIGHT, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
     # the documentation as Sphinx builds it: links, anchors, tables of contents
-    Job("docs", FAST, DOCS, [py("tests/docs_test.py")]),
+    Job("docs", PUSH, DOCS, [py("tests/docs_test.py")]),
     # stdlib/re against CPython's re, compiled and on the register VM
-    Job("re", FAST, LLVM, [
+    Job("re", PUSH, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
         py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
     ]),
     # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
-    Job("loading", FAST, LLVM, [
+    Job("loading", PUSH, LLVM, [
         py("tests/loading_test.py", "--fuzz", "20000"),
         py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
         py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
@@ -186,55 +194,55 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
     ]),
-    Job("ffi-linux", FAST, FFI, [
+    Job("ffi-linux", PUSH, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
         # the documentation's programs, on CPython (the FFI one with cffi) and the register VM
         py("tests/docs_examples_test.py"),
     ]),
-    Job("modules-clang", FULL, FFI, [
+    Job("modules-clang", NIGHT, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--modules"),
         py("tests/cache_test.py", "--modules"),
         py("tests/expect_test.py", "--modules", sharded=True),
     ]),
     # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
-    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py"), py("bench/log/cost.py")]),
-    Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
-    Job("int-fuzz", FULL, LLVM, [
+    Job("speed", NIGHT, SPEED, [py("bench/host_frames/speed.py"), py("bench/log/cost.py")]),
+    Job("memory", NIGHT, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
+    Job("int-fuzz", NIGHT, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
         py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),
         py("tests/int_word_fuzz_test.py", "--count", "8", "-j", "2"),
         py("tests/int_word_fuzz_test.py", "--release", "--count", "4", "--seed", "100", "-j", "2"),
     ]),
-    expect("clang", FAST, LLVM),
-    expect("clang-stress", FULL, LLVM, "--stress"),
-    corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
-    corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
+    expect("clang", PUSH, LLVM),
+    expect("clang-stress", NIGHT, LLVM, "--stress"),
+    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=3),
+    corpus("clang-modules", TURN[0], LLVM, "--cc", "clang", "--modules", machines=3),
     # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
     # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
     # whose store entry is always on, take the ranges alone. (Freed cells are filled in every dev build)
-    Job("corpus-clang-checks", FULL, LLVM, [
+    Job("corpus-clang-checks", TURN[2], LLVM, [
         py("tests/planted_test.py"),
         py("tests/corpus_test.py", "--cc", "clang", "--store-entry", "--assert-ranges", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--assert-ranges", sharded=True),
     ], 2),
-    corpus("clang-assert-wrapping", FULL, LLVM, "--cc", "clang", "--assert-wrapping"),
+    corpus("clang-assert-wrapping", TURN[0], LLVM, "--cc", "clang", "--assert-wrapping"),
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
-    corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
+    corpus("clang-no-opt", TURN[1], LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
-    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
+    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
-    Job("vm-corpus-mini", FULL, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
-    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
-    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
-    corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
+    Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    Job("vm-asan", NIGHT, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
+    corpus("clang-stress", TURN[0], LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal
-    corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
-    corpus("clang-one-thread", FULL, LLVM, "--cc", "clang", "--all-threads", "--one-thread", machines=2),
-    corpus("clang-share-at-call", FULL, LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
+    corpus("clang-all-threads", TURN[1], LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
+    corpus("clang-one-thread", TURN[2], LLVM, "--cc", "clang", "--all-threads", "--one-thread", machines=2),
+    corpus("clang-share-at-call", TURN[2], LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
-    Job("threads-clang", FULL, FFI, [
+    Job("threads-clang", TURN[1], FFI, [
         py("tests/stop_model_test.py"),
         py("tests/threads_alone_test.py"),
         py("tests/host_shares_test.py"),
@@ -245,7 +253,7 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
     ]),
-    Job("threads-clang-builds", FULL, FFI, [
+    Job("threads-clang-builds", TURN[2], FFI, [
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
@@ -255,34 +263,34 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
     ]),
-    Job("threads-gcc", FULL, GCC, [
+    Job("threads-gcc", TURN[0], GCC, [
         py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
         py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
     ]),
     # random operations and programs against CPython, of fixed seeds
-    Job("random-clang", FULL, LLVM, [
+    Job("random-clang", NIGHT, LLVM, [
         py("tests/model_test.py", "--seed", "1", "--count", "100"),
         py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/escape_forms_test.py", "--build"),
     ]),
-    Job("random-gcc", FULL, GCC, [
+    Job("random-gcc", NIGHT, GCC, [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
     ]),
     # Linux, GCC (the header form)
-    Job("runtime-gcc", FULL, GCC, [
+    Job("runtime-gcc", NIGHT, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc"),
         py("tests/runtime_test.py", "--cc", "gcc", "--sanitize"),
         py("tests/cache_test.py", "--cc", "gcc"),
         py("tests/io_test.py", "--cc", "gcc", "--no-vm"),
     ]),
-    expect("gcc", FULL, GCC, "--cc", "gcc"),
-    corpus("gcc", FULL, GCC, "--cc", "gcc", machines=3),
+    expect("gcc", TURN[2], GCC, "--cc", "gcc"),
+    corpus("gcc", TURN[2], GCC, "--cc", "gcc", machines=3),
     # Windows, MSVC
-    Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
-    Job("build-msvc", FULL, MSVC, [
+    Job("front-end-windows", TURN[0], MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
+    Job("build-msvc", NIGHT, MSVC, [
         py("tests/argv_test.py", "--cc", "msvc"),
         py("tests/native_test.py", "--cc", "msvc", "--fetch"),
         py("tests/output_test.py", "--cc", "msvc"),
@@ -293,43 +301,46 @@ JOBS = [
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
         py("tests/vm_test.py", "--repl"),
     ]),
-    Job("modules-msvc", FULL, MSVC, [
+    Job("modules-msvc", NIGHT, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
         py("tests/ffi_test.py", "--cc", "msvc", "--modules"),
         py("tests/expect_test.py", "--cc", "msvc", "--modules", sharded=True),
     ]),
-    expect("msvc", FULL, MSVC, "--cc", "msvc"),
-    corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
-    corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    expect("msvc", TURN[1], MSVC, "--cc", "msvc"),
+    corpus("msvc", TURN[1], MSVC, "--cc", "msvc", machines=4),
+    corpus("msvc-modules", NIGHT, MSVC, "--cc", "msvc", "--modules", machines=4),
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
-    Job("threads-msvc", FULL, MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
+    Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
     # WebAssembly: Emscripten, run by node
-    Job("build-wasm", FULL, WASM, [
+    Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
         py("tests/system_profile_test.py", "--cc", "emscripten"),
         py("tests/notices_test.py", "--cc", "wasm"),
         py("tests/build_kinds_test.py", "--kind", "wasm"),
     ]),
-    expect("wasm", FULL, WASM, "--cc", "wasm"),
-    corpus("wasm", FULL, WASM, "--cc", "wasm", machines=4),
+    expect("wasm", NIGHT, WASM, "--cc", "wasm"),
+    corpus("wasm", NIGHT, WASM, "--cc", "wasm", machines=4),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
-assert len({j.name for j in JOBS}) == len(JOBS)
+assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, NIGHT, *TURN, BY_HAND}
 
 
 # -- the matrix --------------------------------------------------------------------------------
 
+SETS: dict[str, tuple[str, ...]] = {
+    PUSH: (PUSH,), "fast": (PUSH,), **{t: (NIGHT, t) for t in TURN}, FULL: (PUSH, NIGHT, *TURN), RELEASE: (PUSH, NIGHT, *TURN)}
+
+
 def select(words: str) -> tuple[list[Job], int]:
-    """The jobs [words] name (fast, full, or names and patterns), and the repeat count (xN)."""
+    """The jobs [words] name (sets, names and patterns), and the repeat count (xN)."""
     repeat, chosen = 1, set()
     for w in words.split():
         if re.fullmatch(r"x[0-9]{1,3}", w):
             repeat = max(1, int(w[1:]))
             continue
-        found = {j.name for j in JOBS
-                 if (w == FULL and j.set != BY_HAND) or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
+        found = {j.name for j in JOBS if j.set in SETS.get(w, ()) or w not in SETS and fnmatch.fnmatchcase(j.name, w)}
         if not found:
             raise SystemExit(f"no CI job is named {w!r}: python .github/ci/ci.py list")
         chosen |= found
@@ -340,30 +351,38 @@ def select(words: str) -> tuple[list[Job], int]:
 
 def requested() -> str:
     """The words for select(), from the workflow's event (the environment ci.yml sets)."""
-    event = os.environ.get("CI_EVENT", "")
-    if event == "workflow_dispatch":
+    if os.environ.get("CI_EVENT", "") == "workflow_dispatch":
         return f"{os.environ['CI_INPUT_JOBS']} x{int(os.environ['CI_INPUT_REPEAT'])}"
-    if event == "schedule":
-        return FULL
-    if os.environ.get("CI_BRANCH", "") in FULL_BRANCHES:
-        return FULL     # (whatever the message says: a branch merged there may end with a CI-Jobs commit)
     trailer = re.search(r"^CI-Jobs:(.+)$", os.environ.get("CI_MESSAGE", ""), re.MULTILINE)
-    if trailer:
-        return trailer.group(1)
-    return FAST
+    words = trailer.group(1).strip() if trailer else PUSH
+    # (a branch merged into a release branch may end with a CI-Jobs commit of its own: there it can ask for a set, not for less)
+    return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
 def matrix() -> int:
-    jobs, repeat = select(requested())
-    entries = [{"job": j.name, "os": j.tools.os, "tools": " ".join(j.tools.names),
-                "shard": f"{k}/{j.machines}", "repeat": repeat,
-                "title": j.name + (f" {k}/{j.machines}" if j.machines > 1 else "") + (f" x{repeat}" if repeat > 1 else "")}
-               for j in jobs for k in range(1, j.machines + 1)]
+    words = requested()
+    jobs, repeat = select(words)
+
+    def entries(jobs: list[Job]) -> list[dict[str, object]]:
+        return [{"job": j.name, "os": j.tools.os, "tools": " ".join(j.tools.names),
+                 "shard": f"{k}/{j.machines}", "repeat": repeat,
+                 "title": j.name + (f" {k}/{j.machines}" if j.machines > 1 else "") + (f" x{repeat}" if repeat > 1 else "")}
+                for j in jobs for k in range(1, j.machines + 1)]
+
+    # a release: what is after the push set waits for it, and does not run if it fails
+    staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
+    first = entries([j for j in jobs if not staged or j.set == PUSH])
+    later = entries([j for j in jobs if staged and j.set != PUSH])
+    # whether a commit that passes this run may be tagged: every job of every set is in it
+    whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
-               "matrix": json.dumps({"include": entries})}
+               "matrix": json.dumps({"include": first}),
+               "later": json.dumps({"include": later}) if later else "",
+               "whole": json.dumps(whole),
+               "parallel": str(AT_NIGHT if set(words.split()) & set(TURN) else 256)}
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
         f.writelines(f"{k}={v}\n" for k, v in outputs.items())
-    print("\n".join(e["title"] for e in entries))
+    print("\n".join([*(str(e["title"]) for e in first), *(f"{e['title']} (later)" for e in later)]))
     return 0
 
 
@@ -392,6 +411,8 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
         r = subprocess.run(argv, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         took = time.monotonic() - start
+        if r.returncode != 0:
+            said[title] = r.stdout.decode("utf-8", "replace")
         with out_lock:
             verdict = "ok  " if r.returncode == 0 else f"FAIL (exit status {r.returncode})"
             print(f"{'::group::' if in_actions and r.returncode == 0 else ''}{verdict} {title} ({took:.0f} s)", flush=True)
@@ -401,6 +422,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
                 print("::endgroup::", flush=True)
         return title, r.returncode, took
 
+    said: dict[str, str] = {}     # (what a command that failed printed)
     results: dict[str, list[tuple[int, float]]] = {title: [] for title, _, _ in work}
     for n in range(1, repeat + 1):
         # (one round after another: two runs of one command share its build directory)
@@ -417,7 +439,46 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(table + "\n")
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / f"{job.name}-{part.k}-of-{part.n}.json").write_text(json.dumps({
+        "job": job.name, "part": f"{part.k}/{part.n}", "minutes": sum(t for rs in results.values() for _, t in rs) / 60 / parallel,
+        "failures": [{"command": re.sub(r" --shard \S+", "", title), "runs": sum(code != 0 for code, _ in rs), "of": len(rs), "what": failures(said[title])}
+                     for title, rs in results.items() if title in said]}), encoding="utf-8")
     return 1 if failed else 0
+
+
+# -- one report of a run -------------------------------------------------------------------------
+
+REPORTS = ROOT / "build" / "ci-reports"
+ROW = re.compile(r"^\| ([\w.-]+) \| [\w .+-]+ \| .*(?:DIFFERENT|SANITIZER REPORT|BUILD FAILED|NOT REJECTED|BUILT WITH|LINKED WITHOUT)", re.MULTILINE)
+SAID = re.compile(r"^(?:FAIL|ERROR|Error|error:|Traceback|NEW ).*$", re.MULTILINE)
+
+
+def failures(text: str) -> list[str]:
+    """What failed in a command's output: the programs of the corpus's table, else the lines that say so, else its last one."""
+    programs = sorted(set(ROW.findall(text)))
+    lines = [line[:200] for line in SAID.findall(text)][:20]
+    return programs or lines or [line[:200] for line in text.splitlines() if line.strip()][-1:]
+
+
+def report(directory: Path) -> int:
+    """Each thing that failed in a run once, with the jobs it failed in: from the files the jobs left in [directory]."""
+    found: dict[str, set[str]] = defaultdict(set)
+    parts = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(directory.rglob("*.json"))]
+    for p in parts:
+        for f in p["failures"]:
+            for what in f["what"]:
+                found[what].add(p["job"] + (f" ({f['runs']} of {f['of']} runs)" if f["of"] > 1 else ""))
+    rows = [f"{len(parts)} jobs reported, {sum(p['minutes'] for p in parts):.0f} minutes of tests."]
+    if found:
+        rows += ["", "| what failed | where |", "|---|---|"]
+        rows += [f"| {what.replace('|', '/')} | {', '.join(sorted(where))} |" for what, where in sorted(found.items(), key=lambda x: (-len(x[1]), x[0]))]
+    text = "\n".join(rows)
+    print(text)
+    if "GITHUB_STEP_SUMMARY" in os.environ:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+            out.write(text + "\n")
+    return 0
 
 
 # -- the times of the corpus's programs ----------------------------------------------------------
@@ -471,6 +532,8 @@ def main() -> int:
     sub.add_parser("matrix")
     t = sub.add_parser("times")
     t.add_argument("run")
+    o = sub.add_parser("report")
+    o.add_argument("directory", type=Path)
     r = sub.add_parser("run")
     r.add_argument("job")
     shard.add_option(r)
@@ -479,6 +542,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.what == "matrix":
         return matrix()
+    if args.what == "report":
+        return report(args.directory)
     if args.what == "times":
         return times(args.run)
     if args.what == "list":

@@ -30,18 +30,19 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
 ## When
 
 - A fault that corrupts a value or memory: a patch release as soon as it is fixed. Other fixes are
-  gathered, so that the CI's full set runs once for several.
-- A tag is put on a commit whose full set of CI jobs passed (docs/internals.md, "The CI"). The full
-  set runs on a push to the branches of `FULL_BRANCHES` (`.github/ci/ci.py`), not on one to `main`,
-  whose commit has passed on its branch, and nightly on `main`.
+  gathered, so that all the CI's jobs run once for several.
+- A tag is put on a commit on which every CI job passed (docs/internals.md, "The CI"): its check `Release result`, which a
+  run of `CI-Jobs: release` or `CI-Jobs: full` ends in, and a push's few jobs do not. Nothing runs on a push to `main`,
+  whose commit has passed on its branch. (GitHub starts the nights from there: docs/internals.md, "The CI")
 
 ## Steps
 
-1. `version` in `compiler/ocaml/src/cli/main.ml` and `snakehead.opam`: the release's number, without `-dev`.
+1. `version` in `compiler/ocaml/src/cli/main.ml` and `snakehead.opam`: the release's number, without `-dev`; `CI-Jobs: release` on a line of the
+   commit's message.
 2. Push the branch; wait for its CI to pass.
 3. Fast-forward `main` to that commit.
 4. The next commit on the branch sets the next number with `-dev` and adds `docs/releases/0.2.1.md`:
    `Commit: ` and the released commit's 40 digits, an empty line, then the tag's message, the list of
    what changed. Pushed, it has `.github/workflows/tag.yml` put the tag, once it has checked that the
-   commit is on the release's branch, names that version and passed the CI's full set. Merge the
+   commit is on the release's branch, names that version and has a green `Release result`. Merge the
    branch into the next one, which keeps its own number.

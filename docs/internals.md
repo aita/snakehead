@@ -359,7 +359,7 @@ stages:
 1. **Before a change is handed on**: the tests it can concern, `python tests/affected.py --run`.
 2. **At each merge**: a short check of the result: `dune build`, `golden_test`, `vm_test`, `rejects_test`,
    `fmt_test`, `spdx_test` and `mypy_test`.
-3. **For a batch of merges, and before each release**: the CI's full set (below). It alone covers the other
+3. **After that the CI** (below): a part on each push, the rest by night, and all of it before a release. It alone covers the other
    toolchains, the module form, the release profile, the sanitizers and the stress modes.
 
 ```
@@ -406,28 +406,31 @@ python .github/ci/ci.py run corpus-gcc --shard 1/3  # what the CI's job "corpus-
 python .github/ci/ci.py run runtime-clang --repeat 20
 ```
 
-- **When it runs.** A push to `0.2` or `0.3`, and the nightly schedule, run the full set. A push to
-  another branch runs nothing unless its last commit asks (below): `CI-Jobs: fast` for the front end,
-  the runtime's tests, the corpus and the expected stops with clang in the header form, the build
-  cache and `snakehead.ffi`. GitHub schedules only the default branch's workflow, and offers a run by
-  hand only for a workflow the default branch has.
-- **Choosing the jobs, and repeating them.** A run by hand takes `fast`, `full` or the names of jobs
-  (patterns too), and how many times to repeat their commands: a fault of threads shows rarely. So
-  does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
-  `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
-  summary says how many did.
-- **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
+- **When it runs** (docs/design/ci.md). `push`, on every push to `0.3` or `0.4` without `[skip ci]`: the front end, the formal checks,
+  the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
+  `snakehead.ffi`. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
+  of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  at once. A push to another branch runs nothing unless its last commit asks.
+- **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
+  start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
+  `bash .github/ci/night.sh` (`--dry-run` says what it would start).
+- **Choosing the jobs, and repeating them.** A line of the pushed commit's message, `CI-Jobs: push`, or names of jobs and patterns:
+  `CI-Jobs: runtime-* corpus-clang-stress x20`; on `0.3` and `0.4` only a set. A run by hand takes the same words. A repeated job
+  fails if one run fails, and its summary says how many did.
+- **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
+  only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
+- **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
-- **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test
-  program (`formal`, which needs no Rocq), and builds the proofs with Rocq (`proofs`:
+- **The proofs** (`formal/README.md`): each push runs the checks extracted from them on every test
+  program (`formal-corpus`, `formal-hint-free`, which need no Rocq), and each night builds the proofs with Rocq (`proofs`:
   `tests/formal_proofs_test.py`; the exact version is in `ci.yml`). The checks are an executable of
   their own, `snakehead-formal`: the compiler's job builds and tests the compiler with its own
   dependencies first, then installs zarith and builds this one.
-- **What is cached**: the opam switch, the switch with Rocq and Emscripten's SDK, each keyed on its version. Snakehead's
+- **What is cached**: the opam switch (`compiler`'s, with and without zarith), the switch with Rocq and Emscripten's SDK, each keyed on its version. Snakehead's
   own build cache is not kept from one job to another: a stale entry would hide a fault.
 - **The oracle** on Linux is a pinned CPython 3.14 with `math` built in (`CPYTHON_VERSION`):
   `tests/modules/shadow_math` fails under one that has it as an extension module.
