@@ -169,6 +169,8 @@ def quiet(x: Expr) -> bool:
             return plain(a.ty) and quiet(a)
         case Call(CBuiltin(Builtin("append")), xs):
             return quiet_all(xs)
+        case Call(CBuiltin(Builtin("runtime", cpp="snakehead::abs_int")), [a]):  # (abs() of an int)
+            return quiet(a)
         case _:
             return False
 

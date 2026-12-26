@@ -257,7 +257,7 @@ struct Args {
         if (a == nullptr)
             return str(otherwise);
         if (a->kind() != Kind::Str)
-            return bad_type(std::string(name) + "() argument '" + std::string(k) + "' must be str, not " + (a->is_none() ? "None" : type_name(*a))), str();
+            return bad_type(std::string(name) + "() argument '" + std::string(k) + "' must be str, not " + (a->is_none() ? "None" : tp_name(*a))), str();
         return text_in(*a);
     }
 };
@@ -329,7 +329,7 @@ bool array_call(const Any& self, std::string_view name, const Any* args, std::si
         else {
             list<Any> items;
             if (!host.items(args[0], items))
-                return bad_type(std::string("can't extend bytearray with ") + type_name(args[0])), true;
+                return bad_type(std::string("can't extend bytearray with ") + tp_name(args[0])), true;
             if (raised())
                 return true;
             const bytes more = ints_of(items, host, "byte");
@@ -386,8 +386,8 @@ void concat_error(const Any& a, const Any& b)
 {
     using namespace byte_ops;
     if (is_bytes_like(a))
-        return bad_type(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
-    return bad_type(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+        return bad_type(std::string("can't concat ") + tp_name(b) + " to " + tp_name(a));
+    return bad_type(std::string("can only concatenate str (not \"") + tp_name(b) + "\") to str");
 }
 
 bool bytes_binary(Op op, const Any& a, const Any& b, Any& out)
@@ -445,7 +445,7 @@ Any bytes_getitem(const Any& a, const Any& key)
 {
     using namespace byte_ops;
     if (!whole(key))
-        return bad_type(std::string(is_bytearray(a) ? "bytearray" : "byte") + " indices must be integers or slices, not " + type_name(key)), Any();
+        return bad_type(std::string(is_bytearray(a) ? "bytearray" : "byte") + " indices must be integers or slices, not " + tp_name(key)), Any();
     const std::string_view s = byte_view(a);
     const auto n = static_cast<std::int64_t>(s.size());
     std::int64_t i = index_sized(key, true);
@@ -485,7 +485,7 @@ std::int64_t index_of(const Any& given, const BytesHost& host)
     if (raised())
         return 0;
     if (!whole(key))
-        return bad_type(std::string("bytearray indices must be integers or slices, not ") + type_name(key)), 0;
+        return bad_type(std::string("bytearray indices must be integers or slices, not ") + tp_name(key)), 0;
     return index_sized(key, true);
 }
 
@@ -622,7 +622,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
             return give(Any::of_bool(fits(byte_view(args[0]))));
         list<Any> options;
         if (std::string_view(type_name(args[0])) != "tuple" || !host.items(args[0], options))
-            return bad_type(std::string(name) + " first arg must be bytes or a tuple of bytes, not " + type_name(args[0])), true;
+            return bad_type(std::string(name) + " first arg must be bytes or a tuple of bytes, not " + tp_name(args[0])), true;
         for (const Any& p : options) {
             const std::string_view part = need_bytes(p);
             if (raised())
@@ -682,7 +682,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         std::int64_t i = 0;
         for (const Any& x : items) {
             if (!is_bytes_like(x))
-                return bad_type("sequence item " + std::to_string(i) + ": expected a bytes-like object, " + type_name(x) + " found"), true;
+                return bad_type("sequence item " + std::to_string(i) + ": expected a bytes-like object, " + tp_name(x) + " found"), true;
             ++i;
         }
         std::string out;
@@ -743,9 +743,9 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         char fill = ' ';
         if (npos > 1) {
             if (!is_bytes_like(args[1]))
-                return bad_type(std::string(name) + "() argument 2 must be a byte string of length 1, not " + type_name(args[1])), true;
+                return bad_type(std::string(name) + "() argument 2 must be a byte string of length 1, not " + tp_name(args[1])), true;
             if (byte_view(args[1]).size() != 1)
-                return bad_type(std::string(name) + "(): argument 2 must be a byte string of length 1, not a " + type_name(args[1]) + " object of length "
+                return bad_type(std::string(name) + "(): argument 2 must be a byte string of length 1, not a " + tp_name(args[1]) + " object of length "
                          + std::to_string(byte_view(args[1]).size())), true;
             fill = byte_view(args[1])[0];
         }
@@ -884,7 +884,7 @@ Any str_decoded(const Any* args, std::size_t npos, const std::string_view* kw, s
     if (source->kind() == Kind::Str)
         return bad_type("decoding str is not supported"), Any();
     if (!is_bytes_like(*source))
-        return bad_type("decoding to str: need a bytes-like object, " + std::string(type_name(*source)) + " found"), Any();
+        return bad_type("decoding to str: need a bytes-like object, " + std::string(tp_name(*source)) + " found"), Any();
     return box(bytes(byte_view(*source)).decode_named(encoding, errors));
 }
 
@@ -951,7 +951,7 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         if (nkw != 0 || npos != 1)
             return bad_type(std::string(type) + ".fromhex() takes " + (nkw != 0 ? "no keyword arguments" : "exactly one argument (" + std::to_string(npos) + " given)")), true;
         if (args[0].kind() != Kind::Str)
-            return bad_type(std::string("fromhex() argument must be str or bytes-like, not ") + type_name(args[0])), true;
+            return bad_type(std::string("fromhex() argument must be str or bytes-like, not ") + tp_name(args[0])), true;
         out = type == "bytes" ? box(bytes::fromhex(text_in(args[0]))) : box(bytearray::fromhex(text_in(args[0])));
         return true;
     }

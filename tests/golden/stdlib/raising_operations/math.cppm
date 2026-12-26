@@ -16,8 +16,10 @@
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
 // argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
-// taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
-// depends on the arguments': int or float).
+// taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
+//         where
+// CPython gives the int 1. Not yet: sumprod() (a result whose type depends on the arguments': int
+//         or float).
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
@@ -171,13 +173,13 @@ SNK_SMALL bool isinf(double x);
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L598: def fsum(seq: Iterable[float], /) -> float:
+// L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(Iterator<double>* seq);
 
-// L671: def factorial(n: int, /) -> int:
+// L685: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n);
 
@@ -185,14 +187,14 @@ Int factorial(Int n);
 
 namespace snk::math {
 
-// L684: def _gcd2(a: int, b: int, /) -> int:
+// L698: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL Int _gcd2(Int a, Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L687: def gcd(*integers: int) -> int:
+// L701: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers);
 
@@ -200,7 +202,7 @@ Int gcd(tuple_of<Int> integers);
 
 namespace snk::math {
 
-// L712: def _bit_length(n: int) -> int:
+// L726: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n);
 
@@ -208,11 +210,11 @@ SNK_SMALL Int _bit_length(Int n);
 
 export namespace snk::math {
 
-// L717: def isqrt(n: int, /) -> int:
+// L731: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 Int isqrt(Int n);
 
-// L734: def comb(n: int, k: int, /) -> int:
+// L748: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates

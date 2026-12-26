@@ -1,0 +1,5 @@
+snakehead-interface 1
+module csv (../../stdlib/csv/__init__.py)
+imports re io csv._core csv._writer
+def $init() -> None: may allocate
+cpp-interface 01a75affb792e8c3603697a1a8ec9258

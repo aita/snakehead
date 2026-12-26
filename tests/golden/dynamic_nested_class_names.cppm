@@ -201,8 +201,8 @@ inline const py::dyn::Field snk_dyn_snk_u_OuterZpItem_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_snk_u_OuterZpItem_init_[] = {{"k", 0, false}, {"n", 0, true}};
 inline const py::dyn::DataField snk_dyn_snk_u_OuterZpItem_data_[] = {
-    {"k", 7},
-    {"n", 7},
+    {"k", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor,
         snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1,
@@ -212,7 +212,7 @@ inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 3,
+        py::init(py::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 131,
         snk_dyn_snk_u_OuterZpItem_data_, 2, &py::dyn::clone_object<snk_u_OuterZpItem>};
 inline const bool snk_dyn_snk_u_OuterZpItem_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpItem_);
@@ -319,9 +319,9 @@ inline const py::dyn::Field snk_dyn_Sub_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Sub_init_[] = {{"k", 0, false}, {"n", 0, true}, {"z", 0, true}};
 inline const py::dyn::DataField snk_dyn_Sub_data_[] = {
-    {"k", 7},
-    {"n", 7},
-    {"z", 7},
+    {"k", 15},
+    {"n", 15},
+    {"z", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_Sub_init_, 3,
@@ -330,7 +330,7 @@ inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fiel
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(5) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Sub>(), a0_, a1_, a2_))); },
-        "Sub.__init__", 3, snk_dyn_Sub_data_, 3, &py::dyn::clone_object<Sub>};
+        "Sub.__init__", 131, snk_dyn_Sub_data_, 3, &py::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_nested_class_names

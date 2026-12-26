@@ -157,10 +157,10 @@ inline const py::dyn::Field snk_dyn_Rec_fields_[] = {
 inline const py::dyn::Param snk_dyn_Rec_init_[] =
         {{"tag", 0, false}, {"buf", 0, false}, {"opt", 0, true}, {"n", 0, true}};
 inline const py::dyn::DataField snk_dyn_Rec_data_[] = {
-    {"tag", 7},
-    {"buf", 7},
-    {"opt", 7},
-    {"n", 7},
+    {"tag", 15},
+    {"buf", 15},
+    {"opt", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fields_, 4, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Rec*>(o)->dyn_attrs_; },
@@ -173,7 +173,7 @@ inline const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fiel
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Rec>(), a0_, a1_, a2_, a3_)));
-        }, "Rec.__init__", 3, snk_dyn_Rec_data_, 4, &py::dyn::clone_object<Rec>};
+        }, "Rec.__init__", 131, snk_dyn_Rec_data_, 4, &py::dyn::clone_object<Rec>};
 inline const bool snk_dyn_Rec_registered_ = py::dyn::register_class(&snk_dyn_Rec_);
 
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
