@@ -6,73 +6,82 @@ file math.impl.cpp ../../stdlib/math.py
 61 47 nan: Final = float("nan")
 68 46 inf: Final = float("inf")
 file value_dataclass_own_eq.cppm value_dataclass_own_eq.py
-23 11 class Never:
-46 22 class Close:
-67 34 class Signed:
-88 47 class Two:
-109 52 class Point(NamedTuple):
-129 63 class Hashed(NamedTuple):
+25 12 class Never:
+50 23 class Close:
+72 35 class Signed:
+94 48 class Plain:
+113 63 class Two:
+138 68 class Point(NamedTuple):
+160 79 class Hashed(NamedTuple):
 file value_dataclass_own_eq.impl.cpp value_dataclass_own_eq.py
-g 23
-29 14 def __eq__(self, other: object) -> bool:
-31 15 return False
-35 17 def __hash__(self) -> int:
-37 18 return self.x
-49 26 def __eq__(self, other: object) -> bool:
-51 27 return isinstance(other, Close) and abs(self.at - other.at) < 1e-9
-55 29 def __hash__(self) -> int:
-57 30 return 1
-69 39 def __eq__(self, other: object) -> bool:
-74 40 return isinstance(other, Signed) and self.v == other.v and math.copysign(1.0, self.v) == math.copysign(1.0, other.v)
-f 70 76 39 __eq__
-79 42 def __hash__(self) -> int:
-81 43 return 2
-g 94
-g 103
-118 56 def __eq__(self, other: object) -> bool:
-120 57 return False
-124 59 def __hash__(self) -> int:
-126 60 return self.x
-g 146
-g 152
-158 67 def __hash__(self) -> int:
-160 68 return self.x
-179 71 def never() -> None:
-184 72 n = Never(1)
-185 73 ns = [n, Never(2)]
-191 74 print(n == n, n != n, n in ns, Never(3) in ns, ns.index(n), [n, n].count(n))
-214 75 print([n] == [n], [n] != [n], (n, 1) == (n, 1), (n, 1) == (Never(2), 1))
-219 76 ns.remove(n)
-225 77 print(len(ns), n in ns)
-235 78 d = {n: "one"}
-238 79 print(d[n], n in d, d.get(Never(4), "none"), len({n, n, Never(5)}))
-249 80 d[n] = "two"
-250 81 print(len(d), {1: n} == {1: n})
-f 180 255 71 never
-258 84 def close() -> None:
-263 85 c = Close(math.inf)
-267 86 print(c == c, c in [c], c in [Close(1.0)], Close(1.0) in [Close(1.0 + 1e-12)], [c] == [c], len({c, c}))
-281 87 n = Close(math.nan)
-284 88 print(n == n, n in [n], {n: 1}[n])
-f 259 297 84 close
-300 91 def signed() -> None:
-305 92 a, b = Signed(Close(1.0), 0.0), Signed(Close(1.0), -0.0)
-311 93 print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
-331 94 c = Signed(Close(math.nan), math.nan)
-334 95 print(c == c, c in [a, c], [c].count(c))
-f 301 352 91 signed
-355 98 def point() -> None:
-364 99 t = Two(Never(1), 2)
-367 100 print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t])
-385 101 p = Point(1, 2)
-388 102 print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
-408 103 h = Hashed(1, "a")
-412 104 print({h: 1}[Hashed(1, "a")], Hashed(1, "b") in {h}, h in [h], h == h)
-f 356 425 98 point
-428 5 import math
-435 107 never()
-438 108 close()
-440 109 signed()
-442 110 point()
-f 429 444 1 <module>
-447 5 import math
+g 31
+37 15 def __eq__(self, other: object) -> bool:
+39 16 return False
+43 18 def __hash__(self) -> int:
+45 19 return self.x
+67 27 def __eq__(self, other: object) -> bool:
+69 28 return isinstance(other, Close) and abs(self.at - other.at) < 1e-9
+73 30 def __hash__(self) -> int:
+75 31 return 1
+98 40 def __eq__(self, other: object) -> bool:
+103 41 return isinstance(other, Signed) and self.v == other.v and math.copysign(1.0, self.v) == math.copysign(1.0, other.v)
+f 99 105 40 __eq__
+108 43 def __hash__(self) -> int:
+110 44 return 2
+127 53 def __eq__(self, other: object) -> bool:
+132 56 return (self.x, self.y) == (other.x, other.y)
+f 128 134 53 __eq__
+137 58 def __hash__(self) -> int:
+139 59 return self.x
+g 160
+g 169
+195 72 def __eq__(self, other: object) -> bool:
+197 73 return False
+201 75 def __hash__(self) -> int:
+203 76 return self.x
+g 228
+g 234
+240 83 def __hash__(self) -> int:
+242 84 return self.x
+261 87 def never() -> None:
+269 88 n = Never(1)
+272 89 ns = [n, Never(2)]
+276 90 print(n == n, n != n, n in ns, Never(3) in ns, ns.index(n), [n, n].count(n))
+299 91 print([n] == [n], [n] != [n], (n, 1) == (n, 1), (n, 1) == (Never(2), 1))
+304 92 ns.remove(n)
+310 93 print(len(ns), n in ns)
+321 94 print(Never(1) in [n], [n].count(Never(1)), [n] == [Never(1)], (n, 1) == (Never(1), 1), n is n)
+335 95 m = Plain(1, 2)
+338 96 print(m == m, m in [m], Plain(1, 2, 1.5) in [m], Plain(1, 3) in [m], len({m, Plain(1, 2), Plain(2, 2)}))
+359 97 d = {n: "one"}
+362 98 print(d[n], n in d, d.get(Never(4), "none"), len({n, n, Never(5)}))
+374 99 d[n] = "two"
+375 100 print(len(d), {1: n} == {1: n})
+f 262 380 87 never
+383 103 def close() -> None:
+389 104 c = Close(math.inf)
+393 105 print(c == c, c in [c], c in [Close(1.0)], Close(1.0) in [Close(1.0 + 1e-12)], [c] == [c], len({c, c}))
+409 106 n = Close(math.nan)
+413 107 print(n == n, n in [n], {n: 1}[n])
+f 384 426 103 close
+429 110 def signed() -> None:
+436 111 a, b = Signed(Close(1.0), 0.0), Signed(Close(1.0), -0.0)
+442 112 print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
+460 113 c = Signed(Close(math.nan), math.nan)
+466 114 print(c == c, c in [a, c], [c].count(c), Signed(Close(1.0), 0.0) in [a], Close(math.inf) in [Close(math.inf)])
+f 430 488 110 signed
+491 117 def point() -> None:
+505 118 t = Two(Never(1), 2)
+510 119 print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t], Two(Never(1), 2) in [t], Two(Never(1), 2) == t)
+534 120 p = Point(1, 2)
+538 121 print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
+559 122 h = Hashed(1, "a")
+563 123 print({h: 1}[Hashed(1, "a")], Hashed(1, "b") in {h}, h in [h], h == h)
+f 492 576 117 point
+579 6 import math
+586 126 never()
+589 127 close()
+591 128 signed()
+593 129 point()
+f 580 595 1 <module>
+598 6 import math

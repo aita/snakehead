@@ -2506,7 +2506,8 @@ let add_makers menv classes =
       end) classes
 
 (* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
-   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox) *)
+   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox)
+   Nor one whose own __eq__ may answer False of an object and itself (Own_eq). *)
 let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
@@ -2524,25 +2525,25 @@ let early_value_structs menv classes =
         Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []) @@ fun () ->
         (cls, List.filter_map (fun (s : A.stmt) ->
              match s.s with
-             | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)
+             | A.AnnAssign ({ desc = A.Name n; _ }, ann, _, _)
                when wrapped_ann menv "ClassVar" ann = None && wrapped_ann menv "InitVar" ann = None
                     && (match ann.desc with A.Name "KW_ONLY" -> false | _ -> true) ->
-               Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
+               Some (n, (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny))   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter (fun (cls, _) -> cls.value <- may_be_value cls) fields;
+  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c tys) fields classes;
   let changed = ref true in
   while !changed do
     changed := false;
     List.iter (fun (cls, tys) ->
-        if cls.value && not (List.for_all is_value_ty tys) then (cls.value <- false; changed := true)) fields
+        if cls.value && not (List.for_all (fun (_, t) -> is_value_ty t) tys) then (cls.value <- false; changed := true)) fields
   done
 
 (* Value structs: frozen dataclasses of value fields (a fixed point: a field of another such
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, _, _) -> cls.value <- may_be_value cls) classes;
+  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->

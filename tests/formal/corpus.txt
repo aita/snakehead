@@ -1,35 +1,35 @@
-# functions accepted: 47247
-# of them with opaque parts: 30849
+# functions accepted: 47249
+# of them with opaque parts: 30848
 # outside the slice: 3755
 # of them rejected for what the checker cannot see: 514
-# raise sets verified: 12378
-# raise sets given the compiler's: 34869
+# raise sets verified: 12381
+# raise sets given the compiler's: 34868
 # raise sets not verified: 0
-# frame placements verified: 39560
-# frame placements given the compiler's: 7687
+# frame placements verified: 39565
+# frame placements given the compiler's: 7684
 # frame placements not verified: 0
 # reuses in a loop verified: 43
 # reuses in a loop not verified: 0
-# side-effect levels verified: 6453
-# side-effect levels given the compiler's: 10209
+# side-effect levels verified: 6456
+# side-effect levels given the compiler's: 10208
 # side-effect levels not verified: 0
-# allocating nothing verified: 6204
-# allocating nothing given the compiler's: 5941
+# allocating nothing verified: 6206
+# allocating nothing given the compiler's: 5940
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 3882
+# classes whose fields are set before they are read: 3883
 # functions giving integers back early: 1348
 # generic functions checked once: 2160
 # generic functions checked per instance: 297
-# functions with their int ranges verified: 27770
+# functions with their int ranges verified: 27772
 # of them given bounds by relations between values that are not proven: 629
 # such bounds: 1807
 # functions with an assignment expression, their int ranges not checked: 280
-# int expressions with a range: 319054
-# functions with their int ranges verified, --int 64: 27449
-# functions with their int ranges verified, --int 32: 13842
+# int expressions with a range: 319084
+# functions with their int ranges verified, --int 64: 27451
+# functions with their int ranges verified, --int 32: 13844
 # programs run by the interpreter: 934
 # of them held to their expect line: 33
-# functions inferred the same: 50019
+# functions inferred the same: 50021
 # of them with something to infer: 16718
 # definitions left to the compiler's inference: 9
 # programs of tests/cases: 1074
@@ -1542,8 +1542,8 @@ tests/cases/unset_field_of_field.py: accepted 176, outside 18, raise sets 37/139
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase.readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/value_aug_operator.py: accepted 6, outside 0, raise sets 0/6, frames 3/3, levels 0/4, no allocation 0/4, ranges 1/0, run
-tests/cases/value_dataclass_own_eq.py: accepted 16, outside 1, raise sets 4/12, frames 11/5, levels 4/7, no allocation 4/7, ranges 9/0, run
-tests/cases/value_dataclass_own_eq_keys.py: accepted 10, outside 0, raise sets 2/8, frames 8/2, levels 2/5, no allocation 2/5, ranges 4/0
+tests/cases/value_dataclass_own_eq.py: accepted 18, outside 1, raise sets 5/13, frames 14/4, levels 5/8, no allocation 5/8, ranges 11/0, run
+tests/cases/value_dataclass_own_eq_keys.py: accepted 10, outside 0, raise sets 4/6, frames 10/0, levels 4/3, no allocation 3/3, ranges 4/0
 tests/cases/value_operator_keeps.py: accepted 13, outside 0, raise sets 3/10, frames 9/4, levels 3/3, no allocation 1/0, ranges 10/0, run
 tests/cases/value_operators.py: accepted 16, outside 0, raise sets 0/16, frames 4/12, levels 0/13, no allocation 0/10, ranges 7/0, run
 tests/cases/value_optional_alias.py: accepted 2, outside 0, raise sets 0/2, frames 1/1, levels 0/2, ranges 2/0, run

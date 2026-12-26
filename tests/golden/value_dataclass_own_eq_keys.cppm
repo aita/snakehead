@@ -10,7 +10,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module value_dataclass_own_eq_keys;
@@ -21,45 +20,48 @@ export namespace snk::value_dataclass_own_eq_keys {
 
 // L9: @dataclass(frozen=True)
 // L10: class Never:
-struct Never {
+struct Never : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    snakehead::Int x{};
 
-    bool snk_same_(const Never& snk_h_other) const { return x == snk_h_other.x; }   // (the same object)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x);
 
     // L13: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Never& other) const;
+    SNK_SMALL bool eq_(Never* other);
 
     // L16: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Never& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Never& a, const Never& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Never* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Never* a, Never* b) { return snakehead::py_eq(a, b); }
 
 // L20: @dataclass(frozen=True)
 // L21: class Signed:
-struct Signed {
+struct Signed : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double v;
+    double v{};
 
-    bool snk_same_(const Signed& snk_h_other) const { return snakehead::same_bits(v,
-                                                                                  snk_h_other.v); }   // (the same object)
+    // (the __init__ @dataclass generates)
+    void init_(double v);
 
     // L24: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Signed& other) const;
+    SNK_SMALL bool eq_(Signed* other);
 
     // L27: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Signed& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Signed& a, const Signed& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Signed* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Signed* a, Signed* b) { return snakehead::py_eq(a, b); }
 
 // L31: def give(n: int) -> Never | None:
-SNK_SMALL std::variant<Never, std::monostate> give(snakehead::Int n);
+SNK_SMALL Never* give(snakehead::Int n);
 
 // L35: def main() -> None:
 void main();

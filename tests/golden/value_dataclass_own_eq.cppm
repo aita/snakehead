@@ -4,12 +4,14 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A frozen dataclass or a NamedTuple held by value with an `__eq__` of its own: a container asks whether the two are the
-// same object before it calls the `__eq__`, as CPython does; `==` always calls it.
+// A frozen dataclass or a NamedTuple of values with an `__eq__` of its own that may say that an object is not equal to itself:
+// a container asks whether the two are the same object before it calls the `__eq__`, so the class is held by reference, not by
+// value. `Plain`'s `__eq__` is sure of itself, and it is held by value.
 module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module value_dataclass_own_eq;
@@ -18,114 +20,143 @@ import snakehead;
 
 export namespace snk::value_dataclass_own_eq {
 
-// L10: @dataclass(frozen=True)
-// L11: class Never:
-struct Never {
+// L11: @dataclass(frozen=True)
+// L12: class Never:
+struct Never : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    snakehead::Int x{};
+
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
 
-    bool snk_same_(const Never& snk_h_other) const { return x == snk_h_other.x; }   // (the same object)
+    // L15: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(Never* other);
 
-    // L14: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Never& other) const;
-
-    // L17: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    // L18: def __hash__(self) -> int:
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Never& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Never& a, const Never& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Never* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Never* a, Never* b) { return snakehead::py_eq(a, b); }
 
-// L21: @dataclass(frozen=True)
-// L22: class Close:
+// L22: @dataclass(frozen=True)
+// L23: class Close:
 // Within an ulp or so: equal to itself but for a nan or an infinity less itself.
-struct Close {
+struct Close : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    double at;
+    double at{};
 
-    bool snk_same_(const Close& snk_h_other) const { return snakehead::same_bits(at,
-                                                                                 snk_h_other.at); }   // (the same object)
+    // (the __init__ @dataclass generates)
+    void init_(double at);
 
-    // L26: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Close& other) const;
+    // L27: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(Close* other);
 
-    // L29: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    // L30: def __hash__(self) -> int:
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Close& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Close& a, const Close& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Close* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Close* a, Close* b) { return snakehead::py_eq(a, b); }
 
-// L33: @dataclass(frozen=True)
-// L34: class Signed:
+// L34: @dataclass(frozen=True)
+// L35: class Signed:
 // 0.0 and -0.0 are told apart.
-struct Signed {
+struct Signed : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    Close pair;
-    double v;
+    snakehead::member<Close> pair{};
+    double v{};
 
-    bool snk_same_(const Signed& snk_h_other) const { return snakehead::same_bits(pair.at,
-                                                                                  snk_h_other.pair.at) && snakehead::same_bits(v, snk_h_other.v); }   // (the same object)
+    // (the __init__ @dataclass generates)
+    void init_(Close* pair, double v);
 
-    // L39: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Signed& other) const;
+    // L40: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(Signed* other);
 
-    // L42: def __hash__(self) -> int:
+    // L43: def __hash__(self) -> int:
+    SNK_SMALL snakehead::Int hash_();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+inline std::uint64_t hash_key(Signed* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Signed* a, Signed* b) { return snakehead::py_eq(a, b); }
+
+// L47: @dataclass(frozen=True)
+// L48: class Plain:
+struct Plain {
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x;
+    snakehead::Int y;
+    double note = 0.5;
+
+    // L53: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(const Plain& other) const;
+
+    // L58: def __hash__(self) -> int:
     SNK_SMALL snakehead::Int hash_() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Signed& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Signed& a, const Signed& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const Plain& o) { return snakehead::hash_key(o.hash_()); }
+inline bool key_equal(const Plain& a, const Plain& b) { return snakehead::py_eq(a, b); }
 
-// L46: @dataclass(frozen=True)
-// L47: class Two:
-struct Two {
+// L62: @dataclass(frozen=True)
+// L63: class Two:
+struct Two : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    Never a;
-    snakehead::Int b;
+    snakehead::member<Never> a{};
+    snakehead::Int b{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Never* a, snakehead::Int b);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Two& snk_h_other) const;
-
-    bool snk_same_(const Two& snk_h_other) const { return a.x == snk_h_other.a.x && b == snk_h_other.b; }   // (the same object)
+    bool eq_(const Two* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Two& o) { return snakehead::hash_fields(o.a, o.b); }
-inline std::int64_t tuple_hash(const Two& o) { return snakehead::detail::hash_of_fields(o.a, o.b); }
-inline bool key_equal(const Two& a, const Two& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Two* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->a,
+                                                                                                                                      o->b); }
+inline std::int64_t tuple_hash(Two* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->a,
+                                                                                                                                            o->b); }
+inline bool key_equal(Two* a, Two* b) { return snakehead::py_eq(a, b); }
 
-// L52: class Point(NamedTuple):
-struct Point {
+// L68: class Point(NamedTuple):
+struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
-    bool snk_same_(const Point& snk_h_other) const { return x == snk_h_other.x && y == snk_h_other.y; }   // (the same object)
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int x, snakehead::Int y);
 
-    // L56: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(const Point& other) const;
+    // L72: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(Point* other);
 
-    // L59: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_() const;
+    // L75: def __hash__(self) -> int:
+    SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(o.hash_()); }
-inline bool key_equal(const Point& a, const Point& b) { return snakehead::py_eq(a, b); }
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
+inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point* o) { return {o->x, o->y}; }
 
-// L63: class Hashed(NamedTuple):
+// L79: class Hashed(NamedTuple):
 struct Hashed : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -141,7 +172,7 @@ struct Hashed : snakehead::Object {
     // (the __eq__ @dataclass generates)
     bool eq_(const Hashed* snk_h_other) const;
 
-    // L67: def __hash__(self) -> int:
+    // L83: def __hash__(self) -> int:
     SNK_SMALL snakehead::Int hash_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -151,16 +182,16 @@ inline bool key_equal(Hashed* a, Hashed* b) { return snakehead::py_eq(a, b); }
 inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const Hashed* o) { return {o->x,
                                                                                       o->name}; }
 
-// L71: def never() -> None:
+// L87: def never() -> None:
 void never();
 
-// L84: def close() -> None:
+// L103: def close() -> None:
 void close();
 
-// L91: def signed() -> None:
+// L110: def signed() -> None:
 void signed_();
 
-// L98: def point() -> None:
+// L117: def point() -> None:
 void point();
 
 // value_dataclass_own_eq.py's top, which the initialisation runs.
@@ -169,7 +200,7 @@ void snk_h_top();
 // The module's initialisation (value_dataclass_own_eq.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import math from dataclasses import dataclass from typing import NamedTuple @dataclass(frozen=True) class Never:
+// L6: import math from dataclasses import dataclass from typing import NamedTuple @dataclass(frozen=True) class Never:
 void snk_h_start();
 
 }  // namespace snk::value_dataclass_own_eq

@@ -25,14 +25,6 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
-// Two floats of the same bits: one object, for what a program can tell of a value's field (0.0 and -0.0 are two)
-template <class T>
-    requires std::is_floating_point_v<T>
-SNAKEHEAD_INLINE bool same_bits(T a, T b)
-{
-    return std::memcmp(&a, &b, sizeof a) == 0;
-}
-
 namespace detail {
 // How a list keeps an element: as itself, except a bool, which std::vector<bool> would
 // pack into bits that no bool& can refer to.
