@@ -384,13 +384,14 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Repo::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Repo::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Repo>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Repo>};
 
 void Node::trace_fields(py::Tracer&) const {}
 
 const py::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
 const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-        py::type_id("__main__", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
+        py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node>};
 
 }  // namespace snk::identity_keys

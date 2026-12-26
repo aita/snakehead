@@ -598,7 +598,9 @@ void H::trace_fields(py::Tracer& t) const
     py::trace(t, this->how);
 }
 
-SNK_CLASS_TABLES(H, "H", "__main__");
+const py::GcType H::gc_type{sizeof(H), &py::trace_object<H>, nullptr, false, 0, &H::descriptor};
+const py::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
+        py::type_id("__main__", "H"), py::Kind::Class, 0, py::object_offset_of<H>};
 
 void _contextmanager_swallow::trace_fields(py::Tracer& t) const
 {

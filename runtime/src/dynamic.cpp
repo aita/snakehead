@@ -7742,6 +7742,10 @@ Any lshift(Any a, Any b)
 [[gnu::noinline]] bool compares_rest(Op op, Any a, Any b);
 bool compares(Op op, Any a, Any b)
 {
+    // two objects of classes that have no __eq__: the same object or not, with no look for the method
+    if ((op == Op::Eq || op == Op::Ne) && a.kind() == Kind::Class && b.kind() == Kind::Class
+        && (a.type()->flags & b.type()->flags & DescFlags::identity_eq) != 0)
+        return (a.object_unchecked() == b.object_unchecked()) == (op == Op::Eq);
     // an int that a double holds exactly, and a float: the comparison of the two doubles
     if (double x, y; (a.type() == &float_type || b.type() == &float_type) && exact_double(a, x) && exact_double(b, y)) {
         switch (op) {

@@ -947,8 +947,8 @@ void BuiltIn_::trace_fields(py::Tracer& t) const
 const py::GcType BuiltIn_::gc_type{sizeof(BuiltIn_), &py::trace_object<BuiltIn_>, nullptr, false, 0,
         &BuiltIn_::descriptor};
 const py::Descriptor BuiltIn_::descriptor{"_snakehead_log._BuiltIn", nullptr, &BuiltIn_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_BuiltIn"), py::Kind::Class, 0,
-        py::object_offset_of<BuiltIn_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_BuiltIn"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BuiltIn_>};
 
 void Planned_::trace_fields(py::Tracer& t) const
 {
@@ -958,8 +958,8 @@ void Planned_::trace_fields(py::Tracer& t) const
 const py::GcType Planned_::gc_type{sizeof(Planned_), &py::trace_object<Planned_>, nullptr, false, 0,
         &Planned_::descriptor};
 const py::Descriptor Planned_::descriptor{"_snakehead_log._Planned", nullptr, &Planned_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Planned"), py::Kind::Class, 0,
-        py::object_offset_of<Planned_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Planned"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Planned_>};
 
 void Streamed_::trace_fields(py::Tracer& t) const
 {
@@ -972,8 +972,8 @@ void Streamed_::trace_fields(py::Tracer& t) const
 const py::GcType Streamed_::gc_type{sizeof(Streamed_), &py::trace_object<Streamed_>, nullptr, false,
         0, &Streamed_::descriptor};
 const py::Descriptor Streamed_::descriptor{"_snakehead_log._Streamed", nullptr, &Streamed_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Streamed"), py::Kind::Class, 0,
-        py::object_offset_of<Streamed_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Streamed"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Streamed_>};
 
 void Std_::trace_fields(py::Tracer& t) const
 {
@@ -983,8 +983,8 @@ void Std_::trace_fields(py::Tracer& t) const
 const py::GcType Std_::gc_type{sizeof(Std_), &py::trace_object<Std_>, nullptr, false, 0,
         &Std_::descriptor};
 const py::Descriptor Std_::descriptor{"_snakehead_log._Std", nullptr, &Std_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Std"), py::Kind::Class, 0,
-        py::object_offset_of<Std_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Std"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Std_>};
 
 void Pipe_::trace_fields(py::Tracer& t) const
 {
@@ -995,8 +995,8 @@ void Pipe_::trace_fields(py::Tracer& t) const
 const py::GcType Pipe_::gc_type{sizeof(Pipe_), &py::trace_object<Pipe_>, nullptr, false, 0,
         &Pipe_::descriptor};
 const py::Descriptor Pipe_::descriptor{"_snakehead_log._Pipe", nullptr, &Pipe_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Pipe"), py::Kind::Class, 0,
-        py::object_offset_of<Pipe_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Pipe"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pipe_>};
 
 void State_::trace_fields(py::Tracer& t) const
 {
@@ -1007,8 +1007,8 @@ void State_::trace_fields(py::Tracer& t) const
 const py::GcType State_::gc_type{sizeof(State_), &py::trace_object<State_>, nullptr, false, 0,
         &State_::descriptor};
 const py::Descriptor State_::descriptor{"_snakehead_log._State", nullptr, &State_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_State"), py::Kind::Class, 0,
-        py::object_offset_of<State_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_State"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<State_>};
 
 void Capture::trace_fields(py::Tracer& t) const
 {
@@ -1018,8 +1018,8 @@ void Capture::trace_fields(py::Tracer& t) const
 const py::GcType Capture::gc_type{sizeof(Capture), &py::trace_object<Capture>, nullptr, false, 0,
         &Capture::descriptor};
 const py::Descriptor Capture::descriptor{"_snakehead_log.Capture", nullptr, &Capture::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "Capture"), py::Kind::Class, 0,
-        py::object_offset_of<Capture>};
+        "_snakehead_log", py::type_id("_snakehead_log", "Capture"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Capture>};
 
 void Capturing_::trace_fields(py::Tracer& t) const
 {
@@ -1030,7 +1030,7 @@ const py::GcType Capturing_::gc_type{sizeof(Capturing_), &py::trace_object<Captu
         false, 0, &Capturing_::descriptor};
 const py::Descriptor Capturing_::descriptor{"_snakehead_log._Capturing", nullptr,
         &Capturing_::gc_type, "_snakehead_log", py::type_id("_snakehead_log", "_Capturing"),
-        py::Kind::Class, 0, py::object_offset_of<Capturing_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<Capturing_>};
 
 void Logger::trace_fields(py::Tracer& t) const
 {
@@ -1041,7 +1041,7 @@ void Logger::trace_fields(py::Tracer& t) const
 const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
         &Logger::descriptor};
 const py::Descriptor Logger::descriptor{"_snakehead_log.Logger", nullptr, &Logger::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "Logger"), py::Kind::Class, 0,
-        py::object_offset_of<Logger>};
+        "_snakehead_log", py::type_id("_snakehead_log", "Logger"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Logger>};
 
 }  // namespace snk::_snakehead_log

@@ -1757,8 +1757,9 @@ void Fixed::trace_fields(py::Tracer& t) const
 const py::GcType Fixed::gc_type{sizeof(Fixed), &py::trace_object<Fixed>,
         ::snk::datetime::snk_h_type_tzinfo::gc_type.finalize, false, 0, &Fixed::descriptor};
 const py::Descriptor Fixed::descriptor{"Fixed", &::snk::datetime::snk_h_type_tzinfo::descriptor,
-        &Fixed::gc_type, "__main__", py::type_id("__main__", "Fixed"), py::Kind::Class, 0,
-        py::object_offset_of<Fixed>, 1, py::ancestors<::snk::datetime::snk_h_type_tzinfo>};
+        &Fixed::gc_type, "__main__", py::type_id("__main__", "Fixed"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fixed>, 1,
+        py::ancestors<::snk::datetime::snk_h_type_tzinfo>};
 
 void Holiday::trace_fields(py::Tracer& t) const
 {

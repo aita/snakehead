@@ -235,7 +235,7 @@ void Refused::trace_fields(py::Tracer&) const {}
 const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
         &Refused::descriptor};
 const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
-        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 void Base::trace_fields(py::Tracer& t) const
@@ -256,8 +256,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>};
 
 void Shortened::trace_fields(py::Tracer& t) const
 {
@@ -268,8 +268,8 @@ void Shortened::trace_fields(py::Tracer& t) const
 const py::GcType Shortened::gc_type{sizeof(Shortened), &py::trace_object<Shortened>,
         Base::gc_type.finalize, false, 0, &Shortened::descriptor};
 const py::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor, &Shortened::gc_type,
-        "__main__", py::type_id("__main__", "Shortened"), py::Kind::Class, 0,
-        py::object_offset_of<Shortened>, 1, py::ancestors<Base>};
+        "__main__", py::type_id("__main__", "Shortened"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shortened>, 1, py::ancestors<Base>};
 
 void Grand::trace_fields(py::Tracer& t) const
 {
@@ -280,7 +280,7 @@ void Grand::trace_fields(py::Tracer& t) const
 const py::GcType Grand::gc_type{sizeof(Grand), &py::trace_object<Grand>, Child::gc_type.finalize,
         false, 0, &Grand::descriptor};
 const py::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Grand::gc_type, "__main__",
-        py::type_id("__main__", "Grand"), py::Kind::Class, 0, py::object_offset_of<Grand>, 2,
-        py::ancestors<Base, Child>};
+        py::type_id("__main__", "Grand"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Grand>, 2, py::ancestors<Base, Child>};
 
 }  // namespace snk::init_late_fields

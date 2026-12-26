@@ -280,7 +280,7 @@ void Rock::trace_fields(py::Tracer& t) const
 const py::GcType Rock::gc_type{sizeof(Rock), &py::trace_object<Rock>, Body::gc_type.finalize, false,
         0, &Rock::descriptor};
 const py::Descriptor Rock::descriptor{"Rock", &Body::descriptor, &Rock::gc_type, "__main__",
-        py::type_id("__main__", "Rock"), py::Kind::Class, 0, py::object_offset_of<Rock>, 1,
-        py::ancestors<Body>};
+        py::type_id("__main__", "Rock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Rock>, 1, py::ancestors<Body>};
 
 }  // namespace snk::claims

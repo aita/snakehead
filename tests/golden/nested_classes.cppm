@@ -467,7 +467,7 @@ template <class T> const py::GcType snk_u_ShapeZpBox<T>::gc_type{sizeof(snk_u_Sh
         &snk_u_ShapeZpBox<T>::descriptor};
 template <class T> const py::Descriptor snk_u_ShapeZpBox<T>::descriptor{"Shape.Box", nullptr,
         &snk_u_ShapeZpBox<T>::gc_type, "__main__", py::type_id("__main__", "Shape.Box"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_ShapeZpBox<T>>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_ShapeZpBox<T>>};
 
 // L54: class Shape:
 struct Shape : Object {

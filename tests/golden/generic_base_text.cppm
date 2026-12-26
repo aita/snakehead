@@ -133,8 +133,8 @@ template <class T> void Bag<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Bag<T>::gc_type{sizeof(Bag<T>), &py::trace_object<Bag<T>>,
         Plain::gc_type.finalize, false, 0, &Bag<T>::descriptor};
 template <class T> const py::Descriptor Bag<T>::descriptor{"Bag", &Plain::descriptor,
-        &Bag<T>::gc_type, "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, 0,
-        py::object_offset_of<Bag<T>>, 1, py::ancestors<Plain>};
+        &Bag<T>::gc_type, "__main__", py::type_id("__main__", "Bag"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Bag<T>>, 1, py::ancestors<Plain>};
 
 // L35: class Ranks(Bag[Rank]):
 struct Ranks : Bag<Rank*> {

@@ -1314,8 +1314,8 @@ void It2::trace_fields(py::Tracer& t) const
 const py::GcType It2::gc_type{sizeof(It2), &py::trace_object<It2>, It::gc_type.finalize, false, 0,
         &It2::descriptor};
 const py::Descriptor It2::descriptor{"It2", &It::descriptor, &It2::gc_type, "__main__",
-        py::type_id("__main__", "It2"), py::Kind::Class, 0, py::object_offset_of<It2>, 1,
-        py::ancestors<It>};
+        py::type_id("__main__", "It2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<It2>, 1, py::ancestors<It>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

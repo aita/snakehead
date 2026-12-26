@@ -410,8 +410,8 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void K::trace_fields(py::Tracer& t) const
 {
@@ -419,7 +419,9 @@ void K::trace_fields(py::Tracer& t) const
     py::trace(t, this->bad);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -435,7 +437,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->m);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

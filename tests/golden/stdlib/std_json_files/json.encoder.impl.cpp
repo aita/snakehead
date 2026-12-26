@@ -1050,7 +1050,7 @@ const py::GcType JSONEncoder::gc_type{sizeof(JSONEncoder), &py::trace_object<JSO
         false, 0, &JSONEncoder::descriptor};
 const py::Descriptor JSONEncoder::descriptor{"json.encoder.JSONEncoder", nullptr,
         &JSONEncoder::gc_type, "json.encoder", py::type_id("json.encoder", "JSONEncoder"),
-        py::Kind::Class, 0, py::object_offset_of<JSONEncoder>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<JSONEncoder>};
 
 void Writer_::trace_fields(py::Tracer& t) const
 {
@@ -1064,8 +1064,8 @@ void Writer_::trace_fields(py::Tracer& t) const
 const py::GcType Writer_::gc_type{sizeof(Writer_), &py::trace_object<Writer_>, nullptr, false, 0,
         &Writer_::descriptor};
 const py::Descriptor Writer_::descriptor{"json.encoder._Writer", nullptr, &Writer_::gc_type,
-        "json.encoder", py::type_id("json.encoder", "_Writer"), py::Kind::Class, 0,
-        py::object_offset_of<Writer_>};
+        "json.encoder", py::type_id("json.encoder", "_Writer"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Writer_>};
 
 void JSONEncoder_iterencode::trace_fields(py::Tracer& t) const
 {

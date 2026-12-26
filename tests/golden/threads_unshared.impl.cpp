@@ -496,8 +496,8 @@ void OwnBelow::trace_fields(py::Tracer& t) const
 const py::GcType OwnBelow::gc_type{sizeof(OwnBelow), &py::trace_object<OwnBelow>,
         Own::gc_type.finalize, false, 0, &OwnBelow::descriptor};
 const py::Descriptor OwnBelow::descriptor{"OwnBelow", &Own::descriptor, &OwnBelow::gc_type,
-        "__main__", py::type_id("__main__", "OwnBelow"), py::Kind::Class, 0,
-        py::object_offset_of<OwnBelow>, 1, py::ancestors<Own>};
+        "__main__", py::type_id("__main__", "OwnBelow"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<OwnBelow>, 1, py::ancestors<Own>};
 
 void OwnData::trace_fields(py::Tracer& t) const
 {
@@ -505,7 +505,10 @@ void OwnData::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(OwnData, "OwnData", "__main__");
+const py::GcType OwnData::gc_type{sizeof(OwnData), &py::trace_object<OwnData>, nullptr, false, 0,
+        &OwnData::descriptor};
+const py::Descriptor OwnData::descriptor{"OwnData", nullptr, &OwnData::gc_type, "__main__",
+        py::type_id("__main__", "OwnData"), py::Kind::Class, 0, py::object_offset_of<OwnData>};
 
 void Given::trace_fields(py::Tracer& t) const
 {
@@ -551,8 +554,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void InBelow::trace_fields(py::Tracer& t) const
 {
@@ -619,8 +622,8 @@ void Runs::trace_fields(py::Tracer& t) const
 const py::GcType Runs::gc_type{sizeof(Runs), &py::trace_object<Runs>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Runs::descriptor};
 const py::Descriptor Runs::descriptor{"Runs", &::snk::threading::Thread::descriptor, &Runs::gc_type,
-        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, 0, py::object_offset_of<Runs>,
-        1, py::ancestors<::snk::threading::Thread>};
+        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runs>, 1, py::ancestors<::snk::threading::Thread>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

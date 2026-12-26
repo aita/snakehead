@@ -195,7 +195,7 @@ void Refused::trace_fields(py::Tracer& t) const
 const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
         &Refused::descriptor};
 const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
-        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 void Part::trace_fields(py::Tracer& t) const
@@ -216,7 +216,7 @@ void Strict::trace_fields(py::Tracer& t) const
 const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>, Part::gc_type.finalize,
         false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Strict::gc_type, "__main__",
-        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>, 1,
-        py::ancestors<Part>};
+        py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Strict>, 1, py::ancestors<Part>};
 
 }  // namespace snk::init_raises_midway

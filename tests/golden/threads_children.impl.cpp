@@ -333,8 +333,8 @@ void Runs::trace_fields(py::Tracer& t) const
 const py::GcType Runs::gc_type{sizeof(Runs), &py::trace_object<Runs>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Runs::descriptor};
 const py::Descriptor Runs::descriptor{"Runs", &::snk::threading::Thread::descriptor, &Runs::gc_type,
-        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, 0, py::object_offset_of<Runs>,
-        1, py::ancestors<::snk::threading::Thread>};
+        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runs>, 1, py::ancestors<::snk::threading::Thread>};
 
 void Waits::trace_fields(py::Tracer& t) const
 {
@@ -346,7 +346,8 @@ void Waits::trace_fields(py::Tracer& t) const
 const py::GcType Waits::gc_type{sizeof(Waits), &py::trace_object<Waits>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Waits::descriptor};
 const py::Descriptor Waits::descriptor{"Waits", &::snk::threading::Thread::descriptor,
-        &Waits::gc_type, "__main__", py::type_id("__main__", "Waits"), py::Kind::Class, 0,
-        py::object_offset_of<Waits>, 1, py::ancestors<::snk::threading::Thread>};
+        &Waits::gc_type, "__main__", py::type_id("__main__", "Waits"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Waits>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_children

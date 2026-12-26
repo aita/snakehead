@@ -157,7 +157,8 @@ void C::trace_fields(py::Tracer&) const {}
 
 const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -166,7 +167,7 @@ void E::trace_fields(py::Tracer& t) const
 
 const py::GcType E::gc_type{sizeof(E), nullptr, C::gc_type.finalize, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &C::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
-        py::ancestors<C>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 1, py::ancestors<C>};
 
 }  // namespace snk::class_constants_unpacked

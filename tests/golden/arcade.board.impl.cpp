@@ -70,7 +70,7 @@ void Board::trace_fields(py::Tracer& t) const
 const py::GcType Board::gc_type{sizeof(Board), &py::trace_object<Board>, nullptr, false, 0,
         &Board::descriptor};
 const py::Descriptor Board::descriptor{"arcade.board.Board", nullptr, &Board::gc_type,
-        "arcade.board", py::type_id("arcade.board", "Board"), py::Kind::Class, 0,
-        py::object_offset_of<Board>};
+        "arcade.board", py::type_id("arcade.board", "Board"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Board>};
 
 }  // namespace snk::arcade::board

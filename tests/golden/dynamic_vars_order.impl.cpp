@@ -238,8 +238,8 @@ const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, f
         &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -250,8 +250,9 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, Base::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &Base::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<D>, 1, py::ancestors<Base>, &D_table_};
+        py::type_id("__main__", "D"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<D>, 1,
+        py::ancestors<Base>, &D_table_};
 
 void Root::trace_fields(py::Tracer& t) const
 {
@@ -263,8 +264,8 @@ const py::GcType Root::gc_type{sizeof(Root), &py::trace_object<Root>, nullptr, f
         &Root::descriptor};
 const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
         py::type_id("__main__", "Root"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Root>, 0, nullptr,
-        &Root_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Root>, 0, nullptr, &Root_table_};
 
 void Mid::trace_fields(py::Tracer& t) const
 {
@@ -277,8 +278,8 @@ const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type
         &Mid::descriptor};
 const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
         py::type_id("__main__", "Mid"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Mid>, 1,
-        py::ancestors<Root>, &Mid_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Mid>, 1, py::ancestors<Root>, &Mid_table_};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -290,8 +291,8 @@ const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, nullptr, f
         &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", nullptr, &Lazy::gc_type, "__main__",
         py::type_id("__main__", "Lazy"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Lazy>, 0, nullptr,
-        &Lazy_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Lazy>, 0, nullptr, &Lazy_table_};
 
 void N::trace_fields(py::Tracer& t) const
 {
@@ -305,8 +306,8 @@ void N::trace_fields(py::Tracer& t) const
 const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
 const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
         py::type_id("__main__", "N"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<N>, 0, nullptr,
-        &N_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<N>, 0, nullptr, &N_table_};
 
 void D2::trace_fields(py::Tracer& t) const
 {
@@ -319,8 +320,8 @@ const py::GcType D2::gc_type{sizeof(D2), &py::trace_object<D2>, N::gc_type.final
         &D2::descriptor};
 const py::Descriptor D2::descriptor{"D2", &N::descriptor, &D2::gc_type, "__main__",
         py::type_id("__main__", "D2"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<D2>, 1,
-        py::ancestors<N>, &D2_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<D2>, 1, py::ancestors<N>, &D2_table_};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -330,7 +331,8 @@ void E::trace_fields(py::Tracer& t) const
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>, &E_table_};
+        py::type_id("__main__", "E"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<E>, 2,
+        py::ancestors<BaseException, Exception>, &E_table_};
 
 }  // namespace snk::dynamic_vars_order

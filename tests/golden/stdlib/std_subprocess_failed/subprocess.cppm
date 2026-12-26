@@ -776,7 +776,7 @@ template <class T> const py::GcType CompletedProcess<T>::gc_type{sizeof(Complete
         &CompletedProcess<T>::descriptor};
 template <class T> const py::Descriptor CompletedProcess<T>::descriptor{
         "subprocess.CompletedProcess", nullptr, &CompletedProcess<T>::gc_type, "subprocess",
-        py::type_id("subprocess", "CompletedProcess"), py::Kind::Class, 0,
+        py::type_id("subprocess", "CompletedProcess"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<CompletedProcess<T>>};
 
 }  // namespace snk::subprocess
@@ -1700,8 +1700,8 @@ template <class T> void Popen<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Popen<T>::gc_type{sizeof(Popen<T>), &py::trace_object<Popen<T>>,
         nullptr, false, 0, &Popen<T>::descriptor};
 template <class T> const py::Descriptor Popen<T>::descriptor{"subprocess.Popen", nullptr,
-        &Popen<T>::gc_type, "subprocess", py::type_id("subprocess", "Popen"), py::Kind::Class, 0,
-        py::object_offset_of<Popen<T>>};
+        &Popen<T>::gc_type, "subprocess", py::type_id("subprocess", "Popen"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Popen<T>>};
 
 // L715: class _snk_class_Popen_bytes(Popen[bytes]):
 struct _snk_class_Popen_bytes : Popen<bytes> {

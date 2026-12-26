@@ -233,7 +233,10 @@ void Never::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Never, "Never", "__main__");
+const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
+        &Never::descriptor};
+const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
+        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -242,7 +245,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void G::trace_fields(py::Tracer& t) const
 {
@@ -251,6 +256,8 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(G, "G", "__main__");
+const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
+const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
+        py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G>};
 
 }  // namespace snk::dynamic_dataclass_eq

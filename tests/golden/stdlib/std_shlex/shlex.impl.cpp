@@ -2023,7 +2023,8 @@ void Text_::trace_fields(py::Tracer& t) const
 const py::GcType Text_::gc_type{sizeof(Text_), &py::trace_object<Text_>, nullptr, false, 0,
         &Text_::descriptor};
 const py::Descriptor Text_::descriptor{"shlex._Text", nullptr, &Text_::gc_type, "shlex",
-        py::type_id("shlex", "_Text"), py::Kind::Class, 0, py::object_offset_of<Text_>};
+        py::type_id("shlex", "_Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text_>};
 
 void NoInput_::trace_fields(py::Tracer& t) const
 {
@@ -2033,7 +2034,8 @@ void NoInput_::trace_fields(py::Tracer& t) const
 const py::GcType NoInput_::gc_type{sizeof(NoInput_), &py::trace_object<NoInput_>, nullptr, false, 0,
         &NoInput_::descriptor};
 const py::Descriptor NoInput_::descriptor{"shlex._NoInput", nullptr, &NoInput_::gc_type, "shlex",
-        py::type_id("shlex", "_NoInput"), py::Kind::Class, 0, py::object_offset_of<NoInput_>};
+        py::type_id("shlex", "_NoInput"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<NoInput_>};
 
 void shlex::trace_fields(py::Tracer& t) const
 {
@@ -2062,6 +2064,7 @@ void shlex::trace_fields(py::Tracer& t) const
 const py::GcType shlex::gc_type{sizeof(shlex), &py::trace_object<shlex>, nullptr, false, 0,
         &shlex::descriptor};
 const py::Descriptor shlex::descriptor{"shlex.shlex", nullptr, &shlex::gc_type, "shlex",
-        py::type_id("shlex", "shlex"), py::Kind::Class, 0, py::object_offset_of<shlex>};
+        py::type_id("shlex", "shlex"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<shlex>};
 
 }  // namespace snk::shlex

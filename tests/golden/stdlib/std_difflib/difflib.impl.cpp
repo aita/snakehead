@@ -7787,7 +7787,7 @@ const py::GcType SequenceMatcher::gc_type{sizeof(SequenceMatcher),
         &py::trace_object<SequenceMatcher>, nullptr, false, 0, &SequenceMatcher::descriptor};
 const py::Descriptor SequenceMatcher::descriptor{"difflib.SequenceMatcher", nullptr,
         &SequenceMatcher::gc_type, "difflib", py::type_id("difflib", "SequenceMatcher"),
-        py::Kind::Class, 0, py::object_offset_of<SequenceMatcher>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SequenceMatcher>};
 
 void Differ::trace_fields(py::Tracer& t) const
 {
@@ -7799,7 +7799,8 @@ void Differ::trace_fields(py::Tracer& t) const
 const py::GcType Differ::gc_type{sizeof(Differ), &py::trace_object<Differ>, nullptr, false, 0,
         &Differ::descriptor};
 const py::Descriptor Differ::descriptor{"difflib.Differ", nullptr, &Differ::gc_type, "difflib",
-        py::type_id("difflib", "Differ"), py::Kind::Class, 0, py::object_offset_of<Differ>};
+        py::type_id("difflib", "Differ"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Differ>};
 
 void expand_tabs_closure_1::trace_fields(py::Tracer& t) const
 {
@@ -7818,7 +7819,7 @@ void HtmlDiff::trace_fields(py::Tracer& t) const
 const py::GcType HtmlDiff::gc_type{sizeof(HtmlDiff), &py::trace_object<HtmlDiff>, nullptr, false, 0,
         &HtmlDiff::descriptor};
 const py::Descriptor HtmlDiff::descriptor{"difflib.HtmlDiff", nullptr, &HtmlDiff::gc_type,
-        "difflib", py::type_id("difflib", "HtmlDiff"), py::Kind::Class, 0,
+        "difflib", py::type_id("difflib", "HtmlDiff"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<HtmlDiff>};
 
 void SequenceMatcher_get_grouped_opcodes::trace_fields(py::Tracer& t) const

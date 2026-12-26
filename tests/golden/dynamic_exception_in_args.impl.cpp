@@ -116,8 +116,8 @@ void L::trace_fields(py::Tracer&) const {}
 
 const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
 const py::Descriptor L::descriptor{"L", &Exception::descriptor, &L::gc_type, "__main__",
-        py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "L"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<L>, 2, py::ancestors<BaseException, Exception>};
 static const bool L_str_registered_ =
         py::register_exception_str(&L::descriptor,
         [](BaseException* e) -> str { return static_cast<L*>(e)->str_(); });

@@ -726,8 +726,8 @@ void Tile::trace_fields(py::Tracer& t) const
 const py::GcType Tile::gc_type{sizeof(Tile), &py::trace_object<Tile>, Square::gc_type.finalize,
         false, 0, &Tile::descriptor};
 const py::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile::gc_type, "__main__",
-        py::type_id("__main__", "Tile"), py::Kind::Class, 0, py::object_offset_of<Tile>, 1,
-        py::ancestors<Square>};
+        py::type_id("__main__", "Tile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tile>, 1, py::ancestors<Square>};
 
 void Row::trace_fields(py::Tracer& t) const
 {
@@ -745,8 +745,8 @@ void Wide::trace_fields(py::Tracer& t) const
 const py::GcType Wide::gc_type{sizeof(Wide), &py::trace_object<Wide>, Row::gc_type.finalize, false,
         0, &Wide::descriptor};
 const py::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc_type, "__main__",
-        py::type_id("__main__", "Wide"), py::Kind::Class, 0, py::object_offset_of<Wide>, 1,
-        py::ancestors<Row>};
+        py::type_id("__main__", "Wide"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Wide>, 1, py::ancestors<Row>};
 
 void Bag::trace_fields(py::Tracer& t) const
 {

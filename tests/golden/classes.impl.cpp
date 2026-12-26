@@ -205,7 +205,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->weight);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -239,7 +242,7 @@ void Derived::trace_fields(py::Tracer& t) const
 const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Derived>, 1, py::ancestors<Base>};
 
 void Cursor::trace_fields(py::Tracer& t) const

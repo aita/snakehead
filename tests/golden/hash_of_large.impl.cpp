@@ -179,13 +179,17 @@ void U::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(U, "U", "__main__");
+const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, nullptr, false, 0, &U::descriptor};
+const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>};
 
 void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->h);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 
 }  // namespace snk::hash_of_large

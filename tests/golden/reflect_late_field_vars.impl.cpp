@@ -112,8 +112,8 @@ void Base::trace_fields(py::Tracer& t) const
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void Child::trace_fields(py::Tracer& t) const
 {
@@ -124,7 +124,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Child>, 1, py::ancestors<Base>, &Child_table_};
+        py::type_id("__main__", "Child"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Child>, 1,
+        py::ancestors<Base>, &Child_table_};
 
 }  // namespace snk::reflect_late_field_vars

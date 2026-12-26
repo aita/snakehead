@@ -1140,8 +1140,9 @@ void ZstdError::trace_fields(py::Tracer&) const {}
 const py::GcType ZstdError::gc_type{sizeof(ZstdError), &py::trace_object<ZstdError>, nullptr, false,
         0, &ZstdError::descriptor};
 const py::Descriptor ZstdError::descriptor{"_zstd.ZstdError", &Exception::descriptor,
-        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class, 0,
-        py::object_offset_of<ZstdError>, 2, py::ancestors<BaseException, Exception>};
+        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void FrameInfo::trace_fields(py::Tracer& t) const
 {
@@ -1153,7 +1154,8 @@ void FrameInfo::trace_fields(py::Tracer& t) const
 const py::GcType FrameInfo::gc_type{sizeof(FrameInfo), &py::trace_object<FrameInfo>, nullptr, false,
         0, &FrameInfo::descriptor};
 const py::Descriptor FrameInfo::descriptor{"_zstd.FrameInfo", nullptr, &FrameInfo::gc_type, "_zstd",
-        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, 0, py::object_offset_of<FrameInfo>};
+        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<FrameInfo>};
 
 void ZstdDict::trace_fields(py::Tracer& t) const
 {
@@ -1166,7 +1168,8 @@ void ZstdDict::trace_fields(py::Tracer& t) const
 const py::GcType ZstdDict::gc_type{sizeof(ZstdDict), &py::trace_object<ZstdDict>, nullptr, false, 0,
         &ZstdDict::descriptor};
 const py::Descriptor ZstdDict::descriptor{"_zstd.ZstdDict", nullptr, &ZstdDict::gc_type, "_zstd",
-        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, 0, py::object_offset_of<ZstdDict>};
+        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<ZstdDict>};
 
 void ZstdCompressor::trace_fields(py::Tracer& t) const
 {
@@ -1179,7 +1182,7 @@ const py::GcType ZstdCompressor::gc_type{sizeof(ZstdCompressor), &py::trace_obje
         nullptr, false, 0, &ZstdCompressor::descriptor};
 const py::Descriptor ZstdCompressor::descriptor{"_zstd.ZstdCompressor", nullptr,
         &ZstdCompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdCompressor"), py::Kind::Class,
-        0, py::object_offset_of<ZstdCompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdCompressor>};
 
 void ZstdDecompressor::trace_fields(py::Tracer& t) const
 {
@@ -1195,6 +1198,6 @@ const py::GcType ZstdDecompressor::gc_type{sizeof(ZstdDecompressor),
         &py::trace_object<ZstdDecompressor>, nullptr, false, 0, &ZstdDecompressor::descriptor};
 const py::Descriptor ZstdDecompressor::descriptor{"_zstd.ZstdDecompressor", nullptr,
         &ZstdDecompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdDecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<ZstdDecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ZstdDecompressor>};
 
 }  // namespace snk::_zstd

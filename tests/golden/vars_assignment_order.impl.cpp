@@ -299,8 +299,8 @@ const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, f
         &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void Child::trace_fields(py::Tracer& t) const
 {
@@ -312,8 +312,9 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Child>, 1, py::ancestors<Base>, &Child_table_};
+        py::type_id("__main__", "Child"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Child>, 1,
+        py::ancestors<Base>, &Child_table_};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -326,8 +327,8 @@ const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr
         &Point::descriptor};
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point>, 0, nullptr,
-        &Point_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Point>, 0, nullptr, &Point_table_};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -338,8 +339,9 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Point::gc_type.finalize,
         false, 0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Lazy>, 1, py::ancestors<Point>, &Lazy_table_};
+        py::type_id("__main__", "Lazy"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Lazy>, 1,
+        py::ancestors<Point>, &Lazy_table_};
 
 void Twice::trace_fields(py::Tracer& t) const
 {
@@ -350,8 +352,9 @@ void Twice::trace_fields(py::Tracer& t) const
 const py::GcType Twice::gc_type{sizeof(Twice), &py::trace_object<Twice>, Point::gc_type.finalize,
         false, 0, &Twice::descriptor};
 const py::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twice::gc_type, "__main__",
-        py::type_id("__main__", "Twice"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Twice>, 1, py::ancestors<Point>, &Twice_table_};
+        py::type_id("__main__", "Twice"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Twice>, 1,
+        py::ancestors<Point>, &Twice_table_};
 
 void Early::trace_fields(py::Tracer& t) const
 {
@@ -363,8 +366,8 @@ const py::GcType Early::gc_type{sizeof(Early), &py::trace_object<Early>, Point::
         false, 0, &Early::descriptor};
 const py::Descriptor Early::descriptor{"Early", &Point::descriptor, &Early::gc_type, "__main__",
         py::type_id("__main__", "Early"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Early>, 1,
-        py::ancestors<Point>, &Early_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Early>, 1, py::ancestors<Point>, &Early_table_};
 
 void Root::trace_fields(py::Tracer& t) const
 {
@@ -375,8 +378,8 @@ const py::GcType Root::gc_type{sizeof(Root), &py::trace_object<Root>, nullptr, f
         &Root::descriptor};
 const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
         py::type_id("__main__", "Root"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Root>, 0, nullptr,
-        &Root_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Root>, 0, nullptr, &Root_table_};
 
 void Mid::trace_fields(py::Tracer& t) const
 {
@@ -388,8 +391,8 @@ const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type
         &Mid::descriptor};
 const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
         py::type_id("__main__", "Mid"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Mid>, 1,
-        py::ancestors<Root>, &Mid_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Mid>, 1, py::ancestors<Root>, &Mid_table_};
 
 void Leaf::trace_fields(py::Tracer& t) const
 {
@@ -400,7 +403,8 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Mid::gc_type.finalize, false,
         0, &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Leaf>, 2, py::ancestors<Root, Mid>, &Leaf_table_};
+        py::type_id("__main__", "Leaf"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Leaf>, 2,
+        py::ancestors<Root, Mid>, &Leaf_table_};
 
 }  // namespace snk::vars_assignment_order

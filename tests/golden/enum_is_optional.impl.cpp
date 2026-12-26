@@ -125,6 +125,7 @@ void Edge::trace_fields(py::Tracer& t) const
 
 const py::GcType Edge::gc_type{sizeof(Edge), nullptr, nullptr, false, 0, &Edge::descriptor};
 const py::Descriptor Edge::descriptor{"Edge", nullptr, &Edge::gc_type, "__main__",
-        py::type_id("__main__", "Edge"), py::Kind::Class, 0, py::object_offset_of<Edge>};
+        py::type_id("__main__", "Edge"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Edge>};
 
 }  // namespace snk::enum_is_optional

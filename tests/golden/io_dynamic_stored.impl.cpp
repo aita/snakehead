@@ -227,6 +227,9 @@ void Out::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Out, "Out", "__main__");
+const py::GcType Out::gc_type{sizeof(Out), &py::trace_object<Out>, nullptr, false, 0,
+        &Out::descriptor};
+const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
+        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
 
 }  // namespace snk::io_dynamic_stored

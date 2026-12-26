@@ -233,8 +233,8 @@ template <class T> void Sorted<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Sorted<T>::gc_type{sizeof(Sorted<T>),
         &py::trace_object<Sorted<T>>, nullptr, false, 0, &Sorted<T>::descriptor};
 template <class T> const py::Descriptor Sorted<T>::descriptor{"Sorted", nullptr,
-        &Sorted<T>::gc_type, "__main__", py::type_id("__main__", "Sorted"), py::Kind::Class, 0,
-        py::object_offset_of<Sorted<T>>};
+        &Sorted<T>::gc_type, "__main__", py::type_id("__main__", "Sorted"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Sorted<T>>};
 
 // L124: class Range[T: Ordered]:
 template <class T>
@@ -284,7 +284,7 @@ template <class T> void Range<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Range<T>::gc_type{sizeof(Range<T>), &py::trace_object<Range<T>>,
         nullptr, false, 0, &Range<T>::descriptor};
 template <class T> const py::Descriptor Range<T>::descriptor{"Range", nullptr, &Range<T>::gc_type,
-        "__main__", py::type_id("__main__", "Range"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Range"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Range<T>>};
 
 // L80: def largest[T: Ordered](xs: list[T]) -> T:

@@ -484,7 +484,12 @@ them"), its operands and result in registers:
   object went three calls deep: Storage, which builds a tree of lists, 3,432M to 3,047M a round, Havlak 6,436M to 6,085M with the next
   point; DeltaBlue the same to 2% either way, by the build. Not a list that typed code has lent, nor an index outside the list, which go
   the way they went;
-- `len()` of a list of `Any`s or of a tuple is read at the place.
+- `len()` of a list of `Any`s or of a tuple is read at the place;
+- `a == b` and `a != b` of two objects whose classes have no `__eq__` are `is`, with no look for the method. The class's descriptor says so
+  (`DescFlags::identity_eq`): neither the class nor one above it has an `__eq__` or an `__ne__`, written or made by `@dataclass`, and the
+  program stores nothing under those names (`Dynamic.is_stored`: `C.__eq__ = f`, a `setattr` with a computed name). Both operands must have
+  the mark: an object of a class with an `__eq__` is asked, from either side. Havlak 6,036M instructions a round to 5,633M. In the C++ the
+  usual class's `SNK_CLASS_TABLES` has the mark, a class below another shows it in its descriptor, and one with an `__eq__` is written out.
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of

@@ -83,7 +83,7 @@ template <class T> void Pair<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Pair<T>::gc_type{sizeof(Pair<T>), &py::trace_object<Pair<T>>,
         nullptr, false, 0, &Pair<T>::descriptor};
 template <class T> const py::Descriptor Pair<T>::descriptor{"Pair", nullptr, &Pair<T>::gc_type,
-        "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Pair<T>>};
 
 // L26: def main() -> None:

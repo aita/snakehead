@@ -189,7 +189,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -205,6 +207,8 @@ void M::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(M, "M", "__main__");
+const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>};
 
 }  // namespace snk::dict_key_own_hash

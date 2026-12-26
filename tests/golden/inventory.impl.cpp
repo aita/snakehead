@@ -221,7 +221,8 @@ const py::GcType StockError::gc_type{sizeof(StockError), &py::trace_object<Stock
         false, 0, &StockError::descriptor};
 const py::Descriptor StockError::descriptor{"inventory.StockError", &Exception::descriptor,
         &StockError::gc_type, "inventory", py::type_id("inventory", "StockError"), py::Kind::Class,
-        0, py::object_offset_of<StockError>, 2, py::ancestors<BaseException, Exception>};
+        py::DescFlags::identity_eq, py::object_offset_of<StockError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void Stock::trace_fields(py::Tracer& t) const
 {
@@ -232,7 +233,8 @@ void Stock::trace_fields(py::Tracer& t) const
 const py::GcType Stock::gc_type{sizeof(Stock), &py::trace_object<Stock>, nullptr, false, 0,
         &Stock::descriptor};
 const py::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock::gc_type, "inventory",
-        py::type_id("inventory", "Stock"), py::Kind::Class, 0, py::object_offset_of<Stock>};
+        py::type_id("inventory", "Stock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stock>};
 
 void counts::trace_fields(py::Tracer& t) const
 {

@@ -200,7 +200,10 @@ void Movie::trace_fields(py::Tracer& t) const
     py::trace(t, this->year);
 }
 
-SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
+        &Movie::descriptor};
+const py::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
+        py::type_id("__main__", "Movie"), py::Kind::Class, 0, py::object_offset_of<Movie>};
 
 void Options::trace_fields(py::Tracer& t) const
 {
@@ -209,7 +212,10 @@ void Options::trace_fields(py::Tracer& t) const
     py::trace(t, this->level);
 }
 
-SNK_CLASS_TABLES(Options, "Options", "__main__");
+const py::GcType Options::gc_type{sizeof(Options), &py::trace_object<Options>, nullptr, false, 0,
+        &Options::descriptor};
+const py::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
+        py::type_id("__main__", "Options"), py::Kind::Class, 0, py::object_offset_of<Options>};
 
 void Shelf::trace_fields(py::Tracer& t) const
 {
@@ -217,6 +223,9 @@ void Shelf::trace_fields(py::Tracer& t) const
     py::trace(t, this->movies);
 }
 
-SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
+const py::GcType Shelf::gc_type{sizeof(Shelf), &py::trace_object<Shelf>, nullptr, false, 0,
+        &Shelf::descriptor};
+const py::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
+        py::type_id("__main__", "Shelf"), py::Kind::Class, 0, py::object_offset_of<Shelf>};
 
 }  // namespace snk::typed_dicts

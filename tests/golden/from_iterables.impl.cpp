@@ -520,7 +520,8 @@ void Color::trace_fields(py::Tracer&) const {}
 
 const py::GcType Color::gc_type{sizeof(Color), nullptr, nullptr, false, 0, &Color::descriptor};
 const py::Descriptor Color::descriptor{"Color", nullptr, &Color::gc_type, "__main__",
-        py::type_id("__main__", "Color"), py::Kind::Class, 0, py::object_offset_of<Color>};
+        py::type_id("__main__", "Color"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Color>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

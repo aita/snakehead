@@ -262,7 +262,8 @@ void A::trace_fields(py::Tracer&) const {}
 
 const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void Other::trace_fields(py::Tracer& t) const
 {
@@ -272,7 +273,7 @@ void Other::trace_fields(py::Tracer& t) const
 const py::GcType Other::gc_type{sizeof(Other), nullptr, A::gc_type.finalize, false, 0,
         &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", &A::descriptor, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>, 1, py::ancestors<A>};
 
 }  // namespace snk::isinstance_generic

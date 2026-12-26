@@ -359,7 +359,10 @@ void Movie::trace_fields(py::Tracer& t) const
     py::trace(t, this->year);
 }
 
-SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
+        &Movie::descriptor};
+const py::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
+        py::type_id("__main__", "Movie"), py::Kind::Class, 0, py::object_offset_of<Movie>};
 
 void Partial::trace_fields(py::Tracer& t) const
 {
@@ -367,7 +370,10 @@ void Partial::trace_fields(py::Tracer& t) const
     py::trace(t, this->size);
 }
 
-SNK_CLASS_TABLES(Partial, "Partial", "__main__");
+const py::GcType Partial::gc_type{sizeof(Partial), &py::trace_object<Partial>, nullptr, false, 0,
+        &Partial::descriptor};
+const py::Descriptor Partial::descriptor{"Partial", nullptr, &Partial::gc_type, "__main__",
+        py::type_id("__main__", "Partial"), py::Kind::Class, 0, py::object_offset_of<Partial>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -375,7 +381,10 @@ void Base::trace_fields(py::Tracer& t) const
     py::trace(t, this->tag);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
 void More::trace_fields(py::Tracer& t) const
 {
@@ -385,7 +394,10 @@ void More::trace_fields(py::Tracer& t) const
     py::trace(t, this->at);
 }
 
-SNK_CLASS_TABLES(More, "More", "__main__");
+const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, nullptr, false, 0,
+        &More::descriptor};
+const py::Descriptor More::descriptor{"More", nullptr, &More::gc_type, "__main__",
+        py::type_id("__main__", "More"), py::Kind::Class, 0, py::object_offset_of<More>};
 
 void Most::trace_fields(py::Tracer& t) const
 {
@@ -396,7 +408,10 @@ void Most::trace_fields(py::Tracer& t) const
     py::trace(t, this->last);
 }
 
-SNK_CLASS_TABLES(Most, "Most", "__main__");
+const py::GcType Most::gc_type{sizeof(Most), &py::trace_object<Most>, nullptr, false, 0,
+        &Most::descriptor};
+const py::Descriptor Most::descriptor{"Most", nullptr, &Most::gc_type, "__main__",
+        py::type_id("__main__", "Most"), py::Kind::Class, 0, py::object_offset_of<Most>};
 
 void Both::trace_fields(py::Tracer& t) const
 {
@@ -407,7 +422,10 @@ void Both::trace_fields(py::Tracer& t) const
     py::trace(t, this->rate);
 }
 
-SNK_CLASS_TABLES(Both, "Both", "__main__");
+const py::GcType Both::gc_type{sizeof(Both), &py::trace_object<Both>, nullptr, false, 0,
+        &Both::descriptor};
+const py::Descriptor Both::descriptor{"Both", nullptr, &Both::gc_type, "__main__",
+        py::type_id("__main__", "Both"), py::Kind::Class, 0, py::object_offset_of<Both>};
 
 void Scale::trace_fields(py::Tracer& t) const
 {
@@ -416,6 +434,7 @@ void Scale::trace_fields(py::Tracer& t) const
 
 const py::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0, &Scale::descriptor};
 const py::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
-        py::type_id("__main__", "Scale"), py::Kind::Class, 0, py::object_offset_of<Scale>};
+        py::type_id("__main__", "Scale"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Scale>};
 
 }  // namespace snk::typing_forms

@@ -1855,7 +1855,8 @@ void Parser_::trace_fields(py::Tracer& t) const
 const py::GcType Parser_::gc_type{sizeof(Parser_), &py::trace_object<Parser_>, nullptr, false, 0,
         &Parser_::descriptor};
 const py::Descriptor Parser_::descriptor{"csv._Parser", nullptr, &Parser_::gc_type, "csv",
-        py::type_id("csv", "_Parser"), py::Kind::Class, 0, py::object_offset_of<Parser_>};
+        py::type_id("csv", "_Parser"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Parser_>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
@@ -1868,7 +1869,8 @@ void Reader::trace_fields(py::Tracer& t) const
 const py::GcType Reader::gc_type{sizeof(Reader), &py::trace_object<Reader>, nullptr, false, 0,
         &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"csv.Reader", nullptr, &Reader::gc_type, "csv",
-        py::type_id("csv", "Reader"), py::Kind::Class, 0, py::object_offset_of<Reader>};
+        py::type_id("csv", "Reader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reader>};
 
 void DictReader::trace_fields(py::Tracer& t) const
 {
@@ -1881,7 +1883,8 @@ void DictReader::trace_fields(py::Tracer& t) const
 const py::GcType DictReader::gc_type{sizeof(DictReader), &py::trace_object<DictReader>, nullptr,
         false, 0, &DictReader::descriptor};
 const py::Descriptor DictReader::descriptor{"csv.DictReader", nullptr, &DictReader::gc_type, "csv",
-        py::type_id("csv", "DictReader"), py::Kind::Class, 0, py::object_offset_of<DictReader>};
+        py::type_id("csv", "DictReader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictReader>};
 
 void DictWriter::trace_fields(py::Tracer& t) const
 {
@@ -1895,7 +1898,8 @@ void DictWriter::trace_fields(py::Tracer& t) const
 const py::GcType DictWriter::gc_type{sizeof(DictWriter), &py::trace_object<DictWriter>, nullptr,
         false, 0, &DictWriter::descriptor};
 const py::Descriptor DictWriter::descriptor{"csv.DictWriter", nullptr, &DictWriter::gc_type, "csv",
-        py::type_id("csv", "DictWriter"), py::Kind::Class, 0, py::object_offset_of<DictWriter>};
+        py::type_id("csv", "DictWriter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictWriter>};
 
 void Sniffer::trace_fields(py::Tracer& t) const
 {
@@ -1905,7 +1909,8 @@ void Sniffer::trace_fields(py::Tracer& t) const
 const py::GcType Sniffer::gc_type{sizeof(Sniffer), &py::trace_object<Sniffer>, nullptr, false, 0,
         &Sniffer::descriptor};
 const py::Descriptor Sniffer::descriptor{"csv.Sniffer", nullptr, &Sniffer::gc_type, "csv",
-        py::type_id("csv", "Sniffer"), py::Kind::Class, 0, py::object_offset_of<Sniffer>};
+        py::type_id("csv", "Sniffer"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sniffer>};
 
 void Reader_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {

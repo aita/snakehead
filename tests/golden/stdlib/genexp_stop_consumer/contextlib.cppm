@@ -194,7 +194,7 @@ template <class T> const py::GcType GeneratorContextManager_<T>::gc_type{
         nullptr, false, 0, &GeneratorContextManager_<T>::descriptor};
 template <class T> const py::Descriptor GeneratorContextManager_<T>::descriptor{
         "contextlib._GeneratorContextManager", nullptr, &GeneratorContextManager_<T>::gc_type,
-        "contextlib", py::type_id("contextlib", "_GeneratorContextManager"), py::Kind::Class, 0,
-        py::object_offset_of<GeneratorContextManager_<T>>};
+        "contextlib", py::type_id("contextlib", "_GeneratorContextManager"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GeneratorContextManager_<T>>};
 
 }  // namespace snk::contextlib

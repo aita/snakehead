@@ -291,7 +291,7 @@ void Shares::trace_fields(py::Tracer& t) const
 const py::GcType Shares::gc_type{sizeof(Shares), &py::trace_object<Shares>,
         Registry::gc_type.finalize, false, 0, &Shares::descriptor};
 const py::Descriptor Shares::descriptor{"Shares", &Registry::descriptor, &Shares::gc_type,
-        "__main__", py::type_id("__main__", "Shares"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shares"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shares>, 1, py::ancestors<Registry>};
 
 void Own::trace_fields(py::Tracer& t) const
@@ -302,7 +302,7 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Registry::gc_type.finalize,
         false, 0, &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Registry::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 1,
-        py::ancestors<Registry>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<Registry>};
 
 }  // namespace snk::class_method_attributes

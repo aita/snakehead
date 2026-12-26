@@ -653,8 +653,8 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Node::gc_type.finalize, false,
         0, &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaf>, 1, py::ancestors<Node>};
 
 void Same::trace_fields(py::Tracer& t) const
 {
@@ -686,8 +686,8 @@ void Hashed::trace_fields(py::Tracer& t) const
 const py::GcType Hashed::gc_type{sizeof(Hashed), &py::trace_object<Hashed>, Node::gc_type.finalize,
         false, 0, &Hashed::descriptor};
 const py::Descriptor Hashed::descriptor{"Hashed", &Node::descriptor, &Hashed::gc_type, "__main__",
-        py::type_id("__main__", "Hashed"), py::Kind::Class, 0, py::object_offset_of<Hashed>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Hashed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Hashed>, 1, py::ancestors<Node>};
 
 void Pair::trace_fields(py::Tracer& t) const
 {
@@ -718,7 +718,10 @@ void Frozen::trace_fields(py::Tracer& t) const
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(Frozen, "Frozen", "__main__");
+const py::GcType Frozen::gc_type{sizeof(Frozen), &py::trace_object<Frozen>, nullptr, false, 0,
+        &Frozen::descriptor};
+const py::Descriptor Frozen::descriptor{"Frozen", nullptr, &Frozen::gc_type, "__main__",
+        py::type_id("__main__", "Frozen"), py::Kind::Class, 0, py::object_offset_of<Frozen>};
 
 void Data::trace_fields(py::Tracer& t) const
 {
@@ -726,7 +729,10 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+const py::GcType Data::gc_type{sizeof(Data), &py::trace_object<Data>, nullptr, false, 0,
+        &Data::descriptor};
+const py::Descriptor Data::descriptor{"Data", nullptr, &Data::gc_type, "__main__",
+        py::type_id("__main__", "Data"), py::Kind::Class, 0, py::object_offset_of<Data>};
 
 void Color::trace_fields(py::Tracer& t) const
 {
@@ -736,7 +742,7 @@ void Color::trace_fields(py::Tracer& t) const
 const py::GcType Color::gc_type{sizeof(Color), &py::trace_object<Color>,
         ::snk::_enum::Enum::gc_type.finalize, false, 0, &Color::descriptor};
 const py::Descriptor Color::descriptor{"Color", &::snk::_enum::Enum::descriptor, &Color::gc_type,
-        "__main__", py::type_id("__main__", "Color"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Color"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Color>, 1, py::ancestors<::snk::_enum::Enum>};
 
 }  // namespace snk::dyn_identity_keys

@@ -272,8 +272,8 @@ void Q::trace_fields(py::Tracer& t) const
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
         &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<P>};
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>, 1, py::ancestors<P>};
 
 void Free::trace_fields(py::Tracer& t) const
 {
@@ -284,8 +284,8 @@ void Free::trace_fields(py::Tracer& t) const
 const py::GcType Free::gc_type{sizeof(Free), &py::trace_object<Free>, P::gc_type.finalize, false, 0,
         &Free::descriptor};
 const py::Descriptor Free::descriptor{"Free", &P::descriptor, &Free::gc_type, "__main__",
-        py::type_id("__main__", "Free"), py::Kind::Class, 0, py::object_offset_of<Free>, 1,
-        py::ancestors<P>};
+        py::type_id("__main__", "Free"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Free>, 1, py::ancestors<P>};
 
 void One::trace_fields(py::Tracer& t) const
 {
@@ -298,7 +298,8 @@ void Empty::trace_fields(py::Tracer&) const {}
 
 const py::GcType Empty::gc_type{sizeof(Empty), nullptr, nullptr, false, 0, &Empty::descriptor};
 const py::Descriptor Empty::descriptor{"Empty", nullptr, &Empty::gc_type, "__main__",
-        py::type_id("__main__", "Empty"), py::Kind::Class, 0, py::object_offset_of<Empty>};
+        py::type_id("__main__", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
@@ -308,7 +309,7 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
         &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor, &Shape::gc_type,
-        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shape>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Square::trace_fields(py::Tracer& t) const
@@ -320,8 +321,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 2,
-        py::ancestors<::snk::abc::ABC, Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -329,7 +330,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void Err::trace_fields(py::Tracer& t) const
 {
@@ -340,7 +343,7 @@ void Err::trace_fields(py::Tracer& t) const
 const py::GcType Err::gc_type{sizeof(Err), &py::trace_object<Err>, nullptr, false, 0,
         &Err::descriptor};
 const py::Descriptor Err::descriptor{"Err", &Exception::descriptor, &Err::gc_type, "__main__",
-        py::type_id("__main__", "Err"), py::Kind::Class, 0, py::object_offset_of<Err>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Err"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Err>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::class_slots

@@ -747,8 +747,8 @@ void Bird::trace_fields(py::Tracer& t) const
 const py::GcType Bird::gc_type{sizeof(Bird), &py::trace_object<Bird>, Animal::gc_type.finalize,
         false, 0, &Bird::descriptor};
 const py::Descriptor Bird::descriptor{"Bird", &Animal::descriptor, &Bird::gc_type, "__main__",
-        py::type_id("__main__", "Bird"), py::Kind::Class, 0, py::object_offset_of<Bird>, 1,
-        py::ancestors<Animal>};
+        py::type_id("__main__", "Bird"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bird>, 1, py::ancestors<Animal>};
 
 void Tag::trace_fields(py::Tracer& t) const
 {
@@ -767,8 +767,8 @@ void Text::trace_fields(py::Tracer& t) const
 const py::GcType Text::gc_type{sizeof(Text), &py::trace_object<Text>, Tag::gc_type.finalize, false,
         0, &Text::descriptor};
 const py::Descriptor Text::descriptor{"Text", &Tag::descriptor, &Text::gc_type, "__main__",
-        py::type_id("__main__", "Text"), py::Kind::Class, 0, py::object_offset_of<Text>, 1,
-        py::ancestors<Tag>};
+        py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text>, 1, py::ancestors<Tag>};
 
 void Number::trace_fields(py::Tracer& t) const
 {
@@ -778,8 +778,8 @@ void Number::trace_fields(py::Tracer& t) const
 const py::GcType Number::gc_type{sizeof(Number), &py::trace_object<Number>, Tag::gc_type.finalize,
         false, 0, &Number::descriptor};
 const py::Descriptor Number::descriptor{"Number", &Tag::descriptor, &Number::gc_type, "__main__",
-        py::type_id("__main__", "Number"), py::Kind::Class, 0, py::object_offset_of<Number>, 1,
-        py::ancestors<Tag>};
+        py::type_id("__main__", "Number"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Number>, 1, py::ancestors<Tag>};
 
 void Listed::trace_fields(py::Tracer& t) const
 {
@@ -789,15 +789,15 @@ void Listed::trace_fields(py::Tracer& t) const
 const py::GcType Listed::gc_type{sizeof(Listed), &py::trace_object<Listed>, Tag::gc_type.finalize,
         false, 0, &Listed::descriptor};
 const py::Descriptor Listed::descriptor{"Listed", &Tag::descriptor, &Listed::gc_type, "__main__",
-        py::type_id("__main__", "Listed"), py::Kind::Class, 0, py::object_offset_of<Listed>, 1,
-        py::ancestors<Tag>};
+        py::type_id("__main__", "Listed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Listed>, 1, py::ancestors<Tag>};
 
 void Problem::trace_fields(py::Tracer&) const {}
 
 const py::GcType Problem::gc_type{sizeof(Problem), &py::trace_object<Problem>, nullptr, false, 0,
         &Problem::descriptor};
 const py::Descriptor Problem::descriptor{"Problem", &Exception::descriptor, &Problem::gc_type,
-        "__main__", py::type_id("__main__", "Problem"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Problem"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Problem>, 2, py::ancestors<BaseException, Exception>};
 
 void Named::trace_fields(py::Tracer& t) const
@@ -808,7 +808,7 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Problem::gc_type.finalize,
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Problem::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 3,
-        py::ancestors<BaseException, Exception, Problem>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>, 3, py::ancestors<BaseException, Exception, Problem>};
 
 }  // namespace snk::class_make_types

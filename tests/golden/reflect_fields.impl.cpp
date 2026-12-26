@@ -487,8 +487,8 @@ const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr
         &Point::descriptor};
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point>, 0, nullptr,
-        &Point_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Point>, 0, nullptr, &Point_table_};
 
 void Point3::trace_fields(py::Tracer& t) const
 {
@@ -501,8 +501,8 @@ const py::GcType Point3::gc_type{sizeof(Point3), &py::trace_object<Point3>, Poin
         false, 0, &Point3::descriptor};
 const py::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Point3::gc_type, "__main__",
         py::type_id("__main__", "Point3"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point3>, 1,
-        py::ancestors<Point>, &Point3_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Point3>, 1, py::ancestors<Point>, &Point3_table_};
 
 void Secret::trace_fields(py::Tracer& t) const
 {
@@ -514,7 +514,7 @@ const py::GcType Secret::gc_type{sizeof(Secret), &py::trace_object<Secret>, null
         &Secret::descriptor};
 const py::Descriptor Secret::descriptor{"Secret", nullptr, &Secret::gc_type, "__main__",
         py::type_id("__main__", "Secret"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Secret>, 0, nullptr,
-        &Secret_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Secret>, 0, nullptr, &Secret_table_};
 
 }  // namespace snk::reflect_fields

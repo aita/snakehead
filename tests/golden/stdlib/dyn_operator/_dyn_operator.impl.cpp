@@ -671,8 +671,8 @@ void itemgetter::trace_fields(py::Tracer& t) const
 const py::GcType itemgetter::gc_type{sizeof(itemgetter), &py::trace_object<itemgetter>, nullptr,
         false, 0, &itemgetter::descriptor};
 const py::Descriptor itemgetter::descriptor{"operator.itemgetter", nullptr, &itemgetter::gc_type,
-        "operator", py::type_id("operator", "itemgetter"), py::Kind::Class, 0,
-        py::object_offset_of<itemgetter>};
+        "operator", py::type_id("operator", "itemgetter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<itemgetter>};
 
 void attrgetter::trace_fields(py::Tracer& t) const
 {
@@ -683,8 +683,8 @@ void attrgetter::trace_fields(py::Tracer& t) const
 const py::GcType attrgetter::gc_type{sizeof(attrgetter), &py::trace_object<attrgetter>, nullptr,
         false, 0, &attrgetter::descriptor};
 const py::Descriptor attrgetter::descriptor{"operator.attrgetter", nullptr, &attrgetter::gc_type,
-        "operator", py::type_id("operator", "attrgetter"), py::Kind::Class, 0,
-        py::object_offset_of<attrgetter>};
+        "operator", py::type_id("operator", "attrgetter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<attrgetter>};
 
 void methodcaller::trace_fields(py::Tracer& t) const
 {
@@ -698,6 +698,6 @@ const py::GcType methodcaller::gc_type{sizeof(methodcaller), &py::trace_object<m
         nullptr, false, 0, &methodcaller::descriptor};
 const py::Descriptor methodcaller::descriptor{"operator.methodcaller", nullptr,
         &methodcaller::gc_type, "operator", py::type_id("operator", "methodcaller"),
-        py::Kind::Class, 0, py::object_offset_of<methodcaller>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<methodcaller>};
 
 }  // namespace snk::_dyn_operator

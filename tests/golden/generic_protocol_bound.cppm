@@ -151,8 +151,8 @@ template <class T> void closing<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType closing<T>::gc_type{sizeof(closing<T>),
         &py::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
 template <class T> const py::Descriptor closing<T>::descriptor{"closing", nullptr,
-        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class, 0,
-        py::object_offset_of<closing<T>>};
+        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<closing<T>>};
 
 // L23: def keep[T: _SupportsClose](x: T) -> T:
 template <class T> T keep(T x)

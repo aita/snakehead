@@ -204,7 +204,7 @@ void Q::trace_fields(py::Tracer& t) const
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
         &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<P>};
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>, 1, py::ancestors<P>};
 
 }  // namespace snk::dynamic_properties

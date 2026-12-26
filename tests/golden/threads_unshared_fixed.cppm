@@ -78,7 +78,7 @@ template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
         nullptr, false, 0, &Base<T>::descriptor};
 template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
 // L22: class Sub[U](Base[int]):
@@ -112,8 +112,8 @@ template <class U> void Sub<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Sub<U>::gc_type{sizeof(Sub<U>), &py::trace_object<Sub<U>>,
         Base<Int>::gc_type.finalize, false, 0, &Sub<U>::descriptor};
 template <class U> const py::Descriptor Sub<U>::descriptor{"Sub", &Base<Int>::descriptor,
-        &Sub<U>::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class, 0,
-        py::object_offset_of<Sub<U>>, 1, py::ancestors<Base<Int>>};
+        &Sub<U>::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Sub<U>>, 1, py::ancestors<Base<Int>>};
 
 // L28: def go(b: Base[int]) -> None:
 SNK_SMALL void go(Base<Int>* b);

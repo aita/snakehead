@@ -1047,7 +1047,8 @@ void Limits::trace_fields(py::Tracer&) const {}
 
 const py::GcType Limits::gc_type{sizeof(Limits), nullptr, nullptr, false, 0, &Limits::descriptor};
 const py::Descriptor Limits::descriptor{"Limits", nullptr, &Limits::gc_type, "__main__",
-        py::type_id("__main__", "Limits"), py::Kind::Class, 0, py::object_offset_of<Limits>};
+        py::type_id("__main__", "Limits"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Limits>};
 
 void counted::trace_fields(py::Tracer& t) const
 {

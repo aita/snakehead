@@ -107,7 +107,7 @@ template <class K,
 template <class K,
         class V> const py::Descriptor chainmap_keys<K, V>::descriptor{"collections.chainmap_keys",
         nullptr, &chainmap_keys<K, V>::gc_type, "collections",
-        py::type_id("collections", "chainmap_keys"), py::Kind::Class, 0,
+        py::type_id("collections", "chainmap_keys"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<chainmap_keys<K, V>>};
 
 // L1049: class chainmap_values[K, V]:
@@ -152,7 +152,7 @@ template <class K,
 template <class K,
         class V> const py::Descriptor chainmap_values<K, V>::descriptor{
         "collections.chainmap_values", nullptr, &chainmap_values<K, V>::gc_type, "collections",
-        py::type_id("collections", "chainmap_values"), py::Kind::Class, 0,
+        py::type_id("collections", "chainmap_values"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<chainmap_values<K, V>>};
 
 // L1073: class chainmap_items[K, V]:
@@ -197,7 +197,7 @@ template <class K,
 template <class K,
         class V> const py::Descriptor chainmap_items<K, V>::descriptor{"collections.chainmap_items",
         nullptr, &chainmap_items<K, V>::gc_type, "collections",
-        py::type_id("collections", "chainmap_items"), py::Kind::Class, 0,
+        py::type_id("collections", "chainmap_items"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<chainmap_items<K, V>>};
 
 // L1098: class ChainMap[K, V]:

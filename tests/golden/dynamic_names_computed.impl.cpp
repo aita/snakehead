@@ -108,6 +108,9 @@ void Board::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Board, "Board", "__main__");
+const py::GcType Board::gc_type{sizeof(Board), &py::trace_object<Board>, nullptr, false, 0,
+        &Board::descriptor};
+const py::Descriptor Board::descriptor{"Board", nullptr, &Board::gc_type, "__main__",
+        py::type_id("__main__", "Board"), py::Kind::Class, 0, py::object_offset_of<Board>};
 
 }  // namespace snk::dynamic_names_computed

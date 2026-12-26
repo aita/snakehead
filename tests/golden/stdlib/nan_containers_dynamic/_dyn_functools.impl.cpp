@@ -459,8 +459,8 @@ void CacheInfo::trace_fields(py::Tracer& t) const
 const py::GcType CacheInfo::gc_type{sizeof(CacheInfo), &py::trace_object<CacheInfo>, nullptr, false,
         0, &CacheInfo::descriptor};
 const py::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr, &CacheInfo::gc_type,
-        "functools", py::type_id("functools", "CacheInfo"), py::Kind::Class, 0,
-        py::object_offset_of<CacheInfo>};
+        "functools", py::type_id("functools", "CacheInfo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<CacheInfo>};
 
 void _lru_cache_wrapper::trace_fields(py::Tracer& t) const
 {
@@ -478,7 +478,7 @@ const py::GcType _lru_cache_wrapper::gc_type{sizeof(_lru_cache_wrapper),
         &py::trace_object<_lru_cache_wrapper>, nullptr, false, 0, &_lru_cache_wrapper::descriptor};
 const py::Descriptor _lru_cache_wrapper::descriptor{"functools._lru_cache_wrapper", nullptr,
         &_lru_cache_wrapper::gc_type, "functools", py::type_id("functools", "_lru_cache_wrapper"),
-        py::Kind::Class, 0, py::object_offset_of<_lru_cache_wrapper>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<_lru_cache_wrapper>};
 
 void decorating_function_closure_0::trace_fields(py::Tracer& t) const
 {

@@ -287,7 +287,7 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>,
         ::snk::abc::ABC::gc_type.finalize, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor, &Shape::gc_type,
-        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shape>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Square::trace_fields(py::Tracer& t) const
@@ -299,8 +299,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 2,
-        py::ancestors<::snk::abc::ABC, Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -311,8 +311,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
         false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 2,
-        py::ancestors<::snk::abc::ABC, Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
 void Dot::trace_fields(py::Tracer& t) const
 {
@@ -322,8 +322,8 @@ void Dot::trace_fields(py::Tracer& t) const
 const py::GcType Dot::gc_type{sizeof(Dot), &py::trace_object<Dot>, Circle::gc_type.finalize, false,
         0, &Dot::descriptor};
 const py::Descriptor Dot::descriptor{"Dot", &Circle::descriptor, &Dot::gc_type, "__main__",
-        py::type_id("__main__", "Dot"), py::Kind::Class, 0, py::object_offset_of<Dot>, 3,
-        py::ancestors<::snk::abc::ABC, Shape, Circle>};
+        py::type_id("__main__", "Dot"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dot>, 3, py::ancestors<::snk::abc::ABC, Shape, Circle>};
 
 void Other::trace_fields(py::Tracer& t) const
 {

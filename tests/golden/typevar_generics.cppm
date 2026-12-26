@@ -122,7 +122,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L55: class Pair(Generic[K, T]):
@@ -155,8 +155,8 @@ template <class K, class T> void Pair<K, T>::trace_fields(py::Tracer& t) const
 template <class K, class T> const py::GcType Pair<K, T>::gc_type{sizeof(Pair<K, T>),
         &py::trace_object<Pair<K, T>>, nullptr, false, 0, &Pair<K, T>::descriptor};
 template <class K, class T> const py::Descriptor Pair<K, T>::descriptor{"Pair", nullptr,
-        &Pair<K, T>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
-        py::object_offset_of<Pair<K, T>>};
+        &Pair<K, T>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pair<K, T>>};
 
 // L61: class Named(Box[T]):
 template <class T>
@@ -184,8 +184,8 @@ template <class T> void Named<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Named<T>::gc_type{sizeof(Named<T>), &py::trace_object<Named<T>>,
         Box<T>::gc_type.finalize, false, 0, &Named<T>::descriptor};
 template <class T> const py::Descriptor Named<T>::descriptor{"Named", &Box<T>::descriptor,
-        &Named<T>::gc_type, "__main__", py::type_id("__main__", "Named"), py::Kind::Class, 0,
-        py::object_offset_of<Named<T>>, 1, py::ancestors<Box<T>>};
+        &Named<T>::gc_type, "__main__", py::type_id("__main__", "Named"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Named<T>>, 1, py::ancestors<Box<T>>};
 
 // L23: def first(xs: list[T]) -> T:
 template <class T> T first(list<T> xs)

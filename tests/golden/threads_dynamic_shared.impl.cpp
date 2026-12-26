@@ -752,6 +752,9 @@ void Thing::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Thing, "Thing", "__main__");
+const py::GcType Thing::gc_type{sizeof(Thing), &py::trace_object<Thing>, nullptr, false, 0,
+        &Thing::descriptor};
+const py::Descriptor Thing::descriptor{"Thing", nullptr, &Thing::gc_type, "__main__",
+        py::type_id("__main__", "Thing"), py::Kind::Class, 0, py::object_offset_of<Thing>};
 
 }  // namespace snk::threads_dynamic_shared

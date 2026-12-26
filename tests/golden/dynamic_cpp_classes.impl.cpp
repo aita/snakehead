@@ -780,7 +780,10 @@ void Money::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Money, "Money", "__main__");
+const py::GcType Money::gc_type{sizeof(Money), &py::trace_object<Money>, nullptr, false, 0,
+        &Money::descriptor};
+const py::Descriptor Money::descriptor{"Money", nullptr, &Money::gc_type, "__main__",
+        py::type_id("__main__", "Money"), py::Kind::Class, 0, py::object_offset_of<Money>};
 
 void Bag::trace_fields(py::Tracer& t) const
 {
@@ -813,7 +816,7 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 }  // namespace snk::dynamic_cpp_classes

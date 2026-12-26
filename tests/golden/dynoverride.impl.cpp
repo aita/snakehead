@@ -753,8 +753,8 @@ void A::trace_fields(py::Tracer& t) const
 const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, ::snk::bases::Base::gc_type.finalize,
         false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", &::snk::bases::Base::descriptor, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
-        py::ancestors<::snk::bases::Base>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>, 1, py::ancestors<::snk::bases::Base>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -764,8 +764,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 2,
-        py::ancestors<::snk::bases::Base, A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 2, py::ancestors<::snk::bases::Base, A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -776,8 +776,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, ::snk::bases::Base::gc_type.finalize,
         false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &::snk::bases::Base::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
-        py::ancestors<::snk::bases::Base>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 1, py::ancestors<::snk::bases::Base>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -801,7 +801,7 @@ void X::trace_fields(py::Tracer& t) const
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, ::snk::bases::T::gc_type.finalize,
         false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &::snk::bases::T::descriptor, &X::gc_type, "__main__",
-        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 1,
-        py::ancestors<::snk::bases::T>};
+        py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<X>, 1, py::ancestors<::snk::bases::T>};
 
 }  // namespace snk::dynoverride

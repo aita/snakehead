@@ -336,7 +336,10 @@ void Movie::trace_fields(py::Tracer& t) const
     py::trace(t, this->year);
 }
 
-SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
+        &Movie::descriptor};
+const py::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
+        py::type_id("__main__", "Movie"), py::Kind::Class, 0, py::object_offset_of<Movie>};
 
 void Options::trace_fields(py::Tracer& t) const
 {
@@ -344,6 +347,9 @@ void Options::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Options, "Options", "__main__");
+const py::GcType Options::gc_type{sizeof(Options), &py::trace_object<Options>, nullptr, false, 0,
+        &Options::descriptor};
+const py::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
+        py::type_id("__main__", "Options"), py::Kind::Class, 0, py::object_offset_of<Options>};
 
 }  // namespace snk::features_structural

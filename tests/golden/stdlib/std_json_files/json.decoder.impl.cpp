@@ -1547,7 +1547,7 @@ const py::GcType JSONDecodeError::gc_type{sizeof(JSONDecodeError),
         &py::trace_object<JSONDecodeError>, nullptr, false, 0, &JSONDecodeError::descriptor};
 const py::Descriptor JSONDecodeError::descriptor{"json.decoder.JSONDecodeError",
         &ValueError::descriptor, &JSONDecodeError::gc_type, "json.decoder",
-        py::type_id("json.decoder", "JSONDecodeError"), py::Kind::Class, 0,
+        py::type_id("json.decoder", "JSONDecodeError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<JSONDecodeError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 
@@ -1568,6 +1568,6 @@ const py::GcType JSONDecoder::gc_type{sizeof(JSONDecoder), &py::trace_object<JSO
         false, 0, &JSONDecoder::descriptor};
 const py::Descriptor JSONDecoder::descriptor{"json.decoder.JSONDecoder", nullptr,
         &JSONDecoder::gc_type, "json.decoder", py::type_id("json.decoder", "JSONDecoder"),
-        py::Kind::Class, 0, py::object_offset_of<JSONDecoder>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<JSONDecoder>};
 
 }  // namespace snk::json::decoder

@@ -343,8 +343,8 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, V::gc_type.finalize, false, 0,
         &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &V::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<V>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<V>};
 
 void Bad::trace_fields(py::Tracer& t) const
 {
@@ -354,8 +354,8 @@ void Bad::trace_fields(py::Tracer& t) const
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, V::gc_type.finalize, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &V::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 1,
-        py::ancestors<V>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 1, py::ancestors<V>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -363,6 +363,8 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 }  // namespace snk::ordered_sorting

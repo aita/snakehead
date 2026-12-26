@@ -304,7 +304,10 @@ void Order::trace_fields(py::Tracer& t) const
     py::trace(t, this->mode);
 }
 
-SNK_CLASS_TABLES(Order, "Order", "__main__");
+const py::GcType Order::gc_type{sizeof(Order), &py::trace_object<Order>, nullptr, false, 0,
+        &Order::descriptor};
+const py::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
+        py::type_id("__main__", "Order"), py::Kind::Class, 0, py::object_offset_of<Order>};
 
 void Tile::trace_fields(py::Tracer& t) const
 {

@@ -139,7 +139,7 @@ void Own::trace_fields(py::Tracer&) const {}
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::dynamic_exception_notes

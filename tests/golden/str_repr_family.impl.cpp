@@ -540,14 +540,15 @@ void Three::trace_fields(py::Tracer& t) const
 const py::GcType Three::gc_type{sizeof(Three), &py::trace_object<Three>, Shown::gc_type.finalize,
         false, 0, &Three::descriptor};
 const py::Descriptor Three::descriptor{"Three", &Shown::descriptor, &Three::gc_type, "__main__",
-        py::type_id("__main__", "Three"), py::Kind::Class, 0, py::object_offset_of<Three>, 1,
-        py::ancestors<Shown>};
+        py::type_id("__main__", "Three"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Three>, 1, py::ancestors<Shown>};
 
 void Named::trace_fields(py::Tracer&) const {}
 
 const py::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>};
 
 void Tagged::trace_fields(py::Tracer& t) const
 {
@@ -557,8 +558,8 @@ void Tagged::trace_fields(py::Tracer& t) const
 const py::GcType Tagged::gc_type{sizeof(Tagged), nullptr, Named::gc_type.finalize, false, 0,
         &Tagged::descriptor};
 const py::Descriptor Tagged::descriptor{"Tagged", &Named::descriptor, &Tagged::gc_type, "__main__",
-        py::type_id("__main__", "Tagged"), py::Kind::Class, 0, py::object_offset_of<Tagged>, 1,
-        py::ancestors<Named>};
+        py::type_id("__main__", "Tagged"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tagged>, 1, py::ancestors<Named>};
 
 void Labelled::trace_fields(py::Tracer& t) const
 {
@@ -568,14 +569,16 @@ void Labelled::trace_fields(py::Tracer& t) const
 const py::GcType Labelled::gc_type{sizeof(Labelled), nullptr, Tagged::gc_type.finalize, false, 0,
         &Labelled::descriptor};
 const py::Descriptor Labelled::descriptor{"Labelled", &Tagged::descriptor, &Labelled::gc_type,
-        "__main__", py::type_id("__main__", "Labelled"), py::Kind::Class, 0,
-        py::object_offset_of<Labelled>, 2, py::ancestors<Named, Tagged>};
+        "__main__", py::type_id("__main__", "Labelled"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Labelled>, 2,
+        py::ancestors<Named, Tagged>};
 
 void Root::trace_fields(py::Tracer&) const {}
 
 const py::GcType Root::gc_type{sizeof(Root), nullptr, nullptr, false, 0, &Root::descriptor};
 const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-        py::type_id("__main__", "Root"), py::Kind::Class, 0, py::object_offset_of<Root>};
+        py::type_id("__main__", "Root"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Root>};
 
 void Middle::trace_fields(py::Tracer& t) const
 {
@@ -585,8 +588,8 @@ void Middle::trace_fields(py::Tracer& t) const
 const py::GcType Middle::gc_type{sizeof(Middle), nullptr, Root::gc_type.finalize, false, 0,
         &Middle::descriptor};
 const py::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Middle::gc_type, "__main__",
-        py::type_id("__main__", "Middle"), py::Kind::Class, 0, py::object_offset_of<Middle>, 1,
-        py::ancestors<Root>};
+        py::type_id("__main__", "Middle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Middle>, 1, py::ancestors<Root>};
 
 void Leaf::trace_fields(py::Tracer& t) const
 {
@@ -596,8 +599,8 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), nullptr, Middle::gc_type.finalize, false, 0,
         &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 2,
-        py::ancestors<Root, Middle>};
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaf>, 2, py::ancestors<Root, Middle>};
 
 void Money::trace_fields(py::Tracer& t) const
 {
@@ -614,8 +617,8 @@ void Euros::trace_fields(py::Tracer& t) const
 const py::GcType Euros::gc_type{sizeof(Euros), &py::trace_object<Euros>, Money::gc_type.finalize,
         false, 0, &Euros::descriptor};
 const py::Descriptor Euros::descriptor{"Euros", &Money::descriptor, &Euros::gc_type, "__main__",
-        py::type_id("__main__", "Euros"), py::Kind::Class, 0, py::object_offset_of<Euros>, 1,
-        py::ancestors<Money>};
+        py::type_id("__main__", "Euros"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Euros>, 1, py::ancestors<Money>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -623,7 +626,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Pixel::trace_fields(py::Tracer& t) const
 {

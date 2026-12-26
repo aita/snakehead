@@ -188,7 +188,8 @@ void Guard::trace_fields(py::Tracer& t) const
 
 const py::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0, &Guard::descriptor};
 const py::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
-        py::type_id("__main__", "Guard"), py::Kind::Class, 0, py::object_offset_of<Guard>};
+        py::type_id("__main__", "Guard"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Guard>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

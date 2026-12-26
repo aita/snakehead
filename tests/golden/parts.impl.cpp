@@ -74,6 +74,7 @@ void Part::trace_fields(py::Tracer& t) const
 const py::GcType Part::gc_type{sizeof(Part), &py::trace_object<Part>, nullptr, false, 0,
         &Part::descriptor};
 const py::Descriptor Part::descriptor{"parts.Part", nullptr, &Part::gc_type, "parts",
-        py::type_id("parts", "Part"), py::Kind::Class, 0, py::object_offset_of<Part>};
+        py::type_id("parts", "Part"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Part>};
 
 }  // namespace snk::parts

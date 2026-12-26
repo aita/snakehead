@@ -108,8 +108,8 @@ void Oops::trace_fields(py::Tracer& t) const
 const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
         &Oops::descriptor};
 const py::Descriptor Oops::descriptor{"guarded.Oops", &Exception::descriptor, &Oops::gc_type,
-        "guarded", py::type_id("guarded", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>,
-        2, py::ancestors<BaseException, Exception>};
+        "guarded", py::type_id("guarded", "Oops"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Oops>, 2, py::ancestors<BaseException, Exception>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -119,6 +119,7 @@ void Box::trace_fields(py::Tracer& t) const
 const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
         &Box::descriptor};
 const py::Descriptor Box::descriptor{"guarded.Box", nullptr, &Box::gc_type, "guarded",
-        py::type_id("guarded", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+        py::type_id("guarded", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Box>};
 
 }  // namespace snk::guarded

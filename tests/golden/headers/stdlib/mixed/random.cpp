@@ -1603,7 +1603,8 @@ void Random::trace_fields(py::Tracer& t) const
 const py::GcType Random::gc_type{sizeof(Random), &py::trace_object<Random>, nullptr, false, 0,
         &Random::descriptor};
 const py::Descriptor Random::descriptor{"random.Random", nullptr, &Random::gc_type, "random",
-        py::type_id("random", "Random"), py::Kind::Class, 0, py::object_offset_of<Random>};
+        py::type_id("random", "Random"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Random>};
 
 void Shared_::trace_fields(py::Tracer& t) const
 {
@@ -1613,7 +1614,7 @@ void Shared_::trace_fields(py::Tracer& t) const
 const py::GcType Shared_::gc_type{sizeof(Shared_), &py::trace_object<Shared_>,
         Random::gc_type.finalize, false, 0, &Shared_::descriptor};
 const py::Descriptor Shared_::descriptor{"random._Shared", &Random::descriptor, &Shared_::gc_type,
-        "random", py::type_id("random", "_Shared"), py::Kind::Class, 0,
+        "random", py::type_id("random", "_Shared"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shared_>, 1, py::ancestors<Random>};
 
 }  // namespace snk::random

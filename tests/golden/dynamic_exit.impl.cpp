@@ -627,8 +627,8 @@ void V::trace_fields(py::Tracer& t) const
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, W::gc_type.finalize, false, 0,
         &V::descriptor};
 const py::Descriptor V::descriptor{"V", &W::descriptor, &V::gc_type, "__main__",
-        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>, 1,
-        py::ancestors<W>};
+        py::type_id("__main__", "V"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<V>, 1, py::ancestors<W>};
 
 void Mixed::trace_fields(py::Tracer& t) const
 {

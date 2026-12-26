@@ -270,7 +270,7 @@ void Lid::trace_fields(py::Tracer& t) const
 const py::GcType Lid::gc_type{sizeof(Lid), &py::trace_object<Lid>, Box::gc_type.finalize, false, 0,
         &Lid::descriptor};
 const py::Descriptor Lid::descriptor{"Lid", &Box::descriptor, &Lid::gc_type, "__main__",
-        py::type_id("__main__", "Lid"), py::Kind::Class, 0, py::object_offset_of<Lid>, 1,
-        py::ancestors<Box>};
+        py::type_id("__main__", "Lid"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lid>, 1, py::ancestors<Box>};
 
 }  // namespace snk::dynamic_is_objects

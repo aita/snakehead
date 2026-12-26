@@ -483,7 +483,8 @@ void Scale::trace_fields(py::Tracer&) const {}
 
 const py::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0, &Scale::descriptor};
 const py::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
-        py::type_id("__main__", "Scale"), py::Kind::Class, 0, py::object_offset_of<Scale>};
+        py::type_id("__main__", "Scale"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Scale>};
 
 void Vec::trace_fields(py::Tracer& t) const
 {

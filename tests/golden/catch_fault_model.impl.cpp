@@ -321,8 +321,9 @@ void E::trace_fields(py::Tracer&) const {}
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>, &E_table_};
+        py::type_id("__main__", "E"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<E>, 2,
+        py::ancestors<BaseException, Exception>, &E_table_};
 
 void A::trace_fields(py::Tracer& t) const
 {
@@ -332,8 +333,8 @@ void A::trace_fields(py::Tracer& t) const
 const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
-        &A_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<A>, 0, nullptr, &A_table_};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -344,7 +345,7 @@ const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<B>, 1,
-        py::ancestors<A>, &B_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<B>, 1, py::ancestors<A>, &B_table_};
 
 }  // namespace snk::catch_fault_model

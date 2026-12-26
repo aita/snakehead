@@ -115,6 +115,9 @@ void Mem::trace_fields(py::Tracer& t) const
     py::trace(t, this->disp);
 }
 
-SNK_CLASS_TABLES(Mem, "Mem", "__main__");
+const py::GcType Mem::gc_type{sizeof(Mem), &py::trace_object<Mem>, nullptr, false, 0,
+        &Mem::descriptor};
+const py::Descriptor Mem::descriptor{"Mem", nullptr, &Mem::gc_type, "__main__",
+        py::type_id("__main__", "Mem"), py::Kind::Class, 0, py::object_offset_of<Mem>};
 
 }  // namespace snk::value_optional_alias

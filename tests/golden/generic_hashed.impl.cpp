@@ -150,25 +150,31 @@ void Other::trace_fields(py::Tracer& t) const
     py::trace(t, this->k);
 }
 
-SNK_CLASS_TABLES(Other, "Other", "__main__");
+const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, nullptr, false, 0,
+        &Other::descriptor};
+const py::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>};
 
 void P::trace_fields(py::Tracer&) const {}
 
 const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 
 void Q::trace_fields(py::Tracer&) const {}
 
 const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>};
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>};
 
 void R::trace_fields(py::Tracer&) const {}
 
 const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
-        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>};
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>};
 
 void Rows::trace_fields(py::Tracer& t) const
 {
@@ -178,8 +184,8 @@ void Rows::trace_fields(py::Tracer& t) const
 const py::GcType Rows::gc_type{sizeof(Rows), &py::trace_object<Rows>, Mid<Q*>::gc_type.finalize,
         false, 0, &Rows::descriptor};
 const py::Descriptor Rows::descriptor{"Rows", &Mid<Q*>::descriptor, &Rows::gc_type, "__main__",
-        py::type_id("__main__", "Rows"), py::Kind::Class, 0, py::object_offset_of<Rows>, 2,
-        py::ancestors<Repo<Q*, Int>, Mid<Q*>>};
+        py::type_id("__main__", "Rows"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Rows>, 2, py::ancestors<Repo<Q*, Int>, Mid<Q*>>};
 
 void Keys::trace_fields(py::Tracer& t) const
 {
@@ -189,7 +195,7 @@ void Keys::trace_fields(py::Tracer& t) const
 const py::GcType Keys::gc_type{sizeof(Keys), &py::trace_object<Keys>,
         Repo<Other*, str>::gc_type.finalize, false, 0, &Keys::descriptor};
 const py::Descriptor Keys::descriptor{"Keys", &Repo<Other*, str>::descriptor, &Keys::gc_type,
-        "__main__", py::type_id("__main__", "Keys"), py::Kind::Class, 0, py::object_offset_of<Keys>,
-        1, py::ancestors<Repo<Other*, str>>};
+        "__main__", py::type_id("__main__", "Keys"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Keys>, 1, py::ancestors<Repo<Other*, str>>};
 
 }  // namespace snk::generic_hashed

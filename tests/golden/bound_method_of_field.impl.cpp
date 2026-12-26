@@ -209,8 +209,8 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Inner::gc_type.finalize,
         false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Inner::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 1,
-        py::ancestors<Inner>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 1, py::ancestors<Inner>};
 
 void Outer::trace_fields(py::Tracer& t) const
 {

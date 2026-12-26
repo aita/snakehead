@@ -340,8 +340,8 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Say::gc_type.finalize,
         false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Say::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 1,
-        py::ancestors<Say>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 1, py::ancestors<Say>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -359,8 +359,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>};
 
 void Shown::trace_fields(py::Tracer& t) const
 {
@@ -369,7 +369,8 @@ void Shown::trace_fields(py::Tracer& t) const
 
 const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 
 void Later::trace_fields(py::Tracer& t) const
 {
@@ -380,7 +381,7 @@ void Later::trace_fields(py::Tracer& t) const
 const py::GcType Later::gc_type{sizeof(Later), &py::trace_object<Later>, Shown::gc_type.finalize,
         false, 0, &Later::descriptor};
 const py::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type, "__main__",
-        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>, 1,
-        py::ancestors<Shown>};
+        py::type_id("__main__", "Later"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Later>, 1, py::ancestors<Shown>};
 
 }  // namespace snk::super_init_skipped_pattern

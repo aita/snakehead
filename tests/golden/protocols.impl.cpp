@@ -190,7 +190,10 @@ void Circle::trace_fields(py::Tracer& t) const
     py::trace(t, this->r);
 }
 
-SNK_CLASS_TABLES(Circle, "Circle", "__main__");
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, nullptr, false, 0,
+        &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>};
 
 void Ring::trace_fields(py::Tracer& t) const
 {
@@ -200,15 +203,15 @@ void Ring::trace_fields(py::Tracer& t) const
 const py::GcType Ring::gc_type{sizeof(Ring), &py::trace_object<Ring>, Square::gc_type.finalize,
         false, 0, &Ring::descriptor};
 const py::Descriptor Ring::descriptor{"Ring", &Square::descriptor, &Ring::gc_type, "__main__",
-        py::type_id("__main__", "Ring"), py::Kind::Class, 0, py::object_offset_of<Ring>, 1,
-        py::ancestors<Square>};
+        py::type_id("__main__", "Ring"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Ring>, 1, py::ancestors<Square>};
 
 void TooBig::trace_fields(py::Tracer&) const {}
 
 const py::GcType TooBig::gc_type{sizeof(TooBig), &py::trace_object<TooBig>, nullptr, false, 0,
         &TooBig::descriptor};
 const py::Descriptor TooBig::descriptor{"TooBig", &Exception::descriptor, &TooBig::gc_type,
-        "__main__", py::type_id("__main__", "TooBig"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "TooBig"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<TooBig>, 2, py::ancestors<BaseException, Exception>};
 
 void Fragile::trace_fields(py::Tracer& t) const

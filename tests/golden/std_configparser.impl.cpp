@@ -704,7 +704,8 @@ const py::GcType KeepCase::gc_type{sizeof(KeepCase), &py::trace_object<KeepCase>
         ::snk::configparser::ConfigParser::gc_type.finalize, false, 0, &KeepCase::descriptor};
 const py::Descriptor KeepCase::descriptor{"KeepCase",
         &::snk::configparser::ConfigParser::descriptor, &KeepCase::gc_type, "__main__",
-        py::type_id("__main__", "KeepCase"), py::Kind::Class, 0, py::object_offset_of<KeepCase>, 2,
+        py::type_id("__main__", "KeepCase"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<KeepCase>, 2,
         py::ancestors<::snk::configparser::RawConfigParser, ::snk::configparser::ConfigParser>};
 
 }  // namespace snk::std_configparser

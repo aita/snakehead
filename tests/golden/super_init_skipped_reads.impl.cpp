@@ -223,8 +223,8 @@ const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, f
         &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -235,8 +235,9 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Base::gc_type.finalize, false,
         0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Lazy>, 1, py::ancestors<Base>, &Lazy_table_};
+        py::type_id("__main__", "Lazy"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Lazy>, 1,
+        py::ancestors<Base>, &Lazy_table_};
 
 void Late::trace_fields(py::Tracer& t) const
 {
@@ -247,7 +248,8 @@ void Late::trace_fields(py::Tracer& t) const
 const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, Base::gc_type.finalize, false,
         0, &Late::descriptor};
 const py::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::gc_type, "__main__",
-        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Late>, 1, py::ancestors<Base>, &Late_table_};
+        py::type_id("__main__", "Late"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Late>, 1,
+        py::ancestors<Base>, &Late_table_};
 
 }  // namespace snk::super_init_skipped_reads

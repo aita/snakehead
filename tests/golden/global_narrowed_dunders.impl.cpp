@@ -1217,20 +1217,23 @@ void Sized::trace_fields(py::Tracer&) const {}
 
 const py::GcType Sized::gc_type{sizeof(Sized), nullptr, nullptr, false, 0, &Sized::descriptor};
 const py::Descriptor Sized::descriptor{"Sized", nullptr, &Sized::gc_type, "__main__",
-        py::type_id("__main__", "Sized"), py::Kind::Class, 0, py::object_offset_of<Sized>};
+        py::type_id("__main__", "Sized"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sized>};
 
 void Shown::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 
 void Clearing::trace_fields(py::Tracer&) const {}
 
 const py::GcType Clearing::gc_type{sizeof(Clearing), nullptr, nullptr, false, 0,
         &Clearing::descriptor};
 const py::Descriptor Clearing::descriptor{"Clearing", nullptr, &Clearing::gc_type, "__main__",
-        py::type_id("__main__", "Clearing"), py::Kind::Class, 0, py::object_offset_of<Clearing>};
+        py::type_id("__main__", "Clearing"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Clearing>};
 
 void N::trace_fields(py::Tracer& t) const
 {

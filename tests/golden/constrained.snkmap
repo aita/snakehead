@@ -3,43 +3,43 @@ file boxes.cppm boxes.py
 31 8 class Box[T: (int, float)]:
 52 20 def label(self) -> str:
 54 21 return "box"
-68 24 class Grid[T: (int, float), U: (int, float)]:
-102 38 class Point[T: (int, float)]:
-g 121
-141 15 def bump[U](self, u: U) -> T:
-145 16 self.x = self.x + 1
-146 17 print(len([u, u]))
-147 18 return self.x * 3
-f 142 148 15 bump
-149 15 def bump[U](self, u: U) -> T:
-154 16 self.x = self.x + 1
-155 17 print(len([u, u]))
-156 18 return self.x * 3
-f 151 157 15 bump
-174 32 def scale[V](self, v: V) -> T:
-180 33 print(len([v]))
-181 34 return self.x * 2
-f 177 182 32 scale
-183 32 def scale[V](self, v: V) -> T:
-189 33 print(len([v]))
-190 34 return self.x * 2
-f 186 191 32 scale
-192 32 def scale[V](self, v: V) -> T:
-198 33 print(len([v]))
-199 34 return self.x * 2
-f 195 200 32 scale
-201 32 def scale[V](self, v: V) -> T:
-207 33 print(len([v]))
-208 34 return self.x * 2
-f 204 209 32 scale
-214 44 def tagged[V](self, v: V, x: T) -> T:
-220 45 print(len([v, v, v]))
-221 46 return x * 3 + self.n
-f 216 222 44 tagged
-223 44 def tagged[V](self, v: V, x: T) -> T:
-229 45 print(len([v, v, v]))
-231 46 return x * 3 + self.n
-f 225 234 44 tagged
+69 24 class Grid[T: (int, float), U: (int, float)]:
+103 38 class Point[T: (int, float)]:
+g 122
+142 15 def bump[U](self, u: U) -> T:
+146 16 self.x = self.x + 1
+147 17 print(len([u, u]))
+148 18 return self.x * 3
+f 143 149 15 bump
+150 15 def bump[U](self, u: U) -> T:
+155 16 self.x = self.x + 1
+156 17 print(len([u, u]))
+157 18 return self.x * 3
+f 152 158 15 bump
+175 32 def scale[V](self, v: V) -> T:
+181 33 print(len([v]))
+182 34 return self.x * 2
+f 178 183 32 scale
+184 32 def scale[V](self, v: V) -> T:
+190 33 print(len([v]))
+191 34 return self.x * 2
+f 187 192 32 scale
+193 32 def scale[V](self, v: V) -> T:
+199 33 print(len([v]))
+200 34 return self.x * 2
+f 196 201 32 scale
+202 32 def scale[V](self, v: V) -> T:
+208 33 print(len([v]))
+209 34 return self.x * 2
+f 205 210 32 scale
+215 44 def tagged[V](self, v: V, x: T) -> T:
+221 45 print(len([v, v, v]))
+222 46 return x * 3 + self.n
+f 217 223 44 tagged
+224 44 def tagged[V](self, v: V, x: T) -> T:
+230 45 print(len([v, v, v]))
+232 46 return x * 3 + self.n
+f 226 235 44 tagged
 file boxes.impl.cpp boxes.py
 25 9 def __init__(self, x: T) -> None:
 27 10 self.x: T = x * 2

@@ -291,7 +291,10 @@ void Named::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Named, "Named", "__main__");
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, nullptr, false, 0,
+        &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>};
 
 void Louder::trace_fields(py::Tracer& t) const
 {
@@ -309,6 +312,9 @@ void Declines::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Declines, "Declines", "__main__");
+const py::GcType Declines::gc_type{sizeof(Declines), &py::trace_object<Declines>, nullptr, false, 0,
+        &Declines::descriptor};
+const py::Descriptor Declines::descriptor{"Declines", nullptr, &Declines::gc_type, "__main__",
+        py::type_id("__main__", "Declines"), py::Kind::Class, 0, py::object_offset_of<Declines>};
 
 }  // namespace snk::dyn_eq_object

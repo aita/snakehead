@@ -303,7 +303,8 @@ void Shout::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shout::gc_type{sizeof(Shout), nullptr, nullptr, false, 0, &Shout::descriptor};
 const py::Descriptor Shout::descriptor{"Shout", nullptr, &Shout::gc_type, "__main__",
-        py::type_id("__main__", "Shout"), py::Kind::Class, 0, py::object_offset_of<Shout>};
+        py::type_id("__main__", "Shout"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shout>};
 
 void Whisper::trace_fields(py::Tracer& t) const
 {
@@ -313,7 +314,7 @@ void Whisper::trace_fields(py::Tracer& t) const
 const py::GcType Whisper::gc_type{sizeof(Whisper), nullptr, Shout::gc_type.finalize, false, 0,
         &Whisper::descriptor};
 const py::Descriptor Whisper::descriptor{"Whisper", &Shout::descriptor, &Whisper::gc_type,
-        "__main__", py::type_id("__main__", "Whisper"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Whisper"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Whisper>, 1, py::ancestors<Shout>};
 
 void Holder::trace_fields(py::Tracer& t) const

@@ -288,8 +288,9 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>,
         ::snk::geometry::shapes::Shape::gc_type.finalize, false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &::snk::geometry::shapes::Shape::descriptor,
-        &Circle::gc_type, "__main__", py::type_id("__main__", "Circle"), py::Kind::Class, 0,
-        py::object_offset_of<Circle>, 1, py::ancestors<::snk::geometry::shapes::Shape>};
+        &Circle::gc_type, "__main__", py::type_id("__main__", "Circle"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Circle>, 1,
+        py::ancestors<::snk::geometry::shapes::Shape>};
 
 void guarded::trace_fields(py::Tracer& t) const
 {

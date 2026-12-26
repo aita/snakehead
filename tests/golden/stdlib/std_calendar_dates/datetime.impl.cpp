@@ -4640,7 +4640,7 @@ const py::GcType snk_h_type_tzinfo::gc_type{sizeof(snk_h_type_tzinfo), nullptr, 
         &snk_h_type_tzinfo::descriptor};
 const py::Descriptor snk_h_type_tzinfo::descriptor{"datetime.tzinfo", nullptr,
         &snk_h_type_tzinfo::gc_type, "datetime", py::type_id("datetime", "tzinfo"), py::Kind::Class,
-        0, py::object_offset_of<snk_h_type_tzinfo>};
+        py::DescFlags::identity_eq, py::object_offset_of<snk_h_type_tzinfo>};
 
 void timezone::trace_fields(py::Tracer& t) const
 {

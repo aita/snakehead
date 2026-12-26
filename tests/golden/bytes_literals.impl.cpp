@@ -269,6 +269,9 @@ void Packet::trace_fields(py::Tracer& t) const
     py::trace(t, this->body);
 }
 
-SNK_CLASS_TABLES(Packet, "Packet", "__main__");
+const py::GcType Packet::gc_type{sizeof(Packet), &py::trace_object<Packet>, nullptr, false, 0,
+        &Packet::descriptor};
+const py::Descriptor Packet::descriptor{"Packet", nullptr, &Packet::gc_type, "__main__",
+        py::type_id("__main__", "Packet"), py::Kind::Class, 0, py::object_offset_of<Packet>};
 
 }  // namespace snk::bytes_literals

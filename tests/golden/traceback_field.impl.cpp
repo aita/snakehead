@@ -254,7 +254,7 @@ void Late::trace_fields(py::Tracer& t) const
 const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, Report::gc_type.finalize,
         false, 0, &Late::descriptor};
 const py::Descriptor Late::descriptor{"Late", &Report::descriptor, &Late::gc_type, "__main__",
-        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>, 1,
-        py::ancestors<Report>};
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>, 1, py::ancestors<Report>};
 
 }  // namespace snk::traceback_field

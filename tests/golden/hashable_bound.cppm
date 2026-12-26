@@ -250,8 +250,8 @@ template <class K, class V> void Memo<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Memo<K, V>::gc_type{sizeof(Memo<K, V>),
         &py::trace_object<Memo<K, V>>, nullptr, false, 0, &Memo<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Memo<K, V>::descriptor{"Memo", nullptr,
-        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class, 0,
-        py::object_offset_of<Memo<K, V>>};
+        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Memo<K, V>>};
 
 inline Memo<std::pair<Int, str>, Int>* m{};
 

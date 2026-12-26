@@ -321,8 +321,8 @@ void Groups_::trace_fields(py::Tracer& t) const
 const py::GcType Groups_::gc_type{sizeof(Groups_), &py::trace_object<Groups_>, nullptr, false, 0,
         &Groups_::descriptor};
 const py::Descriptor Groups_::descriptor{"itertools._Groups", nullptr, &Groups_::gc_type,
-        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class, 0,
-        py::object_offset_of<Groups_>};
+        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Groups_>};
 
 void _grouper::trace_fields(py::Tracer& t) const
 {

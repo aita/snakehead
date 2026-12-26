@@ -201,8 +201,8 @@ void Loud::trace_fields(py::Tracer&) const {}
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
         &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &Exception::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 2, py::ancestors<BaseException, Exception>};
 static const bool Loud_str_registered_ =
         py::register_exception_str(&Loud::descriptor,
         [](BaseException* e) -> str { return static_cast<Loud*>(e)->str_(); });
@@ -215,8 +215,8 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 static const bool Bad_repr_registered_ =
         py::register_exception_repr(&Bad::descriptor,
         [](BaseException* e) -> str { return static_cast<Bad*>(e)->repr_(); });
@@ -229,7 +229,7 @@ void Wrap::trace_fields(py::Tracer& t) const
 const py::GcType Wrap::gc_type{sizeof(Wrap), &py::trace_object<Wrap>, nullptr, false, 0,
         &Wrap::descriptor};
 const py::Descriptor Wrap::descriptor{"Wrap", &Exception::descriptor, &Wrap::gc_type, "__main__",
-        py::type_id("__main__", "Wrap"), py::Kind::Class, 0, py::object_offset_of<Wrap>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Wrap"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Wrap>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_in_args_text

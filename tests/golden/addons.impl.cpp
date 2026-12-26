@@ -96,7 +96,8 @@ void Plugin::trace_fields(py::Tracer& t) const
 const py::GcType Plugin::gc_type{sizeof(Plugin), &py::trace_object<Plugin>, nullptr, false, 0,
         &Plugin::descriptor};
 const py::Descriptor Plugin::descriptor{"addons.Plugin", nullptr, &Plugin::gc_type, "addons",
-        py::type_id("addons", "Plugin"), py::Kind::Class, 0, py::object_offset_of<Plugin>};
+        py::type_id("addons", "Plugin"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plugin>};
 
 void Upper::trace_fields(py::Tracer& t) const
 {
@@ -106,8 +107,8 @@ void Upper::trace_fields(py::Tracer& t) const
 const py::GcType Upper::gc_type{sizeof(Upper), &py::trace_object<Upper>, Plugin::gc_type.finalize,
         false, 0, &Upper::descriptor};
 const py::Descriptor Upper::descriptor{"addons.Upper", &Plugin::descriptor, &Upper::gc_type,
-        "addons", py::type_id("addons", "Upper"), py::Kind::Class, 0, py::object_offset_of<Upper>,
-        1, py::ancestors<Plugin>};
+        "addons", py::type_id("addons", "Upper"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Upper>, 1, py::ancestors<Plugin>};
 
 void Settings::trace_fields(py::Tracer& t) const
 {

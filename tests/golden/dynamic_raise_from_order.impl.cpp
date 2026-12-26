@@ -266,7 +266,7 @@ void E::trace_fields(py::Tracer&) const {}
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::dynamic_raise_from_order

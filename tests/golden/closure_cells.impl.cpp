@@ -478,7 +478,7 @@ void Savings::trace_fields(py::Tracer& t) const
 const py::GcType Savings::gc_type{sizeof(Savings), &py::trace_object<Savings>,
         Account::gc_type.finalize, false, 0, &Savings::descriptor};
 const py::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
-        "__main__", py::type_id("__main__", "Savings"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Savings"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Savings>, 1, py::ancestors<Account>};
 
 void bump_closure_0::trace_fields(py::Tracer& t) const

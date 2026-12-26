@@ -1531,7 +1531,8 @@ void Manager::trace_fields(py::Tracer&) const {}
 const py::GcType Manager::gc_type{sizeof(Manager), nullptr, nullptr, false, 0,
         &Manager::descriptor};
 const py::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc_type, "__main__",
-        py::type_id("__main__", "Manager"), py::Kind::Class, 0, py::object_offset_of<Manager>};
+        py::type_id("__main__", "Manager"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Manager>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

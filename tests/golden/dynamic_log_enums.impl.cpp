@@ -235,7 +235,7 @@ void Color::trace_fields(py::Tracer& t) const
 const py::GcType Color::gc_type{sizeof(Color), &py::trace_object<Color>,
         ::snk::_enum::Enum::gc_type.finalize, false, 0, &Color::descriptor};
 const py::Descriptor Color::descriptor{"Color", &::snk::_enum::Enum::descriptor, &Color::gc_type,
-        "__main__", py::type_id("__main__", "Color"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Color"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Color>, 1, py::ancestors<::snk::_enum::Enum>};
 
 void Level::trace_fields(py::Tracer& t) const
@@ -268,8 +268,8 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
         ::snk::_enum::Enum::gc_type.finalize, false, 0, &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &::snk::_enum::Enum::descriptor, &Own::gc_type,
-        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>,
-        1, py::ancestors<::snk::_enum::Enum>};
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<::snk::_enum::Enum>};
 static const bool Own_str_registered_ =
         py::register_object_str(&Own::descriptor,
         [](Object* o) -> str { return static_cast<Own*>(o)->str_(); });

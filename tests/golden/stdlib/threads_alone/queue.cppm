@@ -526,8 +526,8 @@ template <class T> void Queue<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Queue<T>::gc_type{sizeof(Queue<T>), &py::trace_object<Queue<T>>,
         nullptr, false, 0, &Queue<T>::descriptor};
 template <class T> const py::Descriptor Queue<T>::descriptor{"queue.Queue", nullptr,
-        &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class, 0,
-        py::object_offset_of<Queue<T>>};
+        &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Queue<T>>};
 
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top();

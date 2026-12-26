@@ -86,7 +86,7 @@ template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
         nullptr, false, 0, &Base<T>::descriptor};
 template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
 // L25: class Pair[A](Base[list[A]]):
@@ -120,8 +120,8 @@ template <class A> void Pair<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Pair<A>::gc_type{sizeof(Pair<A>), &py::trace_object<Pair<A>>,
         Base<list<A>>::gc_type.finalize, false, 0, &Pair<A>::descriptor};
 template <class A> const py::Descriptor Pair<A>::descriptor{"Pair", &Base<list<A>>::descriptor,
-        &Pair<A>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
-        py::object_offset_of<Pair<A>>, 1, py::ancestors<Base<list<A>>>};
+        &Pair<A>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pair<A>>, 1, py::ancestors<Base<list<A>>>};
 
 // L31: class Fn[U](Base[Callable[[U], int]]):
 template <class U>
@@ -166,8 +166,9 @@ template <class U> void Fn<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Fn<U>::gc_type{sizeof(Fn<U>), &py::trace_object<Fn<U>>,
         Base<fn<Int(U)>>::gc_type.finalize, false, 0, &Fn<U>::descriptor};
 template <class U> const py::Descriptor Fn<U>::descriptor{"Fn", &Base<fn<Int(U)>>::descriptor,
-        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class, 0,
-        py::object_offset_of<Fn<U>>, 1, py::ancestors<Base<fn<Int(U)>>>};
+        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fn<U>>, 1,
+        py::ancestors<Base<fn<Int(U)>>>};
 
 // L41: def num(c: C) -> int:
 SNK_SMALL Int num(C* c);

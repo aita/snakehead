@@ -994,8 +994,8 @@ void Dev::trace_fields(py::Tracer& t) const
 const py::GcType Dev::gc_type{sizeof(Dev), &py::trace_object<Dev>, Version::gc_type.finalize, false,
         0, &Dev::descriptor};
 const py::Descriptor Dev::descriptor{"Dev", &Version::descriptor, &Dev::gc_type, "__main__",
-        py::type_id("__main__", "Dev"), py::Kind::Class, 0, py::object_offset_of<Dev>, 1,
-        py::ancestors<Version>};
+        py::type_id("__main__", "Dev"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dev>, 1, py::ancestors<Version>};
 
 void Job::trace_fields(py::Tracer& t) const
 {

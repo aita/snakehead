@@ -1965,7 +1965,8 @@ void Output_::trace_fields(py::Tracer& t) const
 const py::GcType Output_::gc_type{sizeof(Output_), &py::trace_object<Output_>, nullptr, false, 0,
         &Output_::descriptor};
 const py::Descriptor Output_::descriptor{"pprint._Output", nullptr, &Output_::gc_type, "pprint",
-        py::type_id("pprint", "_Output"), py::Kind::Class, 0, py::object_offset_of<Output_>};
+        py::type_id("pprint", "_Output"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Output_>};
 
 void Text_::trace_fields(py::Tracer& t) const
 {
@@ -1976,7 +1977,8 @@ void Text_::trace_fields(py::Tracer& t) const
 const py::GcType Text_::gc_type{sizeof(Text_), &py::trace_object<Text_>, nullptr, false, 0,
         &Text_::descriptor};
 const py::Descriptor Text_::descriptor{"pprint._Text", nullptr, &Text_::gc_type, "pprint",
-        py::type_id("pprint", "_Text"), py::Kind::Class, 0, py::object_offset_of<Text_>};
+        py::type_id("pprint", "_Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text_>};
 
 void _safe_key::trace_fields(py::Tracer& t) const
 {
@@ -1987,7 +1989,7 @@ void _safe_key::trace_fields(py::Tracer& t) const
 const py::GcType _safe_key::gc_type{sizeof(_safe_key), &py::trace_object<_safe_key>, nullptr, false,
         0, &_safe_key::descriptor};
 const py::Descriptor _safe_key::descriptor{"pprint._safe_key", nullptr, &_safe_key::gc_type,
-        "pprint", py::type_id("pprint", "_safe_key"), py::Kind::Class, 0,
+        "pprint", py::type_id("pprint", "_safe_key"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<_safe_key>};
 
 void PrettyPrinter::trace_fields(py::Tracer& t) const
@@ -2008,6 +2010,6 @@ const py::GcType PrettyPrinter::gc_type{sizeof(PrettyPrinter), &py::trace_object
         nullptr, false, 0, &PrettyPrinter::descriptor};
 const py::Descriptor PrettyPrinter::descriptor{"pprint.PrettyPrinter", nullptr,
         &PrettyPrinter::gc_type, "pprint", py::type_id("pprint", "PrettyPrinter"), py::Kind::Class,
-        0, py::object_offset_of<PrettyPrinter>};
+        py::DescFlags::identity_eq, py::object_offset_of<PrettyPrinter>};
 
 }  // namespace snk::pprint

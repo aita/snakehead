@@ -2847,8 +2847,8 @@ const py::GcType TOMLDecodeError::gc_type{sizeof(TOMLDecodeError),
         &py::trace_object<TOMLDecodeError>, nullptr, false, 0, &TOMLDecodeError::descriptor};
 const py::Descriptor TOMLDecodeError::descriptor{"tomllib._parser.TOMLDecodeError",
         &ValueError::descriptor, &TOMLDecodeError::gc_type, "tomllib._parser",
-        py::type_id("tomllib._parser", "TOMLDecodeError"), py::Kind::Class, 0,
-        py::object_offset_of<TOMLDecodeError>, 3,
+        py::type_id("tomllib._parser", "TOMLDecodeError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<TOMLDecodeError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 
 void Flags::trace_fields(py::Tracer& t) const
@@ -2861,8 +2861,8 @@ void Flags::trace_fields(py::Tracer& t) const
 const py::GcType Flags::gc_type{sizeof(Flags), &py::trace_object<Flags>, nullptr, false, 0,
         &Flags::descriptor};
 const py::Descriptor Flags::descriptor{"tomllib._parser.Flags", nullptr, &Flags::gc_type,
-        "tomllib._parser", py::type_id("tomllib._parser", "Flags"), py::Kind::Class, 0,
-        py::object_offset_of<Flags>};
+        "tomllib._parser", py::type_id("tomllib._parser", "Flags"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Flags>};
 
 void NestedDict::trace_fields(py::Tracer& t) const
 {
@@ -2874,7 +2874,7 @@ const py::GcType NestedDict::gc_type{sizeof(NestedDict), &py::trace_object<Neste
         false, 0, &NestedDict::descriptor};
 const py::Descriptor NestedDict::descriptor{"tomllib._parser.NestedDict", nullptr,
         &NestedDict::gc_type, "tomllib._parser", py::type_id("tomllib._parser", "NestedDict"),
-        py::Kind::Class, 0, py::object_offset_of<NestedDict>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NestedDict>};
 
 void Output::trace_fields(py::Tracer& t) const
 {
@@ -2886,8 +2886,8 @@ void Output::trace_fields(py::Tracer& t) const
 const py::GcType Output::gc_type{sizeof(Output), &py::trace_object<Output>, nullptr, false, 0,
         &Output::descriptor};
 const py::Descriptor Output::descriptor{"tomllib._parser.Output", nullptr, &Output::gc_type,
-        "tomllib._parser", py::type_id("tomllib._parser", "Output"), py::Kind::Class, 0,
-        py::object_offset_of<Output>};
+        "tomllib._parser", py::type_id("tomllib._parser", "Output"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Output>};
 
 void _genexpr_379_30_gen::trace_fields(py::Tracer& t) const
 {

@@ -898,7 +898,10 @@ void Rec::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Rec, "Rec", "__main__");
+const py::GcType Rec::gc_type{sizeof(Rec), &py::trace_object<Rec>, nullptr, false, 0,
+        &Rec::descriptor};
+const py::Descriptor Rec::descriptor{"Rec", nullptr, &Rec::gc_type, "__main__",
+        py::type_id("__main__", "Rec"), py::Kind::Class, 0, py::object_offset_of<Rec>};
 static const bool Rec_repr_registered_ =
         py::register_object_repr(&Rec::descriptor,
         [](Object* o) -> str { return static_cast<Rec*>(o)->repr_(); });

@@ -69,7 +69,7 @@ void Unit::trace_fields(py::Tracer& t) const
 const py::GcType Unit::gc_type{sizeof(Unit), &py::trace_object<Unit>, nullptr, false, 0,
         &Unit::descriptor};
 const py::Descriptor Unit::descriptor{"cyclepkg.units.Unit", nullptr, &Unit::gc_type,
-        "cyclepkg.units", py::type_id("cyclepkg.units", "Unit"), py::Kind::Class, 0,
-        py::object_offset_of<Unit>};
+        "cyclepkg.units", py::type_id("cyclepkg.units", "Unit"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Unit>};
 
 }  // namespace snk::cyclepkg::units
