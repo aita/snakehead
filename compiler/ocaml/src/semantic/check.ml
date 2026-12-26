@@ -12312,20 +12312,32 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
   (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
   let known what target (x : expr) =
     if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
-  let x = known "to_raise" (TClass (base_exception fs.menv)) (made e) in
+  let raised x = known "to_raise" (TClass (base_exception fs.menv)) x in
+  let class_named (e : A.expr) = match e.desc with
+    | A.Name n -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GClass _) -> true | _ -> false)
+    | _ -> false in
   (* raise X from Y: X, then Y, evaluated; Y (an exception or None) becomes X's __cause__ and
      __suppress_context__ is set (snakehead::with_cause gives X back) *)
   let x = match cause with
-    | None -> x
+    | None -> raised (made e)
     | Some ce ->
-      let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) (made ce) in
-      (match y.ty with
-       | TNone -> ()
-       | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
-       | t -> error ce.loc "exception causes must derive from BaseException (not %s)" (ty_name t));
-      (* it gives X back: every argument escapes *)
-      call_rt (runtime ~allocates:nothing ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_cause"))
-        x.ty loc [ x; y ] in
+      let with_cause (x : expr) y0 =
+        let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) y0 in
+        (match y.ty with
+         | TNone -> ()
+         | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
+         | t -> error ce.loc "exception causes must derive from BaseException (not %s)" (ty_name t));
+        (* it gives X back: every argument escapes *)
+        call_rt (runtime ~allocates:nothing ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_cause"))
+          x.ty loc [ x; y ] in
+      (* a class is called, and an Any looked at, once both are evaluated: X first, then Y *)
+      let held name (e : A.expr) k =
+        if class_named e then k (fun () -> made e) else bind_first ~always:true fs name e.loc (made e) (fun v -> k (fun () -> v)) in
+      if ce.desc = A.Constant A.None_ then with_cause (raised (made e)) (made ce)
+      else if class_named e || (dynamic_now () && (made e).ty = TAny) then
+        held "raised" e (fun x -> held "cause" ce (fun y ->
+            with_cause (raised (x ())) (y ())))
+      else with_cause (raised (made e)) (made ce) in
   match x.ty with
   | TClass c when subclass c (base_exception fs.menv) ->
     (* SystemExit ends the program with its code, KeyboardInterrupt as interrupted (the runtime's
