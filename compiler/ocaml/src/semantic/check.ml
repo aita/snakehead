@@ -456,8 +456,7 @@ and checked fs ?expected (e : A.expr) : expr =
 and none_of_call ?expected (x : expr) =
   match x.e with
   | (Call _ | CallValue _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
-    let res = new_var Hidden.genexpr TAny in
-    res.cname_ <- Names.cpp (Printf.sprintf "none_%d_%d" x.loc.line x.loc.col);   (* (several may be in one statement) *)
+    let res = new_var (Hidden.none_result x.loc) TAny in
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
   | _ -> twinned ?expected x
 
@@ -512,6 +511,8 @@ and check_expr_into fs ?expected (e : A.expr) : expr =
 and check_expr_at fs ?expected (e : A.expr) : expr =
   match e.desc with
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
+    when expected = None && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written e.loc) -> check_display fs ~expected:TAny e
+  | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && not !any_display -> (
     (* a display whose parts have no one type holds Anys *)
     let rec functions = function
@@ -522,7 +523,7 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
     (* (or functions: one taken out of it could not become an Any, Types.to_any) *)
     try let x = into_ (Inferred None) (fun () -> check_display fs e) in
       if functions x.ty then error e.loc "a display of functions" else x
-    with Syntax.Diag.Error _ ->
+    with Syntax.Diag.Error _ when settled_types () ->
       Anys.suspect := None;
       any_display := true;
       Fun.protect ~finally:(fun () -> any_display := false) (fun () -> check_display fs e))
@@ -585,6 +586,9 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Name (("int" | "float" | "str" | "bool" | "list" | "dict" | "tuple" | "set" | "frozenset" | "object" | "range" | "type" | "bytes" | "bytearray") as n)
     when dynamic_now () && builtin_name fs n && (match expected with Some (TFunc _) -> false | _ -> true) ->
     dyn "builtin:typeobj" TAny loc [ mk (Str n) TStr loc ]
+  (* (`r is NotImplemented` in a method that gives a bool: the value; only what it returns is the mark) *)
+  | A.Name "NotImplemented" when dynamic_now () && expected <> Some TBool && builtin_name fs "NotImplemented" ->
+    dyn "builtin:notimplemented" TAny loc []
   | A.Name n -> check_name fs loc n
   | A.Call ({ desc = A.Name n; _ }, [ a; b ], []) when Dynamic.inplace_op n <> None ->
     let x = as_bound (check_any fs a) in
@@ -594,6 +598,12 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ x ], []) when n = Cdata_check.release_name -> Cdata_check.released loc (check_expr fs x)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Enum_twins.twin_call ->
     dyn "builtin:enum_twin" TNone loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.iterator_name ->
+    dyn "builtin:iter" TAny loc [ to_any a.loc (check_expr fs a) ]
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.delegates_name ->
+    dyn_to loc ~target:TInt (dyn "builtin:delegates" TAny loc [ check_expr fs a ])
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.as_generator_name ->
+    dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && late_name () && builtin_name fs "vars") ->
@@ -963,10 +973,19 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
   (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys) *)
   let held = match expected with Some (TList t) when dynamic_now () && op = A.Mult && t <> TAny && list_display a -> expected | _ -> None in
   let x = check_expr fs ?expected:held a in
+  let y = beside_any fs x b y in
+  let x = beside_any fs y a x in
   let flag = match (x.ty, y.ty) with TEnum en, _ | _, TEnum en -> is_flag en | _ -> false in
   match op with
   | A.BitOr | A.BitAnd | A.BitXor when flag -> flag_binop loc op x y
   | _ -> check_binop fs loc op (enum_as_value (as_bound x)) (enum_as_value (as_bound y))
+
+(* [x], what [e] gives beside [other], the other operand: a display beside an Any of dynamic code is one too, as it is
+   made *)
+and beside_any fs (other : expr) (e : A.expr) (x : expr) =
+  match e.desc with
+  | (A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _) when mixed_now () && other.ty = TAny && x.ty <> TAny -> as_bound (check_any fs e)
+  | _ -> x
 
 (* a list display, or a choice between two *)
 and list_display (e : A.expr) =
@@ -1037,7 +1056,7 @@ and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
   (* what nothing else may assign between the reads: a constant, or a local no other function and
      no thread has *)
   let rec settled (y : expr) = match y.e with
-    | Local v -> not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+    | Local v -> own_local fs v
     | Field _ -> false
     | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> settled z
     | _ -> plain_read y in
@@ -1163,18 +1182,45 @@ and dyn_slice_bounds fs loc lo hi st =
       | None -> mk None_ TNone loc
       | Some (b : A.expr) -> as_bound (check_any fs b)) [ lo; hi; st ]
 
-(* a typed list of dynamic code as the Any that holds it, where a bound of the slice changed is an Any *)
+(* a typed list or bytearray of dynamic code as the Any that holds it, where a bound of the slice changed is an Any *)
 and sliced_by_any fs loc (l : expr) bounds =
-  if dynamic_now () && (match l.ty with TList _ -> true | _ -> false) && dyn_boxable [ l ]
+  if dynamic_now () && (match l.ty with TList _ | TByteArray -> true | _ -> false) && dyn_boxable [ l ]
      && List.exists (function Some b -> (check_expr fs b).ty = TAny | None -> false) bounds then to_any loc l
   else l
-(* The Any [i] of dynamic code as an index of a typed str, list or tuple: an int as it is, else what its
+(* The Any [x] of dynamic code where [other], a dynamic operation on it, gives an int or raises CPython's error: an
+   int as it is *)
+and any_as_int fs name (x : expr) other =
+  bind_first fs name x.loc x (fun x ->
+      mk (IfExp (call_builtin (AnyIs TInt) TBool x.loc [ x ], dyn_to x.loc ~target:TInt x, dyn_to x.loc ~target:TInt (other x))) TInt x.loc)
+(* ... as a byte stored into a bytearray *)
+and any_as_byte fs (x : expr) = any_as_int fs "byte" x (fun x -> dyn "builtin:index_of" TAny x.loc [ x ])
+(* ... as an index of a typed str, list, tuple, bytes or bytearray: an int as it is, else what its
    __index__ gives, or CPython's TypeError *)
 and dyn_index fs (t : ty) (i : expr) =
-  bind_first fs "index" i.loc i (fun i ->
-      let what = match t with TStr -> "string" | TList _ -> "list" | _ -> "tuple" in
-      let other = dyn "builtin:seq_index" TAny i.loc [ i; mk (Str what) TStr i.loc ] in
-      mk (IfExp (call_builtin (AnyIs TInt) TBool i.loc [ i ], dyn_to i.loc ~target:TInt i, dyn_to i.loc ~target:TInt other)) TInt i.loc)
+  let what = match t with TStr -> "string" | TList _ -> "list" | TBytes -> "byte" | TByteArray -> "bytearray" | _ -> "tuple" in
+  any_as_int fs "index" i (fun i -> dyn "builtin:seq_index" TAny i.loc [ i; mk (Str what) TStr i.loc ])
+(* v[lo:hi] of a typed v in dynamic code, a bound of it an Any: the bounds as ints, once each is evaluated, and [build]
+   given them; None where no bound is an Any, or where a step says which way an omitted bound lies *)
+and sliced_by_ints fs (v : expr) lo hi st (build : expr -> expr -> expr -> expr) =
+  let forward = match st with None | Some { A.desc = A.Constant A.None_; _ } -> true | _ -> false in
+  let bound = Option.map (fun (b : A.expr) -> as_bound (check_any fs b)) in
+  if not (dynamic_now () && forward) then None
+  else
+    let lo = bound lo and hi = bound hi in
+    let is_any = function Some (b : expr) -> b.ty = TAny | None -> false in
+    if not ((is_any lo || is_any hi) && List.for_all (function Some (b : expr) -> b.ty = TAny || b.ty = TInt | None -> true) [ lo; hi ]) then None
+    else
+      let hold name (b : expr option) k = match b with
+        | None -> k None
+        | Some b when b.ty = TInt && (match b.e with Int _ -> true | _ -> false) -> k (Some b)
+        | Some b -> bind_first fs name b.loc b (fun b -> k (Some b)) in
+      let as_int name default = function
+        | None -> mk (Int default) TInt v.loc
+        | Some (b : expr) when b.ty = TInt -> b
+        | Some b -> any_as_int fs name b (fun b -> dyn "builtin:slice_bound" TAny b.loc [ b; mk (Int default) TInt b.loc ]) in
+      Some (bind_first fs "sliced" v.loc v (fun v ->
+          hold "from" lo (fun lo -> hold "to" hi (fun hi ->
+              build v (as_int "from" 0L lo) (as_int "to" (Syntax.Int_mode.max_value ()) hi)))))
 
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
@@ -1196,16 +1242,27 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
     | _ -> dyn "getitem" TAny loc [ v; as_bound (check_any fs i) ]
   end else
+  let by_ints = match i.desc, v.ty with
+    | A.Slice (lo, hi, st), (TStr | TBytes | TByteArray | TList _ | TTupleOf _) ->
+      sliced_by_ints fs v lo hi st (fun v lo hi -> match v.ty with
+          | TBytes | TByteArray -> Bytes_check.slice loc v lo hi
+          | TStr -> call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
+          | _ -> call_rt_ (runtime ~allocates:(Some "allocates a list") (CMethod "slice")) v.ty loc [ v; lo; hi ] [ 0; 1; 2 ])
+    | _ -> None in
+  if by_ints <> None then Option.get by_ints else
   (* dynamic code's typed str, list or tuple, sliced by Anys, or a tuple indexed by one *)
   let by_any = dynamic_now () && dyn_boxable [ v ] && (match (v.ty, i.desc) with
-      | (TStr | TList _ | TTupleOf _ | TTuple _), A.Slice (lo, hi, st) ->
+      | (TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TTuple _), A.Slice (lo, hi, st) ->
         List.exists (function Some b -> (check_expr fs b).ty = TAny | None -> false) [ lo; hi; st ]
       | TTuple _, _ -> (check_expr fs i).ty = TAny
       | _ -> false) in
   if by_any then
+    let ty = v.ty in
     let v = to_any loc v in
     match i.desc with
-    | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
+    | A.Slice (lo, hi, st) ->
+      let part = dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st) in
+      (match ty with TStr | TBytes | TByteArray -> dyn_to loc ~target:ty part | _ -> part)
     | _ -> dyn "getitem" TAny loc [ v; as_bound (check_any fs i) ]
   else
   let () = no_any v "indexing it" in
@@ -1222,6 +1279,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     Bytes_check.slice_step loc v (slice_bound fs lo) (slice_bound fs hi) st'
   | (TBytes | TByteArray), _ when not (is_slice_object fs i) ->
     let i = check_expr fs i in
+    let i = if dyn_any [ i ] then dyn_index fs v.ty i else i in
     no_any i "indexing with it";
     Bytes_check.index loc v i
   | TArray _, A.Slice (lo, hi, st) -> Array_check.slice loc v (array_bounds fs lo hi st)
@@ -1265,6 +1323,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
+  | TClass c, A.Slice (lo, hi, st) when Bytes_check.is_view v.ty -> dunder fs loc v c "_part" (view_bounds lo hi st i.loc) ~order:[ 0; 1; 2 ]
+  | TClass c, _ when Bytes_check.is_view v.ty && not (is_slice_object fs i) -> dunder fs loc v c "_item" [ i ] ~order:[ 0; 1 ]
   | TClass c, A.Slice _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | (TStr | TList _ | TTupleOf _ | TBytes | TByteArray), _ when is_slice_object fs i ->
     let pre, part = sliced_by fs loc v i in
@@ -1301,7 +1361,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
       let k = Int64.to_int k in
       let k = if k < 0 then k + n else k in
       if k < 0 || k >= n then error i.loc "tuple index out of range";
-      tuple_item loc v k
+      let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
+      (match Struct_expand.item hold loc v k with Some x -> x | None -> tuple_item loc v k)
     | None -> (
       (* an index known only when it runs: the items must be of one type *)
       match ts with
@@ -1335,6 +1396,14 @@ and slice_object fs (i : A.expr) name owner =
     let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) i.loc in
     construct fs i.loc c [ bound lo; bound hi; bound st ] []
   | _ -> error i.loc "a slice of a %s: its %s takes no slice (its parameter would be annotated `slice`, or `int | slice`)" owner name
+
+(* The bounds of a memoryview's slice, None where one is left out: _part's and _put_part's *)
+and view_bounds lo hi st loc =
+  (match st with
+   | Some (s : A.expr) when s.desc <> A.Constant A.None_ -> error s.loc "a slice of a memoryview with a step is not supported (CPython gives a view of every k-th item)"
+   | _ -> ());
+  let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) loc in
+  [ bound lo; bound hi ]
 
 (* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
    slice's bounds for its length, and v[a:b:c] of those *)
@@ -1719,6 +1788,21 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     let r = if open_ r then x.ty else r in
     let b = if r = TNone then expr_stmt x body.loc else [ mk_stmt (Return (Some x)) body.loc ] in
     mk (Closure (make_closure fs inner "lambda" loc params r b)) (TFunc (pts, r)) loc
+  (* ... with a default that is no constant (`lambda x, i=i: ...`), a value of its own for each lambda made: another
+     lambda's parameter, called with it at once *)
+  | _ when dynamic_now () && not (List.for_all Dynamic.constant_default args.defaults) && args.posonlyargs = [] && args.kwonlyargs = [] ->
+    let name n = a_name n loc and np = List.length args.args and nd = List.length args.defaults in
+    let held i = Printf.sprintf "%s%d_%d_%d" lambda_default loc.line loc.col i in
+    let of_ i = (List.nth args.args (np - nd + i)).A.name in
+    let mine = List.filteri (fun i _ -> not (Dynamic.constant_default (List.nth args.defaults i))) (List.init nd Fun.id) in
+    let filled i = A.mk (A.IfExp (A.mk (A.Compare (name (of_ i), [ A.Is ], [ name Dynamic.omitted ])) loc, name (held i), name (of_ i))) loc in
+    let plain names = { args with args = List.map (fun n -> { A.name = n; annotation = None; aloc = loc }) names; defaults = []; vararg = None; kwarg = None } in
+    (* (a function's place tells it from the others: the parameter's, and the one after it) *)
+    let at = (List.nth args.args (np - nd + List.hd mine)).A.aloc in
+    let defaults = List.mapi (fun i d -> if List.mem i mine then name Dynamic.omitted else d) args.defaults in
+    let filled = A.mk (A.Call (A.mk (A.Lambda (plain (List.map of_ mine), body)) { at with col = at.col + 1 }, List.map filled mine, [])) body.loc in
+    let inner = A.mk (A.Lambda ({ args with defaults }, filled)) loc in
+    check_expr fs (A.mk (A.Call (A.mk (A.Lambda (plain (List.map held mine), inner)) at, List.map (List.nth args.defaults) mine, [])) loc)
   (* a lambda of dynamic code: its parameters and result are Anys *)
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
@@ -2562,7 +2646,7 @@ and field_access fs loc (b : expr) attr =
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
   (* a built-in value's method, or no attribute: known when it runs (not of a typed list) *)
   | (TFunc _ | TStr | TInt | TFloat | TBool | TList TAny | TTupleOf TAny | TTuple _ | TDict (TStr, TAny)) when dyn_boxable [ b ] ->
-    dyn ("getattr:" ^ attr) TAny loc [ b ]
+    if attr = "__class__" then dyn "builtin:type" TAny loc [ b ] else dyn ("getattr:" ^ attr) TAny loc [ b ]
   | TUnion ts -> union_field fs loc given b ts attr
   | TList t when attr = "append" && not (dynamic_now ()) -> method_lambda fs loc b attr [ t ] TNone   (* xs.append as a value *)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
@@ -2709,6 +2793,8 @@ and bind_first ?(always = false) fs name loc (x : expr) (k : expr -> expr) =
 and attribute_read (b : expr) attr =
   match b.e with
   | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
+  (* (a class held by value: `C | None` is a union with one) *)
+  | UnionGet (({ ty = TUnion [ TClass c; TNone ]; _ } as y), 0) when c.value && may_change y -> { b with e = NotNone (y, Attr attr) }
   | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
   (* a module variable that another thread may have set to None since the test *)
   | Local { vglobal = Some _; vty = TOptional _ as t; _ } when Syntax.Threads.atomic () && (match b.ty with TClass _ -> true | _ -> false) ->
@@ -3212,6 +3298,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   | _ ->
   let x = check_expr fs a in
   let c' = enum_class_value fs (settle (Raises "argument of type 'NoneType' is not a container or iterable") (check_expr fs c)) in
+  let c' = beside_any fs x c c' in
   let holds_none = match c'.ty with
     | TDict (t, _) | TDictView (VKeys, t, _) | TDictView (VValues, _, t) | TSet t | TFrozenSet t | TList t | TTupleOf t | TTuple (t :: _) -> takes_none t
     | TDictView _ -> false
@@ -3242,7 +3329,7 @@ and check_in_ fs loc op (a : A.expr) (c : A.expr) (x : expr) (c' : expr) =
     | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
     | TList _ when dyn_any [ x ] && dyn_boxable [ c' ] -> to_any c.loc c'
     | TTuple (_ :: _) when dyn_boxable [ x; c' ] -> to_any c.loc c'
-    | TStr when mixed_now () && dyn_any [ x ] -> to_any c.loc c'
+    | TStr | TBytes | TByteArray when mixed_now () && dyn_any [ x ] -> to_any c.loc c'
     | _ -> c' in
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
   let () = if Dunders.find c'.ty "__contains__" <> None then begin
@@ -3373,7 +3460,7 @@ and in_tuple fs loc op (a : A.expr) (elts : A.expr list) =
   if not (path (walrus_name a)) then error a.loc "`in` on a tuple is supported with a name or a field (x in (1, 2)) yet";
   List.iter (fun (x : A.expr) ->
       match x.desc with
-      | A.Constant (A.Int _ | A.Str _ | A.Bool _) | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _); _ }) | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
+      | A.Constant (A.Int _ | A.Str _ | A.Bytes _ | A.Bool _) | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _); _ }) | A.Attribute ({ desc = A.Name _; _ }, _) -> ()
       | _ -> error x.loc "`in` on a tuple is supported with constants (x in (1, 2), x in (Color.RED,)) yet") elts;
   let cmp = if op = A.In then A.Eq else A.NotEq in
   let tests = List.mapi (fun i (x : A.expr) -> A.mk (A.Compare ((if i = 0 then a else walrus_name a), [ cmp ], [ x ])) x.loc) elts in
@@ -3539,6 +3626,13 @@ and compare_checked fs loc ops xs =
     let x = as_union fs loc u x in
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (Bytes_check.is_view x.ty && Bytes_check.is_byte_seq y.ty) || (Bytes_check.is_byte_seq x.ty && Bytes_check.is_view y.ty) ->
+    (* a memoryview and a bytes or a bytearray, by their items (a released view is equal to none); a bytearray on the
+       left compares the bytes, as CPython's does *)
+    let view, other, name, order = if Bytes_check.is_view x.ty then (x, y, "_same_bytes", [ 0; 1 ]) else (y, x, "_same_as_left", [ 1; 0 ]) in
+    let c = match view.ty with TClass c -> c | _ -> assert false in
+    let same = dunder_of fs loc view c name [ (other.loc, other) ] ~order in
+    if op = A.Eq then same else mk (Not same) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -3831,7 +3925,13 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (hinted_var p.pvar) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
-    else expect_ty a.loc ~target:p.pty (std_arg p.pty a) in
+    else
+      let x = std_arg p.pty a in
+      (* (every parameter `data` of a standard module takes what holds bytes: what they are at the call) *)
+      let x = if not (floats && p.pty = TBytes && p.pname = "data") then x
+        else if x.ty = TAny && dynamic_now () && not (Stdmods.in_std_module ()) then dyn_to a.loc ~target:TBytes (dyn "builtin:bytes_like" TAny a.loc [ x ])
+        else Bytes_check.as_bytes x in
+      expect_ty a.loc ~target:p.pty x in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
   let npos = List.length positional in
@@ -4101,6 +4201,11 @@ and dyn_items fs name loc (elts : A.expr list) =
       ((match x.desc with A.Starred _ -> true | _ -> false), [ e ], fun () ->
           let v = as_bound (check_expr fs ~expected:TAny e) in
           match v.ty with
+          (* (a typed tuple, or a tuple[T, ...]: its items, each boxed) *)
+          | TTuple (_ :: _) when dyn_boxable [ v ] ->
+            let xs = items_taken fs v in
+            [ (match xs.ty with TList TAny -> to_any e.loc xs | _ -> Builtin_facts.call (Dyn "boxlist") TAny e.loc [ xs ]) ]
+          | TTupleOf t when t <> TAny && unboxable t = None -> [ Builtin_facts.call (Dyn "boxlist") TAny e.loc [ as_seq v ] ]
           | TTupleOf t when t <> TAny -> error e.loc "a %s spread in dynamic code is not supported yet" (ty_name v.ty)
           | _ -> [ v ])) elts)
 
@@ -4355,6 +4460,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     | TAny when dynamic_now () -> call_of_any fs loc c args kws
     | TClass k when dynamic_now () && find_method k "__call__" <> None -> call_of_any fs loc (to_any loc c) args kws   (* itemgetter(1)(xs) *)
     | TAny -> any_use loc "calling it"
+    | TClass _ when Cdata_check.is_cdata c.ty -> cdata_call fs loc c args kws
     | TClass k when find_method k "__call__" <> None -> object_method_call fs loc f c k "__call__" args kws
     | TUnion ts when List.for_all (function TFunc _ -> true | TClass k -> find_method k "__call__" <> None | _ -> false) (union_left c ts) ->
       of_each_member fs loc c ts (union_left c ts) (fun x ->
@@ -4649,6 +4755,15 @@ and soft_number (x : expr) =
                 && (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) -> Some n
   | _ -> None
 
+(* Whether min() and max() of [xs] in dynamic code give a value of a type known here: of two or more ints, floats or
+   strs, or of a list of one of them *)
+and one_order_type (xs : expr list) =
+  let plain t = t = TInt || t = TFloat || t = TStr in
+  match xs with
+  | [ { ty = TList t; _ } ] -> plain t
+  | first :: _ :: _ -> plain first.ty && List.for_all (fun (x : expr) -> equal_ty x.ty first.ty) xs
+  | _ -> false
+
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
   let args = match n with
@@ -4661,6 +4776,40 @@ and call_builtin_fn fs loc n args kws =
   settling uses (fun () -> call_builtin_fn_ fs loc n args kws)
 
 and call_builtin_fn_ fs loc n args kws =
+  match (n, args) with
+  (* hasattr() of a module that is no file (Front answers the others') *)
+  | "hasattr", [ { desc = A.Name m; _ }; { desc = A.Constant (A.Str x); _ } ]
+    when kws = [] && lookup_local fs m = None && (match global_of fs m with Some (GModule (MSys | MArray)) -> true | _ -> false) ->
+    let m = match global_of fs m with Some (GModule MSys) -> "sys" | _ -> "array" in
+    (match Stdmods.defines m x with
+     | Ok b -> mk (Bool b) TBool loc
+     | Error why -> error loc "hasattr() of module %s: %s" m why)
+  (* (Front's, no name that a program can write) *)
+  | _, [ m; x ] when n = Names.module_attribute ->
+    dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
+  | _ -> call_builtin_values fs loc n args kws
+
+(* Of dynamic code: a built-in whose result has a type where its arguments do is typed code's, which gives the same
+   value; where typed code refuses them, or an Any is among them, it is decided when it runs. (Not one that makes
+   an object an Any could not hold, a set or a tuple.) *)
+and call_builtin_values fs loc n args kws =
+  let typed_first = mixed_now () && not !any_display
+                    && List.mem n [ "min"; "max"; "sum"; "sorted"; "list"; "any"; "all"; "round"; "divmod"; "pow"; "hex"; "oct"; "bin"; "chr"; "ord"; "bytes"; "bytearray"; "str" ]
+                    && List.for_all (fun (a : A.expr) -> match a.desc with
+                        | A.Starred _ -> false
+                        | A.Name _ | A.Attribute _ -> (check_expr fs a).ty <> TAny
+                        | _ -> true) args
+                    && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws in
+  if not typed_first then builtin_fn fs loc ~typed:false n args kws
+  else match builtin_fn fs loc ~typed:true n args kws with
+    | x when not (mentions_any x.ty) -> x
+    | _ -> builtin_fn fs loc ~typed:false n args kws
+    | exception Syntax.Diag.Error _ when settled_types () -> Anys.suspect := None; builtin_fn fs loc ~typed:false n args kws
+
+(* Whether an error may be answered with Anys: not while a type that inference has yet to settle may be why *)
+and settled_types () = not (!Implicit.active && !Implicit.unresolved > 0)
+
+and builtin_fn fs loc ~typed n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
   let empty_literal = match args with
     | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
@@ -4676,12 +4825,12 @@ and call_builtin_fn_ fs loc n args kws =
        those whose values a deep copy copies, a field made another's typed list or that list
        filled, and setattr() that a frozen dataclass takes too (stdlib/copy.py) *)
     | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__"
-      when dynamic_now () && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
+      when dynamic_now () && not typed && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
       (* a generator expression that the built-in consumes whole: a list comprehension (the
          values and their effects are the same, in the same order) *)
-      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset" ] in
+      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset"; "bytes"; "bytearray" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
       if genexp && not eager then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> genexp_as_list a | _ -> a) args in
@@ -4691,11 +4840,17 @@ and call_builtin_fn_ fs loc n args kws =
       if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
       (* bytes(x) of typed values stays typed, as str(x) does; str(b, encoding) has no typed form *)
       let of_any = match n with
-        | "bytes" | "bytearray" -> List.exists (fun (x : expr) -> match x.ty with TAny | TList TAny | TTupleOf TAny -> true | _ -> false) all
+        | "bytes" | "bytearray" -> List.exists (fun (x : expr) -> match x.ty with
+            | TAny | TList TAny | TTupleOf TAny -> true
+            | TTuple ts -> List.exists (fun t -> t <> TInt) ts   (* (or its TypeError, when it runs) *)
+            | _ -> false) all
         | "str" -> List.length all > 1
+        (* (of values of one type: CPython's answer has that type too; an int beside a float is given back as it is, an Any) *)
+        | "min" | "max" -> mixed_now () || not (ks = [] && one_order_type xs)
         | _ -> true in
       if of_any && (all <> [] || List.mem n [ "list"; "tuple"; "dict"; "set"; "object"; "frozenset" ]) && dyn_boxable all then
-        Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
+        let r = dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all in
+        Some (if mixed_now () && (n = "any" || n = "all") then dyn_to loc ~target:TBool r else r)
       else None
     | _ -> None in
   (* of one Any of dynamic code: a dynamic operation *)
@@ -4802,7 +4957,15 @@ and call_builtin_fn_ fs loc n args kws =
   | "enumerate" -> builtin_enumerate fs loc args kws
   | "frozenset" -> builtin_frozenset fs loc args kws
   | "list" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
-    check_expr fs (as_list_arg fs (List.hd args))
+    check_expr fs (as_list_arg fs (sized fs (List.hd args)))
+  (* (a name that no program has: [sized]) *)
+  | "iter and len" ->
+    let hold what e = hold_hidden fs loc what loc e in
+    let x, first = hold "sized" (check_expr fs (List.hd args)) in
+    let o = mk (Local x) x.vty loc in
+    let it, second = hold "sized_iter" (fst (iter_source fs o)) in
+    let c = match x.vty with TClass c -> c | _ -> assert false in
+    mk (Comp ([ first; second; mk_stmt (ExprStmt (dunder_len fs loc o c)) loc ], it)) it.vty loc
   | "set" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) -> (
     match (as_list_arg fs (List.hd args)).desc with
     | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
@@ -4820,7 +4983,10 @@ and call_builtin_fn_ fs loc n args kws =
     | _ -> assert false)
   | ("bytes" | "bytearray") as n ->
     let t = if n = "bytes" then TBytes else TByteArray in
-    Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map (ints_source fs) args) kws
+    let ints ?expected a = match check_expr fs ?expected a with
+      | { ty = TTuple (_ :: _ as ts); _ } as x when List.for_all (( = ) TInt) ts -> items_taken fs x
+      | x -> x in
+    Bytes_check.construct ints loc t (List.map (ints_source fs) args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match check_expr fs (List.hd (List.map display_as_list args)) with
     | { ty = TDictView _ | TDict _; _ } as v -> { (as_seq_keys v) with loc }   (* list(d.keys()), list(d): the one list it makes *)
@@ -4921,8 +5087,11 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
     | [], _ -> error loc "int() needs a str and a base"
     | _ -> error loc "int() takes one str and a base" in
   let x = enum_as_value (as_bound (check_any fs x)) in
+  (* (dynamic code's: a str or a bytes, and an int, or CPython's TypeError as it runs) *)
+  let x = if x.ty = TAny && dynamic_now () then dyn_to x.loc ~target:TStr (dyn "builtin:digits_of" TAny x.loc [ x ]) else x in
   no_any x "passing it to int()";
   let b' = as_bound (check_any fs b) in
+  let b' = if b'.ty = TAny && dynamic_now () then dyn_to b'.loc ~target:TInt (dyn "builtin:index_of" TAny b'.loc [ b' ]) else b' in
   no_any b' "passing it to int()";
   let base = match (b'.ty, const_value b') with
     | TInt, Some n when not (n = 0L || (n >= 2L && n <= 36L)) ->
@@ -4937,6 +5106,34 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
 
 (* print(..., file=f) of a file of the program's: f.write() of the text, made by an f-string *)
 and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some ("sep" | "end" | "file") -> ()
+      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
+      | None -> error k.kloc "** arguments are not supported") kws;
+  (* CPython evaluates the values and the keywords', as they are written, and then makes the texts: they are held where that
+     could tell *)
+  let fixed (x : A.expr) = match x.desc with A.Constant _ -> true | A.Name n -> lookup_local fs n <> None | _ -> false in
+  let pre = ref [] in
+  let hold (x : A.expr) =
+    if fixed x || (match x.desc with A.Starred _ -> true | _ -> false) then x
+    else begin
+      let y = check_expr fs x in
+      let y = if y.ty = TNone then to_any x.loc y else y in
+      let v, s = hold_hidden fs loc "printed" x.loc y in
+      pre := s :: !pre;
+      a_name v.vname x.loc
+    end in
+  let in_order = List.for_all (fun (k : A.keyword) -> fixed k.value) kws && (match args with [] -> true | _ :: rest -> List.for_all fixed rest) in
+  let args = if in_order then args else List.map hold args in
+  (* (the file is the write()'s object, evaluated before the text; without a name it is closed after, so it is given none where
+     no other keyword's value comes after it) *)
+  let rec held = function
+    | [] -> []
+    | (k : A.keyword) :: rest when k.arg = Some "file" && List.for_all (fun (k : A.keyword) -> fixed k.value) rest -> k :: held rest
+    | k :: rest -> let k = { k with A.value = hold k.value } in k :: held rest in
+  let kws = if in_order then kws else held kws in
+  let f = match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file") kws with Some k -> k.value | None -> f in
   let text a default =
     match List.filter (fun (k : A.keyword) -> k.arg = Some a) kws with
     | [] | { value = { desc = A.Constant A.None_; _ }; _ } :: _ -> A.mk (A.Constant (A.Str default)) loc
@@ -4946,11 +5143,6 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
         error k.value.loc "print()'s sep= is a literal or a variable here: assign it to a variable first";
       ignore (expect_ty k.value.loc ~target:TStr (check_expr fs k.value));
       A.mk (A.FormattedValue (k.value, 115, None)) k.value.loc in
-  List.iter (fun (k : A.keyword) ->
-      match k.arg with
-      | Some ("sep" | "end" | "file") -> ()
-      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
-      | None -> error k.kloc "** arguments are not supported") kws;
   let sep = text "sep" " " in
   let shown (a : A.expr) = match a.desc with
     | A.Constant (A.Str _) -> a
@@ -4959,13 +5151,18 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
   let values = List.concat (List.mapi (fun i a -> if i = 0 then [ shown a ] else [ sep; shown a ]) args) in
   let line = A.mk (A.JoinedStr (values @ [ text "end" "\n" ])) loc in
   let call = check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc) in
-  (* the values before the file, as print()'s arguments are written *)
-  match call.e with
-  | Call (Method m, [ file; text ], _) -> { call with e = Call (Method m, [ file; text ], [ 1; 0 ]) }
-  | _ -> call
+  if !pre = [] then call
+  else begin
+    let v, last = hold_hidden fs loc "wrote" loc call in
+    mk (Comp (List.rev (last :: !pre), v)) call.ty loc
+  end
 
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
+(* A local that no other function and no thread assigns: read twice, it gives the same *)
+and own_local fs (v : var) =
+  not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+
 and module_var fs (v : var) =
   v.vglobal <> None
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
@@ -5023,6 +5220,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
      is given by its place (a module variable, a field, an item) is read before: Hold.values_first *)
   let placed (x : expr) = match (unwiden x).e with Local v -> module_var fs v || v.boxed | Field _ | Index _ -> true | _ -> false in
   let runs (x : expr) = Runtime_calls.runs_text x.ty in
+  List.iteri (fun k x -> if k > 0 && runs x then Hold.any_text := true) vals;
   ignore (List.fold_left (fun before x -> if before && placed x then Hold.any_text := true; before || runs x) false vals);
   (* ... and one whose text is made before the call (a class's __str__, a union) comes after those before it:
      up to the last of these, all are made here *)
@@ -5035,7 +5233,8 @@ and builtin_print fs loc args (kws : A.keyword list) =
       for j = i + 1 to n - 1 do
         if (not (simple va.(j))) || not (ta.(j) == va.(j)) then needs_pre := true
       done;
-      if List.exists (fun (_, x) -> not (simple x)) checked then needs_pre := true
+      if List.exists (fun (_, x) -> not (simple x)) checked then needs_pre := true;
+      if i > 0 then needs_pre := true   (* (the texts before it are written first) *)
     end
   done;
   if not !needs_pre then begin
@@ -5068,22 +5267,31 @@ and builtin_print fs loc args (kws : A.keyword list) =
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
         (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
-    (* then each text, in order *)
-    let held_texts = List.mapi (fun k (v : expr) ->
+    (* then each text, in order, written before the next one that code of the program makes: that may print, or raise *)
+    let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
+    let sep = get "sep" " " and end_ = get "end" "\n" in
+    let write texts last =
+      let call =
+        if last && !seps = [] then call_builtin (Print (!stderr, false)) TNone loc texts
+        else   (* (all held: nothing is left for C++ to order) *)
+          call_builtin_ (Print (!stderr, true)) TNone loc (sep :: (if last then end_ else sep) :: texts) (List.init (List.length texts + 2) Fun.id) in
+      pre := !pre @ [ mk_stmt (ExprStmt call) loc ] in
+    let waiting = ref [] in
+    List.iteri (fun k (v : expr) ->
         let c = via_str v in
         let c = if c == v && k <= !texts_to && runs v then Hold.text_of v else c in
-        if c == v then c
-        else hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c) held in
-    let call =
-      if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc held_texts
-      else begin
-        let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
-        (* all held: nothing is left for C++ to order *)
-        call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: held_texts)
-          (List.init (n + 2) Fun.id)
-      end in
-    pre := !pre @ [ mk_stmt (ExprStmt call) loc ];
-    (* print is no value: the Comp's own (the last one held) is never read, but a Comp is how
+        if c == v && runs v then begin   (* (its text is made in the call that writes it: what is before it is written) *)
+          if !waiting <> [] then write !waiting false;
+          waiting := [ c ]
+        end
+        else if c == v then waiting := !waiting @ [ c ]
+        else begin
+          if !waiting <> [] then write !waiting false;
+          let t = hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c in
+          waiting := [ t ]
+        end) held;
+    write !waiting true;
+    (* print is no value: the Comp's own (a text just made) is never read, but a Comp is how
        statements before an expression are held (as with "...".format's arguments) *)
     let v = match !res with Some v -> v | None -> assert false in
     mk (Comp (!pre, v)) TNone loc
@@ -5511,7 +5719,9 @@ and iter_source fs (x : expr) : expr * ty =
     let t = dview_elt w k v in
     (call_rt (runtime ~allocates:(Some "allocates an iterator") (CFunc "snakehead::iter_view")) (TIter t) x.loc [ x ], t)
   | _ ->
-  let x = as_seq x in
+  let x = match x.ty with
+    | TTuple (t :: rest) when List.for_all (equal_ty t) rest -> items_taken fs x
+    | _ -> as_seq x in
   match x.ty with
   | TList t -> (call_builtin (IterOp "iter") (TIter t) x.loc [ x ], t)
   | TStr ->
@@ -5904,9 +6114,21 @@ and order_lambda (loc : A.loc) op =
 and order_fn fs (loc : A.loc) (t : ty) op = check_expr fs ~expected:(TFunc ([ t; t ], TBool)) (order_lambda loc op)
 
 and builtin_sorted fs loc args kws =
-  match args with
+  match List.map (sized fs) args with
   | [ a ] when kws <> [] -> taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) (fun a -> sorted_of fs loc [ a ] kws)
-  | _ -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+  | args -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+
+(* The argument of list() and sorted(): of an object of the program's with an __iter__ and a __len__, CPython takes the
+   iterator and then asks for the length, to make room *)
+and sized fs (e : A.expr) =
+  let asks (t : ty) = match t with
+    | TClass c when not (Dunders.trusted c) ->
+      let own n = match find_method c n with Some m -> m.mcls.chost = None && not (Dunders.trusted m.mcls) | None -> false in
+      own "__iter__" && own "__len__"
+    | _ -> false in
+  if Dunders.may_iterate ~builtin:(builtin_name fs) e && asks (check_expr fs e).ty then
+    A.mk (A.Call (A.mk (A.Name (Hidden.builtin "iter and len")) e.loc, [ e ], [])) e.loc
+  else e
 
 and sorted_of fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
@@ -6720,6 +6942,7 @@ and subclasses_with fs loc (c : cls) a =
     ensure_fields fs.menv k ~reader:fs;
     own_attribute k a in
   let ds = attr_subclasses ~own c a in
+  if Cdata_check.is_cdata (TClass c) then error loc "hasattr() and getattr() of %s are not supported: write its .%s" (Cdata_check.describe (TClass c)) a;
   if ds = [] then begin
     (* an InitVar is no attribute of the class, but CPython's getattr/hasattr find its class
        default (review): reflection answers that by name only at run time (row 19) *)
@@ -6984,7 +7207,7 @@ and struct_call fs loc home name layout args (kws : A.keyword list) =
       | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
     | _ -> error loc "internal error: stdlib/struct.py has no %s" f in
   let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
-  Struct_expand.expand { call; hold } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
+  Struct_expand.expand { call; hold; own = own_local fs } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
 
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
@@ -7198,7 +7421,8 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name (("bytes" | "bytearray") as n) when attr = "maketrans" && builtin_name fs n && not (dynamic_now ()) ->
     Bytes_check.maketrans (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
-    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) loc
+    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) ~own:(own_local fs)
+      (fun what x -> let v, s = hold_hidden fs loc ("bytes_" ^ what) loc x in (mk (Local v) v.vty loc, s)) loc
       (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)
       (List.map (fun (k : A.keyword) -> if k.arg = Some "bytes" then { k with value = ints_source fs k.value } else k) kws)
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
@@ -7207,10 +7431,13 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
 (* What bytes() and int.from_bytes() take: a tuple display or a range() of ints as their list (the runtime
    takes a list of ints) *)
 and ints_source fs (e : A.expr) = match e.desc with
+  | A.GeneratorExp _ -> genexp_as_list e
   | A.Tuple xs -> { e with desc = A.List xs }
   | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
     let v = A.mk (A.Name Hidden.elt) e.loc in
     { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+  (* (a memoryview gives its bytes, which are not its items where it is cast) *)
+  | _ when Dunders.may_iterate ~builtin:(builtin_name fs) e && Bytes_check.is_view (check_expr fs e).ty -> e
   | _ -> as_list_arg fs e
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -7263,12 +7490,12 @@ and sys_exit fs loc args kws =
     | [ a ] ->
       let x = check_expr fs a in
       let rec ok = function
-        | TInt | TBool | TStr | TNone -> true
+        | TInt | TBool | TStr | TNone | TAny -> true
         | TLiteral (b, _) -> ok b
         | TOptional t -> ok t
         | TUnion ts -> List.for_all ok ts
         | _ -> false in
-      if not (ok x.ty) then
+      if not (ok x.ty) && not (dynamic_now () && dyn_boxable [ x ]) then
         error a.loc "sys.exit() takes an int, a str or None (typeshed's sys._ExitCode), not %s" (ty_name x.ty);
       [ to_any a.loc x ]
     | _ -> error loc "sys.exit() takes at most 1 argument (%d given)" (List.length args) in
@@ -7319,13 +7546,32 @@ and call_module_fn fs loc m attr args kws =
     | None -> cffi_unknown loc cm m attr)
   | GModule (MCffi (cm, false)), _ -> 
     let lib_module n = match Hashtbl.find_opt fs.menv.globals n with Some (GModule (MCffi (cm, true))) -> Some (Ffi.find cm) | _ -> None in
-    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module (Ffi.find cm) loc m attr args kws
+    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module ~modules:(List.map Ffi.find (Ffi.imports_of !cur_mod)) (Ffi.find cm) loc m attr args kws
   | _ -> error loc "%s.%s() is not supported" m attr
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
 and cffi_unknown loc cm m attr =
   error loc "%s.%s: the cdef of %s (its build file, %s) declares no function %s, nor a constant (global variables are not read yet)"
     m attr cm (Filename.basename (Ffi.find cm).build_file) attr
+
+(* A call of a C function by its pointer [c]: of a library that ffi.dlopen opened (Cdata_check.callee) *)
+and cdata_call fs loc (c : expr) (args : A.expr list) kws =
+  let what = Cdata_check.describe c.ty in
+  match Cdata_check.callee (List.map Ffi.find (Ffi.imports_of !cur_mod)) c with
+  | None when (match Cdata_check.data_of c.ty with Some (Data (_, { d = Cdef.Ptr { d = Cdef.Fn _; _ }; _ })) -> true | _ -> false) ->
+    error loc "%s cannot be called here: only a function of a library that ffi.dlopen opened can, in a module that imports the ffi of its cdef (or C code can: write a helper in set_source)" what
+  | None -> error loc "%s is not callable" what
+  | Some (m, f) ->
+    let fn = Hashtbl.find cffi_funcs (!cur_mod, m.mname, f.name) in
+    if kws <> [] then error loc "%s takes no keyword arguments" what;
+    if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args then
+      error loc "%s takes its arguments written out (no *args)" what;
+    let n = List.length f.args and k = List.length args in
+    if n <> k then error loc "%s expects %d argument%s, got %d" what n (if n = 1 then "" else "s") k;
+    let own = { fn with fsig = { fn.fsig with params = List.tl fn.fsig.params } } in
+    let xs = c :: Cdata_check.arguments ~by_value:Cdata_check.by_value (fun ?expected a -> check_expr fs ?expected a) m f own args
+                 (fun ps xs -> fst (bind_args fs loc ps xs [])) in
+    mk (Call (Func fn, xs, List.init (n + 1) Fun.id)) fn.fsig.ret loc
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
@@ -7335,6 +7581,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   match b.ty with
   | TClass { cmod; cname = "Struct"; _ } when List.mem attr Struct_expand.functions && struct_typed cmod ->
     struct_call fs loc cmod attr (struct_layout b.loc (struct_format b)) args kws
+  | TClass _ when Cdata_check.is_cdata b.ty -> cdata_call fs loc (Cdata_check.attribute loc b attr) args kws
   | _ ->
   let attr, args = Option.value (match_group b attr args kws) ~default:(attr, args) in
   match ordered_pop b attr args kws with
@@ -7449,13 +7696,14 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       ((if b.ty = TBool then bool_int b else b) :: xs) (order @ List.filter (fun i -> not (List.mem i order)) [ 1; 2; 3 ])
   | TStr when attr = "encode" -> Bytes_check.str_encode (fun ?expected a -> check_expr fs ?expected a) loc b args kws
   | (TBytes | TByteArray) as t ->
+    let args = if attr = "join" then List.map (as_list_arg fs) args else args in
     let typed () = Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws in
     let plain = List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ | A.GeneratorExp _ | A.Lambda _ -> false | _ -> true) args
                 && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws in
     if not (dynamic_now () && plain) then typed ()
     else
       (* of dynamic code: a method typed code has not, or not with these arguments, is found when it runs *)
-      (try typed () with Syntax.Diag.Error _ as typed_error ->
+      (try typed () with Syntax.Diag.Error _ as typed_error when settled_types () ->
          let xs = List.map (fun a -> as_bound (check_expr fs a)) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
          if not (dyn_boxable xs) then raise typed_error;
          let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
@@ -7490,6 +7738,12 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
 and method_by_name fs loc (b : expr) attr args kws =
+    (* g.throw(ValueError): an exception of the class, made here *)
+    let args = match attr, args with
+      | "throw", [ ({ desc = A.Name n; _ } as a : A.expr) ] when lookup_local fs n = None
+                                               && (match global_of fs n with Some (GClass c) -> subclass c Exceptions.base_exc | _ -> false) ->
+        [ A.mk (A.Call (a, [], [])) a.loc ]
+      | _ -> args in
     if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
     let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
@@ -7538,8 +7792,7 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when dynamic_now () && spreads_args args kws ->
     let pre, args, kws = bound_super fs loc (m.mcls.cname ^ "." ^ attr) (Some m) args kws in
     let call = as_bound (base_method_call fs loc b m attr args kws) in
-    let res = new_var Hidden.genexpr TAny in
-    res.cname_ <- Names.cpp (Printf.sprintf "super_%d_%d" loc.line loc.col);
+    let res = new_var (Hidden.none_result loc) TAny in
     mk (Comp (pre @ (if call.ty = TNone then [ mk_stmt (ExprStmt call) loc; mk_stmt (Assign (res, to_any loc (mk None_ TNone loc))) loc ]
                      else [ mk_stmt (Assign (res, to_any loc call)) loc ]), res)) TAny loc
   | Some m -> base_method_call fs loc b m attr args kws
@@ -7801,6 +8054,12 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod ~method_:true loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
+    if kws = [] && List.mem attr [ "readinto"; "readinto1" ] && Stdmods.is_std_module m.mcls.cmod
+       && (match args with [ { desc = A.Starred _; _ } ] -> false | [ a ] -> Bytes_check.is_view (check_expr fs a).ty | _ -> false) then
+      (* f.readinto(v) of a memoryview: into a bytearray of its length, then through the view *)
+      let v = check_expr fs (List.hd args) in
+      dunder fs loc v (match v.ty with TClass c -> c | _ -> assert false) "_filled_by" [ f ] ~order:[ 1; 0 ]
+    else
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
     let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~iters ~recv:b fs loc params args kws in
@@ -8108,7 +8367,9 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     | TDict (_, v), "pop", [ k; { desc = A.Constant A.None_; _ } ] when kws = [] && not (takes_none v) -> ("pop_or_none", [ k ])
     | TDict (_, v), "get", [ k ] when kws = [] && takes_none v && v <> TAny && not (Builtins.pointer_reference v) -> (attr, [ k; A.mk (A.Constant A.None_) loc ])
     | _ -> (attr, args) in
-  let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
+  (* (a tuple written out, ",".join((a, b)): the strs in order, as a list's) *)
+  let joined (a : A.expr) = match a.desc with A.Tuple xs -> { a with desc = A.List xs } | _ -> as_list_arg fs a in
+  let xs = if t = TStr && attr = "join" then List.map joined args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method ~loc t attr (List.length xs) with
   | None when (match t with TList (TClass c) -> is_frame_summary c | _ -> false) && List.mem attr [ "format"; "format_frame_summary" ] ->
@@ -8137,6 +8398,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
         (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
         let x = if t = TStr && attr = "join" then (match x.ty with
             | TDictView _ -> view_list x
+            | TTupleOf TStr -> as_seq x
             | TStr -> call_rt_ (method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ]
             | _ -> x) else x in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
@@ -8155,6 +8417,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
 and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.expr list) kws =
   if kws <> [] then error loc "%s() takes no keyword arguments" attr;
   match (attr, args, t) with
+  | ("throw" | "close"), _, TIter _ when dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws
   | ("throw" | "close"), _, TIter _ ->
     error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
   | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]
@@ -9955,6 +10218,9 @@ and find_fields menv (c : cls) ~reader =
               | _ -> ());
           check_slots c);
       Hashtbl.remove mctx.in_progress c.cname;
+      (* a field its body declares that a base's __init__ makes: the base's *)
+      if List.exists (fun (f : field) -> f.fdefault = None && Decl.declared_above c f) c.fields then
+        c.fields <- List.filter (fun f -> not (Decl.declared_above c f)) c.fields;
       Implicit.note_done c;
       c.fields_done <- true
     end
@@ -10169,6 +10435,16 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
       | Some a -> ignore (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a)); p.pty
       | None -> (
         match p.pdefault with
+        (* (computed where the def runs: the type of the variable that holds it, Def_defaults) *)
+        | Some { e = Local { vglobal = Some m; vname; _ }; _ } when Implicit.is_placeholder p.pty && Def_defaults.is_hidden vname -> (
+          let globals = Hashtbl.find_opt pctx.module_globals m in
+          (* (while the module's statements are checked, their variables are its scope's) *)
+          let var = match !top_scope, globals with
+            | Some t, Some g when t.menv.globals == g && Hashtbl.mem t.vars vname -> Hashtbl.find_opt t.vars vname
+            | _ -> (match Option.bind globals (fun g -> Hashtbl.find_opt g vname) with Some (GVar v) -> Some v | _ -> None) in
+          match var with
+          | Some v when not (Implicit.is_placeholder v.vty) -> v.vty
+          | _ -> error loc "the type of the default value of %s of %s is not known yet here" p.pname name)
         | Some d -> if Implicit.is_placeholder p.pty then (unwiden d).ty else p.pty
         | None -> error loc "%s() is missing an argument for %s" name p.pname)) params
 
@@ -10541,7 +10817,7 @@ and all_bound (es : A.expr list) (ss : stmt list) =
     (List.concat_map find es)
 
 and check_stmt_counted fs (st : A.stmt) : stmt list =
-  if not (mixed_now () && fs.comp_state = None) then check_stmt_settled fs st
+  if not (mixed_now () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
   else
     (* a dynamic module with types inferred: the error makes one of the names Anys in the next run (Anys),
        and this one goes on without the statement, to find others *)
@@ -10556,6 +10832,7 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
       incr Implicit.impure;   (* (an instance used again would not tell what failed in it) *)
       let l, msg = match ex with Syntax.Diag.Error (l, m) | Implicit.Unfilled (l, m, _) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
       let where, at = if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then (!Syntax.Diag.file, l) else (file, st.sloc) in
+      if not !Implicit.active && !Anys.next_form ~file:where (A.written at) then Anys.forms_moved := true;
       match if k < 8 then Anys.in_run ~again:(k > 0) where at msg else None with
       | Some keys -> Syntax.Diag.file := file; List.iter (take_any fs st.sloc) keys; attempt (k + 1)
       | None ->
@@ -10608,6 +10885,7 @@ and take_any fs loc =
     List.iter (fun (c : cls) ->
         if Hashtbl.mem mixed_mods c.cmod then
           c.fields <- List.map (fun (f : field) -> if f.fname = x && not (is_any f.fty) then { f with fty = TAny } else f) c.fields) !all_classes
+  | Anys.Display _ -> ()   (* (asked for as it is checked again) *)
   | Anys.Result _ -> Option.iter (fun (i : Implicit.inst) -> i.binding <- Some TAny) (Implicit.current ())
 
 and check_stmt_settled fs (st : A.stmt) : stmt list =
@@ -10620,7 +10898,8 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
       (Option.get (Implicit.current ())).skipped <- true; []
     | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
       when !Implicit.unresolved > 0 && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
-      (* a partial type not settled yet may be why: left out until it is *)
+      (* a partial type not settled yet may be why: left out until it is, and what it is in is checked again *)
+      Implicit.touch ();
       if !Implicit.swallowed = None then
         Implicit.swallowed := (match ex with
             | Syntax.Diag.Error (l, msg) -> Some (l, msg, !Syntax.Diag.file)
@@ -10795,7 +11074,7 @@ and comp_statement fs (st : A.stmt) =
       let pre, name =
         if anys && expected = Some TAny then made (Some (TList TAny))
         else if anys && expected = None then
-          (try made None with Syntax.Diag.Error _ -> Anys.suspect := None; made (Some (TList TAny)))
+          (try made None with Syntax.Diag.Error _ when settled_types () -> Anys.suspect := None; made (Some (TList TAny)))
         else made expected in
       Some (pre @ check_stmt fs { st with s = rebuild (A.mk (A.Name name) v.loc) })
     | None -> None in
@@ -10806,9 +11085,10 @@ and comp_statement fs (st : A.stmt) =
     (* a field declared already: its type is the comprehension's (self.rows = [[] for _ in range(n)]) *)
     let declared = match check_expr_ fs t with
       | { e = NotNone (x, _) | UnionGet (x, _) | NarrowedAs (x, _, None, _); _ } | x -> (match x.e with Field (_, c, f) -> Some (member_ty c f.fty) | _ -> None)
-      | exception Syntax.Diag.Error _ -> None in
+      (* (this statement may be the one that declares it) *)
+      | exception (Syntax.Diag.Error _ | Implicit.Unfilled _) -> None in
     comp_value v declared (fun v -> A.Assign ([ t ], v))
-  | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
+  | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && comp_form v <> None && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
   | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
   | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
   | _ -> None
@@ -10816,7 +11096,13 @@ and comp_statement fs (st : A.stmt) =
 (* Whether an assignment's target is an Any already *)
 and takes_any fs (t : A.expr) = match t.desc with
   | A.Name n -> (match lookup_local fs n with Some v -> v.vty = TAny | None -> false)
-  | A.Attribute _ -> (try (check_expr_ fs t).ty = TAny with Syntax.Diag.Error _ | Implicit.Unfilled _ -> false)
+  | A.Attribute (b, x) -> Anys.unreached (fun () ->
+    try match (check_expr_ fs b).ty with
+      (* (a field that this statement declares: nothing reads it yet) *)
+      | TClass c when find_field c x = None && find_method c x = None -> false
+      | TAny -> true
+      | _ -> (check_expr_ fs t).ty = TAny
+    with Syntax.Diag.Error _ | Implicit.Unfilled _ -> false)
   | _ -> false
 
 (* The append of any() or all(): the first true element ends the loops with True; for all(),
@@ -11055,6 +11341,11 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   let ty = ann_ty fs.menv ann in
   let written = written_ann ann in
   match (target.desc, value) with
+  (* `x: T` alone: the variable's type; what assigns it comes later (a read before that is Defassign's error) *)
+  | A.Name n, None ->
+    let var = declare_var fs loc n ty in
+    if written then note_var var;
+    []
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
@@ -11281,7 +11572,8 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         (* an Any of dynamic code: known when it runs whether += changes it in place (a list's) *)
         | A.Attribute _ when dynamic_now () -> (check_expr_ fs target).ty = TAny
         | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true)
-                                               && ((check_expr_ fs b).ty = TAny || (check_expr_ fs target).ty = TAny) -> true
+                                               && ((check_expr_ fs b).ty = TAny || (check_expr_ fs target).ty = TAny
+                                                   || ((check_expr_ fs b).ty = TByteArray && dyn_any [ as_bound (check_expr fs value) ])) -> true
         | _ -> let t = (check_expr fs target).ty in Dunders.check_iop_below loc t op; Dunders.aug t op) -> aug_by_item fs loc target op value
   | A.Name _ | A.Attribute _ when narrowed_container fs target ->
     (* changed in place, then stored where it was, as CPython does: h = x, h op= v, x = h *)
@@ -11300,6 +11592,9 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | _ -> None in
       (match t with Some (TList _) -> t | _ -> None) in
   let v = as_bound (check_expr fs ?expected value) in
+  let v = match target.desc with
+    | A.Name n -> (match lookup_local fs n with Some var -> beside_any fs (mk (Local var) var.vty loc) value v | None -> v)
+    | _ -> v in
   (* xs += o where o's class has the reflected method (__radd__), which CPython asks before a list
      extends itself: xs = xs + o *)
   let reflected (t : expr) = has_reflected t v op in
@@ -11463,6 +11758,11 @@ and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
     | _ -> ([], target) in
   let item = Hidden.aug_item target.loc in
   let get = check_stmt fs (a_assign item target loc) in
+  let is_byte = match target.desc with A.Subscript (b, _) -> dynamic_now () && (check_expr_ fs b).ty = TByteArray | _ -> false in
+  if is_byte then
+    (* (what the operator gives, an Any, is stored as a byte) *)
+    pre @ get @ check_stmt fs { A.s = A.Assign ([ target ], inplace_call loc op (a_name item target.loc) value); sloc = loc }
+  else
   let change = check_stmt fs { A.s = A.AugAssign (a_name item target.loc, op, value); sloc = loc } in
   let set = check_stmt fs { A.s = A.Assign ([ target ], a_name item target.loc); sloc = loc } in
   pre @ get @ change @ set
@@ -11720,8 +12020,10 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
     match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
-    | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty) && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty) ->
-      (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`): assigned from a hidden one *)
+    | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty)
+                              && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty || (v.vty = TAny && mixed_now ())) ->
+      (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`, or an Any of dynamic code): assigned from
+         a hidden one *)
       let item = Hidden.item target.loc in
       let first_line = { loc with end_line = loc.line; end_col = loc.col } in
       let var = declare_var fs target.loc item ty in
@@ -11736,13 +12038,15 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   match iter.desc with
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (dynamic_now () && (later_runs args || computed_step args)) ->
     let start, stop, step = range_args fs iter.loc args in
-    loop TInt (fun var b -> ForRange (var, start, stop, step, b))
+    let pre, start, stop = range_room fs loc target source_body iter.loc start stop step in
+    pre @ loop TInt (fun var b -> ForRange (var, start, stop, step, b))
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
     when builtin_name fs "reversed" && builtin_name fs "range" ->
     (* the range backwards: from its last value down to start, by -step *)
     let start, stop, step = range_args fs rloc args in
+    let room, start, stop = range_room fs loc target source_body rloc start stop step in
     let pre, start = match start.e with
-      | Int _ | Const _ | Local _ -> ([], start)
+      | Int _ | Const _ | Local _ -> (room, start)
       | _ ->
         (* start is read twice: once into a temporary *)
         let v = declare_var fs rloc (Hidden.start rloc) TInt in
@@ -11883,6 +12187,41 @@ and int_arg fs (a : A.expr) message =
   if x.ty <> TInt then error a.loc "%s" message;
   x
 
+(* list(range(a, b)) and its like in dynamic code: how many items there are is known before the first is made. More
+   than a list can hold are the errors CPython gives at once (SPEC.md 4.3), not a loop that ends when memory does.
+   The statements before the loop, and its bounds, held. *)
+and range_room fs loc (target : A.expr) (body : A.stmt list) rloc (start : expr) (stop : expr) step =
+  let whole = match fs.comp_state, body with
+    | Some { cs_kind = `List; cs_append; _ }, [ s ] -> s == cs_append && target.desc = A.Name Hidden.elt
+    | _ -> false in
+  let small (e : expr) = match const_int e with Some n -> Int64.abs n < 0x100000000000000L && n <> Int64.min_int | None -> false in
+  if not (whole && dynamic_now () && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
+  else begin
+    let at desc = A.mk desc rloc in
+    let int n = at (A.Constant (A.Int (Int64.to_string n))) in
+    let name part = at (A.Name (Hidden.part part rloc)) in
+    let hold part x =
+      let v = declare_var fs rloc (Hidden.part part rloc) TInt in
+      (mk_stmt (Assign (v, x)) loc, mk (Local v) TInt rloc) in
+    let first, start = hold "range_start" start in
+    let second, stop = hold "range_stop" stop in
+    let span = at (A.BinOp (name "range_stop", A.Sub, name "range_start")) in
+    let count =
+      if step = 1L then span
+      else if step > 0L then at (A.BinOp (at (A.BinOp (span, A.Add, int (Int64.pred step))), A.FloorDiv, int step))
+      else
+        (* (the same of the range the other way round: -step may be no int of 64 bits, so step stays below 0) *)
+        at (A.BinOp (at (A.BinOp (span, A.Add, at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))))), A.FloorDiv, at (A.BinOp (at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))), A.Sub, int 1L)))) in
+    let stmt s = { A.s; sloc = loc } in
+    let raised exc args = stmt (A.Raise (Some (a_call (Hidden.builtin exc) args rloc), None)) in
+    let above n b = stmt (A.If (at (A.Compare (count, [ A.Gt ], [ int n ])), b, [])) in
+    let checked = check_block fs [
+      above 0x200000000000000L   (* (2 ** 60 bytes, 8 an item) *)
+        [ above Int64.max_int [ raised "OverflowError" [ at (A.Constant (A.Str "Python int too large to convert to C ssize_t")) ] ];
+          raised "MemoryError" [] ] ] in
+    ((first :: second :: checked), start, stop)
+  end
+
 and range_args fs loc (args : A.expr list) =
   let ints = List.map (fun a -> int_arg fs a "range() takes ints") args in
   match ints with
@@ -11944,6 +12283,11 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
         ForRange (k, mk (Int 0L) TInt l, mk (Int (Syntax.Int_mode.max_value ())) TInt l, 1L, left :: item :: b)) in
     hold :: loops
   | TClass c when Dunders.find it.ty "__iter__" <> None -> for_iterate fs iter loop (dunder_iter fs iter.loc it c)
+  (* a typed tuple: the list of its items, of one type, or of Anys in dynamic code *)
+  | TTuple (t :: rest) when List.for_all (equal_ty t) rest || dyn_boxable [ it ] ->
+    let xs = items_taken fs it in
+    let t = match xs.ty with TList t -> t | t -> t in
+    loop t (fun var b -> ForList (var, xs, b))
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
@@ -12003,13 +12347,16 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
       | _ -> check_expr fs e)
     | _ -> check_expr fs e
   in
-  let x = made e in
+  (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
+  let known what target (x : expr) =
+    if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
+  let x = known "to_raise" (TClass (base_exception fs.menv)) (made e) in
   (* raise X from Y: X, then Y, evaluated; Y (an exception or None) becomes X's __cause__ and
      __suppress_context__ is set (snakehead::with_cause gives X back) *)
   let x = match cause with
     | None -> x
     | Some ce ->
-      let y = made ce in
+      let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) (made ce) in
       (match y.ty with
        | TNone -> ()
        | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
@@ -12069,6 +12416,8 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
             | None when lookup_local fs n = None && Hashtbl.mem fs.local_names n ->
               error x.loc "local variable %s is used before it is assigned" n   (* CPython: UnboundLocalError *)
             | _ -> error x.loc "except needs an exception class (a class derived from BaseException)")
+          (* cffi's ffi.error, of a generated module's ffi *)
+          | A.Attribute ({ desc = A.Name r; _ }, "error") when Types.ffi_module fs.menv r <> None && lookup_local fs r = None -> Exceptions.ffi_error
           | _ -> error x.loc "except needs an exception class, or a tuple of them, by name" in
         let classes =
           match h.htype with
@@ -13131,7 +13480,8 @@ and nested_def fs loc (f : A.funcdef) =
   if List.exists (fun p -> p.pdefault <> None || p.pkind <> Positional) params then begin
     if W.binding_sites fs.body_ast f.fname > 1 then
       error loc "%s has default values, /, * or *args and is assigned more than once: not supported yet" f.fname;
-    fs.local_funcs <- (var.vid, params) :: fs.local_funcs
+    fs.local_funcs <- (var.vid, params) :: fs.local_funcs;
+    if takes_anys params then Hashtbl.replace any_defs var.vid ()
   end;
   List.rev !defaults_first @ one (Assign (var, mk (Closure fn) var.vty loc))
 
@@ -13256,6 +13606,33 @@ and nested_generator fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
+(* `yield from g` of a value of dynamic code, any iterable. An iterator that takes what is sent or thrown is given it: a
+   generator of dynamic code runs inside this one, as a typed one does, another goes through one that does it as PEP 380 writes it
+   out ([delegate], _dyn_builtins.delegate_); the rest are walked. [target]: the name its result is for. *)
+and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
+  let hid what = Printf.sprintf "_dyn_from_%s_%d_%d" what loc.line loc.col in
+  let name n = a_name (hid n) loc in
+  let e d = A.mk d loc and st s = { A.s; sloc = loc } in
+  let none = e (A.Constant A.None_) in
+  let set n v = st (A.Assign ([ name n ], v)) in
+  let let_ n v = st (A.AnnAssign (name n, a_name "Any" loc, Some v, true)) in
+  let has k = a_cmp (name "kind") A.Eq (a_int k loc) loc in
+  let asks = e (A.Compare (name "sent", [ A.IsNot ], [ none ])) in
+  let send = st (A.Expr (e (A.Call (e (A.Attribute (name "it", "send")), [ name "sent" ], [])))) in   (* (CPython's AttributeError) *)
+  let result = match target with
+    | Some (l, n, _) -> [ { A.s = A.Assign ([ A.mk (A.Name n) l ], name "result"); sloc = loc } ]
+    | None -> [] in
+  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ name "it" ] loc)) in
+  List.concat_map (check_stmt fs)
+    ((if target = None then [] else [ let_ "result" none ])
+     @ [ let_ "it" (a_call Dynamic.iterator_name [ g ] loc);
+       a_assign (hid "kind") (a_call Dynamic.delegates_name [ name "it" ] loc) loc;
+       a_if (has 1) [ set "it" (e (A.Call (delegate, [ name "it" ], []))) ] [] loc;
+       a_if (has 0)
+         [ st (A.For (name "value", name "it", [ st (A.Assign ([ name "sent" ], e (A.Yield (Some (name "value"))))); a_if asks [ send ] [] loc ], [])) ]
+         [ (match target with None -> st (A.Expr inner) | Some _ -> set "result" inner) ] loc ]
+     @ result)
+
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),
    which takes what the generator was sent, the return value of the generator delegated to,
@@ -13300,8 +13677,18 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       one (Yield (x, bind sent)))
   | A.YieldFrom g -> (
     if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
+    let g, delegate = match g.desc with
+      | A.Call ({ desc = A.Name n; _ }, [ g; d ], []) when n = Dynamic.from_name -> (g, Some d)
+      | _ -> (g, None) in
     match fs.gen_elt with
     | None -> error v.loc "yield outside a generator"
+    | Some TAny when dynamic_now () && (match fs.ret with TGen (_, TAny, _) -> true | _ -> false)
+                     && delegate <> None
+                     && (match (check_expr fs g).ty with TGen (TAny, TAny, _) -> false | _ -> true) ->
+      delegate_any fs v.loc g (Option.get delegate) target
+    (* (one whose result was inferred: an Any, for it to take what it is sent and hand on what its yields are thrown; Anys) *)
+    | Some _ when dynamic_now () && delegate <> None && not (hinted_ret fs) && (check_expr fs g).ty = TAny ->
+      error loc "the result of a generator that yields from an Any is not inferred: add a hint"
     | Some _ when dynamic_now () && target = None && (match (check_expr fs g).ty with TIter _ | TGen _ -> false | _ -> true) ->
       (* any iterable of dynamic code: each value yielded in turn (nothing is sent or thrown into it) *)
       let x = A.mk (A.Name (Printf.sprintf "_dyn_from_%d_%d" v.loc.line v.loc.col)) v.loc in
@@ -13549,6 +13936,7 @@ and items_taken fs (x : expr) : expr =
    map(), filter() or a generator function, or a local holding an iterator; and a range(...),
    whose values the comprehension takes as a loop over it does *)
 and iterator_arg fs (e : A.expr) =
+  (match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> n = Hidden.builtin "iter and len" | _ -> false) ||
   (Dunders.may_iterate ~builtin:(builtin_name fs) e
    && (match (check_expr fs e).ty with
        | TIter _ | TGen _ -> true
@@ -13599,7 +13987,10 @@ and any_all fs loc which (args : A.expr list) kws =
    comprehension's own, appending to a hidden list; it is made empty first. Gives the
    statements and the list's name. *)
 and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.comprehension list) =
-  let name = Hidden.comp loc in
+  (* (list([k.v for k in ks][0]): the one inside begins where this one does, with a list of its own) *)
+  let same = W.exists_expr (fun (e : A.expr) -> match e.desc with
+      | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> (e.loc.line, e.loc.col) = (loc.line, loc.col) | _ -> false) in
+  let name = Hidden.comp loc ^ (match gens with g :: _ when same g.iter -> "_of" | _ -> "") in
   if dynamic_now () then
     List.iter (fun (g : A.comprehension) ->
         match g.iter.desc with A.GeneratorExp _ -> Hashtbl.replace used_up (!cur_mod, g.iter.loc) () | _ -> ()) gens;
@@ -13623,7 +14014,8 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   let body = build gens in
   let saved_state = fs.comp_state and saved_scoped = fs.scoped in
   let elt_ty, val_ty = match (kind, expected) with
-    | (`List | `First), (None | Some TAny) when dynamic_now () -> (Some TAny, None)   (* (anything may be put in it later) *)
+    (* (anything may be put in it later; where types are inferred, a list like a display's, of its items' type) *)
+    | (`List | `First), (None | Some TAny) when dynamic_now () && not (mixed_now () && expected = None) -> (Some TAny, None)
     | (`List | `First), Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
     | `Dict, Some (TDict (k, v)) -> (Some k, Some v)
     | _ -> (None, None) in
@@ -13885,11 +14277,19 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
   | _ when Cdata_check.is_place t -> Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value   (* a C struct's member *)
   | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"
 
+(* Whether [value] is of a type that typed code stores into a slice of a bytearray; what else CPython takes, or
+   refuses, is known when it runs *)
+and bytes_source fs (value : A.expr) =
+  match (check_expr fs value).ty with
+  | exception Syntax.Diag.Error _ -> Anys.suspect := None; true
+  | t -> Bytes_check.is_byte_seq t || Bytes_check.is_view t || not (dyn_boxable [ mk None_ t value.loc ])
+
 (* xs[a:b] = ys, xs[a:b:c] = ys *)
 and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   (* xs[a:b] = ys, xs[a:b:c] = ys: ys first, then xs and the bounds, as CPython evaluates them *)
   let l = sliced_by_any fs loc (check_expr fs v) [ lo; hi; st ] in
+  let l = if l.ty = TByteArray && dynamic_now () && not (bytes_source fs value) then to_any loc l else l in
   (* (a value of Anys goes into a typed list by reference, each tested as it is stored) *)
   let l = match l.ty with
     | TList t when dynamic_now () && t <> TAny && dyn_boxable [ l ] ->
@@ -13921,6 +14321,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t when Cdata_check.is_cdata t ->
     one (ExprStmt (Cdata_check.store_slice (fun ?expected a -> check_expr fs ?expected a) loc l lo hi st value))
+  | TClass c when Bytes_check.is_view l.ty ->
+    one (ExprStmt (dunder fs loc l c "_put_part" (view_bounds lo hi st loc @ [ value ]) ~order:[ 3; 0; 1; 2 ]))
   | TClass c when Dunders.find l.ty "__setitem__" <> None ->
     one (ExprStmt (dunder fs loc l c "__setitem__" [ A.mk (A.Slice (lo, hi, st)) loc; value ] ~order:[ 2; 0; 1 ]))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
@@ -13943,7 +14345,8 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* o[k] = v: v first, then o, then k *)
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    one (ExprStmt (dunder fs loc d c "__setitem__" [ kx; value ] ~order:[ 2; 0; 1 ]))
+    let name = if Bytes_check.is_view d.ty && not (is_slice_object fs kx) then "_put" else "__setitem__" in
+    one (ExprStmt (dunder fs loc d c name [ kx; value ] ~order:[ 2; 0; 1 ]))
   | A.Subscript (dv, _) when Dunders.find (check_expr fs dv).ty "__getitem__" <> None ->
     error loc "%s has no __setitem__ (CPython raises TypeError)" (ty_name (check_expr fs dv).ty)
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TList _ | TByteArray -> is_slice_object fs kx | _ -> false) ->
@@ -13982,6 +14385,12 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
   | Index ({ ty = TTupleOf _; _ }, _) -> error loc "a tuple cannot be changed"
   | Index (({ ty = TArray elt; _ } as l), i) ->
     one (SetIndex (l, i, Array_check.value (fun ?expected a -> check_expr fs ?expected a) elt value))
+  | Index (({ ty = TByteArray; _ } as l), i) when dynamic_now () && dyn_any [ as_bound (check_expr fs value) ] ->
+    (* an Any stored as a byte: its int, once the index is one *)
+    let x = as_bound (check_expr fs value) in
+    let k = match target.desc with A.Subscript (_, k) -> as_bound (check_any fs k) | _ -> i in
+    if k.ty = TAny then one (ExprStmt (dyn_ordered "setitem" TNone loc [ l; k; x ] [ 2; 0; 1 ]))   (* (its index is one before its value is a byte) *)
+    else one (SetIndex (l, i, any_as_byte fs x))
   | Index (l, i) ->
     let x = into_elements l (fun () -> expect_ty value.loc ~target:t.ty (check_expr fs ~expected:t.ty value)) in
     one (SetIndex (l, i, x))
@@ -14030,8 +14439,11 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
   Hashtbl.replace fs.local_names whole ();
   let v = a_name whole value.loc in
   let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
-  let as_list (x : A.expr) = a_call (Hidden.builtin "list") [ x ] x.loc in
-  let ty () = (Option.get (lookup_local fs whole)).vty in
+  let as_list (x : A.expr) =   (* (not list(): that asks an object for its length) *)
+    if iterator_arg fs x then as_list_arg fs x else a_call (Hidden.builtin "list") [ x ] x.loc in
+  let ty () = match lookup_local fs whole with
+    | Some v -> v.vty
+    | None -> error value.loc "%s" Anys.cascade in   (* (the value's own error is told, and names an Any) *)
   let first = match value.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)
     | _ -> set value in
@@ -14351,7 +14763,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
              type parameters is constrained: checked once per combination of the method's, the
              class's parameters left as they are (each combination an overload, Lower.decls) *)
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
-          try fst (run ())
+          try fst (Anys.tried (run ?soft:None))
           with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method ~keep:mkeep menv c m mconstrained
         end
         else if c.tparams <> [] then begin
@@ -14372,7 +14784,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
             let saved_fields = c.fields in
             let body, relaxed =
               if numeric then (None, true) else
-              try let b, rel = run ~soft:true () in (Some b, rel)
+              try let b, rel = Anys.tried (run ~soft:true) in (Some b, rel)
               with Syntax.Diag.Error (l, _) when inside l -> (None, true) in
             let note () = if m.mname = "__init__" then note_field_hints c saved_fields in
             match body with
@@ -14393,7 +14805,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         else if List.exists (fun (_, ts) -> Types.is_numeric ts) mconstrained then monomorphise_method ~keep:mkeep menv c m mconstrained
         else begin
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
-          try fst (run ())
+          try fst (Anys.tried (run ?soft:None))
           with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method ~keep:mkeep menv c m mconstrained
         end)
 
@@ -14605,7 +15017,7 @@ and check_function menv (f : func) : stmt list =
   else if List.exists (fun (_, ts) -> Types.is_numeric ts) constrained then monomorphise menv f constrained keep
   else begin
     let saved = (mctx.closures, pctx.instances) in
-    try template ()
+    try Anys.tried template
     with Syntax.Diag.Error (l, _) when inside l ->
       mctx.closures <- fst saved; pctx.instances <- snd saved;
       monomorphise menv f constrained keep
@@ -14729,6 +15141,8 @@ let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
    wrapper Lower.Ffi_cpp writes into this module), their signatures read as a stub's. *)
 let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
+  (* those a program calls through a library that ffi.dlopen opened: one for each type of function *)
+  let fns = if Ffi.by_dlopen m then List.map (fun f -> { (Ffi.with_callee f) with name = f.Cdef.name }) (Ffi.callers m) else m.fns in
   (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
@@ -14740,7 +15154,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
         let fsig = Cdata_check.signature m f fsig in
         let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = Cdata_check.result_allocates f || Ffi.may_call_back () } in
         Hashtbl.replace cffi_funcs (mod_name, modname, f.name)
-          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
+          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) fns;
   List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
 

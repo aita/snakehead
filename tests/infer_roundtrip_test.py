@@ -27,8 +27,8 @@ For each program P whose original passes `snakehead check`:
 What inference cannot recover yet is listed in KNOWN_GAPS with its reason, keyed by the
 program's path (it fails only as a whole) or path::UNIT, UNIT a function or method's qualified
 name (it does not check without its hints, or some come back otherwise) or QUAL:target (a local
-or field). A new gap fails the test; a listed gap that no longer occurs is reported, so that the
-list can shrink. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
+or field). A new gap fails the test, and so does a listed gap that no longer occurs, so that the
+list shrinks. --print-gaps prints every gap met as a KNOWN_GAPS entry (the problem as its
 reason), to start an edit of the list from.
 
     python tests/infer_roundtrip_test.py [--snakehead PATH] [--cc clang] [-j N] [-v] [--print-gaps] [--shard K/N] [FILE ...]
@@ -145,10 +145,37 @@ BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an obj
 NEW_TYPE = "by design: a NewType's value read back: inference writes its base"
 NEVER_RETURNS = "a function that only raises, whose result is Never: inference gives None, and what calls it needs the hint to know that it ends there"
 OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], LiteralString, Generator[int]): inference writes the type's own"
+RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
+CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
+FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
+    "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/dynamic_declined_by_name.py::T.__eq__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_declined_by_name.py::T.__lt__": DYNAMIC_MODULE,
+    "tests/cases/dynamic_declined_by_name.py::M.__le__": DYNAMIC_MODULE,
+    "tests/cases/gc_long_lists.py::total": RESULT_INSIDE_EXPRESSION,
+    "tests/cases/generator_closed_at_collect.py::C.__exit__": WITH_UNHINTED,
+    "tests/cases/generator_closed_at_collect.py::g": GENERATOR_KINDS,
+    "tests/cases/generator_closed_at_collect.py::deep": RESULT_INSIDE_EXPRESSION,
+    "tests/cases/nan_containers.py::half": DECORATORS,
+    "tests/cases/nan_containers.py::pair": DECORATORS,
+    "tests/cases/nan_containers_dynamic.py::half": DYNAMIC_MODULE,
+    "tests/cases/nan_containers_dynamic.py::pair": DYNAMIC_MODULE,
+    "tests/cases/nan_order.py::less": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/nan_order.py::main:h": PARTIAL_INTO_BOUND,
+    "tests/cases/print_before_raise.py::out": UNCALLED,
+    "tests/cases/unhashable_below_hashed.py::A.__add__": UNCALLED,
+    "tests/cases/value_classes.py::far": CALLED_IN_CONDITIONAL,
+    "tests/cases/value_classes_held.py::Setter.y": PROPERTY_SETTER,
+    "tests/cases/value_classes_kept.py::Next.__init__": FIELD_OF_OWN_CLASS,
+    "tests/cases/value_classes_kept.py::pick": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/value_classes_kept.py::named": BY_DESIGN_PROTOCOL,
+    "tests/cases/value_classes_kept.py::through": OBJECT_PARAMETER,
     "tests/cases/isinstance_generic_below.py::Base.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Sub.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Fixed.__init__": GENERIC_CLASSES,
@@ -244,6 +271,11 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/callable_objects_kinds.py::Dbl.__call__": FUNCTION_VALUES,
     "tests/cases/class_slots.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/class_slots.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/memoryview_bytes.py::error": OBJECT_PARAMETER,
+    "tests/cases/memoryview_cast.py::error": OBJECT_PARAMETER,
+    "tests/cases/struct_memoryview.py::error": OBJECT_PARAMETER,
+    "tests/cases/std_mmap.py::error": OBJECT_PARAMETER,
+    "tests/cases/mmap_unix.py::error": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
@@ -1415,8 +1447,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/decorators_wrappers.py::positive.check": DECORATORS,
     "tests/cases/decorators_wrappers.py::even": DECORATORS,
     "tests/cases/decorators_wrappers.py::clash": DECORATORS,
-    "tests/cases/default_values_computed.py::P.__init__": DEFAULT_COMPUTED,
-    "tests/cases/default_values_computed.py::f": DEFAULT_COMPUTED,
     "tests/cases/default_values_computed.py::g": DEFAULT_COMPUTED,
     "tests/cases/default_values_computed.py::h": DEFAULT_COMPUTED,
     "tests/cases/default_values_computed.py::C.m": DEFAULT_COMPUTED,
@@ -1672,10 +1702,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typing_self.py::Vec.__add__": SELF_HINT,
     "tests/cases/typing_self.py::Vec.times": SELF_HINT,
     "tests/cases/typing_self.py::Vec.unit": SELF_HINT,
-    "tests/cases/for_place_bound_again.py::World.__init__": INIT_CALLED_LATER,
     "tests/cases/for_place_bound_again.py::Pile.__init__": GENERIC_CLASSES,
     "tests/cases/for_place_bound_again.py::Pile.walk": GENERIC_CLASSES,
-    "tests/cases/shadow_quiet.py::Bag.__init__": INIT_CALLED_LATER,
     "tests/cases/noalloc_generic_local.py::pick": LINKED_POSITIONS,
     "tests/cases/noalloc_generic_local.py::both": LINKED_POSITIONS,
     "tests/cases/noalloc_generic_local.py::swapped": LINKED_POSITIONS,
@@ -1861,9 +1889,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/ordered_sorting.py::V.__ge__": ORDER_UNHINTED,
     "tests/cases/ordered_sorting.py::middle": GENERIC_CLASSES,
     "tests/cases/ordered_sorting.py::ends": GENERIC_CLASSES,
-    "tests/cases/ordered_sorting.py::larger": GENERIC_CLASSES,
     "tests/cases/ordered_sorting.py::least": GENERIC_CLASSES,
-    "tests/cases/ordered_sorting.py::only_ints": GENERIC_CLASSES,
     "tests/cases/ordered_sorting.py::Bag.add": GENERIC_CLASSES,
     "tests/cases/ordered_sorting.py::Bag.take": GENERIC_CLASSES,
     "tests/cases/ordered_sorting.py::Bag.top": GENERIC_CLASSES,
@@ -1985,9 +2011,19 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
     "tests/cases/dynamic_top_lambdas.py::C.go": DYNAMIC_MODULE,
+    "tests/cases/hasattr_module_branches.py::tau": "a function defined in both branches of an `if hasattr(module, ...)`: the hints of the one that is compiled are not shown",
     "tests/corpus/large_frames.py::Walker.walk": RECURSION,
     "tests/corpus/large_frames.py::Walker.deep": RECURSION,
     "tests/corpus/large_frames.py::attempt": THREAD_TARGETS,
+    'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
+    'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',
+    'tests/cases/module_forms.py::C.__exit__': 'a method that only a with statement calls is not inferred',
+    'tests/cases/module_forms.py::C.run': 'a method called through a Protocol needs its result',
+    'tests/cases/module_forms.py::first': 'xs: inferred list[int], written t.Sequence[T]; result: inferred int, written T',
+    'tests/cases/module_forms.py::apply': 'the hints name a type by its module (collections.abc.Callable), and a list is taken for an Iterable',
+    'tests/cases/module_forms.py::go': "r: inferred C, written R (a Protocol); m: inferred str, written t.Literal['t.a', 'b']",
+    'tests/cases/str_join_tuple.py::listed': VARARGS,
+    'tests/cases/str_join_tuple.py::joined': 'a tuple of any length is not inferred',
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
@@ -2463,7 +2499,8 @@ def main() -> int:
     names = {r.name for r in results if not r.skipped}
     for key in sorted(KNOWN_GAPS):
         if key.split("::")[0] in names and key not in seen:
-            print(f"note {key}: a known gap no longer met (remove it from KNOWN_GAPS)")
+            failed += 1
+            print(f"FAIL {key}: a known gap no longer met (remove it from KNOWN_GAPS)")
     tested = [r for r in results if not r.skipped]
     clean = sum(1 for r in tested if not r.problems)
     print(f"{clean} of {len(tested)} programs recover all their hints ({slots} hints;"
