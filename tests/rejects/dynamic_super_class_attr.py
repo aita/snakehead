@@ -1,7 +1,10 @@
-# error: 18:16: super().run of what B has as a class attribute is not supported yet
+# error: 21:16: super().run of what B has as a class attribute is not supported yet
 # snakehead: dynamic
-def other(self):
-    return "other"
+def make():
+    return lambda self: "other"
+
+
+other = make()
 
 
 class A:
