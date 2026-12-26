@@ -1374,6 +1374,9 @@ let boxed_in_dynamic (t : ty) =
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
+  (match String.index_opt op ':' with
+   | Some i when String.starts_with ~prefix:"setattr:" op -> Hashtbl.replace Whose.given (String.sub op (i + 1) (String.length op - i - 1)) ()
+   | _ -> (match op, args with "builtin:setattr", _ :: { e = Str n; _ } :: _ -> Hashtbl.replace Whose.given n () | _ -> ()));
   if Hashtbl.length mixed_mods > 0 then begin
     let after p = if String.starts_with ~prefix:p op then
         let n = String.sub op (String.length p) (String.length op - String.length p) in

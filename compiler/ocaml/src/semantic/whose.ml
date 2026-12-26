@@ -57,7 +57,18 @@ let definers : (string, string) Hashtbl.t = Hashtbl.create 256
 (* Whether the program may reach an object's attributes by no name written there: vars(o), o.__dict__ *)
 let by_dict = ref false
 
-let reset () = Hashtbl.reset definers; by_dict := false
+(* The names that a store may put on an object of a class that does not define them (Types.note_reach), and those whose read was
+   taken for a proof of the object's class (Check.prove), in this load; and those that were both in one, in all the loads
+   of the program: no proof *)
+let given : (string, unit) Hashtbl.t = Hashtbl.create 64
+let proofs : (string, unit) Hashtbl.t = Hashtbl.create 64
+let no_proof : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+(* Whether the program that was just checked rests on a proof that is none: it is loaded again without *)
+let disproved () =
+  Hashtbl.fold (fun n () any -> if Hashtbl.mem given n && not (Hashtbl.mem no_proof n) then (Hashtbl.replace no_proof n (); true) else any) proofs false
+
+let reset () = List.iter Hashtbl.reset [ given; proofs ]; Hashtbl.reset definers; by_dict := false
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk

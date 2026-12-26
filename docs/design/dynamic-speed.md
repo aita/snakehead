@@ -230,6 +230,10 @@ before it is assigned, is an `Any` from the start: only an `Any` can be held unb
   one alone. A built-in type's names count for nothing there.
 - **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
   asks for the few classes first (`Known_classes.read_as`), reads the field itself, and else goes by `attr_as` or `object_attr`.
+- **What a read proves** (`Check.prove`): once `d.control` has been read of a local `d` of a class above, `d` is an object of the class that defines
+  the name, for the rest of the function or until it is bound again, as after `isinstance`. Only where no store of the program may give the
+  name to an object of another class (`Whose.given`, asked when the whole program has been checked: a proof that is none is taken back and the program
+  loaded again), and only of a read that is done whatever the values are.
 - **A store** (`o.pending = v`) settles the field's type as one to an object of the class does. An object of another class may be given
   the name too: `v` is of the type, or the fields of the name are Anys (`Anys.Set`), and then the reads are.
 - **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
