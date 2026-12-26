@@ -71,12 +71,12 @@ xfail = _XFailCall()
 
 class ExceptionInfo:
     def __init__(self):
-        self._value = None
+        self._snk_value = None
 
     @property
     def value(self):
-        assert self._value is not None, ".value can only be used after the context manager exits"
-        return self._value
+        assert self._snk_value is not None, ".value can only be used after the context manager exits"
+        return self._snk_value
 
     @property
     def type(self):
@@ -96,7 +96,7 @@ class ExceptionInfo:
         return isinstance(self.value, exc)
 
     def __repr__(self):
-        return "<ExceptionInfo for raises contextmanager>" if self._value is None else f"<ExceptionInfo {self._value!r}>"
+        return "<ExceptionInfo for raises contextmanager>" if self._snk_value is None else f"<ExceptionInfo {self._snk_value!r}>"
 
 
 class _Raises:
@@ -113,7 +113,7 @@ class _Raises:
             raise Failed(f"DID NOT RAISE {self.expected!r}")
         if not isinstance(value, self.expected):
             return False
-        self.info._value = value
+        self.info._snk_value = value
         if self.regexp is not None:
             self.info.match(self.regexp)
         return True

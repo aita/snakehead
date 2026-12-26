@@ -1,4 +1,5 @@
-40 programs lose every type
+43 programs lose every type
+dyn_typed_sets: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_call_errors: iterating a tuple whose items have no one type
 dynamic_chained_assignment: a T made into an Any would be another object
@@ -10,10 +11,12 @@ dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
 dynamic_delete_refused: iterating a tuple whose items have no one type
 dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
 dynamic_generator_kwargs: an Any value where only T was seen
+dynamic_heapq_no_list: iterating a tuple whose items have no one type
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
 dynamic_random_choice: iterating a tuple whose items have no one type
+dynamic_set_looked_for: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
 dynamic_spread_order: iterating a tuple whose items have no one type
 dynamic_std_functions: iterating a tuple whose items have no one type
 dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)

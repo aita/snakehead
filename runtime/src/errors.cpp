@@ -18,6 +18,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <charconv>
 #include <cctype>
 #include <cerrno>
 #include <climits>
@@ -285,7 +286,7 @@ void detail::pending_where_none_may(const char* where)
 void detail::untested(const char* function, int line)
 {
     char text[300], number[16];
-    std::snprintf(number, sizeof number, "%d", line);
+    *std::to_chars(number, number + sizeof number - 1, line).ptr = '\0';
     detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending at line ", number, " of the generated ", function,
                     ": a test after the operation that raised it is missing");
     fatal(Fatal::host_contract, text);
