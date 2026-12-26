@@ -11444,7 +11444,16 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
        error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
      | Call (Method m, _, _) -> error loc "%s is a read-only property of %s: it cannot be deleted (Python: AttributeError)" f (property_owner m)
      | _ -> assert false)
-  | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
+  (* `del n` of a local of dynamic code: n is read, so an unbound one raises CPython's UnboundLocalError, and is unbound
+     from there on, as an `as` name is where its clause ends (check_try) *)
+  | A.Delete [ ({ desc = A.Name n; _ } as t) ] when dynamic_now () && not (List.mem n fs.nonlocals) ->
+    (match lookup_local fs n with
+     | Some { vglobal = None; vty = TAny; vforward = None; _ } ->
+       let read = mk_stmt (ExprStmt (check_expr fs t)) loc in
+       read :: check_stmt fs { A.s = A.Assign ([ t ], a_name Dynamic.unbound_name t.loc); sloc = loc }
+     | Some { vglobal = None; vforward = None; _ } -> error t.loc "del %s: only a name without a hint can be unbound" n
+     | _ -> error t.loc "del %s: only a function's local can be unbound yet" n)
+  | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet (in dynamic code of a local too)"
   | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
   | A.ClassDef _ -> error loc "nested classes are not supported"

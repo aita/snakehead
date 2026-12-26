@@ -556,6 +556,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   the class sets it on `self`; its names are written out in the class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
+- `del x` of a function's local unbinds it in dynamic code, as in CPython. Of a module's variable, of a name with a hint, of a
+  `nonlocal` one and in other code it is refused.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
   for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
   that reads a name of the method's own class: there it must be a constant, or the call that leaves the

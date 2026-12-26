@@ -67,7 +67,7 @@ let init_of : string option ref = ref None
    the message. *)
 let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
 
-(* Dynamic code's: a local's first value, "unbound" (Dynamic.local_declaration), is no assignment;
+(* Dynamic code's: a local's first value, "unbound" (Dynamic.local_declaration), is no assignment, and `del v` gives it that value;
    a read that may come before one is recorded (by its variable and place) for the VM to check,
    where typed code's is an error: true for a local the function captured (a free variable, whose
    error is a NameError) *)
@@ -107,6 +107,7 @@ and unbinds ?(breaking = false) ~leaving (body : stmt list) : (var * Syntax.Ast.
             @ unbinds ~breaking ~leaving h.hbody) hs
         @ unbinds ~breaking ~leaving o @ unbinds ~breaking ~leaving f
       | With (_, _, _, _, b) -> unbinds ~leaving:true b
+      | Assign (v, x) when is_unbound_value x -> [ (v, s.sloc) ]   (* `del v` *)
       (* a break in a nested loop leaves that one *)
       | While _ | ForRange _ | ForList _ | ForIter _ -> List.concat_map (unbinds ~breaking:true ~leaving) (stmt_blocks s)
       | _ -> List.concat_map (unbinds ~breaking ~leaving) (stmt_blocks s)) body
@@ -216,7 +217,7 @@ and stmt (st : state) (s : stmt) : state =
     let es xs = after (List.fold_left expr set xs) in
     match s.s with
     | Assign (v, { e = Bool b; _ }) when is_flag v -> set_flag v b st
-    | Assign (_, x) when is_unbound_value x -> st
+    | Assign (v, x) when is_unbound_value x -> List.map (fun (s, k) -> (S.remove v.vid s, k)) st
     | Assign (v, x) -> add v (e x)
     | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> ignore (es xs); []   (* assert_never(): unreachable *)
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> es (stmt_operands s)
@@ -308,14 +309,20 @@ let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
   if st <> [] && ret <> TNone then
     Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
-let note_free md (body : stmt list) =
-  if Hashtbl.mem Types.dynamic_mods md then
+(* [params]: a local that is none of them is first declared "unbound" (Dynamic.local_declaration), which is no `del` *)
+let note_free md ~params (body : stmt list) =
+  if Hashtbl.mem Types.dynamic_mods md then begin
+    let declared = Hashtbl.create 8 in
+    let body = List.filter (fun (s : stmt) -> match s.s with
+        | Assign (v, x) when is_unbound_value x && not (S.mem v.vid params || Hashtbl.mem declared v.vid) -> Hashtbl.replace declared v.vid (); false
+        | _ -> true) body in
     List.iter (fun ((v : var), _) -> if v.vglobal = None && v.vty = TAny then Hashtbl.replace maybe_free v.vid ()) (unbinds ~leaving:true body)
+  end
 
 let check_func (f : func) =
   (* a closure's captures were assigned when it was made *)
   let assigned = List.fold_left (fun s (v : var) -> if Hashtbl.mem maybe_free v.vid then s else S.add v.vid s) (params f.fsig.params) f.captures in
-  note_free f.fmod f.body;
+  note_free f.fmod ~params:(params f.fsig.params) f.body;
   captured_here := List.fold_left (fun s (v : var) -> S.add v.vid s) S.empty f.captures;
   init_of := (if f.name = Names.hidden "init" then Some f.fmod else None);
   dynamic_fn := Hashtbl.mem Types.dynamic_mods f.fmod;
@@ -325,7 +332,7 @@ let check_func (f : func) =
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
-  note_free m.mcls.cmod m.mbody;
+  note_free m.mcls.cmod ~params:(params m.msig.params) m.mbody;
   captured_here := S.empty;
   let st = Fun.protect ~finally:(fun () -> dynamic_fn := false) (fun () -> block [ (params m.msig.params, []) ] m.mbody) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)

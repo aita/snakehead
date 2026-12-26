@@ -140,7 +140,8 @@ and scan_stmt sc (s : A.stmt) =
   | A.Expr e -> exprs [ e ]
   | A.Raise (a, b) -> exprs (Option.to_list a @ Option.to_list b)
   | A.Assert (a, b) -> exprs (a :: Option.to_list b)
-  | A.Delete _ | A.Pass | A.Break | A.Continue -> ()
+  | A.Delete ts -> List.iter (fun t -> assign (target_names t)) ts
+  | A.Pass | A.Break | A.Continue -> ()
 
 (* The variables to declare as Any: assigned, and not kept otherwise. *)
 let to_declare ~params body =

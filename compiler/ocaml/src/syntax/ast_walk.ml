@@ -879,8 +879,8 @@ let overtaken (es : A.expr list) : (A.loc * string) list =
   if !any_walrus && List.exists (fun e -> walrus_in e <> []) es then ignore (seq (List.map go es));
   !found
 
-(* The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks
-   included. *)
+(* The names a body assigns (targets, defs, loop and with variables, `:=` targets) or unbinds
+   (`del n`), its blocks included. *)
 let assigned_names (body : A.stmt list) =
   let names = Hashtbl.create 16 in
   let rec target (e : A.expr) =
@@ -896,6 +896,7 @@ let assigned_names (body : A.stmt list) =
      | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
      | A.FunctionDef f -> Hashtbl.replace names f.fname ()
      | A.For (t, _, _, _) -> target t
+     | A.Delete ts -> List.iter target ts
      | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
      | A.Match (_, cases) ->
        List.iter (fun (c : A.match_case) -> List.iter (fun n -> Hashtbl.replace names n ()) (pattern_names c.pattern)) cases
@@ -905,6 +906,13 @@ let assigned_names (body : A.stmt list) =
   in
   List.iter stmt body;
   names
+
+(* The names that `del n` unbinds in a body, its blocks included *)
+let rec deleted_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Delete ts -> List.concat_map target_names ts
+      | _ -> List.concat_map deleted_names (blocks s)) body
 
 (* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
    values stay): the names left in it are assigned in some other way. *)
