@@ -1205,6 +1205,15 @@ let rec dyn_tuple_item (t : ty) =
   | TMaybe e -> dyn_tuple_item (or_none e)
   | t -> unboxable t = None
 
+(* A typed dict or set that dynamic code takes by reference (docs/design/typed-tables.md): its keys and values are what it reads *)
+let rec table (t : ty) =
+  let part t = dyn_tuple_item t || table t || (match t with TList e -> dyn_tuple_item e || table e | _ -> false) in
+  match t with
+  | TDict (TStr, TAny) -> false   (* (dynamic code's own) *)
+  | TDict (k, v) -> part k && part v
+  | TSet t | TFrozenSet t -> part t
+  | _ -> false
+
 (* [e] stored where an Any is expected: boxed. *)
 (* Whether that makes a copy, of it or of what is taken out of it: a change of the one is then not one of the
    other. (A function has a rule of its own, to_any; one held in another value is called through it.) *)
@@ -1213,9 +1222,9 @@ let rec copied (t : ty) =
   match t with
   | TList t -> t <> TAny
   | TDict (k, v) -> not (k = TStr && v = TAny)
-  | TDictView _ -> true
+  | TDictView _ | TSet _ | TFrozenSet _ -> true
   | TTuple ts | TUnion ts -> List.exists held ts
-  | TTupleOf t | TOptional t | TMaybe t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t -> held t
+  | TTupleOf t | TOptional t | TMaybe t | TIter t | TCoro t | TJob t -> held t
   | TGen (y, s, r) -> held y || held s || held r
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TClass _ | TExecutor | TExcType | TTraceback | TEnum _ | TFixed _
   | TFunc _ | TVar _ | TAny | TType _ | TLiteral _ -> false
@@ -1291,6 +1300,11 @@ let to_any loc (e : expr) =
   (* (made here, of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn (if fresh e then "boxlist" else "reflist")) TAny loc [ e ]
+  (* a typed dict or set, or a list of them, whose type a hint gives: the one it is. (Of another its type is the compiler's
+     guess, which what dynamic code puts in it may prove wrong.) *)
+  | _, (TDict _ | TSet _ | TFrozenSet _ | TList (TDict _ | TSet _ | TFrozenSet _))
+    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ())) ->
+    Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* *args of dynamic code: the tuple it is *)
@@ -1315,7 +1329,7 @@ let boxed_in_dynamic (t : ty) =
   | TList e -> unboxable e = None
   | TTuple ts when List.for_all dyn_tuple_item ts -> true
   | TFunc _ | TGen _ | TIter _ -> true
-  | t -> unboxable t = None
+  | t -> table t || unboxable t = None
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
@@ -1406,6 +1420,9 @@ let rec dyn_reads_as (t : ty) =
   | TIter t | TGen (t, _, _) -> t = TAny
   | TClass _ | TEnum _ -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
+  (* (it becomes the typed one, or a copy where that is only read: Semantic.Given) *)
+  | TDict (k, v) -> table t && dyn_reads_as k && dyn_reads_as v
+  | TSet e | TFrozenSet e -> table t && dyn_reads_as e
   | TUnion ts -> List.for_all dyn_union_member ts
   | _ -> false
 

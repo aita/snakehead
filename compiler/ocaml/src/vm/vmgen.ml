@@ -546,6 +546,17 @@ and typed_word (t : ty) =
   enum_of t <> None || flag_of t <> None
   || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
 
+(* A dict in a value of type t whose words have no tags, which dynamic code cannot read here yet: a TypeError when it runs (docs/design/typed-tables.md); one of
+   keys that are no strs and no ints is a dict of dynamic code already, as every set is *)
+let rec untagged_dict (t : ty) =
+  match t with
+  | TDict (TStr, TAny) -> false
+  | TDict (_, v) when is_adict t -> typed_inside v || typed_word v
+  | TDict _ -> true
+  | TList e | TTupleOf e | TOptional e | TSet e | TFrozenSet e -> untagged_dict e
+  | TTuple ts | TUnion ts -> List.exists untagged_dict ts
+  | _ -> false
+
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
 let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4
 
@@ -2557,6 +2568,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 30) *)
+  | Dyn "reflist" when (match (arg 0).ty with TSet _ | TFrozenSet _ | TDict _ -> not (untagged_dict (arg 0).ty) | _ -> false) -> into fc (arg 0) d
   | Dyn "reflist" ->
     let r = expr fc (arg 0) in
     abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)

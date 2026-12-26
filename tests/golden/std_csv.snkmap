@@ -3662,8 +3662,12 @@ g 784
 785 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 g 828
 829 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 887
-888 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 831
+832 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 834
+835 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 891
+892 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 53 322 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 63 327 self.fieldnames = list(fieldnames)

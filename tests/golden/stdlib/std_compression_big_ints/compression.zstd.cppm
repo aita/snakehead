@@ -155,8 +155,14 @@ inline const py::dyn::Field snk_dyn_ZstdDecoder_p_fields_[] = {
     py::dyn::any_field("_zstd_dict",
         [](Object* o) -> Any* { return &static_cast<ZstdDecoder_*>(o)->_zstd_dict; }),
     {"_options",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_options' of a '_ZstdDecoder'"), Any(); }, nullptr},
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<ZstdDecoder_*>(o)->_options); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(v); if (py::raised()) return;
+        static_cast<ZstdDecoder_*>(o)->_options = py::stored<Optional<dict<Int, Int>>>(o, x); }},
     {"_stream",
         [](Object* o) -> Any { return py::box(
         static_cast<::snk::_zstd::ZstdDecompressor*>(static_cast<ZstdDecoder_*>(o)->_stream)); },
@@ -169,7 +175,15 @@ inline const py::dyn::Param snk_dyn_ZstdDecoder_p_params0_[] =
 inline const py::dyn::Param snk_dyn_ZstdDecoder_p_params1_[] =
         {{"data", 0, false}, {"max_length", 0, false}};
 inline const py::dyn::Method snk_dyn_ZstdDecoder_p_methods_[] = {
-    {"__init__", snk_dyn_ZstdDecoder_p_params0_, 2, nullptr},
+    {"__init__", snk_dyn_ZstdDecoder_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]);
+        if (py::raised()) return Any(); static_cast<ZstdDecoder_*>(o)->init_(a[0], a1_);
+        return Any(); }},
     {"decompress", snk_dyn_ZstdDecoder_p_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
@@ -193,8 +207,16 @@ inline const py::dyn::Param snk_dyn_ZstdDecoder_p_init_[] =
 inline const py::dyn::ClassTable snk_dyn_ZstdDecoder_p_{&ZstdDecoder_::descriptor,
         snk_dyn_ZstdDecoder_p_fields_, 3, snk_dyn_ZstdDecoder_p_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<ZstdDecoder_*>(o)->dyn_attrs_; },
-        snk_dyn_ZstdDecoder_p_init_, 2, nullptr, "_ZstdDecoder.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdDecoder_>};
+        snk_dyn_ZstdDecoder_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<ZstdDecoder_>(), a[0], a1_)));
+        }, "_ZstdDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<ZstdDecoder_>};
 inline const bool snk_dyn_ZstdDecoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdDecoder_p_);
 

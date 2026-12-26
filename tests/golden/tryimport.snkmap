@@ -36,36 +36,36 @@ f 28 38 1 <module>
 file json._scan.cppm ../../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 193
-194 56 class Scanner:
-g 197
-198 56 class Scanner:
-g 201
-202 56 class Scanner:
-g 205
-206 56 class Scanner:
-g 210
-211 56 class Scanner:
-g 214
-215 56 class Scanner:
-g 219
-220 56 class Scanner:
-g 223
-224 56 class Scanner:
-g 227
-228 56 class Scanner:
-g 231
-232 56 class Scanner:
-g 236
-237 56 class Scanner:
-g 241
-242 56 class Scanner:
-g 246
-247 56 class Scanner:
-g 250
-251 56 class Scanner:
-g 254
-255 56 class Scanner:
+g 196
+197 56 class Scanner:
+g 200
+201 56 class Scanner:
+g 204
+205 56 class Scanner:
+g 208
+209 56 class Scanner:
+g 213
+214 56 class Scanner:
+g 217
+218 56 class Scanner:
+g 222
+223 56 class Scanner:
+g 226
+227 56 class Scanner:
+g 230
+231 56 class Scanner:
+g 234
+235 56 class Scanner:
+g 239
+240 56 class Scanner:
+g 244
+245 56 class Scanner:
+g 249
+250 56 class Scanner:
+g 253
+254 56 class Scanner:
+g 257
+258 56 class Scanner:
 file json._scan.impl.cpp ../../../stdlib/json/_scan.py
 39 40 def __init__(self, msg: str, pos: int) -> None:
 43 41 super().__init__(msg)

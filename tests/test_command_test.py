@@ -50,13 +50,9 @@ REFUSED = {
            "test_method": "a dict[str, int] read by dynamic code is not supported yet",
            "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
     "native": {**BOTH,
-               "test_counts": "'counts' that a loaded module can use: its result is of type dict[str, int]",
                "test_setmethod": "an attribute of a 'type' does not run on the C++ path yet",
                "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
-               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++",
-               "test_field": "reading the attribute 'words' of a 'Tally' does not run on the C++ path yet",
-               "test_method": "the method Tally.add() does not run on the C++ path yet",
-               "test_swallowed_method": "the method Tally.add() does not run on the C++ path yet"},
+               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++"},
 }
 
 # (its verdicts, one a line: the name, then a failure's report, its frames without the harness's and the carets)

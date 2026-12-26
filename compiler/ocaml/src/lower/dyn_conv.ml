@@ -39,6 +39,10 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
     Some ("snakehead::box(" ^ c ^ ")")
   (* ... with a typed list in it: that one by reference *)
   | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")
+  (* a typed dict or set: the one it is, by reference *)
+  | TDict _ | TSet _ | TFrozenSet _ when Semantic.Types.table t && tables t -> boxed c
+  | TOptional e when Semantic.Types.table e && tables e -> boxed c
+  | TUnion [ a; b ] when (a = TNone && Semantic.Types.table b && tables b) || (b = TNone && Semantic.Types.table a && tables a) -> boxed c
   (* a typed list: the list itself, by reference *)
   | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false) ->
     Some (list_text e c)
@@ -74,6 +78,14 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
 and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
+
+and tables t = match t with
+  | TDict (k, v) -> parts [ k; v ]
+  | TSet e | TFrozenSet e -> parts [ e ]
+  | _ -> false
+
+(* What becomes of a dict or a set of dynamic code that the conversion being written takes (lent_text sets it) *)
+let taking = ref LKeep
 
 (* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
    (snakehead::dyn::to_callable). Set by Driver.Exports. *)
@@ -113,6 +125,16 @@ let rec to_text (t : ty) (v : string) =
   | TTupleOf e when to_text e "x" <> None ->
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
+  | (TDict _ | TSet _ | TFrozenSet _) when Semantic.Types.table t ->
+    let how = match !taking with LRead -> "Read" | LRefuse -> "Refuse" | LKeep | LHold | LBack -> "Keep" in
+    let by e = Option.map (Printf.sprintf "[](const snakehead::Any& x) -> %s { return %s; }" (cty e)) (to_text e "x") in
+    let call f args = Some (Printf.sprintf "snakehead::dyn::%s(%s, %s, snakehead::dyn::Given::%s, %s)" f v (c_string (ty_name t)) how args) in
+    (match t with
+     | TDict (k, e) -> (match by k, by e with
+         | Some fk, Some fe -> call (Printf.sprintf "to_dict_by<%s, %s>" (cty k) (cty e)) (fk ^ ", " ^ fe)
+         | _ -> None)
+     | TSet e | TFrozenSet e -> Option.bind (by e) (call (Printf.sprintf "to_set_by<%s, %s>" (cty t) (cty e)))
+     | _ -> None)
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
   | TFunc (ps, r) when !callables ->
     let args = List.mapi (fun i p -> box_text p (Printf.sprintf "a%d" i)) ps in
@@ -127,7 +149,7 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
   | TOptional (TFunc _ as e) when !callables ->
     Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s(nullptr) : %s; }(%s)" (cty t) (cty t) x v) (to_text e "o")
-  | TOptional ((TList _ | TTupleOf _ | TDict _) as e) ->
+  | TOptional ((TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _) as e) ->
     Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s::of_object(nullptr) : %s; }(%s)" (cty t) (cty e) x v)
       (to_text e "o")
   | TUnion [ TNone; e ] | TUnion [ e; TNone ] ->
@@ -151,6 +173,9 @@ let held_args (xs : string list) =
 
 (* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
 let lent_text (l : lent) (t : ty) (v : string) =
+  let was = !taking in
+  taking := l;
+  Fun.protect ~finally:(fun () -> taking := was) @@ fun () ->
   if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
   else if l = LRead || not (has_typed_list t) then to_text t v
   else

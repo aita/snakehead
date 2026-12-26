@@ -155,9 +155,13 @@ inline const py::dyn::Field snk_dyn_Png_fields_[] = {
     {"buf", [](Object* o) -> Any { return py::box(static_cast<Png*>(o)->buf); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
         if (py::raised()) return; static_cast<Png*>(o)->buf = py::stored<bytearray>(o, x); }},
-    {"parts",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'parts' of a 'Png'"), Any(); }, nullptr},
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Png*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, bytearray>(v, "dict[str, bytearray]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> bytearray { return py::dyn::to_bytearray(x); });
+        if (py::raised()) return; static_cast<Png*>(o)->parts =
+        py::stored<dict<str, bytearray>>(o, x); }},
 };
 inline const py::dyn::Method snk_dyn_Png_methods_[] = {
     {"__init__", nullptr, 0,

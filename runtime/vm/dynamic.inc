@@ -1813,6 +1813,8 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Gi
         if (raised())
             return Word();
         const std::string expected = type_text(im, t);
+        if (im->types[t].tag == T_DICT && any_kind(w) == A_OBJ && w.p != nullptr && is_a_dict(w.p) && im->types[im->types[t].b].tag != T_ANY)
+            return throw_refused<TypeError>("a dict of dynamic code given as a " + expected + " is not supported in the VM yet (a program compiled to C++ has it): give the variable that hint"), Word();
 #if SNAKEHEAD_VM_LOADING
         snakehead::loading::note_hint(expected, any_type_name(w));
 #endif

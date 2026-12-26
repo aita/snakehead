@@ -74,9 +74,11 @@ void snk_h_start();
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Holder_fields_[] = {
-    {"s",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 's' of a 'Holder'"), Any(); }, nullptr},
+    {"s", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Holder*>(o)->s); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Holder*>(o)->s = py::stored<py::set<Int>>(o, x); }},
     {"xs",
         [](Object* o) -> Any { return py::dyn::box_list(static_cast<Holder*>(o)->xs, "list[int]");
         },

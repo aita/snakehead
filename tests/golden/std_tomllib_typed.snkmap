@@ -2139,36 +2139,40 @@ g 720
 721 178 def __iter__(self) -> Iterator[str]:
 g 723
 724 178 def __iter__(self) -> Iterator[str]:
-g 751
-752 178 def __iter__(self) -> Iterator[str]:
 g 754
 755 178 def __iter__(self) -> Iterator[str]:
-g 758
-759 178 def __iter__(self) -> Iterator[str]:
-g 762
-763 178 def __iter__(self) -> Iterator[str]:
-g 767
-768 178 def __iter__(self) -> Iterator[str]:
-g 771
-772 178 def __iter__(self) -> Iterator[str]:
-g 775
-776 178 def __iter__(self) -> Iterator[str]:
+g 757
+758 178 def __iter__(self) -> Iterator[str]:
+g 761
+762 178 def __iter__(self) -> Iterator[str]:
+g 765
+766 178 def __iter__(self) -> Iterator[str]:
+g 770
+771 178 def __iter__(self) -> Iterator[str]:
+g 774
+775 178 def __iter__(self) -> Iterator[str]:
 g 778
 779 178 def __iter__(self) -> Iterator[str]:
 g 781
 782 178 def __iter__(self) -> Iterator[str]:
 g 784
 785 178 def __iter__(self) -> Iterator[str]:
-g 791
-792 178 def __iter__(self) -> Iterator[str]:
+g 787
+788 178 def __iter__(self) -> Iterator[str]:
 g 794
 795 178 def __iter__(self) -> Iterator[str]:
 g 797
 798 178 def __iter__(self) -> Iterator[str]:
-g 801
-802 178 def __iter__(self) -> Iterator[str]:
+g 800
+801 178 def __iter__(self) -> Iterator[str]:
+g 803
+804 178 def __iter__(self) -> Iterator[str]:
 g 806
 807 178 def __iter__(self) -> Iterator[str]:
+g 811
+812 178 def __iter__(self) -> Iterator[str]:
+g 818
+819 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -2529,48 +2533,48 @@ g 452
 453 363 class Tokenizer:
 g 455
 456 363 class Tokenizer:
-g 542
-543 363 class Tokenizer:
-g 545
-546 363 class Tokenizer:
-g 548
-549 363 class Tokenizer:
-g 552
-553 363 class Tokenizer:
-g 558
-559 363 class Tokenizer:
-g 562
-563 363 class Tokenizer:
-g 604
-605 363 class Tokenizer:
-g 613
-614 363 class Tokenizer:
-g 617
-618 363 class Tokenizer:
-g 665
-666 363 class Tokenizer:
-g 670
-671 363 class Tokenizer:
+g 550
+551 363 class Tokenizer:
+g 553
+554 363 class Tokenizer:
+g 556
+557 363 class Tokenizer:
+g 560
+561 363 class Tokenizer:
+g 566
+567 363 class Tokenizer:
+g 570
+571 363 class Tokenizer:
+g 612
+613 363 class Tokenizer:
+g 621
+622 363 class Tokenizer:
+g 625
+626 363 class Tokenizer:
 g 673
 674 363 class Tokenizer:
-g 677
-678 363 class Tokenizer:
+g 678
+679 363 class Tokenizer:
 g 681
 682 363 class Tokenizer:
-g 684
-685 363 class Tokenizer:
-g 687
-688 363 class Tokenizer:
+g 685
+686 363 class Tokenizer:
+g 689
+690 363 class Tokenizer:
 g 692
 693 363 class Tokenizer:
-g 697
-698 363 class Tokenizer:
+g 695
+696 363 class Tokenizer:
 g 700
 701 363 class Tokenizer:
-g 704
-705 363 class Tokenizer:
-g 710
-711 363 class Tokenizer:
+g 705
+706 363 class Tokenizer:
+g 708
+709 363 class Tokenizer:
+g 712
+713 363 class Tokenizer:
+g 718
+719 363 class Tokenizer:
 file re._parser.impl.cpp ../../stdlib/re/_parser.py
 43 247 def __init__(self, state: State, data: list[Item]) -> None:
 45 248 self.state = state
@@ -3423,14 +3427,14 @@ file re._compiler.cppm ../../stdlib/re/_compiler.py
 78 680 class _Dis:
 g 241
 242 680 class _Dis:
-g 279
-280 680 class _Dis:
-g 284
-285 680 class _Dis:
-g 290
-291 680 class _Dis:
-g 294
-295 680 class _Dis:
+g 281
+282 680 class _Dis:
+g 286
+287 680 class _Dis:
+g 292
+293 680 class _Dis:
+g 296
+297 680 class _Dis:
 file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 43 521 def __init__(self) -> None:
 47 522 self.prefix: list[int] = []

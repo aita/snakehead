@@ -808,7 +808,21 @@ inline const py::dyn::Param snk_dyn_ZstdCompressor_params2_[] =
 inline const py::dyn::Param snk_dyn_ZstdCompressor_params3_[] = {{"mode", 0, true}};
 inline const py::dyn::Param snk_dyn_ZstdCompressor_params4_[] = {{"size", 1, false}};
 inline const py::dyn::Method snk_dyn_ZstdCompressor_methods_[] = {
-    {"__init__", snk_dyn_ZstdCompressor_params0_, 3, nullptr},
+    {"__init__", snk_dyn_ZstdCompressor_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); static_cast<ZstdCompressor*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
     {"_run", snk_dyn_ZstdCompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
@@ -844,8 +858,23 @@ inline const py::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descri
         snk_dyn_ZstdCompressor_fields_, 2, snk_dyn_ZstdCompressor_methods_, 5,
         snk_dyn_ZstdCompressor_attrs_, 3,
         [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->dyn_attrs_; },
-        snk_dyn_ZstdCompressor_init_, 3, nullptr, "ZstdCompressor.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdCompressor>};
+        snk_dyn_ZstdCompressor_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<ZstdCompressor>(), a0_, a1_, a2_))); }, "ZstdCompressor.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ZstdCompressor>};
 inline const bool snk_dyn_ZstdCompressor_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdCompressor_);
 
@@ -873,7 +902,18 @@ inline const py::dyn::Param snk_dyn_ZstdDecompressor_params0_[] =
 inline const py::dyn::Param snk_dyn_ZstdDecompressor_params1_[] =
         {{"data", 0, false}, {"max_length", 0, true}};
 inline const py::dyn::Method snk_dyn_ZstdDecompressor_methods_[] = {
-    {"__init__", snk_dyn_ZstdDecompressor_params0_, 2, nullptr},
+    {"__init__", snk_dyn_ZstdDecompressor_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        if (py::raised()) return Any(); static_cast<ZstdDecompressor*>(o)->init_(a0_, a1_);
+        return Any(); }},
     {"decompress", snk_dyn_ZstdDecompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]);
@@ -886,8 +926,20 @@ inline const py::dyn::Param snk_dyn_ZstdDecompressor_init_[] =
 inline const py::dyn::ClassTable snk_dyn_ZstdDecompressor_{&ZstdDecompressor::descriptor,
         snk_dyn_ZstdDecompressor_fields_, 5, snk_dyn_ZstdDecompressor_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<ZstdDecompressor*>(o)->dyn_attrs_; },
-        snk_dyn_ZstdDecompressor_init_, 2, nullptr, "ZstdDecompressor.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdDecompressor>};
+        snk_dyn_ZstdDecompressor_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<ZstdDecompressor>(), a0_, a1_))); }, "ZstdDecompressor.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ZstdDecompressor>};
 inline const bool snk_dyn_ZstdDecompressor_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdDecompressor_);
 

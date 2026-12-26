@@ -24,12 +24,13 @@ type summary = { uses : use array; seen : bool; anys : bool }
 (* Lifetime: one program, from [run] (Passes.analyse) on *)
 let by_key : (Callgraph.key, summary) Hashtbl.t = Hashtbl.create 32
 
+(* (a dict and a set as a list: given to typed code, one of dynamic code is copied where it is only read) *)
 let rec holds_list (t : ty) =
   match t with
-  | TList _ | TAny | TVar _ -> true
+  | TList _ | TAny | TVar _ | TDict _ | TSet _ -> true
   | TTuple ts | TUnion ts -> List.exists holds_list ts
-  | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> holds_list t
-  | TDict (k, v) | TDictView (_, k, v) -> holds_list k || holds_list v
+  | TTupleOf t | TOptional t | TIter t | TFrozenSet t -> holds_list t
+  | TDictView (_, k, v) -> holds_list k || holds_list v
   | TGen (y, s, r) -> holds_list y || holds_list s || holds_list r
   | _ -> false
 
@@ -268,7 +269,7 @@ let meth_lents (m : meth) =
   else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
 (* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
 let rec typed_list (t : ty) = match t with
-  | TDict (TStr, TAny) -> true   (* (a dict of dynamic code stays as it is where it is only read) *)
+  | TDict _ | TSet _ -> true   (* (one of dynamic code stays as it is where it is only read) *)
   | TList TAny -> false
   | TList _ -> true
   | TTuple ts | TUnion ts -> List.exists typed_list ts

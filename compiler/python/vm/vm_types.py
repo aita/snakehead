@@ -690,6 +690,23 @@ def typed_inside(g: Gen, t: Ty) -> bool:
             return False
 
 
+def untagged_dict(g: Gen, t: Ty) -> bool:
+    """Whether a value of type t has a dict whose words have no tags, which dynamic code cannot read in the VM yet."""
+    match t:
+        case TDict(TStr(), TAny()):
+            return False
+        case TDict(_, v) if is_adict(t):
+            return typed_inside(g, v) or typed_word(g, v)
+        case TDict():
+            return True
+        case TList(e) | TTupleOf(e) | TOptional(e) | TSet(e) | TFrozenSet(e):
+            return untagged_dict(g, e)
+        case TTuple(ts) | TUnion(ts):
+            return any(untagged_dict(g, u) for u in ts)
+        case _:
+            return False
+
+
 def union_boxes(t: Ty) -> bool:
     """Whether a union holds its member t as another word than a t's own: a scalar's Any, a tuple of Anys."""
     match base_ty(t):

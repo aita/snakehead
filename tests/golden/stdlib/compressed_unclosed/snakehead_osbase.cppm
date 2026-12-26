@@ -737,9 +737,12 @@ inline const bool snk_dyn_stat_result_registered_ = py::dyn::register_class(&snk
 
 // the names of class Environ for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Environ_fields_[] = {
-    {"_data",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_data' of a 'Environ'"), Any(); }, nullptr},
+    {"_data", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Environ*>(o)->_data); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Environ*>(o)->_data = py::stored<dict<str, str>>(o, x); }},
 };
 inline const py::dyn::Param snk_dyn_Environ_params1_[] = {{"key", 0, false}};
 inline const py::dyn::Param snk_dyn_Environ_params2_[] = {{"key", 0, false}};
@@ -800,7 +803,9 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
     {"items", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::box_list(static_cast<Environ*>(o)->items(), "list[tuple[str, str]]"); }},
-    {"copy", nullptr, 0, nullptr},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Environ*>(o)->copy()); }},
     {"setdefault", snk_dyn_Environ_params14_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -813,7 +818,12 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Environ*>(o)->pop(a0_, a1_)); }},
-    {"update", snk_dyn_Environ_params16_, 1, nullptr},
+    {"update", snk_dyn_Environ_params16_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return Any();
+        static_cast<Environ*>(o)->update(a0_); return Any(); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, snk_dyn_Environ_fields_, 1,
         snk_dyn_Environ_methods_, 17, nullptr, 0, nullptr, nullptr, 0,

@@ -2318,16 +2318,20 @@ g 764
 765 535 class ZstdDecompressor:
 g 767
 768 535 class ZstdDecompressor:
-g 813
-814 535 class ZstdDecompressor:
-g 818
-819 535 class ZstdDecompressor:
-g 824
-825 535 class ZstdDecompressor:
-g 829
-830 535 class ZstdDecompressor:
-g 878
-879 535 class ZstdDecompressor:
+g 812
+813 535 class ZstdDecompressor:
+g 827
+828 535 class ZstdDecompressor:
+g 832
+833 535 class ZstdDecompressor:
+g 838
+839 535 class ZstdDecompressor:
+g 843
+844 535 class ZstdDecompressor:
+g 906
+907 535 class ZstdDecompressor:
+g 918
+919 535 class ZstdDecompressor:
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 49 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 51 164 self._decompressed_size: int | None = decompressed_size
@@ -2541,26 +2545,28 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):
-g 174
-175 56 class ZstdFile(CompressedFile):
 g 179
 180 56 class ZstdFile(CompressedFile):
-g 182
-183 56 class ZstdFile(CompressedFile):
-g 185
-186 56 class ZstdFile(CompressedFile):
 g 188
 189 56 class ZstdFile(CompressedFile):
-g 220
-221 56 class ZstdFile(CompressedFile):
-g 223
-224 56 class ZstdFile(CompressedFile):
-g 227
-228 56 class ZstdFile(CompressedFile):
-g 230
-231 56 class ZstdFile(CompressedFile):
-g 236
-237 56 class ZstdFile(CompressedFile):
+g 193
+194 56 class ZstdFile(CompressedFile):
+g 196
+197 56 class ZstdFile(CompressedFile):
+g 199
+200 56 class ZstdFile(CompressedFile):
+g 202
+203 56 class ZstdFile(CompressedFile):
+g 242
+243 56 class ZstdFile(CompressedFile):
+g 245
+246 56 class ZstdFile(CompressedFile):
+g 249
+250 56 class ZstdFile(CompressedFile):
+g 252
+253 56 class ZstdFile(CompressedFile):
+g 258
+259 56 class ZstdFile(CompressedFile):
 file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 41 35 def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 45 36 self._zstd_dict: Any = zstd_dict

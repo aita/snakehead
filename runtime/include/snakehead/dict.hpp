@@ -1909,6 +1909,9 @@ public:
         return unfilled<std::pair<K, V>>();
     }
 
+    // the value of the key taken out, none where it is not there
+    std::optional<V> taken(const K& key) const { return take_out(key, false); }
+
     // the first item removed (functools.lru_cache's oldest); O(1) amortised
     void drop_first() const
     {

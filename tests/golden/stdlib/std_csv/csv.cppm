@@ -827,8 +827,12 @@ inline const py::dyn::Method snk_dyn_DictReader_methods_[] = {
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<DictReader*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0, nullptr},
-    {"_snk_iterate", nullptr, 0, nullptr},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<DictReader*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<DictReader*>(o)->_snk_iterate()); }},
 };
 inline const py::dyn::Field snk_dyn_DictReader_attrs_[] = {
     {"fieldnames",
