@@ -1,9 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
-(* The release this source is or leads to (docs/releases.md): "0.2.1-dev" between 0.2.0 and 0.2.1 *)
-let version = "0.4.0-dev"
-
 let usage =
   {|usage: snakehead COMMAND FILE [options]
        snakehead --version
@@ -437,7 +434,7 @@ let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~
 let () =
   let argv = Array.to_list Sys.argv in
   let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
-  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ version); exit 0);
+  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ Version.number); exit 0);
   if cmd = "parse" then begin
     match rest with
     | [ "--dump"; file ] -> (

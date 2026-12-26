@@ -420,6 +420,12 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   fails if one run fails, and its summary says how many did.
 - **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
   only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
+- **Results that carry over** (ci.py, "results that carry over"). On a push and for a release a job's part does not run where one with the same key passed
+  in the last 14 days. The key is a digest of the commit's files but those that `UNSEEN` says the job cannot see (a new file is in every key), its commands and
+  the runner's image. In the corpus jobs that do run, a program is left out whose own key has passed: its files, the C++ this compiler generates for it
+  (`corpus_test.py --record`, `--passed`), and all that `UNSEEN_BY_PROGRAMS` does not name. A key that has failed too is carried only after a run of
+  the job with `x20` that passed. The nights and `full` carry nothing, and name what failed though its key had passed: either it is flaky, or the key misses an
+  input. `python .github/ci/ci.py verify "ubuntu24 VERSION" "win22 VERSION"` says for the commit at hand where each job has passed.
 - **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none

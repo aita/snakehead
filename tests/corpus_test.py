@@ -97,12 +97,19 @@ ranges are looked at: their output is CPython's only where no number passes 64 b
 With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
 the part's own, so that the parts can run at once. tests/corpus_times.txt names the programs that take much
 longer than the others under the same options, so that the parts end together; each run prints its own
-(`time:` lines), and `python .github/ci/ci.py times RUN` writes the file from a run of the CI.
+(`time:` lines); `python .github/ci/ci.py times RUN` writes the file from a run of the CI.
+
+With --record FILE each build of a program that has a key is written to FILE with whether it passed: the key is a digest of the
+program's files, its C++ and options (snakehead build with SNAKEHEAD_GENERATED_KEY) and what CPython is given. With --passed FILE
+one whose key is there is not built again. What a key cannot hold (the runtime, the compiler's driver, this test, the tools) is the
+caller's to compare: .github/ci/ci.py, which carries results from one run of the CI to another (docs/design/ci.md).
 """
 from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -1056,13 +1063,46 @@ TIMES = ROOT / "tests" / "corpus_times.txt"
 LONG = 4   # (a program that takes so many times the middling one's is named)
 
 
+class Ledger:
+    """--record and --passed: the builds of this run with their keys, and those that passed before."""
+    # the row of a build that passed: each thing the same or known to differ. Any other text is a failure
+    PASSED = re.compile(r"\| \S+ \| [^|]+ \| (?:same|known difference \([^|]*\)) \| same \(-?\d+\) \| (?:same|known difference) \([^|]*\) \| "
+                        r"(?:same|known difference \([^|]*\)|) \|")
+
+    def __init__(self, passed: Path | None, record: Path | None) -> None:
+        self.on = passed is not None or record is not None
+        self.passed: dict[str, str] = json.loads(passed.read_text(encoding="utf-8")) if passed else {}
+        self.record, self.builds, self.carried = record, list[tuple[str, str, int]](), 0
+
+    def key(self, program: Program, label: str, cmd: list[str], env: dict[str, str] | None) -> str:
+        """The key of a build, or "" of one that has none (a program that is not to compile)."""
+        import affected
+        r = run(cmd, env={**(env or os.environ), "SNAKEHEAD_GENERATED_KEY": "1"})
+        lines = r.stdout.splitlines()
+        if r.returncode != 0 or not lines or not lines[-1].startswith("generated "):
+            return ""
+        name, python, source, arguments = program
+        files = set(affected.inputs(affected.Program(name, source, python, ("cpp",))))
+        # (what a program of a shared directory may read beside it)
+        files |= {f for f in (ROOT / affected.home(source)).glob("*") if f.is_file() and f.suffix not in (".py", ".pyi", ".pyc")}
+        parts = [label, *program[:3], *arguments, lines[-1], r.stderr.replace(str(ROOT), "<root>")]
+        parts += [f"{f.relative_to(ROOT).as_posix()} {hashlib.sha256(f.read_bytes().replace(b'\r\n', b'\n')).hexdigest()}" for f in sorted(files)]
+        return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:32]
+
+    def finish(self, rows: list[str]) -> None:
+        if self.record:
+            results = {what: {key: program for key, program, at in self.builds if (at < len(rows) and self.PASSED.fullmatch(rows[at]) is not None) == (what == "passed")}
+                       for what in ("passed", "failed")}
+            self.record.write_text(json.dumps(results), encoding="utf-8")
+
+
 def options_named() -> str:
     """The options that decide how long a program takes: the command's, less those that choose programs."""
     words, skip = [], False
     for w in sys.argv[1:]:
-        if skip or w in ("--shard", "--only", "--programs", "--snakehead"):
+        if skip or w in ("--shard", "--only", "--programs", "--snakehead", "--passed", "--record"):
             skip = not skip
-        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=")):
+        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=", "--passed=", "--record=")):
             words.append(w)
     return " ".join(words)
 
@@ -1153,6 +1193,8 @@ def main() -> int:
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
+    ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
+    ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:
@@ -1215,6 +1257,7 @@ def main() -> int:
     size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
                                                 if line and not line.startswith("#"))
     took: dict[str, float] = {}
+    ledger = Ledger(args.passed, args.record)
     for program, py_file, snakehead_file, pargs in timed(programs, took):
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
@@ -1279,6 +1322,12 @@ def main() -> int:
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
                 cc_env = {**cc_env, "SNAKEHEAD_CLANG_FLAGS": cc_env["SNAKEHEAD_CLANG_FLAGS"].replace("-DSNAKEHEAD_GC_MINI_NO_GROW", "")}
+            if ledger.on and (key := ledger.key((program, py_file, snakehead_file, pargs), label, cmd, cc_env)):
+                if key in ledger.passed:
+                    ledger.carried += 1
+                    rows.append(f"| {program} | {label} | passed before ({ledger.passed[key]}) | | | |")
+                    continue
+                ledger.builds.append((key, program, len(rows)))
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
@@ -1373,6 +1422,7 @@ def main() -> int:
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
+    ledger.finish(rows)
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
@@ -1396,7 +1446,10 @@ def main() -> int:
     if args.shard.n > 1:
         rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))
-    print_times(took)
+    if ledger.carried:
+        print(f"\n{ledger.carried} builds passed before with the same key.")
+    else:
+        print_times(took)
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1
 

@@ -49,6 +49,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       later: ${{ steps.matrix.outputs.later }}
       whole: ${{ steps.matrix.outputs.whole }}
+      carry: ${{ steps.matrix.outputs.carry }}
       parallel: ${{ steps.matrix.outputs.parallel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -143,6 +144,15 @@ jobs:
           echo "DUNE=dune" >> "$GITHUB_ENV"
           echo "$PWD/_opam/bin" >> "$GITHUB_PATH"
       - run: ${{ env.DUNE }} build
+      # (part of the key a result is carried by)
+      - name: The runner's image
+        shell: bash
+        run: mkdir -p build/image && echo "$ImageOS $ImageVersion" > "build/image/${{ matrix.os }}.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.os }}
+          path: build/image
+          retention-days: 14
       # before the unit tests: the suites run whether those pass or not
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -187,15 +197,40 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # On a push and for a release: the plan without what has passed already for the same files (ci.py, "results that carry over")
+  carry:
+    name: Carried results
+    needs: [plan, compiler]
+    if: ${{ !cancelled() && needs.plan.outputs.carry == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.carry.outputs.matrix }}
+      later: ${{ steps.carry.outputs.later }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: build/images
+      - id: carry
+        run: python3 .github/ci/ci.py carry build/images
+        env:
+          CI_MATRIX: ${{ needs.plan.outputs.matrix }}
+          CI_LATER: ${{ needs.plan.outputs.later }}
+          GH_TOKEN: ${{ github.token }}
+
   test:
     name: ${{ matrix.title }}
-    needs: [plan, compiler]
-    # (one system's compiler failing leaves the other's jobs to run)
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    needs: [plan, compiler, carry]
+    # (one system's compiler failing leaves the other's jobs to run; where the results could not be looked up, all run)
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.carry.result != 'success' || needs.carry.outputs.matrix != '') }}
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.carry.result == 'success' && needs.carry.outputs.matrix || needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
     defaults:
@@ -334,11 +369,37 @@ jobs:
 
       # (Snakehead's own build cache starts empty in every job: a stale entry must not hide a fault)
       - name: Run ${{ matrix.title }}
-        run: python .github/ci/ci.py run "$JOB" --shard "$SHARD" --repeat "$REPEAT"
+        id: run
+        run: python .github/ci/ci.py run "$JOB" --shard "$SHARD" --repeat "$REPEAT" ${{ needs.plan.outputs.carry == 'true' && '--carry' || '' }}
         env:
+          GH_TOKEN: ${{ github.token }}
           JOB: ${{ matrix.job }}
           SHARD: ${{ matrix.shard }}
           REPEAT: ${{ matrix.repeat }}
+      # what later runs may carry: a key alone is what a name says, so no job of another run is asked
+      - name: The part's result, by its key
+        if: ${{ !cancelled() && steps.run.outputs.passed != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.passed }}
+          path: build/ci-records/result.json
+          retention-days: 14
+      - name: The part passed many times
+        if: ${{ !cancelled() && steps.run.outputs.steady != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.steady }}
+          path: build/ci-records/result.json
+          retention-days: 14
+      # (a job run again finds the name taken: the first attempt's stays)
+      - name: Its programs' results
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.run.outputs.programs != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.programs }}
+          path: build/ci-records/result.json
+          retention-days: 14
       - name: What failed, for the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -346,16 +407,20 @@ jobs:
           name: report-${{ strategy.job-index }}-${{ github.job }}
           path: build/ci-reports
           if-no-files-found: ignore
+          overwrite: true
           retention-days: 7
 
   # A release's other jobs, once the push set is green (ci.py, matrix)
   later:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, test]
-    if: needs.plan.outputs.later != ''
+    needs: [plan, compiler, carry, test]
+    # (the push set green, or all of it carried)
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.carry.result != 'success' || needs.carry.outputs.later != '')
+          && needs.compiler.result == 'success' && (needs.test.result == 'success' || (needs.carry.result == 'success' && needs.carry.outputs.matrix == '')) }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.later) }}
+      matrix: ${{ fromJSON(needs.carry.result == 'success' && needs.carry.outputs.later || needs.plan.outputs.later) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -366,7 +431,7 @@ jobs:
   # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, test, later]
+    needs: [plan, compiler, carry, test, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -380,12 +445,11 @@ jobs:
           pattern: report-*
           path: build/ci-reports
       - run: mkdir -p build/ci-reports && python3 .github/ci/ci.py report build/ci-reports
-      # (the later jobs may be skipped only where there are none)
-      - run: '[ "$RESULTS" = "success success success" ] && { [ "$LATER" = success ] || { [ "$LATER" = skipped ] && [ -z "$PLANNED" ]; }; }'
         env:
-          RESULTS: ${{ needs.plan.result }} ${{ needs.compiler.result }} ${{ needs.test.result }}
-          LATER: ${{ needs.later.result }}
-          PLANNED: ${{ needs.plan.outputs.later }}
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 .github/ci/ci.py green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
 
   # What a release's tag asks for (tag.sh): there only in a run that has every job of every set
   release-result:

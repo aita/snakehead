@@ -93,8 +93,9 @@ On `0.3` and `0.4` nothing, or `[skip ci]`. For a release `CI-Jobs: release` in 
 
 1. **Built.** The sets, the compiler's job, `Release result` and `tag.sh`, the report, the night's starter. A push no longer runs the full set.
 2. **Built.** Changed programs on every toolchain, the seventh, parts by time, `threads-msvc` without its dev half.
-3. Keys for jobs, then for programs; `verify`; the weekly run.
-4. The three checks in one build; the precompiled header for MSVC.
+3. **Built.** Keys for jobs, then for programs; `verify`; the weekly run. (On a push `corpus-clang` leaves out the programs whose key has passed: after a change
+   of the runtime it runs whole, 24 minutes on three machines, not the nearest programs for 8.)
+4. **Built.** The checks in one build; the precompiled header for MSVC.
 
 **Decided too**: GitHub schedules only the default branch's workflow, and `main` moves only at a release. The night needs a small workflow there that
 starts `ci.yml` on `0.4`: it comes with the next 0.3 patch. Until then the night is started by hand.

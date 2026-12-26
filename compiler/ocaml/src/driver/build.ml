@@ -1152,9 +1152,10 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "source " ^ file;
                Opt.key () ] in
   let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
+  let keyed = Sys.getenv_opt "SNAKEHEAD_GENERATED_KEY" <> None in   (* (below, before the compiles) *)
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->
       match previous_inputs inputs_file with
-      | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
+      | Some (files, dirs, old_opts, text) -> not keyed && old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
       | None -> false) in
   let functions = ref [] in
   let facts = ref [] in
@@ -1199,6 +1200,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
       runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
+    (* (the runtime's stamps say when it was built: not a program's own) *)
+    let runtime_stamps = if keyed then List.map (fun _ -> "") runtime_stamps else runtime_stamps and pch_made = if keyed then "" else pch_made in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
@@ -1212,6 +1215,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in
     let all_objs = ref [] in
+    let given = ref [] in   (* (each object with its key and what is its alone of the compiler's options: SNAKEHEAD_GENERATED_KEY) *)
     (* the compiles, as jobs (Jobs: run in parallel, printed in this order); a module interface's
        BMI is provided as [bmi_name], which the units importing it wait for *)
     let jobs_rev = ref [] in
@@ -1219,6 +1223,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        C++ and the headers it includes: taken from there, or put there *)
     let compile ~key ?(interface = false) ?(generated = true) ?(engine = false) ?cflags ?bmi_name ?pch ?shared ~waits src obj =
       all_objs := obj :: !all_objs;
+      given := (obj, String.concat " " (string_of_bool engine :: Option.value cflags ~default:[]) ^ "\n" ^ key) :: !given;
       let has_bmi = interface && modules in
       if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src
               && (not has_bmi || bmi_is_of ~dir src obj key)) then begin
@@ -1278,7 +1283,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     List.iter (fun src -> note (obj_of src) ("the host source " ^ src)) (project.sources @ traces);
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
-    let key parts = Summary.digest (String.concat "\n" (env_key :: host_key :: parts)) in
+    (* (SNAKEHEAD_GENERATED_KEY: the same whatever the build directory is called) *)
+    let plain text = if keyed then Str.global_replace (Str.regexp_string dir) "<dir>" text else text in
+    let key parts = Summary.digest (plain (String.concat "\n" (env_key :: host_key :: parts))) in
     (* The modules each unit depends on (what it imports, directly or not) and each interface
        unit's digest, computed once per build: both are pure functions of the generated units.
        Recomputing a unit's whole closure for every unit and every interface digest for every
@@ -1407,6 +1414,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         let includes = m.include_dirs @ project.include_dirs in
         let k = key [ "ffi"; Summary.digest text; String.concat " " includes ] in
         all_objs := obj :: !all_objs;
+        given := (obj, k) :: !given;
         if not (up_to_date obj k && deps_current obj) then begin
           unmark obj;
           compiled := true;
@@ -1456,6 +1464,17 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         compile ~key:(key (Summary.digest (Option.get g.register_cpp) :: root_deps)) ?pch:main_pch ~waits:all_bmis f (o (g.program ^ "_register")))
         (Option.to_list register_cpp) in
     Syntax.Timing.since "plan" plan_start;
+    (* SNAKEHEAD_GENERATED_KEY: prints a digest of what the C++ compiler and the linker would be given of this program, and
+       compiles nothing: corpus_test tells by it a program that has passed already (--passed). The runtime, a host's own files
+       and this executable are not in it, so that the digest is the same for two compilers that generate the same: the test adds them *)
+    if keyed then begin
+      let units = List.map (fun (obj, k) -> plain obj ^ " " ^ plain k) !given in
+      let of_exe o = List.exists (fun prefix -> String.starts_with ~prefix o) [ "snakehead "; "runtime " ] in
+      print_endline ("generated " ^ Summary.digest (String.concat "\n"
+          (List.map plain (List.filter (fun o -> not (of_exe o)) opts) @ List.rev units @ libraries @ undefined
+           @ List.map (fun (beside, path) -> plain (string_of_bool beside ^ " " ^ path)) as_needed)));
+      exit 0
+    end;
     Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (pch_jobs @ runtime_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -141,7 +142,7 @@ def reports(tmp: Path) -> None:
     d = tmp / "reports"
     d.mkdir()
     for job, what in (("corpus-msvc", ["bytes_words"]), ("corpus-gcc", ["bytes_words", "lists"])):
-        (d / f"{job}.json").write_text(json.dumps({"job": job, "part": "1/1", "minutes": 2, "failures": [{"command": "c", "runs": 1, "of": 1, "what": what}]}), encoding="utf-8")
+        (d / f"{job}.json").write_text(json.dumps({"job": job, "part": "1/1", "key": "", "again": [], "minutes": 2, "failures": [{"command": "c", "runs": 1, "of": 1, "what": what}]}), encoding="utf-8")
     r = subprocess.run([sys.executable, str(CI / "ci.py"), "report", str(d)], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "GITHUB_STEP_SUMMARY"})
     expect("| bytes_words | corpus-gcc, corpus-msvc |\n| lists | corpus-gcc |" in r.stdout, f"the report names each failure once, with its jobs: {r.stdout}{r.stderr}")
 
@@ -192,9 +193,104 @@ def samples(tmp: Path) -> None:
         expect(len(some) == 1 or programs >= set(everything), f"in {4 * ci.PARTS} pushes {command} has every program")
 
 
+def keys(tmp: Path) -> None:
+    """What a job's key holds: a change of a file must change the key of every job that can see it."""
+    sys.path[:0] = [str(CI), str(ROOT / "tests")]
+    import ci
+    base = dict(ci.tree())
+    jobs = ci.select(ci.FULL)[0]
+
+    def changed(*paths: str) -> tuple[set[str], set[str]]:
+        """The jobs whose key another content of [paths] changes, and those whose programs' key it changes."""
+        found: list[list[str]] = []
+        for tree in (base, {**base, **{p: "another" for p in paths}}):
+            setattr(ci, "tree", lambda files=tuple(sorted(tree.items())): files)
+            found.append([ci.key(j, "1/1", "image") for j in jobs] + [ci.programs_key(j, "image") for j in jobs])
+        whole = [a != b for a, b in zip(*found)]
+        return {j.name for j, c in zip(jobs, whole) if c}, {j.name for j, c in zip(jobs, whole[len(jobs):]) if c}
+
+    kept = ci.tree
+    every = {j.name for j in jobs}
+    try:
+        expect(all(p in base for p in ("compiler/ocaml/src/cli/version.ml", "snakehead.opam", "runtime/src/core.cpp", "compiler/ocaml/src/semantic/check.ml", "compiler/ocaml/src/driver/build.ml", "tests/reports.py")),
+               "the files this test changes are there")
+        expect(changed("compiler/ocaml/src/cli/version.ml") == ({"front-end"}, {"front-end"}), "the version's number is seen by the front end's job alone")
+        for path in ("runtime/src/core.cpp", "a_new_directory/file", "tests/a_new_file.txt", "compiler/ocaml/src/semantic/check.ml", ".github/workflows/ci.yml"):
+            expect(changed(path)[0] == every, f"every job sees {path}")
+        for path in ("runtime/src/core.cpp", "compiler/ocaml/src/driver/build.ml", "tests/corpus_test.py", "tests/reports.py", "a_new_directory/file", "stdlib/snakehead_system_build.py"):
+            expect(changed(path)[1] == every, f"the programs' results depend on {path}")
+        for path in ("compiler/ocaml/src/semantic/check.ml", "tests/cases/bytes_words.py", "stdlib/re/_engine.py"):
+            expect(changed(path)[1] == set(), f"{path} is in the programs' own keys, not in what they have in common")
+        expect("corpus-gcc" not in changed("docs/build.md")[0] and "docs" in changed("docs/build.md")[0], "the documents are seen by few")
+        opam = base["snakehead.opam"]
+        expect(re.search(r"^version:", opam, re.MULTILINE) is None and "ocaml" in opam, "snakehead.opam is in a key without its version")
+    finally:
+        setattr(ci, "tree", kept)
+
+
+def carried(tmp: Path) -> None:
+    """Which results may be carried: none that failed by the same key, but where it passed many times since."""
+    sys.path[:0] = [str(CI)]
+    import ci
+
+    def artifact(run: int, day: int) -> dict[str, object]:
+        return {"id": run, "expired": False, "created_at": f"2026-01-{day:02}", "workflow_run": {"id": run, "head_sha": "a" * 40}}
+
+    here = ci.artifacts
+    try:
+        for passed, failed, steady, how in [([1], [], [], "passed"), ([], [], [], ""), ([], [1], [], ""), ([2], [1], [], "flaky"), ([1], [2], [], "flaky"),
+                                            ([3], [2], [3], "passed"), ([1, 4], [4], [3], "flaky")]:
+            kept = {"passed-x": passed, "failed-x": failed, "steady-x": steady}
+            setattr(ci, "artifacts", lambda name, kept=kept: [artifact(d, d) for d in sorted(kept[name], reverse=True)])
+            expect(ci.verdict("x")[0] == how, f"passed on days {passed}, failed {failed}, twenty times {steady}: {ci.verdict('x')}, not {how!r}")
+        # of a program: the same, from what the runs left of the job's programs
+        job = next(j for j in ci.JOBS if j.name == "corpus-gcc")
+        setattr(ci, "artifacts", lambda name: [artifact(d, d) for d in (3, 2, 1)] if name.endswith("-1") else [])
+        unpacked = ci.unpacked
+        left = {1: {"passed": {"p": "p", "q": "q", "r": "r"}, "failed": {}, "steady": False}, 2: {"passed": {}, "failed": {"q": "q", "r": "r"}, "steady": False},
+                                 3: {"passed": {"r": "r"}, "failed": {}, "steady": True}}
+        setattr(ci, "unpacked", lambda a: left[a["id"]])
+        found, flaky = ci.known_programs(job)
+        setattr(ci, "unpacked", unpacked)
+        expect(set(found) == {"p", "q", "r"} and flaky == {"q"}, f"a program that failed by the same key is not carried until it is steady: {found}, {flaky}")
+    finally:
+        setattr(ci, "artifacts", here)
+
+    def needs(test: str, later_jobs: str, looked: str = "skipped", plan: str = "success", compiler: str = "success", **outputs: str) -> dict[str, dict[str, object]]:
+        planned = {"matrix": "all", "later": outputs.pop("planned", "")}
+        return {"plan": {"result": plan, "outputs": planned}, "compiler": {"result": compiler, "outputs": {}}, "carry": {"result": looked, "outputs": outputs},
+                "test": {"result": test, "outputs": {}}, "later": {"result": later_jobs, "outputs": {}}}
+
+    for what, run, green in [
+            ("a push", needs("success", "skipped"), True), ("one that fails", needs("failure", "skipped"), False), ("one stopped", needs("cancelled", "skipped"), False),
+            ("tests that did not run", needs("skipped", "skipped"), False), ("a release", needs("success", "success", planned="more"), True),
+            ("a release whose later jobs did not run", needs("success", "skipped", planned="more"), False),
+            ("a release all carried", needs("skipped", "skipped", "success", planned="more", matrix="", later=""), True),
+            ("a release with the push set carried", needs("skipped", "success", "success", planned="more", matrix="", later="some"), True),
+            ("a release whose carried jobs are said to be none, and are not run", needs("success", "skipped", "success", planned="more", matrix="some", later="some"), False),
+            ("a lookup that failed, and all run", needs("success", "success", "failure", planned="more"), True),
+            ("a lookup that failed, and nothing run", needs("skipped", "skipped", "failure", planned="more"), False),
+            ("no compiler", needs("success", "skipped", compiler="failure"), False)]:
+        expect(ci.green(run) == green, f"{what} is {'green' if green else 'red'}")
+
+
+def wrongly_carried(tmp: Path) -> None:
+    """A job that fails though its key has passed (an input the key misses, or luck) is named by the run that carries nothing."""
+    d = tmp / "reports"
+    d.mkdir()
+    failure = {"command": "c", "runs": 1, "of": 1, "what": ["lists"]}
+    for job, again in (("corpus-gcc", ["lists"]), ("re", []), ("docs", [])):
+        (d / f"{job}.json").write_text(json.dumps({"job": job, "part": "1/1", "key": f"{job}-key", "again": again, "minutes": 1, "failures": [failure]}), encoding="utf-8")
+    old = json.dumps({"artifacts": [{"id": 1, "expired": False, "created_at": "2026-01-01"}]})
+    env = stub(tmp, {"name=passed-re-key&": old, "name=passed-": json.dumps({"artifacts": []})})
+    r = subprocess.run([sys.executable, str(CI / "ci.py"), "report", str(d)], capture_output=True, text=True,
+                       env={**{k: v for k, v in env.items() if k != "GITHUB_STEP_SUMMARY"}, "GH_TOKEN": "x"})
+    expect("passed before with the same key** (flaky, or the key misses an input: UNSEEN in ci.py): lists in corpus-gcc, re 1/1\n" in r.stdout + "\n", f"the report names what a key would have carried wrongly: {r.stdout}{r.stderr[-800:]}")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        for part in (sets, tag, night, reports, samples):
+        for part in (sets, tag, night, reports, samples, keys, carried, wrongly_carried):
             here = Path(tmp, part.__name__)
             here.mkdir()
             part(here)

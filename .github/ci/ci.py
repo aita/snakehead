@@ -4,6 +4,8 @@
     python .github/ci/ci.py list                        # every job, its sets and its commands
     python .github/ci/ci.py run JOB [--shard K/N] [--repeat R] [-j J]   # what the CI runs, here
     python .github/ci/ci.py times RUN                   # tests/corpus_times.txt, from the logs of a run (needs gh)
+    python .github/ci/ci.py carry DIR                   # the plan without what has passed for the same files (a release, a push)
+    python .github/ci/ci.py verify IMAGE...             # whether every job has passed for HEAD's files, and where ("ubuntu24 20261129.29.1")
     python .github/ci/ci.py sample                      # the programs of the sample-* jobs on this push (build/ci-plan)
     python .github/ci/ci.py report DIR                  # what failed in a run, each once, from its jobs' files
     python .github/ci/ci.py matrix                      # the workflow's matrix, from its event
@@ -30,10 +32,12 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import io
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -41,9 +45,12 @@ import threading
 import time
 import zipfile
 from collections import defaultdict
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
@@ -403,12 +410,206 @@ def matrix() -> int:
                "matrix": json.dumps({"include": first}),
                "later": json.dumps({"include": later}) if later else "",
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
+               "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
                "parallel": str(AT_NIGHT if set(words.split()) & set(TURN) else 256)}
-    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
-        f.writelines(f"{k}={v}\n" for k, v in outputs.items())
+    write_outputs(outputs)
     print("\n".join([*(str(e["title"]) for e in first), *(f"{e['title']} (later)" for e in later)]))
     return 0
+
+
+# -- results that carry over --------------------------------------------------------------------
+#
+# A job's part has a key: a digest of the commit's files but those the job cannot see, its commands, and the runner's
+# image. A part that passed leaves an artifact of that name, passed-JOB-K-of-N-KEY, one that failed failed-..., and one that
+# passed STEADY times over steady-...: a run that may carry (CARRYING) leaves out a part whose key has passed. A corpus job also
+# has a key without the compiler and the programs, and leaves an artifact of that key with the keys of its programs (corpus_test
+# --record): so a compiler that generates the same C++ for a program carries that program's result.
+
+CARRYING = (RELEASE, PUSH)       # (never a night, nor `full`: what a carried result hides is found there)
+STEADY = 20                      # a key that has failed too, a fault that shows by chance, is carried after so many passes in a row
+KEPT_DAYS = 14
+# what a job does not see, unless it is among the jobs named: any other file is in every key, a new one as well
+UNSEEN = (
+    (r"(docs/|README\.md$|COMPILER\.md$|SPEC\.md$|LICENSE$|\.gitignore$)", ("docs", "ffi-linux", "front-end-slow", "front-end")),
+    (r"tests/golden/", ("front-end", "front-end-windows")),
+    (r"(bench|demos|backend)/", ("front-end", "selfhost", "speed")),
+    (r"formal/", ("front-end", "formal-*", "proofs")),
+    # (the release's number, in a file of its own)
+    (r"compiler/ocaml/src/cli/version\.ml$", ("front-end",)),
+)
+# and what a program's result does not see, whose own key has the C++ generated for it: the compiler up to that C++, the
+# programs, the tests that are not corpus_test's
+UNSEEN_BY_PROGRAMS = re.compile(
+    r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
+    r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
+FETCHES = ("build-clang", "build-msvc", "ship-linux")   # (from the network: never carried)
+
+
+@cache
+def tree() -> tuple[tuple[str, str], ...]:
+    """Each file of HEAD with its blob; snakehead.opam without the version's number."""
+    def git(*argv: str) -> str:
+        return subprocess.run(["git", *argv], cwd=ROOT, capture_output=True, check=True, text=True, encoding="utf-8").stdout
+
+    files = []
+    for entry in git("ls-tree", "-r", "-z", "HEAD").split("\0")[:-1]:
+        what, path = entry.split("\t", 1)
+        if path == "snakehead.opam":
+            what = re.sub(r"(?m)^version:.*$", "", git("show", f"HEAD:{path}"))
+        files.append((path, what))
+    return tuple(files)
+
+
+def digest(parts: Iterable[str]) -> str:
+    return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:24]
+
+
+@cache
+def groups(files: tuple[tuple[str, str], ...]) -> dict[tuple[tuple[int, ...], bool], str]:
+    """The files by the rules of UNSEEN that match them, and whether UNSEEN_BY_PROGRAMS does: a digest of each group."""
+    found: dict[tuple[tuple[int, ...], bool], list[str]] = defaultdict(list)
+    for path, what in files:
+        rules = tuple(i for i, (pattern, _) in enumerate(UNSEEN) if re.match(pattern, path))
+        found[rules, UNSEEN_BY_PROGRAMS.match(path) is not None].append(f"{path} {what}")
+    return {group: digest(of) for group, of in found.items()}
+
+
+def seen(job: Job, by_programs: bool) -> list[str]:
+    return [f"{group} {what}" for group, what in sorted(groups(tree()).items())
+            if all(any(fnmatch.fnmatchcase(job.name, j) for j in UNSEEN[i][1]) for i in group[0]) and not (by_programs and group[1])]
+
+
+def key(job: Job, part: str, image: str) -> str:
+    return digest(["1", job.name, part, image, *(str(c) for c in job.commands), *seen(job, False)])
+
+
+@cache
+def local_imports(script: str) -> frozenset[str]:
+    """The files of tests/ a script is made of."""
+    found: set[str] = set()
+    todo = [script]
+    while todo:
+        path = todo.pop()
+        if path in found or not (ROOT / path).is_file():
+            continue
+        found.add(path)
+        for a, b in re.findall(r"^\s*(?:import (\w+)|from (\w+) import)", (ROOT / path).read_text(encoding="utf-8"), re.MULTILINE):
+            todo.append(f"tests/{a or b}.py")
+    return frozenset(found)
+
+
+def programs_key(job: Job, image: str) -> str:
+    """The key of what a corpus job's programs have in common."""
+    mine = local_imports("tests/corpus_test.py")
+    return digest(["1", job.name, image, *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
+
+
+def image() -> str:
+    """The runner's image: GitHub's machines say it."""
+    return f"{os.environ.get('ImageOS', '')} {os.environ.get('ImageVersion', '')}".strip()
+
+
+def api(path: str) -> bytes:
+    return subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{path}"], capture_output=True, check=True).stdout
+
+
+def artifacts(name: str) -> list[dict[str, Any]]:
+    """The artifacts of that name that are still kept, the newest first."""
+    found = [a for a in json.loads(api(f"artifacts?name={name}&per_page=100"))["artifacts"] if not a["expired"]]
+    return sorted(found, key=lambda a: str(a["created_at"]), reverse=True)
+
+
+def unpacked(artifact: dict[str, Any]) -> dict[str, Any]:
+    with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{artifact['id']}/zip"))) as z:
+        return dict(json.loads(z.read(z.namelist()[0])))
+
+
+def part_name(job: str, part: str) -> str:
+    return f"{job}-{part.replace('/', '-of-')}"
+
+
+def verdict(name: str) -> tuple[str, str]:
+    """What is known of a part by its name and key: ("passed", the run), ("flaky", why) or ("", "")."""
+    passed, failed, steady = (artifacts(f"{what}-{name}") for what in ("passed", "failed", "steady"))
+    if failed and passed and not (steady and steady[0]["created_at"] > failed[0]["created_at"]):
+        return "flaky", f"run {passed[0]['workflow_run']['id']} passed, run {failed[0]['workflow_run']['id']} failed"
+    return ("passed", f"run {passed[0]['workflow_run']['id']}, {passed[0]['workflow_run']['head_sha'][:12]}") if passed and not failed or steady and passed else ("", "")
+
+
+def carry(images: Path) -> int:
+    """The matrices of the plan without the parts that have passed already, and a line for each of those."""
+    known = {f.stem: f.read_text(encoding="utf-8").strip() for f in images.rglob("*.txt")}
+    jobs = {j.name: j for j in JOBS}
+    outputs, rows = {}, []
+
+    def look(entry: dict[str, Any]) -> tuple[dict[str, Any], str, str]:
+        job = jobs[entry["job"]]
+        if job.name in FETCHES or job.set == SAMPLE or not known.get(entry["os"]):
+            return entry, "", ""
+        return (entry, *verdict(part_name(job.name, entry["shard"]) + "-" + key(job, entry["shard"], known[entry["os"]])))
+
+    for which, text in (("matrix", os.environ["CI_MATRIX"]), ("later", os.environ["CI_LATER"])):
+        with ThreadPoolExecutor(8) as pool:
+            looked = list(pool.map(look, json.loads(text)["include"] if text else []))
+        rows += [f"| {e['title']} | {'carried from ' + why if how == 'passed' else 'runs here' + (f': flaky, {why}' if how else '')} |" for e, how, why in looked]
+        left = [e for e, how, _ in looked if how != "passed"]
+        outputs[which] = json.dumps({"include": left}) if left else ""
+    text = "\n".join(["| job | its result |", "|---|---|", *rows])
+    print(text)
+    write_outputs(outputs)
+    if "GITHUB_STEP_SUMMARY" in os.environ:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+    return 0
+
+
+def green(needs: dict[str, dict[str, Any]]) -> bool:
+    """Whether a run is green, from ci.yml's `needs`: each stage passed, or was left out because every result of it was carried
+    (or there was nothing in it). A stage that was skipped for any other reason is no pass."""
+    plan, looked = needs["plan"], needs["carry"]
+    if plan["result"] != "success" or needs["compiler"]["result"] != "success" or looked["result"] not in ("success", "skipped", "failure"):
+        return False
+    for stage, which in (("test", "matrix"), ("later", "later")):
+        planned = plan["outputs"].get(which, "")
+        left = looked["outputs"].get(which, "") if planned and looked["result"] == "success" else planned
+        if needs[stage]["result"] != ("success" if left else "skipped"):
+            print(f"{stage}: {needs[stage]['result']}")
+            return False
+    return True
+
+
+def write_outputs(outputs: dict[str, str]) -> None:
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
+        f.writelines(f"{k}={v}\n" for k, v in outputs.items())
+
+
+def verify(images: list[str]) -> int:
+    """Whether every part of every job has passed for HEAD's files, under one of [images], and where."""
+    missing = 0
+    for job in select(FULL)[0]:
+        for part in (f"{k}/{job.machines}" for k in range(1, job.machines + 1)):
+            found = [v for i in images for v in [verdict(f"{part_name(job.name, part)}-{key(job, part, i)}")] if v[0]]
+            passed = next((why for how, why in found if how == "passed"), "")
+            missing += not passed
+            print(f"{'passed ' if passed else 'MISSING'} {job.name} {part}  {passed or ''.join(why for _, why in found)}")
+    print("every job has passed for these files" if not missing else f"{missing} parts have not")
+    return 1 if missing else 0
+
+
+def known_programs(job: Job) -> tuple[dict[str, str], set[str]]:
+    """The keys of the job's programs that passed before, each with the run, and those that failed as well and are not steady since."""
+    name = f"programs-{job.name}-{programs_key(job, image())}"
+    kept = [a for k in range(1, job.machines + 1) for a in artifacts(f"{name}-{k}")]
+    passed: dict[str, str] = {}
+    flaky: set[str] = set()
+    for a in sorted(kept, key=lambda a: str(a["created_at"]))[-60:]:
+        found = unpacked(a)
+        flaky |= set(found["failed"])
+        if found["steady"]:
+            flaky -= set(found["passed"])
+        passed |= {k: f"run {a['workflow_run']['id']}" for k in found["passed"]}
+    return passed, flaky
 
 
 # -- the programs of a push ----------------------------------------------------------------------
@@ -420,9 +621,6 @@ PARTS = 7
 def last_plans(branch: str) -> tuple[int, str]:
     """How many pushes of [branch] had a sample before this one, and the last commit whose run was green ("": none).
     Each run leaves its number in an artifact, push-plan."""
-    def api(path: str) -> bytes:
-        return subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{path}"], capture_output=True, check=True).stdout
-
     kept = [a for a in json.loads(api("artifacts?name=push-plan&per_page=100"))["artifacts"] if a["workflow_run"]["head_branch"] == branch]
     kept.sort(key=lambda a: a["created_at"], reverse=True)
     number = 0
@@ -467,10 +665,16 @@ def chosen(c: Command) -> list[str]:
 
 # -- running a job -----------------------------------------------------------------------------
 
-def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
+def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool) -> int:
     """The commands of [job], [parallel] at once: a sharded one as that many smaller parts of
     [part]. Each one's output is printed whole when it ends."""
     work: list[tuple[str, list[str], dict[str, str]]] = []
+    shutil.rmtree(RECORDS, ignore_errors=True)
+    RECORDS.mkdir(parents=True)
+    # (in a run of the CI: elsewhere nothing is known of what passed)
+    by_program = "GH_TOKEN" in os.environ and image() != "" and any("tests/corpus_test.py" in c.argv for c in job.commands) and job.set != SAMPLE
+    before, flaky = known_programs(job) if by_program else ({}, set())
+    (RECORDS / "passed.json").write_text(json.dumps({k: where for k, where in before.items() if k not in flaky} if carrying else {}), encoding="utf-8")
     for c in job.commands:
         argv = [sys.executable, *c.argv[1:]]
         # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
@@ -495,6 +699,8 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
 
     def one(item: tuple[str, list[str], dict[str, str]]) -> tuple[str, int, float]:
         title, argv, env = item
+        if by_program and "tests/corpus_test.py" in argv:
+            argv = [*argv, "--passed", str(RECORDS / "passed.json"), "--record", str(RECORDS / f"record-{digest([title])}-{n}.json")]
         start = time.monotonic()
         r = subprocess.run(argv, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -527,9 +733,19 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(table + "\n")
+    # what this part leaves for later runs
+    whole = f"{part_name(job.name, f'{part.k}/{part.n}')}-{key(job, f'{part.k}/{part.n}', image())}" if image() else ""
+    steady = repeat >= STEADY and not failed
+    records = [json.loads(f.read_text(encoding="utf-8")) for f in RECORDS.glob("record-*.json")]
+    bad = {k: name for r in records for k, name in r["failed"].items()}
+    good = {k: name for r in records for k, name in r["passed"].items() if k not in bad}
+    left = {"passed": f"{'failed' if failed else 'passed'}-{whole}" if whole and job.set != SAMPLE else "", "steady": f"steady-{whole}" if whole and steady else "",
+            "programs": f"programs-{job.name}-{programs_key(job, image())}-{part.k}" if good or bad else ""}
+    write_outputs(left)
+    (RECORDS / "result.json").write_text(json.dumps({"passed": good, "failed": bad, "steady": steady, "minutes": sum(t for rs in results.values() for _, t in rs) / 60 / parallel}), encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / f"{job.name}-{part.k}-of-{part.n}.json").write_text(json.dumps({
-        "job": job.name, "part": f"{part.k}/{part.n}", "minutes": sum(t for rs in results.values() for _, t in rs) / 60 / parallel,
+        "job": job.name, "key": whole, "again": sorted(name for k, name in bad.items() if k in before), "part": f"{part.k}/{part.n}", "minutes": sum(t for rs in results.values() for _, t in rs) / 60 / parallel,
         "failures": [{"command": re.sub(r" --shard \S+", "", title), "runs": sum(code != 0 for code, _ in rs), "of": len(rs), "what": failures(said[title])}
                      for title, rs in results.items() if title in said]}), encoding="utf-8")
     return 1 if failed else 0
@@ -538,6 +754,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
 # -- one report of a run -------------------------------------------------------------------------
 
 REPORTS = ROOT / "build" / "ci-reports"
+RECORDS = ROOT / "build" / "ci-records"
 ROW = re.compile(r"^\| ([\w.-]+) \| [\w .+-]+ \| .*(?:DIFFERENT|SANITIZER REPORT|BUILD FAILED|NOT REJECTED|BUILT WITH|LINKED WITHOUT)", re.MULTILINE)
 SAID = re.compile(r"^(?:FAIL|ERROR|Error|error:|Traceback|NEW ).*$", re.MULTILINE)
 
@@ -550,7 +767,8 @@ def failures(text: str) -> list[str]:
 
 
 def report(directory: Path) -> int:
-    """Each thing that failed in a run once, with the jobs it failed in: from the files the jobs left in [directory]."""
+    """Each thing that failed in a run once, with the jobs it failed in: from the files the jobs left in [directory].
+    And what failed though it had passed with the same key: a carried result of it would have been wrong."""
     found: dict[str, set[str]] = defaultdict(set)
     parts = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(directory.rglob("*.json"))]
     for p in parts:
@@ -561,6 +779,11 @@ def report(directory: Path) -> int:
     if found:
         rows += ["", "| what failed | where |", "|---|---|"]
         rows += [f"| {what.replace('|', '/')} | {', '.join(sorted(where))} |" for what, where in sorted(found.items(), key=lambda x: (-len(x[1]), x[0]))]
+    again = [f"{name} in {p['job']}" for p in parts for name in p["again"]]
+    if "GH_TOKEN" in os.environ:
+        again += [f"{p['job']} {p['part']}" for p in parts if p["failures"] and p["key"] and not p["again"] and artifacts(f"passed-{p['key']}")]
+    if again:
+        rows += ["", f"**Failed, and passed before with the same key** (flaky, or the key misses an input: UNSEEN in ci.py): {', '.join(sorted(again))}"]
     text = "\n".join(rows)
     print(text)
     if "GITHUB_STEP_SUMMARY" in os.environ:
@@ -619,18 +842,30 @@ def main() -> int:
     sub.add_parser("list")
     sub.add_parser("matrix")
     sub.add_parser("sample")
+    sub.add_parser("green")
     t = sub.add_parser("times")
     t.add_argument("run")
+    c = sub.add_parser("carry")
+    c.add_argument("images", type=Path)
+    v = sub.add_parser("verify")
+    v.add_argument("image", nargs="+")
     o = sub.add_parser("report")
     o.add_argument("directory", type=Path)
     r = sub.add_parser("run")
     r.add_argument("job")
     shard.add_option(r)
     r.add_argument("--repeat", type=int, default=1, metavar="R", help="run every command R times")
+    r.add_argument("--carry", action="store_true", help="leave out the corpus's programs that passed before with the same key")
     r.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="commands at once (default: the processors)")
     args = ap.parse_args()
     if args.what == "matrix":
         return matrix()
+    if args.what == "green":
+        return 0 if green(json.loads(os.environ["NEEDS"])) else 1
+    if args.what == "carry":
+        return carry(args.images)
+    if args.what == "verify":
+        return verify(args.image)
     if args.what == "sample":
         return sample()
     if args.what == "report":
@@ -647,7 +882,7 @@ def main() -> int:
         ap.error(f"no job is named {args.job!r}")
     if args.repeat < 1 or args.j < 1:
         ap.error("--repeat and -j take a count from 1")
-    return run(job, args.shard, args.repeat, args.j)
+    return run(job, args.shard, args.repeat, args.j, args.carry)
 
 
 if __name__ == "__main__":

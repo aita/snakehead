@@ -37,7 +37,7 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
 
 ## Steps
 
-1. `version` in `compiler/ocaml/src/cli/main.ml` and `snakehead.opam`: the release's number, without `-dev`; `CI-Jobs: release` on a line of the
+1. `number` in `compiler/ocaml/src/cli/version.ml` and `snakehead.opam`: the release's number, without `-dev`; `CI-Jobs: release` on a line of the
    commit's message.
 2. Push the branch; wait for its CI to pass.
 3. Fast-forward `main` to that commit.
