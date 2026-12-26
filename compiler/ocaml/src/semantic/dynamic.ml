@@ -778,6 +778,21 @@ let function_attrs (body : A.stmt list) =
       | A.ClassDef c when not (is_enum c) -> { s with s = A.ClassDef { c with cbody = methods c } }
       | _ -> s) body
 
+(* `max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement *)
+let own_built_ins (body : A.stmt list) =
+  let named = [ "abs"; "all"; "any"; "ascii"; "bin"; "bool"; "bytearray"; "bytes"; "callable"; "chr"; "dict"; "dir"; "divmod"; "enumerate"; "filter";
+                "float"; "format"; "frozenset"; "getattr"; "hasattr"; "hash"; "hex"; "id"; "input"; "int"; "isinstance"; "issubclass"; "iter"; "len";
+                "list"; "map"; "max"; "min"; "next"; "object"; "oct"; "open"; "ord"; "pow"; "print"; "range"; "repr"; "reversed"; "round"; "set";
+                "setattr"; "slice"; "sorted"; "str"; "sum"; "tuple"; "type"; "vars"; "zip" ] in
+  let own (s : A.stmt) = match s.s with
+    | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when n = m && List.mem n named -> Some n
+    | _ -> None in
+  if List.for_all (fun s -> own s = None) body then body
+  else
+    let assigned = Ast_walk.assigned_names (List.filter (fun s -> own s = None) body) in
+    let bound n = Hashtbl.mem assigned n || List.exists (fun s -> own s = None && Ast_walk.def_name s = Some n) body in
+    List.map (fun s -> match own s with Some n when not (bound n) -> { s with A.s = A.Pass } | _ -> s) body
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1123,7 +1138,7 @@ let built_in_values ~known (body : A.stmt list) =
 let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums (function_attrs body))) in
+  let body, built_in = built_in_values ~known (base_inits (enums (function_attrs (own_built_ins body)))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

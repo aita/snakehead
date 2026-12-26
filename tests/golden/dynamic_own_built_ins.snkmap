@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 67 def len_(obj, /):
+32 68 return len(obj)
+37 71 def max_(*args, **kwds):
+46 72 return max(*args, **kwds)
+52 75 def min_(*args, **kwds):
+61 76 return min(*args, **kwds)
+67 116 def sorted_(iterable, /, *, key=None, reverse=False):
+72 117 return sorted(iterable, key=key, reverse=reverse)
+file dynamic_own_built_ins.cppm dynamic_own_built_ins.py
+file dynamic_own_built_ins.impl.cpp dynamic_own_built_ins.py
+27 9 def f(xs):
+32 10 return max(xs), len(xs), range(2)
+f 28 38 9 f
+41 34 def call(fn, *a):
+48 35 return fn(*a)
+f 42 53 34 call
+56 0 
+70 14 print(f([1, 2]), max(3, 4), max is max)
+g 82
+83 14 print(f([1, 2]), max(3, 4), max is max)
+g 95
+96 14 print(f([1, 2]), max(3, 4), max is max)
+104 17 g = max
+g 113
+114 17 g = max
+119 18 h = min
+g 128
+129 18 h = min
+134 19 s = sorted
+g 141
+142 19 s = sorted
+148 20 l = len
+g 154
+155 20 l = len
+168 22 g(3, 5),
+170 23 h(3, 5),
+172 24 g([1, 2]),
+175 25 g(1, 2, 3),
+178 26 g([], default=4),
+181 27 g("a", "bb", key=len),
+g 189
+190 27 g("a", "bb", key=len),
+194 28 h(*[3, 1]),
+196 29 s([2, 1], reverse=True),
+201 30 l("ab"),
+203 21 print(
+204 22 g(3, 5),
+205 23 h(3, 5),
+206 24 g([1, 2]),
+207 25 g(1, 2, 3),
+208 26 g([], default=4),
+209 27 g("a", "bb", key=len),
+210 28 h(*[3, 1]),
+211 29 s([2, 1], reverse=True),
+212 30 l("ab"),
+217 38 print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
+f 57 226 1 <module>
+230 0 
