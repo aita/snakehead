@@ -1,0 +1,19 @@
+snakehead-interface 1
+module bytes_words (bytes_words.py)
+imports struct_
+def total(data: bytes) -> tuple[int, int, int]: may raise KeyboardInterrupt, RecursionError; noalloc; escapes data
+def past_the_end(data: bytes) -> int: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def at(data: bytes, i: int) -> None: may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes data, i
+def add(out: bytearray, n: int) -> None: may raise ValueError, struct.error, KeyboardInterrupt, RecursionError; may allocate
+def put(out: bytearray, i: int, v: int) -> None: may raise ValueError, IndexError, Exception, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes i, v
+class Order: heap
+  field data: bytes
+  field n: int
+  def __init__() -> None: may raise ValueError, RecursionError; may allocate
+  def step() -> int: may raise ValueError, RecursionError; may allocate
+def rebound() -> None: may raise struct.error, ValueError, RecursionError; may allocate
+def by_steps(stop: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
+cpp-interface 3a7b325ad0179d94ffd9b9aacbe0e8d4
