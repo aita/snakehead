@@ -552,11 +552,15 @@ let callees ?(only_results = false) all es =
   List.concat_map (fun n -> List.concat_map (fun fn -> result fn @ (if only_results then [] else params fn)) (named n)) (List.sort_uniq compare called)
 
 (* The displays in [es], those inside others left out: where a value's identity asks for an object, it is one from
-   the start *)
-let displays file es =
-  let rec outer (e : A.expr) = match e.desc with
-    | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ -> [ Display (file, at (A.written_there e.loc)) ]
-    | _ -> List.concat_map outer (W.children e) in
+   the start. [inner]: those inside too, and the calls that make a set or a dict as one does *)
+let displays ?(inner = false) file es =
+  let rec outer (e : A.expr) =
+    let below () = List.concat_map outer (W.children e) in
+    match e.desc with
+    | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ ->
+      Display (file, at (A.written_there e.loc)) :: (if inner then below () else [])
+    | A.Call ({ desc = A.Name ("set" | "dict" | "frozenset"); _ }, _, _) when inner -> Display (file, at (A.written_there e.loc)) :: below ()
+    | _ -> below () in
   List.concat_map outer es
 
 (* The functions around [fn] in the program: those it names, those that name it and those of its class, then theirs *)
@@ -667,7 +671,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         (match fns with fn :: _ when has "no call before this use" -> [ params fn ] | _ -> [])
         @ (if deeper then [ local; given ] else [ given; local ])
         |> (fun steps -> if !coarse then [ fn_names ] else steps)
-        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; callees all here; callees all es ]
+        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; displays ~inner:true file es; callees all here; callees all es ]
                         @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     (* (a name that only a def, a class or an import binds is not one either) *)

@@ -39,7 +39,7 @@ struct Money : Object {
     virtual Any snk_u_ZuZusub_Zu(Any o = py::box(Int(1)));
 
     // L17: def __mul__(self, *o):
-    SNK_SMALL Any operator*(tuple_of<Any> _dyn_o);
+    SNK_SMALL std::tuple<str, Int, Any> operator*(tuple_of<Any> _dyn_o);
 
     // L20: def __truediv__(self, o, *rest, **named):
     SNK_SMALL Any snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<str, Any> _dyn_named);
@@ -132,7 +132,7 @@ inline const py::dyn::Method snk_dyn_Money_methods_[] = {
     {"__mul__", snk_dyn_Money_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        return static_cast<Money*>(o)->operator*(a0_); }},
+        return py::box(static_cast<Money*>(o)->operator*(a0_)); }},
     {"__truediv__", snk_dyn_Money_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);

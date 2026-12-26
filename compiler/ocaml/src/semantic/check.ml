@@ -515,6 +515,10 @@ and check_expr_at fs ?expected (e : A.expr) : expr =
   match e.desc with
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written_there e.loc) -> check_display fs ~expected:TAny e
+  (* (another expression, with what it makes of no one type) *)
+  | _ when expected = None && not !any_display && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written_there e.loc) ->
+    any_display := true;
+    Fun.protect ~finally:(fun () -> any_display := false) (fun () -> check_display fs e)
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && not !any_display -> (
     (* a display whose parts have no one type holds Anys *)
@@ -4117,7 +4121,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list*1" TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
-  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (hinted_var p.pvar) @@ fun () ->
+  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (floats || hinted_var p.pvar) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
     else
       let x = std_arg p.pty a in
@@ -4187,7 +4191,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
                 if !next < npos then begin
                   let i = !next in
                   let p = List.nth params i in
-                  bind_positional i (into ?who:(param p.pvar) (hinted_var p.pvar) (fun () -> expect_ty s.loc ~target:p.pty item));
+                  bind_positional i (into ?who:(param p.pvar) (floats || hinted_var p.pvar) (fun () -> expect_ty s.loc ~target:p.pty item));
                   incr next
                 end else (
                   match elt with
@@ -4209,7 +4213,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
           match vararg with
           | Some vi -> (
             match (List.nth params vi).pty with
-            | TTupleOf t -> to_pack a (into ?who:(param (List.nth params vi).pvar) (hinted_var (List.nth params vi).pvar) (fun () -> expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a)))) false
+            | TTupleOf t -> to_pack a (into ?who:(param (List.nth params vi).pvar) (floats || hinted_var (List.nth params vi).pvar) (fun () -> expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a)))) false
             | _ -> assert false)
           | None -> too_many ())) args;
   (match vararg with
@@ -11835,7 +11839,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | Some stmts, _ -> stmts
   | None, Some ({ cs_kind = `Any | `All; cs_elts = [ elt ]; _ } as cs) when st == cs.cs_append -> comp_answer fs cs loc elt
   | None, Some cs when st == cs.cs_done -> comp_done cs loc
-  | None, Some cs when st == cs.cs_append -> comp_append fs cs loc
+  | None, Some cs when st == cs.cs_append -> if cs.cs_hinted then into_ Hinted (fun () -> comp_append fs cs loc) else comp_append fs cs loc
   | None, _ ->
   deleted_assign fs st;
   match st.s with
@@ -11977,13 +11981,13 @@ and decorated_class fs loc (e : A.expr) (written : A.expr) =
 (* A statement whose whole value is a comprehension (x = [...], return [...]): the
    comprehension's loops first, then the statement with its result; None for another. *)
 and comp_statement fs (st : A.stmt) =
-  let comp_value (v : A.expr) expected rebuild =
+  let comp_value ?(hinted = false) (v : A.expr) expected rebuild =
     match (if expected = None || expected = Some TAny then comp_form_stmt v else comp_form v) with
     | Some (kind, elts, gens) ->
       (* (of a dynamic module's inferred types: one for an Any is made as one, and one whose items have no
          one type too, not copied) *)
       let anys = kind = `List && mixed_now () in
-      let made expected = desugar_comp fs ~expected v.loc kind elts gens in
+      let made expected = into_ (if hinted then Hinted else !into_hinted) (fun () -> desugar_comp fs ~expected v.loc kind elts gens) in
       let pre, name =
         if anys && expected = Some TAny then made (Some (TList TAny))
         else if anys && expected = None then
@@ -12003,8 +12007,8 @@ and comp_statement fs (st : A.stmt) =
       | exception (Syntax.Diag.Error _ | Implicit.Unfilled _) -> None in
     comp_value v declared (fun v -> A.Assign ([ t ], v))
   | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && comp_form v <> None && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
-  | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
-  | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
+  | A.AnnAssign (t, ann, Some v, simple) -> comp_value ~hinted:(written_ann ann) v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
+  | A.Return (Some v) -> comp_value ~hinted:(hinted_ret fs) v (Some fs.ret) (fun v -> A.Return (Some v))
   | _ -> None
 
 (* Whether an assignment's target is an Any already *)
@@ -12016,6 +12020,9 @@ and takes_any fs (t : A.expr) = match t.desc with
       | TClass c when find_field c x = None && find_method c x = None -> false
       | TAny -> true
       | _ -> (check_expr_ fs t).ty = TAny
+    with Syntax.Diag.Error _ | Implicit.Unfilled _ -> false)
+  | A.Subscript (b, _) -> Anys.unreached (fun () ->
+    try match (check_expr_ fs b).ty with TAny | TList TAny | TDict (_, TAny) -> true | _ -> false
     with Syntax.Diag.Error _ | Implicit.Unfilled _ -> false)
   | _ -> false
 
@@ -13096,13 +13103,14 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
         match List.find_opt (fun c -> List.for_all (fun u -> assignable ~target:c u) some) some with
         | Some c when List.mem TNone tys ->
           if is_reference c then TOptional c else union_ty iter.loc [ (iter.loc, c); (iter.loc, TNone) ]
-        | _ when dyn_boxable xs -> TAny
+        | _ when dyn_boxable xs || mixed_now () -> TAny
         | _ ->
           error iter.loc
             "iterating a tuple whose items have no one type (%s): the loop variable needs one; write the items as a list of a declared type (CPython would run it)"
             (String.concat ", " (List.map ty_name tys))) in
     if t = TNone then error iter.loc "iterating a tuple of None is not supported";
-    let es = List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
+    let es = if t = TAny && not (dyn_boxable xs) then List.map (fun (x : A.expr) -> to_any x.loc (as_bound (check_expr fs ~expected:TAny x))) elts   (* (a display is an Any's object from the start) *)
+      else List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
     loop t (fun var b -> ForList (var, mk (ListLit es) (TList t) iter.loc, b))
   | _ when Cdata_check.any () && Cdata_check.is_array (check_expr fs iter).ty ->
     (* an array of C's: each item when the loop comes to it, as cffi's iterator reads them *)
@@ -14997,7 +15005,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   let init_id = fresh_id () in
   let running_id = fresh_id () in
   List.iter (fun id -> Hashtbl.replace pctx.stmt_ids id loc) [ init_id; running_id ];
-  fs.comp_state <- Some { cs_result = result; cs_kind = kind; cs_elt = elt_ty; cs_val = val_ty; cs_name = name; cs_loc = loc;
+  fs.comp_state <- Some { cs_result = result; cs_kind = kind; cs_elt = elt_ty; cs_val = val_ty; cs_hinted = expected <> None && !into_hinted = Hinted; cs_name = name; cs_loc = loc;
                           cs_elts = elts; cs_append = append; cs_done = done_; cs_running = running;
                           cs_any = (match (kind, expected) with (`Set | `Dict), Some TAny -> true | _ -> false) };
   let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)

@@ -1,7 +1,5 @@
 A.__init__: noraise; noalloc
 C.__init__: noraise; noalloc
-F.m: noraise; noalloc
-N._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 52 runs a dynamic operation, which may do anything
 N.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 52 allocates a str
 X.__init__: noraise; may allocate: line 59 allocates the exception's args
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, X, Y; may allocate: line 68 allocates a list

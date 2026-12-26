@@ -44,7 +44,7 @@ f 121 134 21 fib
 148 23 p = P(3)
 150 24 show(p, ["x", "items", "kind", "none"])
 154 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-168 26 getattr(p, "ite" + "ms").append("s")
-175 27 print(p.items, fib(10))
-f 138 178 1 <module>
-182 0 
+165 26 getattr(p, "ite" + "ms").append("s")
+172 27 print(p.items, fib(10))
+f 138 175 1 <module>
+179 0 

@@ -19,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_spread_order {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::dict, py::str,
-        py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::dict,
+        py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_spread_order
 
@@ -46,45 +46,41 @@ struct Items : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any names{};
 inline Any d{};
-inline Any m{};
-inline Any xs{};
 inline bool snk_h_set_d{};
-inline Any _dyn_xs_65_0{};
-inline bool snk_h_set_Zudyn_xs_65_0{};
+inline M* m{};
+inline Any xs{};
 inline bool snk_h_set_xs{};
 
 // L52: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Items_ZuZuiter_Zu final : Generator<Any, Any, Any> {
+struct Items_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { py::close_generator(this); }
     Items* self = nullptr;
-    Any snk_h_from_it;
-    Any tmp_1;
-    bool tmp_2;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
+    str _dyn_from_53_8;
+    list<str> _dyn_from_53_8_seq_1;
+    py::iterator_of<list<str>> _dyn_from_53_8_it_1;
 
     explicit Items_ZuZuiter_Zu(Items* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(str& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,6 +125,42 @@ struct _genexpr_65_62_gen final : Generator<Any, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L65: (x for x in ["g"])
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_65_62_gen2 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_65_62_gen2(Any _gen_iter);
+
+    // L65: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 }  // namespace snk::dynamic_spread_order
 
 export namespace snk::dynamic_spread_order {
@@ -140,16 +172,16 @@ SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any end = py::box(str("")));
 Any both(tuple_of<Any> _dyn_a, Any end, dict<str, Any> _dyn_k);
 
 // L14: def grow(xs, x):
-SNK_SMALL Any grow(Any xs, Any x);
+SNK_SMALL str grow(Any xs, str x);
 
 // L19: def put(d, k):
-SNK_SMALL Any put(Any d, Any k);
+SNK_SMALL Any put(Any d, str k);
 
 // L40: def of_value(f):
 Any of_value(Any f);
 
 // L44: def of_object(o):
-Any of_object(Any o);
+Any of_object(M* o);
 
 // L56: def say(x):
 Any say(Any x);
@@ -164,9 +196,16 @@ struct _genexpr_65_62_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L65: (x for x in ["g"])
+struct _genexpr_65_62_closure_1 {
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L70: lambda v:
-struct lambda_closure_1 {
-    Any operator()(Any v);
+struct lambda_closure_2 {
+    Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -178,7 +217,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, d);
     py::trace(tracer, m);
     py::trace(tracer, xs);
-    py::trace(tracer, _dyn_xs_65_0);
 }
 
 // dynamic_spread_order.py's top, which the initialisation runs.
@@ -212,7 +250,7 @@ inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
 inline const py::dyn::Method snk_dyn_Items_methods_[] = {
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Items*>(o)->snk_u_ZuZuiter_Zu()); }},
+         return py::dyn::from_iterator(static_cast<Items*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Items_{&Items::descriptor, nullptr, 0,
         snk_dyn_Items_methods_, 1, nullptr, 0,
