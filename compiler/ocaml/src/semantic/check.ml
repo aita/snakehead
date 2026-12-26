@@ -2500,6 +2500,7 @@ and field_access fs loc (b : expr) attr =
         (* a property (a host class's, or a script class's @property): a call of its method on
            the object *)
         self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, [ b ], [ 0 ])) t loc)
+      | Some m when dynamic_now () && Decl.replaced m -> dyn ("getattr:" ^ attr) TAny loc [ b ]
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__call__" then error loc "%s as a value is not supported" attr;
@@ -7856,6 +7857,7 @@ and log_call fs loc (f : A.expr) what recv args kws =
 (* The call of the method itself, [found] by the name [attr], where no overload of it is a def of its own *)
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
   match found with
+  | Some m when dynamic_now () && Decl.replaced m && (match b.ty with TType _ -> false | _ -> true) -> method_by_name fs loc (to_any loc b) attr args kws
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__"; "__call__" ])
        && not (match fctx.meth with Some t -> Total_ordering.makes t | None -> false) then
@@ -7867,7 +7869,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m when dynamic_now () && (Decl.by_name m || List.memq m !Decl.valued) -> method_by_name fs loc (to_any loc b) attr args kws
   (* typed code's call of one: so too, and the result is what the method's says *)
-  | Some m when not (dynamic_now ()) && Decl.by_name m ->
+  | Some m when not (dynamic_now ()) && (Decl.by_name m || Decl.replaced m) ->
     if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
     let names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let given = List.map (given_to_dynamic fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
@@ -10762,6 +10764,11 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     ignore (check_expr fs e); []   (* a decorator written into its function: its application, for its types *)
   | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ e; c ], []); _ } when n = Syntax.Decorate.class_name ->
     decorated_class fs loc e c
+  | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, [ o; { desc = A.Constant (A.Str a); _ }; v ], []); _ }
+    when builtin_name fs "setattr" && dynamic_now () && a <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) a ->
+    let o = check_expr fs o in
+    let v = as_bound (check_any fs v) in
+    [ mk_stmt (ExprStmt (dyn ("setattr:" ^ a) TNone loc [ o; v ])) loc ]
   | A.Expr ({ desc = A.Call ({ desc = A.Name "setattr"; _ }, _, _); _ } as e) when builtin_name fs "setattr" && dynamic_now () ->
     [ mk_stmt (ExprStmt (check_statement fs e)) loc ]   (* dynamic code: the VM's setattr *)
   | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, args, kws); _ } when builtin_name fs "setattr" -> (
@@ -13966,6 +13973,9 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       | _ -> obj in
     one (SetField (obj, c, fld, x))
   | Call (Builtin { bk = Dyn _; _ }, [ _ ], _) -> prop_set ()   (* o.f = v of an Any o *)
+  | BoundMethod (obj, m) when dynamic_now () && Decl.hideable m ->   (* (which this hides: Decl.replaced) *)
+    let x = as_bound (check_any fs value) in
+    one (ExprStmt (dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ]))
   | Call (Method m, [ obj ], _) when is_property m && property_setter m <> None ->
     (* a property with a setter: a call of the setter on the object (a host's: a host method call).
        CPython evaluates v before obj; a method's receiver comes first here, so a value that

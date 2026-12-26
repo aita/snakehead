@@ -5407,6 +5407,9 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (x[1].kind() != Kind::Str)
             return type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'"), Any();
+        // (a call of a method is compiled as one where no store of its name is seen: Decl.replaced)
+        if (is("setattr") && has_table(x[0]) && find_field(x[0], str_of(x[1]).view()) == nullptr && find_member(x[0], str_of(x[1]).view()).method != nullptr)
+            return type_error("setattr() of a computed name that hides the method '" + std::string(str_of(x[1]).view()) + "' of a '" + type_name(x[0]) + "' is not supported in dynamic code yet"), Any();
         if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
         if (!has_table(x[0]))

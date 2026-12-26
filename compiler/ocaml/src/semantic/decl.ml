@@ -1846,6 +1846,24 @@ let named_call (m : meth) =
 
 let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
 
+(* A method of dynamic code that an attribute of its name may hide in an object (`self.run = self.quick`,
+   `p.run = f`), in CPython as here: from the load after the one that saw such a store, its calls look the name
+   up in the object, too. Names; lifetime: one program (Front.load_program). *)
+let replaced_names : (string, unit) Hashtbl.t = Hashtbl.create 4
+let hideable (m : meth) =
+  Hashtbl.mem Types.dynamic_mods m.mcls.cmod && not (is_property m) && m.mast.type_params = [] && m.mhost = None
+  && not (String.starts_with ~prefix:"__" m.mname) && not (Names.is_hidden m.mname)
+let replaced (m : meth) = Hashtbl.mem replaced_names m.mname && hideable m
+(* Whether the load found some that were not known *)
+let found_replaced () =
+  let rec derives (c : cls) (d : cls) = c == d || (match c.base with Some b -> derives b d | None -> false) in
+  let hidden (of_, n) = not (Hashtbl.mem replaced_names n) && List.exists (fun (k : cls) ->
+      List.exists (fun (m : meth) -> m.mname = n && hideable m) k.methods
+      && (match of_ with None -> true | Some c -> derives k c || derives c k)) !all_classes in
+  match List.filter hidden !Types.attribute_stores with
+  | [] -> false
+  | found -> List.iter (fun (_, n) -> Hashtbl.replace replaced_names n ()) found; true
+
 let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 
 (* [bm] and those it overrides itself: each may be the one a call finds *)

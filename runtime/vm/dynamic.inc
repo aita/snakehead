@@ -5857,6 +5857,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>(std::string("attribute name must be string, not '") + any_type_name(x[1]) + "'"), Word();
         const std::string attr(as_str(x[1]).view());
         if (name == "setattr") {
+            // (a call of a method is compiled as one where no store of its name is seen: Decl.replaced)
+            if (const VClass* c = script_class(x[0]); c != nullptr && field_of(c, attr) < 0 && !is_property(c, attr) && has_method(x[0], attr))
+                return throw_text<TypeError>("setattr() of a computed name that hides the method '" + attr + "' of a '" + any_type_name(x[0]) + "' is not supported in dynamic code yet"), Word();
             dyn_setattr(x[0], attr, x[2]);
             return wp(nullptr);
         }

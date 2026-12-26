@@ -1254,6 +1254,7 @@ void shapes()
     static constinit const snakehead::dyn::Site site_color_2{"color"};
     static constinit const snakehead::dyn::Site site_size_4{"size"};
     static constinit const snakehead::dyn::Site site_weight_1{"weight"};
+    static constinit const snakehead::dyn::Site site_weight_2{"weight"};
     static constinit const snakehead::dyn::Site site_color_3{"color"};
     static constinit const snakehead::dyn::Site site_missing_1{"missing"};
     static constinit const snakehead::dyn::Site site_area_2{"area"};
@@ -1389,12 +1390,11 @@ void shapes()
     snakehead::shadow::root<16>(snk_roots_, tmp_9);
     SNK_CHECK(166);
     snakehead::shadow::safe_point();
-    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                        {sq, snakehead::box(snakehead::str("weight")), snakehead::box(snakehead::Int(9))});
+    snakehead::dyn::setattr(site_weight_1, sq, snakehead::box(snakehead::Int(9)));
     SNK_CHECK(167);
     snakehead::shadow::safe_point();
     // L168: print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-    snakehead::Any tmp_14 = snakehead::dyn::getattr(site_weight_1, sq);
+    snakehead::Any tmp_14 = snakehead::dyn::getattr(site_weight_2, sq);
     snakehead::shadow::root<21>(snk_roots_, tmp_14);
     SNK_CHECK(168);
     snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",

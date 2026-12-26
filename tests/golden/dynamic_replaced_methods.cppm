@@ -166,7 +166,6 @@ inline snakehead::Any b{};
 inline snakehead::Any f{};
 inline snakehead::Any k{};
 inline snakehead::Any p{};
-inline bool snk_h_set_f{};
 
 // L16: lambda:
 struct lambda_closure_4 {

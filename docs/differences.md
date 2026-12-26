@@ -193,6 +193,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- In dynamic code `setattr(o, name, v)` with a `name` computed when the program runs is a `TypeError` where `name` is a method of `o`'s class:
+  write `o.total = v` or `setattr(o, "total", v)`, which the compiler sees (the object's own attribute then hides the method, as in CPython).
 - `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
   of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
   or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.

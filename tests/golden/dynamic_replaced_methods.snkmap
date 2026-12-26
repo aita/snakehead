@@ -13,41 +13,41 @@ file dynamic_replaced_methods.cppm dynamic_replaced_methods.py
 115 78 class Lengthy(Sized):
 129 90 class Kinds:
 150 116 class Kept:
-172 16 t.total = lambda: v
-186 22 setattr(b, "total", lambda: 1.5)
-193 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-200 107 k.plain = lambda: 11
-207 108 k.named = lambda: 12
+171 16 t.total = lambda: v
+185 22 setattr(b, "total", lambda: 1.5)
+192 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+199 107 k.plain = lambda: 11
+206 108 k.named = lambda: 12
+g 237
 g 238
 g 239
-g 240
-241 108 k.named = lambda: 12
+240 108 k.named = lambda: 12
+g 248
 g 249
 g 250
 g 251
-g 252
-253 108 k.named = lambda: 12
-g 260
-261 108 k.named = lambda: 12
+252 108 k.named = lambda: 12
+g 259
+260 108 k.named = lambda: 12
+g 268
 g 269
 g 270
 g 271
-g 272
-273 108 k.named = lambda: 12
+272 108 k.named = lambda: 12
+g 283
 g 284
-g 285
-286 108 k.named = lambda: 12
+285 108 k.named = lambda: 12
+g 292
 g 293
-g 294
-295 108 k.named = lambda: 12
+294 108 k.named = lambda: 12
+g 301
 g 302
 g 303
 g 304
-g 305
-306 108 k.named = lambda: 12
+305 108 k.named = lambda: 12
+g 311
 g 312
-g 313
-314 108 k.named = lambda: 12
+313 108 k.named = lambda: 12
 file dynamic_replaced_methods.impl.cpp dynamic_replaced_methods.py
 20 5 def __init__(self, n):
 22 6 self.n = n
@@ -137,32 +137,32 @@ f 496 501 107 <lambda>
 505 108 k.named = lambda: 12
 f 506 511 108 <lambda>
 516 0 
-559 19 a, b = Task(3), Task(4)
-565 20 patch(a, 7)
-570 21 print(a.total(), a.twice(), b.total(), b.twice())
-594 22 setattr(b, "total", lambda: 1.5)
-g 596
-597 22 setattr(b, "total", lambda: 1.5)
-603 23 print(b.twice(), Task(5).twice())
-618 24 f = a.total
-626 25 print(f())
-636 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
-704 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 706
-707 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 719
-720 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-749 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
-780 106 k = Kinds()
-783 107 k.plain = lambda: 11
-g 785
-786 107 k.plain = lambda: 11
-792 108 k.named = lambda: 12
-g 794
-795 108 k.named = lambda: 12
-831 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-861 124 p = Kept()
-863 125 put(p, "tot" + "als", 2)
-869 126 print(p.go(), p.totals)
-f 517 881 1 <module>
-884 0 
+564 19 a, b = Task(3), Task(4)
+570 20 patch(a, 7)
+575 21 print(a.total(), a.twice(), b.total(), b.twice())
+599 22 setattr(b, "total", lambda: 1.5)
+g 601
+602 22 setattr(b, "total", lambda: 1.5)
+608 23 print(b.twice(), Task(5).twice())
+623 24 f = a.total
+630 25 print(f())
+638 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
+706 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 708
+709 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 721
+722 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+751 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
+782 106 k = Kinds()
+785 107 k.plain = lambda: 11
+g 787
+788 107 k.plain = lambda: 11
+794 108 k.named = lambda: 12
+g 796
+797 108 k.named = lambda: 12
+832 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
+862 124 p = Kept()
+864 125 put(p, "tot" + "als", 2)
+870 126 print(p.go(), p.totals)
+f 517 882 1 <module>
+885 0 

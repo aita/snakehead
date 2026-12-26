@@ -296,6 +296,7 @@ void snk_h_top()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_c_1{"c"};
     static constinit const snakehead::dyn::Site site_q_1{"q"};
+    static constinit const snakehead::dyn::Site site_r_1{"r"};
     static constinit const snakehead::dyn::Site site_a_1{"a"};
     static constinit const snakehead::dyn::Site site_extra_1{"extra"};
     static constinit const snakehead::dyn::Site site_shown_1{"shown"};
@@ -357,8 +358,8 @@ void snk_h_top()
     snakehead::dyn::setattr(site_q_1, ::snk::dyn_vars_loop::m, snakehead::box(snakehead::Int(2)));
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                        {::snk::dyn_vars_loop::m, snakehead::box(snakehead::str("r")), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))})});
+    snakehead::dyn::setattr(site_r_1, ::snk::dyn_vars_loop::m,
+                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))}));
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::dyn::setattr(site_a_1, ::snk::dyn_vars_loop::m,

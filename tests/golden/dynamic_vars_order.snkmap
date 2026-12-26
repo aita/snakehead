@@ -24,8 +24,8 @@ g 389
 390 45 class E(Exception):
 file dynamic_vars_order.impl.cpp dynamic_vars_order.py
 22 4 def __init__(self, k):
-27 5 self.a = 1
-31 6 if k: self.b = 2
+28 5 self.a = 1
+32 6 if k: self.b = 2
 f 23 37 4 __init__
 55 8 def __init__(self, k):
 63 9 super().__init__(k)
@@ -38,8 +38,8 @@ f 56 71 8 __init__
 116 17 self.z = 3
 f 110 117 14 __init__
 136 20 def __init__(self, k):
-141 21 self.q = 1
-145 22 if k: self.x = 7
+142 21 self.q = 1
+146 22 if k: self.x = 7
 f 137 151 20 __init__
 169 27 def __init__(self, k):
 174 28 self.z = 0

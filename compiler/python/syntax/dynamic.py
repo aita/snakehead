@@ -422,12 +422,15 @@ class Lacked:
                 return map_blocks(self.block, s)
 
 
-def fields(may_lack: bool, annotated: list[str], ss: list[Stmt]) -> list[Stmt]:
+def fields(may_lack: bool, methods: list[str], annotated: list[str], ss: list[Stmt]) -> list[Stmt]:
     """The fields __init__ sets, declared Any (those the class annotates excepted): the first `self.x = v` of its own
     statements is `self.x: Any = v`; one that a statement's every path sets (an if's two branches), or that is set again
     later, is declared None before it; one set on some paths only is an attribute the object may not have, as in CPython,
-    but an exception's (`may_lack` False), which is None there."""
+    but an exception's (`may_lack` False), which is None there. One that hides a method of the class is no field."""
+    if len(methods) > 0:
+        ss = Lacked(methods).block(ss)
     seen: Names = {}
+    add_all(seen, methods)
     add_all(seen, annotated)
     out: list[Stmt] = []
     for i, s in enumerate(ss):
@@ -542,10 +545,11 @@ def packed_name(name: str) -> str:
 class Function:
     """A function's annotations and declarations."""
 
-    def __init__(self, f: FunctionDef, is_method: bool, may_lack: bool, class_fields: list[str]) -> None:
+    def __init__(self, f: FunctionDef, is_method: bool, may_lack: bool, methods: list[str], class_fields: list[str]) -> None:
         self.f = f
         self.is_method = is_method
         self.may_lack = may_lack
+        self.methods = methods
         self.class_fields = class_fields
         self.falls: list[Stmt] = []
 
@@ -612,7 +616,7 @@ class Function:
         declared = to_declare(names + [x.name for x in given.all_args()], f.body)
         body = Loops(names + declared).block(nested(f.body))
         if self.is_method and f.name == "__init__":
-            body = fields(self.may_lack, self.class_fields, body)
+            body = fields(self.may_lack, self.methods, self.class_fields, body)
         at = f.body[0].loc if len(f.body) > 0 else NO_LOC
         first = [declaration(x.loc, x.name, name_expr(packed_name(x.name), x.loc)) for x in packed]
         first += [declaration(at, n, name_expr(UNBOUND, at)) for n in declared]
@@ -625,7 +629,7 @@ def nested(ss: list[Stmt]) -> list[Stmt]:
     for s in ss:
         match s.s:
             case FunctionDef() as f:
-                out.append(Stmt(Function(f, False, True, []).rewritten(), s.loc))
+                out.append(Stmt(Function(f, False, True, [], []).rewritten(), s.loc))
             case ClassDef() as c:
                 out.append(Stmt(class_def(c), s.loc))
             case Match():
@@ -725,13 +729,21 @@ def class_def(c: ClassDef) -> ClassDef:
             case _:
                 pass
     may_lack = not any(is_exception(b) for b in bases)
+    methods: list[str] = []
+    for s in c.body:
+        match s.s:
+            case FunctionDef(name, _, _, decorators) if not (name.startswith("__") and name.endswith("__")):
+                if all(named(d, "staticmethod") or named(d, "classmethod") for d in decorators):
+                    methods.append(name)
+            case _:
+                pass
     body: list[Stmt] = []
     for s in c.body:
         match s.s:
             case FunctionDef(name, args, inside, decorators, returns, type_params, is_async):
                 static = any(named(d, "staticmethod") for d in decorators)
                 f = FunctionDef(name, args, inside, decorators, returns, type_params, is_async)
-                body.append(Stmt(Function(f, not static, may_lack, annotated).rewritten(), s.loc))
+                body.append(Stmt(Function(f, not static, may_lack, methods, annotated).rewritten(), s.loc))
             case ClassDef() as k:
                 body.append(Stmt(class_def(k), s.loc))
             case _:

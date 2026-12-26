@@ -1286,7 +1286,10 @@ let to_any loc (e : expr) =
       | _ -> x))
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
+let attribute_stores : (cls option * string) list ref = ref []   (* ... and what `o.x = v` of dynamic code sets by name, and on which class's objects (Decl.note_replaced) *)
 let note_reach op (args : expr list) =
+  if String.starts_with ~prefix:"setattr:" op then
+    attribute_stores := ((match args with { ty = TClass c | TOptional (TClass c); _ } :: _ -> Some c | _ -> None), String.sub op 8 (String.length op - 8)) :: !attribute_stores;
   if Hashtbl.length mixed_mods > 0 then begin
     let after p = if String.starts_with ~prefix:p op then
         let n = String.sub op (String.length p) (String.length op - String.length p) in

@@ -173,13 +173,14 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
                   snakehead::Any punctuation_chars)
 {
     SNK_LIB_FRAME(void);
+    static constinit const snakehead::dyn::Site site_pushback_chars_1{"_pushback_chars"};
     static constinit const snakehead::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const snakehead::dyn::Site site_maketrans_1{"maketrans"};
     static constinit const snakehead::dyn::Site site_translate_1{"translate"};
+    static constinit const snakehead::dyn::Site site_wordchars_1{"wordchars"};
     snakehead::Any t = snakehead::dyn::unbound();
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(instream), decltype(infile),
-              decltype(punctuation_chars), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              decltype(punctuation_chars), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, instream);
     snakehead::shadow::root<2>(snk_roots_, infile);
@@ -263,8 +264,8 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
     bool tmp_4 = snakehead::dyn::truth(punctuation_chars);
     SNK_CHECK(102);
     if (tmp_4) {
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                            {snakehead::box(this), snakehead::box(snakehead::str("_pushback_chars")), snakehead::box(snakehead::list<snakehead::Any>())});
+        snakehead::dyn::setattr(site_pushback_chars_1, snakehead::box(this),
+                                snakehead::box(snakehead::list<snakehead::Any>()));
         SNK_CHECK(104);
         wordchars = snakehead::stored<snakehead::str>(this, wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
@@ -272,25 +273,21 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
         snakehead::shadow::root<5>(snk_roots_, snk_u);
         snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
                                                    {snakehead::box(snakehead::str("dict"))});
-        snakehead::shadow::root<6>(snk_roots_, tmp_5);
         SNK_CHECK(108);
         snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_fromkeys_1, tmp_5,
                                                           {punctuation_chars});
-        snakehead::shadow::root<7>(snk_roots_, tmp_6);
         SNK_CHECK(108);
         snakehead::shadow::root<4>(snk_roots_,
                                    t = snakehead::dyn::callmethod(site_maketrans_1, snk_u, {tmp_6}));
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(108);
         // L109: self.wordchars = self.wordchars.translate(t)
         snakehead::Any snk_u_1 = snakehead::box(this);
-        snakehead::shadow::root<8>(snk_roots_, snk_u_1);
-        snakehead::Any snk_u_2 = snakehead::box(snakehead::str("wordchars"));
-        snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+        snakehead::shadow::root<6>(snk_roots_, snk_u_1);
         snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_translate_1,
                                                           snakehead::box(wordchars), {t});
-        snakehead::shadow::root<10>(snk_roots_, tmp_7);
         SNK_CHECK(109);
-        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {snk_u_1, snk_u_2, tmp_7});
+        snakehead::dyn::setattr(site_wordchars_1, snk_u_1, tmp_7);
         SNK_CHECK(109);
     }
 }

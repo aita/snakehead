@@ -275,8 +275,9 @@ let unordered : (string, unit) Hashtbl.t = Hashtbl.create 4
    branches), or that is set again later, is declared None before it; one set on some paths only is
    an attribute the object may not have, as in CPython (setattr(self, "x", v)), but an exception's
    ([may_lack] false), which is None there. *)
-let fields ~cname ~may_lack annotated (body : A.stmt list) =
-  let seen = ref annotated in
+let fields ~cname ~may_lack ~methods annotated (body : A.stmt list) =
+  (* (one that hides a method of the class is no field: Decl.replaced) *)
+  let seen = ref (methods @ annotated) in
   let self_attr loc x = A.mk (A.Attribute (A.mk (A.Name "self") loc, x)) loc in
   let declare loc x = seen := x :: !seen; { A.s = A.AnnAssign (self_attr loc x, any_ann loc, Some (none loc), false); sloc = loc } in
   let rec set_attrs lacked (s : A.stmt) =
@@ -292,6 +293,9 @@ let fields ~cname ~may_lack annotated (body : A.stmt list) =
     | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
     | _ -> s in
   let unseen xs = List.sort_uniq compare (List.filter (fun x -> not (List.mem x !seen)) xs) in
+  let body = if methods = [] then body else begin
+      if List.exists (fun x -> List.mem x methods) (assigned_fields ~surely:false body) then Hashtbl.replace unordered cname ();
+      List.map (set_attrs methods) body end in
   let rec go = function
     | [] -> []
     | ({ A.s = A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, x); _ } as t) ], v); _ } as s) :: rest when not (List.mem x !seen) ->
@@ -376,7 +380,7 @@ let may_give_more path (at : A.loc) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
   let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
@@ -424,7 +428,7 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields ~cname ~may_lack (class_fields @ typed_fields body) body else body in
+  let body = if is_method && f.fname = "__init__" then fields ~cname ~may_lack ~methods (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
@@ -461,13 +465,17 @@ and cls (c : A.classdef) : A.classdef =
       | A.Name n | A.Attribute (_, n) ->
         List.exists (fun suffix -> String.ends_with ~suffix n) [ "Error"; "Exception"; "Warning"; "Exit"; "Interrupt"; "Iteration" ]
       | _ -> false) c.bases) in
+  let methods = List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef { fname; decorators; _ } when not (is_dunder fname || fname = "__init__")
+                                                 && List.for_all (fun (d : A.expr) -> match d.desc with A.Name ("staticmethod" | "classmethod") -> true | _ -> false) decorators -> Some fname
+      | _ -> None) c.cbody in
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
         let looked_up = is_dunder f.fname || not (List.exists (fun (d : A.expr) -> match d.desc with
             | A.Name ("property" | "staticmethod" | "classmethod") -> true | _ -> false) f.decorators) in
-        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~cname:c.cname ~looked_up ~may_lack ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~cname:c.cname ~looked_up ~may_lack ~methods ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
