@@ -170,10 +170,10 @@ void main()
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
             SNK_ROOTS(t, total, (Task*) chain_1, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) held55, (Any) held55_2);
+                    (Any) held55, (Any) held55_2);
     // L47: t = chain()
     Task* chain_1 = flow_function_fields::chain();  SNK_KEEP(chain_1); SNK_CHECK_GC(47);
-    t = py::box(chain_1);  SNK_KEEP(t); SNK_GC();
+    t = py::box(chain_1);  SNK_KEEP(t); SNK_DROP(chain_1); SNK_GC();
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     while (!t.is_none()) {  SNK_GC_POLL(49);
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -189,18 +189,18 @@ void main()
         Any tmp_3 = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->record
                 : py::dyn::getattr(site_record_1, t);  SNK_KEEP(tmp_3); SNK_CHECK(52);
         Any tmp_4 = py::dyn::is_exactly<Record>(tmp_3) ? py::dyn::as_a<Record>(tmp_3)->count
-                : py::dyn::getattr(site_count_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(52);
+                : py::dyn::getattr(site_count_1, tmp_3);
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(52);
         Any tmp_5 = py::dyn::is_exactly_plainly<Task>(t) ? py::dyn::as_a<Task>(t)->fn_of()
                 : py::dyn::callmethod(site_fn_of_1, t, {});  SNK_KEEP(tmp_5); SNK_CHECK(52);
         Any tmp_6 = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->fn
-                : py::dyn::getattr(site_fn_1, t);  SNK_KEEP(tmp_6); SNK_CHECK(52);
-        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_5, tmp_6}));
-                SNK_DROP(tmp_3, tmp_5, tmp_6); SNK_CHECK(52);
+                : py::dyn::getattr(site_fn_1, t);  SNK_CHECK(52);
+        bool tmp_7 = py::dyn::is_same(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(52);
         py::print(tmp_4, tmp_7);  SNK_DROP(tmp_4); SNK_CHECK(52);
         t = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->link
                 : py::dyn::getattr(site_link_1, t);  SNK_KEEP(t); SNK_CHECK(53);
     }
-            SNK_DROP(chain_1, t); SNK_GC();
+            SNK_DROP(t); SNK_GC();
     py::print(total);  SNK_DROP(total); SNK_CHECK_GC(54);
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
     list<Int> xs = list<Int>{1, 2, 3};

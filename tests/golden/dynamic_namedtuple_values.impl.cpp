@@ -233,27 +233,27 @@ void main()
                     (Any) tmp_3, (Any) held47, (Any) held47_3, (Int) held47_4, (Any) tmp_4,
                     (Any) held47_6, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) held47_7,
                     (Any) tmp_8, (dict<str, Any>) d, (Any) item_1, (py::shadow::ErasedWide) held_2,
-                    (Any) a, (py::shadow::ErasedWide) held_3, (Any) held51, (Any) held51_2,
-                    (Any) item_2, (Any) tmp_9, (Any) tmp_10, (Any) item_3, (Any) item_4,
-                    (Any) held51_4, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) snk_u,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) held52_4, (Any) tmp_17,
-                    (Any) held52_5, (Any) tmp_18, (Any) held52_6, (Any) tmp_19, (Any) held52_7,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) held53, (Any) held53_2,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) held53_3, (Any) tmp_26,
-                    (Int) held53_4, (Any) snk_u_1, (Any) tmp_27, (Any) snk_u_2, (Any) tmp_28,
-                    (Any) tmp_29, (Any) arg0, (Any) tmp_30, (str) tmp_31, (str) tmp_32,
-                    (str) formatted), ((Any) tmp_33, (str) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
-                    (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51,
-                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) held72,
-                    (Any) tmp_56, (Any) held72_2, (Any) tmp_57, (Any) tmp_58, (Any) held72_3,
-                    (Any) tmp_59, (Any) held72_4, (Any) tmp_60, (Any) held72_5, (Any) tmp_61,
-                    (Any) held72_6, (Any) tmp_62, (Any) tmp_63, (str) held72_7, (Any) tmp_64,
-                    (Any) r, (Any) held74, (Any) held74_2, (Any) tmp_65, (Any) held74_3,
-                    (Any) tmp_66, (Any) held74_4, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69,
-                    (Any) held74_5, (Any) tmp_70, (py::shadow::ErasedWide) held_4, (Any) tmp_71,
-                    (Any) tmp_72, (py::shadow::ErasedWide) held_5, (Any) counted76_21,
+                    (Any) a, (py::shadow::ErasedWide) held_3, (Any) item_2, (Any) tmp_9,
+                    (Any) tmp_10, (Any) item_3, (Any) item_4, (Any) held51_2, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) snk_u, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) held52_4, (Any) tmp_17, (Any) held52_5, (Any) tmp_18,
+                    (Any) held52_6, (Any) tmp_19, (Any) held52_7, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) held53, (Any) held53_2, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25, (Any) held53_3, (Any) tmp_26, (Int) held53_4, (Any) snk_u_1,
+                    (Any) tmp_27, (Any) snk_u_2, (Any) tmp_28, (Any) tmp_29, (Any) arg0,
+                    (Any) tmp_30, (str) tmp_31, (str) tmp_32, (str) formatted, (Any) tmp_33,
+                    (str) tmp_34), ((Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
+                    (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
+                    (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
+                    (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53,
+                    (Any) tmp_54, (Any) tmp_55, (Any) held72, (Any) tmp_56, (Any) held72_2,
+                    (Any) tmp_57, (Any) tmp_58, (Any) held72_3, (Any) tmp_59, (Any) held72_4,
+                    (Any) tmp_60, (Any) held72_5, (Any) tmp_61, (Any) held72_6, (Any) tmp_62,
+                    (Any) tmp_63, (str) held72_7, (Any) tmp_64, (Any) r, (Any) held74,
+                    (Any) held74_2, (Any) tmp_65, (Any) held74_3, (Any) tmp_66, (Any) held74_4,
+                    (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) held74_5, (Any) tmp_70,
+                    (py::shadow::ErasedWide) held_4, (Any) tmp_71, (Any) tmp_72,
+                    (py::shadow::ErasedWide) held_5, (Any) counted76_21,
                     (py::shadow::ErasedWide) held_6, (Int) i, (py::shadow::ErasedWide) held_7));
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
@@ -311,21 +311,18 @@ void main()
     auto& [b] = held_3;  SNK_CHECK(49);
     b = py::dyn::iadd(b, py::box(str("xy")));  SNK_KEEP(held_3); SNK_CHECK_GC(50);
     // L51: print(a, b, d["p"].b[0] is d["q"], d["q"].items)
-    Any held51 = a;  SNK_KEEP(held51);
-    Any held51_2 = b;  SNK_KEEP(held51_2);
     Any item_2{};
     SNK_REQUIRE(d.item("p", item_2), 51);  SNK_KEEP(item_2);
     Any tmp_9 = py::dyn::getattr(site_b_1, item_2);  SNK_KEEP(tmp_9); SNK_CHECK(51);
     Any tmp_10 = py::dyn::getitem(tmp_9, py::box(Int(0)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(51);
     Any item_3{};
     SNK_REQUIRE(d.item("q", item_3), 51);  SNK_KEEP(item_3);
-    bool held51_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_10, item_3}));
-            SNK_CHECK_GC(51);
+    bool held51 = py::dyn::is_same(tmp_10, item_3);  SNK_CHECK_GC(51);
     Any item_4{};
     SNK_REQUIRE(d.item("q", item_4), 51);  SNK_KEEP(item_4);
-    Any held51_4 = py::dyn::is_exactly<Q>(item_4) ? py::dyn::as_a<Q>(item_4)->items
-            : py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_4); SNK_CHECK(51);
-    py::print_in_turn(held51, held51_2, held51_3, held51_4);  SNK_CHECK_GC(51);
+    Any held51_2 = py::dyn::is_exactly<Q>(item_4) ? py::dyn::as_a<Q>(item_4)->items
+            : py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_2); SNK_CHECK(51);
+    py::print_in_turn(a, b, held51, held51_2);  SNK_CHECK_GC(51);
     // L52: print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)],
     //         mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
     Any tmp_11 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(52);
@@ -564,18 +561,18 @@ void main()
             SNK_KEEP(tmp_69); SNK_CHECK_GC(74);
     Any held74_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_69});
             SNK_KEEP(held74_5); SNK_DROP(MK, a, d, item_1, item_2, item_3, item_4, q);
-            SNK_DROP(r, arg0, formatted, held47, held47_3, held47_6, held47_7, held51);
-            SNK_DROP(held51_2, held51_4, held52_6, held52_7, held52_4, held52_5, held53, held53_2);
-            SNK_DROP(held53_3, held72, held72_6, held72_7, held72_2, held72_3, held72_4, held72_5);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
-            SNK_DROP(tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28);
-            SNK_DROP(tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35);
-            SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
-            SNK_DROP(tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5);
-            SNK_DROP(tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57);
-            SNK_DROP(tmp_58, tmp_59, tmp_6, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64);
-            SNK_DROP(tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(74);
+            SNK_DROP(r, arg0, formatted, held47, held47_3, held47_6, held47_7, held51_2);
+            SNK_DROP(held52_6, held52_7, held52_4, held52_5, held53, held53_2, held53_3, held72);
+            SNK_DROP(held72_6, held72_7, held72_2, held72_3, held72_4, held72_5, snk_u, snk_u_1);
+            SNK_DROP(snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3);
+            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37);
+            SNK_DROP(tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44);
+            SNK_DROP(tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51);
+            SNK_DROP(tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59);
+            SNK_DROP(tmp_6, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66);
+            SNK_DROP(tmp_67, tmp_68, tmp_69, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(74);
     py::print_in_turn(held74, held74_2, held74_3, held74_4, held74_5);
             SNK_DROP(held74, held74_2, held74_3, held74_4, held74_5); SNK_CHECK_GC(74);
     // L75: x, y = mk(7, 8)

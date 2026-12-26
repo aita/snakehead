@@ -240,7 +240,7 @@ Any f(Any d, Any fmt, Any n, Any t, Any z)
     // L50: (1, 2)
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {t, tmp_1}));  SNK_CHECK_GC(50);
+    bool tmp_2 = py::dyn::is_same(t, tmp_1);  SNK_CHECK_GC(50);
     if (tmp_2) {
         // L50: (1, 2)
         SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_Zudyndef_fZd_t,
@@ -277,7 +277,7 @@ Any snk_h_ov200_f(Any d, str fmt, Int n, Any t, Any z)
     // L50: (1, 2)
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {t, tmp_1}));  SNK_CHECK_GC(50);
+    bool tmp_2 = py::dyn::is_same(t, tmp_1);  SNK_CHECK_GC(50);
     if (tmp_2) {
         // L50: (1, 2)
         SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_Zudyndef_Zdov200_fZd_t,
@@ -314,7 +314,7 @@ Any snk_h_ov250_f(Any d, Any fmt, Any n, Any t, Any z)
     // L50: (1, 2)
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {t, tmp_1}));  SNK_CHECK_GC(50);
+    bool tmp_2 = py::dyn::is_same(t, tmp_1);  SNK_CHECK_GC(50);
     if (tmp_2) {
         // L50: (1, 2)
         SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_Zudyndef_Zdov250_fZd_t,
@@ -350,7 +350,7 @@ Any snk_h_ov300_f(Any d, Any fmt, Any n, Any t, Any z)
     // L50: (1, 2)
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {t, tmp_1}));  SNK_CHECK_GC(50);
+    bool tmp_2 = py::dyn::is_same(t, tmp_1);  SNK_CHECK_GC(50);
     if (tmp_2) {
         // L50: (1, 2)
         SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_Zudyndef_Zdov300_fZd_t,

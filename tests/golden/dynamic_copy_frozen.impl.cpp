@@ -138,17 +138,15 @@ void main()
     //         is held)
     bool tmp_1 = py::dyn::eq(a, p);  SNK_CHECK(35);
     bool tmp_2 = py::dyn::eq(b, p);  SNK_CHECK(35);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, p}));  SNK_CHECK_GC(35);
+    bool tmp_3 = py::dyn::is_same(a, p);  SNK_CHECK_GC(35);
     str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a}));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
     str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b}));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
     Any tmp_6 = py::dyn::getattr(site_any_1, a);  SNK_KEEP(tmp_6); SNK_CHECK(35);
-    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_6, held}));
-            SNK_CHECK_GC(35);
+    bool tmp_7 = py::dyn::is_same(tmp_6, held);  SNK_CHECK_GC(35);
     Any tmp_8 = py::dyn::getattr(site_any_2, b);  SNK_KEEP(tmp_8); SNK_CHECK(35);
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_8, held}));
-            SNK_CHECK_GC(35);
+    bool tmp_9 = py::dyn::is_same(tmp_8, held);  SNK_CHECK_GC(35);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_9);  SNK_CHECK_GC(35);
     // L36: f = F(p, p, {"k": 1})
     P* tmp_10 = py::dyn::to_object<P>(p, false);  SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
@@ -169,16 +167,13 @@ void main()
             : py::dyn::getattr(site_p_1, g);  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
     Any tmp_14 = py::dyn::is_exactly<F>(g) ? py::box(static_cast<P*>(py::dyn::as_a<F>(g)->q))
             : py::dyn::getattr(site_q_1, g);  SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
-    bool tmp_15 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_13, tmp_14}));
-            SNK_CHECK_GC(40);
+    bool tmp_15 = py::dyn::is_same(tmp_13, tmp_14);  SNK_CHECK_GC(40);
     Any tmp_16 = py::dyn::is_exactly<F>(g) ? py::box(static_cast<P*>(py::dyn::as_a<F>(g)->p))
             : py::dyn::getattr(site_p_2, g);  SNK_KEEP(tmp_16); SNK_CHECK_GC(40);
-    bool tmp_17 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_16, p}));
-            SNK_CHECK_GC(40);
+    bool tmp_17 = py::dyn::is_same(tmp_16, p);  SNK_CHECK_GC(40);
     Any tmp_18 = py::dyn::is_exactly<F>(c) ? py::box(static_cast<P*>(py::dyn::as_a<F>(c)->p))
             : py::dyn::getattr(site_p_3, c);  SNK_KEEP(tmp_18); SNK_CHECK_GC(40);
-    bool tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_18, p}));
-            SNK_CHECK_GC(40);
+    bool tmp_19 = py::dyn::is_same(tmp_18, p);  SNK_CHECK_GC(40);
     bool tmp_20 = py::dyn::eq(c, f);  SNK_CHECK(40);
     bool tmp_21 = py::dyn::eq(g, f);  SNK_CHECK(40);
     py::print(tmp_15, tmp_17, tmp_19, tmp_20, tmp_21);  SNK_GC();
@@ -191,12 +186,10 @@ void main()
             : py::dyn::getattr(site_v_2, e);  SNK_KEEP(tmp_23); SNK_CHECK(42);
     Any tmp_24 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->w
             : py::dyn::getattr(site_w_1, e);  SNK_KEEP(tmp_24); SNK_CHECK(42);
-    bool tmp_25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_23, tmp_24}));
-            SNK_CHECK_GC(42);
+    bool tmp_25 = py::dyn::is_same(tmp_23, tmp_24);  SNK_CHECK_GC(42);
     Any tmp_26 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
             : py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_26); SNK_CHECK(42);
-    bool tmp_27 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_26, p}));
-            SNK_CHECK_GC(42);
+    bool tmp_27 = py::dyn::is_same(tmp_26, p);  SNK_CHECK_GC(42);
     py::print(tmp_22, tmp_25, tmp_27);  SNK_CHECK_GC(42);
     // L43: print(copy.deepcopy([p, (p, 1), {"a": p}]))
     Any tmp_28 = py::box(std::pair<Any, Any>{p, py::box(Int(1))});  SNK_KEEP(tmp_28); SNK_GC();

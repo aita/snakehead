@@ -372,9 +372,8 @@ void snk_h_top()
     py::dyn::callmethod(site_append_4, dynamic_types_kept::also, {py::box(str("c"))});
             SNK_CHECK_GC(76);
     // L77: print(names, also is names)
-    bool tmp_6 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {dynamic_types_kept::also, dynamic_types_kept::names}));  SNK_CHECK_GC(77);
+    bool tmp_6 = py::dyn::is_same(dynamic_types_kept::also, dynamic_types_kept::names);
+            SNK_CHECK_GC(77);
     py::print(dynamic_types_kept::names, tmp_6);  SNK_CHECK_GC(77);
     dynamic_types_kept::held = py::stored_global<list<Any>>(
             list<Any>{dynamic_types_kept::names, py::box(Int(1))});  SNK_GC();
@@ -531,9 +530,17 @@ void snk_h_top()
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 94);
-    } SNK_END_TRY
-    str snk_u_1 = str("").join(comp_13);  SNK_KEEP(snk_u_1); SNK_GC();
-    py::print(tmp_17, snk_u, snk_u_1);  SNK_CHECK_GC(94);
+    } SNK_END_GUARD
+            SNK_DROP(generator_1, generator_2, comp, comp_2, comp_4, comp_5, comp_6, comp_7);
+            SNK_DROP(comp_8, comp_10, comp_11, comp_12, held54_7, held54_2, held54_3, held54_4);
+            SNK_DROP(held54, held54_5, held54_6, held55_7, held55_2, held56_2, held56_3, held56_4);
+            SNK_DROP(held56_5, held58_6, held58_7, held58_9, held58_2, held58_3, held58_4, held58);
+            SNK_DROP(held59_2, held59_3, held59_4, held59, held59_5, held64_2, held64_3, held64);
+            SNK_DROP(held68_2, held68_3, held68_4, held68, held83_2, held83_3, held83_4, held83);
+            SNK_DROP(held93_2, held93_3, held93, held93_4, taken89_9, taken_items89_9, v, tmp_11);
+            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_3, tmp_4, tmp_7, tmp_8, tmp_9); SNK_PASS();
+    str snk_u_1 = str("").join(comp_13);  SNK_KEEP(snk_u_1); SNK_DROP(comp_13); SNK_GC();
+    py::print(tmp_17, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, tmp_17); SNK_CHECK_GC(94);
 
     // L97: print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
     Any held97 = dynamic_types_kept::scaled(py::box(Int(2)),
@@ -551,25 +558,15 @@ void snk_h_top()
     Any held97_4 = dynamic_types_kept::scaled(py::box(1.0), py::box(Int(1)), py::box(Int(1)));
             SNK_KEEP(held97_4); SNK_CHECK_GC(97);
 
-    py::print_in_turn(held97, held97_2, held97_3, held97_4);  SNK_CHECK_GC(97);
+    py::print_in_turn(held97, held97_2, held97_3, held97_4);
+            SNK_DROP(held97_2, held97_3, held97_4, held97); SNK_CHECK_GC(97);
     // L98: print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
     bool tmp_20 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
-            dynamic_types_kept::PAIR}));  SNK_CHECK_GC(98);
+            py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
+            dynamic_types_kept::PAIR);  SNK_CHECK_GC(98);
     bool tmp_21 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
-            dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t)}));
-            SNK_DROP(generator_1, generator_2, comp, comp_2, comp_4, comp_5, comp_6, comp_7);
-            SNK_DROP(comp_8, comp_10, comp_11, comp_12, comp_13, held54_7, held54_2, held54_3);
-            SNK_DROP(held54_4, held54, held54_5, held54_6, held55_7, held55_2, held56_2, held56_3);
-            SNK_DROP(held56_4, held56_5, held58_6, held58_7, held58_9, held58_2, held58_3);
-            SNK_DROP(held58_4, held58, held59_2, held59_3, held59_4, held59, held59_5, held64_2);
-            SNK_DROP(held64_3, held64, held68_2, held68_3, held68_4, held68, held83_2, held83_3);
-            SNK_DROP(held83_4, held83, held93_2, held93_3, held93, held93_4, held97_2, held97_3);
-            SNK_DROP(held97_4, held97, taken89_9, taken_items89_9, v, snk_u, snk_u_1, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_17, tmp_3, tmp_4, tmp_7, tmp_8); SNK_DROP(tmp_9);
+            py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
+            dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t));
             SNK_CHECK_GC(98);
     bool tmp_22 =
             py::dyn::eq(dynamic_types_kept::same(

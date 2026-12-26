@@ -473,7 +473,12 @@ them"), its operands and result in registers:
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
-- a `range()` loop with a body that is not small is written once.
+- a `range()` loop with a body that is not small is written once;
+- `a is b` and `a is not b` are `dyn::is_same(a, b)` and `dyn::is_not_same(a, b)`: an object of a class is itself alone, so two of
+  them are compared by their addresses at the place; a function, a list read from a typed field, a dict of strs, a number and the empty
+  tuple go one call deep (`is_same_other`). It was the general operation by its number, with a boxed bool for its result: a fifth of
+  DeltaBlue's instructions, whose containers ask `it is obj` of each item (one iteration 1,423M to 1,079M; Havlak 6,729M to 6,436M;
+  Storage, which has none, 3,445M to 3,432M).
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of

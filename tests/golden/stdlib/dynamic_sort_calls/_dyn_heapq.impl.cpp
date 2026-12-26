@@ -408,8 +408,7 @@ Any nsmallest(Any n, Any iterable, Any key)
         result = py::dyn::run(py::dyn::Op(49), "min/default,key", {it, sentinel, key});
                 SNK_KEEP(result); SNK_CHECK(119);
         // L120: return [] if result is sentinel else [result]
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {result, sentinel}));
-                SNK_CHECK(120);
+        bool tmp_2 = py::dyn::is_same(result, sentinel);  SNK_CHECK(120);
         return py::box(tmp_2 ? list<Any>() : list<Any>{result});
     }
 
@@ -662,8 +661,7 @@ Any nlargest(Any n, Any iterable, Any key)
         result = py::dyn::run(py::dyn::Op(49), "max/default,key", {it, sentinel, key});
                 SNK_KEEP(result); SNK_CHECK(180);
         // L181: return [] if result is sentinel else [result]
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {result, sentinel}));
-                SNK_CHECK(181);
+        bool tmp_2 = py::dyn::is_same(result, sentinel);  SNK_CHECK(181);
         return py::box(tmp_2 ? list<Any>() : list<Any>{result});
     }
 

@@ -1743,6 +1743,18 @@ inline Any getitem(Any a, Any key)
         return *p;
     return getitem_other(a, key);
 }
+// a is b. An object of a class is itself alone, so two of them are compared by their addresses here. A function, a
+// list read from a typed field, a dict of strs, a number and the empty tuple are the same as another by more than
+// that (is_same_other, which eval(Op::Is) asks too).
+bool is_same_other(const Any& a, const Any& b);
+inline bool is_same(const Any& a, const Any& b)
+{
+    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & DescFlags::dyn_function) == 0; };
+    if (of_a_class(a) || of_a_class(b)) [[likely]]
+        return a.type() == b.type() && a.object() == b.object();
+    return is_same_other(a, b);
+}
+inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
 {

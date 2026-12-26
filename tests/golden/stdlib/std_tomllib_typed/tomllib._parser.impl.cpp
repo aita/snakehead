@@ -2622,9 +2622,7 @@ Any make_safe_parse_float(Any parse_float)
 
     // L720: if parse_float is float:
     //           return float
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {parse_float, py::box(&py::float_type)}));  SNK_CHECK(720);
+    bool tmp_1 = py::dyn::is_same(parse_float, py::box(&py::float_type));  SNK_CHECK(720);
     if (tmp_1) {
         // L721: return float
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});

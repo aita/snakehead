@@ -164,13 +164,13 @@ void main()
     // L59: print(Single.get() is Single.get(), type(Single._one).__name__)
     Any get_1 = py::class_object<Single>()->get();  SNK_KEEP(get_1); SNK_CHECK_GC(59);
     Any get_2 = py::class_object<Single>()->get();  SNK_KEEP(get_2); SNK_CHECK_GC(59);
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {get_1, get_2}));
-            SNK_CHECK_GC(59);
+    bool tmp_1 = py::dyn::is_same(get_1, get_2);  SNK_CHECK_GC(59);
     str tmp_2 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
             {class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_2); SNK_DROP(get_1, get_2, held56, held56_2, held56_3, held56_4);
+            SNK_CHECK_GC(59);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
     py::class_object<Registry>()->add(1);  SNK_CHECK_GC(60);
     py::class_object<Shares>()->add(2);  SNK_CHECK_GC(61);
     py::class_object<Own>()->add(3);  SNK_CHECK_GC(62);
@@ -178,11 +178,8 @@ void main()
     Any held63 = py::class_object<Registry>()->show();  SNK_KEEP(held63); SNK_CHECK_GC(63);
     Any held63_2 = py::class_object<Shares>()->show();  SNK_KEEP(held63_2); SNK_CHECK_GC(63);
     Any held63_3 = py::class_object<Own>()->show();  SNK_KEEP(held63_3); SNK_CHECK_GC(63);
-    bool held63_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(21), "",
-            {class_method_attributes::snk_u_Zudyncls_RegistryZd_entries,
-            class_method_attributes::snk_u_Zudyncls_RegistryZd_entries}));
-            SNK_DROP(get_1, get_2, held56, held56_2, held56_3, held56_4, tmp_2); SNK_CHECK_GC(63);
+    bool held63_4 = py::dyn::is_same(class_method_attributes::snk_u_Zudyncls_RegistryZd_entries,
+            class_method_attributes::snk_u_Zudyncls_RegistryZd_entries);  SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2, held63_3, held63_4);
             SNK_DROP(held63, held63_2, held63_3); SNK_CHECK_GC(63);
     SNK_TRY {

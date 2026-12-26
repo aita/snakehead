@@ -43,8 +43,7 @@ Any reduce(Any function, Any iterable, Any initial)
     // L16: _missing
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));
-            SNK_CHECK(16);
+    bool tmp_2 = py::dyn::is_same(initial, tmp_1);  SNK_CHECK(16);
     if (tmp_2) {
         // L16: _missing
         SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zudyndef_reduceZd_initial,
@@ -69,9 +68,7 @@ Any reduce(Any function, Any iterable, Any initial)
     //          value = initial
     SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
             "name '_missing' is not defined"), 22);
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
+    bool tmp_4 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(22);
     if (tmp_4) {
         // L23: value = next(it, _missing)
         SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
@@ -82,9 +79,7 @@ Any reduce(Any function, Any iterable, Any initial)
         //          raise TypeError("reduce() of empty iterable with no initial value")
         SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
                 "name '_missing' is not defined"), 24);
-        bool tmp_5 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {value, _dyn_functools::_missing}));  SNK_CHECK(24);
+        bool tmp_5 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(24);
         if (tmp_5) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(py::exception_with<TypeError>(

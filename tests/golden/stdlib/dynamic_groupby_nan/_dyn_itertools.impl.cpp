@@ -52,7 +52,7 @@ void Groups_::advance()
     SNK_REQUIRE(py::var_is_set(_dyn_itertools::snk_h_set_Zumissing, py::FaultKind::NameError,
             "name '_missing' is not defined"), 70);
     value = py::dyn::run(py::dyn::Op(42), "", {snk_u, _dyn_itertools::_missing});
-            SNK_KEEP(value); SNK_CHECK(70);
+            SNK_KEEP(value); SNK_DROP(snk_u); SNK_CHECK(70);
     // L71: if value is _missing:
     //          self.more = False
     //      else:
@@ -61,9 +61,7 @@ void Groups_::advance()
     //          self.same = False
     SNK_REQUIRE(py::var_is_set(_dyn_itertools::snk_h_set_Zumissing, py::FaultKind::NameError,
             "name '_missing' is not defined"), 71);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {value, _dyn_itertools::_missing}));
-            SNK_DROP(snk_u); SNK_CHECK(71);
+    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(71);
     if (tmp_1) {
         this->more = py::stored<Any>(this, py::box(false));
     } else {

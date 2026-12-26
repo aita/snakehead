@@ -36,8 +36,7 @@ Any M::acc2(bytes d, str fmt, Any got)
 
     // L54: {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {got, tmp_1}));
-            SNK_CHECK_GC(54);
+    bool tmp_2 = py::dyn::is_same(got, tmp_1);  SNK_CHECK_GC(54);
     if (tmp_2) {
         // L54: {}
         SNK_REQUIRE(py::var_is_set(dynamic_struct_parameters::snk_h_set_Zudyndef_MZd_acc2Zd_got,
@@ -299,8 +298,7 @@ Any acc(bytes d, str fmt, Any got)
     // L44: []
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {got, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(44);
+    bool tmp_2 = py::dyn::is_same(got, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(44);
     if (tmp_2) {
         // L44: []
         SNK_REQUIRE(py::var_is_set(dynamic_struct_parameters::snk_h_set_Zudyndef_accZd_got,
@@ -336,8 +334,7 @@ SNK_SMALL Any kk(bytes d, str fmt, Any k)
 
     // L51: t()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {k, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+    bool tmp_2 = py::dyn::is_same(k, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
     if (tmp_2) {
         // L51: t()
         SNK_REQUIRE(py::var_is_set(dynamic_struct_parameters::snk_h_set_Zudyndef_kkZd_k,

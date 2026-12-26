@@ -397,8 +397,7 @@ void Writer_::object(Any dct, Any level)
             //       else:
             //           raise TypeError(f'keys must be str, int, float, bool or None, '
             //                           f'not {type(key).__name__}')
-            bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {key, py::box(true)}));
-                    SNK_CHECK(264);
+            bool tmp_8 = py::dyn::is_same(key, py::box(true));  SNK_CHECK(264);
             if (tmp_8) {
                 key = py::box(str("true"));  SNK_KEEP(key);
             } else {
@@ -413,8 +412,7 @@ void Writer_::object(Any dct, Any level)
                 //       else:
                 //           raise TypeError(f'keys must be str, int, float, bool or None, '
                 //                           f'not {type(key).__name__}')
-                bool tmp_9 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(21), "", {key, py::box(false)}));  SNK_CHECK(266);
+                bool tmp_9 = py::dyn::is_same(key, py::box(false));  SNK_CHECK(266);
                 if (tmp_9) {
                     key = py::box(str("false"));  SNK_KEEP(key);
                 } else if (key.is_none()) {
@@ -573,8 +571,7 @@ void Writer_::value(Any o, Any level)
             //               exc.add_note(f'when serializing {type(o).__name__} object')
             //               raise
             //           self.unmark(markerid)
-            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {o, py::box(true)}));
-                    SNK_CHECK_GC(300);
+            bool tmp_2 = py::dyn::is_same(o, py::box(true));  SNK_CHECK_GC(300);
             if (tmp_2) {
                 py::dyn::callmethod(site_append_4, this->out_, {py::box(str("true"))});
                         SNK_CHECK_GC(301);
@@ -605,8 +602,7 @@ void Writer_::value(Any o, Any level)
                 //               exc.add_note(f'when serializing {type(o).__name__} object')
                 //               raise
                 //           self.unmark(markerid)
-                bool tmp_3 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(21), "", {o, py::box(false)}));  SNK_CHECK_GC(302);
+                bool tmp_3 = py::dyn::is_same(o, py::box(false));  SNK_CHECK_GC(302);
                 if (tmp_3) {
                     py::dyn::callmethod(site_append_5, this->out_, {py::box(str("false"))});
                             SNK_CHECK_GC(303);
@@ -916,12 +912,9 @@ Any JSONEncoder::_plain(Any o)
             option = _dyn_option_145_8;  SNK_KEEP(option);
             // L146: if option is not True and option is not False:
             //           return None
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(22), "", {option, py::box(true)}));  SNK_CHECK(146);
+            bool tmp_1 = py::dyn::is_not_same(option, py::box(true));  SNK_CHECK(146);
             if (tmp_1) {
-                bool tmp_2 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(22), "", {option, py::box(false)}));
-                        SNK_CHECK(146);
+                bool tmp_2 = py::dyn::is_not_same(option, py::box(false));  SNK_CHECK(146);
                 if (tmp_2) {
                     return Any();
                 }

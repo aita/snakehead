@@ -140,9 +140,9 @@ g 444
 485 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
 508 74 del d[c]
 511 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-530 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-543 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-571 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-606 94 print(churn())
-f 341 608 1 <module>
-612 0 
+529 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+542 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+570 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+605 94 print(churn())
+f 341 607 1 <module>
+611 0 

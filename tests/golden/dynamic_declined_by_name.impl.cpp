@@ -61,9 +61,8 @@ SNK_SMALL bool A::operator+(Any o)
     bool tmp_1 = py::dyn::eq(me, o);  SNK_CHECK(21);
     Any tmp_2 = py::dyn::callmethod(site_eq_1, me, {o});  SNK_KEEP(tmp_2); SNK_CHECK(21);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_2, tmp_3}));
-            SNK_DROP(me, o, tmp_2, tmp_3); SNK_CHECK_GC(21);
+            SNK_KEEP(tmp_3); SNK_DROP(me, o); SNK_CHECK_GC(21);
+    bool tmp_4 = py::dyn::is_same(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(21);
     py::print(tmp_1, tmp_4);  SNK_GC();
     return false;
 }
@@ -152,7 +151,7 @@ SNK_SMALL bool M::ne_(Any o)
     //          return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_1}));  SNK_CHECK_GC(70);
+    bool tmp_2 = py::dyn::is_same(r, tmp_1);  SNK_CHECK_GC(70);
     if (tmp_2) {
         // L71: return NotImplemented
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -177,9 +176,8 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
     // L77: if r is NotImplemented:
     //          return False
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_1}));
-            SNK_DROP(me, o, r, tmp_1); SNK_CHECK_GC(77);
+            SNK_KEEP(tmp_1); SNK_DROP(me, o); SNK_CHECK_GC(77);
+    bool tmp_2 = py::dyn::is_same(r, tmp_1);  SNK_DROP(r, tmp_1); SNK_CHECK_GC(77);
     if (tmp_2) {
         return false;
     }

@@ -191,9 +191,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     } else {
         // L99: elif punctuation_chars is True:
         //          punctuation_chars = '();<>|&'
-        bool tmp_3 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {punctuation_chars, py::box(true)}));  SNK_CHECK(99);
+        bool tmp_3 = py::dyn::is_same(punctuation_chars, py::box(true));  SNK_CHECK(99);
         if (tmp_3) {
             punctuation_chars = py::box(str("();<>|&"));  SNK_KEEP(punctuation_chars);
         }

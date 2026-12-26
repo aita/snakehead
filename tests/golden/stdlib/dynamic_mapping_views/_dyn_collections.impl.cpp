@@ -1736,11 +1736,10 @@ bool ItemsView::snk_u_ZuZucontains_Zu(Any item)
     bool returning = false;
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
-    Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, item, key, value, v, (std::pair<Any, Any>) values_1);
+    Any v = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, item, key, value, v);
     // L629: key, value = item
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item, 2));
-            SNK_KEEP(values_1); SNK_CHECK(629);
+            SNK_DROP(item); SNK_CHECK(629);
     key = values_1.first;  SNK_KEEP(key);
     value = values_1.second;  SNK_KEEP(value);
     SNK_TRY {
@@ -1750,12 +1749,11 @@ bool ItemsView::snk_u_ZuZucontains_Zu(Any item)
     } SNK_EXCEPT(KeyError) {
         result = false;
         returning = true;
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(key); SNK_PASS();
     if (returning)
         return result;
     // L634: return v is value or v == value
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v, value}));
-            SNK_DROP(item, key, values_1); SNK_CHECK(634);
+    bool tmp_2 = py::dyn::is_same(v, value);  SNK_CHECK(634);
     bool or_1 = tmp_2;
     if (!or_1) {
         bool tmp_3 = py::dyn::eq(v, value);  SNK_CHECK(634);
@@ -1780,22 +1778,21 @@ bool ValuesView::snk_u_ZuZucontains_Zu(Any value)
     Any key = py::dyn::unbound();
     Any v = py::dyn::unbound();
     Any _dyn_key_642_8;
-            SNK_ROOTS_IN(py::ctx(), this, value, key, v, _dyn_key_642_8, (Iterator<Any>*) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), this, value, key, v, _dyn_key_642_8,
                     (Iterator<Any>*) generator_1);
     // L642: for key in self._mapping:
     //           v = self._mapping[key]
     //           if v is value or v == value:
     //               return True
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_mapping}));
-            SNK_KEEP(tmp_1); SNK_CHECK(642);
+            SNK_CHECK(642);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_key_642_8)) {  SNK_KEEP(_dyn_key_642_8);
         key = _dyn_key_642_8;  SNK_KEEP(key);
         v = py::dyn::getitem(this->_mapping, key);  SNK_KEEP(v); SNK_CHECK(643);
         // L644: if v is value or v == value:
         //           return True
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v, value}));
-                SNK_CHECK(644);
+        bool tmp_2 = py::dyn::is_same(v, value);  SNK_CHECK(644);
         bool or_1 = tmp_2;
         if (!or_1) {
             bool tmp_3 = py::dyn::eq(v, value);  SNK_CHECK(644);
@@ -2370,8 +2367,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
 
     // L780: ()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(780);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {other, tmp_1}));
-            SNK_CHECK(780);
+    bool tmp_2 = py::dyn::is_same(other, tmp_1);  SNK_CHECK(780);
     if (tmp_2) {
         other = _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other;  SNK_KEEP(other);
     }

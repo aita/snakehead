@@ -53,7 +53,7 @@ void f()
     bool tmp_8 = py::dyn::ne(a, b);  SNK_CHECK(9);
     bool tmp_9 = py::dyn::eq(a, a);  SNK_CHECK(9);
     bool tmp_10 = py::dyn::ne(a, a);  SNK_CHECK(9);
-    bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, b}));  SNK_CHECK_GC(9);
+    bool tmp_11 = py::dyn::is_same(a, b);  SNK_CHECK_GC(9);
     py::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);  SNK_GC();
     // L10: print(
     //          a in [b],

@@ -114,35 +114,35 @@ f 88 94 35 grown
 371 75 also = names
 372 76 also.append("c")
 375 77 print(names, also is names)
-379 78 held = [names, 1]
-381 79 held[0].append("d")
-383 80 print(names, held)
-386 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-404 84 for v in PAIR:
-414 85 print(v, end=" ")
-417 84 for v in PAIR:
-418 86 for v in (1, 2.5, True, None, "s"):
-429 87 print(v, end=" ")
-433 88 odd = (1, "one", 1.0)
-437 89 for v in odd:
-447 90 print(v, end=" ")
-450 91 print()
-452 92 print([*PAIR, 3])
-456 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-483 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
-l 488 500
-l 501 507
-l 516 527
-l 528 534
-539 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-556 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-582 35 def grown(xs=SHARED):
-585 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-588 35 def grown(xs=SHARED):
-591 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-594 35 def grown(xs=SHARED):
-597 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-604 100 b = Box()
-611 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
-f 98 631 1 <module>
-635 0 
+378 78 held = [names, 1]
+380 79 held[0].append("d")
+382 80 print(names, held)
+385 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
+403 84 for v in PAIR:
+413 85 print(v, end=" ")
+416 84 for v in PAIR:
+417 86 for v in (1, 2.5, True, None, "s"):
+428 87 print(v, end=" ")
+432 88 odd = (1, "one", 1.0)
+436 89 for v in odd:
+446 90 print(v, end=" ")
+449 91 print()
+451 92 print([*PAIR, 3])
+455 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
+482 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
+l 487 499
+l 500 506
+l 515 526
+l 527 533
+546 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
+564 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
+579 35 def grown(xs=SHARED):
+582 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+585 35 def grown(xs=SHARED):
+588 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+591 35 def grown(xs=SHARED):
+594 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+601 100 b = Box()
+608 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
+f 98 628 1 <module>
+632 0 

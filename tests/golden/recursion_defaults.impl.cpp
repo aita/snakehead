@@ -97,8 +97,7 @@ Any grown(Any xs, Any acc)
     // L11: ()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {acc, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+    bool tmp_2 = py::dyn::is_same(acc, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     if (tmp_2) {
         acc = recursion_defaults::snk_u_Zudyndef_grownZd_acc;  SNK_KEEP(acc);
     }
@@ -128,7 +127,7 @@ Any swapped(Int x, Any a, Any b)
 
     if (!(x != 0)) {
         // L17: return a is b
-        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, b}));  SNK_CHECK_GC(17);
+        bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(17);
         return py::box(tmp_1);
     }
     // L18: return swapped(x - 1, b, a)

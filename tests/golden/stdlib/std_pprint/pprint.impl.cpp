@@ -337,8 +337,8 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, objid,
                     rep, max_width, typ, p, (Any) tmp_2, (Any) _recursion_1, (Any) tmp_3,
                     (Int) tmp_4, (Any) tmp_6, (Any) value_1, (Any) tmp_9, (Any) value_2,
-                    (Any) tmp_12, (Any) value_3, (Any) value_4, (Any) tmp_17, (Any) tmp_19,
-                    (Any) value_5, (Any) tmp_22);
+                    (Any) tmp_12, (Any) value_3, (Any) value_4, (Any) tmp_17, (Any) value_5,
+                    (Any) tmp_22);
     objid = py::dyn::run(py::dyn::Op(49), "id", {object});  SNK_KEEP(objid); SNK_CHECK(209);
     // L210: if objid in context:
     //           stream.write(_recursion(object))
@@ -384,8 +384,7 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
         //            self._pprint_set if typ is set or typ is frozenset else None)
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
                 SNK_KEEP(tmp_6); SNK_CHECK(219);
-        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_6}));
-                SNK_CHECK(219);
+        bool tmp_7 = py::dyn::is_same(typ, tmp_6);  SNK_CHECK(219);
         Any value_1;  SNK_KEEP(value_1);
         if (tmp_7) {
             Any tmp_8 = py::dyn::getattr(site_pprint_dict_1, py::box(this));  SNK_CHECK(219);
@@ -393,8 +392,7 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
         } else {
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
                     SNK_KEEP(tmp_9); SNK_CHECK(219);
-            bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_9}));
-                    SNK_CHECK(219);
+            bool tmp_10 = py::dyn::is_same(typ, tmp_9);  SNK_CHECK(219);
             Any value_2;  SNK_KEEP(value_2);
             if (tmp_10) {
                 Any tmp_11 = py::dyn::getattr(site_pprint_list_1, py::box(this));  SNK_CHECK(219);
@@ -402,8 +400,7 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
             } else {
                 Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
                         SNK_KEEP(tmp_12); SNK_CHECK(220);
-                bool tmp_13 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_12}));
-                        SNK_CHECK(220);
+                bool tmp_13 = py::dyn::is_same(typ, tmp_12);  SNK_CHECK(220);
                 Any value_3;  SNK_KEEP(value_3);
                 if (
                         tmp_13) {
@@ -411,9 +408,8 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
                             SNK_CHECK(220);
                     value_3 = tmp_14;  SNK_KEEP(value_3);
                 } else {
-                    bool tmp_15 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(21), "",
-                            {typ, py::box(&py::StrObject::descriptor)}));  SNK_CHECK(220);
+                    bool tmp_15 = py::dyn::is_same(typ, py::box(&py::StrObject::descriptor));
+                            SNK_CHECK(220);
                     Any value_4;  SNK_KEEP(value_4);
                     if (tmp_15) {
                         Any tmp_16 = py::dyn::getattr(site_pprint_str_1, py::box(this));
@@ -422,16 +418,13 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
                     } else {
                         Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj",
                                 {py::box(str("set"))});  SNK_KEEP(tmp_17); SNK_CHECK(221);
-                        bool tmp_18 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(21), "", {typ, tmp_17}));  SNK_CHECK(221);
+                        bool tmp_18 = py::dyn::is_same(typ, tmp_17);  SNK_CHECK(221);
                         bool or_1 =
                                 tmp_18;
                         if (!or_1) {
                             Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj",
-                                    {py::box(str("frozenset"))});  SNK_KEEP(tmp_19); SNK_CHECK(221);
-                            bool tmp_20 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(21), "", {typ, tmp_19}));
-                                    SNK_DROP(tmp_19); SNK_CHECK(221);
+                                    {py::box(str("frozenset"))});  SNK_CHECK(221);
+                            bool tmp_20 = py::dyn::is_same(typ, tmp_19);  SNK_CHECK(221);
                             or_1 = tmp_20;
                         }
                                 SNK_DROP(tmp_17);
@@ -645,7 +638,7 @@ void PrettyPrinter::_pprint_set(Any object, Any stream, Any indent, Any allowanc
     //           indent += len(typ.__name__) + 1
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
             SNK_KEEP(tmp_4); SNK_CHECK(262);
-    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_4}));  SNK_CHECK(262);
+    bool tmp_5 = py::dyn::is_same(typ, tmp_4);  SNK_CHECK(262);
     if (tmp_5) {
         static_cast<void>(py::dyn::is_exactly_plainly<Output_>(stream)
                 ? (py::dyn::as_a<Output_>(stream)->write(py::box(str("{"))) , Any())
@@ -1301,8 +1294,7 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
     //               return f"{object:_d}", True, False
     //           else:
     //               return repr(object), True, False
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, py::box(&py::int_type)}));
-            SNK_CHECK_GC(396);
+    bool tmp_1 = py::dyn::is_same(typ, py::box(&py::int_type));  SNK_CHECK_GC(396);
     if (tmp_1) {
         // L397: if self._underscore_numbers:
         //           return f"{object:_d}", True, False
@@ -1355,8 +1347,7 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
     //           return "{%s}" % ", ".join(components), readable, recursive
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(402);
-    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_7}));
-            SNK_CHECK_GC(402);
+    bool tmp_8 = py::dyn::is_same(typ, tmp_7);  SNK_CHECK_GC(402);
     if (tmp_8) {
         // L403: if not object:
         //           return "{}", True, False
@@ -1538,14 +1529,12 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
     //           return format % ", ".join(components), readable, recursive
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(432);
-    bool tmp_30 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_29}));
-            SNK_CHECK_GC(432);
+    bool tmp_30 = py::dyn::is_same(typ, tmp_29);  SNK_CHECK_GC(432);
     bool or_2 = tmp_30;
     if (!or_2) {
         Any tmp_31 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
                 SNK_KEEP(tmp_31); SNK_CHECK_GC(432);
-        bool tmp_32 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_31}));
-                SNK_DROP(tmp_31); SNK_CHECK_GC(432);
+        bool tmp_32 = py::dyn::is_same(typ, tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(432);
         or_2 = tmp_32;
     }
     if (or_2) {
@@ -1561,8 +1550,7 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
         //           format = "(%s)"
         Any tmp_33 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
                 SNK_KEEP(tmp_33); SNK_CHECK_GC(433);
-        bool tmp_34 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {typ, tmp_33}));
-                SNK_CHECK_GC(433);
+        bool tmp_34 = py::dyn::is_same(typ, tmp_33);  SNK_CHECK_GC(433);
         if (tmp_34) {
             // L434: if not object:
             //           return "[]", True, False

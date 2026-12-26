@@ -219,9 +219,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //          return result
     SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
             "name '_missing' is not defined"), 72);
-    bool tmp_18 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {result, _dyn_functools::_missing}));
-            SNK_CHECK(72);
+    bool tmp_18 = py::dyn::is_not_same(result, _dyn_functools::_missing);  SNK_CHECK(72);
     if (tmp_18) {
         Any aug_item73_12 = this->_hits;  SNK_KEEP(aug_item73_12);
         aug_item73_12 = py::dyn::iadd(aug_item73_12, py::box(Int(1)));

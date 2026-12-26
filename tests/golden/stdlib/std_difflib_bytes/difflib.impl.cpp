@@ -3747,8 +3747,7 @@ bool _mdiff::snk_h_step(Any& out)
         i = py::dyn::unbound();
         // L1559: IS_CHARACTER_JUNK
         tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_1}));
-                SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::is_same(charjunk, tmp_1);  SNK_LEAVE_PASS();
         if (tmp_2) {
             charjunk = difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
         }
@@ -3800,9 +3799,7 @@ bool _mdiff::snk_h_step(Any& out)
                 //            contextLines[i] = (from_line, to_line, found_diff)
                 //            index += 1
                 while (true) {
-                    tmp_8 =
-                            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                            {found_diff, py::box(false)}));  SNK_LEAVE_PASS();
+                    tmp_8 = py::dyn::is_same(found_diff, py::box(false));  SNK_LEAVE_PASS();
                     if (!tmp_8)
                         break;
                     SNK_TRY {
@@ -4371,7 +4368,7 @@ void SequenceMatcher::set_seq1(Any a)
     // L256: if a is self.a:
     //           return
 
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, this->a}));  SNK_CHECK(256);
+    bool tmp_1 = py::dyn::is_same(a, this->a);  SNK_CHECK(256);
     if (tmp_1) {
         return;
     }
@@ -4410,7 +4407,7 @@ void SequenceMatcher::set_seq2(Any b)
     // L282: if b is self.b:
     //           return
 
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {b, this->b}));  SNK_CHECK(282);
+    bool tmp_1 = py::dyn::is_same(b, this->b);  SNK_CHECK(282);
     if (tmp_1) {
         return;
     }

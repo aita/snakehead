@@ -595,8 +595,7 @@ void run(Any b)
             : py::dyn::getattr(site_parts_2, d);  SNK_KEEP(held135_2); SNK_CHECK_GC(135);
     Any tmp_45 = py::dyn::is_exactly<Free>(c) ? py::box(py::dyn::as_a<Free>(c)->parts)
             : py::dyn::getattr(site_parts_3, c);  SNK_KEEP(tmp_45); SNK_CHECK_GC(135);
-    bool held135_3 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(21), "", {tmp_45, py::box(f->parts)}));  SNK_CHECK_GC(135);
+    bool held135_3 = py::dyn::is_same(tmp_45, py::box(f->parts));  SNK_CHECK_GC(135);
     py::print_in_turn(held135, held135_2, held135_3);  SNK_CHECK_GC(135);
     Any chained136_4 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(chained136_4); SNK_CHECK_GC(136);
@@ -605,7 +604,7 @@ void run(Any b)
     x = py::dyn::iadd(x, py::box(py::bytes_literal<"++">()));  SNK_KEEP(x); SNK_CHECK_GC(137);
     x = py::dyn::arith(py::dyn::Op(52), x, py::box(Int(2)));  SNK_KEEP(x); SNK_CHECK_GC(138);
     // L139: print(x, y, x is y)
-    bool tmp_46 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, y}));  SNK_CHECK_GC(139);
+    bool tmp_46 = py::dyn::is_same(x, y);  SNK_CHECK_GC(139);
     py::print(x, y, tmp_46);  SNK_CHECK_GC(139);
     Any z = b;  SNK_KEEP(z);
     z = py::dyn::iadd(z, py::box(py::bytes_literal<"!">()));  SNK_KEEP(z); SNK_CHECK_GC(141);
@@ -769,7 +768,7 @@ void run(Any b)
             SNK_CHECK_GC(157);
     py::print_in_turn(held157, held157_2, held157_3, held157_4, held157_5);  SNK_CHECK_GC(157);
     // L158: print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
-    bool held158 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {b, b}));  SNK_CHECK_GC(158);
+    bool held158 = py::dyn::is_same(b, b);  SNK_CHECK_GC(158);
     bool held158_2 = py::bytes_literal<"">() == bytes();  SNK_GC();
     Any tmp_68 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(tmp_68); SNK_DROP(c, d, either_1, either_2, either_3, f, generator_1, it);

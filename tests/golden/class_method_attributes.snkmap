@@ -52,21 +52,21 @@ f 118 137 24 get
 175 61 Shares.add(2)
 176 62 Own.add(3)
 178 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
-188 64 try:
-189 65 Own.missing()
-l 189 190
-192 67 print(e)
-l 191 194
-f 147 195 55 main
-198 0 
-216 6 total = 0
-218 7 label = "c"
-220 21 _one = None
-223 31 entries = {}
-226 32 tag = "R"
-228 48 tag = "S"
-231 52 entries = {}
-f 199 235 1 <module>
-239 0 
-258 55 def main():
-263 71 main()
+185 64 try:
+186 65 Own.missing()
+l 186 187
+189 67 print(e)
+l 188 191
+f 147 192 55 main
+195 0 
+213 6 total = 0
+215 7 label = "c"
+217 21 _one = None
+220 31 entries = {}
+223 32 tag = "R"
+225 48 tag = "S"
+228 52 entries = {}
+f 196 232 1 <module>
+236 0 
+255 55 def main():
+260 71 main()

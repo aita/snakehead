@@ -514,8 +514,7 @@ void snk_h_top()
     Any d_17 = dyn_identity_keys::d;  SNK_KEEP(d_17);
     Any tmp_27 = py::dyn::run(py::dyn::Op(49), "list", {d_17});  SNK_KEEP(tmp_27); SNK_CHECK_GC(75);
     Any tmp_28 = py::dyn::getitem(tmp_27, py::box(Int(0)));  SNK_KEEP(tmp_28); SNK_CHECK_GC(75);
-    bool held75_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(21), "", {tmp_28, dyn_identity_keys::a}));  SNK_CHECK_GC(75);
+    bool held75_2 = py::dyn::is_same(tmp_28, dyn_identity_keys::a);  SNK_CHECK_GC(75);
     Any d_18 = dyn_identity_keys::d;  SNK_KEEP(d_18);
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict*1", {d_18});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(75);

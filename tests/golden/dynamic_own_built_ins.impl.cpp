@@ -96,8 +96,7 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_1, tmp_2}));
-            SNK_CHECK_GC(14);
+    bool tmp_3 = py::dyn::is_same(tmp_1, tmp_2);  SNK_CHECK_GC(14);
     py::print(f_1, snk_u, tmp_3);  SNK_CHECK_GC(14);
 
     // L17: g = max
