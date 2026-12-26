@@ -30,6 +30,9 @@ type kind =
 
 let is_int = "<is int>" and is_float = "<is float>" and is_bool = "<is bool>" and is_bytes = "<is bytes>" and is_buffer = "<is bytearray>"
 let byte_at = "<byte at>"
+(* What is asked of an Any for an int: a value of int itself, which a bool and an IntEnum's member are not, as they would come out of the
+   loop as plain ints (Hir.AnyIs) *)
+let just_int = Hir.TLiteral (Hir.TInt, [])
 let tests = Hir.[ (is_int, TInt); (is_float, TFloat); (is_bool, TBool); (is_bytes, TBytes); (is_buffer, TByteArray) ]
 
 (* Fewer operations on typed names than this gain less than the tests cost; a larger loop is written once *)
@@ -39,7 +42,7 @@ let most_nodes = 600
 (* What the copies of a module may still have, in nodes, of [whole]: a sixth of the module, or a few loops of a small one, so that the
    compiler's time stays under one and a half times what it is without them. A third is kept for loops that are in another *)
 let whole = ref 0 and room = ref 0
-let start_module nodes = whole := max 1200 (nodes / 6); room := !whole
+let start_module nodes = whole := max 600 (nodes / 6); room := !whole
 let fits ~nested size = !room - size >= if nested then 0 else !whole / 3
 
 (* (off for what tells of the program and not of its C++: check and annotate) *)

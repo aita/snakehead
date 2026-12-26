@@ -7390,13 +7390,10 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
         }
     }
 
-    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
-            (py::any_is_int(alo) && !py::any_is_bool(alo)) &&
-            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
-            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
-            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
-            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
-            (py::any_is_int(blo) && !py::any_is_bool(blo))) {
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) && py::dyn::is_just_int(alo) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) && py::dyn::is_just_int(besti) &&
+            py::dyn::is_just_int(bestj) && py::dyn::is_just_int(bestsize) &&
+            py::dyn::is_just_int(blo)) {
         Int alo_2 = py::unbox_int(alo, nullptr);  SNK_KEEP(alo_2); SNK_CHECK(434);
 
         Int besti_2 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_2); SNK_CHECK(434);
@@ -7524,13 +7521,10 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
             bestsize = std::get<2>(values_4);  SNK_KEEP(bestsize); SNK_DROP(values_4);
         }
     }
-    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
-            (py::any_is_int(ahi) && !py::any_is_bool(ahi)) &&
-            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
-            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
-            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
-            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
-            (py::any_is_int(bhi) && !py::any_is_bool(bhi))) {
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) && py::dyn::is_just_int(ahi) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) && py::dyn::is_just_int(besti) &&
+            py::dyn::is_just_int(bestj) && py::dyn::is_just_int(bestsize) &&
+            py::dyn::is_just_int(bhi)) {
         Int ahi_2 = py::unbox_int(ahi, nullptr);  SNK_KEEP(ahi_2); SNK_CHECK(438);
         Int besti_3 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_3); SNK_CHECK(438);
         Int bestj_3 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_3); SNK_CHECK(438);
@@ -7634,13 +7628,10 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
         }
     }
 
-    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
-            (py::any_is_int(alo) && !py::any_is_bool(alo)) &&
-            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
-            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
-            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
-            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
-            (py::any_is_int(blo) && !py::any_is_bool(blo))) {
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) && py::dyn::is_just_int(alo) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) && py::dyn::is_just_int(besti) &&
+            py::dyn::is_just_int(bestj) && py::dyn::is_just_int(bestsize) &&
+            py::dyn::is_just_int(blo)) {
         Int alo_3 = py::unbox_int(alo, nullptr);  SNK_KEEP(alo_3); SNK_CHECK(450);
 
         Int besti_4 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_4); SNK_CHECK(450);
@@ -7771,13 +7762,10 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
             SNK_DROP(alo, b2j, blo, i, j, j2len, j2lenget, k);
             SNK_DROP(newj2len, nothing, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_8, values_1, values_2);
-    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
-            (py::any_is_int(ahi) && !py::any_is_bool(ahi)) &&
-            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
-            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
-            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
-            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
-            (py::any_is_int(bhi) && !py::any_is_bool(bhi))) {
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) && py::dyn::is_just_int(ahi) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) && py::dyn::is_just_int(besti) &&
+            py::dyn::is_just_int(bestj) && py::dyn::is_just_int(bestsize) &&
+            py::dyn::is_just_int(bhi)) {
         Int ahi_3 = py::unbox_int(ahi, nullptr);  SNK_KEEP(ahi_3); SNK_CHECK(454);
         Int besti_5 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_5); SNK_CHECK(454);
         Int bestj_5 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_5); SNK_CHECK(454);
@@ -8772,11 +8760,8 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     i = py::box(Int(0));  SNK_KEEP(i); SNK_GC();
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     mark = py::box(str(""));  SNK_KEEP(mark); SNK_GC();
-    if (py::any_is_int(i) && !py::any_is_bool(i) &&
-            (py::any_is_int(max) && !py::any_is_bool(max)) &&
-            (py::any_is_int(n) && !py::any_is_bool(n)) &&
-            (py::any_is_int(size) && !py::any_is_bool(size)) &&
-            (py::any_is_bytes(text) || py::any_is_bytearray(text))) {
+    if (py::dyn::is_just_int(i) && py::dyn::is_just_int(max) && py::dyn::is_just_int(n) &&
+            py::dyn::is_just_int(size) && (py::any_is_bytes(text) || py::any_is_bytearray(text))) {
         Int i_2 = py::unbox_int(i, nullptr);  SNK_KEEP(i_2); SNK_CHECK_GC(1843);
         Int max_2 = py::unbox_int(max, nullptr);  SNK_KEEP(max_2); SNK_CHECK_GC(1843);
         Int n_2 = py::unbox_int(n, nullptr);  SNK_KEEP(n_2); SNK_CHECK_GC(1843);

@@ -2303,6 +2303,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let field = match e.ekind with EPlain -> 0 | (EIntEnum | EStrEnum | EFlag | EIntFlag) -> 1 in
     xp F.PHash [ F.Field (List.hd (vs ()), enum_index env e, field) ]
   | AnyBox, [ a ] -> expr env ctx pre a
+  | AnyIs (TLiteral (TInt, [])), [ a ] -> type_test env TInt (spill ctx pre (expr env ctx pre a))
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
   (* a NamedTuple held as an object is a tuple: here an object of its class, read as the tuple of its fields *)
   | AnyIs ((TTuple _ | TTupleOf _) as t), [ a ] ->

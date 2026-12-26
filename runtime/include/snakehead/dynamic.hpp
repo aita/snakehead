@@ -1658,6 +1658,8 @@ bool collections_class(const Any& v, std::string_view base);
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
+// type(a) is int
+inline bool is_just_int(const Any& a) { return a.type() == &int_type; }
 // isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
 inline bool is_int(const Any& a)
 {

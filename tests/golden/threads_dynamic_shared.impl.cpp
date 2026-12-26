@@ -174,7 +174,7 @@ void change(Any who)
                     (str) value_2, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5, (Any) snk_u,
                     (Any) tmp_6, (Any) tmp_7, (Any) snk_u_1, (str) tmp_8, (Any) snk_u_2,
                     (Any) tmp_9, (Any) tmp_11, (Any) tmp_12, (Any) snk_u_3);
-    if (py::any_is_int(who) && !py::any_is_bool(who)) {
+    if (py::dyn::is_just_int(who)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int who_2 = py::unbox_int(who, nullptr);  SNK_KEEP(who_2); SNK_CHECK_GC(38);
         for (std::int64_t i_i_1 = 0; i_i_1 < 600; i_i_1++) {  SNK_GC();
