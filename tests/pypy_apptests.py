@@ -292,6 +292,8 @@ def main() -> int:
     only = [x for x in args.only.split(",") if x]
     found, broken = units(only)
     found = args.shard.of(found)
+    if "vm" in args.engine.split(","):  # (shvm, or what of it is out of date)
+        subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
     engines = [survey.Engine(e) for e in args.engine.split(",")]
     cpython = survey.Engine("cpython")
     results: list[dict[str, object]] = []
