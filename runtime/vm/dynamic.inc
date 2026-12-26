@@ -336,6 +336,7 @@ Word change_typed(Word v, F&& f)
 // An object's __getitem__(0), (1)... (its index -1 once it ended), an object with a __next__, and
 // iter(f, sentinel) (src the tuple of the two).
 enum DynIterKind : std::int32_t { DI_SEQ, DI_GEN, DI_ENUM, DI_ZIP, DI_RANGE, DI_MAP, DI_FILTER, DI_GETITEM, DI_NEXT, DI_CALL, DI_DICT, DI_SET };
+constexpr std::int32_t strict_mode = 3;
 struct DynIter : Object {
     Word src;              // the list, the generator, the inner iterator, or a tuple of them (zip)
     Word count;            // enumerate's next count, an int of any size (an Any); of a map or a filter whose
@@ -343,7 +344,7 @@ struct DynIter : Object {
     std::int64_t index;    // the next position (DI_SEQ, DI_RANGE)
     std::int64_t stop, step;   // DI_RANGE's; of a dict or a set: its size at the start, and the entries left
     std::int32_t kind;
-    std::int32_t mode;         // DI_DICT: 0 the keys, 1 the values, 2 the items
+    std::int32_t mode;         // DI_DICT: 0 the keys, 1 the values, 2 the items; DI_ZIP, DI_MAP: strict_mode with strict=True
     bool back;                 // reversed(): DI_SEQ, DI_DICT and DI_GETITEM from index down to 0
 #if SNAKEHEAD_VM_BORDER
     Object* theirs;            // what the program that holds the VM has for it (border.inc)
@@ -2610,9 +2611,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     const bool ta = is_tuple_w(a), tb = is_tuple_w(b);
     if (op == DOp::Add && ta && tb) {
         const std::int64_t n = tuple_size(a.p), m = tuple_size(b.p);
-        Object* o = new_tuple(static_cast<std::uint32_t>(n + m), TREF_ANY);
         if (n == 0 || m == 0)   // (the other one itself, as CPython's)
             return m == 0 ? a : b;
+        Object* o = new_tuple(static_cast<std::uint32_t>(n + m), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
             shade_word(fields_of(o)[i] = fields_of(a.p)[i]);
         for (std::int64_t i = 0; i < m; i++)
@@ -2634,9 +2635,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
             const Word by = other();
             return raised() ? Word() : (throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_tp_name(by) + "'"), Word());
         }
-        const Word times = dyn_binary(DOp::Mul, wp(list_of_tuple(t.p)), n, inplace);
         if (tuple_size(t.p) == 0 || (any_kind(n) == A_BOOL ? index_of(n) == 1 : any_Int(n) == Int(1)))
             return t;   // (as CPython's: no other tuple of the same items)
+        const Word times = dyn_binary(DOp::Mul, wp(list_of_tuple(t.p)), n, inplace);
         if (raised())
             return Word();
         return tuple_of_list(times.p);
@@ -5617,6 +5618,28 @@ bool step_call(DynIter* it, Word* x, std::uint32_t n, Word* out)
     return false;
 }
 
+bool dyn_step(DynIter* it, Word* out);
+
+// zip() and map() with strict=True, whose iterators are the tuple's items from `from` on: number `ended` was the first
+// at its end; ValueError unless all are
+void ends_together(Object* its, std::int64_t from, std::int64_t ended, const char* name)
+{
+    std::int64_t other = ended;
+    if (ended == 0) {
+        const std::int64_t n = tuple_size(its) - from;
+        for (other = 1; other < n; other++) {
+            Word more;
+            if (dyn_step(static_cast<DynIter*>(fields_of(its)[from + other].p), &more))
+                break;
+            if (raised())
+                return;
+        }
+        if (other == n)
+            return;
+    }
+    throw_text<ValueError>(snakehead::dyn::uneven_text(name, static_cast<std::size_t>(other), ended != 0));
+}
+
 // the next value of an iterator: false at its end, or with an exception pending
 bool dyn_step(DynIter* it, Word* out)
 {
@@ -5746,13 +5769,14 @@ bool dyn_step(DynIter* it, Word* out)
         return true;
     }
     case DI_ZIP: {
-        if (it->index < 0)   // one of them ended
-            return false;
         const std::int64_t n = tuple_size(it->src.p);
+        if (n == 0)
+            return false;
         Object* t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
             if (!dyn_step(static_cast<DynIter*>(fields_of(it->src.p)[i].p), &fields_of(t)[i])) {
-                it->index = -1;
+                if (it->mode == strict_mode && !raised())
+                    ends_together(it->src.p, 0, i, "zip");
                 return false;
             }
         *out = wp(t);
@@ -5765,8 +5789,11 @@ bool dyn_step(DynIter* it, Word* out)
         call.append(fields_of(it->src.p)[0]);
         for (std::int64_t i = 1; i < n; i++) {
             Word v;
-            if (!dyn_step(static_cast<DynIter*>(fields_of(it->src.p)[i].p), &v))
+            if (!dyn_step(static_cast<DynIter*>(fields_of(it->src.p)[i].p), &v)) {
+                if (it->mode == strict_mode && !raised())
+                    ends_together(it->src.p, 1, i - 1, "map");
                 return false;
+            }
             call.append(v);
         }
         return step_call(it, items_of(call.object()), static_cast<std::uint32_t>(n), out);
@@ -6100,6 +6127,33 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                   + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given"), false;
         return true;
     };
+    // (dynamic.cpp's `named` and `lengths`)
+    auto named = [&](std::initializer_list<std::string_view> names, std::size_t least, Word* into) {
+        if (!only(names))
+            return false;
+        if (npos > names.size())
+            return arity(static_cast<std::uint32_t>(least), static_cast<std::uint32_t>(names.size()));
+        std::copy(x, x + npos, into);
+        std::uint32_t there = (1u << npos) - 1;
+        for (std::size_t i = 0; i < kws.size(); i++) {
+            const auto at = static_cast<std::size_t>(std::find(names.begin(), names.end(), kws[i]) - names.begin());
+            if ((there >> at & 1) != 0)
+                return throw_text<TypeError>("argument for " + std::string(name) + "() given by name ('" + std::string(kws[i]) + "') and position (" + std::to_string(at + 1) + ")"), false;
+            there |= 1u << at;
+            into[at] = x[npos + i];
+        }
+        for (std::size_t i = 0; i < least; i++)
+            if ((there >> i & 1) == 0)
+                return throw_text<TypeError>(std::string(name) + "() missing required argument '" + std::string(names.begin()[i]) + "' (pos " + std::to_string(i + 1) + ")"), false;
+        return true;
+    };
+    std::int32_t strict = 0;
+    auto lengths = [&] {
+        if (!only({"strict"}))
+            return false;
+        strict = !kws.empty() && any_truth(x[npos]) ? strict_mode : 0;
+        return !raised();
+    };
     // (the names are tried one after the other: these two first, which loops ask most)
     if (name == "range")
         return only({}) ? dyn_range(x, npos) : Word();
@@ -6221,18 +6275,17 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return any ? best : dflt;
     }
     if (name == "enumerate") {
-        if (!only({"start"}))
-            return Word();
         if (n > 2)
             return throw_text<TypeError>("enumerate() takes at most 2 arguments (" + std::to_string(n) + " given)"), Word();
-        if (!arity(1, 2))
+        Word given[2] = {wp(nullptr), box_int(0)};
+        if (!named({"iterable", "start"}, 1, given))
             return Word();
-        const Word start = indexed(npos == 2 ? x[1] : kw("start", box_int(0)));
+        const Word start = indexed(given[1]);
         if (raised())
             return Word();
         if (any_kind(start) != A_INT && any_kind(start) != A_BOOL)
             return throw_text<TypeError>(std::string("'") + any_tp_name(start) + "' object cannot be interpreted as an integer"), Word();
-        const Word from = dyn_iter(x[0], true);
+        const Word from = dyn_iter(given[0], true);
         if (raised())
             return Word();
         const Word e = new_dyniter(from, DI_ENUM, 0);
@@ -6240,13 +6293,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return e;
     }
     if (name == "zip") {
-        if (!only({}))
+        if (!lengths())
             return Word();
         Object* t = new_tuple(npos, TREF_ANY);
         for (std::uint32_t i = 0; i < npos; i++)
             if (shade_word(fields_of(t)[i] = dyn_iter(x[i], true)); raised())
                 return Word();
-        return new_dyniter(wp(t), DI_ZIP, 0);
+        const Word z = new_dyniter(wp(t), DI_ZIP, 0);
+        static_cast<DynIter*>(z.p)->mode = strict;
+        return z;
     }
     if (name == "iter") {
         if (!only({}))
@@ -6321,18 +6376,19 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return new_dyniter(wp(r.object()), DI_SEQ, 0);
     }
     if (name == "round") {
-        if (!only({"ndigits"}) || !arity(1, 2))
+        Word both[2] = {wp(nullptr), wp(nullptr)};
+        if (!named({"number", "ndigits"}, 1, both))
             return Word();
-        bool given = npos == 2;
-        const Word nd = npos == 2 ? x[1] : kw("ndigits", wp(nullptr), &given);
+        const bool given = n == 2;
+        const Word number = both[0], nd = both[1];
         const Word digits = given ? indexed(nd) : wp(nullptr);
         if (raised())
             return Word();
-        if (snakehead::Any r; snakehead::dyn::round_any(to_any(x[0]), to_any(digits), r))
+        if (snakehead::Any r; snakehead::dyn::round_any(to_any(number), to_any(digits), r))
             return from_any(r);
-        if (Word out, d = nd; dunder(x[0], "__round__", &d, given ? 1 : 0, &out))
+        if (Word out, d = nd; dunder(number, "__round__", &d, given ? 1 : 0, &out))
             return out;
-        return throw_text<TypeError>(std::string("type ") + any_tp_name(x[0]) + " doesn't define __round__ method"), Word();
+        return throw_text<TypeError>(std::string("type ") + any_tp_name(number) + " doesn't define __round__ method"), Word();
     }
     if (name == "format") {
         if (!only({}) || !arity(1, 2))
@@ -6373,13 +6429,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wp(t);
     }
     if (name == "pow") {
-        if (!only({}) || !arity(2, 3))
+        Word given[3] = {wp(nullptr), wp(nullptr), wp(nullptr)};
+        if (!named({"base", "exp", "mod"}, 2, given))
             return Word();
-        if (npos == 2 || any_kind(x[2]) == A_NONE)
-            return dyn_binary(DOp::Pow, x[0], x[1]);
-        if (Word r; dunder(x[0], "__pow__", x + 1, 2, &r))
+        if (any_kind(given[2]) == A_NONE)
+            return dyn_binary(DOp::Pow, given[0], given[1]);
+        if (Word r; dunder(given[0], "__pow__", given + 1, 2, &r))
             return r;
-        return from_any(snakehead::dyn::pow_mod_any(to_any(x[0]), to_any(x[1]), to_any(x[2])));
+        return from_any(snakehead::dyn::pow_mod_any(to_any(given[0]), to_any(given[1]), to_any(given[2])));
     }
     if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
         const Word a = indexed(x[0]);
@@ -6478,7 +6535,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
     }
     if (name == "map" || name == "filter") {
-        if (!only({}))
+        if (name == "map" ? !lengths() : !only({}))
             return Word();
         if (name == "filter" && !arity(2, 2))
             return Word();
@@ -6489,7 +6546,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         for (std::uint32_t i = 1; i < npos; i++)
             if (shade_word(fields_of(t)[i] = dyn_iter(x[i], true)); raised())
                 return Word();
-        return new_dyniter(wp(t), name == "map" ? DI_MAP : DI_FILTER, 0);
+        const Word m = new_dyniter(wp(t), name == "map" ? DI_MAP : DI_FILTER, 0);
+        static_cast<DynIter*>(m.p)->mode = strict;
+        return m;
     }
     if (name == "object") {
         if (!only({}) || !arity(0, 0))
@@ -6747,6 +6806,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wp(n == 0 ? new_set() : set_of(x[0]));
     }
     if (name == "frozenset") {   // frozenset(), frozenset(iterable): a frozenset is itself
+        if (!only({}))
+            return Word();
+        if (n > 1)
+            return throw_text<TypeError>("frozenset expected at most 1 argument, got " + std::to_string(n)), Word();
         if (n == 1 && any_kind(x[0]) == A_OBJ && is_frozenset_object(x[0].p))
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
@@ -6806,10 +6869,6 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         const Word* const from = slot(x[2], x[3]);
         if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || plain_type(to->p) != plain_type(from->p))
             return box_bool(false);
-        if (!only({}))
-            return Word();
-        if (n > 1)
-            return throw_text<TypeError>("frozenset expected at most 1 argument, got " + std::to_string(n)), Word();
         *to = *from;
         return box_bool(true);
     }
