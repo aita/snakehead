@@ -23,61 +23,77 @@ export namespace snk::generic_value_order {
 
 inline constexpr const char* snk_file_ = "generic_value_order.py";
 
-// L9: class V:
+// L10: class V:
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
 
-    // L10: def __init__(self, n: int) -> None:
+    // L11: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
-    // L13: def __lt__(self, o: "V") -> bool:
+    // L14: def __lt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* o);
 
-    // L16: def __le__(self, o: "V") -> bool:
+    // L17: def __le__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZule_Zu(V* o);
 
-    // L19: def __gt__(self, o: "V") -> bool:
+    // L20: def __gt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(V* o);
 
-    // L22: def __ge__(self, o: "V") -> bool:
+    // L23: def __ge__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(V* o);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L26: class Bad:
+// L27: class Bad:
 struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L27: def __lt__(self, o: "Bad") -> bool:
+    // L28: def __lt__(self, o: "Bad") -> bool:
     bool snk_u_ZuZult_Zu(Bad* o);
 
-    // L30: def __le__(self, o: "Bad") -> bool:
+    // L31: def __le__(self, o: "Bad") -> bool:
     bool snk_u_ZuZule_Zu(Bad* o);
 
-    // L33: def __gt__(self, o: "Bad") -> bool:
+    // L34: def __gt__(self, o: "Bad") -> bool:
     bool snk_u_ZuZugt_Zu(Bad* o);
 
-    // L36: def __ge__(self, o: "Bad") -> bool:
+    // L37: def __ge__(self, o: "Bad") -> bool:
     bool snk_u_ZuZuge_Zu(Bad* o);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L40: def less[T: Ordered](x: T, y: T) -> bool:
+// L41: @dataclass
+// L42: class P:
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int n);
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const P* snk_h_other) const;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L46: def less[T: Ordered](x: T, y: T) -> bool:
 template <class T> bool less(T x, T y)
 {
-    SNK_DEF("less", 40, bool);
+    SNK_DEF("less", 46, bool);
 
-    // L41: return x < y
-    bool order_1 = py::param_lt<T>(x, y);  SNK_CHECK(41);
+    // L47: return x < y
+    bool order_1 = py::param_lt<T>(x, y);  SNK_CHECK(47);
     return order_1;
 }
 
-// L45: orted(xs) def least[T: Ordered](xs: list[T]) -> T:
+// L51: orted(xs) def least[T: Ordered](xs: list[T]) -> T:
 template <class T>
 struct lambda_closure_0 {
     bool operator()(T snk_h_left, T snk_h_right);
@@ -87,27 +103,27 @@ struct lambda_closure_0 {
 
 template <class T> bool lambda_closure_0<T>::operator()(T left, T right)
 {
-    SNK_DEF("<lambda>", 45, bool);
+    SNK_DEF("<lambda>", 51, bool);
 
-    // L45: sorted(xs)
-    bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(45);
+    // L51: sorted(xs)
+    bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(51);
     return order_1;
 }
 
 template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 
-// L44: def order[T: Ordered](xs: list[T]) -> list[T]:
+// L50: def order[T: Ordered](xs: list[T]) -> list[T]:
 template <class T> list<T> order(list<T> xs)
 {
-    SNK_DEF("order", 44, list<T>);  SNK_ROOTS((list<T>) tmp_1);
+    SNK_DEF("order", 50, list<T>);  SNK_ROOTS((list<T>) tmp_1);
 
-    // L45: return sorted(xs)
+    // L51: return sorted(xs)
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     return tmp_1;
 }
 
-// L49: in(xs) def main() -> None:
+// L55: in(xs) def holds[T](xs: list[T], x: T) -> bool:
 template <class T>
 struct lambda_closure_1 {
     bool operator()(T snk_h_left, T snk_h_right);
@@ -117,26 +133,34 @@ struct lambda_closure_1 {
 
 template <class T> bool lambda_closure_1<T>::operator()(T left, T right)
 {
-    SNK_DEF("<lambda>", 49, bool);
+    SNK_DEF("<lambda>", 55, bool);
 
-    // L49: min(xs)
-    bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(49);
+    // L55: min(xs)
+    bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(55);
     return order_1;
 }
 
 template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer&) const {}
 
-// L48: def least[T: Ordered](xs: list[T]) -> T:
+// L54: def least[T: Ordered](xs: list[T]) -> T:
 template <class T> T least(list<T> xs)
 {
-    SNK_DEF("least", 48, T);  SNK_ROOTS((T) tmp_1);
+    SNK_DEF("least", 54, T);  SNK_ROOTS((T) tmp_1);
 
-    // L49: return min(xs)
-    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    // L55: return min(xs)
+    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     return tmp_1;
 }
 
-// L52: def main() -> None:
+// L58: def holds[T](xs: list[T], x: T) -> bool:
+template <class T> bool holds(list<T> xs, T x)
+{
+    SNK_DEF("holds", 58, bool);
+
+    return py::py_contains(xs, x);
+}
+
+// L62: def main() -> None:
 void main();
 
 // generic_value_order.py's top, which the initialisation runs.
@@ -146,7 +170,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L67: main()
+// L79: main()
 void snk_h_start();
 
 }  // namespace snk::generic_value_order

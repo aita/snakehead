@@ -1845,6 +1845,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_value_order.py::Bad.__ge__": ORDER_UNHINTED,
     "tests/cases/generic_value_order.py::order": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generic_value_order.py::least": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/generic_value_order.py::holds": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/hashable_bound.py::V.__lt__": ORDER_UNHINTED,
     "tests/cases/hashable_bound.py::V.__le__": ORDER_UNHINTED,
     "tests/cases/hashable_bound.py::V.__gt__": ORDER_UNHINTED,
