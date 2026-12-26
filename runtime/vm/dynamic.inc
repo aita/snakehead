@@ -1994,6 +1994,9 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         while (i < np && !(param(i) != nullptr && (param(i)->kind == 0 || param(i)->kind == 2) && param(i)->name == kws[k]))
             i++;
         if (i == np && varkw != np) {
+            // (the default of **kwargs is the name of the method's self or cls, where one may give it: Decl.plain_signature)
+            if (const Func::Param* const rest = param(varkw); skip != 0 && rest != nullptr && rest->dflt == 6 && rest->s() == kws[k])
+                return throw_text<TypeError>(std::string(shown) + "() got multiple values for argument '" + std::string(kws[k]) + "'"), out;
             dict_a(out[varkw]).set(AnyKey{of_str(str(kws[k]))}, named[k]);
             continue;
         }
@@ -2991,6 +2994,8 @@ bool enum_find(Word members, Word x, Word* out)
     return raised();
 }
 
+Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n);
+
 // What dynamic_bytes.cpp asks of this engine
 constexpr snakehead::dyn::BytesHost bytes_host{
     [](const snakehead::Any& a, list<snakehead::Any>& out) {
@@ -3005,7 +3010,15 @@ constexpr snakehead::dyn::BytesHost bytes_host{
         return true;
     },
     [](const snakehead::Any& a) { return to_any(indexed(from_any(a))); },
-    [](const snakehead::Any& a) { return any_truth(from_any(a)); }};
+    [](const snakehead::Any& a) { return any_truth(from_any(a)); },
+    [](const snakehead::Any& a) {
+        Word v = from_any(a);
+        const AnyKind k = any_kind(v);
+        if (k != A_INT && k != A_BOOL && k != A_FLOAT && !has_method(v, "__float__") && !has_method(v, "__index__"))
+            return snakehead::Any();
+        const Word r = dyn_exec(DOp::Float, "", &v, 1);
+        return raised() ? snakehead::Any() : snakehead::Any::of_float(r.f);
+    }};
 
 Word dyn_getitem(Word v, Word key)
 {

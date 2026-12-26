@@ -4384,6 +4384,9 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
         (* a name no parameter has: an item of **kwargs *)
         let ki = Option.get kwarg in
         if List.mem_assoc name !extra then error k.kloc "argument %s given twice" name;
+        (match (List.nth params ki).pdefault with
+         | Some { e = Str own; _ } when own = name -> error k.kloc "got multiple values for argument '%s' (CPython raises TypeError)" name
+         | _ -> ());
         let t = match (List.nth params ki).pty with TDict (_, t) -> t | _ -> assert false in
         if !extra = [] then order := ki :: !order;
         extra := (name, expect_ty k.value.loc ~target:t (std_arg t k.value)) :: !extra
@@ -7815,6 +7818,8 @@ and call_global fs ?expected loc n args kws =
     match List.map (check_expr fs) args with
     | [ { ty = TIter y; _ } as g; { ty = TIter _; _ } as like ] -> call_builtin (GenOp "copy") (TOptional (TIter y)) loc [ g; like ]
     | _ -> error loc "internal error: _copied() takes two iterators")
+  | Some (GClass { cname = "Enum"; cmod; _ }) when cmod = Dynamic.enum_module && !cur_mod <> cmod ->
+    error loc "Enum(...) is supported as NAME = Enum(\"NAME\", names) at a module's top: write a class statement"
   | Some (GClass c) when Dynamic.is_enum_class c ->
     if List.length args <> 1 || kws <> [] then error loc "%s(...) of an Enum takes a member's value" n;
     let member () = dyn "call" TAny loc [ to_any loc (check_expr fs (A.mk (A.Name n) loc)); to_any loc (as_bound (check_expr fs (List.hd args))) ] in

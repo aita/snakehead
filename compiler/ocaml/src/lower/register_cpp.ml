@@ -41,9 +41,9 @@ let function_rows ~default_of i (f : func) =
   let args = List.mapi (fun i (p : param) ->
       let a = Printf.sprintf "a[%d]" i in
       Option.bind (Dyn_conv.to_text p.pty a) (fun x ->
-          match p.pdefault with
+          match default_of_param p with
           | None -> Some x
-          | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault))) ps in
+          | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p)))) ps in
   let refused =
     if f.mono <> [] || f.fast.type_params <> [] then Some "it is generic"
     else if f.fast.is_async then Some "it is a coroutine function"

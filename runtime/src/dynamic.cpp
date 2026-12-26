@@ -1992,7 +1992,7 @@ std::string_view bound_name(const BoundObj* b) { return b->method != nullptr ? s
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
 // TypeErrors; `shown` names the function there, and `self` is 1 for a method (CPython counts it)
 void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
-               std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound)
+               std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound, bool class_level = false)
 {
     if (nparams > max_params)
         return not_yet("a function of more than 16 parameters");
@@ -2026,6 +2026,9 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
         while (i < nparams && !((params[i].kind == 0 || params[i].kind == 2) && kw[k] == params[i].name))
             i++;
         if (i == nparams && varkw != nparams) {
+            // (**kwargs has the mark of a default where the method's self or cls may be named: Decl.plain_signature)
+            if (self != 0 && params[varkw].has_default && (kw[k] == "self" || kw[k] == "cls") && kw[k] == (class_level ? "cls" : "self"))
+                return type_error(shown.text() + "() got multiple values for argument '" + std::string(kw[k]) + "'");
             dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(bound[varkw].object())).set(str(kw[k]), args[npos + k]);
             continue;
         }
@@ -2111,7 +2114,7 @@ Any call_with(const Any& self, const Method* m, const Any* args, std::size_t npo
     if (m->call == nullptr)
         return not_yet("the method " + shown.text() + "()"), Any();
     Any bound[max_params];
-    bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound);
+    bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound, m->class_level);
     if (raised())
         return Any();
     const Unrooted unrooted(held);
@@ -5384,7 +5387,11 @@ constexpr BytesHost bytes_host{
         return true;
     },
     [](const Any& a) { return indexed(a); },
-    [](const Any& a) { return truth_value(a); }};
+    [](const Any& a) { return truth_value(a); },
+    [](const Any& a) {
+        const bool number = is_num(a) || (has_table(a) && (has_method(a, "__float__"_site) || has_method(a, "__index__"_site)));
+        return number ? eval(Op::Float, "", {a}) : Any();
+    }};
 
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
@@ -6724,7 +6731,7 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     {"list", " append clear copy count extend index insert pop remove reverse sort "},
     {"int", " as_integer_ratio bit_count bit_length conjugate from_bytes is_integer to_bytes "},
     {"bool", " as_integer_ratio bit_count bit_length conjugate from_bytes is_integer to_bytes "},
-    {"float", " as_integer_ratio conjugate is_integer "},
+    {"float", " as_integer_ratio conjugate from_number is_integer "},
     {"dict", " clear copy fromkeys get items keys pop popitem setdefault update values "},
     {"set", " add clear copy difference difference_update discard intersection intersection_update "
         "isdisjoint issubset issuperset pop remove symmetric_difference "
@@ -9187,7 +9194,7 @@ Result call_method(const Program& p, const Self& self, std::string_view name, Ar
         if (!depth)
             return;
         Any bound[dyn::max_params];
-        dyn::bind_args(member_name(f, name), m.params, m.nparams, 1, g.values, g.npos, g.names, g.nnamed, bound);
+        dyn::bind_args(member_name(f, name), m.params, m.nparams, 1, g.values, g.npos, g.names, g.nnamed, bound, m.class_level);
         if (raised())
             return;
         const Any v = m.call(self.value.object(), bound);

@@ -430,6 +430,12 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       | _ -> [ make x (TTupleOf (param_ty npos x)) VarArgs None ]) in
   let kwonly = List.map2 (fun (x : A.arg) d -> make x (param_ty (-1) x) KwOnly d) a.kwonlyargs a.kw_defaults in
   let kwarg = List.map (fun (x : A.arg) -> make x (TDict (TStr, param_ty (-1) x)) KwArgs None) (Option.to_list a.kwarg) in
+  (* (a method's `self` or `cls` that a keyword argument could name: for the runtimes, which bind dynamic code's calls;
+     as the default of **kwargs, which has none) *)
+  let kwarg = match a.posonlyargs, a.args with
+    | [], x :: _ when is_method && not (bound "staticmethod") ->
+      List.map (fun p -> { p with pdefault = Some (mk (Str x.name) TStr x.aloc) }) kwarg
+    | _ -> kwarg in
   let params = params @ vararg @ kwonly @ kwarg in
   if dynamic_now () then List.iter (fun p -> Hashtbl.replace dynamic_params p.pvar.vid ()) params;
   note_ret f;

@@ -222,9 +222,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
           match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
             | None -> None
             | Some x ->
-              match p.pdefault with
+              match default_of_param p with
               | None -> Some x
-              | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
+              | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p))) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
       let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
@@ -271,7 +271,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
                    (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) cparams)) ] in
     (* (a field's default_factory: the value it makes, a new one each call) *)
     let ctor_default (p : param) =
-      if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
+      if not (Semantic.Decl.is_factory_default (default_of_param p)) then default_of_param p
       else
         let rec made (k : cls) = if k.dataclass then Hir.dc_fields k else match k.base with Some b -> made b | None -> [] in   (* (its own, or a base's) *)
         Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) (made c)) (fun f -> f.fopts.ffactory_x) in
@@ -282,7 +282,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         match if whole = None && Semantic.Stdmods.is_std_module c.cmod then Dyn_conv.to_some_text p.pty a else whole with
           | None -> None
           | Some x ->
-            match p.pdefault with
+            match default_of_param p with
             | None -> Some x
             | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
     let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
@@ -322,7 +322,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             else match why_not me.msig.params me.msig.ret with
               | Some w -> Some w
               | None ->
-                if List.exists (fun (p : param) -> p.pdefault <> None && default_of p.pdefault = None) me.msig.params then Some "a default of its parameters is not a value that can be written there"
+                if List.exists (fun (p : param) -> default_of_param p <> None && default_of (default_of_param p) = None) me.msig.params then Some "a default of its parameters is not a value that can be written there"
                 else None) methods;
         fields = List.map (fun (f : field) -> if box_text ~field:true f.fty "x" = None then Some ("it is of type " ^ ty_name f.fty) else None) c.fields;
         properties = List.filter_map (fun (me : meth) ->

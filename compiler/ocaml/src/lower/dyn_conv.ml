@@ -219,7 +219,7 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
         | None -> None
         | Some x ->
           match p with
-          | Some ({ pdefault = Some _; _ } as p) ->
+          | Some p when default_of_param p <> None ->
             Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
           | _ -> Some x) ps in
   let held, given = held_args (List.filter_map Fun.id args) in
