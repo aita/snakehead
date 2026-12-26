@@ -282,6 +282,15 @@ void detail::pending_where_none_may(const char* where)
     fatal(Fatal::host_contract, text);
 }
 
+void detail::untested(const char* function, int line)
+{
+    char text[300], number[16];
+    std::snprintf(number, sizeof number, "%d", line);
+    detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending at line ", number, " of the generated ", function,
+                    ": a test after the operation that raised it is missing");
+    fatal(Fatal::host_contract, text);
+}
+
 void restart()
 {
     Context& c = ctx();
