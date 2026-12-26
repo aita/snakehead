@@ -56,6 +56,12 @@ bool gen::snk_h_step(snakehead::str& out)
             }
         }
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 22);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;

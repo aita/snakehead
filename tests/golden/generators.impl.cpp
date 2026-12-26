@@ -495,6 +495,12 @@ bool values::snk_h_step(snakehead::Int& out)
             }
         }
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 63);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         k_seq_1 = d;
         k_it_1 = k_seq_1.begin();
         snakehead::shadow::safe_point();
@@ -518,6 +524,12 @@ bool values::snk_h_step(snakehead::Int& out)
             }
         }
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 65);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;

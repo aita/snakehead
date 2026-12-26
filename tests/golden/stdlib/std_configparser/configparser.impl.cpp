@@ -1227,6 +1227,10 @@ bool RawConfigParser_ZuZuiter_Zu::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
         }
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -1296,7 +1300,10 @@ bool RawConfigParser_keys::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::expect_only_exit_left();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -1368,7 +1375,10 @@ bool RawConfigParser_values::snk_h_step(SectionProxy*& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::expect_only_exit_left();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;

@@ -818,7 +818,8 @@ let rec writes_dict_expr (x : expr) =
 let rec may_write_dict body =
   List.exists (fun (s : stmt) ->
       List.exists writes_dict_expr (stmt_exprs s)
-      || (match s.s with With _ -> true | _ -> false)
+      (* (a yield lets the consumer run, and a loop over a generator its body) *)
+      || (match s.s with With _ | Yield _ | YieldFrom _ | Await _ | ForIter _ -> true | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
 (* Whether the loop `for v in x: body` may find its dict changed: by its body, or by another thread *)

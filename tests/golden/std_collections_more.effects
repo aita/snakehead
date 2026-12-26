@@ -138,7 +138,7 @@ Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may 
 Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)
 Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 980 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)
 Counter.__iand__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 987 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)
-Counter_elements: noraise; may allocate: line 814 is a generator, whose call allocates its frame
+Counter_elements: may raise RuntimeError; may allocate: line 814 is a generator, whose call allocates its frame
 lambda (line 809): may raise ValueError; noalloc
 [std_collections_more.py]
 M.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 16 allocates a deque object (it escapes: stored in a field at line 16)

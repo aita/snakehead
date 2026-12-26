@@ -52,8 +52,8 @@ Random._sample_indices: may raise ValueError, ZeroDivisionError, OverflowError, 
 Random._weighted: may raise OverflowError, IndexError, ValueError, TypeError; may allocate: line 325 allocates a list
 Random.choice: may raise IndexError, OverflowError, ValueError; may allocate: line 359 calls Random._index_below, which calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 187)
 Random.shuffle: may raise OverflowError, ValueError, IndexError; may allocate: line 365 calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 187)
-Random.sample: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 370 allocates a list
-Random.choices: may raise ValueError, OverflowError, IndexError, TypeError; may allocate: line 376 allocates a list
+Random.sample: may raise RuntimeError, ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 370 allocates a list
+Random.choices: may raise RuntimeError, ValueError, OverflowError, IndexError, TypeError; may allocate: line 376 allocates a list
 Random.uniform: may raise IndexError; may allocate: line 384 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 602)
 Random.triangular: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 388 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 602)
 Random.normalvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 405 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 602)
@@ -107,7 +107,7 @@ Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may 
 Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 makes an int that has no range (`$aug_item974_12` has no range), which may be a big int, which allocates
 Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 981 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
 Counter.__iand__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 988 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
-Counter_elements: noraise; may allocate: line 814 is a generator, whose call allocates its frame
+Counter_elements: may raise RuntimeError; may allocate: line 814 is a generator, whose call allocates its frame
 lambda (line 809): noraise; noalloc
 [../../stdlib/time.py]
 time: noraise; noalloc
