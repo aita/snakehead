@@ -3174,7 +3174,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names;
+  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =

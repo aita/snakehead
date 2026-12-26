@@ -123,8 +123,7 @@ go([d2, Mine(), d2], 9)
 print(d2.random(), d2._index)
 setattr(d2, "_st" + "ate", 5)
 print(d2._state, d2.random())
-for k, v in vars(d2).items():
-    print(k)
+# (vars(d2) is refused by now: tests/expect/dynamic/vars_set_later.py)
 r3 = random.Random(3)
 for k, v in vars(r3).items():
     print(k)

@@ -1190,6 +1190,7 @@ stdliblists
 step_without_alloc
 stop_iteration_value
 storage_given_back
+std_names_by_text
 stored_names_std
 str_find_periodic
 str_grow

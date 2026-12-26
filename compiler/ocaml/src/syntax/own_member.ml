@@ -20,6 +20,11 @@ let is_ours : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false
 
 let () = Hashtbl.replace Diag.shown_names mark ""
 
+(* Names not met that a text of the program is spelled with the mark for, where the class has only the standard module's (Check.seen_of):
+   the mark after one of them is no text of the program's either *)
+let sought : (string, unit) Hashtbl.t = Hashtbl.create 4
+let seek n = Hashtbl.replace sought n (); n ^ mark
+
 let own n = if Hashtbl.mem names n then n ^ mark else n
 (* Whether [n] is written as the C++ of such a name is *)
 let meets n = Hashtbl.length names > 0 && String.ends_with ~suffix:"_" n && Hashtbl.mem names (String.sub n 0 (String.length n - 1))
@@ -27,15 +32,15 @@ let is_own n = String.ends_with ~suffix:mark n
 let unmarked n = if is_own n then String.sub n 0 (String.length n - String.length mark) else n
 
 (* [s] with each such name in it as the program writes it; [with_]: what stands for the mark. The mark after anything but a name
-   met is the program's own text, as the name of a private use character in a str constant is *)
+   met or sought is the program's own text, as the name of a private use character in a str constant is *)
 let written ?(with_ = "") s =
-  if Hashtbl.length names = 0 || not (String.contains s '\xEE') then s
+  if (Hashtbl.length names = 0 && Hashtbl.length sought = 0) || not (String.contains s '\xEE') then s
   else begin
     let k = String.length mark and n = String.length s in
     let b = Buffer.create n in
     let after_name i =
       let ends m () found = found || (let l = String.length m in l <= i && String.sub s (i - l) l = m) in
-      Hashtbl.fold ends names false in
+      Hashtbl.fold ends sought (Hashtbl.fold ends names false) in
     let rec go i =
       if i < n then
         if i + k <= n && String.sub s i k = mark && after_name i then (Buffer.add_string b with_; go (i + k)) else (Buffer.add_char b s.[i]; go (i + 1)) in

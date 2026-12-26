@@ -11864,7 +11864,7 @@ and may_be_ours attr =
 (* The same of an object of class [c], the name a text of the program (getattr's, a format field's) *)
 and seen_of c attr =
   let attr = if Stdmods.in_std_module () then attr else Syntax.Own_member.own attr in
-  if may_be_ours attr && has_ours c attr then attr ^ Syntax.Own_member.mark else attr
+  if may_be_ours attr && has_ours c attr then Syntax.Own_member.seek attr else attr
 
 and seen_targets fs (st : A.stmt) : A.stmt =
   let rec target (t : A.expr) = match t.desc with
