@@ -16001,7 +16001,7 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       (* the statement's uses, its own expressions (its reads of this module's variables are
          Defassign's), then the code it calls *)
       (* (a default's variable is assigned by the def statement, whose scope is its own) *)
-      let of_default = match s.s with Assign (v, _) -> Def_defaults.is_hidden v.vname | _ -> false in
+      let of_default = match s.s with Assign (v, _) -> Def_defaults.is_hidden v.vname || String.starts_with ~prefix:Syntax.Made.dyn_default v.vname | _ -> false in
       uses "" mod_name (if of_default then W.def_time (top_of s.sloc) else top_of s.sloc);
       List.iter (expr ~direct:true "") (block_exprs [ s ]);
       List.iter (iter_stmt (stmt_ops "")) [ s ];
