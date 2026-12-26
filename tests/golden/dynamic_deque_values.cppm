@@ -45,13 +45,21 @@ struct Hist : ::snk::_dyn_collections::deque {
 };
 
 inline Any ds{};
+inline bool snk_h_set_ds{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any h{};
+inline bool snk_h_set_h{};
 inline Any i{};
+inline bool snk_h_set_i{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any e{};
+inline bool snk_h_set_e{};
 inline Int _dyn_i_28_0{};
 inline bool snk_h_set_Zudyn_i_28_0{};
 

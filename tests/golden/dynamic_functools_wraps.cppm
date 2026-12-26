@@ -35,11 +35,17 @@ struct M : Object {
 };
 
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any snk_u_Zudyncls_MZd_go{};
+inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any area{};
+inline bool snk_h_set_area{};
 inline Any fact{};
+inline bool snk_h_set_fact{};
 
 // L5: @functools.wraps(f) def w(*a, **k):
 struct _decorated_w_closure_3 {

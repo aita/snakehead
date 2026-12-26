@@ -42,9 +42,13 @@ struct C : Object {
 };
 
 inline Any snk_u_Zudyndef_aZd_f{};
+inline bool snk_h_set_Zudyndef_aZd_f{};
 inline Any snk_u_Zudyndef_CZd_mZd_seen{};
+inline bool snk_h_set_Zudyndef_CZd_mZd_seen{};
 inline C* c{};
+inline bool snk_h_set_c{};
 inline Any snk_u_Zudyndef_gZd_f{};
+inline bool snk_h_set_Zudyndef_gZd_f{};
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<Int>(Int x, Any seen)
 {
@@ -55,6 +59,10 @@ template <> inline Int C::m<Int>(Int x, Any seen)
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
             SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     if (tmp_2) {
+        // L8: {}
+        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen,
+                py::FaultKind::NameError, "name '_dyndef_C$_m$_seen' is not defined"), 8);
+                SNK_GC();
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
     py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
@@ -72,6 +80,10 @@ template <> inline Int C::m<str>(str x, Any seen)
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
             SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     if (tmp_2) {
+        // L8: {}
+        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen,
+                py::FaultKind::NameError, "name '_dyndef_C$_m$_seen' is not defined"), 8);
+                SNK_GC();
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
     py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
@@ -90,6 +102,9 @@ template <class T> T a(T x, Any f = Any::of_type(&py::dyn::omitted))
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {f, tmp_1}));
             SNK_DROP(tmp_1); SNK_CHECK_GC(3);
     if (tmp_2) {
+        // L3: []
+        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_aZd_f,
+                py::FaultKind::NameError, "name '_dyndef_a$_f' is not defined"), 3);  SNK_GC();
         f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;  SNK_KEEP(f);
     }
     return dynamic_default_calls_later::inner<T>(x, f);

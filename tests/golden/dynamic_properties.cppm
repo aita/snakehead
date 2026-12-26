@@ -55,7 +55,9 @@ struct Q : P {
 };
 
 inline Any p{};
+inline bool snk_h_set_p{};
 inline Any q{};
+inline bool snk_h_set_q{};
 
 // L15: def f(o):
 SNK_SMALL Any f(Any o);

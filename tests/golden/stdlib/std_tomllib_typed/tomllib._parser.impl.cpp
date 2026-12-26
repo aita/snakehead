@@ -464,8 +464,12 @@ bool _genexpr_379_30_gen::body_1(Any& out)
     case 0:
         while (generator_1->next(i)) {
             // L379: (header + key[:i] for i in range(1, len(key)))
-            snk_u = _gen_read_key();
-            tmp_2 = py::dyn::getslice(snk_u, Any(), i, Any());
+            result_1 = _gen_read_key();
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            tmp_2 = py::dyn::getslice(result_1, Any(), i, Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -1133,7 +1137,11 @@ Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
 
 Any lambda_closure_1::operator()()
 {
-    return key->value;
+    SNK_LIB_FRAME(Any);
+
+    // L379: (header + key[:i] for i in range(1, len(key)))
+    Any tmp_1 = py::dyn::free(key->value, "key");  SNK_CHECK(379);
+    return tmp_1;
 }
 
 // L372: def key_value_rule(src, pos, out, header, parse_float):
@@ -1444,10 +1452,14 @@ Any parse_key(Any src, Any pos)
         //               f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
         //           )
         Int tmp_4 = py::dyn::len(key);  SNK_KEEP(tmp_4); SNK_CHECK(437);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_MAX_KEY_PARTS, py::FaultKind::NameError,
+                "name 'MAX_KEY_PARTS' is not defined"), 437);
         if (tmp_4 > _parser::MAX_KEY_PARTS) {
             // L438: raise RecursionError(
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
             //       )
+            SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_MAX_KEY_PARTS, py::FaultKind::NameError,
+                    "name 'MAX_KEY_PARTS' is not defined"), 438);
             str value_1 = py::format("TOML key has more than the allowed ", _parser::MAX_KEY_PARTS,
                     " parts");  SNK_KEEP(value_1); SNK_CHECK(438);
             SNK_RAISE(py::exception_with<RecursionError>(py::box(value_1)), 438);
@@ -1866,6 +1878,9 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     }
     SNK_TRY {
         // L545: return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS,
+                py::FaultKind::NameError, "name 'BASIC_STR_ESCAPE_REPLACEMENTS' is not defined"),
+                545);
         str tmp_12 = py::dyn::to_str(escape_id);  SNK_CHECK(545);
         str item_1{};
         SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_12, item_1), 545);
@@ -2319,11 +2334,14 @@ Any parse_value(Any src, Any pos, Any parse_float)
     }
 
     // L678: datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_DATETIME,
+            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_DATETIME'"),
+            678);  SNK_GC();
     str tmp_14 = py::dyn::to_str(src);  SNK_KEEP(tmp_14); SNK_CHECK(678);
     Int tmp_15 = py::dyn::to_int(pos);  SNK_KEEP(tmp_15); SNK_CHECK(678);
     ::snk::re::Match<str>* datetime_match =
             ::snk::tomllib::_re::RE_DATETIME->match(tmp_14, tmp_15,
-            std::int64_t{4611686018427387903});  SNK_KEEP(datetime_match); SNK_CHECK_GC(678);
+            std::int64_t{4611686018427387903});  SNK_KEEP(datetime_match); SNK_CHECK(678);
     if (datetime_match != none) {
         SNK_TRY {
             // L681: datetime_obj = match_to_datetime(datetime_match)
@@ -2349,6 +2367,9 @@ Any parse_value(Any src, Any pos, Any parse_float)
         return py::box(std::pair<Any, Any>{py::box(end_1), datetime_obj});
     }
     // L685: localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_LOCALTIME,
+            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_LOCALTIME'"),
+            685);  SNK_GC();
     str tmp_19 = py::dyn::to_str(src);  SNK_KEEP(tmp_19); SNK_CHECK(685);
     Int tmp_20 = py::dyn::to_int(pos);  SNK_KEEP(tmp_20); SNK_CHECK(685);
     ::snk::re::Match<str>* localtime_match =
@@ -2366,6 +2387,9 @@ Any parse_value(Any src, Any pos, Any parse_float)
     }
 
     // L692: number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_NUMBER,
+            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_NUMBER'"),
+            692);  SNK_GC();
     str tmp_23 = py::dyn::to_str(src);  SNK_KEEP(tmp_23); SNK_CHECK(692);
     Int tmp_24 = py::dyn::to_int(pos);  SNK_KEEP(tmp_24); SNK_CHECK(692);
     ::snk::re::Match<str>* number_match =
@@ -2547,6 +2571,8 @@ void snk_h_top()
 
     _parser::MAX_KEY_PARTS = py::stored_global<Int>(py::sys::getrecursionlimit());
 
+    _parser::snk_h_set_MAX_KEY_PARTS = true;
+
     // L33: ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
     list<Any> comp;  SNK_KEEP(comp);
 
@@ -2618,10 +2644,14 @@ void snk_h_top()
             py::dict<str, str>{{"\\b", "\010"}, {"\\t", "\t"}, {"\\n", "\n"}, {"\\f", "\014"},
             {"\\r", "\r"}, {"\\\"", "\""}, {"\\\\", "\\"}});
 
+    _parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS = true;
+
     // L96: float
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_KEEP(tmp_18); SNK_CHECK(96);
     _parser::snk_h_default_loadZd_parse_float = py::stored_global<Any>(tmp_18);  SNK_CHECK(96);
+
+    _parser::snk_h_set_Zddefault_loadZd_parse_float = true;
 
     // L108: float
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
@@ -2629,6 +2659,8 @@ void snk_h_top()
             SNK_DROP(tmp_17, tmp_18, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
             SNK_CHECK(108);
     _parser::snk_h_default_loadsZd_parse_float = py::stored_global<Any>(tmp_19);  SNK_CHECK(108);
+
+    _parser::snk_h_set_Zddefault_loadsZd_parse_float = true;
 
     _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(py::box(Int(0)));
     _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = py::stored_global<Any>(py::box(Int(1)));
@@ -2719,7 +2751,7 @@ void _genexpr_379_30_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->_gen_read_key);
     py::trace(t, this->i);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->snk_u);
+    py::trace(t, this->result_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);

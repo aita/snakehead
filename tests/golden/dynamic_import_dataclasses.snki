@@ -14,4 +14,4 @@ class T(S): heap
   def f() -> Any: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 89e16111174e3c86d765019185f19f32
+cpp-interface 0131eb513dc835a68037bfd086efd0f0

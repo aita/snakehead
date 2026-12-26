@@ -2957,65 +2957,65 @@ f 41 68 35 capture
 71 39 def add(x, y): print("adding", x, y); return x + y
 f 72 79 39 add
 82 3 import io, contextlib, sys
-140 0 
-142 4 buf = io.StringIO()
-149 5 with contextlib.redirect_stdout(buf):
-153 6 print("hidden"); print(1, 2, sep="-", end="!\n")
-l 152 155
-157 7 print("shown", repr(buf.getvalue()))
-160 13 f = StringIO()
-168 14 with redirect_stdout(f) as g:
-174 15 say(); sys.stdout.write("w\n")
-179 16 print("now", len(f.getvalue()), file=sys.stderr)
-185 17 f.write("own\n"); print("after")
-l 171 188
-190 18 print(f.getvalue().split(), g is f)
-200 19 e = StringIO()
-206 20 with redirect_stderr(e): print("err", file=sys.stderr); sys.stderr.write("x")
-l 209 214
-216 21 print(repr(e.getvalue()))
-219 22 b = StringIO()
-226 23 with redirect_stdout(b), redirect_stderr(b):
-237 24 print("1"); print("2", file=sys.stderr); print("3")
-l 236 240
-l 229 241
-243 25 print(repr(b.getvalue()))
-246 26 a1, a2 = StringIO(), StringIO()
-261 27 with redirect_stdout(a1):
-265 28 print("a")
-267 29 with redirect_stdout(a2): print("b")
-l 271 273
-274 30 print("c")
-l 264 275
-277 31 print(repr(a1.getvalue()), repr(a2.getvalue()))
-282 32 try:
-284 33 with redirect_stdout(a1): print("d"); raise ValueError("v")
-l 288 291
-l 283 292
-295 34 except ValueError as x: print("caught", x, repr(a1.getvalue()))
-l 293 299
-301 40 print(capture(add, 1, 2))
-g 307
-308 40 print(capture(add, 1, 2))
-314 42 import contextlib, io, os, sys, tempfile
-318 43 p = os.path.join(tempfile.gettempdir(), "snk_redirect.txt")
-329 44 with open(p, "w") as f, contextlib.redirect_stdout(f):
-348 45 print("to file"); f.write("own\n"); print("end")
-l 347 352
-l 339 353
-355 46 with open(p) as f: print(f.read().split("\n"))
-l 365 373
-374 47 os.remove(p)
-378 48 with open(os.devnull, "w") as n:
-392 49 with contextlib.redirect_stdout(n): print("gone")
-l 396 398
-l 388 399
-402 50 with contextlib.redirect_stdout(sys.stderr): print("to stderr"); print("and", file=sys.stderr)
-l 407 410
-412 51 r = contextlib.redirect_stdout(io.StringIO())
-420 52 with r as s: print("x"); print("y")
-l 422 427
-431 53 print(repr(s.getvalue()))
-443 54 s.seek(0); print(s.readline(), end=""); print(s.read(), end="")
-f 83 451 1 <module>
-455 3 import io, contextlib, sys
+100 0 
+158 4 buf = io.StringIO()
+166 5 with contextlib.redirect_stdout(buf):
+171 6 print("hidden"); print(1, 2, sep="-", end="!\n")
+l 170 173
+175 7 print("shown", repr(buf.getvalue()))
+179 13 f = StringIO()
+188 14 with redirect_stdout(f) as g:
+196 15 say(); sys.stdout.write("w\n")
+201 16 print("now", len(f.getvalue()), file=sys.stderr)
+209 17 f.write("own\n"); print("after")
+l 192 213
+215 18 print(f.getvalue().split(), g is f)
+225 19 e = StringIO()
+232 20 with redirect_stderr(e): print("err", file=sys.stderr); sys.stderr.write("x")
+l 236 241
+243 21 print(repr(e.getvalue()))
+247 22 b = StringIO()
+255 23 with redirect_stdout(b), redirect_stderr(b):
+267 24 print("1"); print("2", file=sys.stderr); print("3")
+l 266 270
+l 259 271
+273 25 print(repr(b.getvalue()))
+277 26 a1, a2 = StringIO(), StringIO()
+294 27 with redirect_stdout(a1):
+299 28 print("a")
+301 29 with redirect_stdout(a2): print("b")
+l 305 307
+308 30 print("c")
+l 298 309
+311 31 print(repr(a1.getvalue()), repr(a2.getvalue()))
+318 32 try:
+320 33 with redirect_stdout(a1): print("d"); raise ValueError("v")
+l 324 327
+l 319 328
+331 34 except ValueError as x: print("caught", x, repr(a1.getvalue()))
+l 329 336
+338 40 print(capture(add, 1, 2))
+g 344
+345 40 print(capture(add, 1, 2))
+351 42 import contextlib, io, os, sys, tempfile
+355 43 p = os.path.join(tempfile.gettempdir(), "snk_redirect.txt")
+367 44 with open(p, "w") as f, contextlib.redirect_stdout(f):
+389 45 print("to file"); f.write("own\n"); print("end")
+l 388 394
+l 378 395
+397 46 with open(p) as f: print(f.read().split("\n"))
+l 408 417
+419 47 os.remove(p)
+424 48 with open(os.devnull, "w") as n:
+439 49 with contextlib.redirect_stdout(n): print("gone")
+l 443 445
+l 434 446
+449 50 with contextlib.redirect_stdout(sys.stderr): print("to stderr"); print("and", file=sys.stderr)
+l 454 457
+459 51 r = contextlib.redirect_stdout(io.StringIO())
+469 52 with r as s: print("x"); print("y")
+l 470 476
+478 53 print(repr(s.getvalue()))
+492 54 s.seek(0); print(s.readline(), end=""); print(s.read(), end="")
+f 83 500 1 <module>
+504 3 import io, contextlib, sys

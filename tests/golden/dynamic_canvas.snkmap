@@ -84,11 +84,11 @@ f 183 191 72 total
 251 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
 f 195 261 79 main
 264 0 
-270 5 W = 64
-271 6 H = 40
-272 7 label = 0
-273 8 label = "canvas"
-274 12 def __init__(self, w=W, h=H):
-279 93 main()
-f 265 280 1 <module>
-284 0 
+272 5 W = 64
+273 6 H = 40
+274 7 label = 0
+275 8 label = "canvas"
+276 12 def __init__(self, w=W, h=H):
+281 93 main()
+f 265 282 1 <module>
+286 0 

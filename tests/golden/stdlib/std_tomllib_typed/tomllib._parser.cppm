@@ -144,9 +144,13 @@ inline Any HEXDIGIT_CHARS{};
 inline Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
 inline Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 inline Int MAX_KEY_PARTS{};
+inline bool snk_h_set_MAX_KEY_PARTS{};
 inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
+inline bool snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS{};
 inline Any snk_h_default_loadZd_parse_float{};
+inline bool snk_h_set_Zddefault_loadZd_parse_float{};
 inline Any snk_h_default_loadsZd_parse_float{};
+inline bool snk_h_set_Zddefault_loadsZd_parse_float{};
 
 }  // namespace snk::tomllib::_parser
 
@@ -165,7 +169,7 @@ struct _genexpr_379_30_gen final : Generator<Any, py::NoneType, py::NoneType> {
     fn<Any()> _gen_read_key;
     Any i;
     Iterator<Any>* tmp_1 = nullptr;
-    Any snk_u;
+    Any result_1;
     Any tmp_2;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;

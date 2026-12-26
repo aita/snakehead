@@ -59,6 +59,7 @@ struct C : Object {
 
 inline Int n{};
 inline Any top{};
+inline bool snk_h_set_top{};
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():

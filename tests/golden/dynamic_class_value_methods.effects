@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 runs a dynamic operation, which may do anything
+bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 179 runs a dynamic operation, which may do anything
 [dynamic_class_value_methods.py]
 Shape.__init__: noraise; noalloc
 Shape.register: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
@@ -13,5 +13,5 @@ Cube.create: may raise TypeError, AttributeError, ValueError, IndexError, KeyErr
 Cube.area: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
 Cube.$new_0_Shape_1: noraise; may allocate: line 32 allocates a Cube object (it escapes: returned at line 32)
 first: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 4)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 0)

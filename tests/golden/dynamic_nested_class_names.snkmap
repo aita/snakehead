@@ -550,11 +550,11 @@ file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 70 25 class Error(Exception):
 78 9 class Outer:
 88 30 class Sub(Outer.Item):
-113 46 attempt(lambda: Outer.Color(5))
-120 47 attempt(lambda: color("a"))
-128 48 attempt(lambda: Outer.Num(5))
-g 169
-170 48 attempt(lambda: Outer.Num(5))
+122 46 attempt(lambda: Outer.Color(5))
+129 47 attempt(lambda: color("a"))
+137 48 attempt(lambda: Outer.Num(5))
+g 178
+179 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 26 17 self.v = v
@@ -568,31 +568,31 @@ f 46 60 34 attempt
 62 46 attempt(lambda: Outer.Color(5))
 f 63 70 46 <lambda>
 72 47 attempt(lambda: color("a"))
-f 73 80 47 <lambda>
-82 48 attempt(lambda: Outer.Num(5))
-f 83 90 48 <lambda>
-93 41 def main():
-109 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
-121 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-139 44 print(type(Outer.Item.Deep(1)).__qualname__)
-142 45 color = [Outer.Color][0]
-145 46 attempt(lambda: Outer.Color(5))
-146 47 attempt(lambda: color("a"))
-147 48 attempt(lambda: Outer.Num(5))
-148 49 try:
-150 50 raise Outer.Error("last")
-l 149 151
-153 52 print(type(e).__name__, type(e).__qualname__, e)
-l 152 157
-f 94 158 41 main
-161 6 from enum import Enum, IntEnum
-167 0 
-185 17 self.v = v
-190 19 class Color(Enum):
-194 20 RED = 1
-207 22 class Num(IntEnum):
-212 23 ONE = 1
-221 26 pass
-230 55 main()
-f 162 231 1 <module>
-235 6 from enum import Enum, IntEnum
+f 73 82 47 <lambda>
+84 48 attempt(lambda: Outer.Num(5))
+f 85 92 48 <lambda>
+95 41 def main():
+111 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
+134 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+152 44 print(type(Outer.Item.Deep(1)).__qualname__)
+155 45 color = [Outer.Color][0]
+158 46 attempt(lambda: Outer.Color(5))
+159 47 attempt(lambda: color("a"))
+160 48 attempt(lambda: Outer.Num(5))
+161 49 try:
+163 50 raise Outer.Error("last")
+l 162 164
+166 52 print(type(e).__name__, type(e).__qualname__, e)
+l 165 170
+f 96 171 41 main
+174 6 from enum import Enum, IntEnum
+179 0 
+226 17 self.v = v
+232 19 class Color(Enum):
+238 20 RED = 1
+254 22 class Num(IntEnum):
+263 23 ONE = 1
+275 26 pass
+288 55 main()
+f 175 289 1 <module>
+293 6 from enum import Enum, IntEnum

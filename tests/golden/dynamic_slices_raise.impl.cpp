@@ -167,50 +167,57 @@ SNK_SMALL void s4(Any a, Any v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-            (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1, (Any) tmp_5,
-            (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1, (Any) a);
 
-    dynamic_slices_raise::f = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_slices_raise::v = py::stored_global<Any>(Any());  SNK_GC();
-
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_slices_raise::f = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_slices_raise::snk_h_set_f = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_slices_raise::v = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_slices_raise::snk_h_set_v = false;
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1,
+                    (Any) tmp_7, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,
+                    (Any) f_1, (Any) a);
     // L53: for f in (s1, s2, s3, s4):
     //          for v in (g, Bad, Bad2):
     //              tries(f, [1, 2, 3, 4], v())
-    Any tmp_1 =
+
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s1>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s1", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Any tmp_2 =
+            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s2>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s2", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
-    Any tmp_3 =
+            return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
+    Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s3>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s3", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
-    Any tmp_4 =
+            return Any(); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(53);
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s4>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s4", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
+            return Any(); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(53);
     {
-        auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(held);
 
         for (Any _dyn_f_53_0_item_1 : held) {  SNK_KEEP(_dyn_f_53_0_item_1); SNK_GC();
             dynamic_slices_raise::_dyn_f_53_0 = _dyn_f_53_0_item_1;  SNK_POLL(53);
@@ -220,9 +227,11 @@ void snk_h_top()
 
             Any _dyn_f_53_0_1 = dynamic_slices_raise::_dyn_f_53_0;  SNK_KEEP(_dyn_f_53_0_1);
             dynamic_slices_raise::f = py::stored_global<Any>(_dyn_f_53_0_1);
+
+            dynamic_slices_raise::snk_h_set_f = true;
             // L54: for v in (g, Bad, Bad2):
             //          tries(f, [1, 2, 3, 4], v())
-            Any tmp_5 =
+            Any tmp_7 =
                     py::dyn::module_function<dynamic_slices_raise::g,
                     fn<Generator<Any, Any, Any>*()>>(
                     +[]() -> Generator<Any, Any, Any>* { return py::make<dynamic_slices_raise::g>();
@@ -233,22 +242,24 @@ void snk_h_top()
                     const fn<Generator<Any, Any, Any>*(
                     )>& f, [[maybe_unused]] const Any* a) -> Any {
                      return py::dyn::from_generator(f()); });
-                    SNK_KEEP(tmp_5); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
+                    SNK_KEEP(tmp_7); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
             {
-                auto&& held_2 = list<Any>{tmp_5, py::box(&Bad::descriptor),
+                auto&& held_2 = list<Any>{tmp_7, py::box(&Bad::descriptor),
                         py::box(&Bad2::descriptor)};  SNK_KEEP(held_2);
                 for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
                     dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
                     dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
                     Any _dyn_v_54_4_1 = dynamic_slices_raise::_dyn_v_54_4;
                     dynamic_slices_raise::v = py::stored_global<Any>(_dyn_v_54_4_1);
+                    dynamic_slices_raise::snk_h_set_v = true;
                     // L55: tries(f, [1, 2, 3, 4], v())
+                    Any f_1 = dynamic_slices_raise::f;  SNK_KEEP(f_1);
                     Any a =
                             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
                             py::box(Int(4))});  SNK_KEEP(a);
-                    Any tmp_6 = py::dyn::call(dynamic_slices_raise::v, {});  SNK_CHECK(55);
-                    dynamic_slices_raise::tries(dynamic_slices_raise::f, a, tmp_6);
-                            SNK_DROP(a); SNK_CHECK(55);
+                    Any v_1 = dynamic_slices_raise::v;
+                    Any tmp_8 = py::dyn::call(v_1, {});  SNK_CHECK(55);
+                    dynamic_slices_raise::tries(f_1, a, tmp_8);  SNK_DROP(a, f_1); SNK_CHECK(55);
                 }
             }
         }

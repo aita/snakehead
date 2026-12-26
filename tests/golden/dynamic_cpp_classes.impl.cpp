@@ -711,11 +711,24 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(tmp_2);
+            SNK_CHECK(0);
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    // L0:
+    Any tmp_4 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(tmp_4);
+            SNK_CHECK(0);
+    // L0:
+    Any tmp_5 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(tmp_5);
+            SNK_CHECK(0);
     dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
     dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::box(Int(0)));

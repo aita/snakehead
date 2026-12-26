@@ -121,10 +121,10 @@ f 271 445 71 mixed
 496 118 print(d)
 f 449 497 103 grown
 500 0 
-505 7 calls = 0
-507 121 numbers()
-508 122 objects()
-509 123 mixed(20000)
-510 124 grown()
-f 501 511 1 <module>
-515 0 
+507 7 calls = 0
+509 121 numbers()
+510 122 objects()
+511 123 mixed(20000)
+512 124 grown()
+f 501 513 1 <module>
+517 0 

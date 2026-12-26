@@ -82,9 +82,13 @@ struct Parser : Object {
 };
 
 inline Any snk_u_Zudyncls_LexerZd_SPEC{};
+inline bool snk_h_set_Zudyncls_LexerZd_SPEC{};
 inline Any snk_u_Zudyncls_LexerZd_RX{};
+inline bool snk_h_set_Zudyncls_LexerZd_RX{};
 inline Any snk_u_Zudyncls_ParserZd_PREC{};
+inline bool snk_h_set_Zudyncls_ParserZd_PREC{};
 inline Any snk_u_Zudyncls_ParserZd_OPS{};
+inline bool snk_h_set_Zudyncls_ParserZd_OPS{};
 inline str s{};
 inline bool snk_h_set_s{};
 

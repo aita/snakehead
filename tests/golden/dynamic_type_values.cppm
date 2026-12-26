@@ -43,7 +43,9 @@ struct Q : P {
 };
 
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any d{};
+inline bool snk_h_set_d{};
 
 // L11: def make(t, v):
 P* make(const py::Descriptor* t, Int v);

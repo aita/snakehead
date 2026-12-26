@@ -57,11 +57,17 @@ struct Bag : Object {
 };
 
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any e2{};
+inline bool snk_h_set_e2{};
 inline Any _dyn_k_9_0{};
 inline Any _dyn_v_9_0{};
 inline bool snk_h_set_Zudyn_k_9_0{};

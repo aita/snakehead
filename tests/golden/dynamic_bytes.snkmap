@@ -171,12 +171,12 @@ file dynamic_bytes.cppm dynamic_bytes.py
 30 10 class Rec:
 47 17 class Free:
 61 23 class Ix:
-g 187
-188 23 class Ix:
-g 206
-207 23 class Ix:
-g 209
-210 23 class Ix:
+g 189
+190 23 class Ix:
+g 208
+209 23 class Ix:
+g 211
+212 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 39 18 def __init__(self, data):
 43 19 self.data = data
@@ -341,21 +341,21 @@ g 771
 809 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
 f 233 838 101 run
 841 5 import copy
-855 0 
-858 161 run(b"abcd")
-859 162 try:
-861 163 raise ValueError(b"bad", bytearray(b"x"))
-l 860 863
-865 165 print(e, repr(e), e.args)
-l 864 870
-871 166 try:
-873 167 {b"a": 1}[b"zz"]
-l 872 878
-879 169 print("KeyError", e)
-l 879 880
-881 170 h = "616263"
-884 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-898 172 n = 258
-900 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 842 905 1 <module>
-909 5 import copy
+853 0 
+864 161 run(b"abcd")
+865 162 try:
+867 163 raise ValueError(b"bad", bytearray(b"x"))
+l 866 869
+871 165 print(e, repr(e), e.args)
+l 870 876
+877 166 try:
+879 167 {b"a": 1}[b"zz"]
+l 878 884
+885 169 print("KeyError", e)
+l 885 886
+887 170 h = "616263"
+891 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+907 172 n = 258
+910 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 842 917 1 <module>
+921 5 import copy

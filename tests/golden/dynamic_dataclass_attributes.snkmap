@@ -212,10 +212,10 @@ file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 82 40 class G:
 106 61 class A:
 126 83 class F:
-g 314
-315 83 class F:
-g 317
-318 83 class F:
+g 318
+319 83 class F:
+g 321
+322 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
 g 37
 g 43
@@ -263,21 +263,21 @@ l 301 305
 310 94 print(o, o.k)
 f 286 314 88 refused
 317 5 import copy
-332 6 from dataclasses import dataclass, field, fields, replace
-333 0 
-349 12 kind = "k"
-351 13 level = 0
-353 19 kind = "m"
-355 23 kind = "p"
-357 24 level = 0
-360 35 for c in (L, M, P):
-374 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-392 43 kind = "g"
-394 44 level = 0
-397 56 generated(G())
-400 57 print(M(5), M(5) == M(5))
-406 79 print(swap(A(3)))
-410 85 k = 2
-413 97 refused(F())
-f 318 415 1 <module>
-419 5 import copy
+335 6 from dataclasses import dataclass, field, fields, replace
+337 0 
+375 12 kind = "k"
+377 13 level = 0
+379 19 kind = "m"
+381 23 kind = "p"
+383 24 level = 0
+386 35 for c in (L, M, P):
+402 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
+423 43 kind = "g"
+426 44 level = 0
+430 56 generated(G())
+433 57 print(M(5), M(5) == M(5))
+439 79 print(swap(A(3)))
+443 85 k = 2
+447 97 refused(F())
+f 318 449 1 <module>
+453 5 import copy

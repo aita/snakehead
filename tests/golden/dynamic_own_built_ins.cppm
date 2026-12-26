@@ -25,9 +25,13 @@ using py::Any, py::tuple_of;
 export namespace snk::dynamic_own_built_ins {
 
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any h{};
+inline bool snk_h_set_h{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any l{};
+inline bool snk_h_set_l{};
 
 // L9: def f(xs):
 SNK_SMALL Any f(Any xs);

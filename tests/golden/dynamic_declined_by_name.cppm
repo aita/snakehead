@@ -93,7 +93,9 @@ struct M : Object {
 };
 
 inline Any x{};
+inline bool snk_h_set_x{};
 inline Any f{};
+inline bool snk_h_set_f{};
 inline A* a{};
 inline bool snk_h_set_a{};
 inline Any _dyn_x_86_0{};

@@ -74,7 +74,9 @@ struct Ix : Object {
 };
 
 inline Any h{};
+inline bool snk_h_set_h{};
 inline Any n{};
+inline bool snk_h_set_n{};
 
 // L31: def tr(f, *a):
 void tr(Any f, tuple_of<Any> _dyn_a);

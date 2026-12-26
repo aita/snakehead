@@ -35,6 +35,13 @@ void own(Int seed)
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 128, false);
             SNK_KEEP(con); SNK_CHECK_GC(13);
+    // L14: con.execute("create table t (id integer primary key, v int, s text)")
+    SNK_REQUIRE(
+            py::var_is_set(py::load_global(
+            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+            py::FaultKind::AttributeError,
+            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 14);
+            SNK_GC();
     con->execute("create table t (id integer primary key, v int, s text)",
             py::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             SNK_CHECK_GC(14);
@@ -82,6 +89,12 @@ void own(Int seed)
             }
                     SNK_DROP(Cursor_iter_1, row); SNK_CHECK(18);
             // L23: con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+            SNK_REQUIRE(
+                    py::var_is_set(py::load_global(
+                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+                    py::FaultKind::AttributeError,
+                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
+                    23);
             ::snk::sqlite3::Cursor* execute_2 =
                     con->execute("select id from t",
                     py::load_global(
@@ -152,8 +165,9 @@ void churn(Int rounds)
 void add(Int who)
 {
     SNK_DEF("add", 41, void);
-    SNK_ROOTS(who, (str) value_1, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1,
-            (Any) v, (py::shadow::ErasedWide) held);
+    SNK_ROOTS(who, (str) value_1, (Any) row, (str) value_2,
+            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) v,
+            (py::shadow::ErasedWide) held);
 
     for (std::int64_t n = 0; n < 100; ) {  SNK_GC_POLL(42);
         const std::int64_t n_end_1 = py::range_block_end(n, 100, 1);
@@ -171,12 +185,18 @@ void add(Int who)
             //                  with lock:
             //                      sums.append(-1)
             str value_2 = py::format("select count(*) from c where who = ", who);
-                    SNK_DROP(value_1); SNK_CHECK(45);
+                    SNK_KEEP(value_2); SNK_DROP(value_1); SNK_CHECK(45);
+            SNK_REQUIRE(
+                    py::var_is_set(py::load_global(
+                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+                    py::FaultKind::AttributeError,
+                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
+                    45);
             ::snk::sqlite3::Cursor* execute_1 =
                     py::load_global(threads_sqlite3::shared)->execute(value_2,
                     py::load_global(
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
-                    SNK_CHECK(45);
+                    SNK_DROP(value_2); SNK_CHECK(45);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 =
                     py::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
                     SNK_KEEP(Cursor_iter_1);
@@ -216,8 +236,8 @@ void add(Int who)
 void texts(Int who)
 {
     SNK_DEF("texts", 57, void);
-    SNK_ROOTS(who, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) v,
-            (py::shadow::ErasedWide) held);
+    SNK_ROOTS(who, (Any) row, (str) value_1, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1,
+            (Any) v, (py::shadow::ErasedWide) held);
 
     for (std::int64_t n = 0; n < 300; ) {  SNK_GC_POLL(58);
         const std::int64_t n_end_1 = py::range_block_end(n, 300, 1);
@@ -230,12 +250,18 @@ void texts(Int who)
             //                  with lock:
             //                      sums.append(-2)
             str value_1 = py::format("select ", py::mod64(n, 7), " + ", who, " * 10");
-                    SNK_CHECK(59);
+                    SNK_KEEP(value_1); SNK_CHECK(59);
+            SNK_REQUIRE(
+                    py::var_is_set(py::load_global(
+                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+                    py::FaultKind::AttributeError,
+                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
+                    59);
             ::snk::sqlite3::Cursor* execute_1 =
                     py::load_global(threads_sqlite3::small)->execute(value_1,
                     py::load_global(
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
-                    SNK_CHECK(59);
+                    SNK_DROP(value_1); SNK_CHECK(59);
             ::snk::sqlite3::Cursor_ZuZuiter_Zu* Cursor_iter_1 =
                     py::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(execute_1);
                     SNK_KEEP(Cursor_iter_1);
@@ -277,9 +303,16 @@ void refused()
     SNK_DEF("refused", 71, void);  SNK_ROOTS((str) tmp_1, (list<str>) tmp_2);
 
     SNK_TRY {
+        // L73: strict.execute("select 1")
+        SNK_REQUIRE(
+                py::var_is_set(py::load_global(
+                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+                py::FaultKind::AttributeError,
+                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
+                73);  SNK_GC();
         py::load_global(threads_sqlite3::strict)->execute("select 1",
                 py::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
-                SNK_CHECK_GC(73);
+                SNK_CHECK(73);
     } SNK_EXCEPT(::snk::sqlite3::ProgrammingError, e) {
         // L75: said.append(str(e).split(".")[0])
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
@@ -342,6 +375,13 @@ void snk_h_top()
             SNK_KEEP(connect_1); SNK_CHECK(37);
     py::store_global(threads_sqlite3::shared,
             py::stored_global<::snk::sqlite3::Connection*>(connect_1));  SNK_CHECK(37);
+    // L38: shared.execute("create table c (who int, n int)")
+    SNK_REQUIRE(
+            py::var_is_set(py::load_global(
+            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+            py::FaultKind::AttributeError,
+            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 38);
+            SNK_GC();
     py::load_global(threads_sqlite3::shared)->execute("create table c (who int, n int)",
             py::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
             SNK_CHECK_GC(38);
@@ -463,6 +503,14 @@ void snk_h_top()
         }
     }
     SNK_TRY {
+        // L94: endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c)
+        //         select count(*) from c")
+        SNK_REQUIRE(
+                py::var_is_set(py::load_global(
+                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+                py::FaultKind::AttributeError,
+                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
+                94);  SNK_GC();
         py::load_global(threads_sqlite3::endless)->execute(
                 "with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c",
                 py::load_global(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
@@ -494,6 +542,12 @@ void snk_h_top()
     //         who"):
     //           if isinstance(row, tuple):
     //               print([v for v in row if isinstance(v, int)])
+    SNK_REQUIRE(
+            py::var_is_set(py::load_global(
+            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters),
+            py::FaultKind::AttributeError,
+            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 102);
+            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             py::load_global(threads_sqlite3::shared)->execute(
             "select who, count(*) = 100 from c group by who order by who",

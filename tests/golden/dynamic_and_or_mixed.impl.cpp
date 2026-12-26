@@ -185,15 +185,25 @@ Any kind(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_a_30_0_item_1, (Any) _dyn_a_30_0_1,
-            (py::shadow::ErasedWide) held_2, (Optional<double>) _dyn_b_31_4_item_1,
-            (Optional<double>) _dyn_b_31_4_1, (py::shadow::ErasedWide) held_3,
-            (Any) _dyn_c_32_8_item_1, (Any) held33, (Any) held33_2, (Any) held33_3, (Any) held34,
-            (Any) held34_2, (Any) tmp_1, (Any) held34_3);
 
-    dynamic_and_or_mixed::a = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_and_or_mixed::b = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_and_or_mixed::c = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_and_or_mixed::a = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_and_or_mixed::snk_h_set_a = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_and_or_mixed::b = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_and_or_mixed::snk_h_set_b = false;
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_and_or_mixed::c = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    dynamic_and_or_mixed::snk_h_set_c = false;
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, (py::shadow::ErasedWide) held, (Any) _dyn_a_30_0_item_1,
+                    (Any) _dyn_a_30_0_1, (py::shadow::ErasedWide) held_2,
+                    (Optional<double>) _dyn_b_31_4_item_1, (Optional<double>) _dyn_b_31_4_1,
+                    (py::shadow::ErasedWide) held_3, (Any) _dyn_c_32_8_item_1, (Any) held33,
+                    (Any) held33_2, (Any) a_3, (Any) b_3, (Any) c_3, (Any) held33_3, (Any) held34,
+                    (Any) held34_2, (Any) tmp_4, (Any) held34_3);
 
     {
         auto&& held = list<Any>{py::box(Int(0)), py::box(str("x"))};  SNK_KEEP(held); SNK_GC();
@@ -207,6 +217,8 @@ void snk_h_top()
             // L30: a
             Any _dyn_a_30_0_1 = dynamic_and_or_mixed::_dyn_a_30_0;  SNK_KEEP(_dyn_a_30_0_1);
             dynamic_and_or_mixed::a = py::stored_global<Any>(_dyn_a_30_0_1);
+
+            dynamic_and_or_mixed::snk_h_set_a = true;
             {
                 auto&& held_2 = list<Optional<double>>{Optional<double>{py::nothing},
                         Optional<double>{py::some, 2.5}};  SNK_KEEP(held_2);
@@ -220,6 +232,7 @@ void snk_h_top()
                     dynamic_and_or_mixed::b = py::stored_global<Any>(
                             std::visit([](const auto& v) { return py::box(v); }, _dyn_b_31_4_1));
                             SNK_DROP(_dyn_b_31_4_1);
+                    dynamic_and_or_mixed::snk_h_set_b = true;
                     {
                         auto&& held_3 = list<Any>{py::box(str("")),
                                 py::box(list<Any>{py::box(Int(1))})};  SNK_KEEP(held_3);
@@ -230,16 +243,24 @@ void snk_h_top()
                             // L32: c
                             Any _dyn_c_32_8_1 = dynamic_and_or_mixed::_dyn_c_32_8;
                             dynamic_and_or_mixed::c = py::stored_global<Any>(_dyn_c_32_8_1);
+                            dynamic_and_or_mixed::snk_h_set_c = true;
                             // L33: print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-                            Any held33 = dynamic_and_or_mixed::both(dynamic_and_or_mixed::a,
-                                    dynamic_and_or_mixed::b, dynamic_and_or_mixed::c);
+                            Any a_1 = dynamic_and_or_mixed::a;
+                            Any b_1 = dynamic_and_or_mixed::b;
+                            Any c_1 = dynamic_and_or_mixed::c;
+                            Any held33 = dynamic_and_or_mixed::both(a_1, b_1, c_1);
                                     SNK_KEEP(held33); SNK_CHECK(33);
-                            Any held33_2 = dynamic_and_or_mixed::either(dynamic_and_or_mixed::a,
-                                    dynamic_and_or_mixed::b, dynamic_and_or_mixed::c);
+                            Any a_2 = dynamic_and_or_mixed::a;
+                            Any b_2 = dynamic_and_or_mixed::b;
+                            Any c_2 = dynamic_and_or_mixed::c;
+                            Any held33_2 = dynamic_and_or_mixed::either(a_2, b_2, c_2);
                                     SNK_KEEP(held33_2); SNK_CHECK(33);
-                            Any held33_3 = dynamic_and_or_mixed::nested(dynamic_and_or_mixed::a,
-                                    dynamic_and_or_mixed::b, dynamic_and_or_mixed::c,
-                                    py::box(Int(7)));  SNK_KEEP(held33_3); SNK_CHECK(33);
+                            Any a_3 = dynamic_and_or_mixed::a;  SNK_KEEP(a_3);
+                            Any b_3 = dynamic_and_or_mixed::b;  SNK_KEEP(b_3);
+                            Any c_3 = dynamic_and_or_mixed::c;  SNK_KEEP(c_3);
+                            Any held33_3 = dynamic_and_or_mixed::nested(a_3, b_3, c_3,
+                                    py::box(Int(7)));
+                                    SNK_KEEP(held33_3); SNK_DROP(a_3, b_3, c_3); SNK_CHECK(33);
                             py::print_in_turn(held33, held33_2, held33_3);
                                     SNK_DROP(held33, held33_2, held33_3); SNK_CHECK(33);
                         }
@@ -253,16 +274,16 @@ void snk_h_top()
     Any held34 = dynamic_and_or_mixed::kind(py::box(str("a")));  SNK_KEEP(held34); SNK_CHECK_GC(34);
     Any held34_2 = dynamic_and_or_mixed::kind(py::box(Int(1)));
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
-    Any tmp_1 =
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_and_or_mixed::kind>,
             fn<Any(Any)>>(dynamic_and_or_mixed::kind,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"kind", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    Any held34_3 = dynamic_and_or_mixed::kind(tmp_1);
-            SNK_KEEP(held34_3); SNK_DROP(tmp_1); SNK_CHECK(34);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(34);
+    Any held34_3 = dynamic_and_or_mixed::kind(tmp_4);
+            SNK_KEEP(held34_3); SNK_DROP(tmp_4); SNK_CHECK(34);
     py::print_in_turn(held34, held34_2, held34_3);
             SNK_DROP(held34_2, held34_3, held34); SNK_CHECK_GC(34);
 }

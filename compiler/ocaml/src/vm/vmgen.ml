@@ -1125,7 +1125,8 @@ let unbound_check (x : expr) (v : var) =
   (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
      tested, CPython's NameError, or another module's AttributeError *)
   (* (the REPL's module's were set by the chunks before this one) *)
-  | Local { vmaybe = true; vglobal = Some md; _ } when x.loc.line >= 0 && md <> !chunk_mod && not (!in_init && md = !here_mod) ->
+  | Local { vmaybe = true; vglobal = Some md; _ } when x.loc.line >= 0 && md <> !chunk_mod
+                                                      && (not (!in_init && md = !here_mod) || Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc)) ->
     let loc = x.loc in
     let str s = { e = Str s; ty = TStr; loc } in
     let flag = { e = Local (Semantic.Check.flag_var v); ty = TBool; loc } in

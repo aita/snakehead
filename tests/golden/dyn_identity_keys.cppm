@@ -156,14 +156,23 @@ struct Color : ::snk::_enum::Enum {
 };
 
 inline Any snk_u_Zudyncls_PairZd_Zufields{};
+inline bool snk_h_set_Zudyncls_PairZd_Zufields{};
 inline Any snk_u_Zudyncls_LooseZd_Zufields{};
+inline bool snk_h_set_Zudyncls_LooseZd_Zufields{};
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_ColorZd_RED{};
+inline bool snk_h_set_Zudyncls_ColorZd_RED{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any a{};
 inline Any b{};
+inline bool snk_h_set_a{};
+inline bool snk_h_set_b{};
 inline Any s{};
+inline bool snk_h_set_s{};
 
 // L59: def use(xs):
 Any use(Any xs);

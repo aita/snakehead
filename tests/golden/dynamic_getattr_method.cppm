@@ -286,20 +286,35 @@ struct Sub : Lazy {
 };
 
 inline Any p{};
+inline bool snk_h_set_p{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any snk_u_Zudyncls_SubCfgZd_depth{};
+inline bool snk_h_set_Zudyncls_SubCfgZd_depth{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any z{};
+inline bool snk_h_set_z{};
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any api{};
+inline bool snk_h_set_api{};
 inline Any w{};
+inline bool snk_h_set_w{};
 inline Any w2{};
+inline bool snk_h_set_w2{};
 inline Any fs{};
+inline bool snk_h_set_fs{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any _dyn_o_37_0{};
 inline bool snk_h_set_Zudyn_o_37_0{};
 

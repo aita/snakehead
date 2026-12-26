@@ -27,7 +27,8 @@ using py::Any, py::str, py::tuple_of;
 
 export namespace snk::_dyn_builtins {
 
-// L99: def print_(*args, sep=" ", end="\n"):
-void print_(tuple_of<Any> _dyn_args, Any sep = py::box(str(" ")), Any end = py::box(str("\n")));
+// L99: def print_(*args, sep=" ", end="\n", file=None, flush=False):
+void print_(tuple_of<Any> _dyn_args, Any sep = py::box(str(" ")), Any end = py::box(str("\n")),
+        Any file = Any(), Any flush = py::box(false));
 
 }  // namespace snk::_dyn_builtins

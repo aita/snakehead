@@ -49,10 +49,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_search_1{"search"};
     static constinit const py::dyn::Site site_group_1{"group"};
             SNK_ROOTS((Any) get_1, (Any) held10, (Any) get_2, (Any) held10_2, (Any) get_3,
-                    (Any) tmp_1, (Any) held12, (Any) held12_2);
+                    (Any) tmp_2, (Any) held12, (Any) m_2, (Any) held12_2, (Any) m_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_re_global::rx = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
     dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
     // L10: print(get().findall("aabca"), get().sub("x", "aabca"))
     Any get_1 = dynamic_re_global::get();  SNK_KEEP(get_1); SNK_CHECK(10);
@@ -65,16 +67,20 @@ void snk_h_top()
     py::print_in_turn(held10, held10_2);  SNK_DROP(held10_2, held10); SNK_CHECK_GC(10);
     // L11: m = get().search("bbaa")
     Any get_3 = dynamic_re_global::get();  SNK_KEEP(get_3); SNK_CHECK(11);
-    Any tmp_1 = py::dyn::callmethod(site_search_1, get_3, {py::box(str("bbaa"))});
-            SNK_KEEP(tmp_1); SNK_DROP(get_3); SNK_CHECK_GC(11);
-    dynamic_re_global::m = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
+    Any tmp_2 = py::dyn::callmethod(site_search_1, get_3, {py::box(str("bbaa"))});
+            SNK_KEEP(tmp_2); SNK_DROP(get_3); SNK_CHECK_GC(11);
+    dynamic_re_global::m = py::stored_global<Any>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(11);
+    dynamic_re_global::snk_h_set_m = true;
     // L12: print(m.group(), m[0], m is None, bool(m))
-    Any held12 = py::dyn::callmethod(site_group_1, dynamic_re_global::m, {});
-            SNK_KEEP(held12); SNK_CHECK(12);
-    Any held12_2 = py::dyn::getitem(dynamic_re_global::m, py::box(Int(0)));
-            SNK_KEEP(held12_2); SNK_CHECK_GC(12);
-    bool held12_3 = dynamic_re_global::m.is_none();  SNK_GC();
-    bool held12_4 = py::dyn::truth(dynamic_re_global::m);  SNK_CHECK(12);
+    Any m_1 = dynamic_re_global::m;
+    Any held12 = py::dyn::callmethod(site_group_1, m_1, {});  SNK_KEEP(held12); SNK_CHECK(12);
+    Any m_2 = dynamic_re_global::m;  SNK_KEEP(m_2);
+    Any held12_2 = py::dyn::getitem(m_2, py::box(Int(0)));
+            SNK_KEEP(held12_2); SNK_DROP(m_2); SNK_CHECK_GC(12);
+    Any m_3 = dynamic_re_global::m;  SNK_KEEP(m_3);
+    bool held12_3 = m_3.is_none();  SNK_DROP(m_3); SNK_GC();
+    Any m_4 = dynamic_re_global::m;
+    bool held12_4 = py::dyn::truth(m_4);  SNK_CHECK(12);
     py::print_in_turn(held12, held12_2, held12_3, held12_4);
             SNK_DROP(held12_2, held12); SNK_CHECK_GC(12);
 }

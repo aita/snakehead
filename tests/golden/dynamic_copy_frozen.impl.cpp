@@ -247,12 +247,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::copy::snk_h_init();
-    dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_copy_frozen::snk_h_set_Zudyncls_PZd_Zufields = false;
 
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::tuple<Any, Any, Any, Any>{py::box(str("x")), py::box(str("ys")),
             py::box(str("any")), py::box(str("z"))}));  SNK_GC();
+
+    dynamic_copy_frozen::snk_h_set_Zudyncls_PZd_Zufields = true;
 
     dynamic_copy_frozen::main();  SNK_CHECK(51);
 }

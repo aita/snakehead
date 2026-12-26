@@ -1041,7 +1041,7 @@ let op_raises (e : expr) =
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
-    [ (if Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
+    [ (if v.vglobal <> None || Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local v -> (if optional_global e then [ type_error ] else []) @ unassigned v

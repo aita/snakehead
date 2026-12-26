@@ -76,6 +76,7 @@ struct Box : Object {
 };
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
+inline bool snk_h_set_Zudyncls_PZd_Zufields{};
 
 // L29: def main():
 void main();

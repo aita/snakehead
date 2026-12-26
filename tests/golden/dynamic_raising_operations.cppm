@@ -79,8 +79,11 @@ inline std::uint64_t hash_key(B* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(B* a, B* b) { return py::py_eq(a, b); }
 
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any n{};
+inline bool snk_h_set_n{};
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any _dyn_n_80_0{};
 inline Any _dyn_g_80_0{};
 inline bool snk_h_set_Zudyn_n_80_0{};

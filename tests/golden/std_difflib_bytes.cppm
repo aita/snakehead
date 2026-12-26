@@ -23,7 +23,9 @@ using py::Any, py::bytes;
 export namespace snk::std_difflib_bytes {
 
 inline Any A{};
+inline bool snk_h_set_A{};
 inline Any B{};
+inline bool snk_h_set_B{};
 inline bytes line{};
 inline bool snk_h_set_line{};
 

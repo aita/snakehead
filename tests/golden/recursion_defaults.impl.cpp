@@ -190,7 +190,9 @@ void snk_h_top()
 
     py::stack<Steps> steps_obj;  SNK_KEEP(steps_obj);
     py::stack<Steps> steps_obj_1;  SNK_KEEP(steps_obj_1);
-    recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
 
     recursion_defaults::snk_u_Zudyndef_grownZd_acc =
             py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();

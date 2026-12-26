@@ -48,7 +48,10 @@ Int K::hash_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this);
-    py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG, {this->x});  SNK_CHECK_GC(11);
+    // L11: LOG.append(self.x)
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 11);  SNK_GC();
+    py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG, {this->x});  SNK_CHECK(11);
     return 1;
 }
 
@@ -62,27 +65,36 @@ bool K::eq_(Any other)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_x_2{"x"};
+            SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1,
+                    (Any) snk_u_2);
     // L15: LOG.append((self.x, other.x))
-    Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 15);  SNK_GC();
+    Any snk_u = dynamic_set_small_table::LOG;  SNK_KEEP(snk_u);
+    Any tmp_1 = this->x;  SNK_KEEP(tmp_1);
     Any tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
-            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG,
-            {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(15);
+            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK(15);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, tmp_2});
+            SNK_KEEP(snk_u_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::dyn::callmethod(site_append_1, snk_u, {snk_u_1});  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(15);
     // L16: if ACT:
     //          ACT.pop()()
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_ACT, py::FaultKind::NameError,
+            "name 'ACT' is not defined"), 16);  SNK_GC();
     bool tmp_3 = py::dyn::truth(dynamic_set_small_table::ACT);  SNK_CHECK(16);
     if (tmp_3) {
         // L17: ACT.pop()()
+        SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_ACT, py::FaultKind::NameError,
+                "name 'ACT' is not defined"), 17);  SNK_GC();
         Any tmp_4 = py::dyn::callmethod(site_pop_1, dynamic_set_small_table::ACT, {});
                 SNK_CHECK(17);
         py::dyn::call(tmp_4, {});  SNK_CHECK(17);
     }
     // L18: return self.x == other.x
-    Any snk_u = this->x;  SNK_KEEP(snk_u);
+    Any snk_u_2 = this->x;  SNK_KEEP(snk_u_2);
     Any tmp_5 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
             : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
-    bool tmp_6 = py::dyn::eq(snk_u, tmp_5);  SNK_CHECK(18);
+    bool tmp_6 = py::dyn::eq(snk_u_2, tmp_5);  SNK_CHECK(18);
     return tmp_6;
 }
 
@@ -91,21 +103,28 @@ void show(Any a, Any b)
 {
     SNK_DEF("show", 25, void);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(a, b, (Any) held26);
     // L26: print(a, b, LOG)
-    Any held26 = dynamic_set_small_table::LOG;  SNK_ROOTS(a, b, held26);
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 26);  SNK_GC();
+    Any held26 = dynamic_set_small_table::LOG;  SNK_KEEP(held26);
     py::print_in_turn(a, b, held26);  SNK_DROP(a, b, held26); SNK_CHECK_GC(26);
+    // L27: LOG.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 27);  SNK_GC();
     py::dyn::callmethod(site_clear_1, dynamic_set_small_table::LOG, {});  SNK_CHECK(27);
 }
 
 void cut_closure_0::operator()()
 {
-    SNK_DEF("cut", 34, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("cut", 34, void);
 
     // L36: s &= t
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t->value);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(36);
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(36);
+    Any tmp_2 = py::dyn::free(t->value, "t");  SNK_CHECK(36);  SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3);
+    Any tmp_3 = py::dyn::arith(py::dyn::Op(60), tmp_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(36);
+    s->value = py::stored<Any>(s, tmp_3);  SNK_CHECK(36);
 }
 
 // L30: def main():
@@ -130,10 +149,11 @@ void main()
     K* k_1 = py::init(py::make<K>(), 1);  SNK_CHECK(31);
             SNK_ROOTS(s, t, tmp_1, tmp_2, d, k_1, (Any) tmp_3, (K*) k_2, (Any) tmp_4, (K*) k_3,
                     (Any) tmp_5, (Any) tmp_6, (K*) k_4, (Any) tmp_7, (K*) k_5, (Any) tmp_8,
-                    (Any) tmp_9, (fn<void()>) cut, (Any) tmp_10, (K*) k_6, (Any) tmp_11, (Any) a,
-                    (Any) tmp_13, (Any) snk_u, (K*) k_7, (Any) tmp_14, (K*) k_8, (Any) tmp_15,
-                    (Any) snk_u_1, (K*) k_9, (Any) tmp_16, (Any) snk_u_2, (K*) k_10, (Any) tmp_17,
-                    (Any) a_1, (Any) b, (Any) tmp_20, (Any) tmp_21);
+                    (Any) tmp_9, (fn<void()>) cut, (Any) snk_u, (Any) tmp_10, (K*) k_6,
+                    (Any) tmp_11, (Any) a, (Any) snk_u_1, (Any) tmp_13, (Any) snk_u_2, (K*) k_7,
+                    (Any) tmp_14, (K*) k_8, (Any) tmp_15, (Any) snk_u_3, (K*) k_9, (Any) tmp_16,
+                    (Any) snk_u_4, (K*) k_10, (Any) tmp_17, (Any) a_1, (Any) b, (Any) tmp_20,
+                    (Any) tmp_21);
     Any tmp_3 = py::box(k_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
     K* k_2 = py::init(py::make<K>(), 2);  SNK_KEEP(k_2); SNK_CHECK(31);
     Any tmp_4 = py::box(k_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
@@ -154,12 +174,15 @@ void main()
     fn<void()> cut = cut_closure_0{s, t};  SNK_KEEP(cut);
 
     // L38: ACT.append(cut)
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_ACT, py::FaultKind::NameError,
+            "name 'ACT' is not defined"), 38);  SNK_GC();
+    Any snk_u = dynamic_set_small_table::ACT;  SNK_KEEP(snk_u);
     Any tmp_10 = py::dyn::function(fn<void()>(cut),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0}; return &info;
             }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
             });  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
-    py::dyn::callmethod(site_append_1, dynamic_set_small_table::ACT, {tmp_10});  SNK_CHECK(38);
+    py::dyn::callmethod(site_append_1, snk_u, {tmp_10});  SNK_CHECK(38);
     // L39: show(K(3) in s, s)
     K* k_6 = py::init(py::make<K>(), 3);  SNK_KEEP(k_6); SNK_CHECK(39);
     Any tmp_11 = py::box(k_6);  SNK_KEEP(tmp_11); SNK_CHECK_GC(39);
@@ -168,29 +191,32 @@ void main()
     Any a = py::box(tmp_12);  SNK_KEEP(a); SNK_GC();
     dynamic_set_small_table::show(a, s->value);  SNK_CHECK(39);
     // L40: ACT.append(cut)
+    SNK_REQUIRE(py::var_is_set(dynamic_set_small_table::snk_h_set_ACT, py::FaultKind::NameError,
+            "name 'ACT' is not defined"), 40);  SNK_GC();
+    Any snk_u_1 = dynamic_set_small_table::ACT;  SNK_KEEP(snk_u_1);
     Any tmp_13 = py::dyn::function(fn<void()>(cut),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0}; return &info;
             }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
             });  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
-    py::dyn::callmethod(site_append_2, dynamic_set_small_table::ACT, {tmp_13});  SNK_CHECK(40);
+    py::dyn::callmethod(site_append_2, snk_u_1, {tmp_13});  SNK_CHECK(40);
     // L41: s.add(K(4))
-    Any snk_u = s->value;  SNK_KEEP(snk_u);
+    Any snk_u_2 = s->value;  SNK_KEEP(snk_u_2);
     K* k_7 = py::init(py::make<K>(), 4);  SNK_KEEP(k_7); SNK_CHECK(41);
     Any tmp_14 = py::box(k_7);  SNK_KEEP(tmp_14); SNK_CHECK_GC(41);
-    py::dyn::callmethod(site_add_1, snk_u, {tmp_14});  SNK_CHECK(41);
+    py::dyn::callmethod(site_add_1, snk_u_2, {tmp_14});  SNK_CHECK(41);
     dynamic_set_small_table::show(s->value, py::box(str("")));  SNK_CHECK_GC(42);
     // L43: d = {K(1): 1, K(2): 2, K(3): 3}
     K* k_8 = py::init(py::make<K>(), 1);  SNK_KEEP(k_8); SNK_CHECK(43);
     Any tmp_15 = py::box(k_8);  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
-    Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_3 = py::box(Int(1));  SNK_KEEP(snk_u_3); SNK_GC();
     K* k_9 = py::init(py::make<K>(), 2);  SNK_KEEP(k_9); SNK_CHECK(43);
     Any tmp_16 = py::box(k_9);  SNK_KEEP(tmp_16); SNK_CHECK_GC(43);
-    Any snk_u_2 = py::box(Int(2));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_4 = py::box(Int(2));  SNK_KEEP(snk_u_4); SNK_GC();
     K* k_10 = py::init(py::make<K>(), 3);  SNK_KEEP(k_10); SNK_CHECK(43);
     Any tmp_17 = py::box(k_10);  SNK_KEEP(tmp_17); SNK_CHECK_GC(43);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {tmp_15, snk_u_1, tmp_16, snk_u_2, tmp_17, py::box(Int(3))});
+            {tmp_15, snk_u_3, tmp_16, snk_u_4, tmp_17, py::box(Int(3))});
             SNK_KEEP(d); SNK_CHECK_GC(43);
     // L44: show(d == d, d != d)
     bool tmp_18 = py::dyn::eq(d, d);  SNK_CHECK(44);
@@ -205,9 +231,9 @@ void main()
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "frozenset", {d});
             SNK_KEEP(tmp_21); SNK_DROP(a, a_1, b, cut, d, k_1, k_10, k_2);
             SNK_DROP(k_3, k_4, k_5, k_6, k_7, k_8, k_9, s);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, t, tmp_1, tmp_10, tmp_11, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(47);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, t, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(47);
     dynamic_set_small_table::show(tmp_20, tmp_21);  SNK_CHECK(47);
 }
 
@@ -216,11 +242,20 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_set_small_table::ACT = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_set_small_table::LOG = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_set_small_table::ACT = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_set_small_table::snk_h_set_ACT = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_set_small_table::LOG = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_set_small_table::snk_h_set_LOG = false;
 
     dynamic_set_small_table::ACT = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+
+    dynamic_set_small_table::snk_h_set_ACT = true;
     dynamic_set_small_table::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_set_small_table::snk_h_set_LOG = true;
 
     dynamic_set_small_table::main();  SNK_CHECK(50);
 }

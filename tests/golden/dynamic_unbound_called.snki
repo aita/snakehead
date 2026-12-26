@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_unbound_called (dynamic_unbound_called.py)
+imports _dyn_builtins
+class Shown: heap
+  def __repr__() -> str: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate
+  def __lt__(other: Any) -> bool: may raise NameError; noalloc
+  def go() -> Any: may raise NameError, RecursionError; may allocate
+def attempt(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes f, _dyn_a
+def keyed(x: Any) -> Any: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 3b8c64d1b268dff80e3f968c9109cf84

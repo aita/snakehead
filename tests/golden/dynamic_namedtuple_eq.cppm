@@ -68,7 +68,9 @@ inline std::uint64_t hash_key(const U* o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const U* a, const U* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 inline Any snk_u_Zudyncls_RZd_Zufields{};
+inline bool snk_h_set_Zudyncls_RZd_Zufields{};
 inline Any snk_u_Zudyncls_UZd_Zufields{};
+inline bool snk_h_set_Zudyncls_UZd_Zufields{};
 
 // L28: def show(f):
 void show(fn<Any()> f);

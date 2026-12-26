@@ -52,8 +52,11 @@ inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }
 
 inline Any nodes{};
+inline bool snk_h_set_nodes{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any x{};
 inline bool snk_h_set_x{};
 

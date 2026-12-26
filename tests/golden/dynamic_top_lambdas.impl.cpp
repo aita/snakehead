@@ -85,24 +85,28 @@ Any lambda_closure_1::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) _dyn_t_24_0_item_1);
 
-    dynamic_top_lambdas::t = py::stored_global<Any>(Any());  SNK_GC();
-
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_top_lambdas::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_top_lambdas::snk_h_set_t = false;
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_t_24_0_item_1);
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     {
-        auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_2, tmp_3};  SNK_KEEP(held);
 
         for (Any _dyn_t_24_0_item_1 : held) {  SNK_KEEP(_dyn_t_24_0_item_1); SNK_GC();
             dynamic_top_lambdas::_dyn_t_24_0 = _dyn_t_24_0_item_1;  SNK_POLL(24);
@@ -112,9 +116,12 @@ void snk_h_top()
 
             Any _dyn_t_24_0_1 = dynamic_top_lambdas::_dyn_t_24_0;
             dynamic_top_lambdas::t = py::stored_global<Any>(_dyn_t_24_0_1);
+
+            dynamic_top_lambdas::snk_h_set_t = true;
             // L25: print(t())
-            Any tmp_3 = py::dyn::call(dynamic_top_lambdas::t, {});  SNK_CHECK(25);
-            py::print(tmp_3);  SNK_CHECK(25);
+            Any t_1 = dynamic_top_lambdas::t;
+            Any tmp_4 = py::dyn::call(t_1, {});  SNK_CHECK(25);
+            py::print(tmp_4);  SNK_CHECK(25);
         }
     }
 }

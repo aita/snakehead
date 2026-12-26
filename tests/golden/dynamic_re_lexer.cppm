@@ -46,6 +46,7 @@ struct Lexer : Object {
 };
 
 inline Lexer* l{};
+inline bool snk_h_set_l{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

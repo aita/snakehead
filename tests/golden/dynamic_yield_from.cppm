@@ -64,8 +64,11 @@ struct It2 : It {
 };
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
 inline const py::Descriptor* _dyn_c_79_0{};

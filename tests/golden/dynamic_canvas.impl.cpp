@@ -265,7 +265,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_canvas::label = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_canvas::label = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
 
     dynamic_canvas::W = 64;
     dynamic_canvas::H = 40;

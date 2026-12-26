@@ -289,15 +289,25 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_namedtuple::snk_h_set_Zudyncls_MZd_Zufields = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_namedtuple::snk_h_set_Zudyncls_QZd_Zufields = false;
 
     dynamic_namedtuple::snk_u_Zudyncls_MZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
 
+    dynamic_namedtuple::snk_h_set_Zudyncls_MZd_Zufields = true;
+
     dynamic_namedtuple::snk_u_Zudyncls_QZd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("k"))}));  SNK_GC();
+
+    dynamic_namedtuple::snk_h_set_Zudyncls_QZd_Zufields = true;
 
     dynamic_namedtuple::main();  SNK_CHECK(57);
 }

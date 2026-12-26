@@ -25,8 +25,11 @@ export namespace snk::dynamic_bytes_errors {
 
 inline Any A{};
 inline Any AA{};
+inline bool snk_h_set_AA{};
 inline Any N{};
+inline bool snk_h_set_N{};
 inline Any I{};
+inline bool snk_h_set_I{};
 inline bytearray B = bytearray::of_object(nullptr);
 
 // L9: def v(x):

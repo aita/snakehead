@@ -112,12 +112,17 @@ inline std::pair<Any, Any> as_tuple_(const N* o) { return {o->v, o->n}; }
 
 inline Any x{};
 inline Any C{};
+inline bool snk_h_set_C{};
 inline Any snk_u_Zudyncls_NZd_Zufields{};
+inline bool snk_h_set_Zudyncls_NZd_Zufields{};
 inline Any ps{};
+inline bool snk_h_set_ps{};
 inline Any _dyn_C_23_0{};
 inline bool snk_h_set_Zudyn_C_23_0{};
 inline V* v{};
+inline bool snk_h_set_v{};
 inline double nan{};
+inline bool snk_h_set_nan{};
 
 // L18: def f(v, C):
 Any f(Any v, Any C);

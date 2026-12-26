@@ -75,8 +75,14 @@ void snk_h_top()
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    dynamic_union_alias::x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_union_alias::FLAGS = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_union_alias::x = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_union_alias::snk_h_set_x = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_union_alias::FLAGS = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_union_alias::snk_h_set_FLAGS = false;
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any(), py::box(1.5),
                 py::box(list<Any>{py::box(Int(1))}), py::box(true)};  SNK_KEEP(held); SNK_GC();
@@ -86,8 +92,10 @@ void snk_h_top()
             // L6: x
             Any _dyn_x_6_0_1 = dynamic_union_alias::_dyn_x_6_0;
             dynamic_union_alias::x = py::stored_global<Any>(_dyn_x_6_0_1);
+            dynamic_union_alias::snk_h_set_x = true;
             // L6: print(f(x))
-            Any f_1 = dynamic_union_alias::f(dynamic_union_alias::x);  SNK_CHECK(6);
+            Any x_1 = dynamic_union_alias::x;
+            Any f_1 = dynamic_union_alias::f(x_1);  SNK_CHECK(6);
             py::print(f_1);  SNK_CHECK(6);
         }
     }
@@ -109,7 +117,10 @@ void snk_h_top()
             SNK_KEEP(k_2); SNK_CHECK_GC(21);
     py::print(k_1, k_2);  SNK_DROP(k_1, k_2); SNK_CHECK_GC(21);
     dynamic_union_alias::FLAGS = py::stored_global<Any>(py::box(Int(1 | 2)));  SNK_GC();
-    py::print(dynamic_union_alias::FLAGS);  SNK_CHECK_GC(23);
+    dynamic_union_alias::snk_h_set_FLAGS = true;
+    // L23: print(FLAGS)
+    Any FLAGS_1 = dynamic_union_alias::FLAGS;
+    py::print(FLAGS_1);  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (dynamic_union_alias.py's top): it runs once, at the first import of

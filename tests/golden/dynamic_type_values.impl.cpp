@@ -57,43 +57,54 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) tmp_1, (Any) t_1, (Any) held16, (Any) t_2,
+                    (Any) snk_u, (Any) t_3, (Any) t_4, (Any) t_5, (P*) make_1, (Any) tmp_4,
+                    (Any) d_1, (Any) tmp_5, (Any) t_6, (Any) tmp_6);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    dynamic_type_values::t = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
+    dynamic_type_values::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_type_values::snk_h_set_t = false;
 
     dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
+
+    dynamic_type_values::snk_h_set_t = true;
     // L16: print(t.__name__, t)
-    Any held16 = py::dyn::getattr(site_name_1, dynamic_type_values::t);
-            SNK_KEEP(held16); SNK_CHECK(16);
-    Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
-    py::print(held16, held16_2);  SNK_CHECK_GC(16);
+    Any t_1 = dynamic_type_values::t;  SNK_KEEP(t_1);
+    Any held16 = py::dyn::getattr(site_name_1, t_1);  SNK_KEEP(held16); SNK_CHECK(16);
+    Any t_2 = dynamic_type_values::t;  SNK_KEEP(t_2);
+    py::print(held16, t_2);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1))))),
-            dynamic_type_values::t}));  SNK_CHECK_GC(17);
-    bool tmp_2 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
-    py::print(tmp_1, tmp_2, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
+    Any snk_u = py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1)))));
+            SNK_KEEP(snk_u); SNK_GC();
+    Any t_3 = dynamic_type_values::t;  SNK_KEEP(t_3);
+    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {snk_u, t_3}));
+            SNK_CHECK_GC(17);
+    Any t_4 = dynamic_type_values::t;  SNK_KEEP(t_4);
+    bool tmp_3 = py::dyn::eq(t_4, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
+    Any t_5 = dynamic_type_values::t;  SNK_KEEP(t_5);
+    py::print(tmp_2, tmp_3, py::any_is(t_5, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
     P* make_1 = dynamic_type_values::make(&P::descriptor, 3);  SNK_KEEP(make_1); SNK_CHECK(18);
     py::print(make_1->x);  SNK_CHECK_GC(18);
     py::print(py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}));
             SNK_CHECK_GC(19);
     // L20: d = {P: 1, Q: 2}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(&P::descriptor), py::box(Int(1)), py::box(&Q::descriptor), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    dynamic_type_values::d = py::stored_global<Any>(tmp_3);  SNK_CHECK(20);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    dynamic_type_values::d = py::stored_global<Any>(tmp_4);  SNK_CHECK(20);
+    dynamic_type_values::snk_h_set_d = true;
     // L21: print(d[Q])
-    Any tmp_4 = py::dyn::getitem(dynamic_type_values::d, py::box(&Q::descriptor));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-    py::print(tmp_4);  SNK_CHECK_GC(21);
+    Any d_1 = dynamic_type_values::d;  SNK_KEEP(d_1);
+    Any tmp_5 = py::dyn::getitem(d_1, py::box(&Q::descriptor));  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
+    py::print(tmp_5);  SNK_CHECK_GC(21);
     // L22: print(hasattr(t, "nothing"))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_type_values::t, py::box(str("nothing"))});
-            SNK_KEEP(tmp_5); SNK_DROP(make_1, held16_2, held16, tmp_3, tmp_4); SNK_CHECK_GC(22);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(22);
+    Any t_6 = dynamic_type_values::t;  SNK_KEEP(t_6);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr", {t_6, py::box(str("nothing"))});
+            SNK_KEEP(tmp_6); SNK_DROP(d_1, make_1, held16, snk_u, t_1, t_2, t_3, t_4);
+            SNK_DROP(t_5, t_6, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(22);
+    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_type_values.py's top): it runs once, at the first import of

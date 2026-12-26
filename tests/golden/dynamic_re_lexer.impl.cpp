@@ -115,19 +115,24 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_span_1{"span"};
-            SNK_ROOTS((Lexer*) lexer_1, (Any) held23, (Any) held23_2, (Any) held23_3);
+            SNK_ROOTS((Lexer*) lexer_1, (Lexer*) l_1, (Any) held23, (Lexer*) l_2, (Any) held23_2,
+                    (Lexer*) l_3, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     // L22: l = Lexer("ab 12 c")
     Lexer* lexer_1 = py::init_rooted(py::make<Lexer>(), py::box(str("ab 12 c")), Any());
             SNK_KEEP(lexer_1); SNK_CHECK_GC(22);
     dynamic_re_lexer::l = py::stored_global<Lexer*>(lexer_1);  SNK_DROP(lexer_1); SNK_CHECK(22);
+    dynamic_re_lexer::snk_h_set_l = true;
     // L23: print(l.run(), l.m.group(0), l.m.span())
-    Any held23 = dynamic_re_lexer::l->run();  SNK_KEEP(held23); SNK_CHECK(23);
-    Any held23_2 = py::dyn::callmethod(site_group_1, dynamic_re_lexer::l->m, {py::box(Int(0))});
-            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    Any held23_3 = py::dyn::callmethod(site_span_1, dynamic_re_lexer::l->m, {});
-            SNK_KEEP(held23_3); SNK_CHECK(23);
+    Lexer* l_1 = dynamic_re_lexer::l;  SNK_KEEP(l_1);
+    Any held23 = l_1->run();  SNK_KEEP(held23); SNK_DROP(l_1); SNK_CHECK(23);
+    Lexer* l_2 = dynamic_re_lexer::l;  SNK_KEEP(l_2);
+    Any held23_2 = py::dyn::callmethod(site_group_1, l_2->m, {py::box(Int(0))});
+            SNK_KEEP(held23_2); SNK_DROP(l_2); SNK_CHECK_GC(23);
+    Lexer* l_3 = dynamic_re_lexer::l;  SNK_KEEP(l_3);
+    Any held23_3 = py::dyn::callmethod(site_span_1, l_3->m, {});
+            SNK_KEEP(held23_3); SNK_DROP(l_3); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2, held23_3);
             SNK_DROP(held23_2, held23_3, held23); SNK_CHECK_GC(23);
 }

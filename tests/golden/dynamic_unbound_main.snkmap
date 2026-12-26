@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file dynamic_unbound_main.cppm dynamic_unbound_main.py
+25 12 class A:
+g 65
+66 12 class A:
+file dynamic_unbound_main.impl.cpp dynamic_unbound_main.py
+23 13 def who(self):
+28 14 return owner
+f 24 31 13 who
+34 6 def main():
+41 7 print(opts, len(opts), table)
+49 8 for k in table:
+57 9 print(k, table[k])
+f 35 65 6 main
+68 0 
+80 18 opts = ["a", 1]
+83 19 table = {"x": 1, "y": "z"}
+88 20 main()
+89 21 owner = 1
+92 22 print(A().who())
+94 23 owner = "me"
+97 24 print(A().who())
+f 69 99 1 <module>
+103 0 

@@ -292,8 +292,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
-            py::stored_global<Any>(Any()));  SNK_GC();
+            py::stored_global<Any>(tmp_1));  SNK_CHECK(0);
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
             py::stored_global<Any>(py::box(Int(0))));  SNK_GC();
 

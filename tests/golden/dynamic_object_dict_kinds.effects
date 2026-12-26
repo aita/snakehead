@@ -54,5 +54,5 @@ B.setup: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 B.pr: noraise; noalloc
 SL.__init__: noraise; noalloc
 Child.__init__: noraise; noalloc
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 allocates a P object (it escapes: stored in a module variable at line 7)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a P object (it escapes: stored in a module variable at line 7) (line 7)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 0)

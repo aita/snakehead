@@ -231,14 +231,14 @@ file dyn_vars_loop.cppm dyn_vars_loop.py
 37 12 class M:
 51 20 class K(M):
 67 30 class P:
-g 126
-127 30 class P:
-g 147
-148 30 class P:
-g 170
-171 30 class P:
-g 173
-174 30 class P:
+g 132
+133 30 class P:
+g 153
+154 30 class P:
+g 176
+177 30 class P:
+g 179
+180 30 class P:
 file dyn_vars_loop.impl.cpp dyn_vars_loop.py
 24 7 def __init__(self, **kw):
 31 8 for k in kw:
@@ -262,28 +262,28 @@ f 70 99 25 shown
 140 39 return out
 f 110 141 35 pairs
 144 0 
-167 13 z = 1
-170 42 n = N(a=1, b="x")
-174 43 n.c = 3
-176 44 print(pairs(n), pairs(N()))
-181 45 m = M()
-183 46 m.q = 2
-184 47 setattr(m, "r", [3])
-187 48 m.a = "changed"
-193 49 print(pairs(m), pairs(M()))
-198 50 k = K()
-200 51 k.extra = (1, 2)
-203 52 print(k.shown(), pairs(P(1)))
-212 53 for name in vars(n):
-221 54 print(name)
-223 53 for name in vars(n):
-226 55 for v in vars(k).values():
-240 56 print(v)
-243 57 for bad in (3, "s", [1], None):
-252 58 try:
-253 59 pairs(bad)
-l 253 254
-256 61 print(e)
-l 255 258
-f 145 261 1 <module>
-265 0 
+190 13 z = 1
+193 42 n = N(a=1, b="x")
+200 43 n.c = 3
+204 44 print(pairs(n), pairs(N()))
+210 45 m = M()
+214 46 m.q = 2
+218 47 setattr(m, "r", [3])
+222 48 m.a = "changed"
+229 49 print(pairs(m), pairs(M()))
+235 50 k = K()
+239 51 k.extra = (1, 2)
+244 52 print(k.shown(), pairs(P(1)))
+252 53 for name in vars(n):
+263 54 print(name)
+266 53 for name in vars(n):
+269 55 for v in vars(k).values():
+286 56 print(v)
+290 57 for bad in (3, "s", [1], None):
+300 58 try:
+302 59 pairs(bad)
+l 301 304
+306 61 print(e)
+l 305 308
+f 145 311 1 <module>
+315 0 

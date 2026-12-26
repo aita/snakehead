@@ -101,15 +101,15 @@ file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_contextmanager.cppm dynamic_contextmanager.py
 29 16 class R:
-57 4 @contextlib.contextmanager
-96 23 @contextlib.contextmanager
-132 18 @contextlib.contextmanager
-g 187
-188 18 @contextlib.contextmanager
-g 190
-191 18 @contextlib.contextmanager
+63 4 @contextlib.contextmanager
+102 23 @contextlib.contextmanager
+138 18 @contextlib.contextmanager
 g 193
 194 18 @contextlib.contextmanager
+g 196
+197 18 @contextlib.contextmanager
+g 199
+200 18 @contextlib.contextmanager
 file dynamic_contextmanager.impl.cpp dynamic_contextmanager.py
 38 7 try: yield x * 2
 c 32 57 4 cd
@@ -131,47 +131,47 @@ f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
 f 316 332 19 hold
 335 2 """@contextmanager functions and methods without hints."""
-366 0 
-371 4 @contextlib.contextmanager
-g 381
-382 4 @contextlib.contextmanager
-386 9 l = []
-387 10 with cd(3, l) as y: print(y)
-l 395 397
-l 398 408
-l 394 409
-l 410 414
-415 11 with cd("a", l) as y: print(y)
-l 423 425
-l 426 436
-l 422 437
-l 438 442
-443 12 try:
-444 13 with cd([1], l): raise KeyError("k")
-l 451 453
-l 454 464
-l 450 465
-l 466 470
-l 444 471
-472 14 except KeyError as e: print("caught", e)
-l 472 473
-474 15 print(l)
-476 20 r = R()
-478 21 with r.hold() as q: print(q.n, r is q)
-l 485 495
-l 496 506
-l 484 507
-l 508 512
-514 22 print(r.n)
-520 23 @contextlib.contextmanager
-g 527
-528 23 @contextlib.contextmanager
-532 27 with sup(): raise ValueError
-l 538 540
-l 541 551
-l 537 552
-l 553 557
-558 28 with contextlib.suppress(KeyError): {}["a"]
-l 561 566
-f 336 569 1 <module>
-573 2 """@contextmanager functions and methods without hints."""
+370 0 
+386 4 @contextlib.contextmanager
+g 396
+397 4 @contextlib.contextmanager
+402 9 l = []
+405 10 with cd(3, l) as y: print(y)
+l 415 419
+l 420 430
+l 414 431
+l 432 436
+438 11 with cd("a", l) as y: print(y)
+l 448 452
+l 453 463
+l 447 464
+l 465 469
+470 12 try:
+472 13 with cd([1], l): raise KeyError("k")
+l 481 482
+l 483 493
+l 480 494
+l 495 499
+l 471 500
+501 14 except KeyError as e: print("caught", e)
+l 501 502
+504 15 print(l)
+507 20 r = R()
+511 21 with r.hold() as q: print(q.n, r is q)
+l 519 529
+l 530 540
+l 518 541
+l 542 546
+548 22 print(r.n)
+553 23 @contextlib.contextmanager
+g 560
+561 23 @contextlib.contextmanager
+567 27 with sup(): raise ValueError
+l 573 574
+l 575 585
+l 572 586
+l 587 591
+592 28 with contextlib.suppress(KeyError): {}["a"]
+l 595 600
+f 336 603 1 <module>
+607 2 """@contextmanager functions and methods without hints."""

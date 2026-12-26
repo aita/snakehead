@@ -848,12 +848,20 @@ void snk_h_top()
 
     _lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format = py::stored_global<Int>(FORMAT_XZ);
 
+    _lzma::snk_h_set_Zddefault_LZZMACompressorZd_ZuZuinit_ZuZd_format = true;
+
     _lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format =
             py::stored_global<Int>(FORMAT_AUTO);
 
+    _lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format = true;
+
     _lzma::snk_h_default_compressZd_format = py::stored_global<Int>(FORMAT_XZ);
 
+    _lzma::snk_h_set_Zddefault_compressZd_format = true;
+
     _lzma::snk_h_default_decompressZd_format = py::stored_global<Int>(FORMAT_AUTO);
+
+    _lzma::snk_h_set_Zddefault_decompressZd_format = true;
 }
 
 // The module's initialisation (../../stdlib/_lzma.py's top): it runs once, at the first import of

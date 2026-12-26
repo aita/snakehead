@@ -3925,16 +3925,12 @@ file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 122 213 class LZMACompressor:
 161 284 class LZMADecompressor:
-g 313
-314 284 class LZMADecompressor:
-g 327
-328 284 class LZMADecompressor:
-g 331
-332 284 class LZMADecompressor:
-g 386
-387 284 class LZMADecompressor:
-g 398
-399 284 class LZMADecompressor:
+g 318
+319 284 class LZMADecompressor:
+g 322
+323 284 class LZMADecompressor:
+g 364
+365 284 class LZMADecompressor:
 file _lzma.impl.cpp ../../stdlib/_lzma.py
 53 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 57 244 format = _c_int(format)
@@ -4109,10 +4105,10 @@ l 781 787
 845 166 _BCJ_OPTIONS = ("start_offset",)
 847 167 _WRONG = 1 << 9
 849 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-851 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-854 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-856 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-861 0 
+853 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+858 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+862 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+869 0 
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):

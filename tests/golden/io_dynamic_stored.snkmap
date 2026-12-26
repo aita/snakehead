@@ -2980,8 +2980,8 @@ l 1999 2003
 2058 19 import os
 file io_dynamic_stored.cppm io_dynamic_stored.py
 30 8 class Out:
-g 82
-83 8 class Out:
+g 85
+86 8 class Out:
 file io_dynamic_stored.impl.cpp io_dynamic_stored.py
 34 9 def __init__(self, s):
 41 10 self.write = s.append
@@ -2995,17 +2995,17 @@ f 51 74 15 write
 81 20 setattr(o, n, 1)
 f 78 82 19 put
 85 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-107 4 import os
-108 5 import tempfile
-109 0 
-121 23 with tempfile.TemporaryDirectory() as d:
-132 24 p = os.path.join(d, "t.txt")
-144 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
-160 26 print(open(p).read(), open(p).readlines())
-197 27 o = Out([4, 5])
-201 28 o.write(6)
-203 29 put(o, "size")
-205 30 print(o.read(), o.size, o.close)
-l 127 215
-f 86 216 1 <module>
-220 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+108 4 import os
+109 5 import tempfile
+111 0 
+131 23 with tempfile.TemporaryDirectory() as d:
+144 24 p = os.path.join(d, "t.txt")
+158 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
+176 26 print(open(p).read(), open(p).readlines())
+216 27 o = Out([4, 5])
+222 28 o.write(6)
+225 29 put(o, "size")
+228 30 print(o.read(), o.size, o.close)
+l 137 238
+f 86 239 1 <module>
+243 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

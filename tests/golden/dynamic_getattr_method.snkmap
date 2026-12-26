@@ -406,66 +406,66 @@ file dynamic_getattr_method.cppm dynamic_getattr_method.py
 237 118 class P:
 253 126 class Lazy:
 278 144 class Sub(Lazy):
-g 348
-349 144 class Sub(Lazy):
-g 351
-352 144 class Sub(Lazy):
-g 371
-372 144 class Sub(Lazy):
-g 374
-375 144 class Sub(Lazy):
-g 391
-392 144 class Sub(Lazy):
-g 395
-396 144 class Sub(Lazy):
-g 416
-417 144 class Sub(Lazy):
-g 419
-420 144 class Sub(Lazy):
-g 422
-423 144 class Sub(Lazy):
+g 363
+364 144 class Sub(Lazy):
+g 366
+367 144 class Sub(Lazy):
+g 386
+387 144 class Sub(Lazy):
+g 389
+390 144 class Sub(Lazy):
+g 406
+407 144 class Sub(Lazy):
+g 410
+411 144 class Sub(Lazy):
+g 431
+432 144 class Sub(Lazy):
+g 434
+435 144 class Sub(Lazy):
 g 437
 438 144 class Sub(Lazy):
-g 458
-459 144 class Sub(Lazy):
-g 475
-476 144 class Sub(Lazy):
-g 478
-479 144 class Sub(Lazy):
-g 495
-496 144 class Sub(Lazy):
-g 514
-515 144 class Sub(Lazy):
-g 533
-534 144 class Sub(Lazy):
-g 537
-538 144 class Sub(Lazy):
-g 540
-541 144 class Sub(Lazy):
-g 544
-545 144 class Sub(Lazy):
-g 567
-568 144 class Sub(Lazy):
-g 570
-571 144 class Sub(Lazy):
-g 573
-574 144 class Sub(Lazy):
-g 589
-590 144 class Sub(Lazy):
-g 603
-604 144 class Sub(Lazy):
-g 623
-624 144 class Sub(Lazy):
-g 648
-649 144 class Sub(Lazy):
-g 651
-652 144 class Sub(Lazy):
-g 654
-655 144 class Sub(Lazy):
-g 657
-658 144 class Sub(Lazy):
-g 660
-661 144 class Sub(Lazy):
+g 452
+453 144 class Sub(Lazy):
+g 473
+474 144 class Sub(Lazy):
+g 490
+491 144 class Sub(Lazy):
+g 493
+494 144 class Sub(Lazy):
+g 510
+511 144 class Sub(Lazy):
+g 529
+530 144 class Sub(Lazy):
+g 548
+549 144 class Sub(Lazy):
+g 552
+553 144 class Sub(Lazy):
+g 555
+556 144 class Sub(Lazy):
+g 559
+560 144 class Sub(Lazy):
+g 582
+583 144 class Sub(Lazy):
+g 585
+586 144 class Sub(Lazy):
+g 588
+589 144 class Sub(Lazy):
+g 604
+605 144 class Sub(Lazy):
+g 618
+619 144 class Sub(Lazy):
+g 638
+639 144 class Sub(Lazy):
+g 663
+664 144 class Sub(Lazy):
+g 666
+667 144 class Sub(Lazy):
+g 669
+670 144 class Sub(Lazy):
+g 672
+673 144 class Sub(Lazy):
+g 675
+676 144 class Sub(Lazy):
 file dynamic_getattr_method.impl.cpp dynamic_getattr_method.py
 28 4 def __init__(self, target): self._t = target
 34 5 def __getattr__(self, name): return getattr(self._t, name)
@@ -560,74 +560,74 @@ f 485 497 44 call
 500 122 def attrs(o, names): return [getattr(o, n) for n in names]
 f 501 517 122 attrs
 520 0 
-614 9 p = Proxy(Real())
-618 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
-633 11 try: p.nope
-l 634 635
-637 12 except AttributeError as e: print(e)
-l 636 639
-641 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
-652 21 r = Rec(a=1)
-656 22 print(r.a, r.b, hasattr(r, "_q"))
-666 31 c = Cfg({"width": 3, "height": 4})
-672 32 print(c.width, c.total())
-679 34 depth = 9
-682 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
-696 37 for o in (c, s):
-705 38 try: print(o.color)
-l 706 710
-711 39 except AttributeError as e: print("E", e)
-l 711 712
-715 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
-730 57 z = LazyValue(); print(z.value, z.value, z.n)
-741 58 try: z.other
-l 742 743
-745 59 except AttributeError as e: print(e)
-l 744 747
-749 72 g = G()
-752 73 print(g.a, g.ok, g.bad, g.other, g.a)
-767 74 g.other = 3; print(g.other);
-773 75 print(callable(getattr(g, "zz")), vars(g))
-780 76 try: print(g.zz())
-l 781 784
-786 77 except TypeError as e: print(e)
-l 785 788
-789 85 api = Chain()
-792 86 print(api.users.list(1), api.a.b.c, str(api.x))
-812 89 import copy
-813 96 w = W([3, 1, 2])
-816 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
-830 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
-853 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
-871 104 try: E().x
-l 872 873
-874 105 except KeyError as e: print("KeyError", e)
-l 874 875
-876 106 try: print(hasattr(E(), "x"))
-l 877 881
-882 107 except KeyError as e: print("KeyError", e)
-l 882 883
-884 108 try: print(getattr(E(), "x", 1))
-l 885 890
-891 109 except KeyError as e: print("KeyError", e)
-l 891 892
-893 112 try: Endless().x
-l 894 895
-896 113 except RecursionError: print("RecursionError")
-l 896 897
-898 121 p = P(2); print(p.ab, p.x, p, p == P(2))
-914 123 print(attrs(p, ["x", "y"]))
-919 139 a = Lazy(True); b = Lazy(False)
-926 140 print(a.use(), b.use(), a.early, b.early)
-939 141 try: a.peek()
-l 940 943
-944 142 except AttributeError as e: print("no", e)
-l 944 945
-946 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
-971 147 s = Sub(False)
-974 148 try: s.size
-l 975 976
-977 149 except AttributeError as e: print("no", e)
-l 977 978
-f 521 979 1 <module>
-983 0 
+640 9 p = Proxy(Real())
+674 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
+689 11 try: p.nope
+l 690 693
+695 12 except AttributeError as e: print(e)
+l 694 697
+699 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
+713 21 r = Rec(a=1)
+718 22 print(r.a, r.b, hasattr(r, "_q"))
+728 31 c = Cfg({"width": 3, "height": 4})
+735 32 print(c.width, c.total())
+741 34 depth = 9
+745 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
+762 37 for o in (c, s):
+772 38 try: print(o.color)
+l 773 776
+777 39 except AttributeError as e: print("E", e)
+l 777 778
+781 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
+799 57 z = LazyValue(); print(z.value, z.value, z.n)
+810 58 try: z.other
+l 811 814
+816 59 except AttributeError as e: print(e)
+l 815 818
+820 72 g = G()
+824 73 print(g.a, g.ok, g.bad, g.other, g.a)
+838 74 g.other = 3; print(g.other);
+845 75 print(callable(getattr(g, "zz")), vars(g))
+853 76 try: print(g.zz())
+l 854 858
+860 77 except TypeError as e: print(e)
+l 859 862
+863 85 api = Chain()
+867 86 print(api.users.list(1), api.a.b.c, str(api.x))
+884 89 import copy
+885 96 w = W([3, 1, 2])
+890 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
+906 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
+932 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
+951 104 try: E().x
+l 952 953
+954 105 except KeyError as e: print("KeyError", e)
+l 954 955
+956 106 try: print(hasattr(E(), "x"))
+l 957 961
+962 107 except KeyError as e: print("KeyError", e)
+l 962 963
+964 108 try: print(getattr(E(), "x", 1))
+l 965 970
+971 109 except KeyError as e: print("KeyError", e)
+l 971 972
+973 112 try: Endless().x
+l 974 975
+976 113 except RecursionError: print("RecursionError")
+l 976 977
+978 121 p = P(2); print(p.ab, p.x, p, p == P(2))
+994 123 print(attrs(p, ["x", "y"]))
+1000 139 a = Lazy(True); b = Lazy(False)
+1009 140 print(a.use(), b.use(), a.early, b.early)
+1020 141 try: a.peek()
+l 1021 1025
+1026 142 except AttributeError as e: print("no", e)
+l 1026 1027
+1029 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
+1060 147 s = Sub(False)
+1064 148 try: s.size
+l 1065 1068
+1069 149 except AttributeError as e: print("no", e)
+l 1069 1070
+f 521 1071 1 <module>
+1075 0 

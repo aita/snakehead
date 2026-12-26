@@ -34,7 +34,9 @@ struct X : Exception {
 };
 
 inline ValueError* e{};
+inline bool snk_h_set_e{};
 inline ValueError* c{};
+inline bool snk_h_set_c{};
 inline Int i{};
 inline bool snk_h_set_i{};
 

@@ -52,6 +52,7 @@ struct D : Object {
 };
 
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any _dyn_t_24_0{};
 inline bool snk_h_set_Zudyn_t_24_0{};
 

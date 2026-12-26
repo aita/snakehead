@@ -3,28 +3,28 @@ file dynamic_namedtuple.cppm dynamic_namedtuple.py
 29 10 class F:
 42 15 class M(NamedTuple):
 65 26 class Q(NamedTuple):
-95 45 t(lambda: f)
-103 46 t(lambda: setattr(f, "a", 9))
-111 47 t(lambda: f)
-119 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
-127 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
-135 50 t(lambda: M(1, [2]) == (1, [2]))
-142 51 t(lambda: hash([M(1, [2])][0]))
-149 52 t(lambda: m < (1, 3))
-157 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-165 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 218
-219 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 221
-222 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 224
-225 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 254
-255 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 257
-258 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 260
-261 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+97 45 t(lambda: f)
+105 46 t(lambda: setattr(f, "a", 9))
+113 47 t(lambda: f)
+121 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+129 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+137 50 t(lambda: M(1, [2]) == (1, [2]))
+144 51 t(lambda: hash([M(1, [2])][0]))
+151 52 t(lambda: m < (1, 3))
+159 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+167 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 220
+221 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 223
+224 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 226
+227 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 256
+257 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 259
+260 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 262
+263 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
 40 19 def total(self):
 45 20 return self.x + self.y
@@ -78,8 +78,8 @@ f 240 257 54 <lambda>
 284 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 f 261 285 43 main
 288 0 
-295 15 class M(NamedTuple):
-299 26 class Q(NamedTuple):
-302 57 main()
-f 289 303 1 <module>
-307 0 
+301 15 class M(NamedTuple):
+307 26 class Q(NamedTuple):
+312 57 main()
+f 289 313 1 <module>
+317 0 

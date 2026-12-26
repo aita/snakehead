@@ -44,7 +44,9 @@ inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 inline Any ACT{};
+inline bool snk_h_set_ACT{};
 inline Any LOG{};
+inline bool snk_h_set_LOG{};
 
 // L25: def show(a, b=""):
 void show(Any a, Any b = py::box(str("")));

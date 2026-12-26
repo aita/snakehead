@@ -173,16 +173,27 @@ struct Q_3 : Point_3 {
 };
 
 inline Any snk_u_Zudyncls_Base_0Zd_Zufields{};
+inline bool snk_h_set_Zudyncls_Base_0Zd_Zufields{};
 inline Any p{};
+inline bool snk_h_set_p{};
 inline Any snk_u_Zudyncls_B_1Zd_Zufields{};
+inline bool snk_h_set_Zudyncls_B_1Zd_Zufields{};
 inline Any snk_u_Zudyncls_Token_2Zd_Zufields{};
+inline bool snk_h_set_Zudyncls_Token_2Zd_Zufields{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any snk_u_Zudyncls_Point_3Zd_origin{};
+inline bool snk_h_set_Zudyncls_Point_3Zd_origin{};
 inline Any snk_u_Zudyncls_Point_3Zd_Zufields{};
+inline bool snk_h_set_Zudyncls_Point_3Zd_Zufields{};
 inline Any snk_u_Zudyncls_Named_3Zd_Zufields{};
+inline bool snk_h_set_Zudyncls_Named_3Zd_Zufields{};
 inline Any q{};
+inline bool snk_h_set_q{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -197,8 +197,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
             SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1, (Any) held45,
-                    (Any) held45_2, (Any) held45_3, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1, (str) tmp_4);
+                    (Any) held45_2, (Any) held45_3, (py::shadow::ErasedWide) held, (list<Any>) o_1,
+                    (Any) m_item_1, (Any) m_1, (str) tmp_4);
 
     dynamic_exit_any::go(py::box(py::make<V>()));  SNK_CHECK_GC(42);
     Any _dyn_with_mgr_43_5 = py::box(py::make<V>());  SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
@@ -253,18 +253,21 @@ void snk_h_top()
     dynamic_exit_any::o = py::stored_global<list<Any>>(
             list<Any>{py::box(py::make<M>()), py::box(py::make<T>()), py::box(py::make<V>())});
             SNK_GC();
-    {
-        auto&& held_2 = dynamic_exit_any::o;  SNK_KEEP(held_2);
-        for (Any m_item_1 : held_2) {  SNK_KEEP(m_item_1); SNK_GC();
-            dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
-            dynamic_exit_any::snk_h_set_m = true;
-            // L52: print(m.__exit__(None, None, None))
-            Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
-            Any tmp_3 = py::dyn::callmethod(site_exit_3, m_1, {Any(), Any(), Any()});
-                    SNK_DROP(m_1); SNK_CHECK(52);
-            py::print(tmp_3);  SNK_CHECK(52);
-        }
+
+    dynamic_exit_any::snk_h_set_o = true;
+    // L51: for m in o:
+    //          print(m.__exit__(None, None, None))
+    list<Any> o_1 = dynamic_exit_any::o;  SNK_KEEP(o_1);
+    for (Any m_item_1 : o_1) {  SNK_KEEP(m_item_1); SNK_GC();
+        dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
+        dynamic_exit_any::snk_h_set_m = true;
+        // L52: print(m.__exit__(None, None, None))
+        Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
+        Any tmp_3 = py::dyn::callmethod(site_exit_3, m_1, {Any(), Any(), Any()});
+                SNK_DROP(m_1); SNK_CHECK(52);
+        py::print(tmp_3);  SNK_CHECK(52);
     }
+            SNK_DROP(o_1);
     SNK_TRY {
         dynamic_exit_any::go(py::box(py::make<T>()));  SNK_CHECK_GC(54);
     } SNK_EXCEPT(ValueError, e) {

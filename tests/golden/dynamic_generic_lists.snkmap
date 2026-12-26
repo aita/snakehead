@@ -599,12 +599,12 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 70 11 import math
 file dynamic_generic_lists.cppm dynamic_generic_lists.py
 29 4 class D:
-g 76
-77 4 class D:
-g 79
-80 4 class D:
-g 82
-83 4 class D:
+g 78
+79 4 class D:
+g 81
+82 4 class D:
+g 84
+85 4 class D:
 file dynamic_generic_lists.impl.cpp dynamic_generic_lists.py
 29 5 def __init__(self, xs): self.xs = xs; self.r = random.Random(3)
 f 30 39 5 __init__
@@ -614,6 +614,6 @@ f 43 68 6 pick
 f 72 85 7 mix
 88 3 import random
 98 8 d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
-112 9 k = D(["x"]); print(k.r.choice(k.xs))
-f 89 118 1 <module>
-122 3 import random
+114 9 k = D(["x"]); print(k.r.choice(k.xs))
+f 89 123 1 <module>
+127 3 import random

@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file dynamic_type_values.cppm dynamic_type_values.py
 25 2 class P:
 38 7 class Q(P):
-g 75
-76 7 class Q(P):
+g 77
+78 7 class Q(P):
 file dynamic_type_values.impl.cpp dynamic_type_values.py
 23 3 def __init__(self, x):
 25 4 self.x = x
@@ -11,13 +11,13 @@ file dynamic_type_values.impl.cpp dynamic_type_values.py
 36 12 return t(v)
 f 30 52 11 make
 55 0 
-65 15 t = Q
-67 16 print(t.__name__, t)
-72 17 print(type(Q(1)) is t, t == Q, t is P)
-79 18 print(make(P, 3).x)
-81 19 print([P, Q])
-84 20 d = {P: 1, Q: 2}
-89 21 print(d[Q])
-93 22 print(hasattr(t, "nothing"))
-f 56 97 1 <module>
-101 0 
+69 15 t = Q
+73 16 print(t.__name__, t)
+78 17 print(type(Q(1)) is t, t == Q, t is P)
+88 18 print(make(P, 3).x)
+90 19 print([P, Q])
+93 20 d = {P: 1, Q: 2}
+99 21 print(d[Q])
+103 22 print(hasattr(t, "nothing"))
+f 56 108 1 <module>
+112 0 

@@ -26,6 +26,7 @@ using py::Any, py::dict, py::str, py::tuple_of;
 export namespace snk::dynamic_int_base_value {
 
 inline Any b{};
+inline bool snk_h_set_b{};
 
 // L4: def f(t, *a, **k):
 SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);

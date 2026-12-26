@@ -1263,7 +1263,7 @@ class Effects:
                     case _:
                         return self.err("IndexError", "KeyError")
             case Local(v) if (v.id, x.line, x.col) in self.unbound:
-                return self.err("NameError" if self.unbound[(v.id, x.line, x.col)] else "UnboundLocalError")
+                return self.err("NameError" if v.is_global or self.unbound[(v.id, x.line, x.col)] else "UnboundLocalError")
             case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):

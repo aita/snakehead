@@ -633,6 +633,9 @@ void main()
             "r", 9);  SNK_KEEP(bz2file_1); SNK_DROP(compress_2); SNK_CHECK_GC(58);
     std_compressed_files::reading("bz2", bz2file_1);  SNK_DROP(bz2file_1); SNK_CHECK(58);
     // L59: reading("lzma", lzma.LZMAFile(io.BytesIO(lzma.compress(TEXT, preset=0))))
+    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
+            py::FaultKind::AttributeError,
+            "module '_lzma' has no attribute '$default_compress$_format'"), 59);  SNK_GC();
     bytes compress_3 = ::snk::_lzma::compress(std_compressed_files::TEXT_,
             ::snk::_lzma::snk_h_default_compressZd_format, -1, Optional<Int>{py::some, 0},
             Optional<list<Any>>{py::nothing});  SNK_KEEP(compress_3); SNK_CHECK(59);
@@ -668,6 +671,9 @@ void main()
     bytes compress_6 = ::snk::_bz2::compress(small, 9);  SNK_CHECK(64);
     std_compressed_files::cut("bz2", compress_6, lambda_closure_11{});  SNK_CHECK(64);
     // L65: cut("lzma", lzma.compress(small), lambda data: lzma.open(io.BytesIO(data)).read())
+    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
+            py::FaultKind::AttributeError,
+            "module '_lzma' has no attribute '$default_compress$_format'"), 65);  SNK_GC();
     bytes compress_7 = ::snk::_lzma::compress(small, ::snk::_lzma::snk_h_default_compressZd_format,
             -1, Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});  SNK_CHECK(65);
     std_compressed_files::cut("lzma", compress_7, lambda_closure_12{});  SNK_CHECK(65);
@@ -691,6 +697,9 @@ void main()
     bytes _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
             SNK_DROP(tmp_1); SNK_CHECK(68);
     bool snk_u = _snk_then_close_read_1 == small;
+    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
+            py::FaultKind::AttributeError,
+            "module '_lzma' has no attribute '$default_compress$_format'"), 68);  SNK_GC();
     bytes compress_10 = ::snk::_lzma::compress(small, ::snk::_lzma::snk_h_default_compressZd_format,
             -1, Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(compress_10); SNK_CHECK(68);

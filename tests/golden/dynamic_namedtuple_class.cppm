@@ -56,6 +56,7 @@ struct F : Object {
 };
 
 inline Any snk_u_Zudyncls_QZd_Zufields{};
+inline bool snk_h_set_Zudyncls_QZd_Zufields{};
 
 // L18: def t(f, *a, **k):
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);

@@ -105,10 +105,10 @@ void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (Any) held45, (Any) held45_2,
-            (Any) held45_3, (Any) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5, (Any) snk_u_1,
-            (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2, (Any) held46_3,
-            (Any) held46_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (Any) m_1, (Any) held45,
+            (Any) held45_2, (Any) held45_3, (Any) held45_4, (Any) snk_u, (Int) tmp_2,
+            (Any) held45_5, (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46,
+            (Any) held46_2, (Any) held46_3, (Any) held46_4);
 
     dynamic_when_run_mixed::mix = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_GC();
@@ -116,13 +116,19 @@ void snk_h_top()
         auto&& held = dynamic_when_run_mixed::mix;  SNK_KEEP(held);
         for (Any m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
             dynamic_when_run_mixed::m = m_item_1;  SNK_POLL(41);
+            dynamic_when_run_mixed::snk_h_set_m = true;
             // L42: m = m * 2
-            Any tmp_1 = py::dyn::mul(dynamic_when_run_mixed::m, py::box(Int(2)));  SNK_CHECK(42);
+            Any m_1 = dynamic_when_run_mixed::m;  SNK_KEEP(m_1);
+            Any tmp_1 = py::dyn::mul(m_1, py::box(Int(2)));  SNK_DROP(m_1); SNK_CHECK(42);
             dynamic_when_run_mixed::m = py::stored_global<Any>(tmp_1);  SNK_CHECK(42);
-            py::print(dynamic_when_run_mixed::m);  SNK_CHECK(43);
+            dynamic_when_run_mixed::snk_h_set_m = true;
+            // L43: print(m)
+            Any m_2 = dynamic_when_run_mixed::m;
+            py::print(m_2);  SNK_CHECK(43);
         }
     }
     dynamic_when_run_mixed::m = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_when_run_mixed::snk_h_set_m = true;
     // L45: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     Any held45 = dynamic_when_run_mixed::p(2, -1);  SNK_KEEP(held45); SNK_CHECK(45);
     Any held45_2 = dynamic_when_run_mixed::p(2, 3);  SNK_KEEP(held45_2); SNK_CHECK(45);

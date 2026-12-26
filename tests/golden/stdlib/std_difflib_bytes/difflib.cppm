@@ -432,6 +432,7 @@ inline bytes snk_h_default_diff_bytesZd_fromfiledate{};
 inline bytes snk_h_default_diff_bytesZd_tofiledate{};
 inline bytes snk_h_default_diff_bytesZd_lineterm{};
 inline Any snk_h_default_ndiffZd_charjunk{};
+inline bool snk_h_set_Zddefault_ndiffZd_charjunk{};
 
 // L590: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

@@ -41,8 +41,11 @@ struct Tens : Object {
 };
 
 inline Any xs{};
+inline bool snk_h_set_xs{};
 inline Any one{};
+inline bool snk_h_set_one{};
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any _dyn_xs_14_0{};
 inline bool snk_h_set_Zudyn_xs_14_0{};
 inline Any _dyn_f_42_0{};

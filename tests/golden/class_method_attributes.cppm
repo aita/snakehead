@@ -90,9 +90,13 @@ inline Any snk_u_Zudyncls_CounterZd_total{};
 inline Any snk_u_Zudyncls_CounterZd_label{};
 inline Any snk_u_Zudyncls_SingleZd_Zuone{};
 inline Any snk_u_Zudyncls_RegistryZd_entries{};
+inline bool snk_h_set_Zudyncls_RegistryZd_entries{};
 inline Any snk_u_Zudyncls_RegistryZd_tag{};
+inline bool snk_h_set_Zudyncls_RegistryZd_tag{};
 inline Any snk_u_Zudyncls_SharesZd_tag{};
+inline bool snk_h_set_Zudyncls_SharesZd_tag{};
 inline Any snk_u_Zudyncls_OwnZd_entries{};
+inline bool snk_h_set_Zudyncls_OwnZd_entries{};
 
 // L55: def main():
 void main();

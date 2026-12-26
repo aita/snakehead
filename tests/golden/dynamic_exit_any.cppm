@@ -73,6 +73,7 @@ struct T : Object {
 inline Any v{};
 inline bool snk_h_set_v{};
 inline list<Any> o = list<Any>::of_object(nullptr);
+inline bool snk_h_set_o{};
 inline Any m{};
 inline bool snk_h_set_m{};
 

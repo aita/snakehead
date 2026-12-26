@@ -50,6 +50,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dynamic_path_open {
 
 inline str d{};
+inline bool snk_h_set_d{};
 
 // L7: def go(p):
 void go(Any p);

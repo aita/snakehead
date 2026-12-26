@@ -410,6 +410,10 @@ void StreamHandler::init_(Any stream)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, stream);
 
+    // L176: super().__init__()
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zddefault_HandlerZd_ZuZuinit_ZuZd_level,
+            py::FaultKind::NameError, "name '$default_Handler$___init__$_level' is not defined"),
+            176);
     Handler::init_(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level);  SNK_CHECK(176);
     this->stream = py::stored<Any>(this, stream);
 }
@@ -1086,8 +1090,14 @@ Logger* getLogger(Optional<str> name)
         Logger* tmp_3 = py::dyn::to_object<Logger>(logging::root, false);  SNK_CHECK(334);
         return tmp_3;
     }
+    // L335: if name in _loggers:
+    //           return _loggers[name]
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 335);
     if (logging::_loggers.contains(*name)) {
         // L336: return _loggers[name]
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                "name '_loggers' is not defined"), 336);
         Any item_1{};
         SNK_REQUIRE(logging::_loggers.item(*name, item_1), 336);  SNK_KEEP(item_1);
         Logger* tmp_4 = py::dyn::to_object<Logger>(item_1, false);
@@ -1095,10 +1105,16 @@ Logger* getLogger(Optional<str> name)
         return tmp_4;
     }
     // L337: logger = Logger(name)
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zddefault_LoggerZd_ZuZuinit_ZuZd_level,
+            py::FaultKind::NameError, "name '$default_Logger$___init__$_level' is not defined"),
+            337);
     Logger* logger_1 = py::init_rooted(py::make<Logger>(), *name,
             logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
             SNK_KEEP(logger_1); SNK_CHECK(337);
     logger = py::box(logger_1);  SNK_KEEP(logger);
+    // L338: _loggers[name] = logger
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 338);
     logging::_loggers.set(*name, logger);
     static_cast<void>(py::dyn::is_exactly<Logger>(logger)
             ? static_cast<void>(py::dyn::as_a<Logger>(logger)->parent =
@@ -1134,8 +1150,12 @@ Logger* getLogger(Optional<str> name)
         //           logger.parent = _loggers[above]
         //           break
         str tmp_9 = py::dyn::to_str(above);  SNK_KEEP(tmp_9); SNK_CHECK(344);
+        SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                "name '_loggers' is not defined"), 344);
         if (logging::_loggers.contains(tmp_9)) {
             // L345: logger.parent = _loggers[above]
+            SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                    "name '_loggers' is not defined"), 345);
             str tmp_10 = py::dyn::to_str(above);  SNK_CHECK(345);
             Any item_2{};
             SNK_REQUIRE(logging::_loggers.item(tmp_10, item_2), 345);  SNK_KEEP(item_2);
@@ -1152,11 +1172,20 @@ Logger* getLogger(Optional<str> name)
     }
             SNK_DROP(above, i, logger_1);
     prefix = py::box(*name + ".");  SNK_KEEP(prefix);
+    // L349: for other in _loggers:
+    //           child = _loggers[other]
+    //           if other.startswith(prefix) and not child.parent.name.startswith(prefix) and
+    //         child.parent.name != name:
+    //               child.parent = logger
+    SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+            "name '_loggers' is not defined"), 349);
     {
         auto&& held = logging::_loggers;  SNK_KEEP(held);
         for (str _dyn_other_349_4 : held) {  SNK_KEEP(_dyn_other_349_4);
             other = py::box(_dyn_other_349_4);  SNK_KEEP(other);
             // L350: child = _loggers[other]
+            SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
+                    "name '_loggers' is not defined"), 350);
             str tmp_11 = py::dyn::to_str(other);  SNK_CHECK(350);
             Any item_3{};
             SNK_REQUIRE(logging::_loggers.item(tmp_11, item_3), 350);
@@ -1621,18 +1650,25 @@ void snk_h_top()
     logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level =
             py::stored_global<Any>(py::box(logging::NOTSET));
 
+    logging::snk_h_set_Zddefault_HandlerZd_ZuZuinit_ZuZd_level = true;
+
     logging::_disable = py::stored_global<Any>(py::box(list<Any>{py::box(Int(0))}));
 
     logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level =
             py::stored_global<Any>(py::box(logging::NOTSET));
+
+    logging::snk_h_set_Zddefault_LoggerZd_ZuZuinit_ZuZd_level = true;
 
     // L327: root = Logger("root", WARNING)
     Logger* logger_1 = py::init_rooted(py::make<Logger>(), "root", py::box(logging::WARNING));
             SNK_KEEP(logger_1); SNK_CHECK(327);
     logging::root = py::stored_global<Any>(py::box(logger_1));  SNK_DROP(logger_1);
     logging::_loggers = py::stored_global<dict<str, Any>>(dict<str, Any>());
+    logging::snk_h_set_Zuloggers = true;
 
     logging::snk_h_default_disableZd_level = py::stored_global<Int>(logging::CRITICAL);
+
+    logging::snk_h_set_Zddefault_disableZd_level = true;
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first

@@ -43,7 +43,9 @@ struct A : Object {
 
 inline Any snk_u_Zudyncls_AZd_n{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
+inline bool snk_h_set_b{};
 
 // L3: def g(n):
 Any g(Any n);

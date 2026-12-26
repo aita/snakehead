@@ -37,9 +37,9 @@ f 132 147 15 swapped
 160 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
 f 151 182 26 main
 185 0 
-195 11 def grown(xs, acc=()):
-198 30 if __name__ == "__main__":
-201 44 print(Steps().by_name(1), Steps().by_place(1))
-f 186 207 1 <module>
-211 0 
-230 26 def main():
+197 11 def grown(xs, acc=()):
+200 30 if __name__ == "__main__":
+203 44 print(Steps().by_name(1), Steps().by_place(1))
+f 186 209 1 <module>
+213 0 
+232 26 def main():

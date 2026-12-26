@@ -376,46 +376,46 @@ file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 311 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-37 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-83 161 kwds = {}
-91 162 for part in keywords:
-102 163 for key in part:
-110 164 if key in kwds:
-115 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-126 166 kwds[key] = part[key]
-132 167 values = list(defaults)
-133 168 have = [c == "1" for c in given]
-146 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-169 170 for i, value in zip(positional, args):
-179 171 values[i] = value
-180 172 have[i] = True
-191 173 if "*" in kinds:
-195 174 values[kinds.index("*")] = tuple(args[len(positional):])
-210 175 elif len(args) > len(positional):
-214 176 least = len([i for i in positional if given[i] == "0"]) + 1
-231 177 most = len(positional) + 1
-235 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-253 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-265 180 rest = {}
-278 181 for key in kwds:
-283 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-314 183 if at:
-318 184 if at[0] in positional[:len(args)]:
-328 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-338 186 values[at[0]] = kwds[key]
-342 187 have[at[0]] = True
-350 188 elif "K" in kinds:
-354 189 rest[key] = kwds[key]
-358 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-372 192 if "K" in kinds:
-376 193 values[kinds.index("K")] = rest
-380 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-389 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-427 196 if missing:
-431 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-463 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-482 199 return values
+28 178 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+37 179 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+83 182 kwds = {}
+91 183 for part in keywords:
+102 184 for key in part:
+110 185 if key in kwds:
+115 186 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+126 187 kwds[key] = part[key]
+132 188 values = list(defaults)
+133 189 have = [c == "1" for c in given]
+146 190 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+169 191 for i, value in zip(positional, args):
+179 192 values[i] = value
+180 193 have[i] = True
+191 194 if "*" in kinds:
+195 195 values[kinds.index("*")] = tuple(args[len(positional):])
+210 196 elif len(args) > len(positional):
+214 197 least = len([i for i in positional if given[i] == "0"]) + 1
+231 198 most = len(positional) + 1
+235 199 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+253 200 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+265 201 rest = {}
+278 202 for key in kwds:
+283 203 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+314 204 if at:
+318 205 if at[0] in positional[:len(args)]:
+328 206 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+338 207 values[at[0]] = kwds[key]
+342 208 have[at[0]] = True
+350 209 elif "K" in kinds:
+354 210 rest[key] = kwds[key]
+358 212 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+372 213 if "K" in kinds:
+376 214 values[kinds.index("K")] = rest
+380 215 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+389 216 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+427 217 if missing:
+431 218 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+463 219 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+482 220 return values
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 31 10 class ObjectDict(DictBase):
 g 138
@@ -2170,51 +2170,51 @@ file dynamic_below_list_dict.cppm dynamic_below_list_dict.py
 191 90 class L6(list): pass
 199 104 class Node7(list):
 218 113 class Inv8(dict):
-272 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 360
-361 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 363
-364 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 384
-385 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 404
-405 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 407
-408 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 410
-411 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 428
-429 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 433
-434 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 460
-461 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 465
-466 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 515
-516 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 518
-519 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 521
-522 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 562
-563 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 566
-567 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 601
-602 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 605
-606 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 608
-609 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 626
-627 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 630
-631 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 633
-634 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-g 636
-637 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+289 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 377
+378 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 380
+381 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 401
+402 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 421
+422 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 424
+425 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 427
+428 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 445
+446 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 450
+451 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 477
+478 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 482
+483 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 532
+533 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 535
+536 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 538
+539 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 579
+580 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 583
+584 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 618
+619 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 622
+623 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 625
+626 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 643
+644 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 647
+648 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 650
+651 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+g 653
+654 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
 file dynamic_below_list_dict.impl.cpp dynamic_below_list_dict.py
 41 4 def push(self, x): self.append(x)
 f 42 46 4 push
@@ -2284,91 +2284,91 @@ f 562 569 116 __iadd__
 f 573 585 117 __contains__
 588 113 class Inv8(dict):
 604 35 def __init__(self, xs=()):
-621 36 for x in xs: self[x] = self.get(x, 0) + 1
-f 605 631 35 __init__
-634 37 def most(self): return max(self, key=self.get)
-f 635 647 37 most
-650 34 class Cnt2(dict):
-658 35 def __init__(self, xs=()):
-659 34 class Cnt2(dict):
-660 35 def __init__(self, xs=()):
-661 34 class Cnt2(dict):
-665 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
-f 666 670 64 _genexpr_64_46
-c 680 715 64 _genexpr_64_46_gen
-c 719 750 64 _genexpr_64_46_gen
-788 51 def show(**k): return sorted(k)
-f 789 797 51 show
-800 52 def star(*a): return a
-f 801 806 52 star
-809 97 def total(xs):
-816 98 if isinstance(xs, list): return sum(total(x) for x in xs)
-l 827 837
-l 838 844
-849 99 return xs
-f 810 850 97 total
-853 3 class Stack0(list):
-963 0 
-982 8 s = Stack0()
-987 9 s.push(1); s.push(2); s.append(3)
-1002 10 print(s, s.top(), s.pop(), len(s), s.empty, s[0:1], type(s[0:1]).__name__, isinstance(s, list), [x for x in s])
-1045 11 print(s == [1, 2], [1, 2] == s, s + [5], [0] + s, s * 2, 2 in s, sorted(s, reverse=True), bool(Stack0()), list(s), *s)
-1092 12 s += [7]; s[0] = 9; del s[1]; print(s, type(s).__name__, s.index(7), max(s), sum(s), ",".join(map(str, s)))
-1119 13 t = Stack0([3, 1, 2]); t.sort(); print(t, t.count(1), repr(t), f"{t}", str(t)); a, b, c = t; print(a, b, c)
-1150 14 for i, x in enumerate(t): print(i, x, end=" ")
-1176 15 print(list(zip(t, "abc")), tuple(t), set(t) == {1, 2, 3}, t[::-1])
-1194 22 c = Config1(a=1, b={"x": 2})
-1204 23 print(c.a, c["b"], c, len(c), "a" in c, isinstance(c, dict), c.get("z", 5), dict(c), {**c}, list(c), c == {"a": 1, "b": {"x": 2}})
-1239 24 c["n"] = 3; c.update(m=4); print(c.n, sorted(c.items(), key=str), c.pop("n"), c.keys(), type(c.copy()).__name__)
-1270 25 try: c.nope
-l 1271 1272
-1273 26 except AttributeError as e: print("no", e)
-l 1273 1274
-1276 33 d = Low2(); d["AbC"] = 1; print(d, d["ABC"], d["Zed"], len(d))
-1289 35 def __init__(self, xs=()):
-1292 38 k = Cnt2("banana"); print(k, k.most(), sum(k.values()))
-1307 44 l = LRU2(2, x=1); l["y"] = 2; l["z"] = 3; print(l, l.n)
-1320 47 import json
-1322 50 print(json.dumps(D3(a=L3([1, 2])), sort_keys=True), json.dumps([L3("ab")]))
-1341 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
-g 1347
-1348 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
-g 1364
-1365 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
-1396 54 try: {D3(): 1}
-l 1397 1403
-1405 55 except TypeError as e: print(e)
-l 1404 1407
-1408 56 try: L3()[0]
-l 1409 1415
-1417 57 except IndexError as e: print(e)
-l 1416 1419
-1420 58 try: D3()["k"]
-l 1421 1425
-1427 59 except KeyError as e: print(repr(e))
-l 1426 1429
-1431 60 x = L3([1]); y = x; y.append(2); print(x is y, x, L3([1]) < L3([2]), L3([1]) != [1])
-1458 69 m = Matrix4([[1, 2], [3, 4]]); print(m[0, 1], m[1], m * m, m.shape, (m * m).shape)
-1478 72 import copy, pprint
-1481 73 class D5(dict[str, int]): kind = "d"
-1485 79 ed = E5({"a": 1}); ed["b"] = 2; ed.setdefault("c", 3); print(ed, ed.log, ed.kind, vars(ed))
-1504 80 x = copy.deepcopy(D5(ed)); x["q"] = 9; print(ed, x, type(x).__name__)
-1518 82 case {"a": n}: print("a is", n)
-1541 83 print({**ed, "z": 1}, dict(ed, y=2), [*ed], ed.items() == {"a": 1, "b": 2, "c": 3}.items(), str(ed), "%s" % ed, f"{ed!r:>40}")
-1565 84 pprint.pprint(ed)
-1569 85 for k, v in ed.items(): print(k, v, end=";")
-1592 86 print(); del ed["a"]; print(ed, bool(E5()), ed != {}, "b" in ed.keys(), len(ed))
-1609 89 import heapq, bisect
-1612 91 l = L6([5, 3, 8]); heapq.heapify(l); print(l[0]); heapq.heappush(l, 1); print(heapq.heappop(l), sorted(l))
-1627 92 l.sort(); bisect.insort(l, 4); print(l)
-1631 93 match L6([1, 2]):
-1635 94 case [a, b]: print("two", a, b)
-1655 95 a = [0]; a.extend(l); a += L6([1]); a[0:1] = L6([9, 9]); print(len(a), a[:2], [L6([1])] == [[1]], L6([1]) in [[1]])
-1698 96 print("x" if isinstance(l, (list, tuple)) else "y", type(l) is list, issubclass(L6, list), type(l) == L6)
-1726 100 print(total(L6([1, [2, L6([3])], 4])), total([1, [2]]))
-1743 101 n = L6([[1], [2]]); n[0].append(5); print(n, L6(range(3)), L6("ab") + L6("c"), len(L6([1]) * 3), any(L6([0, 1])), min(L6([4, 2])))
-1787 109 n = Node7("a", Node7("b"), Node7("c", 1)); print(n, n == Node7("a", Node7("b"), Node7("c", 1)), n == Node7("a"), len(n), n[1][0])
-1822 110 n.insert(0, "s"); print(n, n.pop(0), [k.tag for k in n]); n.reverse(); print(n)
-1855 118 i = Inv8(a=2, b=3); i += "q"; print(i, i.total(), "magic" in i, "q" in i, "w" in i, i.get("magic"))
-f 854 1920 1 <module>
-1924 3 class Stack0(list):
+626 36 for x in xs: self[x] = self.get(x, 0) + 1
+f 605 636 35 __init__
+639 37 def most(self): return max(self, key=self.get)
+f 640 652 37 most
+655 34 class Cnt2(dict):
+663 35 def __init__(self, xs=()):
+664 34 class Cnt2(dict):
+665 35 def __init__(self, xs=()):
+666 34 class Cnt2(dict):
+670 64 def __init__(self, rows): super().__init__(list(r) for r in rows); self.shape = (len(self), len(self[0]))
+f 671 675 64 _genexpr_64_46
+c 685 720 64 _genexpr_64_46_gen
+c 724 755 64 _genexpr_64_46_gen
+793 51 def show(**k): return sorted(k)
+f 794 802 51 show
+805 52 def star(*a): return a
+f 806 811 52 star
+814 97 def total(xs):
+821 98 if isinstance(xs, list): return sum(total(x) for x in xs)
+l 832 842
+l 843 849
+854 99 return xs
+f 815 855 97 total
+858 3 class Stack0(list):
+1001 0 
+1071 8 s = Stack0()
+1078 9 s.push(1); s.push(2); s.append(3)
+1092 10 print(s, s.top(), s.pop(), len(s), s.empty, s[0:1], type(s[0:1]).__name__, isinstance(s, list), [x for x in s])
+1140 11 print(s == [1, 2], [1, 2] == s, s + [5], [0] + s, s * 2, 2 in s, sorted(s, reverse=True), bool(Stack0()), list(s), *s)
+1194 12 s += [7]; s[0] = 9; del s[1]; print(s, type(s).__name__, s.index(7), max(s), sum(s), ",".join(map(str, s)))
+1229 13 t = Stack0([3, 1, 2]); t.sort(); print(t, t.count(1), repr(t), f"{t}", str(t)); a, b, c = t; print(a, b, c)
+1270 14 for i, x in enumerate(t): print(i, x, end=" ")
+1297 15 print(list(zip(t, "abc")), tuple(t), set(t) == {1, 2, 3}, t[::-1])
+1318 22 c = Config1(a=1, b={"x": 2})
+1329 23 print(c.a, c["b"], c, len(c), "a" in c, isinstance(c, dict), c.get("z", 5), dict(c), {**c}, list(c), c == {"a": 1, "b": {"x": 2}})
+1376 24 c["n"] = 3; c.update(m=4); print(c.n, sorted(c.items(), key=str), c.pop("n"), c.keys(), type(c.copy()).__name__)
+1407 25 try: c.nope
+l 1408 1411
+1412 26 except AttributeError as e: print("no", e)
+l 1412 1413
+1415 33 d = Low2(); d["AbC"] = 1; print(d, d["ABC"], d["Zed"], len(d))
+1432 35 def __init__(self, xs=()):
+1436 38 k = Cnt2("banana"); print(k, k.most(), sum(k.values()))
+1452 44 l = LRU2(2, x=1); l["y"] = 2; l["z"] = 3; print(l, l.n)
+1468 47 import json
+1470 50 print(json.dumps(D3(a=L3([1, 2])), sort_keys=True), json.dumps([L3("ab")]))
+1489 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
+g 1495
+1496 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
+g 1512
+1513 53 print(show(**D3(q=1)), star(*L3([1, 2])), "%(a)s" % D3(a=1), D3(a=1) | {"b": 2}, {"b": 2} | D3(a=1), D3.fromkeys("ab", 0))
+1544 54 try: {D3(): 1}
+l 1545 1551
+1553 55 except TypeError as e: print(e)
+l 1552 1555
+1556 56 try: L3()[0]
+l 1557 1563
+1565 57 except IndexError as e: print(e)
+l 1564 1567
+1568 58 try: D3()["k"]
+l 1569 1573
+1575 59 except KeyError as e: print(repr(e))
+l 1574 1577
+1579 60 x = L3([1]); y = x; y.append(2); print(x is y, x, L3([1]) < L3([2]), L3([1]) != [1])
+1609 69 m = Matrix4([[1, 2], [3, 4]]); print(m[0, 1], m[1], m * m, m.shape, (m * m).shape)
+1633 72 import copy, pprint
+1636 73 class D5(dict[str, int]): kind = "d"
+1641 79 ed = E5({"a": 1}); ed["b"] = 2; ed.setdefault("c", 3); print(ed, ed.log, ed.kind, vars(ed))
+1663 80 x = copy.deepcopy(D5(ed)); x["q"] = 9; print(ed, x, type(x).__name__)
+1682 82 case {"a": n}: print("a is", n)
+1710 83 print({**ed, "z": 1}, dict(ed, y=2), [*ed], ed.items() == {"a": 1, "b": 2, "c": 3}.items(), str(ed), "%s" % ed, f"{ed!r:>40}")
+1739 84 pprint.pprint(ed)
+1744 85 for k, v in ed.items(): print(k, v, end=";")
+1768 86 print(); del ed["a"]; print(ed, bool(E5()), ed != {}, "b" in ed.keys(), len(ed))
+1788 89 import heapq, bisect
+1791 91 l = L6([5, 3, 8]); heapq.heapify(l); print(l[0]); heapq.heappush(l, 1); print(heapq.heappop(l), sorted(l))
+1811 92 l.sort(); bisect.insort(l, 4); print(l)
+1818 93 match L6([1, 2]):
+1822 94 case [a, b]: print("two", a, b)
+1844 95 a = [0]; a.extend(l); a += L6([1]); a[0:1] = L6([9, 9]); print(len(a), a[:2], [L6([1])] == [[1]], L6([1]) in [[1]])
+1891 96 print("x" if isinstance(l, (list, tuple)) else "y", type(l) is list, issubclass(L6, list), type(l) == L6)
+1924 100 print(total(L6([1, [2, L6([3])], 4])), total([1, [2]]))
+1941 101 n = L6([[1], [2]]); n[0].append(5); print(n, L6(range(3)), L6("ab") + L6("c"), len(L6([1]) * 3), any(L6([0, 1])), min(L6([4, 2])))
+1987 109 n = Node7("a", Node7("b"), Node7("c", 1)); print(n, n == Node7("a", Node7("b"), Node7("c", 1)), n == Node7("a"), len(n), n[1][0])
+2027 110 n.insert(0, "s"); print(n, n.pop(0), [k.tag for k in n]); n.reverse(); print(n)
+2060 118 i = Inv8(a=2, b=3); i += "q"; print(i, i.total(), "magic" in i, "q" in i, "w" in i, i.get("magic"))
+f 859 2153 1 <module>
+2157 3 class Stack0(list):

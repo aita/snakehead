@@ -36,6 +36,7 @@ struct Two : Object {
 };
 
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any _dyn_a_9_0{};
 inline bool snk_h_set_Zudyn_a_9_0{};
 

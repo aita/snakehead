@@ -24,10 +24,13 @@ export namespace snk::dynamic_bytes_basics {
 
 inline Any name{};
 inline Any ba{};
+inline bool snk_h_set_ba{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any c{};
 inline bool snk_h_set_c{};
 inline bytes e{};
+inline bool snk_h_set_e{};
 
 // L22: def f(x: bytes) -> int:
 SNK_SMALL Int f(bytes x);

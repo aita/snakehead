@@ -86,7 +86,9 @@ inline bool key_equal(Q* a, Q* b) { return py::py_eq(a, b); }
 inline std::tuple<Any> as_tuple_(const Q* o) { return {o->k}; }
 
 inline Any snk_u_Zudyncls_MZd_Zufields{};
+inline bool snk_h_set_Zudyncls_MZd_Zufields{};
 inline Any snk_u_Zudyncls_QZd_Zufields{};
+inline bool snk_h_set_Zudyncls_QZd_Zufields{};
 
 // L36: def t(f):
 void t(fn<Any()> f);

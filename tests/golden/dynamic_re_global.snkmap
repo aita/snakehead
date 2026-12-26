@@ -3627,10 +3627,10 @@ file dynamic_re_global.impl.cpp dynamic_re_global.py
 39 9 return rx
 f 28 40 5 get
 43 3 import re
-55 0 
-56 4 rx = None
-58 10 print(get().findall("aabca"), get().sub("x", "aabca"))
-67 11 m = get().search("bbaa")
-72 12 print(m.group(), m[0], m is None, bool(m))
-f 44 80 1 <module>
-84 3 import re
+56 0 
+58 4 rx = None
+60 10 print(get().findall("aabca"), get().sub("x", "aabca"))
+69 11 m = get().search("bbaa")
+75 12 print(m.group(), m[0], m is None, bool(m))
+f 44 86 1 <module>
+90 3 import re

@@ -1265,9 +1265,10 @@ let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname
 
 (* The test that a module variable the top may leave unassigned is set (Check.flag_var); none for another, nor in the
    top itself *)
-let assigned_test fx (v : var) =
+let assigned_test ?at fx (v : var) =
   match v with
-  | { vmaybe = true; vglobal = Some md; _ } when !init_of <> Some md ->
+  | { vmaybe = true; vglobal = Some md; _ }
+    when !init_of <> Some md || (match at with Some l -> Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, l) | None -> false) ->
     let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
     let kind, message =
       if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
@@ -1400,7 +1401,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | None_ -> ([], (match e.ty with TOptional _ when String.ends_with ~suffix:"*" (cty e.ty) -> none_pointer | _ -> C.Id "nullptr"), KNone)
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
-  | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
+  | Local v when e.loc.line >= 0 && v.vglobal = None && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
     let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, e.loc) in
     lexpr_k fx sx (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny e.loc
                      [ { e with loc = { e.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = e.loc } ])
@@ -2242,7 +2243,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a module variable the top may leave unassigned, its flag tested; and one another thread may have made
        None since, held in a temporary *)
     let pre, c, k = lexpr_shape_ fx sx e in
-    let set = match assigned_test fx v with Some ok -> [ require_stmt fx sx ok ] | None -> [] in
+    let set = match assigned_test ~at:e.loc fx v with Some ok -> [ require_stmt fx sx ok ] | None -> [] in
     if set <> [] && not (Semantic.Effects.optional_global e) then (set @ pre, c, k)
     else
       let t = fresh_temp fx v.vname in

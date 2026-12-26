@@ -229,14 +229,14 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 file dynamic_object_dict.cppm dynamic_object_dict.py
 28 3 class C:
 42 16 class Bag:
-g 107
-108 16 class Bag:
-g 124
-125 16 class Bag:
-g 128
-129 16 class Bag:
-g 131
-132 16 class Bag:
+g 113
+114 16 class Bag:
+g 130
+131 16 class Bag:
+g 134
+135 16 class Bag:
+g 137
+138 16 class Bag:
 file dynamic_object_dict.impl.cpp dynamic_object_dict.py
 28 4 def __init__(self, a): self.a = a; self.b = "x"
 f 29 34 4 __init__
@@ -253,24 +253,24 @@ f 116 124 5 f
 127 22 def g(**kw): return sorted(kw.items())
 f 128 139 22 g
 142 0 
-176 6 c = C(1)
-178 7 c.z = 5
-180 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
-190 9 for k, v in c.__dict__.items(): print(k, v)
-215 10 d = f(c)[0]
-218 11 d["a"] = "new"; d["w"] = 9
-223 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
-260 13 print(d.setdefault("k", []), c.k)
-265 14 try: d["nope"]
-l 266 267
-268 15 except KeyError as e: print("KeyError", e)
-l 268 269
-271 20 b = Bag(x=1, y="a")
-277 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
-297 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-g 303
-304 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-339 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
-348 25 print(e2)
-f 143 349 1 <module>
-353 0 
+200 6 c = C(1)
+204 7 c.z = 5
+208 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
+219 9 for k, v in c.__dict__.items(): print(k, v)
+246 10 d = f(c)[0]
+252 11 d["a"] = "new"; d["w"] = 9
+260 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
+306 13 print(d.setdefault("k", []), c.k)
+312 14 try: d["nope"]
+l 313 316
+317 15 except KeyError as e: print("KeyError", e)
+l 317 318
+320 20 b = Bag(x=1, y="a")
+327 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
+349 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+g 355
+356 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+397 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
+410 25 print(e2)
+f 143 412 1 <module>
+416 0 

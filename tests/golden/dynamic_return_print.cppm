@@ -58,7 +58,9 @@ struct T : Object {
 };
 
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any _dyn_k_26_0{};
 inline bool snk_h_set_Zudyn_k_26_0{};
 

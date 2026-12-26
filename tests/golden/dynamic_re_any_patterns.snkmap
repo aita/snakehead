@@ -4361,37 +4361,37 @@ l 2552 2553
 3444 649 for _ in range(n):
 3446 650 b.append(a.pop())
 file dynamic_re_any_patterns.cppm dynamic_re_any_patterns.py
-43 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+49 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
 file dynamic_re_any_patterns.impl.cpp dynamic_re_any_patterns.py
 31 5 def rx(p):
 36 6 if p not in cache: cache[p] = re.compile(p)
-44 7 return cache[p]
-f 32 46 5 rx
-49 8 def f(p, s): return re.match(p, s), re.sub(p, "-", s), re.split(p, s), re.findall(p, s)
-f 50 63 8 f
-65 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-f 66 75 13 <lambda>
-78 3 import re
-103 0 
-107 4 cache = {}
-110 9 r = f("a", "banab")
-114 10 print(r[0], r[1:])
-119 11 x = 1
-120 12 x = "a+"
-122 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-g 131
-132 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-137 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
-147 17 q = collections.deque([1])
-152 18 q.append("a")
-154 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
-163 20 dq: collections.deque[int] = q
-167 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-188 22 fs = [R.match, R.search, collections.deque]
-g 195
-196 22 fs = [R.match, R.search, collections.deque]
-g 206
-207 22 fs = [R.match, R.search, collections.deque]
-218 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
-f 79 232 1 <module>
-236 3 import re
+49 7 return cache[p]
+f 32 53 5 rx
+56 8 def f(p, s): return re.match(p, s), re.sub(p, "-", s), re.split(p, s), re.findall(p, s)
+f 57 70 8 f
+72 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+f 73 82 13 <lambda>
+85 3 import re
+113 0 
+125 4 cache = {}
+129 9 r = f("a", "banab")
+134 10 print(r[0], r[1:])
+140 11 x = 1
+142 12 x = "a+"
+145 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+g 155
+156 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+161 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
+171 17 q = collections.deque([1])
+178 18 q.append("a")
+182 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
+193 20 dq: collections.deque[int] = q
+198 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
+219 22 fs = [R.match, R.search, collections.deque]
+g 226
+227 22 fs = [R.match, R.search, collections.deque]
+g 237
+238 22 fs = [R.match, R.search, collections.deque]
+251 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
+f 86 268 1 <module>
+272 3 import re

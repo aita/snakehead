@@ -24,6 +24,7 @@ using py::Any;
 export namespace snk::dynamic_genexp_stop {
 
 inline Any xs{};
+inline bool snk_h_set_xs{};
 
 // L5: def stop(x):
 Any stop(Any x);

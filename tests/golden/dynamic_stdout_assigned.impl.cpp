@@ -128,11 +128,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_getvalue_3{"getvalue"};
     ::snk::io::snk_h_init();
             SNK_ROOTS((::snk::io::TextIOBase*) _now_sys_stdout_1, (::snk::io::StringIO*) stringio_1,
-                    (::snk::io::TextIOBase*) _now_sys_stdout_2, (Any) tmp_1, (str) tmp_2,
-                    (Any) tmp_3, (Any) capture_1, (Any) tmp_4, (Any) capture_2,
+                    (::snk::io::TextIOBase*) _now_sys_stdout_2, (Any) tmp_1,
+                    (::snk::io::TextIOBase*) old_1, (Any) s_1, (str) tmp_2, (Any) tmp_3,
+                    (Any) capture_1, (Any) tmp_4, (Any) capture_2,
                     (::snk::io::StringIO*) stringio_2, (::snk::io::TextIOBase*) _now_sys_stderr_1,
                     (::snk::io::TextIOBase*) _now_sys_stderr_2, (Any) tmp_5,
-                    (::snk::io::TextIOWrapper*) _own_sys_stderr_1, (str) tmp_6,
+                    (::snk::io::TextIOWrapper*) _own_sys_stderr_1, (Any) t_1, (str) tmp_6,
                     (Any) _dyn_with_mgr_37_5, (Any) _dyn_with_got_37_5, (Any) tmp_7, (Any) tmp_9,
                     (Any) tmp_10);
     // L4: old = sys.stdout
@@ -140,6 +141,7 @@ void snk_h_top()
             SNK_KEEP(_now_sys_stdout_1); SNK_CHECK_GC(4);
     dynamic_stdout_assigned::old = py::stored_global<::snk::io::TextIOBase*>(_now_sys_stdout_1);
             SNK_CHECK(4);
+    dynamic_stdout_assigned::snk_h_set_old = true;
     // L5: sys.stdout = io.StringIO()
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
@@ -152,24 +154,33 @@ void snk_h_top()
     Any tmp_1 = py::dyn::callmethod(site_getvalue_1, py::box(_now_sys_stdout_2), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     dynamic_stdout_assigned::s = py::stored_global<Any>(tmp_1);  SNK_CHECK(7);
-    ::snk::io::_set_sys_stdout(dynamic_stdout_assigned::old);  SNK_CHECK(8);
+    dynamic_stdout_assigned::snk_h_set_s = true;
+    // L8: sys.stdout = old
+    ::snk::io::TextIOBase* old_1 = dynamic_stdout_assigned::old;  SNK_KEEP(old_1);
+    ::snk::io::_set_sys_stdout(old_1);  SNK_CHECK(8);
     // L9: print("got", repr(s))
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_stdout_assigned::s}));
+    Any s_1 = dynamic_stdout_assigned::s;  SNK_KEEP(s_1);
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s_1}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     py::print("got", tmp_2);  SNK_CHECK_GC(9);
     // L19: print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
-            fn<void(tuple_of<Any>, Any, Any)>>(::snk::_dyn_builtins::print_,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
-            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}};
-            static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 3}; return &info; }(),
-            [](const fn<void(tuple_of<Any>, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
-            if (py::raised()) return Any(); f(a0_, a1_, a2_); return Any(); });
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Any capture_1 = dynamic_stdout_assigned::capture(tmp_3,
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});
@@ -198,15 +209,17 @@ void snk_h_top()
     Any tmp_5 = py::dyn::callmethod(site_getvalue_2, py::box(_now_sys_stderr_2), {});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
     dynamic_stdout_assigned::t = py::stored_global<Any>(tmp_5);  SNK_CHECK(25);
+    dynamic_stdout_assigned::snk_h_set_t = true;
     ::snk::io::TextIOWrapper* _own_sys_stderr_1 = ::snk::io::_own_sys_stderr();
             SNK_KEEP(_own_sys_stderr_1); SNK_CHECK(25);
     ::snk::io::_set_sys_stderr(_own_sys_stderr_1);  SNK_CHECK(25);
     // L26: print(repr(t)); print("back", file=sys.stderr)
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_stdout_assigned::t}));
+    Any t_1 = dynamic_stdout_assigned::t;  SNK_KEEP(t_1);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {t_1}));
             SNK_KEEP(tmp_6);
             SNK_DROP(_now_sys_stderr_1, _now_sys_stderr_2, _now_sys_stdout_1, _now_sys_stdout_2);
-            SNK_DROP(_own_sys_stderr_1, capture_1, capture_2, stringio_1, stringio_2, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(26);
+            SNK_DROP(_own_sys_stderr_1, capture_1, capture_2, old_1, s_1, stringio_1, stringio_2);
+            SNK_DROP(t_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(26);
     py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(26);
     py::print_stderr("back");  SNK_GC();
     // L27: sys.stdout = sys.stderr; print("to err"); sys.stdout = sys.__stdout__; print("out")
@@ -225,6 +238,7 @@ void snk_h_top()
     SNK_TRY {
         SNK_TRY {
             dynamic_stdout_assigned::t = py::stored_global<Any>(_dyn_with_got_37_5);
+            dynamic_stdout_assigned::snk_h_set_t = true;
             py::print("in");  SNK_GC();
         } SNK_EXCEPT(BaseException, _dyn_with_e_37_5) {
             _dyn_with_left_37_5 = true;
@@ -245,8 +259,8 @@ void snk_h_top()
         }
     } SNK_END_TRY
     // L38: print(t.buf.getvalue(), end="")
-    Any tmp_9 = py::dyn::getattr(site_buf_1, dynamic_stdout_assigned::t);
-            SNK_KEEP(tmp_9); SNK_CHECK(38);
+    Any t_2 = dynamic_stdout_assigned::t;
+    Any tmp_9 = py::dyn::getattr(site_buf_1, t_2);  SNK_KEEP(tmp_9); SNK_CHECK(38);
     Any tmp_10 = py::dyn::is_exactly_plainly<::snk::io::StringIO>(tmp_9)
             ? py::box(py::dyn::as_a<::snk::io::StringIO>(tmp_9)->getvalue())
             : py::dyn::callmethod(site_getvalue_3, tmp_9, {});

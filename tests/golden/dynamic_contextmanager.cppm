@@ -42,11 +42,17 @@ struct R : Object {
 };
 
 inline Any l{};
+inline bool snk_h_set_l{};
 inline Any y{};
+inline bool snk_h_set_y{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any q{};
+inline bool snk_h_set_q{};
 inline Any cd{};
+inline bool snk_h_set_cd{};
 inline Any sup{};
+inline bool snk_h_set_sup{};
 
 }  // namespace snk::dynamic_contextmanager
 

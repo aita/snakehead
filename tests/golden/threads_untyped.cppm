@@ -56,11 +56,15 @@ struct Named : Box {
 
 inline Any snk_u_Zudyncls_BoxZd_kind{};
 inline Any box{};
+inline bool snk_h_set_box{};
 inline ::snk::threading::Lock* lock{};
 inline list<Any> done = list<Any>::of_object(nullptr);
 inline list<Any> shared = list<Any>::of_object(nullptr);
+inline bool snk_h_set_shared{};
 inline Any table{};
+inline bool snk_h_set_table{};
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
+inline bool snk_h_set_ts{};
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 

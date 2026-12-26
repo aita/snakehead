@@ -74,20 +74,25 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_2{"run"};
     static constinit const py::dyn::Site site_run_3{"run"};
     static constinit const py::dyn::Site site_run_4{"run"};
-            SNK_ROOTS((Any) tmp_1, (Any) held30, (Any) held30_2, (Fast*) fast_1, (Any) held30_3,
-                    (Fast*) fast_2, (Any) held30_4);
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(0);
+    dynamic_function_attributes::snk_h_set_Zudyncls_BZd_run = false;
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) held30, (Any) held30_2, (Fast*) fast_1,
+                    (Any) held30_3, (Fast*) fast_2, (Any) held30_4);
     // L14: run = other
-    Any tmp_1 =
+    Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::other>,
             fn<Any(Any)>>(dynamic_function_attributes::other,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"other", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(14);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
+    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(tmp_2);
+            SNK_DROP(tmp_2); SNK_CHECK(14);
+    dynamic_function_attributes::snk_h_set_Zudyncls_BZd_run = true;
 
     // L30: print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
     Any held30 = py::dyn::callmethod(site_run_1, py::box(py::make<A>()), {});

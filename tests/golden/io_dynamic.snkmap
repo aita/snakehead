@@ -2531,13 +2531,13 @@ l 103 107
 110 20 return "opened"
 f 82 111 15 attempt
 114 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
-123 4 import os
-125 23 os.makedirs("build", exist_ok=True)
-127 24 place = "build/io_dynamic.tmp"
-130 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-140 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-152 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
-162 28 os.remove(place)
-165 29 print(os.path.exists(place))
-f 115 169 1 <module>
-173 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+124 4 import os
+126 23 os.makedirs("build", exist_ok=True)
+128 24 place = "build/io_dynamic.tmp"
+132 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
+145 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+157 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+169 28 os.remove(place)
+173 29 print(os.path.exists(place))
+f 115 178 1 <module>
+182 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

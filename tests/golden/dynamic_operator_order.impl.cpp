@@ -113,20 +113,24 @@ void tried(Any what, Any f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a + b
-    Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(a->value, "a");  SNK_CHECK(57);
+    Any tmp_2 = py::dyn::free(b->value, "b");  SNK_CHECK(57);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
+    return tmp_3;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 58, Any);
 
     // L58: a - b
-    Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(a->value, "a");  SNK_CHECK(58);
+    Any tmp_2 = py::dyn::free(b->value, "b");  SNK_CHECK(58);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::sub(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
+    return tmp_3;
 }
 
 // L52: def main():

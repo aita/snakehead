@@ -132,7 +132,9 @@ struct Keep : Object {
 };
 
 inline Any w{};
+inline bool snk_h_set_w{};
 inline Any three{};
+inline bool snk_h_set_three{};
 inline Any r{};
 inline bool snk_h_set_r{};
 

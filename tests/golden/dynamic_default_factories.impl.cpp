@@ -107,19 +107,21 @@ void snk_h_top()
     static constinit const py::dyn::Site site_f_1{"f"};
     static constinit const py::dyn::Site site_f_2{"f"};
     static constinit const py::dyn::Site site_f_3{"f"};
-            SNK_ROOTS((py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (Any) tmp_1, (Any) snk_u,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (std::pair<Any, Any>) values_1, (Any) tmp_8, (Any) snk_u_2,
-                    (Any) tmp_9, (Any) object15_29, (Any) aug_item15_29, (Any) snk_u_3,
-                    (Any) tmp_10, (Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_4,
-                    (Any) b, (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) tmp_11,
+            SNK_ROOTS_GROUPS(((py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) snk_u, (Any) tmp_6,
+                    (Any) d_1, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (Any) tmp_9, (Any) d_2,
+                    (Any) tmp_10, (Any) tmp_11, (std::pair<Any, Any>) values_1, (Any) x_1,
+                    (Any) tmp_12, (Any) snk_u_2, (Any) x_2, (Any) tmp_13, (Any) x_3,
+                    (Any) object15_29, (Any) aug_item15_29, (Any) snk_u_3, (Any) x_4, (Any) tmp_14,
+                    (Any) x_5, (Any) y_1, (Any) x_6, (Any) held16, (Any) y_2, (Any) held16_2,
+                    (Any) b, (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) tmp_15,
                     (Any) held17, (Any) b_1, (Any) _snk_factory_T_c_2, (Any) _snk_factory_T_d_2,
-                    (Any) tmp_12, (Any) held17_2, (list<Any>) comp, (Any) t, (Any) tmp_13,
-                    (Iterator<Any>*) tmp_14, (Iterator<Any>*) generator_1, (Any) held17_3,
-                    (Any) snk_u_4, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) held17_4,
-                    (Any) make_1, (Any) tmp_19, (Any) held22, (Any) make_2, (Any) held22_2,
-                    (Any) make_3, (Any) held22_3, (Any) snk_u_5, (Any) tmp_20, (Any) tmp_21,
-                    (Any) tmp_22, (str) tmp_23);
+                    (Any) tmp_16, (Any) held17_2, (list<Any>) comp, (Any) t, (Any) tmp_17,
+                    (Iterator<Any>*) tmp_18, (Iterator<Any>*) generator_1, (Any) held17_3,
+                    (Any) snk_u_4, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) held17_4,
+                    (Any) make_1, (Any) u_1, (Any) tmp_23, (Any) u_2, (Any) make_2, (Any) held22,
+                    (Any) make_3, (Any) held22_2),
+                    ((Any) snk_u_5, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (str) tmp_27));
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -127,69 +129,80 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    dynamic_default_factories::d = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_default_factories::x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_default_factories::y = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_default_factories::u = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
+    dynamic_default_factories::d = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_default_factories::snk_h_set_d = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
+    dynamic_default_factories::x = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_default_factories::snk_h_set_x = false;
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
+    dynamic_default_factories::y = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    dynamic_default_factories::snk_h_set_y = false;
+    // L0:
+    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
+    dynamic_default_factories::u = py::stored_global<Any>(tmp_4);  SNK_CHECK(0);
+    dynamic_default_factories::snk_h_set_u = false;
     // L13: d = {"a": 1}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    dynamic_default_factories::d = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
+    dynamic_default_factories::d = py::stored_global<Any>(tmp_5);  SNK_CHECK(13);
+    dynamic_default_factories::snk_h_set_d = true;
     // L14: x, y = T(**d), T(**d)
     Any snk_u = py::box(&T::descriptor);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_default_factories::d});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
-    Any snk_u_1 = py::box(&T::descriptor);  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_default_factories::d});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_1, tmp_5, tmp_6});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
+    Any d_1 = dynamic_default_factories::d;  SNK_KEEP(d_1);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d_1});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_4, tmp_7};  SNK_KEEP(values_1);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_6, tmp_7});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(14);
+    Any snk_u_1 = py::box(&T::descriptor);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+    Any d_2 = dynamic_default_factories::d;  SNK_KEEP(d_2);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d_2});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_1, tmp_9, tmp_10});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
+    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_8, tmp_11};  SNK_KEEP(values_1);
     dynamic_default_factories::x = py::stored_global<Any>(values_1.first);
     dynamic_default_factories::y = py::stored_global<Any>(values_1.second);
+    dynamic_default_factories::snk_h_set_x = true;
+    dynamic_default_factories::snk_h_set_y = true;
     // L15: x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
-    Any tmp_8 = py::dyn::is_a<T>(dynamic_default_factories::x)
-            ? py::dyn::as_a<T>(dynamic_default_factories::x)->b
-            : py::dyn::getattr(site_b_1, dynamic_default_factories::x);
-            SNK_KEEP(tmp_8); SNK_CHECK(15);
-    py::dyn::callmethod(site_append_1, tmp_8, {py::box(Int(3))});  SNK_CHECK_GC(15);
+    Any x_1 = dynamic_default_factories::x;  SNK_KEEP(x_1);
+    Any tmp_12 = py::dyn::is_a<T>(x_1) ? py::dyn::as_a<T>(x_1)->b : py::dyn::getattr(site_b_1, x_1);
+            SNK_KEEP(tmp_12); SNK_CHECK(15);
+    py::dyn::callmethod(site_append_1, tmp_12, {py::box(Int(3))});  SNK_CHECK_GC(15);
     Any snk_u_2 = py::box(Int(1));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_9 = py::dyn::is_a<T>(dynamic_default_factories::x)
-            ? py::dyn::as_a<T>(dynamic_default_factories::x)->c
-            : py::dyn::getattr(site_c_1, dynamic_default_factories::x);
-            SNK_KEEP(tmp_9); SNK_CHECK(15);
-    py::dyn::setitem(tmp_9, py::box(str("z")), snk_u_2);  SNK_CHECK_GC(15);
-    Any object15_29 = py::dyn::is_a<T>(dynamic_default_factories::x)
-            ? py::dyn::as_a<T>(dynamic_default_factories::x)->d
-            : py::dyn::getattr(site_d_1, dynamic_default_factories::x);
-            SNK_KEEP(object15_29); SNK_CHECK(15);
+    Any x_2 = dynamic_default_factories::x;  SNK_KEEP(x_2);
+    Any tmp_13 = py::dyn::is_a<T>(x_2) ? py::dyn::as_a<T>(x_2)->c : py::dyn::getattr(site_c_1, x_2);
+            SNK_KEEP(tmp_13); SNK_CHECK(15);
+    py::dyn::setitem(tmp_13, py::box(str("z")), snk_u_2);  SNK_CHECK_GC(15);
+    Any x_3 = dynamic_default_factories::x;  SNK_KEEP(x_3);
+    Any object15_29 = py::dyn::is_a<T>(x_3) ? py::dyn::as_a<T>(x_3)->d
+            : py::dyn::getattr(site_d_1, x_3);  SNK_KEEP(object15_29); SNK_CHECK(15);
     Any aug_item15_29 = py::dyn::getitem(object15_29, py::box(str("q")));
             SNK_KEEP(aug_item15_29); SNK_CHECK_GC(15);
     aug_item15_29 = py::dyn::iadd(aug_item15_29, py::box(Int(1)));
             SNK_KEEP(aug_item15_29); SNK_CHECK_GC(15);
     py::dyn::setitem(object15_29, py::box(str("q")), aug_item15_29);  SNK_CHECK_GC(15);
     Any snk_u_3 = py::box(Int(2));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_10 = py::dyn::is_a<T>(dynamic_default_factories::x)
-            ? py::dyn::as_a<T>(dynamic_default_factories::x)->f
-            : py::dyn::getattr(site_f_1, dynamic_default_factories::x);
-            SNK_KEEP(tmp_10); SNK_CHECK(15);
-    py::dyn::setitem(tmp_10, py::box(Int(1)), snk_u_3);  SNK_CHECK_GC(15);
+    Any x_4 = dynamic_default_factories::x;  SNK_KEEP(x_4);
+    Any tmp_14 = py::dyn::is_a<T>(x_4) ? py::dyn::as_a<T>(x_4)->f : py::dyn::getattr(site_f_1, x_4);
+            SNK_KEEP(tmp_14); SNK_CHECK(15);
+    py::dyn::setitem(tmp_14, py::box(Int(1)), snk_u_3);  SNK_CHECK_GC(15);
     // L16: print(x, y, x.f, y.f)
-    Any held16 = dynamic_default_factories::x;  SNK_KEEP(held16);
-    Any held16_2 = dynamic_default_factories::y;  SNK_KEEP(held16_2);
-    Any held16_3 = py::dyn::is_a<T>(dynamic_default_factories::x)
-            ? py::dyn::as_a<T>(dynamic_default_factories::x)->f
-            : py::dyn::getattr(site_f_2, dynamic_default_factories::x);
-            SNK_KEEP(held16_3); SNK_CHECK(16);
-    Any held16_4 = py::dyn::is_a<T>(dynamic_default_factories::y)
-            ? py::dyn::as_a<T>(dynamic_default_factories::y)->f
-            : py::dyn::getattr(site_f_3, dynamic_default_factories::y);
-            SNK_KEEP(held16_4); SNK_CHECK(16);
-    py::print_in_turn(held16, held16_2, held16_3, held16_4);  SNK_CHECK_GC(16);
+    Any x_5 = dynamic_default_factories::x;  SNK_KEEP(x_5);
+    Any y_1 = dynamic_default_factories::y;  SNK_KEEP(y_1);
+    Any x_6 = dynamic_default_factories::x;  SNK_KEEP(x_6);
+    Any held16 = py::dyn::is_a<T>(x_6) ? py::dyn::as_a<T>(x_6)->f : py::dyn::getattr(site_f_2, x_6);
+            SNK_KEEP(held16); SNK_CHECK(16);
+    Any y_2 = dynamic_default_factories::y;  SNK_KEEP(y_2);
+    Any held16_2 = py::dyn::is_a<T>(y_2) ? py::dyn::as_a<T>(y_2)->f
+            : py::dyn::getattr(site_f_3, y_2);  SNK_KEEP(held16_2); SNK_CHECK(16);
+    py::print_in_turn(x_5, y_1, held16, held16_2);  SNK_CHECK_GC(16);
     // L17: print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c":
     //         0}))
     Any b = py::box(str("B"));  SNK_KEEP(b); SNK_GC();
@@ -197,79 +210,79 @@ void snk_h_top()
             SNK_KEEP(_snk_factory_T_c_1); SNK_CHECK(17);
     Any _snk_factory_T_d_1 = dynamic_default_factories::_snk_factory_T_d();
             SNK_KEEP(_snk_factory_T_d_1); SNK_CHECK(17);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_15); SNK_CHECK_GC(17);
     Any held17 =
             py::box(py::init_rooted(t_obj.make(), 5, b, _snk_factory_T_c_1, _snk_factory_T_d_1, "e",
-            tmp_11));  SNK_KEEP(held17); SNK_GC();
+            tmp_15));  SNK_KEEP(held17); SNK_GC();
     Any b_1 = py::box(list<Any>());  SNK_KEEP(b_1); SNK_GC();
     Any _snk_factory_T_c_2 = dynamic_default_factories::_snk_factory_T_c();
             SNK_KEEP(_snk_factory_T_c_2); SNK_CHECK(17);
     Any _snk_factory_T_d_2 = dynamic_default_factories::_snk_factory_T_d();
             SNK_KEEP(_snk_factory_T_d_2); SNK_CHECK(17);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(17);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_16); SNK_CHECK_GC(17);
     Any held17_2 =
             py::box(py::init_rooted(t_obj_1.make(), 6, b_1, _snk_factory_T_c_2, _snk_factory_T_d_2,
-            "E", tmp_12));  SNK_KEEP(held17_2); SNK_GC();
+            "E", tmp_16));  SNK_KEEP(held17_2); SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     Any t;  SNK_KEEP(t);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&T::descriptor), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(17);
-    Iterator<Any>* tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(17);
-    Iterator<Any>* generator_1 = tmp_14;  SNK_KEEP(generator_1);
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(17);
+    Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_17}));
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(17);
+    Iterator<Any>* generator_1 = tmp_18;  SNK_KEEP(generator_1);
     while (generator_1->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(17);
-        Any tmp_15 = py::dyn::is_a<T>(t) ? py::box(py::dyn::as_a<T>(t)->a)
+        Any tmp_19 = py::dyn::is_a<T>(t) ? py::box(py::dyn::as_a<T>(t)->a)
                 : py::dyn::getattr(site_a_1, t);  SNK_CHECK(17);
-        comp.append(tmp_15);  SNK_CHECK(17);
+        comp.append(tmp_19);  SNK_CHECK(17);
     }
             SNK_KEEP(t); SNK_CHECK(17);
     Any held17_3 = py::box(comp);  SNK_KEEP(held17_3); SNK_GC();
     Any snk_u_4 = py::box(&T::descriptor);  SNK_KEEP(snk_u_4); SNK_GC();
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_16); SNK_CHECK_GC(17);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_20); SNK_CHECK_GC(17);
+    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("c")), py::box(Int(0))});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(17);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_17});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(17);
-    Any held17_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_4, tmp_16, tmp_18});
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(17);
+    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_21});
+            SNK_KEEP(tmp_22); SNK_CHECK_GC(17);
+    Any held17_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_4, tmp_20, tmp_22});
             SNK_KEEP(held17_4); SNK_CHECK_GC(17);
     py::print_in_turn(held17, held17_2, held17_3, held17_4);  SNK_CHECK_GC(17);
     // L22: u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
     Any make_1 = dynamic_default_factories::make(py::box(&U::descriptor),
             dict<str, Any>{{"a", py::box(Int(9))}});  SNK_KEEP(make_1); SNK_CHECK_GC(22);
     dynamic_default_factories::u = py::stored_global<Any>(make_1);  SNK_CHECK(22);
-    Any tmp_19 = py::dyn::is_exactly<U>(dynamic_default_factories::u)
-            ? py::dyn::as_a<U>(dynamic_default_factories::u)->g
-            : py::dyn::getattr(site_g_1, dynamic_default_factories::u);
-            SNK_KEEP(tmp_19); SNK_CHECK(22);
-    py::dyn::callmethod(site_add_1, tmp_19, {py::box(Int(1))});  SNK_CHECK_GC(22);
-    Any held22 = dynamic_default_factories::u;  SNK_KEEP(held22);
+    dynamic_default_factories::snk_h_set_u = true;
+    Any u_1 = dynamic_default_factories::u;  SNK_KEEP(u_1);
+    Any tmp_23 = py::dyn::is_exactly<U>(u_1) ? py::dyn::as_a<U>(u_1)->g
+            : py::dyn::getattr(site_g_1, u_1);  SNK_KEEP(tmp_23); SNK_CHECK(22);
+    py::dyn::callmethod(site_add_1, tmp_23, {py::box(Int(1))});  SNK_CHECK_GC(22);
+    Any u_2 = dynamic_default_factories::u;  SNK_KEEP(u_2);
     Any make_2 = dynamic_default_factories::make(py::box(&U::descriptor),
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(make_2); SNK_CHECK_GC(22);
-    Any held22_2 = py::dyn::is_exactly<U>(make_2) ? py::dyn::as_a<U>(make_2)->g
-            : py::dyn::getattr(site_g_2, make_2);  SNK_KEEP(held22_2); SNK_CHECK(22);
+    Any held22 = py::dyn::is_exactly<U>(make_2) ? py::dyn::as_a<U>(make_2)->g
+            : py::dyn::getattr(site_g_2, make_2);  SNK_KEEP(held22); SNK_CHECK(22);
     Any make_3 = dynamic_default_factories::make(py::box(&T::descriptor),
             dict<str, Any>{{"a", py::box(Int(3))}, {"b", py::box(Int(1))}});
             SNK_KEEP(make_3); SNK_CHECK_GC(22);
-    Any held22_3 = py::dyn::is_a<T>(make_3) ? py::dyn::as_a<T>(make_3)->b
-            : py::dyn::getattr(site_b_2, make_3);  SNK_KEEP(held22_3); SNK_CHECK(22);
-    py::print_in_turn(held22, held22_2, held22_3);  SNK_CHECK_GC(22);
+    Any held22_2 = py::dyn::is_a<T>(make_3) ? py::dyn::as_a<T>(make_3)->b
+            : py::dyn::getattr(site_b_2, make_3);  SNK_KEEP(held22_2); SNK_CHECK(22);
+    py::print_in_turn(u_2, held22, held22_2);  SNK_CHECK_GC(22);
     SNK_TRY {
         // L23: T(**{})
         Any snk_u_5 = py::box(&T::descriptor);  SNK_KEEP(snk_u_5); SNK_GC();
-        Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list*", {});
-                SNK_KEEP(tmp_20); SNK_CHECK_GC(23);
-        Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_21); SNK_CHECK_GC(23);
-        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_21});
-                SNK_KEEP(tmp_22); SNK_CHECK_GC(23);
-        py::dyn::run(py::dyn::Op(37), "/*", {snk_u_5, tmp_20, tmp_22});
-                SNK_DROP(snk_u_5, tmp_20, tmp_21, tmp_22); SNK_CHECK_GC(23);
+        Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list*", {});
+                SNK_KEEP(tmp_24); SNK_CHECK_GC(23);
+        Any tmp_25 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+                SNK_KEEP(tmp_25); SNK_CHECK_GC(23);
+        Any tmp_26 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_25});
+                SNK_KEEP(tmp_26); SNK_CHECK_GC(23);
+        py::dyn::run(py::dyn::Op(37), "/*", {snk_u_5, tmp_24, tmp_26});
+                SNK_DROP(snk_u_5, tmp_24, tmp_25, tmp_26); SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L24: print(e)
-        str tmp_23 = py::exception_own_str(e);  SNK_KEEP(tmp_23); SNK_CHECK_GC(24);
-        py::print(tmp_23);  SNK_DROP(tmp_23); SNK_CHECK_GC(24);
+        str tmp_27 = py::exception_own_str(e);  SNK_KEEP(tmp_27); SNK_CHECK_GC(24);
+        py::print(tmp_27);  SNK_DROP(tmp_27); SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

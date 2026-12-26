@@ -54,7 +54,10 @@ Int K::hash_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, (Any) tmp_1);
-    py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG, {this->x});  SNK_CHECK_GC(20);
+    // L20: LOG.append(self.x)
+    SNK_REQUIRE(py::var_is_set(dynamic_dict_or::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 20);  SNK_GC();
+    py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG, {this->x});  SNK_CHECK(20);
     // L21: return self.x % 4
     Any tmp_1 = py::dyn::mod(this->x, py::box(Int(4)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(21);
@@ -70,18 +73,23 @@ bool K::eq_(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_x_2{"x"};
+            SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1,
+                    (Any) snk_u_2);
     // L24: LOG.append((self.x, other.x))
-    Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
+    SNK_REQUIRE(py::var_is_set(dynamic_dict_or::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 24);  SNK_GC();
+    Any snk_u = dynamic_dict_or::LOG;  SNK_KEEP(snk_u);
+    Any tmp_1 = this->x;  SNK_KEEP(tmp_1);
     Any tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
-            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG,
-            {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(24);
+            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK(24);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, tmp_2});
+            SNK_KEEP(snk_u_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::dyn::callmethod(site_append_1, snk_u, {snk_u_1});  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(24);
     // L25: return self.x == other.x
-    Any snk_u = this->x;  SNK_KEEP(snk_u);
+    Any snk_u_2 = this->x;  SNK_KEEP(snk_u_2);
     Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
             : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(25);
-    bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(25);
+    bool tmp_4 = py::dyn::eq(snk_u_2, tmp_3);  SNK_CHECK(25);
     return tmp_4;
 }
 
@@ -91,9 +99,15 @@ void show(str what, Any value)
     SNK_DEF("show", 31, void);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
+            SNK_ROOTS(what, value, (Any) held32);
     // L32: print(what, value, LOG)
-    Any held32 = dynamic_dict_or::LOG;  SNK_ROOTS(what, value, held32);
+    SNK_REQUIRE(py::var_is_set(dynamic_dict_or::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 32);  SNK_GC();
+    Any held32 = dynamic_dict_or::LOG;  SNK_KEEP(held32);
     py::print_in_turn(what, value, held32);  SNK_DROP(held32, value, what); SNK_CHECK_GC(32);
+    // L33: LOG.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_dict_or::snk_h_set_LOG, py::FaultKind::NameError,
+            "name 'LOG' is not defined"), 33);  SNK_GC();
     py::dyn::callmethod(site_clear_1, dynamic_dict_or::LOG, {});  SNK_CHECK(33);
 }
 
@@ -277,9 +291,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_or::LOG = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_dict_or::LOG = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_dict_or::snk_h_set_LOG = false;
 
     dynamic_dict_or::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+
+    dynamic_dict_or::snk_h_set_LOG = true;
 
     dynamic_dict_or::main();  SNK_CHECK(69);
 }

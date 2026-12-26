@@ -2194,6 +2194,8 @@ void _check(Any reply)
     Int tmp_7 = py::dyn::to_int(code);  SNK_CHECK(434);
     py::store(e, e->sqlite_errorcode, py::stored<Int>(e, tmp_7));
     // L435: e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
+    SNK_REQUIRE(py::var_is_set(py::load_global(sqlite3::snk_h_set_ZuERROR_NAMES),
+            py::FaultKind::NameError, "name '_ERROR_NAMES' is not defined"), 435);
     Int tmp_8 = py::dyn::to_int(code);  SNK_KEEP(tmp_8); SNK_DROP(code); SNK_CHECK(435);
     py::store(e, e->sqlite_errorname,
             py::stored<str>(e, py::load_global(sqlite3::ERROR_NAMES_).get(tmp_8, "unknown")));
@@ -2341,6 +2343,7 @@ void snk_h_top()
     tuple_of<Any> tmp_4 = py::dyn::to_tuple(tmp_3);  SNK_CHECK(326);
     py::store_global(sqlite3::sqlite_version_info, py::stored_global<tuple_of<Any>>(tmp_4));
             SNK_CHECK(326);
+    py::store_global(sqlite3::snk_h_set_sqlite_version_info, true);
 
     py::store_global(sqlite3::ERROR_NAMES_, py::stored_global<dict<Int, str>>([] {
         static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
@@ -2453,11 +2456,17 @@ void snk_h_top()
         return py::of_rows<dict<Int, str>>(snk_rows_);
     }()));
 
+    py::store_global(sqlite3::snk_h_set_ZuERROR_NAMES, true);
+
     py::store_global(sqlite3::snk_h_default_CursorZd_executeZd_parameters,
             py::stored_global<Any>(py::box(std::tuple<>{})));
 
+    py::store_global(sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, true);
+
     py::store_global(sqlite3::snk_h_default_ConnectionZd_executeZd_parameters,
             py::stored_global<Any>(py::box(std::tuple<>{})));
+
+    py::store_global(sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, true);
 }
 
 // The module's initialisation (../../stdlib/sqlite3.py's top): it runs once, at the first import of

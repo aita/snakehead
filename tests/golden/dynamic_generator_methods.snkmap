@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 124 def delegate_(it):
+32 145 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 127 for value in it:
-36 128 given = yield value
-45 129 if given is not None:
-46 130 it.send(given)  # (CPython's AttributeError)
-68 148 given = yield value
-93 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-110 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-122 127 for value in it:
-131 131 return None
-135 132 given = None
-136 133 thrown = None
-137 134 while True:
-138 135 try:
-139 136 if thrown is not None:
-140 137 if not hasattr(it, "throw"):
-152 138 raise thrown
-163 139 value = it.throw(thrown)
-170 140 elif given is None:
-171 141 value = next(it)
-179 143 value = it.send(given)
+34 148 for value in it:
+36 149 given = yield value
+45 150 if given is not None:
+46 151 it.send(given)  # (CPython's AttributeError)
+68 169 given = yield value
+93 146 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+110 147 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+122 148 for value in it:
+131 152 return None
+135 153 given = None
+136 154 thrown = None
+137 155 while True:
+138 156 try:
+139 157 if thrown is not None:
+140 158 if not hasattr(it, "throw"):
+152 159 raise thrown
+163 160 value = it.throw(thrown)
+170 161 elif given is None:
+171 162 value = next(it)
+179 164 value = it.send(given)
 l 139 187
-189 145 return stop.value
+189 166 return stop.value
 l 188 191
-192 135 try:
-196 146 thrown = None
-199 147 try:
-208 150 if hasattr(it, "close"):
-212 151 it.close()
-215 152 raise
-219 147 try:
-223 154 thrown = e
+192 156 try:
+196 167 thrown = None
+199 168 try:
+208 171 if hasattr(it, "close"):
+212 172 it.close()
+215 173 raise
+219 168 try:
+223 175 thrown = e
 file dynamic_generator_methods.cppm dynamic_generator_methods.py
 0 113 main()
 30 5 def loop():

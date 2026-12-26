@@ -162,6 +162,7 @@ struct Y : X {
 
 inline Any snk_u_Zudyncls_DZd_z{};
 inline Any snk_u_Zudyncls_NZd_Zufields{};
+inline bool snk_h_set_Zudyncls_NZd_Zufields{};
 
 // L67: def main():
 void main();

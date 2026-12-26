@@ -43,8 +43,11 @@ struct Tee : Object {
 };
 
 inline ::snk::io::TextIOBase* old{};
+inline bool snk_h_set_old{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any t{};
+inline bool snk_h_set_t{};
 
 // L13: def capture(f, *a):
 Any capture(Any f, tuple_of<Any> _dyn_a);

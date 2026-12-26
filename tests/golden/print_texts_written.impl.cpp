@@ -155,10 +155,14 @@ void snk_h_top()
     print_texts_written::go(py::init(py::make<R>(), 0), py::init(py::make<T>(), 3));  SNK_CHECK(45);
     print_texts_written::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(py::init(py::make<R>(), 4)), py::box(Int(5))});  SNK_GC();
+    print_texts_written::snk_h_set_xs = true;
     // L47: print("m", xs, xs[0], xs[1])
-    Any held47 = py::box(print_texts_written::xs);  SNK_KEEP(held47); SNK_GC();
-    Any held47_2 = print_texts_written::xs.unchecked(0);  SNK_KEEP(held47_2);
-    Any held47_3 = print_texts_written::xs.unchecked(1);  SNK_KEEP(held47_3);
+    list<Any> xs_1 = print_texts_written::xs;
+    Any held47 = py::box(xs_1);  SNK_KEEP(held47); SNK_GC();
+    list<Any> xs_2 = print_texts_written::xs;
+    Any held47_2 = xs_2.unchecked(0);  SNK_KEEP(held47_2);
+    list<Any> xs_3 = print_texts_written::xs;
+    Any held47_3 = xs_3.unchecked(1);  SNK_KEEP(held47_3);
     py::print_in_turn("m", held47, held47_2, held47_3);
             SNK_DROP(held47, held47_2, held47_3); SNK_CHECK_GC(47);
 }

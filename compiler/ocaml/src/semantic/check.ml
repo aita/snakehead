@@ -16064,6 +16064,15 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
      that statement on, on some paths *)
   let called_sets = ref [] in
   let definite (v : var) = Defassign.S.mem v.vid (Defassign.assigned !paths) in
+  let dynamic = Hashtbl.mem Types.dynamic_mods mod_name in
+  (* dynamic code: whether the statement may call what is not known here, any function of the module: an operation on an Any *)
+  let unknown = ref false in
+  let rec plain (t : ty) = match t with
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TEnum _ | TLiteral _ -> true
+    | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TMaybe t -> plain t
+    | TDict (k, v) -> plain k && plain v
+    | TTuple ts | TUnion ts -> List.for_all plain ts
+    | _ -> false in
   let inited = Hashtbl.create 8 in
   let init_name = Names.hidden "init" in
   let is_init (f : func) = f.name = init_name && f.extern = None in
@@ -16170,8 +16179,16 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
         (match x.e with
+         | Call (Builtin { bk = Dyn op; _ }, _, _) when dynamic && not (List.mem op [ "builtin:unbound"; "builtin:bound"; "builtin:free"; "builtin:defined"; "builtin:type"; "builtin:typeis" ]) -> unknown := true
+         | CallValue ({ ty = TAny; _ }, _, _) when dynamic -> unknown := true
+         (* (what shows, compares or hashes a value calls its class's functions) *)
+         | (Call (Builtin { bk = Dyn _; _ }, _, _)) -> ()
+         | (Call (Builtin _, _, _) | Compare _ | Chain _ | Format _ | Index _ | Truth _ | Arith _) when dynamic && List.exists (fun (y : expr) -> not (plain y.ty)) (children x) -> unknown := true
+         | _ -> ());
+        (match x.e with
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
+         | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && dynamic -> v.vmaybe <- true
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)
@@ -16276,6 +16293,8 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
        | Some (msg, _), _ | None, Some (msg, _) -> error s.sloc "%s" msg
        | None, None -> ());
       (* what the statement assigns, in any of its blocks, and what the code it calls does *)
+      if !unknown then List.iter (fun (v : var) -> if not (definite v) then v.vmaybe <- true) vars;
+      unknown := false;
       let set (v : var) = if mine v then assigned := v :: !assigned in
       List.iter set !called_sets;
       called_sets := [];
@@ -16287,8 +16306,11 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
           | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter set h.hvar) hs
           | _ -> ()) s;
       Defassign.quiet := true;
-      paths := Fun.protect ~finally:(fun () -> Defassign.quiet := false) (fun () -> Defassign.block !paths [ s ])) stmts;
-  List.iter (fun (v : var) -> if not (definite v) then v.vmaybe <- true) vars
+      Defassign.dynamic_fn := dynamic;
+      Defassign.init_of := Some mod_name;
+      paths := Fun.protect ~finally:(fun () -> Defassign.quiet := false; Defassign.dynamic_fn := false; Defassign.init_of := None)
+          (fun () -> Defassign.block !paths [ s ])) stmts;
+  List.iter (fun (v : var) -> if not (definite v) || Hashtbl.mem Defassign.loose_globals v.vid then v.vmaybe <- true) vars
 
 (* The flag of a module variable the top may leave unassigned (var.vmaybe): a bool module
    variable, false until the top assigns the variable, which a function's read tests
@@ -16312,7 +16334,11 @@ let flag_var (v : var) =
    compound statement assigning it has run, PR 4c, has one too: Front.cycle_guards). *)
 let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
   let set_flags = set_flags ~want in
+  (* (an expression's: `(x := 1)`, a comprehension's) *)
+  let sets (x : expr) = List.exists (exists_stmt (fun s -> match s.s with Assign (v, _) -> want v | _ -> false)) (List.concat (comp_blocks x)) in
+  let rec expr x = if sets x then Guards.map_children expr set_flags x else x in
   List.concat_map (fun (s : stmt) ->
+      let s = if List.exists sets (stmt_exprs s) then Guards.map_stmt expr Fun.id s else s in
       let set vs = List.filter_map (fun (v : var) ->
           if want v then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
       (* the end of an except clause, however it is left, unbinds the variable of its `as` name *)
@@ -16332,7 +16358,8 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
           { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ unset h (set_flags h.hbody) }) hs,
                             set_flags o, set_flags f) }
         | _ -> s in
-      s' :: (match s.s with Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
+      s' :: (match s.s with Assign (v, x) when Defassign.is_unbound_value x -> if want v then [ mk_stmt (Assign (flag_var v, mk (Bool false) TBool s.sloc)) s.sloc ] else []
+                                 | Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
 
 (* What the top's definitions run where they are, which the initialisation does not: a def's
    decorators and defaults, a class's bases, decorators and body (its fields' defaults, its
@@ -16641,12 +16668,16 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered)
                         @ List.map (fun (f : func) -> f.name) mctx.lifted in
     if flag_functions then begin
+      (* (and its body for each list of types it is called with) *)
+      let func (f : func) =
+        f.body <- set_flags f.body;
+        List.iter (fun (_, (g : func)) -> if g != f then g.body <- set_flags g.body) f.mono in
       List.iter (function
-          | IFunc f when not (match init_fn with Some i -> i == f | None -> false) -> f.body <- set_flags f.body
+          | IFunc f when not (match init_fn with Some i -> i == f | None -> false) -> func f
           | IClass c -> List.iter (fun (mt : meth) -> mt.mbody <- set_flags mt.mbody) c.methods
           | _ -> ()) items;
-      List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) closures;
-      List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) method_closures
+      List.iter (fun (f, _) -> func f) closures;
+      List.iter (fun (f, _) -> func f) method_closures
     end;
     let m = { mod_name; file; source; doc; items; main; host_imports; private_names;
               stmt_locs = pctx.stmt_ids; closures; method_closures; imports } in

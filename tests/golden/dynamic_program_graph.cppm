@@ -68,10 +68,15 @@ struct P : Object {
 inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->x, o->y}; }
 
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any od{};
+inline bool snk_h_set_od{};
 inline Any snk_u_Zudyncls_PZd_Zufields{};
+inline bool snk_h_set_Zudyncls_PZd_Zufields{};
 inline Any p{};
+inline bool snk_h_set_p{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

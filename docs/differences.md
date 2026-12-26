@@ -555,6 +555,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   that reads a name of the method's own class: there it must be a constant, or the call that leaves the
   argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
+- At the REPL's prompt an `except ... as e` leaves `e` its exception, where `e` was bound before; CPython unbinds it.
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.

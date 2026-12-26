@@ -44,6 +44,7 @@ inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 inline Any ACT{};
+inline bool snk_h_set_ACT{};
 
 // L25: lambda:
 struct lambda_closure_0 {

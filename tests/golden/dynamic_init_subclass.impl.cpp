@@ -127,7 +127,7 @@ void Runner::_snk_init_subclass_Runner(dict<str, Any> _dyn_kwargs)
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS(this, _dyn_kwargs, (Any) kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u, (Any) tmp_7);
+                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u, (Any) snk_u_1, (Any) tmp_7);
     Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
     // L6: super().__init_subclass__(**kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -147,10 +147,13 @@ void Runner::_snk_init_subclass_Runner(dict<str, Any> _dyn_kwargs)
     }
             SNK_DROP(_dyn_kwargs, kwargs, tmp_1, tmp_2, tmp_3);
     // L7: registry[cls.__name__] = cls
-    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u);
+    SNK_REQUIRE(py::var_is_set(dynamic_init_subclass::snk_h_set_registry, py::FaultKind::NameError,
+            "name 'registry' is not defined"), 7);  SNK_GC(); SNK_GC();
+    Any snk_u_1 = dynamic_init_subclass::registry;  SNK_KEEP(snk_u_1);
     Any tmp_7 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
-    py::dyn::setitem(dynamic_init_subclass::registry, tmp_7, snk_u);  SNK_CHECK(7);
+    py::dyn::setitem(snk_u_1, tmp_7, snk_u);  SNK_CHECK(7);
 }
 
 // L8: def run(self):
@@ -170,7 +173,7 @@ void Tagged::_snk_init_subclass_Tagged(Any tag, dict<str, Any> _dyn_kw)
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS(this, tag, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u, (Any) tmp_7, (Any) snk_u_1);
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
     // L37: super().__init_subclass__(**kw)
@@ -190,10 +193,14 @@ void Tagged::_snk_init_subclass_Tagged(Any tag, dict<str, Any> _dyn_kw)
     }
             SNK_DROP(_dyn_kw, kw, tmp_1, tmp_2, tmp_3);
     // L38: Tagged.tags.append((cls.__name__, tag))
+    SNK_REQUIRE(py::var_is_set(dynamic_init_subclass::snk_h_set_Zudyncls_TaggedZd_tags,
+            py::FaultKind::NameError, "name '_dyncls_Tagged$_tags' is not defined"), 38);  SNK_GC();
+    Any snk_u = dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags;  SNK_KEEP(snk_u);
     Any tmp_7 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
-    py::dyn::callmethod(site_append_1, dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags,
-            {py::box(std::pair<Any, Any>{tmp_7, tag})});  SNK_DROP(tag, tmp_7); SNK_CHECK_GC(38);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_7, tag});
+            SNK_KEEP(snk_u_1); SNK_DROP(tag, tmp_7); SNK_GC();
+    py::dyn::callmethod(site_append_1, snk_u, {snk_u_1});  SNK_CHECK(38);
 }
 
 // L28: def make(k, *a):
@@ -204,6 +211,8 @@ SNK_SMALL Any make(Any k, tuple_of<Any> _dyn_a)
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L28: return Shape.kinds[k](*a)
+    SNK_REQUIRE(py::var_is_set(dynamic_init_subclass::snk_h_set_Zudyncls_ShapeZd_kinds,
+            py::FaultKind::NameError, "name '_dyncls_Shape$_kinds' is not defined"), 28);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds, k);
             SNK_KEEP(tmp_1); SNK_CHECK(28);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
@@ -221,51 +230,80 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_1{"run"};
     static constinit const py::dyn::Site site_area_1{"area"};
     static constinit const py::dyn::Site site_area_2{"area"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) n, (Any) tmp_3,
-                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) tmp_6, (Any) tmp_8,
-                    (Any) make_1, (Any) held29, (Any) make_2, (Any) held29_2, (Any) held29_3);
-    dynamic_init_subclass::registry = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_init_subclass::snk_u_Zudyncls_CiZd_kind = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_registry = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_2);
+            SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_Zudyncls_ShapeZd_kinds = false;
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_Zudyncls_SqZd_kind = false;
+    // L0:
+    Any tmp_4 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::snk_u_Zudyncls_CiZd_kind = py::stored_global<Any>(tmp_4);  SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_Zudyncls_CiZd_kind = false;
+    // L0:
+    Any tmp_5 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags = py::stored_global<Any>(tmp_5);
+            SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_Zudyncls_TaggedZd_tags = false;
+    // L0:
+    Any tmp_6 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(tmp_6);  SNK_CHECK(0);
+    dynamic_init_subclass::snk_h_set_Zudyncls_T1Zd_x = false;
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, (Any) tmp_7, (Any) registry_1,
+                    (Any) tmp_8, (list<Any>) comp, (Any) n, (Any) registry_2, (Any) tmp_9,
+                    (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_1, (Any) tmp_12,
+                    (Any) tmp_14, (Any) make_1, (Any) held29, (Any) make_2, (Any) held29_2,
+                    (Any) _dyncls_Shape_kinds_1, (Any) held29_3);
     // L3: registry = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
-    dynamic_init_subclass::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(3);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(3);
+    dynamic_init_subclass::registry = py::stored_global<Any>(tmp_7);  SNK_CHECK(3);
+    dynamic_init_subclass::snk_h_set_registry = true;
     py::class_object<RA>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(9);
     py::class_object<RB>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(10);
     py::class_object<RC>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(12);
     // L13: print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_init_subclass::registry});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    py::print(tmp_2);  SNK_CHECK_GC(13);
+    Any registry_1 = dynamic_init_subclass::registry;  SNK_KEEP(registry_1);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {registry_1});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(13);
+    py::print(tmp_8);  SNK_CHECK_GC(13);
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_init_subclass::registry});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    Any registry_2 = dynamic_init_subclass::registry;  SNK_KEEP(registry_2);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {registry_2});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
+    Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_9}));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(13);
+    Iterator<Any>* generator_1 = tmp_10;  SNK_KEEP(generator_1);
     while (generator_1->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(13);
-        Any tmp_5 = py::dyn::getitem(dynamic_init_subclass::registry, n);  SNK_CHECK(13);
-        Any tmp_6 = py::dyn::call(tmp_5, {});  SNK_KEEP(tmp_6); SNK_CHECK(13);
-        Any tmp_7 = py::dyn::is_a_plainly<Runner>(tmp_6)
-                ? py::box(py::dyn::as_a<Runner>(tmp_6)->run())
-                : py::dyn::callmethod(site_run_1, tmp_6, {});  SNK_DROP(tmp_6); SNK_CHECK(13);
-        comp.append(tmp_7);  SNK_CHECK(13);
+        Any registry_3 = dynamic_init_subclass::registry;
+        Any tmp_11 = py::dyn::getitem(registry_3, n);  SNK_CHECK(13);
+        Any tmp_12 = py::dyn::call(tmp_11, {});  SNK_KEEP(tmp_12); SNK_CHECK(13);
+        Any tmp_13 = py::dyn::is_a_plainly<Runner>(tmp_12)
+                ? py::box(py::dyn::as_a<Runner>(tmp_12)->run())
+                : py::dyn::callmethod(site_run_1, tmp_12, {});  SNK_DROP(tmp_12); SNK_CHECK(13);
+        comp.append(tmp_13);  SNK_CHECK(13);
     }
             SNK_KEEP(n); SNK_CHECK(13);
     py::print(py::box(comp));  SNK_CHECK_GC(13);
     // L17: kinds = {}
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(17);
-    dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_8);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(17);
+    dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_14);
             SNK_CHECK(17);
+    dynamic_init_subclass::snk_h_set_Zudyncls_ShapeZd_kinds = true;
     dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(py::box(str("sq")));
             SNK_GC();
+    dynamic_init_subclass::snk_h_set_Zudyncls_SqZd_kind = true;
     py::class_object<Sq>()->_snk_init_subclass_Shape();  SNK_CHECK_GC(20);
     dynamic_init_subclass::snk_u_Zudyncls_CiZd_kind = py::stored_global<Any>(py::box(str("ci")));
             SNK_GC();
+    dynamic_init_subclass::snk_h_set_Zudyncls_CiZd_kind = true;
     py::class_object<Ci>()->_snk_init_subclass_Shape();  SNK_CHECK_GC(24);
     // L29: print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
     Any make_1 = dynamic_init_subclass::make(py::box(str("sq")), tuple_of<Any>{py::box(Int(3))});
@@ -278,16 +316,21 @@ void snk_h_top()
     Any held29_2 = py::dyn::is_exactly_plainly<Sq>(make_2) ? py::dyn::as_a<Sq>(make_2)->area()
             : py::dyn::is_exactly_plainly<Ci>(make_2) ? py::dyn::as_a<Ci>(make_2)->area()
             : py::dyn::callmethod(site_area_2, make_2, {});  SNK_KEEP(held29_2); SNK_CHECK(29);
-    Any held29_3 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds});
-            SNK_KEEP(held29_3); SNK_DROP(generator_1, make_1, make_2, comp, n, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_8); SNK_CHECK_GC(29);
+    Any _dyncls_Shape_kinds_1 = dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds;
+            SNK_KEEP(_dyncls_Shape_kinds_1);
+    Any held29_3 = py::dyn::run(py::dyn::Op(49), "sorted", {_dyncls_Shape_kinds_1});
+            SNK_KEEP(held29_3);
+            SNK_DROP(_dyncls_Shape_kinds_1, generator_1, make_1, make_2, registry_1, registry_2);
+            SNK_DROP(comp, n, tmp_1, tmp_10, tmp_14, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2, held29_3);
             SNK_DROP(held29_2, held29_3, held29); SNK_CHECK_GC(29);
     dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags =
             py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_init_subclass::snk_h_set_Zudyncls_TaggedZd_tags = true;
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
+    dynamic_init_subclass::snk_h_set_Zudyncls_T1Zd_x = true;
 
     py::class_object<T1>()->_snk_init_subclass_Tagged(py::box(str("one")), dict<str, Any>());
             SNK_CHECK_GC(41);
@@ -297,7 +340,9 @@ void snk_h_top()
     py::class_object<T3>()->_snk_init_subclass_T2(dict<str, Any>{{"tag", py::box(str("three"))}});
             SNK_CHECK_GC(51);
 
-    py::print(dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags);  SNK_CHECK_GC(55);
+    // L55: print(Tagged.tags)
+    Any _dyncls_Tagged_tags_1 = dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags;
+    py::print(_dyncls_Tagged_tags_1);  SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (dynamic_init_subclass.py's top): it runs once, at the first import

@@ -29,8 +29,11 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::str;
 export namespace snk::dynamic_csv_writer {
 
 inline ::snk::io::StringIO* b{};
+inline bool snk_h_set_b{};
 inline Any w{};
+inline bool snk_h_set_w{};
 inline ::snk::_dyn_csv::DictReader* r{};
+inline bool snk_h_set_r{};
 
 }  // namespace snk::dynamic_csv_writer
 

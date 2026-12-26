@@ -787,9 +787,13 @@ bool _genexpr_435_20_gen::body_1(Any& out)
         while (generator_1->next(k)) {
             // L435: (self.formatmonthname(theyear, k, colwidth, False)
             //        for k in months)
-            snk_u = _gen_read_colwidth();
+            result_1 = _gen_read_colwidth();
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
             tmp_2 = py::dyn::callmethod(site_formatmonthname_1, _gen_self,
-                    {theyear, k, snk_u, py::box(false)});
+                    {theyear, k, result_1, py::box(false)});
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -873,7 +877,12 @@ bool _genexpr_439_22_gen::body_1(Any& out)
     case 0:
         while (generator_1->next(k)) {
             // L439: (header for k in months)
-            out = _gen_read_header();
+            result_1 = _gen_read_header();
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            out = result_1;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -1777,7 +1786,12 @@ Iterator<Any>* _genexpr_435_20_closure_0::operator()(Any _gen_iter, fn<Any()> _g
 //         row) for j in range(height):
 Any lambda_closure_1::operator()()
 {
-    return colwidth->value;
+    SNK_LIB_FRAME(Any);
+
+    // L435: (self.formatmonthname(theyear, k, colwidth, False)
+    //        for k in months)
+    Any tmp_1 = py::dyn::free(colwidth->value, "colwidth");  SNK_CHECK(435);
+    return tmp_1;
 }
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
@@ -1791,7 +1805,11 @@ Iterator<Any>* _genexpr_439_22_closure_2::operator()(Any _gen_iter, fn<Any()> _g
 //         max(len(cal) for cal in row) for j in range(height):
 Any lambda_closure_3::operator()()
 {
-    return header->value;
+    SNK_LIB_FRAME(Any);
+
+    // L439: (header for k in months)
+    Any tmp_1 = py::dyn::free(header->value, "header");  SNK_CHECK(439);
+    return tmp_1;
 }
 
 // L487: def formatday(self, day: int, weekday: int) -> str:
@@ -2029,7 +2047,7 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
     Any m = py::dyn::unbound();  SNK_CHECK(551);
             SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) snk_u,
                     (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_2, (Any) tmp_5, (Any) _dyn_i_562_8, (Any) tmp_6,
+                    (Any) snk_u_2, (Any) tmp_5, (Any) _dyn_i_562_8, (Any) snk_u_3, (Any) tmp_6,
                     (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_1, (Any) tmp_8, (Any) tmp_9,
                     (Any) _dyn_m_566_12, (Iterator<Any>*) generator_2, (str) formatmonth_1);
     v = py::box(list<Any>());  SNK_KEEP(v);
@@ -2067,8 +2085,13 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
     //               a(self.formatmonth(theyear, m, withyear=False))
     //               a('</td>')
     //           a('</tr>')
+    SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_JANUARY, py::FaultKind::NameError,
+            "name 'JANUARY' is not defined"), 562);
+    Any snk_u_3 = py::box(calendar::JANUARY);  SNK_KEEP(snk_u_3);
+    SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_JANUARY, py::FaultKind::NameError,
+            "name 'JANUARY' is not defined"), 562);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "range",
-            {py::box(calendar::JANUARY), py::box(calendar::JANUARY + 12), py::box(width)});
+            {snk_u_3, py::box(calendar::JANUARY + 12), py::box(width)});
             SNK_KEEP(tmp_6); SNK_CHECK(562);
     Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
             SNK_KEEP(tmp_7); SNK_CHECK(562);
@@ -2103,8 +2126,8 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
         py::dyn::call(a, {py::box(str("</tr>"))});  SNK_CHECK(570);
     }
             SNK_DROP(_dyn_i_562_8, generator_1, i, m, months, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(width);
-            SNK_CHECK(562);
+            SNK_DROP(snk_u_3, theyear, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, width); SNK_CHECK(562);
     py::dyn::call(a, {py::box(str("</table>"))});  SNK_DROP(a); SNK_CHECK(571);
     // L572: return ''.join(v)
     str tmp_12 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
@@ -2357,6 +2380,8 @@ std::pair<Int, Int> monthrange(Int year, Int month)
     day1 = py::box(weekday_1);  SNK_KEEP(day1);
     // L179: ndays = mdays[month] + (month == FEBRUARY and isleap(year))
     Any tmp_1 = py::dyn::getitem(calendar::mdays, py::box(month));  SNK_KEEP(tmp_1); SNK_CHECK(179);
+    SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_FEBRUARY, py::FaultKind::NameError,
+            "name 'FEBRUARY' is not defined"), 179);
     ndays = py::dyn::add(tmp_1, py::box(month == calendar::FEBRUARY && calendar::isleap(year)));
             SNK_KEEP(ndays); SNK_CHECK(179);
     // L180: return day1, ndays
@@ -2376,6 +2401,8 @@ Any _monthlen(Any year, Any month)
 
     // L184: return mdays[month] + (month == FEBRUARY and isleap(year))
     Any tmp_1 = py::dyn::getitem(calendar::mdays, month);  SNK_KEEP(tmp_1); SNK_CHECK(184);
+    SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_FEBRUARY, py::FaultKind::NameError,
+            "name 'FEBRUARY' is not defined"), 184);
     bool tmp_2 = py::dyn::eq(month, py::box(calendar::FEBRUARY));  SNK_DROP(month); SNK_CHECK(184);
     bool and_1 = tmp_2;
     if (and_1) {
@@ -2456,7 +2483,18 @@ void setfirstweekday(Int firstweekday)
 
     static constinit const py::dyn::Site site_setfirstweekday_1{"setfirstweekday"};
             SNK_ROOTS_IN(py::ctx(), firstweekday);
-    if (!(calendar::MONDAY <= firstweekday && firstweekday <= calendar::SUNDAY)) {
+    // L607: if not MONDAY <= firstweekday <= SUNDAY:
+    //           raise IllegalWeekdayError(firstweekday)
+    SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_MONDAY, py::FaultKind::NameError,
+            "name 'MONDAY' is not defined"), 607);
+    bool chain_1 = false;
+    chain_1 = calendar::MONDAY <= firstweekday;
+    if (chain_1) {
+        SNK_REQUIRE(py::var_is_set(calendar::snk_h_set_SUNDAY, py::FaultKind::NameError,
+                "name 'SUNDAY' is not defined"), 607);
+        chain_1 = firstweekday <= calendar::SUNDAY;
+    }
+    if (!chain_1) {
         // L608: raise IllegalWeekdayError(firstweekday)
         SNK_RAISE(py::init_rooted(py::make<IllegalWeekdayError>(), firstweekday), 608);
     }
@@ -2705,25 +2743,46 @@ void snk_h_top()
     calendar::error = py::stored_global<Any>(py::box(&ValueError::descriptor));
 
     calendar::JANUARY = 1;
+
+    calendar::snk_h_set_JANUARY = true;
     calendar::FEBRUARY = 2;
+    calendar::snk_h_set_FEBRUARY = true;
     calendar::MARCH = 3;
+    calendar::snk_h_set_MARCH = true;
     calendar::APRIL = 4;
+    calendar::snk_h_set_APRIL = true;
     calendar::MAY = 5;
+    calendar::snk_h_set_MAY = true;
     calendar::JUNE = 6;
+    calendar::snk_h_set_JUNE = true;
     calendar::JULY = 7;
+    calendar::snk_h_set_JULY = true;
     calendar::AUGUST = 8;
+    calendar::snk_h_set_AUGUST = true;
     calendar::SEPTEMBER = 9;
+    calendar::snk_h_set_SEPTEMBER = true;
     calendar::OCTOBER = 10;
+    calendar::snk_h_set_OCTOBER = true;
     calendar::NOVEMBER = 11;
+    calendar::snk_h_set_NOVEMBER = true;
     calendar::DECEMBER = 12;
+    calendar::snk_h_set_DECEMBER = true;
 
     calendar::MONDAY = 0;
+
+    calendar::snk_h_set_MONDAY = true;
     calendar::TUESDAY = 1;
+    calendar::snk_h_set_TUESDAY = true;
     calendar::WEDNESDAY = 2;
+    calendar::snk_h_set_WEDNESDAY = true;
     calendar::THURSDAY = 3;
+    calendar::snk_h_set_THURSDAY = true;
     calendar::FRIDAY = 4;
+    calendar::snk_h_set_FRIDAY = true;
     calendar::SATURDAY = 5;
+    calendar::snk_h_set_SATURDAY = true;
     calendar::SUNDAY = 6;
+    calendar::snk_h_set_SUNDAY = true;
 
     calendar::mdays = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(0)), py::box(Int(31)), py::box(Int(28)), py::box(Int(31)),
@@ -2781,13 +2840,23 @@ void snk_h_top()
 
     calendar::snk_h_default_formatZd_colwidth = py::stored_global<Int>(_colwidth);
 
+    calendar::snk_h_set_Zddefault_formatZd_colwidth = true;
+
     calendar::snk_h_default_formatZd_spacing = py::stored_global<Int>(_spacing);
+
+    calendar::snk_h_set_Zddefault_formatZd_spacing = true;
 
     calendar::snk_h_default_formatstringZd_colwidth = py::stored_global<Int>(_colwidth);
 
+    calendar::snk_h_set_Zddefault_formatstringZd_colwidth = true;
+
     calendar::snk_h_default_formatstringZd_spacing = py::stored_global<Int>(_spacing);
 
+    calendar::snk_h_set_Zddefault_formatstringZd_spacing = true;
+
     calendar::EPOCH = 1970;
+
+    calendar::snk_h_set_EPOCH = true;
     calendar::EPOCH_ORD_ = py::stored_global<Any>(py::box(Int(719163)));
 }
 
@@ -3129,7 +3198,7 @@ void _genexpr_435_20_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->theyear);
     py::trace(t, this->k);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->snk_u);
+    py::trace(t, this->result_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
@@ -3150,6 +3219,7 @@ void _genexpr_439_22_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->_gen_read_header);
     py::trace(t, this->k);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->result_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

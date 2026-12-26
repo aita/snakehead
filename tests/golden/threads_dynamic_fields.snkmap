@@ -154,8 +154,8 @@ f 43 240 21 work
 281 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
 f 244 287 52 main
 290 5 import threading
-295 0 
-297 9 count = 0
-300 63 main()
-f 291 301 1 <module>
-305 5 import threading
+296 0 
+299 9 count = 0
+302 63 main()
+f 291 303 1 <module>
+307 5 import threading

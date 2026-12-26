@@ -23,19 +23,22 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::Iterator, py::list, py::str, py::tuple_of;
 
-// L99: def print_(*args, sep=" ", end="\n"):
-void print_(tuple_of<Any> _dyn_args, Any sep, Any end)
+// L99: def print_(*args, sep=" ", end="\n", file=None, flush=False):
+void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
 {
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, (Any) args, (Any) text, (Any) snk_u,
-                    (list<Any>) comp, (Any) a, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (str) tmp_2);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_flush_1{"flush"};
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, (Any) args, (Any) text,
+                    (Any) snk_u, (list<Any>) comp, (Any) a, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (str) tmp_2, (Any) tmp_3);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any text = py::dyn::unbound();  SNK_KEEP(text); SNK_CHECK(100);
-    // L100: text = (" " if sep is None else sep).join([str(a) for a in args])
+    // L100: text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is
+    //         None else end)
     Any snk_u = sep.is_none() ? py::box(str(" ")) : sep;  SNK_KEEP(snk_u);
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
@@ -49,11 +52,33 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end)
     }
             SNK_DROP(generator_1, a, tmp_1); SNK_CHECK(100);
     Any snk_u_1 = py::box(comp);  SNK_DROP(comp);
-    text = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
-            SNK_KEEP(text); SNK_DROP(snk_u); SNK_CHECK(100);
-    // L101: print(text + ("\n" if end is None else end), end="")
-    Any tmp_3 = py::dyn::add(text, end.is_none() ? py::box(str("\n")) : end);  SNK_CHECK(101);
-    py::print_with(" ", "", tmp_3);  SNK_CHECK(101);
+    Any tmp_3 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(100);
+    text = py::dyn::add(tmp_3, end.is_none() ? py::box(str("\n")) : end);
+            SNK_KEEP(text); SNK_DROP(tmp_3); SNK_CHECK(100);
+    if (!file.is_none()) {
+        py::dyn::callmethod(site_write_1, file, {text});  SNK_CHECK(102);
+        // L103: if flush:
+        //           file.flush()
+        bool tmp_4 = py::dyn::truth(flush);  SNK_CHECK(103);
+        if (tmp_4) {
+            py::dyn::callmethod(site_flush_1, file, {});  SNK_CHECK(104);
+        }
+    } else {
+        // L105: elif flush:
+        //           print(text, end="", flush=True)
+        //       else:
+        //           print(text, end="")
+        bool tmp_5 = py::dyn::truth(flush);  SNK_CHECK(105);
+        if (tmp_5) {
+            // L106: print(text, end="", flush=True)
+            py::print_with(" ", "", text);  SNK_CHECK(106);
+            Any part_none = Any();
+            py::flush_printed(false);
+        } else {
+            py::print_with(" ", "", text);  SNK_CHECK(108);
+        }
+    }
 }
 
 }  // namespace snk::_dyn_builtins

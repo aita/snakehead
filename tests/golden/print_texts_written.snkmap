@@ -1422,12 +1422,12 @@ l 4965 4966
 file print_texts_written.cppm print_texts_written.py
 26 7 class R:
 48 18 class T(R):
-g 88
-89 18 class T(R):
-g 92
-93 18 class T(R):
-g 108
-109 18 class T(R):
+g 89
+90 18 class T(R):
+g 93
+94 18 class T(R):
+g 109
+110 18 class T(R):
 file print_texts_written.impl.cpp print_texts_written.py
 g 26
 g 32
@@ -1466,6 +1466,6 @@ f 77 143 24 go
 154 44 go(T(1), R(0))
 155 45 go(R(0), T(3))
 156 46 xs = [R(4), 5]
-159 47 print("m", xs, xs[0], xs[1])
-f 147 164 1 <module>
-168 4 import sys
+160 47 print("m", xs, xs[0], xs[1])
+f 147 168 1 <module>
+172 4 import sys

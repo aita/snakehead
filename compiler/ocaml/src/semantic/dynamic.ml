@@ -1139,6 +1139,49 @@ let note_given (body : A.stmt list) =
     | _ -> stmt None None None s in
   List.iter (stmt None None None) body
 
+(* except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
+   given first and which unbinds e as it ends:
+
+       except X as e: ...   -->   except X as own:
+                                      e = own
+                                      try: ...
+                                      finally: e = <unbound>
+
+   (but not at the prompt's top, where what was typed before was compiled for an e that is bound) *)
+let except_names (body : A.stmt list) =
+  let rec scope ?(top = false) params (body : A.stmt list) =
+    let bound = Hashtbl.create 8 in   (* each name, by the first line that binds it *)
+    List.iter (fun n -> Hashtbl.replace bound n 0) params;
+    let rec binds (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter (target s.sloc.line) ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> target s.sloc.line t
+       | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter (target s.sloc.line) i.optional_vars) items
+       | _ -> ());
+      List.iter (List.iter binds) (Ast_walk.blocks s)
+    and target line t = List.iter (fun n -> if not (Hashtbl.mem bound n) then Hashtbl.replace bound n line) (Ast_walk.target_names t) in
+    List.iter binds body;
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = scope (params_of f.fargs) f.body } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      | A.Try (b, hs, o, f) ->
+        let blocks = List.map stmt in
+        let handler (h : A.handler) = match h.hname with
+          (* (in a function, the checker does the same for a name bound before the clause, and not again in it) *)
+          | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n) ->
+            let own = Printf.sprintf "_snk_except_%d_%d" h.hloc.line h.hloc.col in
+            let at = match h.hbody with s :: _ -> { s.sloc with A.end_line = s.sloc.line; end_col = s.sloc.col } | [] -> h.hloc in
+            { h with hname = Some own; hbody = { A.sloc = at; s = A.Assign ([ A.mk (A.Name n) at ], A.mk (A.Name own) at) }
+                                                :: (if top && !late_names then blocks h.hbody
+                                                    else [ { A.sloc = at; s = A.Try (blocks h.hbody, [], [], [ { A.sloc = at; s = A.Assign ([ A.mk (A.Name n) at ], A.mk (A.Name unbound_name) at) } ]) } ]) }
+          | _ -> { h with hbody = blocks h.hbody } in
+        { s with s = A.Try (blocks b, List.map handler hs, blocks o, blocks f) }
+      | _ -> Ast_walk.map_blocks (List.map stmt) s in
+    List.map stmt body
+  and params_of (a : A.arguments) =
+    List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  scope ~top:true [] body
+
 (* A lambda with *args, **kwargs or parameters by keyword alone: a def before the statement it is in,
 
        bus.on("x", lambda who, **k: who)   -->   def _snk_lambda_3_12(who, **k): return who
@@ -1801,7 +1844,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases body)))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names body))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
@@ -1827,7 +1870,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in
                @ (if tuples then import "typing" "NamedTuple" else []) in
-  { A.body = head @ import @ List.map (declaration loc) declared @ rest }
+  { A.body = head @ import @ List.map ((if !late_names || Stdmods.in_dir p then declaration else local_declaration) loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
    (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)

@@ -277,7 +277,7 @@ l 504 505
 635 97 def _new(cls, *args):
 642 99 return cls(*args)
 file dynamic_string_template.cppm dynamic_string_template.py
-36 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
+37 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
 file dynamic_string_template.impl.cpp dynamic_string_template.py
 32 5 def e(f):
 37 6 try: return f()
@@ -291,9 +291,9 @@ f 53 66 8 <lambda>
 f 69 82 8 <lambda>
 f 86 109 8 s
 112 3 import string, collections
-127 0 
-130 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
-148 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
-190 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
-f 113 214 1 <module>
-218 3 import string, collections
+129 0 
+134 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
+152 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
+197 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
+f 113 221 1 <module>
+225 3 import string, collections

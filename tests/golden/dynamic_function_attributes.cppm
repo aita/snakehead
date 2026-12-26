@@ -63,6 +63,7 @@ struct Fast : Object {
 };
 
 inline Any snk_u_Zudyncls_BZd_run{};
+inline bool snk_h_set_Zudyncls_BZd_run{};
 
 // L4: def other(self):
 SNK_SMALL Any other(Any self);

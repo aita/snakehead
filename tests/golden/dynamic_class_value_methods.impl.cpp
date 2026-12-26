@@ -206,25 +206,35 @@ void snk_h_top()
     static constinit const py::dyn::Site site_check_2{"check"};
     static constinit const py::dyn::Site site_check_3{"check"};
     static constinit const py::dyn::Site site_check_4{"check"};
-            SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (Any) item43_4,
-                    (std::pair<Any, Any>) values_1, (Any) shape_1, (Any) kind_1, (Any) tmp_2,
-                    (Any) held44, (Any) shape_2, (Any) held44_2, (Any) shape_3, (Any) held44_3,
-                    (Any) tmp_3, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) kind_2,
-                    (Any) held46, (list<Any>) comp, (Any) s, (Any) kind_3, (Any) tmp_5, (Any) tmp_6,
-                    (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_2, (str) tmp_8, (Any) tmp_9,
-                    (str) tmp_10, (Any) held46_2, (Any) held54, (Any) held54_2, (list<Any>) comp_2,
-                    (Any) tmp_11, (Any) tmp_12, (py::shadow::ErasedWide) held_2, (Any) f,
-                    (Any) held54_3, (Any) tmp_14, (str) tmp_15);
-    dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_made = py::stored_global<Any>(Any());
-            SNK_GC();
-    // L4: kinds = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
     dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(0);
+    dynamic_class_value_methods::snk_h_set_Zudyncls_ShapeZd_kinds = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_made = py::stored_global<Any>(tmp_2);
+            SNK_CHECK(0);
+    dynamic_class_value_methods::snk_h_set_Zudyncls_ShapeZd_made = false;
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) item43_4,
+                    (std::pair<Any, Any>) values_1, (Any) shape_1, (Any) kind_1, (Any) tmp_4,
+                    (Any) held44, (Any) shape_2, (Any) held44_2, (Any) shape_3, (Any) held44_3,
+                    (Any) _dyncls_Shape_kinds_1, (Any) tmp_5, (Iterator<Any>*) tmp_6,
+                    (Iterator<Any>*) generator_1, (Any) kind_2, (Any) held46, (list<Any>) comp,
+                    (Any) s, (Any) _dyncls_Shape_kinds_2, (Any) kind_3, (Any) tmp_7, (Any) tmp_8,
+                    (Iterator<Any>*) tmp_9, (Iterator<Any>*) generator_2, (str) tmp_10,
+                    (Any) tmp_11, (str) tmp_12, (Any) held46_2, (Any) held54, (Any) held54_2,
+                    (list<Any>) comp_2, (Any) tmp_13, (Any) tmp_14, (py::shadow::ErasedWide) held_2,
+                    (Any) f, (Any) held54_3, (Any) _dyncls_Shape_kinds_3, (Any) tmp_16,
+                    (str) tmp_17);
+    // L4: kinds = {}
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(4);
+    dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_3);
             SNK_CHECK(4);
+    dynamic_class_value_methods::snk_h_set_Zudyncls_ShapeZd_kinds = true;
     dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_made =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+    dynamic_class_value_methods::snk_h_set_Zudyncls_ShapeZd_made = true;
 
     {
         auto&& held =
@@ -249,16 +259,16 @@ void snk_h_top()
             // L44: print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
             Any shape_1 = dynamic_class_value_methods::shape;  SNK_KEEP(shape_1);
             Any kind_1 = dynamic_class_value_methods::kind;  SNK_KEEP(kind_1);
-            Any tmp_2 = py::dyn::callmethod(site_register_1, shape_1, {kind_1});
-                    SNK_KEEP(tmp_2); SNK_CHECK(44);
-            Any held44 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(held44); SNK_CHECK(44);
+            Any tmp_4 = py::dyn::callmethod(site_register_1, shape_1, {kind_1});
+                    SNK_KEEP(tmp_4); SNK_CHECK(44);
+            Any held44 = py::dyn::getattr(site_name_1, tmp_4);  SNK_KEEP(held44); SNK_CHECK(44);
             Any shape_2 = dynamic_class_value_methods::shape;  SNK_KEEP(shape_2);
             Any held44_2 = py::dyn::callmethod(site_check_1, shape_2, {py::box(Int(1))});
                     SNK_KEEP(held44_2); SNK_CHECK(44);
             Any shape_3 = dynamic_class_value_methods::shape;  SNK_KEEP(shape_3);
             Any held44_3 = py::dyn::run(py::dyn::Op(36), "check/size", {shape_3, py::box(Int(-1))});
                     SNK_KEEP(held44_3);
-                    SNK_DROP(kind_1, shape_1, shape_2, shape_3, tmp_2, values_1); SNK_CHECK(44);
+                    SNK_DROP(kind_1, shape_1, shape_2, shape_3, tmp_4, values_1); SNK_CHECK(44);
             py::print_in_turn(held44, held44_2, held44_3);
                     SNK_DROP(held44, held44_2, held44_3); SNK_CHECK(44);
         }
@@ -266,12 +276,13 @@ void snk_h_top()
     // L45: for kind in sorted(Shape.kinds):
     //          print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1,
     //         2, scale=3)])
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
+    Any _dyncls_Shape_kinds_1 = dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds;
+            SNK_KEEP(_dyncls_Shape_kinds_1);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {_dyncls_Shape_kinds_1});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
+    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_5}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(45);
+    Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
     while (generator_1->next(kind)) {  SNK_GC_POLL(45);
         dynamic_class_value_methods::snk_h_set_kind = true;
         // L46: print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1,
@@ -280,29 +291,33 @@ void snk_h_top()
         Any held46 = kind_2;  SNK_KEEP(held46);
         list<Any> comp;  SNK_KEEP(comp);
         Any s;  SNK_KEEP(s);
+        Any _dyncls_Shape_kinds_2 = dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds;
+                SNK_KEEP(_dyncls_Shape_kinds_2);
         Any kind_3 = dynamic_class_value_methods::kind;  SNK_KEEP(kind_3);
-        Any tmp_5 = py::dyn::getitem(dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds,
-                kind_3);  SNK_KEEP(tmp_5); SNK_CHECK(46);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(36), "create/scale",
-                {tmp_5, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-                SNK_KEEP(tmp_6); SNK_CHECK(46);
-        Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
+        Any tmp_7 = py::dyn::getitem(_dyncls_Shape_kinds_2, kind_3);
                 SNK_KEEP(tmp_7); SNK_CHECK(46);
-        Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
+        Any tmp_8 = py::dyn::run(py::dyn::Op(36), "create/scale",
+                {tmp_7, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+                SNK_KEEP(tmp_8); SNK_CHECK(46);
+        Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
+                SNK_KEEP(tmp_9); SNK_CHECK(46);
+        Iterator<Any>* generator_2 = tmp_9;  SNK_KEEP(generator_2);
         while (generator_2->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(46);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
-                    SNK_KEEP(tmp_8); SNK_CHECK(46);
-            Any tmp_9 = py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->area()
-                    : py::dyn::callmethod(site_area_1, s, {});  SNK_KEEP(tmp_9); SNK_CHECK(46);
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                    SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(46);
-            comp.append(py::box(tmp_8 + tmp_10));  SNK_DROP(tmp_10, tmp_8); SNK_CHECK(46);
+            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
+                    SNK_KEEP(tmp_10); SNK_CHECK(46);
+            Any tmp_11 = py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->area()
+                    : py::dyn::callmethod(site_area_1, s, {});  SNK_KEEP(tmp_11); SNK_CHECK(46);
+            str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_11}));
+                    SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(46);
+            comp.append(py::box(tmp_10 + tmp_12));  SNK_DROP(tmp_10, tmp_12); SNK_CHECK(46);
         }
-                SNK_DROP(generator_2, kind_2, kind_3, s, tmp_5, tmp_6, tmp_7); SNK_CHECK(46);
+                SNK_DROP(_dyncls_Shape_kinds_2, generator_2, kind_2, kind_3, s, tmp_7, tmp_8);
+                SNK_DROP(tmp_9); SNK_CHECK(46);
         Any held46_2 = py::box(comp);  SNK_KEEP(held46_2); SNK_DROP(comp);
         py::print_in_turn(held46, held46_2);  SNK_DROP(held46, held46_2); SNK_CHECK(46);
     }
-            SNK_DROP(generator_1, tmp_1, tmp_3, tmp_4); SNK_CHECK(45);
+            SNK_DROP(_dyncls_Shape_kinds_1, generator_1, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6);
+            SNK_CHECK(45);
 
     // L54: print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
     Any held54 = dynamic_class_value_methods::first(py::box(&Square::descriptor));
@@ -313,18 +328,18 @@ void snk_h_top()
 
     list<Any> comp_2;  SNK_KEEP(comp_2);
 
-    Any tmp_11 = py::dyn::getattr(site_check_2, py::box(py::class_object<Shape>()));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(54);
-    Any tmp_12 = py::dyn::getattr(site_check_3, py::box(py::class_object<Cube>()));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(54);
+    Any tmp_13 = py::dyn::getattr(site_check_2, py::box(py::class_object<Shape>()));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(54);
+    Any tmp_14 = py::dyn::getattr(site_check_3, py::box(py::class_object<Cube>()));
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(54);
     {
-        auto&& held_2 = list<Any>{tmp_11, tmp_12};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_13, tmp_14};  SNK_KEEP(held_2);
 
         for (Any f : held_2) {  SNK_KEEP(f); SNK_GC_POLL(54);
 
 
-            Any tmp_13 = py::dyn::call(f, {py::box(Int(3))});  SNK_CHECK(54);
-            comp_2.append(tmp_13);  SNK_CHECK(54);
+            Any tmp_15 = py::dyn::call(f, {py::box(Int(3))});  SNK_CHECK(54);
+            comp_2.append(tmp_15);  SNK_CHECK(54);
         }
     }
 
@@ -334,13 +349,15 @@ void snk_h_top()
             SNK_DROP(held54_2, held54_3, held54); SNK_CHECK_GC(54);
     SNK_TRY {
         // L56: Shape.kinds["cube"].check()
-        Any tmp_14 = py::dyn::getitem(dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds,
-                py::box(str("cube")));  SNK_KEEP(tmp_14); SNK_CHECK_GC(56);
-        py::dyn::callmethod(site_check_4, tmp_14, {});  SNK_CHECK(56);
+        Any _dyncls_Shape_kinds_3 = dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds;
+                SNK_KEEP(_dyncls_Shape_kinds_3);
+        Any tmp_16 = py::dyn::getitem(_dyncls_Shape_kinds_3, py::box(str("cube")));
+                SNK_KEEP(tmp_16); SNK_DROP(_dyncls_Shape_kinds_3); SNK_CHECK_GC(56);
+        py::dyn::callmethod(site_check_4, tmp_16, {});  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(58);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(58);
+        str tmp_17 = py::exception_str(e);  SNK_KEEP(tmp_17); SNK_CHECK_GC(58);
+        py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(58);
     } SNK_END_TRY
 }
 

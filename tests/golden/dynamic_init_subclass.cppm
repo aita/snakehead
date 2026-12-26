@@ -144,11 +144,17 @@ struct T3 : T2 {
 };
 
 inline Any registry{};
+inline bool snk_h_set_registry{};
 inline Any snk_u_Zudyncls_ShapeZd_kinds{};
+inline bool snk_h_set_Zudyncls_ShapeZd_kinds{};
 inline Any snk_u_Zudyncls_SqZd_kind{};
+inline bool snk_h_set_Zudyncls_SqZd_kind{};
 inline Any snk_u_Zudyncls_CiZd_kind{};
+inline bool snk_h_set_Zudyncls_CiZd_kind{};
 inline Any snk_u_Zudyncls_TaggedZd_tags{};
+inline bool snk_h_set_Zudyncls_TaggedZd_tags{};
 inline Any snk_u_Zudyncls_T1Zd_x{};
+inline bool snk_h_set_Zudyncls_T1Zd_x{};
 
 // L28: def make(k, *a):
 SNK_SMALL Any make(Any k, tuple_of<Any> _dyn_a);

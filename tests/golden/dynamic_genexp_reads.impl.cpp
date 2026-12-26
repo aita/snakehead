@@ -3882,7 +3882,7 @@ void snk_h_top()
     // L6: top = (x + n for x in [1, 2])
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
             SNK_ROOTS(_genexpr_6_6, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_6_6,
-                    (Any) tmp_2, (Any) go_1, (Any) made_1, (Any) held143, (Any) made_2,
+                    (Any) top_1, (Any) tmp_2, (Any) go_1, (Any) made_1, (Any) held143, (Any) made_2,
                     (Any) held143_2, (Any) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -3890,10 +3890,11 @@ void snk_h_top()
             SNK_KEEP(result_1); SNK_CHECK_GC(6);
     Any genexpr_6_6 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_6_6); SNK_GC();
     dynamic_genexp_reads::top = py::stored_global<Any>(genexpr_6_6);
+    dynamic_genexp_reads::snk_h_set_top = true;
     dynamic_genexp_reads::n = 100;
     // L8: print(list(top))
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_genexp_reads::top});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+    Any top_1 = dynamic_genexp_reads::top;  SNK_KEEP(top_1);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {top_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     py::print(tmp_2);  SNK_CHECK_GC(8);
 
     dynamic_genexp_reads::after();  SNK_CHECK(130);
@@ -3925,7 +3926,7 @@ void snk_h_top()
             {py::dyn::from_iterator(py::make<dynamic_genexp_reads::generator>(1))});
             SNK_KEEP(tmp_3);
             SNK_DROP(_genexpr_6_6, genexpr_6_6, go_1, made_1, made_2, result_1, held143_2, held143);
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(168);
+            SNK_DROP(tmp_1, tmp_2, top_1); SNK_CHECK_GC(168);
     py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(168);
     dynamic_genexp_reads::handler();  SNK_CHECK(169);
 }

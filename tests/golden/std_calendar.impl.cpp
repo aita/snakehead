@@ -56,6 +56,9 @@ void main()
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(14);
+    // L15: sunday = calendar.TextCalendar(calendar.SUNDAY)
+    SNK_REQUIRE(py::var_is_set(::snk::calendar::snk_h_set_SUNDAY, py::FaultKind::AttributeError,
+            "module 'calendar' has no attribute 'SUNDAY'"), 15);  SNK_GC();
     ::snk::calendar::TextCalendar* sunday =
             py::init(py::make<::snk::calendar::TextCalendar>(), ::snk::calendar::SUNDAY);
             SNK_KEEP(sunday);

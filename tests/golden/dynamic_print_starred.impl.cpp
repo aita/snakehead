@@ -78,36 +78,45 @@ void f(Any p, Any q)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) comp, (Any) part_shown_4_0, (Any) tmp_1, (Iterator<Any>*) tmp_2,
-            (Iterator<Any>*) generator_1, (list<str>) comp_2, (Any) part_shown_5_0, (Any) tmp_4,
-            (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2, (list<str>) comp_3,
-            (Any) part_shown_6_0, (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_3,
-            (list<str>) comp_4, (Any) part_shown_7_0, (Any) tmp_10, (std::pair<Any, Any>) taken7_17,
-            (list<Any>) taken_items7_17, (Any) snk_u, (Any) tmp_11, (Iterator<Any>*) tmp_12,
-            (Iterator<Any>*) generator_4, (list<str>) comp_5, (Any) part_shown_8_0, (Any) tmp_14,
-            (Any) tmp_15, (Any) tmp_16, (Iterator<Any>*) tmp_17, (Iterator<Any>*) generator_5,
-            (::snk::io::StringIO*) stringio_1, (list<str>) comp_6, (Any) part_shown_20_0,
-            (Any) tmp_19, (Iterator<Any>*) tmp_20, (Iterator<Any>*) generator_6, (list<str>) comp_7,
-            (Any) part_shown_20_25, (Any) tmp_22, (Iterator<Any>*) tmp_23,
-            (Iterator<Any>*) generator_7, (str) getvalue_1);
 
-    dynamic_print_starred::xs = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_print_starred::xs = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_print_starred::snk_h_set_xs = false;
+            SNK_ROOTS(tmp_1, (list<str>) comp, (Any) part_shown_4_0, (Any) xs_1, (Any) tmp_2,
+                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (list<str>) comp_2,
+                    (Any) part_shown_5_0, (Any) snk_u, (Any) xs_2, (Any) tmp_5,
+                    (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_2, (list<str>) comp_3,
+                    (Any) part_shown_6_0, (Any) xs_3, (Any) tmp_8, (Iterator<Any>*) tmp_9,
+                    (Iterator<Any>*) generator_3, (list<str>) comp_4, (Any) part_shown_7_0,
+                    (Any) snk_u_1, (Any) xs_4, (Any) tmp_11, (std::pair<Any, Any>) taken7_17,
+                    (list<Any>) taken_items7_17, (Any) snk_u_2, (Any) tmp_12,
+                    (Iterator<Any>*) tmp_13, (Iterator<Any>*) generator_4, (list<str>) comp_5,
+                    (Any) part_shown_8_0, (Any) tmp_15, (Any) xs_5, (Any) tmp_16, (Any) tmp_17,
+                    (Iterator<Any>*) tmp_18, (Iterator<Any>*) generator_5,
+                    (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) b_1,
+                    (list<str>) comp_6, (Any) part_shown_20_0, (Any) snk_u_3, (Any) xs_6,
+                    (Any) tmp_20, (Iterator<Any>*) tmp_21, (Iterator<Any>*) generator_6,
+                    (::snk::io::StringIO*) b_2, (list<str>) comp_7, (Any) part_shown_20_25,
+                    (Any) xs_7, (Any) tmp_23, (Iterator<Any>*) tmp_24, (Iterator<Any>*) generator_7,
+                    (::snk::io::StringIO*) b_3, (str) getvalue_1);
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
+    dynamic_print_starred::snk_h_set_xs = true;
     // L4: print(*xs)
     list<str> comp;  SNK_KEEP(comp);
     Any part_shown_4_0;  SNK_KEEP(part_shown_4_0);
     // L4: print(*xs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_print_starred::xs});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
+    Any xs_1 = dynamic_print_starred::xs;  SNK_KEEP(xs_1);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {xs_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(4);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(part_shown_4_0)) {  SNK_KEEP(part_shown_4_0); SNK_GC_POLL(4);
         // L4: print(*xs)
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_4_0}));
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_4_0}));
                 SNK_CHECK(4);
-        comp.append(tmp_3);
+        comp.append(tmp_4);
     }
             SNK_KEEP(part_shown_4_0); SNK_CHECK(4);
     py::print(str(" ").join(comp));  SNK_CHECK_GC(4);
@@ -115,16 +124,18 @@ void snk_h_top()
     list<str> comp_2;  SNK_KEEP(comp_2);
     Any part_shown_5_0;  SNK_KEEP(part_shown_5_0);
     // L5: print("a", *xs)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
+    Any snk_u = py::box(str("a"));  SNK_KEEP(snk_u); SNK_GC();
+    Any xs_2 = dynamic_print_starred::xs;  SNK_KEEP(xs_2);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u, xs_2});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(5);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
+    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_5}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(5);
+    Iterator<Any>* generator_2 = tmp_6;  SNK_KEEP(generator_2);
     while (generator_2->next(part_shown_5_0)) {  SNK_KEEP(part_shown_5_0); SNK_GC_POLL(5);
         // L5: print("a", *xs)
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_5_0}));
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_5_0}));
                 SNK_CHECK(5);
-        comp_2.append(tmp_6);
+        comp_2.append(tmp_7);
     }
             SNK_KEEP(part_shown_5_0); SNK_CHECK(5);
     py::print(str(" ").join(comp_2));  SNK_CHECK_GC(5);
@@ -132,16 +143,17 @@ void snk_h_top()
     list<str> comp_3;  SNK_KEEP(comp_3);
     Any part_shown_6_0;  SNK_KEEP(part_shown_6_0);
     // L6: print(*xs, "b", sep=",")
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*10",
-            {dynamic_print_starred::xs, py::box(str("b"))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(6);
-    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
+    Any xs_3 = dynamic_print_starred::xs;  SNK_KEEP(xs_3);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*10", {xs_3, py::box(str("b"))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(6);
-    Iterator<Any>* generator_3 = tmp_8;  SNK_KEEP(generator_3);
+    Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(6);
+    Iterator<Any>* generator_3 = tmp_9;  SNK_KEEP(generator_3);
     while (generator_3->next(part_shown_6_0)) {  SNK_KEEP(part_shown_6_0); SNK_GC_POLL(6);
         // L6: print(*xs, "b", sep=",")
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_6_0}));
+        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_6_0}));
                 SNK_CHECK(6);
-        comp_3.append(tmp_9);
+        comp_3.append(tmp_10);
     }
             SNK_KEEP(part_shown_6_0); SNK_CHECK(6);
     py::print(str(",").join(comp_3));  SNK_CHECK_GC(6);
@@ -149,23 +161,25 @@ void snk_h_top()
     list<str> comp_4;  SNK_KEEP(comp_4);
     Any part_shown_7_0;  SNK_KEEP(part_shown_7_0);
     // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_10); SNK_CHECK_GC(7);
+    Any snk_u_1 = py::box(str("a"));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any xs_4 = dynamic_print_starred::xs;  SNK_KEEP(xs_4);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u_1, xs_4});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(7);
     std::pair<Any, Any> taken7_17 = std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))};
             SNK_KEEP(taken7_17); SNK_GC();
     list<Any> taken_items7_17{std::get<0>(taken7_17), std::get<1>(taken7_17)};
             SNK_KEEP(taken_items7_17); SNK_GC();
-    Any snk_u = py::box(taken_items7_17);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*110", {tmp_10, snk_u, py::box(Int(6))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(7);
-    Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_11}));
+    Any snk_u_2 = py::box(taken_items7_17);  SNK_KEEP(snk_u_2); SNK_GC();
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "list*110", {tmp_11, snk_u_2, py::box(Int(6))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
-    Iterator<Any>* generator_4 = tmp_12;  SNK_KEEP(generator_4);
+    Iterator<Any>* tmp_13 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_12}));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(7);
+    Iterator<Any>* generator_4 = tmp_13;  SNK_KEEP(generator_4);
     while (generator_4->next(part_shown_7_0)) {  SNK_KEEP(part_shown_7_0); SNK_GC_POLL(7);
         // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_7_0}));
+        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_7_0}));
                 SNK_CHECK(7);
-        comp_4.append(tmp_13);
+        comp_4.append(tmp_14);
     }
             SNK_KEEP(part_shown_7_0); SNK_CHECK(7);
     py::print_with(" ", "!\n", str("-").join(comp_4));  SNK_CHECK_GC(7);
@@ -173,20 +187,21 @@ void snk_h_top()
     list<str> comp_5;  SNK_KEEP(comp_5);
     Any part_shown_8_0;  SNK_KEEP(part_shown_8_0);
     // L8: print(*map(str, xs), *"xy")
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(8);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "map", {tmp_14, dynamic_print_starred::xs});
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(8);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*11", {tmp_15, py::box(str("xy"))});
+    Any xs_5 = dynamic_print_starred::xs;  SNK_KEEP(xs_5);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "map", {tmp_15, xs_5});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(8);
-    Iterator<Any>* tmp_17 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_16}));
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*11", {tmp_16, py::box(str("xy"))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(8);
-    Iterator<Any>* generator_5 = tmp_17;  SNK_KEEP(generator_5);
+    Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_17}));
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(8);
+    Iterator<Any>* generator_5 = tmp_18;  SNK_KEEP(generator_5);
     while (generator_5->next(part_shown_8_0)) {  SNK_KEEP(part_shown_8_0); SNK_GC_POLL(8);
         // L8: print(*map(str, xs), *"xy")
-        str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_8_0}));
+        str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_8_0}));
                 SNK_CHECK(8);
-        comp_5.append(tmp_18);
+        comp_5.append(tmp_19);
     }
             SNK_KEEP(part_shown_8_0); SNK_CHECK(8);
     py::print(str(" ").join(comp_5));  SNK_CHECK_GC(8);
@@ -203,47 +218,55 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
             Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(19);
     dynamic_print_starred::b = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(19);
+    dynamic_print_starred::snk_h_set_b = true;
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
+    dynamic_print_starred::snk_h_set_xs = true;
     // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
+    ::snk::io::StringIO* b_1 = dynamic_print_starred::b;  SNK_KEEP(b_1);
     list<str> comp_6;  SNK_KEEP(comp_6);
     Any part_shown_20_0;  SNK_KEEP(part_shown_20_0);
     // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_19); SNK_CHECK_GC(20);
-    Iterator<Any>* tmp_20 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_19}));
+    Any snk_u_3 = py::box(str("a"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any xs_6 = dynamic_print_starred::xs;  SNK_KEEP(xs_6);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u_3, xs_6});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(20);
-    Iterator<Any>* generator_6 = tmp_20;  SNK_KEEP(generator_6);
+    Iterator<Any>* tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_20}));
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(20);
+    Iterator<Any>* generator_6 = tmp_21;  SNK_KEEP(generator_6);
     while (generator_6->next(part_shown_20_0)) {  SNK_KEEP(part_shown_20_0); SNK_GC_POLL(20);
         // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-        str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_0}));
+        str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_0}));
                 SNK_CHECK(20);
-        comp_6.append(tmp_21);
+        comp_6.append(tmp_22);
     }
             SNK_KEEP(part_shown_20_0); SNK_CHECK(20);
-    dynamic_print_starred::b->write(py::format(str(" ").join(comp_6), "\n"));  SNK_CHECK_GC(20);
+    b_1->write(py::format(str(" ").join(comp_6), "\n"));  SNK_CHECK_GC(20);
+    ::snk::io::StringIO* b_2 = dynamic_print_starred::b;  SNK_KEEP(b_2);
     list<str> comp_7;  SNK_KEEP(comp_7);
     Any part_shown_20_25;  SNK_KEEP(part_shown_20_25);
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_print_starred::xs});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(20);
-    Iterator<Any>* tmp_23 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_22}));
+    Any xs_7 = dynamic_print_starred::xs;  SNK_KEEP(xs_7);
+    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "list*1", {xs_7});
             SNK_KEEP(tmp_23); SNK_CHECK_GC(20);
-    Iterator<Any>* generator_7 = tmp_23;  SNK_KEEP(generator_7);
+    Iterator<Any>* tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_23}));
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(20);
+    Iterator<Any>* generator_7 = tmp_24;  SNK_KEEP(generator_7);
     while (generator_7->next(part_shown_20_25)) {  SNK_KEEP(part_shown_20_25); SNK_GC_POLL(20);
-        str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_25}));
+        str tmp_25 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_25}));
                 SNK_CHECK(20);
-        comp_7.append(tmp_24);
+        comp_7.append(tmp_25);
     }
-            SNK_DROP(generator_1, generator_2, generator_3, generator_4, generator_5, generator_6);
-            SNK_DROP(generator_7, comp_6, comp, comp_2, comp_3, comp_4, comp_5, part_shown_20_0);
-            SNK_DROP(part_shown_20_25, part_shown_4_0, part_shown_5_0, part_shown_6_0);
-            SNK_DROP(part_shown_7_0, part_shown_8_0, taken7_17, taken_items7_17, snk_u, stringio_1);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_22, tmp_23, tmp_4, tmp_5, tmp_7); SNK_DROP(tmp_8);
-            SNK_CHECK(20);
-    dynamic_print_starred::b->write(py::format(str(":").join(comp_7), "\n"));
-            SNK_DROP(comp_7); SNK_CHECK_GC(20);
-    str getvalue_1 = dynamic_print_starred::b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(20);
+            SNK_DROP(b_1, generator_1, generator_2, generator_3, generator_4, generator_5);
+            SNK_DROP(generator_6, generator_7, comp_6, comp, comp_2, comp_3, comp_4, comp_5);
+            SNK_DROP(part_shown_20_0, part_shown_20_25, part_shown_4_0, part_shown_5_0);
+            SNK_DROP(part_shown_6_0, part_shown_7_0, part_shown_8_0, taken7_17, taken_items7_17);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, stringio_1, tmp_1, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_23, tmp_24, tmp_3, tmp_5, tmp_6, tmp_8, tmp_9, xs_1);
+            SNK_DROP(xs_2, xs_3, xs_4, xs_5, xs_6, xs_7); SNK_CHECK(20);
+    b_2->write(py::format(str(":").join(comp_7), "\n"));  SNK_DROP(b_2, comp_7); SNK_CHECK_GC(20);
+    ::snk::io::StringIO* b_3 = dynamic_print_starred::b;  SNK_KEEP(b_3);
+    str getvalue_1 = b_3->getvalue();  SNK_KEEP(getvalue_1); SNK_DROP(b_3); SNK_CHECK(20);
     py::print(py::repr(getvalue_1));  SNK_DROP(getvalue_1); SNK_CHECK_GC(20);
 }
 

@@ -8,12 +8,12 @@ class Vec: heap dataclass frozen
 class Box: heap dataclass
   field w: float
   dataclass eq repr; init(w: float)
-def _decorated_half(x: float) -> float: may allocate
-def _decorated_pair(x: float, n: int) -> int: may allocate; escapes n
+def _decorated_half(x: float) -> float: may raise NameError; may allocate
+def _decorated_pair(x: float, n: int) -> int: may raise NameError; may allocate; escapes n
 def dicts(n: float) -> None: may raise KeyError, TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
 def sets(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
 def lists(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
 def main() -> None: may raise ValueError, KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface c1ce6efb9c6c4a30bd53214d7ef2939d
+cpp-interface a4f20aef09dead798301337b1ca4e528

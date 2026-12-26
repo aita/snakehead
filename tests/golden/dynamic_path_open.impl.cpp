@@ -227,7 +227,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
             (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) _dyn_as_26_38,
-            (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_1);
+            (str) d_1, (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_1);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -246,13 +246,15 @@ void snk_h_top()
                 SNK_KEEP(_dyn_as_26_38);
 
         dynamic_path_open::d = py::stored_global<str>(_dyn_as_26_38);
+
+        dynamic_path_open::snk_h_set_d = true;
         // L27: go(pathlib.Path(d) / "x.txt")
+        str d_1 = dynamic_path_open::d;  SNK_KEEP(d_1);
         ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
                 str>>{
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-                std::in_place_index<2>, dynamic_path_open::d}});
-                SNK_KEEP(path_1); SNK_CHECK_GC(27);
+                std::in_place_index<2>, d_1}});  SNK_KEEP(path_1); SNK_DROP(d_1); SNK_CHECK_GC(27);
         Any snk_u = py::box(path_1);  SNK_KEEP(snk_u); SNK_DROP(path_1); SNK_GC();
         Any tmp_1 = py::dyn::truediv(snk_u, py::box(str("x.txt")));
                 SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(27);

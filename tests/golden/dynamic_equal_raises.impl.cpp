@@ -310,24 +310,26 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);
 
     // L62: len({deep})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {deep->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(62);
-    return py::box(tmp_2);
+    Any tmp_1 = py::dyn::free(deep->value, "deep");  SNK_CHECK(62);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(62);
+    Int tmp_3 = py::dyn::len(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(62);
+    return py::box(tmp_3);
 }
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);
 
     // L62: len({deep: 1})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {deep->value, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(62);
-    return py::box(tmp_2);
+    Any tmp_1 = py::dyn::free(deep->value, "deep");  SNK_CHECK(62);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_1, py::box(Int(1))});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(62);
+    Int tmp_3 = py::dyn::len(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(62);
+    return py::box(tmp_3);
 }
 
 // L42: def main():

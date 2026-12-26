@@ -106,8 +106,11 @@ struct Child : SL {
 };
 
 inline Any p{};
+inline bool snk_h_set_p{};
 inline Any snk_u_Zudyncls_AZd_k{};
+inline bool snk_h_set_Zudyncls_AZd_k{};
 inline Any snk_u_Zudyncls_SLZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu{};
 
 // L4: def f(x):
 Any f(Any x);

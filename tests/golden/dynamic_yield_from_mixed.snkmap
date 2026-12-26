@@ -1,49 +1,49 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 124 def delegate_(it):
+32 145 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 127 for value in it:
-36 128 given = yield value
-45 129 if given is not None:
-46 130 it.send(given)  # (CPython's AttributeError)
-68 148 given = yield value
-93 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-110 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-122 127 for value in it:
-131 131 return None
-135 132 given = None
-136 133 thrown = None
-137 134 while True:
-138 135 try:
-139 136 if thrown is not None:
-140 137 if not hasattr(it, "throw"):
-152 138 raise thrown
-163 139 value = it.throw(thrown)
-170 140 elif given is None:
-171 141 value = next(it)
-179 143 value = it.send(given)
+34 148 for value in it:
+36 149 given = yield value
+45 150 if given is not None:
+46 151 it.send(given)  # (CPython's AttributeError)
+68 169 given = yield value
+93 146 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+110 147 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+122 148 for value in it:
+131 152 return None
+135 153 given = None
+136 154 thrown = None
+137 155 while True:
+138 156 try:
+139 157 if thrown is not None:
+140 158 if not hasattr(it, "throw"):
+152 159 raise thrown
+163 160 value = it.throw(thrown)
+170 161 elif given is None:
+171 162 value = next(it)
+179 164 value = it.send(given)
 l 139 187
-189 145 return stop.value
+189 166 return stop.value
 l 188 191
-192 135 try:
-196 146 thrown = None
-199 147 try:
-208 150 if hasattr(it, "close"):
-212 151 it.close()
-215 152 raise
-219 147 try:
-223 154 thrown = e
+192 156 try:
+196 167 thrown = None
+199 168 try:
+208 171 if hasattr(it, "close"):
+212 172 it.close()
+215 173 raise
+219 168 try:
+223 175 thrown = e
 file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
 29 14 class W:
-51 6 def gen():
-88 20 def __iter__(self):
-117 23 def run(self):
-g 170
-171 23 def run(self):
-g 173
-174 23 def run(self):
-g 176
-177 23 def run(self):
+52 6 def gen():
+89 20 def __iter__(self):
+118 23 def run(self):
+g 171
+172 23 def run(self):
+g 174
+175 23 def run(self):
+g 177
+178 23 def run(self):
 file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
 35 8 x = yield 1
 46 9 x = yield x + 1
@@ -67,15 +67,15 @@ f 320 324 20 __iter__
 327 23 def run(self):
 f 328 332 23 run
 335 0 
-347 28 g = W(gen()).run()
-353 29 print(next(g), g.send(5))
-358 30 g.close()
-359 31 print("after")
-362 32 for x in W([1, 2]):
-370 33 print(x)
-376 34 for x in W("ab").run():
-383 35 print(x)
-l 380 387
-l 388 389
-f 336 390 1 <module>
-394 0 
+351 28 g = W(gen()).run()
+359 29 print(next(g), g.send(5))
+366 30 g.close()
+368 31 print("after")
+371 32 for x in W([1, 2]):
+380 33 print(x)
+386 34 for x in W("ab").run():
+393 35 print(x)
+l 390 397
+l 398 399
+f 336 400 1 <module>
+404 0 

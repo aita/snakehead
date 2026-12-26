@@ -24,6 +24,7 @@ using py::Int, py::str;
 export namespace snk::io_dynamic {
 
 inline str place{};
+inline bool snk_h_set_place{};
 
 // L7: def write(p, text):
 Int write(str p, str text);

@@ -186,9 +186,13 @@ inline Any DELTA_OPTIONS_{};
 inline Any BCJ_OPTIONS_{};
 inline Any WRONG_{};
 inline Int snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format{};
+inline bool snk_h_set_Zddefault_LZZMACompressorZd_ZuZuinit_ZuZd_format{};
 inline Int snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format{};
+inline bool snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format{};
 inline Int snk_h_default_compressZd_format{};
+inline bool snk_h_set_Zddefault_compressZd_format{};
 inline Int snk_h_default_decompressZd_format{};
+inline bool snk_h_set_Zddefault_decompressZd_format{};
 
 }  // namespace snk::_lzma
 
@@ -309,20 +313,7 @@ inline const py::dyn::Param snk_dyn_LZMACompressor_params0_[] =
         {{"format", 0, true}, {"check", 0, true}, {"preset", 0, true}, {"filters", 0, true}};
 inline const py::dyn::Param snk_dyn_LZMACompressor_params1_[] = {{"data", 1, false}};
 inline const py::dyn::Method snk_dyn_LZMACompressor_methods_[] = {
-    {"__init__", snk_dyn_LZMACompressor_params0_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[3], "list[Any] | None"));
-        if (py::raised()) return Any(); static_cast<LZMACompressor*>(o)->init_(a0_, a1_, a2_, a3_);
-        return Any(); }},
+    {"__init__", snk_dyn_LZMACompressor_params0_, 4, nullptr},
     {"compress", snk_dyn_LZMACompressor_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
@@ -336,22 +327,8 @@ inline const py::dyn::Param snk_dyn_LZMACompressor_init_[] =
 inline const py::dyn::ClassTable snk_dyn_LZMACompressor_{&LZMACompressor::descriptor,
         snk_dyn_LZMACompressor_fields_, 1, snk_dyn_LZMACompressor_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<LZMACompressor*>(o)->dyn_attrs_; },
-        snk_dyn_LZMACompressor_init_, 4,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[3], "list[Any] | None"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<LZMACompressor>(), a0_, a1_, a2_, a3_))); }, "LZMACompressor.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<LZMACompressor>};
+        snk_dyn_LZMACompressor_init_, 4, nullptr, "LZMACompressor.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<LZMACompressor>};
 inline const bool snk_dyn_LZMACompressor_registered_ =
         py::dyn::register_class(&snk_dyn_LZMACompressor_);
 
@@ -382,18 +359,7 @@ inline const py::dyn::Param snk_dyn_LZMADecompressor_params0_[] =
 inline const py::dyn::Param snk_dyn_LZMADecompressor_params1_[] =
         {{"data", 0, false}, {"max_length", 0, true}};
 inline const py::dyn::Method snk_dyn_LZMADecompressor_methods_[] = {
-    {"__init__", snk_dyn_LZMADecompressor_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
-        if (py::raised()) return Any(); static_cast<LZMADecompressor*>(o)->init_(a0_, a1_, a2_);
-        return Any(); }},
+    {"__init__", snk_dyn_LZMADecompressor_params0_, 3, nullptr},
     {"decompress", snk_dyn_LZMADecompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]);
@@ -406,20 +372,8 @@ inline const py::dyn::Param snk_dyn_LZMADecompressor_init_[] =
 inline const py::dyn::ClassTable snk_dyn_LZMADecompressor_{&LZMADecompressor::descriptor,
         snk_dyn_LZMADecompressor_fields_, 6, snk_dyn_LZMADecompressor_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<LZMADecompressor*>(o)->dyn_attrs_; },
-        snk_dyn_LZMADecompressor_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<LZMADecompressor>(), a0_, a1_, a2_))); }, "LZMADecompressor.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<LZMADecompressor>};
+        snk_dyn_LZMADecompressor_init_, 3, nullptr, "LZMADecompressor.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<LZMADecompressor>};
 inline const bool snk_dyn_LZMADecompressor_registered_ =
         py::dyn::register_class(&snk_dyn_LZMADecompressor_);
 

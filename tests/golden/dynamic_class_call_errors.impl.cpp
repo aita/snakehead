@@ -196,15 +196,22 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(Any());
-            SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(tmp_2);
+            SNK_CHECK(0);
+    dynamic_class_call_errors::snk_h_set_Zudyncls_NZd_Zufields = false;
     dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 
     dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
+
+    dynamic_class_call_errors::snk_h_set_Zudyncls_NZd_Zufields = true;
 
     dynamic_class_call_errors::main();  SNK_CHECK(78);
 }

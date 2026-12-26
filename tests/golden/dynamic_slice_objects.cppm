@@ -137,16 +137,25 @@ struct Echo : Object {
 };
 
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any xs{};
+inline bool snk_h_set_xs{};
 inline Any sl{};
+inline bool snk_h_set_sl{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Vec* v{};
+inline bool snk_h_set_v{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Grid* g{};
+inline bool snk_h_set_g{};
 inline bytearray b = bytearray::of_object(nullptr);
+inline bool snk_h_set_b{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
 inline Int n{};
+inline bool snk_h_set_n{};
 inline Any w{};
 inline bool snk_h_set_w{};
 

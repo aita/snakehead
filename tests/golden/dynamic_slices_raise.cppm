@@ -55,7 +55,9 @@ struct Bad2 : Object {
 };
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any _dyn_f_53_0{};
 inline bool snk_h_set_Zudyn_f_53_0{};
 inline Any _dyn_v_54_4{};

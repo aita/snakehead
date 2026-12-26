@@ -15,11 +15,11 @@ f 54 58 18 g
 61 20 def k(x: T, y): return x, y
 f 62 66 20 k
 69 0 
-80 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
-95 13 print(h(1), h("a"), h(None), h(1.5))
-101 19 print(g(B()), g(D()), g(3))
-106 21 print(k(1, 2), k("a", None))
-111 22 FLAGS = 1 | 2
-112 23 print(FLAGS)
-f 70 113 1 <module>
-117 0 
+86 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
+103 13 print(h(1), h("a"), h(None), h(1.5))
+109 19 print(g(B()), g(D()), g(3))
+114 21 print(k(1, 2), k("a", None))
+119 22 FLAGS = 1 | 2
+122 23 print(FLAGS)
+f 70 124 1 <module>
+128 0 

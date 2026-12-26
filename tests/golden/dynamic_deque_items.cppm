@@ -46,9 +46,11 @@ struct Q : Object {
 };
 
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Int i{};
 inline bool snk_h_set_i{};
 inline Q* q{};
+inline bool snk_h_set_q{};
 
 // L23: def bfs(self, g, s):
 // A generator: a state machine on the heap; `state` says where next() resumes.

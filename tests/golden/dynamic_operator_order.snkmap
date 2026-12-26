@@ -60,20 +60,20 @@ l 106 109
 l 110 111
 f 102 112 45 tried
 114 57 tried(names + " +", lambda: a + b)
-f 115 121 57 <lambda>
-123 58 tried(names + " -", lambda: a - b)
-f 124 130 58 <lambda>
-133 52 def main():
-139 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-161 54 for a in vs:
-171 55 for b in vs:
-177 56 names = type(a).__name__ + " " + type(b).__name__
-183 57 tried(names + " +", lambda: a + b)
-g 188
-189 57 tried(names + " +", lambda: a + b)
-192 58 tried(names + " -", lambda: a - b)
-g 197
-198 58 tried(names + " -", lambda: a - b)
-f 134 204 52 main
-207 61 main()
-f 208 212 1 <module>
+f 115 123 57 <lambda>
+125 58 tried(names + " -", lambda: a - b)
+f 126 134 58 <lambda>
+137 52 def main():
+143 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+165 54 for a in vs:
+175 55 for b in vs:
+181 56 names = type(a).__name__ + " " + type(b).__name__
+187 57 tried(names + " +", lambda: a + b)
+g 192
+193 57 tried(names + " +", lambda: a + b)
+196 58 tried(names + " -", lambda: a - b)
+g 201
+202 58 tried(names + " -", lambda: a - b)
+f 138 208 52 main
+211 61 main()
+f 212 216 1 <module>

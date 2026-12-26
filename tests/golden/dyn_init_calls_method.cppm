@@ -188,9 +188,13 @@ struct B : Object {
 };
 
 inline Any snk_u_Zudyncls_RegZd_all{};
+inline bool snk_h_set_Zudyncls_RegZd_all{};
 inline Store* w{};
+inline bool snk_h_set_w{};
 inline Sheets* t{};
+inline bool snk_h_set_t{};
 inline Sub* s{};
+inline bool snk_h_set_s{};
 
 // L51: def peek(o):
 Any peek(Any o);

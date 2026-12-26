@@ -8,4 +8,4 @@ class Tens: heap
 def show(f: Any, _dyn_a: tuple[Any, ...], k: Any) -> None: may raise AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, ValueError; may allocate; escapes f, _dyn_a, k
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 85e2b3af26bc70b1702c2f5966b826e5
+cpp-interface 6f17a88cc1453925d97e2375305b860a

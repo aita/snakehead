@@ -82,7 +82,9 @@ struct Cube : Square {
 };
 
 inline Any snk_u_Zudyncls_ShapeZd_kinds{};
+inline bool snk_h_set_Zudyncls_ShapeZd_kinds{};
 inline Any snk_u_Zudyncls_ShapeZd_made{};
+inline bool snk_h_set_Zudyncls_ShapeZd_made{};
 inline Any kind{};
 inline Any shape{};
 inline bool snk_h_set_kind{};

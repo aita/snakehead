@@ -367,17 +367,25 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS((Any) f_1, (Any) pairs_1, (Any) lit_1, (Any) nested_1, (Any) lists_1,
-                    (Any) lol_1, (Any) tup_1, (Any) keyed_1, (Any) dl_1, (Any) sets_1,
-                    (Any) default_1, (Any) typed_1, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_r_67_0_item_1, (Q*) q_1, (Any) held71, (Any) tmp_1, (Any) held71_2,
-                    (Any) f_2, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
-    dynamic_list_of_tuples::r = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_list_of_tuples::s = py::stored_global<Any>(Any());  SNK_GC();
-
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_list_of_tuples::r = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_list_of_tuples::snk_h_set_r = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_list_of_tuples::s = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_list_of_tuples::snk_h_set_s = false;
+            SNK_ROOTS(tmp_1, tmp_2, (Any) f_1, (Any) pairs_1, (Any) lit_1, (Any) nested_1,
+                    (Any) lists_1, (Any) lol_1, (Any) tup_1, (Any) keyed_1, (Any) dl_1,
+                    (Any) sets_1, (Any) default_1, (Any) typed_1, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_r_67_0_item_1, (Q*) q_1, (Q*) q_2, (Q*) q_3, (Any) held71, (Q*) q_4,
+                    (Any) tmp_3, (Any) held71_2, (Any) snk_u, (Q*) q_5, (Any) f_2, (Any) snk_u_1,
+                    (Any) s_1, (Any) s_2, (Any) s_3, (Iterator<Any>*) tmp_4,
+                    (Iterator<Any>*) generator_1);
     // L67: for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1),
     //         keyed(2), dl(4), sets(9), default(), typed(2)]:
     //          print(r)
+
     Any f_1 = dynamic_list_of_tuples::f(py::box(Int(1)), py::box(Int(2)));
             SNK_KEEP(f_1); SNK_CHECK_GC(67);
     Any pairs_1 = dynamic_list_of_tuples::pairs(py::box(str("ab")));
@@ -407,37 +415,53 @@ void snk_h_top()
 
             Any _dyn_r_67_0_1 = dynamic_list_of_tuples::_dyn_r_67_0;
             dynamic_list_of_tuples::r = py::stored_global<Any>(_dyn_r_67_0_1);
-            py::print(dynamic_list_of_tuples::r);  SNK_CHECK(68);
+
+            dynamic_list_of_tuples::snk_h_set_r = true;
+            // L68: print(r)
+            Any r_1 = dynamic_list_of_tuples::r;
+            py::print(r_1);  SNK_CHECK(68);
         }
     }
     // L69: q = Q(3)
     Q* q_1 = py::init_rooted(py::make<Q>(), 3);  SNK_KEEP(q_1); SNK_CHECK_GC(69);
     dynamic_list_of_tuples::q = py::stored_global<Q*>(q_1);  SNK_CHECK(69);
-    dynamic_list_of_tuples::q->add(py::box(str("s")));  SNK_CHECK_GC(70);
+    dynamic_list_of_tuples::snk_h_set_q = true;
+    // L70: q.add("s")
+    Q* q_2 = dynamic_list_of_tuples::q;  SNK_KEEP(q_2);
+    q_2->add(py::box(str("s")));  SNK_CHECK_GC(70);
     // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-    Any held71 = dynamic_list_of_tuples::q->items;  SNK_KEEP(held71);
-    Any tmp_1 = py::dyn::getslice(dynamic_list_of_tuples::q->items, Any(), py::box(Int(2)), Any());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    Any held71_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
+    Q* q_3 = dynamic_list_of_tuples::q;  SNK_KEEP(q_3);
+    Any held71 = q_3->items;  SNK_KEEP(held71);
+    Q* q_4 = dynamic_list_of_tuples::q;  SNK_KEEP(q_4);
+    Any tmp_3 = py::dyn::getslice(q_4->items, Any(), py::box(Int(2)), Any());
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(71);
+    Any held71_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_3});
             SNK_KEEP(held71_2); SNK_CHECK_GC(71);
-    bool held71_3 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(std::pair<Int, Int>{3, 1}), dynamic_list_of_tuples::q->items}));
+    Any snk_u = py::box(std::pair<Int, Int>{3, 1});  SNK_KEEP(snk_u); SNK_GC();
+    Q* q_5 = dynamic_list_of_tuples::q;  SNK_KEEP(q_5);
+    bool held71_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, q_5->items}));
             SNK_CHECK_GC(71);
     py::print_in_turn(held71, held71_2, held71_3);  SNK_CHECK_GC(71);
     // L72: s = f(1, 2)
     Any f_2 = dynamic_list_of_tuples::f(py::box(Int(1)), py::box(Int(2)));
             SNK_KEEP(f_2); SNK_CHECK_GC(72);
     dynamic_list_of_tuples::s = py::stored_global<Any>(f_2);  SNK_CHECK(72);
-    py::dyn::setitem(dynamic_list_of_tuples::s, py::box(Int(0)),
-            py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(0))}));  SNK_CHECK_GC(73);
-    py::dyn::callmethod(site_append_1, dynamic_list_of_tuples::s, {Any()});  SNK_CHECK_GC(74);
+    dynamic_list_of_tuples::snk_h_set_s = true;
+    // L73: s[0] = (0, 0)
+    Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(0))});
+            SNK_KEEP(snk_u_1); SNK_GC();
+    Any s_1 = dynamic_list_of_tuples::s;  SNK_KEEP(s_1);
+    py::dyn::setitem(s_1, py::box(Int(0)), snk_u_1);  SNK_CHECK_GC(73);
+    // L74: s.append(None)
+    Any s_2 = dynamic_list_of_tuples::s;  SNK_KEEP(s_2);
+    py::dyn::callmethod(site_append_1, s_2, {Any()});  SNK_CHECK_GC(74);
     // L75: for x in s:
     //          print(x)
-    Iterator<Any>* tmp_2 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {dynamic_list_of_tuples::s}));
-            SNK_KEEP(tmp_2); SNK_DROP(f_2, q_1, held71_2, held71, tmp_1); SNK_CHECK_GC(75);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    Any s_3 = dynamic_list_of_tuples::s;  SNK_KEEP(s_3);
+    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {s_3}));
+            SNK_KEEP(tmp_4); SNK_DROP(f_2, q_1, q_2, q_3, q_4, q_5, s_1, s_2);
+            SNK_DROP(s_3, held71_2, held71, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(75);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
     while (generator_1->next(x)) {  SNK_GC_POLL(75);
         dynamic_list_of_tuples::snk_h_set_x = true;
         // L76: print(x)

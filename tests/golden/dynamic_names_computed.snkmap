@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_names_computed.cppm dynamic_names_computed.py
 28 5 class Board:
-g 78
-79 5 class Board:
-g 81
-82 5 class Board:
-g 84
-85 5 class Board:
+g 79
+80 5 class Board:
+g 82
+83 5 class Board:
+g 85
+86 5 class Board:
 file dynamic_names_computed.impl.cpp dynamic_names_computed.py
 26 6 def __init__(self):
 30 7 self.cells = [1, 2]
@@ -24,9 +24,9 @@ f 27 33 6 __init__
 66 22 return f(arg)
 f 50 68 18 run
 71 0 
-83 25 b = Board()
-86 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-101 27 setattr(b, "na" + "me", None)
-105 28 print(b.name)
-f 72 109 1 <module>
-113 0 
+87 25 b = Board()
+92 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
+109 27 setattr(b, "na" + "me", None)
+114 28 print(b.name)
+f 72 118 1 <module>
+122 0 

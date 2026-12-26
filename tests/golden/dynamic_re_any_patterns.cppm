@@ -27,11 +27,17 @@ using py::Any, py::list;
 export namespace snk::dynamic_re_any_patterns {
 
 inline Any cache{};
+inline bool snk_h_set_cache{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any x{};
+inline bool snk_h_set_x{};
 inline ::snk::_dyn_collections::deque* q{};
+inline bool snk_h_set_q{};
 inline ::snk::_dyn_collections::deque* dq{};
+inline bool snk_h_set_dq{};
 inline list<Any> fs = list<Any>::of_object(nullptr);
+inline bool snk_h_set_fs{};
 
 // L5: def rx(p):
 SNK_SMALL Any rx(Any p);

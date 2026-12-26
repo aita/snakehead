@@ -128,10 +128,15 @@ struct Plain : Object {
 };
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
+inline bool snk_h_set_Zudyncls_PZd_Zufields{};
 inline Any l{};
+inline bool snk_h_set_l{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any _dyn_o_34_0{};
 inline bool snk_h_set_Zudyn_o_34_0{};
 inline Any _dyn_o_35_0{};
@@ -184,8 +189,8 @@ inline const py::dyn::DataField snk_dyn_A_data_[] = {
 };
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 3, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
-        snk_dyn_A_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_A_init_, 3, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[2]);
@@ -212,9 +217,8 @@ inline const py::dyn::DataField snk_dyn_B_data_[] = {
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 3, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; },
-        snk_dyn_B_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<A>(a[0], false);
+        snk_dyn_B_init_, 3, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_object<A>(a[0], false);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(7) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();
@@ -269,7 +273,8 @@ inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 inline const py::dyn::Param snk_dyn_C_init_[] = {{"x", 0, false}, {"y", 0, true}, {"z", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
         nullptr, snk_dyn_C_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[2]);

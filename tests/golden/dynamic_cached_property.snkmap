@@ -230,10 +230,10 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_cached_property.cppm dynamic_cached_property.py
 27 8 class A:
-g 76
-77 8 class A:
-g 79
-80 8 class A:
+g 78
+79 8 class A:
+g 81
+82 8 class A:
 file dynamic_cached_property.impl.cpp dynamic_cached_property.py
 28 10 def __init__(self, x): self.x = x
 34 12 def v(self):
@@ -248,8 +248,8 @@ f 72 78 11 v
 124 6 return r
 f 82 125 3 g
 128 0 
-144 9 n = 0
-146 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-166 15 a.v = 5; print(a.v, a.__dict__["v"])
-f 129 175 1 <module>
-179 0 
+153 9 n = 0
+155 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
+179 15 a.v = 5; print(a.v, a.__dict__["v"])
+f 129 189 1 <module>
+193 0 

@@ -53,7 +53,9 @@ struct D : Object {
 };
 
 inline Any x{};
+inline bool snk_h_set_x{};
 inline Any FLAGS{};
+inline bool snk_h_set_FLAGS{};
 inline Any _dyn_x_6_0{};
 inline bool snk_h_set_Zudyn_x_6_0{};
 

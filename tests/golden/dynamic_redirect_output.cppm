@@ -26,16 +26,27 @@ using py::Any, py::str, py::tuple_of;
 export namespace snk::dynamic_redirect_output {
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline ::snk::io::StringIO* buf{};
+inline bool snk_h_set_buf{};
 inline Any g{};
+inline bool snk_h_set_g{};
 inline ::snk::io::StringIO* e{};
+inline bool snk_h_set_e{};
 inline ::snk::io::StringIO* b{};
+inline bool snk_h_set_b{};
 inline ::snk::io::StringIO* a1{};
 inline ::snk::io::StringIO* a2{};
+inline bool snk_h_set_a1{};
+inline bool snk_h_set_a2{};
 inline str p{};
+inline bool snk_h_set_p{};
 inline ::snk::io::TextIOWrapper* n{};
+inline bool snk_h_set_n{};
 inline ::snk::_dyn_contextlib::redirect_stdout* r{};
+inline bool snk_h_set_r{};
 inline Any s{};
+inline bool snk_h_set_s{};
 
 // L12: def say():
 SNK_SMALL void say();

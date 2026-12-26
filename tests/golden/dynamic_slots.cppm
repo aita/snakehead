@@ -128,19 +128,33 @@ struct W : Object {
 };
 
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_SZd_k{};
+inline bool snk_h_set_Zudyncls_SZd_k{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any snk_u_Zudyncls_UZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_UZd_ZuZuslots_Zu{};
 inline Any u{};
+inline bool snk_h_set_u{};
 inline Any snk_u_Zudyncls_EZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZuslots_Zu{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any snk_u_Zudyncls_OZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_OZd_ZuZuslots_Zu{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any snk_u_Zudyncls_DZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_DZd_ZuZuslots_Zu{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any q{};
+inline bool snk_h_set_q{};
 inline Any snk_u_Zudyncls_WZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_WZd_ZuZuslots_Zu{};
 
 // L9: def f(o, n, x):
 Any f(Any o, Any n, Any x);

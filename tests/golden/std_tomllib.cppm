@@ -27,6 +27,7 @@ inline list<str> PIECES = list<str>::of_object(nullptr);
 inline str doc{};
 inline bool snk_h_set_doc{};
 inline Int state_{};
+inline bool snk_h_set_state{};
 inline Int n{};
 inline bool snk_h_set_n{};
 inline Int k{};

@@ -225,13 +225,13 @@ l 703 704
 l 705 706
 f 582 707 156 shapes
 710 0 
-719 9 rate = 1
-721 84 sides = 0
-723 85 name = "shape"
-725 101 sides = 4
-727 102 name = "square"
-729 192 money()
-730 193 bags()
-731 194 shapes()
-f 711 732 1 <module>
-736 0 
+732 9 rate = 1
+734 84 sides = 0
+736 85 name = "shape"
+738 101 sides = 4
+740 102 name = "square"
+742 192 money()
+743 193 bags()
+744 194 shapes()
+f 711 745 1 <module>
+749 0 

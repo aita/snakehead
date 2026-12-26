@@ -264,25 +264,43 @@ void snk_h_top()
     static constinit const py::dyn::Site site_elements_1{"elements"};
     static constinit const py::dyn::Site site_move_to_end_1{"move_to_end"};
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
-            SNK_ROOTS((Graph*) graph_1, (Any) tmp_1, (Any) held22, (Any) held22_2,
-                    (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_2, (Any) held23,
-                    (Any) held23_2, (Any) tmp_3, (Any) held23_3,
-                    (::snk::_dyn_collections::Counter*) counter_2, (Any) tmp_4, (Any) held23_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) held23_5, (Any) tmp_7, (Any) iterable,
-                    (Any) tmp_8, (Any) held24, (Any) tmp_9,
-                    (::snk::_dyn_functools::partial*) partial_1, (Any) snk_u, (Any) held24_2,
-                    (Any) tmp_10, (Any) tmp_11, (::snk::_dyn_collections::ChainMap*) chainmap_1,
-                    (Any) tmp_12, (Any) held24_3,
-                    (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_13,
-                    (Any) held25, (Any) held25_2, (Any) tmp_14, (Any) held26, (Any) held26_2,
-                    (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Graph*) graph_1, (Any) g_1, (Any) tmp_6, (Any) held22, (Any) g_2,
+                    (Any) held22_2, (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_7,
+                    (Any) c_1, (Any) held23, (Any) c_2, (Any) held23_2, (Any) c_3, (Any) tmp_8,
+                    (Any) held23_3, (Any) c_4, (::snk::_dyn_collections::Counter*) counter_2,
+                    (Any) tmp_9, (Any) held23_4, (Any) c_5, (Any) tmp_10, (Any) tmp_11,
+                    (Any) held23_5, (Any) tmp_12, (Any) iterable, (Any) tmp_13, (Any) held24,
+                    (Any) tmp_14, (::snk::_dyn_functools::partial*) partial_1, (Any) snk_u,
+                    (Any) held24_2, (Any) tmp_15, (Any) tmp_16,
+                    (::snk::_dyn_collections::ChainMap*) chainmap_1, (Any) tmp_17, (Any) held24_3,
+                    (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_18, (Any) od_1,
+                    (Any) od_2, (Any) held25, (Any) od_3, (Any) held25_2, (Any) od_4, (Any) tmp_19,
+                    (Any) p_1, (Any) held26, (Any) p_2, (Any) held26_2, (Any) p_3, (Any) held26_3,
+                    (Any) p_4, (Any) held26_4, (Any) _dyncls_P_fields_1, (Any) held26_5);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
-    dynamic_program_graph::g = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_program_graph::c = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_program_graph::od = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_program_graph::p = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
+    dynamic_program_graph::g = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_program_graph::snk_h_set_g = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
+    dynamic_program_graph::c = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_program_graph::snk_h_set_c = false;
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
+    dynamic_program_graph::od = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    dynamic_program_graph::snk_h_set_od = false;
+    // L0:
+    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
+    dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(tmp_4);
+            SNK_CHECK(0);
+    dynamic_program_graph::snk_h_set_Zudyncls_PZd_Zufields = false;
+    // L0:
+    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(0);
+    dynamic_program_graph::p = py::stored_global<Any>(tmp_5);  SNK_CHECK(0);
+    dynamic_program_graph::snk_h_set_p = false;
     // L21: g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
     Graph* graph_1 = py::init_rooted(py::make<Graph>(),
             py::box(
@@ -295,92 +313,93 @@ void snk_h_top()
             py::box(std::tuple<Any, Any, Any>{py::box(str("b")), py::box(str("d")),
             py::box(Int(2))})}));  SNK_KEEP(graph_1); SNK_CHECK_GC(21);
     dynamic_program_graph::g = py::stored_global<Any>(py::box(graph_1));  SNK_GC();
+    dynamic_program_graph::snk_h_set_g = true;
     // L22: print(g.dijkstra("a")[0], g.path("a", "d"))
-    Any tmp_1 = py::dyn::is_exactly_plainly<Graph>(dynamic_program_graph::g)
-            ? py::dyn::as_a<Graph>(dynamic_program_graph::g)->dijkstra(py::box(str("a")))
-            : py::dyn::callmethod(site_dijkstra_1, dynamic_program_graph::g, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Any held22 = py::dyn::getitem(tmp_1, py::box(Int(0)));  SNK_KEEP(held22); SNK_CHECK_GC(22);
-    Any held22_2 = py::dyn::is_exactly_plainly<Graph>(dynamic_program_graph::g)
-            ? py::dyn::as_a<Graph>(dynamic_program_graph::g)->path(py::box(str("a")),
-            py::box(str("d"))) : py::dyn::callmethod(site_path_1, dynamic_program_graph::g,
-            {py::box(str("a")), py::box(str("d"))});  SNK_KEEP(held22_2); SNK_CHECK_GC(22);
+    Any g_1 = dynamic_program_graph::g;  SNK_KEEP(g_1);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Graph>(g_1)
+            ? py::dyn::as_a<Graph>(g_1)->dijkstra(py::box(str("a")))
+            : py::dyn::callmethod(site_dijkstra_1, g_1, {py::box(str("a"))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+    Any held22 = py::dyn::getitem(tmp_6, py::box(Int(0)));  SNK_KEEP(held22); SNK_CHECK_GC(22);
+    Any g_2 = dynamic_program_graph::g;  SNK_KEEP(g_2);
+    Any held22_2 = py::dyn::is_exactly_plainly<Graph>(g_2)
+            ? py::dyn::as_a<Graph>(g_2)->path(py::box(str("a")), py::box(str("d")))
+            : py::dyn::callmethod(site_path_1, g_2, {py::box(str("a")), py::box(str("d"))});
+            SNK_KEEP(held22_2); SNK_CHECK_GC(22);
     py::print_in_turn(held22, held22_2);  SNK_CHECK_GC(22);
     // L23: c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()),
     //         c - collections.Counter("miss"), sorted(c.elements())[:3])
     ::snk::_dyn_collections::Counter* counter_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(),
             py::box(str("mississippi")), dict<str, Any>());  SNK_KEEP(counter_1); SNK_CHECK_GC(23);
-    Any tmp_2 = py::box(counter_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    dynamic_program_graph::c = py::stored_global<Any>(tmp_2);  SNK_CHECK(23);
-    Any held23 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(
-            dynamic_program_graph::c)
-            ? py::dyn::as_a<::snk::_dyn_collections::Counter>(
-            dynamic_program_graph::c)->most_common(py::box(Int(2)))
-            : py::dyn::callmethod(site_most_common_1, dynamic_program_graph::c, {py::box(Int(2))});
+    Any tmp_7 = py::box(counter_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(23);
+    dynamic_program_graph::c = py::stored_global<Any>(tmp_7);  SNK_CHECK(23);
+    dynamic_program_graph::snk_h_set_c = true;
+    Any c_1 = dynamic_program_graph::c;  SNK_KEEP(c_1);
+    Any held23 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(c_1)
+            ? py::dyn::as_a<::snk::_dyn_collections::Counter>(c_1)->most_common(py::box(Int(2)))
+            : py::dyn::callmethod(site_most_common_1, c_1, {py::box(Int(2))});
             SNK_KEEP(held23); SNK_CHECK_GC(23);
-    Any held23_2 = py::dyn::getitem(dynamic_program_graph::c, py::box(str("z")));
-            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(
-            dynamic_program_graph::c)
-            ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dynamic_program_graph::c)->values()
-            : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dynamic_program_graph::c)
-            ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dynamic_program_graph::c)->values()
-            : py::dyn::callmethod(site_values_1, dynamic_program_graph::c, {});
-            SNK_KEEP(tmp_3); SNK_CHECK(23);
-    Any held23_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_3});
+    Any c_2 = dynamic_program_graph::c;  SNK_KEEP(c_2);
+    Any held23_2 = py::dyn::getitem(c_2, py::box(str("z")));  SNK_KEEP(held23_2); SNK_CHECK_GC(23);
+    Any c_3 = dynamic_program_graph::c;  SNK_KEEP(c_3);
+    Any tmp_8 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(c_3)
+            ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(c_3)->values()
+            : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(c_3)
+            ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(c_3)->values()
+            : py::dyn::callmethod(site_values_1, c_3, {});  SNK_KEEP(tmp_8); SNK_CHECK(23);
+    Any held23_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_8});
             SNK_KEEP(held23_3); SNK_CHECK_GC(23);
+    Any c_4 = dynamic_program_graph::c;  SNK_KEEP(c_4);
     ::snk::_dyn_collections::Counter* counter_2 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), py::box(str("miss")),
             dict<str, Any>());  SNK_KEEP(counter_2); SNK_CHECK_GC(23);
-    Any tmp_4 = py::box(counter_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
-    Any held23_4 = py::dyn::sub(dynamic_program_graph::c, tmp_4);
-            SNK_KEEP(held23_4); SNK_CHECK(23);
-    Any tmp_5 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(
-            dynamic_program_graph::c)
+    Any tmp_9 = py::box(counter_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(23);
+    Any held23_4 = py::dyn::sub(c_4, tmp_9);  SNK_KEEP(held23_4); SNK_CHECK(23);
+    Any c_5 = dynamic_program_graph::c;  SNK_KEEP(c_5);
+    Any tmp_10 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(c_5)
             ? py::dyn::from_generator(py::dyn::as_a<::snk::_dyn_collections::Counter>(
-            dynamic_program_graph::c)->elements())
-            : py::dyn::callmethod(site_elements_1, dynamic_program_graph::c, {});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-    Any held23_5 = py::dyn::getslice(tmp_6, Any(), py::box(Int(3)), Any());
+            c_5)->elements()) : py::dyn::callmethod(site_elements_1, c_5, {});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(23);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_10});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
+    Any held23_5 = py::dyn::getslice(tmp_11, Any(), py::box(Int(3)), Any());
             SNK_KEEP(held23_5); SNK_CHECK_GC(23);
     py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);  SNK_CHECK_GC(23);
     // L24: print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int,
     //         base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-    Any tmp_7 =
+    Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::mul>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::mul,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 1, false}, {"b", 1, false}};
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(24);
     Any iterable =
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
             SNK_KEEP(iterable); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
-    Any held24 = ::snk::_dyn_functools::reduce(tmp_7, iterable, tmp_8);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
+    Any held24 = ::snk::_dyn_functools::reduce(tmp_12, iterable, tmp_13);
             SNK_KEEP(held24); SNK_CHECK(24);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
     ::snk::_dyn_functools::partial* partial_1 =
-            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_9, tuple_of<Any>(),
+            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_14, tuple_of<Any>(),
             dict<str, Any>{{"base", py::box(Int(2))}});  SNK_KEEP(partial_1); SNK_CHECK_GC(24);
     Any snk_u = py::box(partial_1);  SNK_KEEP(snk_u); SNK_GC();
     Any held24_2 = py::dyn::call(snk_u, {py::box(str("101"))});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(24);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("b")), py::box(Int(3))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::ChainMap>(),
-            tuple_of<Any>{tmp_10, tmp_11});  SNK_KEEP(chainmap_1); SNK_CHECK_GC(24);
-    Any tmp_12 = py::box(chainmap_1);  SNK_KEEP(tmp_12); SNK_CHECK_GC(24);
-    Any held24_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_12});
+            tuple_of<Any>{tmp_15, tmp_16});  SNK_KEEP(chainmap_1); SNK_CHECK_GC(24);
+    Any tmp_17 = py::box(chainmap_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
+    Any held24_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_17});
             SNK_KEEP(held24_3); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
     // L25: od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od,
@@ -390,43 +409,54 @@ void snk_h_top()
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("x")), py::box(Int(1))}),
             py::box(std::pair<Any, Any>{py::box(str("y")), py::box(Int(2))})}), dict<str, Any>());
             SNK_KEEP(ordereddict_1); SNK_CHECK_GC(25);
-    Any tmp_13 = py::box(ordereddict_1);  SNK_KEEP(tmp_13); SNK_CHECK_GC(25);
-    dynamic_program_graph::od = py::stored_global<Any>(tmp_13);  SNK_CHECK(25);
-    py::dyn::callmethod(site_move_to_end_1, dynamic_program_graph::od, {py::box(str("x"))});
-            SNK_CHECK_GC(25);
-    Any held25 = dynamic_program_graph::od;  SNK_KEEP(held25);
-    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_program_graph::od});
+    Any tmp_18 = py::box(ordereddict_1);  SNK_KEEP(tmp_18); SNK_CHECK_GC(25);
+    dynamic_program_graph::od = py::stored_global<Any>(tmp_18);  SNK_CHECK(25);
+    dynamic_program_graph::snk_h_set_od = true;
+    Any od_1 = dynamic_program_graph::od;  SNK_KEEP(od_1);
+    py::dyn::callmethod(site_move_to_end_1, od_1, {py::box(str("x"))});  SNK_CHECK_GC(25);
+    Any od_2 = dynamic_program_graph::od;  SNK_KEEP(od_2);
+    Any held25 = od_2;  SNK_KEEP(held25);
+    Any od_3 = dynamic_program_graph::od;  SNK_KEEP(od_3);
+    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {od_3});
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any od_4 = dynamic_program_graph::od;  SNK_KEEP(od_4);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("x")), py::box(Int(1)), py::box(str("y")), py::box(Int(2))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(25);
-    bool held25_3 = py::dyn::eq(dynamic_program_graph::od, tmp_14);  SNK_CHECK(25);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(25);
+    bool held25_3 = py::dyn::eq(od_4, tmp_19);  SNK_CHECK(25);
     py::print_in_turn(held25, held25_2, held25_3);  SNK_CHECK_GC(25);
     dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
+    dynamic_program_graph::snk_h_set_Zudyncls_PZd_Zufields = true;
     dynamic_program_graph::p = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("b")))));  SNK_GC();
+    dynamic_program_graph::snk_h_set_p = true;
     // L26: print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-    Any held26 = dynamic_program_graph::p;  SNK_KEEP(held26);
-    Any held26_2 = py::dyn::callmethod(site_asdict_1, dynamic_program_graph::p, {});
-            SNK_KEEP(held26_2); SNK_CHECK(26);
-    Any held26_3 = py::dyn::run(py::dyn::Op(36), "_replace/x",
-            {dynamic_program_graph::p, py::box(Int(5))});
-            SNK_KEEP(held26_3);
-            SNK_DROP(chainmap_1, counter_1, counter_2, graph_1, iterable, ordereddict_1, partial_1);
-            SNK_DROP(held22_2, held22, held23_5, held23, held23_2, held23_3, held23_4, held24_2);
-            SNK_DROP(held24, held24_3, held25, held25_2, snk_u, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
-    Any held26_4 = py::dyn::getitem(dynamic_program_graph::p, py::box(Int(0)));
-            SNK_KEEP(held26_4); SNK_CHECK_GC(26);
-    Any held26_5 = dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields;  SNK_KEEP(held26_5);
-    Any held26_6 = py::class_object<P>()->_make(
+    Any p_1 = dynamic_program_graph::p;  SNK_KEEP(p_1);
+    Any held26 = p_1;  SNK_KEEP(held26);
+    Any p_2 = dynamic_program_graph::p;  SNK_KEEP(p_2);
+    Any held26_2 = py::dyn::callmethod(site_asdict_1, p_2, {});  SNK_KEEP(held26_2); SNK_CHECK(26);
+    Any p_3 = dynamic_program_graph::p;  SNK_KEEP(p_3);
+    Any held26_3 = py::dyn::run(py::dyn::Op(36), "_replace/x", {p_3, py::box(Int(5))});
+            SNK_KEEP(held26_3); SNK_DROP(c_1, c_2, c_3, c_4, c_5, chainmap_1, counter_1, counter_2);
+            SNK_DROP(g_1, g_2, graph_1, iterable, od_1, od_2, od_3, od_4);
+            SNK_DROP(ordereddict_1, p_1, p_2, p_3, partial_1, held22_2, held22, held23_5);
+            SNK_DROP(held23, held23_2, held23_3, held23_4, held24_2, held24, held24_3, held25);
+            SNK_DROP(held25_2, snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
+    Any p_4 = dynamic_program_graph::p;  SNK_KEEP(p_4);
+    Any held26_4 = py::dyn::getitem(p_4, py::box(Int(0)));
+            SNK_KEEP(held26_4); SNK_DROP(p_4); SNK_CHECK_GC(26);
+    Any _dyncls_P_fields_1 = dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields;
+            SNK_KEEP(_dyncls_P_fields_1);
+    Any held26_5 = py::class_object<P>()->_make(
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
-            SNK_KEEP(held26_6); SNK_CHECK_GC(26);
-    py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5, held26_6);
-            SNK_DROP(held26_5, held26_6, held26, held26_2, held26_3, held26_4); SNK_CHECK_GC(26);
+            SNK_KEEP(held26_5); SNK_CHECK_GC(26);
+    py::print_in_turn(held26, held26_2, held26_3, held26_4, _dyncls_P_fields_1, held26_5);
+            SNK_DROP(_dyncls_P_fields_1, held26_5, held26, held26_2, held26_3, held26_4);
+            SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_program_graph.py's top): it runs once, at the first import

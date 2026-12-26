@@ -27,6 +27,7 @@ export namespace snk::dynamic_when_run_mixed {
 
 inline list<Any> mix = list<Any>::of_object(nullptr);
 inline Any m{};
+inline bool snk_h_set_m{};
 
 // L8: def p(a, b):
 SNK_SMALL Any p(Int a, Int b);

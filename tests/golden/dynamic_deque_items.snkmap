@@ -385,14 +385,14 @@ l 830 831
 1691 650 b.append(a.pop())
 file dynamic_deque_items.cppm dynamic_deque_items.py
 33 20 class Q:
-55 23 def bfs(self, g, s):
-98 22 def push(self, x): self.d.append(x); return self
-f 99 104 22 push
-f 107 112 22 push
-g 148
-149 22 def push(self, x): self.d.append(x); return self
-g 152
-153 22 def push(self, x): self.d.append(x); return self
+57 23 def bfs(self, g, s):
+100 22 def push(self, x): self.d.append(x); return self
+f 101 106 22 push
+f 109 114 22 push
+g 150
+151 22 def push(self, x): self.d.append(x); return self
+g 154
+155 22 def push(self, x): self.d.append(x); return self
 file dynamic_deque_items.impl.cpp dynamic_deque_items.py
 39 24 q = deque([s]); seen = {s}
 83 25 while q:
@@ -417,18 +417,18 @@ f 162 166 23 bfs
 214 17 return d, c
 f 170 215 9 f
 218 3 from collections import deque
-235 0 
-237 4 d = deque(maxlen=3)
-242 5 for i in range(5): d.append(i)
-254 6 print(d, d.maxlen, sum(d), d == deque([2, 3, 4], maxlen=3))
-266 7 d = 5
-267 8 print(d)
-269 18 print(f(deque(), "a")); print(f(deque([1, 2]), None))
-283 19 print(f(deque("abc", 2), 3.5))
-290 30 q = Q().push(1).push("a")
-295 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
-309 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
-315 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
-325 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
-f 219 339 1 <module>
-343 3 from collections import deque
+225 0 
+243 4 d = deque(maxlen=3)
+249 5 for i in range(5): d.append(i)
+261 6 print(d, d.maxlen, sum(d), d == deque([2, 3, 4], maxlen=3))
+275 7 d = 5
+278 8 print(d)
+281 18 print(f(deque(), "a")); print(f(deque([1, 2]), None))
+295 19 print(f(deque("abc", 2), 3.5))
+302 30 q = Q().push(1).push("a")
+309 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
+331 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
+341 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
+356 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
+f 219 372 1 <module>
+376 3 from collections import deque

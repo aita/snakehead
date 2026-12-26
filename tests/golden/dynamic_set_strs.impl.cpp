@@ -26,7 +26,8 @@ constexpr const char* snk_file_ = "dynamic_set_strs.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held4, (Any) held4_2, (Any) held6, (Any) held6_2, (Any) held6_3, (Int) item_1);
+    SNK_ROOTS((Any) held4, (Any) held4_2, (list<Any>) xs_1, (Any) held6, (Any) held6_2,
+            (Any) held6_3, (dict<str, Int>) d_1, (Int) item_1, (dict<str, Int>) d_3);
 
     // L4: print({"a" + "b", "c", 3}, {3, "c", "ab"})
 
@@ -43,20 +44,26 @@ void snk_h_top()
             list<Any>{py::box(str("x")), py::box(str("yy")), py::box(str("")), py::box(str("zé")),
             py::box(Int(4)), py::box(str("a longer one")),
             py::box(std::pair<Any, Any>{py::box(str("t")), py::box(Int(1))})});  SNK_GC();
+    dynamic_set_strs::snk_h_set_xs = true;
     // L6: print(set(xs), hash("c"), hash(("a", "")))
-    Any held6 = py::dyn::run(py::dyn::Op(49), "set", {py::box(dynamic_set_strs::xs)});
+    list<Any> xs_1 = dynamic_set_strs::xs;  SNK_KEEP(xs_1);
+    Any held6 = py::dyn::run(py::dyn::Op(49), "set", {py::box(xs_1)});
             SNK_KEEP(held6); SNK_CHECK_GC(6);
     Any held6_2 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("c"))});
             SNK_KEEP(held6_2); SNK_CHECK_GC(6);
     Any held6_3 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str(""))})});
-            SNK_KEEP(held6_3); SNK_DROP(held4_2, held4); SNK_CHECK_GC(6);
+            SNK_KEEP(held6_3); SNK_DROP(held4_2, held4, xs_1); SNK_CHECK_GC(6);
     py::print_in_turn(held6, held6_2, held6_3);  SNK_DROP(held6_2, held6_3, held6); SNK_CHECK_GC(6);
     dynamic_set_strs::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"b", 1}, {"a", 2}});
+    dynamic_set_strs::snk_h_set_d = true;
     // L8: print(d, d["a"], "b" in d)
+    dict<str, Int> d_1 = dynamic_set_strs::d;  SNK_KEEP(d_1);
+    dict<str, Int> d_2 = dynamic_set_strs::d;
     Int item_1{};
-    SNK_REQUIRE(dynamic_set_strs::d.item("a", item_1), 8);  SNK_KEEP(item_1);
-    py::print(dynamic_set_strs::d, item_1, dynamic_set_strs::d.contains("b"));  SNK_CHECK_GC(8);
+    SNK_REQUIRE(d_2.item("a", item_1), 8);  SNK_KEEP(item_1);
+    dict<str, Int> d_3 = dynamic_set_strs::d;  SNK_KEEP(d_3);
+    py::print(d_1, item_1, d_3.contains("b"));  SNK_DROP(d_1, d_3); SNK_CHECK_GC(8);
 }
 
 // The module's initialisation (dynamic_set_strs.py's top): it runs once, at the first import of the

@@ -55,9 +55,13 @@ bool K::eq_(Any other)
             SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_3);
     // L15: if ACT:
     //          ACT.pop()()
-    bool tmp_1 = py::dyn::truth(dynamic_set_changed_by_eq::ACT);  SNK_CHECK_GC(15);
+    SNK_REQUIRE(py::var_is_set(dynamic_set_changed_by_eq::snk_h_set_ACT, py::FaultKind::NameError,
+            "name 'ACT' is not defined"), 15);  SNK_GC();
+    bool tmp_1 = py::dyn::truth(dynamic_set_changed_by_eq::ACT);  SNK_CHECK(15);
     if (tmp_1) {
         // L16: ACT.pop()()
+        SNK_REQUIRE(py::var_is_set(dynamic_set_changed_by_eq::snk_h_set_ACT,
+                py::FaultKind::NameError, "name 'ACT' is not defined"), 16);  SNK_GC();
         Any tmp_2 = py::dyn::callmethod(site_pop_1, dynamic_set_changed_by_eq::ACT, {});
                 SNK_CHECK(16);
         py::dyn::call(tmp_2, {});  SNK_CHECK(16);
@@ -75,21 +79,22 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 25, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L25: big.clear()
-    Any tmp_1 = py::dyn::callmethod(site_clear_1, big->value, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(big->value, "big");  SNK_CHECK(25);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::callmethod(site_clear_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+    return tmp_2;
 }
 
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L33: s.clear()
-    Any tmp_1 = py::dyn::callmethod(site_clear_1, s->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::callmethod(site_clear_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    return tmp_2;
 }
 
 Any lambda_closure_2::operator()()
@@ -98,10 +103,10 @@ Any lambda_closure_2::operator()()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: s.add(K(50, 1))
-    Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
-    Any tmp_1 = py::box(py::init(py::make<K>(), 50, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});  SNK_CHECK(33);
-    return tmp_2;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 50, 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    Any tmp_3 = py::dyn::callmethod(site_add_1, tmp_1, {tmp_2});  SNK_CHECK(33);
+    return tmp_3;
 }
 
 Any lambda_closure_3::operator()()
@@ -110,10 +115,10 @@ Any lambda_closure_3::operator()()
 
     static constinit const py::dyn::Site site_discard_1{"discard"};
     // L33: s.discard(K(1, 1))
-    Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
-    Any tmp_1 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::callmethod(site_discard_1, snk_u, {tmp_1});  SNK_CHECK(33);
-    return tmp_2;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    Any tmp_3 = py::dyn::callmethod(site_discard_1, tmp_1, {tmp_2});  SNK_CHECK(33);
+    return tmp_3;
 }
 
 Any lambda_closure_4::operator()()
@@ -122,17 +127,17 @@ Any lambda_closure_4::operator()()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
-    list<Any> comp;  SNK_ROOTS(comp, (Any) snk_u);
+    list<Any> comp;  SNK_ROOTS(comp, (Any) tmp_1);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(33);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L33: [s.add(K(100 + i, i)) for i in range(20)]
-            Any snk_u = s->value;  SNK_KEEP(snk_u);
-            Any tmp_1 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
+            Any tmp_1 = py::dyn::free(s->value, "s");  SNK_KEEP(tmp_1); SNK_CHECK(33);
+            Any tmp_2 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
                     SNK_CHECK(33);
-            Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});
-                    SNK_DROP(snk_u); SNK_CHECK(33);
-            comp.append(tmp_2);  SNK_CHECK(33);
+            Any tmp_3 = py::dyn::callmethod(site_add_1, tmp_1, {tmp_2});
+                    SNK_DROP(tmp_1); SNK_CHECK(33);
+            comp.append(tmp_3);  SNK_CHECK(33);
         }
     }
     return py::box(comp);
@@ -142,10 +147,11 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L33: s.clear()
-    Any tmp_1 = py::dyn::callmethod(site_clear_1, s->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::callmethod(site_clear_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    return tmp_2;
 }
 
 Any lambda_closure_6::operator()()
@@ -154,10 +160,10 @@ Any lambda_closure_6::operator()()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: s.add(K(50, 1))
-    Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
-    Any tmp_1 = py::box(py::init(py::make<K>(), 50, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});  SNK_CHECK(33);
-    return tmp_2;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 50, 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    Any tmp_3 = py::dyn::callmethod(site_add_1, tmp_1, {tmp_2});  SNK_CHECK(33);
+    return tmp_3;
 }
 
 Any lambda_closure_7::operator()()
@@ -166,10 +172,10 @@ Any lambda_closure_7::operator()()
 
     static constinit const py::dyn::Site site_discard_1{"discard"};
     // L33: s.discard(K(1, 1))
-    Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
-    Any tmp_1 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::callmethod(site_discard_1, snk_u, {tmp_1});  SNK_CHECK(33);
-    return tmp_2;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(33);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+    Any tmp_3 = py::dyn::callmethod(site_discard_1, tmp_1, {tmp_2});  SNK_CHECK(33);
+    return tmp_3;
 }
 
 Any lambda_closure_8::operator()()
@@ -178,17 +184,17 @@ Any lambda_closure_8::operator()()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
-    list<Any> comp;  SNK_ROOTS(comp, (Any) snk_u);
+    list<Any> comp;  SNK_ROOTS(comp, (Any) tmp_1);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(33);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L33: [s.add(K(100 + i, i)) for i in range(20)]
-            Any snk_u = s->value;  SNK_KEEP(snk_u);
-            Any tmp_1 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
+            Any tmp_1 = py::dyn::free(s->value, "s");  SNK_KEEP(tmp_1); SNK_CHECK(33);
+            Any tmp_2 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
                     SNK_CHECK(33);
-            Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});
-                    SNK_DROP(snk_u); SNK_CHECK(33);
-            comp.append(tmp_2);  SNK_CHECK(33);
+            Any tmp_3 = py::dyn::callmethod(site_add_1, tmp_1, {tmp_2});
+                    SNK_DROP(tmp_1); SNK_CHECK(33);
+            comp.append(tmp_3);  SNK_CHECK(33);
         }
     }
     return py::box(comp);
@@ -216,10 +222,11 @@ void main()
     s->value = py::stored<Any>(s, tmp_2);  SNK_CHECK(24);
     Any t = py::dyn::unbound();  SNK_CHECK(24);
     Any r = py::dyn::unbound();  SNK_CHECK(24);
-            SNK_ROOTS(big, s, tmp_1, tmp_2, t, r, (Any) comp, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
-                    (Any) snk_u_1, (Int) tmp_6, (list<str>) ops, (str) op, (Any) comp_2,
-                    (Any) comp_3, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (list<Any>) acts, (K*) x, (Any) snk_u_2, (Any) snk_u_3, (Any) tmp_15);
+            SNK_ROOTS(big, s, tmp_1, tmp_2, t, r, (Any) comp, (Any) snk_u, (Any) tmp_4,
+                    (Any) snk_u_1, (Any) tmp_5, (Any) snk_u_2, (Int) tmp_6, (list<str>) ops,
+                    (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (list<Any>) acts, (Any) snk_u_3, (K*) x, (Any) snk_u_4,
+                    (Any) snk_u_5, (Any) tmp_15, (Any) snk_u_6);
     Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(24);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
@@ -231,21 +238,24 @@ void main()
     }
     big->value = py::stored<Any>(big, comp);
     // L25: ACT.append(lambda: big.clear())
+    SNK_REQUIRE(py::var_is_set(dynamic_set_changed_by_eq::snk_h_set_ACT, py::FaultKind::NameError,
+            "name 'ACT' is not defined"), 25);  SNK_GC();
+    Any snk_u = dynamic_set_changed_by_eq::ACT;  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{big}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
-    py::dyn::callmethod(site_append_1, dynamic_set_changed_by_eq::ACT, {tmp_4});  SNK_CHECK(25);
+    py::dyn::callmethod(site_append_1, snk_u, {tmp_4});  SNK_CHECK(25);
     // L26: big.add(K(-1, 2900))
-    Any snk_u = big->value;  SNK_KEEP(snk_u);
-    Any tmp_5 = py::box(py::init(py::make<K>(), -1, 2900));  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-    py::dyn::callmethod(site_add_2, snk_u, {tmp_5});  SNK_CHECK(26);
-    // L27: print(big, len(big))
     Any snk_u_1 = big->value;  SNK_KEEP(snk_u_1);
+    Any tmp_5 = py::box(py::init(py::make<K>(), -1, 2900));  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
+    py::dyn::callmethod(site_add_2, snk_u_1, {tmp_5});  SNK_CHECK(26);
+    // L27: print(big, len(big))
+    Any snk_u_2 = big->value;  SNK_KEEP(snk_u_2);
     Int tmp_6 = py::dyn::len(big->value);  SNK_KEEP(tmp_6); SNK_CHECK(27);
-    py::print(snk_u_1, tmp_6);  SNK_CHECK_GC(27);
+    py::print(snk_u_2, tmp_6);  SNK_CHECK_GC(27);
     list<str> ops = [] {
         static constexpr py::TextRow snk_rows_[] = {
             "add",
@@ -321,23 +331,27 @@ void main()
                         [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
                         });  SNK_KEEP(tmp_12); SNK_CHECK(33);
                 list<Any> acts{tmp_9, tmp_10, tmp_11, tmp_12};  SNK_KEEP(acts);
-                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
-                        py::box(list<Any>{acts.unchecked(act)}));  SNK_CHECK(34);
+                // L34: ACT[:] = [acts[act]]
+                Any snk_u_3 = py::box(list<Any>{acts.unchecked(act)});  SNK_KEEP(snk_u_3);
+                SNK_REQUIRE(py::var_is_set(dynamic_set_changed_by_eq::snk_h_set_ACT,
+                        py::FaultKind::NameError, "name 'ACT' is not defined"), 34);
+                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(), snk_u_3);
+                        SNK_CHECK(34);
                 K* x = py::init(py::make<K>(), 77, 1);  SNK_KEEP(x);
                 r = Any();  SNK_KEEP(r);
                 SNK_TRY {
                     if (op == "add") {
                         // L39: s.add(x)
-                        Any snk_u_2 = s->value;  SNK_KEEP(snk_u_2);
+                        Any snk_u_4 = s->value;  SNK_KEEP(snk_u_4);
                         Any tmp_13 = py::box(x);  SNK_CHECK(39);
-                        py::dyn::callmethod(site_add_5, snk_u_2, {tmp_13});
-                                SNK_DROP(snk_u_2); SNK_CHECK(39);
+                        py::dyn::callmethod(site_add_5, snk_u_4, {tmp_13});
+                                SNK_DROP(snk_u_4); SNK_CHECK(39);
                     } else if (op == "discard") {
                         // L41: s.discard(x)
-                        Any snk_u_3 = s->value;  SNK_KEEP(snk_u_3);
+                        Any snk_u_5 = s->value;  SNK_KEEP(snk_u_5);
                         Any tmp_14 = py::box(x);  SNK_CHECK(41);
-                        py::dyn::callmethod(site_discard_1, snk_u_3, {tmp_14});
-                                SNK_DROP(snk_u_3); SNK_CHECK(41);
+                        py::dyn::callmethod(site_discard_1, snk_u_5, {tmp_14});
+                                SNK_DROP(snk_u_5); SNK_CHECK(41);
                     } else if (op == "in") {
                         // L43: r = x in s
                         Any tmp_15 = py::box(x);  SNK_KEEP(tmp_15); SNK_CHECK(43);
@@ -391,10 +405,14 @@ void main()
                     str tmp_27 = py::exception_str(e);  SNK_CHECK(65);
                     py::print(tmp_27);  SNK_CHECK(65);
                 } SNK_END_GUARD
-                        SNK_DROP(acts, comp_2, comp_3, tmp_10, tmp_11, tmp_12, tmp_9, x);
-                        SNK_PASS();
-                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
-                        py::box(list<Any>()));  SNK_CHECK(66);
+                        SNK_DROP(acts, comp_2, comp_3, snk_u_3, tmp_10, tmp_11, tmp_12, tmp_9);
+                        SNK_DROP(x); SNK_PASS();
+                // L66: ACT[:] = []
+                Any snk_u_6 = py::box(list<Any>());  SNK_KEEP(snk_u_6);
+                SNK_REQUIRE(py::var_is_set(dynamic_set_changed_by_eq::snk_h_set_ACT,
+                        py::FaultKind::NameError, "name 'ACT' is not defined"), 66);
+                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(), snk_u_6);
+                        SNK_DROP(snk_u_6); SNK_CHECK(66);
                 py::print(op, act, s->value, t, r);  SNK_CHECK(67);
             }
         }
@@ -406,9 +424,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_set_changed_by_eq::snk_h_set_ACT = false;
 
     dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+
+    dynamic_set_changed_by_eq::snk_h_set_ACT = true;
 
     dynamic_set_changed_by_eq::main();  SNK_CHECK(70);
 }

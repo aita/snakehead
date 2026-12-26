@@ -92,9 +92,13 @@ struct Box : Object {
 };
 
 inline Any snk_u_Zudyncls_VecZd_Zufields{};
+inline bool snk_h_set_Zudyncls_VecZd_Zufields{};
 inline list<str> calls = list<str>::of_object(nullptr);
+inline bool snk_h_set_calls{};
 inline Any half{};
+inline bool snk_h_set_half{};
 inline Any pair{};
+inline bool snk_h_set_pair{};
 
 }  // namespace snk::nan_containers_dynamic
 

@@ -79,11 +79,17 @@ struct P : Object {
 
 inline Any snk_u_Zudyncls_MZd_z{};
 inline Any n{};
+inline bool snk_h_set_n{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any name{};
+inline bool snk_h_set_name{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any bad{};
+inline bool snk_h_set_bad{};
 inline Any _dyn_name_53_0{};
 inline bool snk_h_set_Zudyn_name_53_0{};
 inline Any _dyn_v_55_0{};

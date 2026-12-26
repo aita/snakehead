@@ -187,8 +187,8 @@ f 175 191 63 work
 262 78 print(out)
 f 195 263 70 main
 266 5 import threading
-271 0 
-273 40 k = 7
-276 81 main()
-f 267 277 1 <module>
-281 5 import threading
+272 0 
+275 40 k = 7
+278 81 main()
+f 267 279 1 <module>
+283 5 import threading

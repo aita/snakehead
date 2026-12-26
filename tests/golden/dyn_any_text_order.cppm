@@ -40,6 +40,7 @@ struct A : Object {
 };
 
 inline Any seen{};
+inline bool snk_h_set_seen{};
 inline A* g{};
 inline Any v{};
 inline bool snk_h_set_v{};

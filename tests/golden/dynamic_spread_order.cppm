@@ -52,9 +52,13 @@ struct Items : Object {
 };
 
 inline Any names{};
+inline bool snk_h_set_names{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any xs{};
+inline bool snk_h_set_xs{};
 inline Any _dyn_xs_65_0{};
 inline bool snk_h_set_Zudyn_xs_65_0{};
 

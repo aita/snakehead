@@ -671,11 +671,11 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 457 11 import math
 file dynamic_random_choice.cppm dynamic_random_choice.py
 29 26 class Tens:
-62 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
-g 94
-95 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+65 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
 g 97
 98 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+g 100
+101 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
 file dynamic_random_choice.impl.cpp dynamic_random_choice.py
 31 27 def __len__(self):
 33 28 return 3
@@ -701,48 +701,48 @@ f 78 110 34 show
 112 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
 f 113 123 42 <lambda>
 126 3 import random
-145 0 
-157 14 for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
-178 15 go(xs)
-179 16 random.seed(1)
-185 17 if xs:
-187 18 try:
-189 19 print(random.choice(xs))
-l 188 192
-194 21 print(e)
-l 193 196
-200 22 one = ["x"]
-203 23 print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
-218 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
-g 224
-225 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
-g 230
-231 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
-245 43 for xs in (Tens(), {0: "a", 1: "b"}, {"a": 1}, 5, None, "", [], range(10**10)):
-266 44 show(f, xs)
-273 45 show(random.choices, "", k=2)
-g 281
-282 45 show(random.choices, "", k=2)
-290 46 show(random.choices, Tens(), k=2)
-g 298
-299 46 show(random.choices, Tens(), k=2)
-307 47 show(random.choices, range(10**12), k=2)
-g 315
-316 47 show(random.choices, range(10**12), k=2)
-326 48 show(random.choices, [1, 2], 3)
-g 334
-335 48 show(random.choices, [1, 2], 3)
-344 49 show(random.choices, [1, 2], [1], k=1)
-g 352
-353 49 show(random.choices, [1, 2], [1], k=1)
-362 50 show(random.choices, "ab", [1, 9], k=5)
-g 370
-371 50 show(random.choices, "ab", [1, 9], k=5)
-380 51 print(random.Random(2).choices("ab", [1, 9], k=5))
-393 52 for xs in (range(10**9), "abcdef", (1, 2, 3), {1, 2}, {1: 2}, 3):
-412 53 show(random.sample, xs, 3)
-g 419
-420 53 show(random.sample, xs, 3)
-428 54 print(random.Random(2).sample(range(10**9), 3))
-f 127 440 1 <module>
-444 3 import random
+147 0 
+167 14 for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
+191 15 go(xs)
+193 16 random.seed(1)
+199 17 if xs:
+202 18 try:
+204 19 print(random.choice(xs))
+l 203 207
+209 21 print(e)
+l 208 211
+215 22 one = ["x"]
+219 23 print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
+234 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+g 240
+241 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+g 246
+247 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+263 43 for xs in (Tens(), {0: "a", 1: "b"}, {"a": 1}, 5, None, "", [], range(10**10)):
+286 44 show(f, xs)
+295 45 show(random.choices, "", k=2)
+g 303
+304 45 show(random.choices, "", k=2)
+312 46 show(random.choices, Tens(), k=2)
+g 320
+321 46 show(random.choices, Tens(), k=2)
+329 47 show(random.choices, range(10**12), k=2)
+g 337
+338 47 show(random.choices, range(10**12), k=2)
+348 48 show(random.choices, [1, 2], 3)
+g 356
+357 48 show(random.choices, [1, 2], 3)
+366 49 show(random.choices, [1, 2], [1], k=1)
+g 374
+375 49 show(random.choices, [1, 2], [1], k=1)
+384 50 show(random.choices, "ab", [1, 9], k=5)
+g 392
+393 50 show(random.choices, "ab", [1, 9], k=5)
+402 51 print(random.Random(2).choices("ab", [1, 9], k=5))
+415 52 for xs in (range(10**9), "abcdef", (1, 2, 3), {1, 2}, {1: 2}, 3):
+435 53 show(random.sample, xs, 3)
+g 442
+443 53 show(random.sample, xs, 3)
+451 54 print(random.Random(2).sample(range(10**9), 3))
+f 127 463 1 <module>
+467 3 import random

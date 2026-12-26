@@ -41,11 +41,13 @@ struct A : Object {
 };
 
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Int g{};
 inline Int shown{};
 inline A* a{};
 inline A* b{};
 inline str fmt{};
+inline bool snk_h_set_fmt{};
 
 // L47: def f(x, y):
 void f(Any x, Any y);

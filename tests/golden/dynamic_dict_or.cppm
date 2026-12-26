@@ -57,6 +57,7 @@ inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 inline Any LOG{};
+inline bool snk_h_set_LOG{};
 
 // L31: def show(what, value):
 void show(str what, Any value);

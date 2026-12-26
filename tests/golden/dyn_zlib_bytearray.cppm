@@ -47,12 +47,15 @@ struct Png : Object {
 
 inline Png* p{};
 inline Int c{};
+inline bool snk_h_set_c{};
 inline Any v{};
 inline bool snk_h_set_v{};
 inline Any x{};
 inline bool snk_h_set_x{};
 inline ::snk::zlib::Compress_* co{};
+inline bool snk_h_set_co{};
 inline bytes packed{};
+inline bool snk_h_set_packed{};
 // L14: def chunk(self, tag, data):
 template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytes>(bytes tag, bytes data)
 {

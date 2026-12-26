@@ -42,20 +42,24 @@ SNK_SMALL Int Three::snk_u_ZuZuindex_Zu()
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: s * x
-    Any tmp_1 = py::dyn::mul(s->value, x->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(29);
+    Any tmp_2 = py::dyn::free(x->value, "x");  SNK_CHECK(29);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::mul(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+    return tmp_3;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: x * s
-    Any tmp_1 = py::dyn::mul(x->value, s->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(x->value, "x");  SNK_CHECK(29);
+    Any tmp_2 = py::dyn::free(s->value, "s");  SNK_CHECK(29);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::mul(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+    return tmp_3;
 }
 
 // L25: def main():

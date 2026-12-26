@@ -10300,6 +10300,8 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(" \t")
             : py::dyn::to_str(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
             }));
+
+    difflib::snk_h_set_Zddefault_ndiffZd_charjunk = true;
     difflib::snk_u_Zudyndef_ZumdiffZd_charjunk =
             py::stored_global<Any>(
             py::dyn::module_function<py::dyn::FunctionTag<&difflib::IS_CHARACTER_JUNK>,

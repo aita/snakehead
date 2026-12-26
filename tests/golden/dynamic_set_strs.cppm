@@ -25,7 +25,9 @@ using py::Any, py::Int, py::dict, py::list, py::str;
 export namespace snk::dynamic_set_strs {
 
 inline list<Any> xs = list<Any>::of_object(nullptr);
+inline bool snk_h_set_xs{};
 inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
+inline bool snk_h_set_d{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

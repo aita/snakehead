@@ -42,8 +42,11 @@ struct Out : Object {
 };
 
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any p{};
+inline bool snk_h_set_p{};
 inline Any o{};
+inline bool snk_h_set_o{};
 
 // L15: def write(p, text):
 Any write(Any p, Any text);

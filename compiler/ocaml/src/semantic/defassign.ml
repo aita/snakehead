@@ -73,6 +73,7 @@ let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
    error is a NameError) *)
 let dynamic_fn = ref false
 let captured_here = ref S.empty
+let loose_globals : (int, unit) Hashtbl.t = Hashtbl.create 8   (* (dynamic code's module variables its top reads before that) *)
 let maybe_unbound : (int * Syntax.Ast.loc, bool) Hashtbl.t = Hashtbl.create 8
 
 (* Dynamic code's locals that a closure may read while they are "unbound": not assigned on every
@@ -107,6 +108,7 @@ and unbinds ?(breaking = false) ~leaving (body : stmt list) : (var * Syntax.Ast.
             @ unbinds ~breaking ~leaving h.hbody) hs
         @ unbinds ~breaking ~leaving o @ unbinds ~breaking ~leaving f
       | With (_, _, _, _, b) -> unbinds ~leaving:true b
+      | Assign (v, x) when is_unbound_value x -> [ (v, s.sloc) ]
       (* a break in a nested loop leaves that one *)
       | While _ | ForRange _ | ForList _ | ForIter _ -> List.concat_map (unbinds ~breaking:true ~leaving) (stmt_blocks s)
       | _ -> List.concat_map (unbinds ~breaking ~leaving) (stmt_blocks s)) body
@@ -131,7 +133,10 @@ let note_unbound_globals (init : func) =
 (* A read, where [set] is assigned. *)
 let rec read (set : S.t) (e : expr) =
   match e.e with
+  | Local v when !quiet && !dynamic_fn && v.vglobal <> None && v.vglobal = !init_of && not (S.mem v.vid set) -> Hashtbl.replace loose_globals v.vid ()
   | _ when !quiet -> ()
+  (* a module variable the top of dynamic code reads: its flag is tested (Check.flag_var), CPython's NameError *)
+  | Local v when !dynamic_fn && v.vglobal <> None && v.vglobal = !init_of && not (S.mem v.vid set) -> Hashtbl.replace maybe_unbound (v.vid, e.loc) false
   | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) ->
     (* (only a local declared as an Any starts unbound: Anys declares it) *)
     if Types.mixed_now () && not (Types.hinted_var v) then
@@ -216,7 +221,7 @@ and stmt (st : state) (s : stmt) : state =
     let es xs = after (List.fold_left expr set xs) in
     match s.s with
     | Assign (v, { e = Bool b; _ }) when is_flag v -> set_flag v b st
-    | Assign (_, x) when is_unbound_value x -> st
+    | Assign (v, x) when is_unbound_value x -> List.map (fun (s, k) -> (S.remove v.vid s, k)) st
     | Assign (v, x) -> add v (e x)
     | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> ignore (es xs); []   (* assert_never(): unreachable *)
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> es (stmt_operands s)
@@ -255,6 +260,9 @@ and stmt (st : state) (s : stmt) : state =
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter (fun x -> ignore (e x)) x; []
     | Try (b, hs, o, f) ->
+      let unbound = List.filter_map (fun (s : stmt) -> match s.s with Assign (v, x) when is_unbound_value x -> Some (v, s.sloc) | _ -> None) f in
+      let breaks_before = !at_breaks in
+      if unbound <> [] then at_breaks := [];
       let normal = block (block st b) o in
       (* a handler may start anywhere in the body *)
       let caught = forget (unbinds ~leaving:true b) st in
@@ -277,10 +285,11 @@ and stmt (st : state) (s : stmt) : state =
           join acc after) normal hs in
       (* the finally runs on every path; it may assume only what held before the try, less the
          locals a clause's end unbinds *)
+      if unbound <> [] then at_breaks := join breaks_before (forget unbound !at_breaks);
       let fin = block (forget (unbinds ~leaving:true [ s ]) st) f in
       (match (ends, fin) with
        | [], _ | _, [] -> []
-       | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
+       | _ -> let extra = assigned fin in forget unbound (List.map (fun (s, k) -> (S.union s extra, k)) ends))
     | With (m, v, _, exit, body) ->
       let st = e m in
       let start = match v with Some v -> add v st | None -> st in

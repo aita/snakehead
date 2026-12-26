@@ -45,6 +45,7 @@ struct Board : Object {
 };
 
 inline Any b{};
+inline bool snk_h_set_b{};
 
 // L18: def run(board, command, arg):
 Any run(Any board, Any command, Any arg);

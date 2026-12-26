@@ -188,6 +188,8 @@ def unbinds(leaving: bool, breaking: bool, body: list[Stmt], out: list[Var]) -> 
                 unbinds(leaving, breaking, f, out)
             case With(_, _, _, _, b):
                 unbinds(True, False, b, out)
+            case Assign(v, x) if is_unbound_value(x):
+                out.append(v)
             case While() | ForRange() | ForList() | ForIter():
                 # a break in a nested loop leaves that one
                 for b in stmt_blocks(s):
@@ -233,6 +235,7 @@ class Unbound:
         self.bits: dict[int, int] = {}  # the function's locals
         self.captured = 0
         self.at_breaks: State = []
+        self.init_of = ""  # the module whose top is followed
 
     def bit(self, v: Var) -> int:
         known = self.bits.get(v.id)
@@ -243,8 +246,8 @@ class Unbound:
         return b
 
     def read(self, assigned: int, v: Var, x: Expr) -> None:
-        if not v.is_global and assigned & self.bit(v) == 0:
-            self.reads[(v.id, x.line, x.col)] = self.captured & self.bit(v) != 0
+        if (not v.is_global or v.module == self.init_of) and assigned & self.bit(v) == 0:
+            self.reads[(v.id, x.line, x.col)] = not v.is_global and self.captured & self.bit(v) != 0
 
     # -- expressions: the locals assigned after one, given those before it --
 
@@ -364,7 +367,7 @@ class Unbound:
                     ]
                 )
             case Assign(v, x):
-                return st if is_unbound_value(x) else self.add(self.after(st, [x]), v)
+                return without(st, self.bit(v)) if is_unbound_value(x) else self.add(self.after(st, [x]), v)
             case ExprStmt(Expr(e=Call(CBuiltin(Builtin("assert_fail")), xs))):
                 self.after(st, xs)
                 return []
@@ -408,8 +411,25 @@ class Unbound:
                 return []
             case Simple():
                 return st
-            case Try(body, _, orelse):
-                return self.try_(st, s, self.block(self.block(st, body), orelse))
+            case Try(body, _, orelse, final):
+                # (what the finally unbinds, an except clause's name of dynamic code, is so on every way out)
+                gone: list[Var] = []
+                for t in final:
+                    match t.s:
+                        case Assign(v, x) if is_unbound_value(x):
+                            gone.append(v)
+                        case _:
+                            pass
+                if len(gone) == 0:
+                    return self.try_(st, s, self.block(self.block(st, body), orelse))
+                bits = 0
+                for v in gone:
+                    bits |= self.bit(v)
+                before = self.at_breaks
+                self.at_breaks = []
+                out = self.try_(st, s, self.block(self.block(st, body), orelse))
+                self.at_breaks = normalise(before + without(self.at_breaks, bits))
+                return without(out, bits)
             case With(manager, to, _, leave, body):
                 start = self.add(self.after(st, [manager]), to)
                 end = self.block(start, body)
@@ -484,7 +504,8 @@ class Unbound:
 
     # -- functions --
 
-    def function(self, params: list[Param], captures: list[Var], body: list[Stmt]) -> None:
+    def function(self, params: list[Param], captures: list[Var], body: list[Stmt], init_of: str = "") -> None:
+        self.init_of = init_of
         self.bits = {}
         self.at_breaks = []
         gone: list[Var] = []
@@ -524,7 +545,7 @@ def unbound_reads(p: Program) -> dict[tuple[int, int, int], bool]:
         for m in p.modules:
             if m.dynamic:
                 for f in m.funcs:
-                    out.function(f.params, f.captures, f.body)
+                    out.function(f.params, f.captures, f.body, m.name if f.name == "$init" else "")
                 for c in m.classes:
                     if c.kind != "protocol":
                         for me in c.methods:

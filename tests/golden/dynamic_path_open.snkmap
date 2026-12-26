@@ -4284,7 +4284,7 @@ f 32 222 7 go
 225 3 import pathlib
 235 4 import tempfile
 239 26 with tempfile.TemporaryDirectory() as d:
-250 27 go(pathlib.Path(d) / "x.txt")
-l 245 260
-f 226 261 1 <module>
-265 3 import pathlib
+252 27 go(pathlib.Path(d) / "x.txt")
+l 245 262
+f 226 263 1 <module>
+267 3 import pathlib

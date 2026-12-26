@@ -3,18 +3,18 @@ file dynamic_exit_any.cppm dynamic_exit_any.py
 29 5 class V:
 44 14 class M:
 59 23 class T:
-g 107
-108 23 class T:
-g 110
-111 23 class T:
-g 126
-127 23 class T:
-g 129
-130 23 class T:
-g 145
-146 23 class T:
-g 148
-149 23 class T:
+g 108
+109 23 class T:
+g 111
+112 23 class T:
+g 127
+128 23 class T:
+g 130
+131 23 class T:
+g 146
+147 23 class T:
+g 149
+150 23 class T:
 file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 28 6 def __enter__(self):
 30 7 return self
@@ -67,12 +67,12 @@ l 229 233
 l 246 249
 251 47 with M():
 253 50 o = [M(), T(), V()]
-256 51 for m in o:
-262 52 print(m.__exit__(None, None, None))
-268 53 try:
-269 54 go(T())
-l 269 270
-272 56 print("out", repr(e))
-l 271 274
-f 192 275 1 <module>
-279 42 go(V())
+260 51 for m in o:
+265 52 print(m.__exit__(None, None, None))
+271 53 try:
+272 54 go(T())
+l 272 273
+275 56 print("out", repr(e))
+l 274 277
+f 192 278 1 <module>
+282 42 go(V())

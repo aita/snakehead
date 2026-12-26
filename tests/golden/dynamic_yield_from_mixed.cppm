@@ -43,6 +43,7 @@ struct W : Object {
 };
 
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any x{};
 inline bool snk_h_set_x{};
 

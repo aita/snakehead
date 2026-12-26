@@ -76,8 +76,11 @@ struct Declines : Object {
 };
 
 inline Any x{};
+inline bool snk_h_set_x{};
 inline list<Any> values = list<Any>::of_object(nullptr);
+inline bool snk_h_set_values{};
 inline Declines* d{};
+inline bool snk_h_set_d{};
 
 // L36: def ask(x, values):
 void ask(Any x, list<Any> values);

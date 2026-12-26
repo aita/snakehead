@@ -210,50 +210,55 @@ Any lambda_closure_3::operator()(Any v)
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p()
-    Any tmp_1 = py::dyn::call(p->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(p->value, "p");  SNK_CHECK(52);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::call(tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
+    return tmp_2;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(1, 2, 3)
-    Any tmp_1 = py::dyn::call(p->value, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(p->value, "p");  SNK_CHECK(52);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::call(tmp_1, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    return tmp_2;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(1, sides=2)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/sides",
-            {p->value, py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(p->value, "p");  SNK_CHECK(52);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/sides", {tmp_1, py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    return tmp_2;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(2, base=1)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/base",
-            {p->value, py::box(Int(2)), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(p->value, "p");  SNK_CHECK(52);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/base", {tmp_1, py::box(Int(2)), py::box(Int(1))});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    return tmp_2;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: inc()
-    Any tmp_1 = py::dyn::call(inc->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(inc->value, "inc");  SNK_CHECK(52);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::call(tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
+    return tmp_2;
 }
 
 // L42: def values():

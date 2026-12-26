@@ -1598,17 +1598,17 @@ file dynamic_print_starred.impl.cpp dynamic_print_starred.py
 27 12 def f(p, q): print(p, *q); print(*p, *q, sep="|")
 f 28 75 12 f
 78 0 
-95 3 xs = [1, 2, 3]
-98 4 print(*xs)
-115 5 print("a", *xs)
-132 6 print(*xs, "b", sep=",")
-149 7 print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-173 8 print(*map(str, xs), *"xy")
-193 9 print(*[], "z")
-194 13 f([1], [2]); f("ab", (3,))
-198 15 print("e", *[1, 2], file=sys.stderr)
-200 18 import io
-202 19 b = io.StringIO(); xs = [1, 2]
-209 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-f 79 248 1 <module>
-252 0 
+103 3 xs = [1, 2, 3]
+107 4 print(*xs)
+124 5 print("a", *xs)
+143 6 print(*xs, "b", sep=",")
+161 7 print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
+187 8 print(*map(str, xs), *"xy")
+208 9 print(*[], "z")
+209 13 f([1], [2]); f("ab", (3,))
+213 15 print("e", *[1, 2], file=sys.stderr)
+215 18 import io
+217 19 b = io.StringIO(); xs = [1, 2]
+226 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
+f 79 271 1 <module>
+275 0 

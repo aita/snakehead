@@ -48,35 +48,53 @@ struct Box : Object {
 };
 
 inline Any PAIR{};
+inline bool snk_h_set_PAIR{};
 inline Any snk_h_default_sameZd_t{};
+inline bool snk_h_set_Zddefault_sameZd_t{};
 inline Any mixed{};
+inline bool snk_h_set_mixed{};
 inline Any squares{};
+inline bool snk_h_set_squares{};
 inline Any halves{};
+inline bool snk_h_set_halves{};
 inline Any names{};
+inline bool snk_h_set_names{};
 inline Any also{};
+inline bool snk_h_set_also{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
+inline bool snk_h_set_SHARED{};
 inline Any snk_h_default_scaledZd_by{};
+inline bool snk_h_set_Zddefault_scaledZd_by{};
 inline Any snk_h_default_scaledZd_times{};
+inline bool snk_h_set_Zddefault_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
+inline bool snk_h_set_Zddefault_grownZd_xs{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
+inline bool snk_h_set_Zddefault_BoxZd_ZuZuinit_ZuZd_w{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline bool snk_h_set_Zddefault_BoxZd_ZuZuinit_ZuZd_h{};
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
+inline bool snk_h_set_grid{};
 inline list<Int> row = list<Int>::of_object(nullptr);
 inline bool snk_h_set_row{};
 inline Int i{};
 inline bool snk_h_set_i{};
 inline list<Any> held = list<Any>::of_object(nullptr);
+inline bool snk_h_set_held{};
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
 inline Any _dyn_v_86_0{};
 inline bool snk_h_set_Zudyn_v_86_0{};
 inline std::tuple<Int, str, double> odd{};
+inline bool snk_h_set_odd{};
 inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
+inline bool snk_h_set_b{};
 
 template <class T> T clamp(T low, T x, T high);
 
@@ -306,26 +324,13 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"w", 0, true}, {"h", 0, true}};
 inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
-        if (py::raised()) return Any(); static_cast<Box*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__init__", snk_dyn_Box_params0_, 2, nullptr},
 };
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, true}, {"h", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
         snk_dyn_Box_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+        nullptr, "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_types_kept

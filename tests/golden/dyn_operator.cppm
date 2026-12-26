@@ -50,15 +50,25 @@ struct V : Object {
 };
 
 inline Any ops{};
+inline bool snk_h_set_ops{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any w{};
+inline bool snk_h_set_w{};
 inline Any xs{};
+inline bool snk_h_set_xs{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any h{};
+inline bool snk_h_set_h{};
 inline Any _dyn_k_32_0{};
 inline Any _dyn_f_32_0{};
 inline bool snk_h_set_Zudyn_k_32_0{};
@@ -68,6 +78,7 @@ inline bool snk_h_set_Zudyn_g_47_0{};
 inline Any _dyn_h_69_0{};
 inline bool snk_h_set_Zudyn_h_69_0{};
 inline Int total{};
+inline bool snk_h_set_total{};
 
 // L56: def fold(f, xs, *start):
 SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start);

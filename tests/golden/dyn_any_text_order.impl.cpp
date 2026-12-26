@@ -88,23 +88,27 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) held29, (A*) held29_2,
-                    (Any) held29_3);
-    dyn_any_text_order::seen = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dyn_any_text_order::seen = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dyn_any_text_order::snk_h_set_seen = false;
     dyn_any_text_order::g = py::stored_global<A*>(nullptr);
+            SNK_ROOTS((Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) seen_1, (Any) seen_2,
+                    (Any) seen_3, (Any) held29, (A*) held29_2, (Any) seen_4, (Any) held29_3);
     dyn_any_text_order::seen = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dyn_any_text_order::snk_h_set_seen = true;
 
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
     // L25: for v in (A(5), 3, "s", [A(7)], None, 2.5):
     //          show(v, g)
-    Any tmp_1 = py::box(py::init(py::make<A>(), 5));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(Int(3));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(str("s"));  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::box_copy(list<A*>{py::init(py::make<A>(), 7)});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
+    Any tmp_2 = py::box(py::init(py::make<A>(), 5));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::box(Int(3));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(str("s"));  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::box_copy(list<A*>{py::init(py::make<A>(), 7)});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
     {
-        auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, Any(), py::box(2.5)};
+        auto&& held = list<Any>{tmp_2, tmp_3, tmp_4, tmp_5, Any(), py::box(2.5)};
                 SNK_KEEP(held); SNK_GC();
         for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
             dyn_any_text_order::v = v_item_1;  SNK_POLL(25);
@@ -114,16 +118,22 @@ void snk_h_top()
             dyn_any_text_order::show(v_1, dyn_any_text_order::g);  SNK_CHECK(26);
         }
     }
-    py::dyn::callmethod(site_append_1, dyn_any_text_order::seen, {py::box(dyn_any_text_order::g)});
-            SNK_CHECK_GC(27);
-    py::dyn::callmethod(site_append_2, dyn_any_text_order::seen, {py::box(str("t"))});
-            SNK_CHECK_GC(28);
+    // L27: seen.append(g)
+    Any seen_1 = dyn_any_text_order::seen;  SNK_KEEP(seen_1);
+    py::dyn::callmethod(site_append_1, seen_1, {py::box(dyn_any_text_order::g)});
+            SNK_DROP(seen_1); SNK_CHECK_GC(27);
+    // L28: seen.append("t")
+    Any seen_2 = dyn_any_text_order::seen;  SNK_KEEP(seen_2);
+    py::dyn::callmethod(site_append_2, seen_2, {py::box(str("t"))});
+            SNK_DROP(seen_2); SNK_CHECK_GC(28);
     // L29: print(seen[0], g, seen[1])
-    Any held29 = py::dyn::getitem(dyn_any_text_order::seen, py::box(Int(0)));
-            SNK_KEEP(held29); SNK_CHECK_GC(29);
+    Any seen_3 = dyn_any_text_order::seen;  SNK_KEEP(seen_3);
+    Any held29 = py::dyn::getitem(seen_3, py::box(Int(0)));
+            SNK_KEEP(held29); SNK_DROP(seen_3); SNK_CHECK_GC(29);
     A* held29_2 = dyn_any_text_order::g;  SNK_KEEP(held29_2);
-    Any held29_3 = py::dyn::getitem(dyn_any_text_order::seen, py::box(Int(1)));
-            SNK_KEEP(held29_3); SNK_CHECK_GC(29);
+    Any seen_4 = dyn_any_text_order::seen;  SNK_KEEP(seen_4);
+    Any held29_3 = py::dyn::getitem(seen_4, py::box(Int(1)));
+            SNK_KEEP(held29_3); SNK_DROP(seen_4); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2, held29_3);
             SNK_DROP(held29_2, held29_3, held29); SNK_CHECK_GC(29);
 }

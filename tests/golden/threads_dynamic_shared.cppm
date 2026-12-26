@@ -37,15 +37,25 @@ struct Thing : Object {
 };
 
 inline Any SEEN{};
+inline bool snk_h_set_SEEN{};
 inline Any OBJ{};
+inline bool snk_h_set_OBJ{};
 inline Any TABLE{};
+inline bool snk_h_set_TABLE{};
 inline Any KEYED{};
+inline bool snk_h_set_KEYED{};
 inline Any NUMBERS{};
+inline bool snk_h_set_NUMBERS{};
 inline Any COUNTED{};
+inline bool snk_h_set_COUNTED{};
 inline Any bad{};
+inline bool snk_h_set_bad{};
 inline Any out_{};
+inline bool snk_h_set_out{};
 inline Any ts{};
+inline bool snk_h_set_ts{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
 inline Any _dyn_t_89_0{};

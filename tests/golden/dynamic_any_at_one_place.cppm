@@ -97,8 +97,11 @@ struct Buf : Object {
 };
 
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline str _dyn_k_76_0{};
 inline bool snk_h_set_Zudyn_k_76_0{};
 

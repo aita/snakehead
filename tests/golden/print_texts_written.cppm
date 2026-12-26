@@ -56,6 +56,7 @@ struct T : R {
 };
 
 inline list<Any> xs = list<Any>::of_object(nullptr);
+inline bool snk_h_set_xs{};
 
 // L24: def go(a, b):
 void go(R* a, R* b);

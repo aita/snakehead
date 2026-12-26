@@ -233,16 +233,16 @@ file dynamic_object_dict_kinds.cppm dynamic_object_dict_kinds.py
 70 19 class B(A):
 84 24 class SL:
 97 27 class Child(SL):
-g 170
-171 27 class Child(SL):
 g 173
 174 27 class Child(SL):
-g 193
-194 27 class Child(SL):
-g 212
-213 27 class Child(SL):
-g 236
-237 27 class Child(SL):
+g 176
+177 27 class Child(SL):
+g 196
+197 27 class Child(SL):
+g 215
+216 27 class Child(SL):
+g 239
+240 27 class Child(SL):
 file dynamic_object_dict_kinds.impl.cpp dynamic_object_dict_kinds.py
 35 17 def __init__(self): self.p2 = 1; self.p1 = 2; self.setup()
 f 36 42 17 __init__
@@ -264,15 +264,15 @@ l 104 112
 113 5 try: return vars(x)
 f 91 116 4 f
 119 0 
-131 7 p = P(); p.b = 1; p.a = 2
-139 8 print(f(p), f(3), f("a"), f(P()))
-150 14 print(f(D([1])), D(1).__dict__)
-157 16 k = 1
-160 23 print(f(A()), f(B()))
-167 25 __slots__ = ("a",)
-170 30 try: SL().__dict__
-l 171 174
-175 31 except (AttributeError, TypeError): print("AE")
-l 175 176
-f 120 177 1 <module>
-181 0 
+141 7 p = P(); p.b = 1; p.a = 2
+154 8 print(f(p), f(3), f("a"), f(P()))
+165 14 print(f(D([1])), D(1).__dict__)
+172 16 k = 1
+176 23 print(f(A()), f(B()))
+183 25 __slots__ = ("a",)
+187 30 try: SL().__dict__
+l 188 191
+192 31 except (AttributeError, TypeError): print("AE")
+l 192 193
+f 120 194 1 <module>
+198 0 

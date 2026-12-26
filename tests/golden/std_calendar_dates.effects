@@ -231,7 +231,7 @@ _from_seconds: may raise ZeroDivisionError, ValueError, IndexError; may allocate
 _mktime: may raise Exception; may allocate: line 2011 makes an int that has no range (`_local_offset(t)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 $init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate: line 54 allocates a list
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException; may allocate: line 145 is a generator, whose call allocates its frame
 [../../stdlib/calendar.py]
 IllegalMonthError.__init__: noraise; may allocate: line 44 allocates the exception's args
 IllegalMonthError.__str__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError; may allocate: line 47 runs a dynamic operation, which may do anything
@@ -285,7 +285,7 @@ HTMLCalendar.formatmonth: may raise TypeError, AttributeError, ValueError, Index
 HTMLCalendar.formatyear: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException; may allocate: line 551 runs a dynamic operation, which may do anything
 HTMLCalendar.formatyearpage: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException; may allocate: line 575 runs a dynamic operation, which may do anything
 firstweekday: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError; may allocate: line 603 runs a dynamic operation, which may do anything
-setfirstweekday: may raise IllegalWeekdayError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError; may allocate: line 609 runs a dynamic operation, which may do anything
+setfirstweekday: may raise NameError, IllegalWeekdayError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, IllegalMonthError; may allocate: line 609 runs a dynamic operation, which may do anything
 monthcalendar: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError; may allocate: line 613 runs a dynamic operation, which may do anything
 prweek: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError; may allocate: line 617 runs a dynamic operation, which may do anything
 week: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError; may allocate: line 621 runs a dynamic operation, which may do anything
@@ -308,9 +308,9 @@ _genexpr_435_20_gen: may raise TypeError, AttributeError, ValueError, IndexError
 _genexpr_439_22_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException; may allocate: line 439 is a generator, whose call allocates its frame
 $init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate: line 22 calls $init, which allocates a list (line 54)
 _genexpr_435_20 (line 435): noraise; may allocate: line 435 creates a generator, which allocates its frame
-lambda (line 435): noraise; noalloc
+lambda (line 435): may raise NameError; noalloc
 _genexpr_439_22 (line 439): noraise; may allocate: line 439 creates a generator, which allocates its frame
-lambda (line 439): noraise; noalloc
+lambda (line 439): may raise NameError; noalloc
 [std_calendar_dates.py]
 $init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException, StopIteration; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 54)
 $start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, AssertionError, NameError, NotImplementedError, IllegalMonthError, IllegalWeekdayError, BaseException, StopIteration; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 54)

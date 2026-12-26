@@ -62,6 +62,7 @@ struct T : S {
 };
 
 inline Any s{};
+inline bool snk_h_set_s{};
 
 // L6: def g(self, a, *xs, b=1, **kw):
 // A generator: a state machine on the heap; `state` says where next() resumes.

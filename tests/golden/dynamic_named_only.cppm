@@ -88,9 +88,13 @@ struct Sub : Tool {
 
 inline Any count{};
 inline Any rest{};
+inline bool snk_h_set_rest{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Any table{};
+inline bool snk_h_set_table{};
 inline Any h{};
+inline bool snk_h_set_h{};
 inline Any snk_u_Zudyncls_ToolZd_shared{};
 inline bool snk_h_set_Zudyncls_ToolZd_shared{};
 

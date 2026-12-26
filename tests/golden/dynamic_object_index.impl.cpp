@@ -59,22 +59,24 @@ SNK_SMALL Any pick(Any x)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: xs[At(7)]
-    Any tmp_1 = py::dyn::getitem(xs->value, py::box(py::init(py::make<At>(), 7)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(xs->value, "xs");  SNK_CHECK(33);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::init(py::make<At>(), 7)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+    return tmp_2;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 34, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 34, Any);
 
     // L34: xs[pick("a")]
-    Any tmp_1 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(str("a"))));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    return tmp_1;
+    Any tmp_1 = py::dyn::free(xs->value, "xs");  SNK_CHECK(34);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_2 = py::dyn::getitem(tmp_1, dynamic_object_index::pick(py::box(str("a"))));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+    return tmp_2;
 }
 
 Any lambda_closure_2::operator()()

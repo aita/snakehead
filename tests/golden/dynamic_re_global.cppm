@@ -25,6 +25,7 @@ export namespace snk::dynamic_re_global {
 
 inline Any rx{};
 inline Any m{};
+inline bool snk_h_set_m{};
 
 // L5: def get():
 SNK_SMALL Any get();

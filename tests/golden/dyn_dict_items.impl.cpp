@@ -501,7 +501,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
     dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
 
     dyn_dict_items::numbers();  SNK_CHECK(121);

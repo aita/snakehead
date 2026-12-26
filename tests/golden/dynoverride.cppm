@@ -185,11 +185,17 @@ struct X : ::snk::bases::T {
 };
 
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any u{};
+inline bool snk_h_set_u{};
 inline Any x{};
+inline bool snk_h_set_x{};
 inline Any _dyn_o_61_0{};
 inline bool snk_h_set_Zudyn_o_61_0{};
 

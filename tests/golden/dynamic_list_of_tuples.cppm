@@ -40,10 +40,13 @@ struct Q : Object {
 };
 
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any s{};
+inline bool snk_h_set_s{};
 inline Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
 inline Q* q{};
+inline bool snk_h_set_q{};
 inline Any x{};
 inline bool snk_h_set_x{};
 

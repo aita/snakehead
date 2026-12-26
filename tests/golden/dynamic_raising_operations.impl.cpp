@@ -680,321 +680,336 @@ SNK_SMALL Any d6(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-            (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-            (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-            (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
-            (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
-            (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53, (Any) tmp_54,
-            (Any) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60,
-            (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
-            ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
-            (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76,
-            (Any) tmp_77, (Any) tmp_78, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81, (Any) tmp_82,
-            (Any) tmp_83, (Any) tmp_84, (Any) tmp_85, (py::shadow::ErasedWide) held, (Any) item80_4,
-            (Any) tmp_86, (Any) tmp_87, (Any) tmp_88, (Any) tmp_89, (Any) tmp_90, (Any) tmp_91,
-            (Any) tmp_92, (Any) tmp_93, (Any) tmp_94, (Any) tmp_95, (Any) tmp_96, (Any) tmp_97,
-            (Any) tmp_98, (Any) tmp_99, (Any) tmp_100, (py::shadow::ErasedWide) held_2,
-            (Any) item81_4));
 
-    dynamic_raising_operations::b = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_raising_operations::n = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_raising_operations::g = py::stored_global<Any>(Any());  SNK_GC();
+    // L0:
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_raising_operations::b = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
+    dynamic_raising_operations::snk_h_set_b = false;
+    // L0:
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_raising_operations::n = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
+    dynamic_raising_operations::snk_h_set_n = false;
+    // L0:
+    Any tmp_3 = py::dyn::unbound();  SNK_CHECK(0);
+    dynamic_raising_operations::g = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
+    dynamic_raising_operations::snk_h_set_g = false;
+            SNK_ROOTS_GROUPS((tmp_1, tmp_2, tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
+                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
+                    (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32,
+                    (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
+                    (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
+                    (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47,
+                    (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52,
+                    (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56, (Any) tmp_57,
+                    (Any) tmp_58, (Any) tmp_59, (Any) tmp_60, (Any) tmp_61, (Any) tmp_62,
+                    (Any) tmp_63, (Any) tmp_64),
+                    ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69,
+                    (Any) tmp_70, (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
+                    (Any) tmp_75, (Any) tmp_76, (Any) tmp_77, (Any) tmp_78, (Any) tmp_79,
+                    (Any) tmp_80, (Any) tmp_81, (Any) tmp_82, (Any) tmp_83, (Any) tmp_84,
+                    (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88,
+                    (py::shadow::ErasedWide) held, (Any) item80_4, (Any) b_1, (Any) tmp_89,
+                    (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
+                    (Any) tmp_95, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98, (Any) tmp_99,
+                    (Any) tmp_100, (Any) tmp_101, (Any) tmp_102, (Any) tmp_103,
+                    (py::shadow::ErasedWide) held_2, (Any) item81_4, (Any) n_2, (Any) g_2,
+                    (Any) b_2));
     // L22: b = B()
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    dynamic_raising_operations::b = py::stored_global<Any>(tmp_1);  SNK_CHECK(22);
+    Any tmp_4 = py::box(py::make<B>());  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
+    dynamic_raising_operations::b = py::stored_global<Any>(tmp_4);  SNK_CHECK(22);
+    dynamic_raising_operations::snk_h_set_b = true;
     // L80: for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8),
     //         ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8),
     //         ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6),
     //         ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5),
     //         ("d6", d6)]: t(n, g, b)
-    Any tmp_2 = py::box(str("a1"));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 =
+    Any tmp_5 = py::box(str("a1"));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a1>,
             fn<Any(Any)>>(dynamic_raising_operations::a1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a1", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
-    Any tmp_4 = py::box(std::pair<Any, Any>{tmp_2, tmp_3});  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(str("a2"));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 =
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(80);
+    Any tmp_7 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::box(str("a2"));  SNK_KEEP(tmp_8); SNK_GC();
+    Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a2>,
             fn<Any(Any)>>(dynamic_raising_operations::a2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a2", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(80);
-    Any tmp_7 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::box(str("a5"));  SNK_KEEP(tmp_8); SNK_GC();
-    Any tmp_9 =
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(80);
+    Any tmp_10 = py::box(std::pair<Any, Any>{tmp_8, tmp_9});  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::box(str("a5"));  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a5>,
             fn<Any(Any)>>(dynamic_raising_operations::a5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a5", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(80);
-    Any tmp_10 = py::box(std::pair<Any, Any>{tmp_8, tmp_9});  SNK_KEEP(tmp_10); SNK_GC();
-    Any tmp_11 = py::box(str("a6"));  SNK_KEEP(tmp_11); SNK_GC();
-    Any tmp_12 =
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(80);
+    Any tmp_13 = py::box(std::pair<Any, Any>{tmp_11, tmp_12});  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::box(str("a6"));  SNK_KEEP(tmp_14); SNK_GC();
+    Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a6>,
             fn<Any(Any)>>(dynamic_raising_operations::a6,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a6", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(80);
-    Any tmp_13 = py::box(std::pair<Any, Any>{tmp_11, tmp_12});  SNK_KEEP(tmp_13); SNK_GC();
-    Any tmp_14 = py::box(str("a7"));  SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 =
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(80);
+    Any tmp_16 = py::box(std::pair<Any, Any>{tmp_14, tmp_15});  SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::box(str("a7"));  SNK_KEEP(tmp_17); SNK_GC();
+    Any tmp_18 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a7>,
             fn<void(Any)>>(dynamic_raising_operations::a7,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a7", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(80);
-    Any tmp_16 = py::box(std::pair<Any, Any>{tmp_14, tmp_15});  SNK_KEEP(tmp_16); SNK_GC();
-    Any tmp_17 = py::box(str("a8"));  SNK_KEEP(tmp_17); SNK_GC();
-    Any tmp_18 =
+            return Any(); });  SNK_KEEP(tmp_18); SNK_CHECK_GC(80);
+    Any tmp_19 = py::box(std::pair<Any, Any>{tmp_17, tmp_18});  SNK_KEEP(tmp_19); SNK_GC();
+    Any tmp_20 = py::box(str("a8"));  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a8>,
             fn<Any(Any)>>(dynamic_raising_operations::a8,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a8", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(80);
-    Any tmp_19 = py::box(std::pair<Any, Any>{tmp_17, tmp_18});  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::box(str("a9"));  SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 =
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(80);
+    Any tmp_22 = py::box(std::pair<Any, Any>{tmp_20, tmp_21});  SNK_KEEP(tmp_22); SNK_GC();
+    Any tmp_23 = py::box(str("a9"));  SNK_KEEP(tmp_23); SNK_GC();
+    Any tmp_24 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a9>,
             fn<Any(Any)>>(dynamic_raising_operations::a9,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a9", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(80);
-    Any tmp_22 = py::box(std::pair<Any, Any>{tmp_20, tmp_21});  SNK_KEEP(tmp_22); SNK_GC();
-    Any tmp_23 = py::box(str("b1"));  SNK_KEEP(tmp_23); SNK_GC();
-    Any tmp_24 =
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(80);
+    Any tmp_25 = py::box(std::pair<Any, Any>{tmp_23, tmp_24});  SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_26 = py::box(str("b1"));  SNK_KEEP(tmp_26); SNK_GC();
+    Any tmp_27 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b1>,
             fn<void(Any)>>(dynamic_raising_operations::b1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b1", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(80);
-    Any tmp_25 = py::box(std::pair<Any, Any>{tmp_23, tmp_24});  SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 = py::box(str("b4"));  SNK_KEEP(tmp_26); SNK_GC();
-    Any tmp_27 =
+            return Any(); });  SNK_KEEP(tmp_27); SNK_CHECK_GC(80);
+    Any tmp_28 = py::box(std::pair<Any, Any>{tmp_26, tmp_27});  SNK_KEEP(tmp_28); SNK_GC();
+    Any tmp_29 = py::box(str("b4"));  SNK_KEEP(tmp_29); SNK_GC();
+    Any tmp_30 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b4>,
             fn<void(Any)>>(dynamic_raising_operations::b4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b4", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_27); SNK_CHECK_GC(80);
-    Any tmp_28 = py::box(std::pair<Any, Any>{tmp_26, tmp_27});  SNK_KEEP(tmp_28); SNK_GC();
-    Any tmp_29 = py::box(str("b5"));  SNK_KEEP(tmp_29); SNK_GC();
-    Any tmp_30 =
+            return Any(); });  SNK_KEEP(tmp_30); SNK_CHECK_GC(80);
+    Any tmp_31 = py::box(std::pair<Any, Any>{tmp_29, tmp_30});  SNK_KEEP(tmp_31); SNK_GC();
+    Any tmp_32 = py::box(str("b5"));  SNK_KEEP(tmp_32); SNK_GC();
+    Any tmp_33 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b5>,
             fn<Any(Any)>>(dynamic_raising_operations::b5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b5", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(80);
-    Any tmp_31 = py::box(std::pair<Any, Any>{tmp_29, tmp_30});  SNK_KEEP(tmp_31); SNK_GC();
-    Any tmp_32 = py::box(str("b6"));  SNK_KEEP(tmp_32); SNK_GC();
-    Any tmp_33 =
+            SNK_KEEP(tmp_33); SNK_CHECK_GC(80);
+    Any tmp_34 = py::box(std::pair<Any, Any>{tmp_32, tmp_33});  SNK_KEEP(tmp_34); SNK_GC();
+    Any tmp_35 = py::box(str("b6"));  SNK_KEEP(tmp_35); SNK_GC();
+    Any tmp_36 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b6>,
             fn<Any(Any)>>(dynamic_raising_operations::b6,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b6", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(80);
-    Any tmp_34 = py::box(std::pair<Any, Any>{tmp_32, tmp_33});  SNK_KEEP(tmp_34); SNK_GC();
-    Any tmp_35 = py::box(str("b7"));  SNK_KEEP(tmp_35); SNK_GC();
-    Any tmp_36 =
+            SNK_KEEP(tmp_36); SNK_CHECK_GC(80);
+    Any tmp_37 = py::box(std::pair<Any, Any>{tmp_35, tmp_36});  SNK_KEEP(tmp_37); SNK_GC();
+    Any tmp_38 = py::box(str("b7"));  SNK_KEEP(tmp_38); SNK_GC();
+    Any tmp_39 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b7>,
             fn<Any(Any)>>(dynamic_raising_operations::b7,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b7", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(80);
-    Any tmp_37 = py::box(std::pair<Any, Any>{tmp_35, tmp_36});  SNK_KEEP(tmp_37); SNK_GC();
-    Any tmp_38 = py::box(str("b8"));  SNK_KEEP(tmp_38); SNK_GC();
-    Any tmp_39 =
+            SNK_KEEP(tmp_39); SNK_CHECK_GC(80);
+    Any tmp_40 = py::box(std::pair<Any, Any>{tmp_38, tmp_39});  SNK_KEEP(tmp_40); SNK_GC();
+    Any tmp_41 = py::box(str("b8"));  SNK_KEEP(tmp_41); SNK_GC();
+    Any tmp_42 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b8>,
             fn<Any(Any)>>(dynamic_raising_operations::b8,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b8", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(80);
-    Any tmp_40 = py::box(std::pair<Any, Any>{tmp_38, tmp_39});  SNK_KEEP(tmp_40); SNK_GC();
-    Any tmp_41 = py::box(str("b9"));  SNK_KEEP(tmp_41); SNK_GC();
-    Any tmp_42 =
+            SNK_KEEP(tmp_42); SNK_CHECK_GC(80);
+    Any tmp_43 = py::box(std::pair<Any, Any>{tmp_41, tmp_42});  SNK_KEEP(tmp_43); SNK_GC();
+    Any tmp_44 = py::box(str("b9"));  SNK_KEEP(tmp_44); SNK_GC();
+    Any tmp_45 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b9>,
             fn<void(Any)>>(dynamic_raising_operations::b9,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b9", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_42); SNK_CHECK_GC(80);
-    Any tmp_43 = py::box(std::pair<Any, Any>{tmp_41, tmp_42});  SNK_KEEP(tmp_43); SNK_GC();
-    Any tmp_44 = py::box(str("c1"));  SNK_KEEP(tmp_44); SNK_GC();
-    Any tmp_45 =
+            return Any(); });  SNK_KEEP(tmp_45); SNK_CHECK_GC(80);
+    Any tmp_46 = py::box(std::pair<Any, Any>{tmp_44, tmp_45});  SNK_KEEP(tmp_46); SNK_GC();
+    Any tmp_47 = py::box(str("c1"));  SNK_KEEP(tmp_47); SNK_GC();
+    Any tmp_48 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c1>,
             fn<Any(Any)>>(dynamic_raising_operations::c1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c1", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(80);
-    Any tmp_46 = py::box(std::pair<Any, Any>{tmp_44, tmp_45});  SNK_KEEP(tmp_46); SNK_GC();
-    Any tmp_47 = py::box(str("c2"));  SNK_KEEP(tmp_47); SNK_GC();
-    Any tmp_48 =
+            SNK_KEEP(tmp_48); SNK_CHECK_GC(80);
+    Any tmp_49 = py::box(std::pair<Any, Any>{tmp_47, tmp_48});  SNK_KEEP(tmp_49); SNK_GC();
+    Any tmp_50 = py::box(str("c2"));  SNK_KEEP(tmp_50); SNK_GC();
+    Any tmp_51 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c2>,
             fn<Any(Any)>>(dynamic_raising_operations::c2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c2", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_48); SNK_CHECK_GC(80);
-    Any tmp_49 = py::box(std::pair<Any, Any>{tmp_47, tmp_48});  SNK_KEEP(tmp_49); SNK_GC();
-    Any tmp_50 = py::box(str("c3"));  SNK_KEEP(tmp_50); SNK_GC();
-    Any tmp_51 =
+            SNK_KEEP(tmp_51); SNK_CHECK_GC(80);
+    Any tmp_52 = py::box(std::pair<Any, Any>{tmp_50, tmp_51});  SNK_KEEP(tmp_52); SNK_GC();
+    Any tmp_53 = py::box(str("c3"));  SNK_KEEP(tmp_53); SNK_GC();
+    Any tmp_54 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c3>,
             fn<Any(Any)>>(dynamic_raising_operations::c3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c3", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(80);
-    Any tmp_52 = py::box(std::pair<Any, Any>{tmp_50, tmp_51});  SNK_KEEP(tmp_52); SNK_GC();
-    Any tmp_53 = py::box(str("c4"));  SNK_KEEP(tmp_53); SNK_GC();
-    Any tmp_54 =
+            SNK_KEEP(tmp_54); SNK_CHECK_GC(80);
+    Any tmp_55 = py::box(std::pair<Any, Any>{tmp_53, tmp_54});  SNK_KEEP(tmp_55); SNK_GC();
+    Any tmp_56 = py::box(str("c4"));  SNK_KEEP(tmp_56); SNK_GC();
+    Any tmp_57 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c4>,
             fn<Any(Any)>>(dynamic_raising_operations::c4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c4", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_54); SNK_CHECK_GC(80);
-    Any tmp_55 = py::box(std::pair<Any, Any>{tmp_53, tmp_54});  SNK_KEEP(tmp_55); SNK_GC();
-    Any tmp_56 = py::box(str("c5"));  SNK_KEEP(tmp_56); SNK_GC();
-    Any tmp_57 =
+            SNK_KEEP(tmp_57); SNK_CHECK_GC(80);
+    Any tmp_58 = py::box(std::pair<Any, Any>{tmp_56, tmp_57});  SNK_KEEP(tmp_58); SNK_GC();
+    Any tmp_59 = py::box(str("c5"));  SNK_KEEP(tmp_59); SNK_GC();
+    Any tmp_60 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c5>,
             fn<Any(Any)>>(dynamic_raising_operations::c5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c5", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_57); SNK_CHECK_GC(80);
-    Any tmp_58 = py::box(std::pair<Any, Any>{tmp_56, tmp_57});  SNK_KEEP(tmp_58); SNK_GC();
-    Any tmp_59 = py::box(str("c6"));  SNK_KEEP(tmp_59); SNK_GC();
-    Any tmp_60 =
+            SNK_KEEP(tmp_60); SNK_CHECK_GC(80);
+    Any tmp_61 = py::box(std::pair<Any, Any>{tmp_59, tmp_60});  SNK_KEEP(tmp_61); SNK_GC();
+    Any tmp_62 = py::box(str("c6"));  SNK_KEEP(tmp_62); SNK_GC();
+    Any tmp_63 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c6>,
             fn<Any(Any)>>(dynamic_raising_operations::c6,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c6", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_60); SNK_CHECK_GC(80);
-    Any tmp_61 = py::box(std::pair<Any, Any>{tmp_59, tmp_60});  SNK_KEEP(tmp_61); SNK_GC();
-    Any tmp_62 = py::box(str("c7"));  SNK_KEEP(tmp_62); SNK_GC();
-    Any tmp_63 =
+            SNK_KEEP(tmp_63); SNK_CHECK_GC(80);
+    Any tmp_64 = py::box(std::pair<Any, Any>{tmp_62, tmp_63});  SNK_KEEP(tmp_64); SNK_GC();
+    Any tmp_65 = py::box(str("c7"));  SNK_KEEP(tmp_65); SNK_GC();
+    Any tmp_66 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c7>,
             fn<Any(Any)>>(dynamic_raising_operations::c7,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c7", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_63); SNK_CHECK_GC(80);
-    Any tmp_64 = py::box(std::pair<Any, Any>{tmp_62, tmp_63});  SNK_KEEP(tmp_64); SNK_GC();
-    Any tmp_65 = py::box(str("c8"));  SNK_KEEP(tmp_65); SNK_GC();
-    Any tmp_66 =
+            SNK_KEEP(tmp_66); SNK_CHECK_GC(80);
+    Any tmp_67 = py::box(std::pair<Any, Any>{tmp_65, tmp_66});  SNK_KEEP(tmp_67); SNK_GC();
+    Any tmp_68 = py::box(str("c8"));  SNK_KEEP(tmp_68); SNK_GC();
+    Any tmp_69 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c8>,
             fn<Any(Any)>>(dynamic_raising_operations::c8,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c8", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_66); SNK_CHECK_GC(80);
-    Any tmp_67 = py::box(std::pair<Any, Any>{tmp_65, tmp_66});  SNK_KEEP(tmp_67); SNK_GC();
-    Any tmp_68 = py::box(str("c9"));  SNK_KEEP(tmp_68); SNK_GC();
-    Any tmp_69 =
+            SNK_KEEP(tmp_69); SNK_CHECK_GC(80);
+    Any tmp_70 = py::box(std::pair<Any, Any>{tmp_68, tmp_69});  SNK_KEEP(tmp_70); SNK_GC();
+    Any tmp_71 = py::box(str("c9"));  SNK_KEEP(tmp_71); SNK_GC();
+    Any tmp_72 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::c9>,
             fn<Any(Any)>>(dynamic_raising_operations::c9,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"c9", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_69); SNK_CHECK_GC(80);
-    Any tmp_70 = py::box(std::pair<Any, Any>{tmp_68, tmp_69});  SNK_KEEP(tmp_70); SNK_GC();
-    Any tmp_71 = py::box(str("d1"));  SNK_KEEP(tmp_71); SNK_GC();
-    Any tmp_72 =
+            SNK_KEEP(tmp_72); SNK_CHECK_GC(80);
+    Any tmp_73 = py::box(std::pair<Any, Any>{tmp_71, tmp_72});  SNK_KEEP(tmp_73); SNK_GC();
+    Any tmp_74 = py::box(str("d1"));  SNK_KEEP(tmp_74); SNK_GC();
+    Any tmp_75 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d1>,
             fn<Any(Any)>>(dynamic_raising_operations::d1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"d1", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_72); SNK_CHECK_GC(80);
-    Any tmp_73 = py::box(std::pair<Any, Any>{tmp_71, tmp_72});  SNK_KEEP(tmp_73); SNK_GC();
-    Any tmp_74 = py::box(str("d3"));  SNK_KEEP(tmp_74); SNK_GC();
-    Any tmp_75 =
+            SNK_KEEP(tmp_75); SNK_CHECK_GC(80);
+    Any tmp_76 = py::box(std::pair<Any, Any>{tmp_74, tmp_75});  SNK_KEEP(tmp_76); SNK_GC();
+    Any tmp_77 = py::box(str("d3"));  SNK_KEEP(tmp_77); SNK_GC();
+    Any tmp_78 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d3>,
             fn<Any(Any)>>(dynamic_raising_operations::d3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"d3", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_75); SNK_CHECK_GC(80);
-    Any tmp_76 = py::box(std::pair<Any, Any>{tmp_74, tmp_75});  SNK_KEEP(tmp_76); SNK_GC();
-    Any tmp_77 = py::box(str("d4"));  SNK_KEEP(tmp_77); SNK_GC();
-    Any tmp_78 =
+            SNK_KEEP(tmp_78); SNK_CHECK_GC(80);
+    Any tmp_79 = py::box(std::pair<Any, Any>{tmp_77, tmp_78});  SNK_KEEP(tmp_79); SNK_GC();
+    Any tmp_80 = py::box(str("d4"));  SNK_KEEP(tmp_80); SNK_GC();
+    Any tmp_81 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d4>,
             fn<Any(Any)>>(dynamic_raising_operations::d4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"d4", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_78); SNK_CHECK_GC(80);
-    Any tmp_79 = py::box(std::pair<Any, Any>{tmp_77, tmp_78});  SNK_KEEP(tmp_79); SNK_GC();
-    Any tmp_80 = py::box(str("d5"));  SNK_KEEP(tmp_80); SNK_GC();
-    Any tmp_81 =
+            SNK_KEEP(tmp_81); SNK_CHECK_GC(80);
+    Any tmp_82 = py::box(std::pair<Any, Any>{tmp_80, tmp_81});  SNK_KEEP(tmp_82); SNK_GC();
+    Any tmp_83 = py::box(str("d5"));  SNK_KEEP(tmp_83); SNK_GC();
+    Any tmp_84 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d5>,
             fn<void(Any)>>(dynamic_raising_operations::d5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"d5", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_81); SNK_CHECK_GC(80);
-    Any tmp_82 = py::box(std::pair<Any, Any>{tmp_80, tmp_81});  SNK_KEEP(tmp_82); SNK_GC();
-    Any tmp_83 = py::box(str("d6"));  SNK_KEEP(tmp_83); SNK_GC();
-    Any tmp_84 =
+            return Any(); });  SNK_KEEP(tmp_84); SNK_CHECK_GC(80);
+    Any tmp_85 = py::box(std::pair<Any, Any>{tmp_83, tmp_84});  SNK_KEEP(tmp_85); SNK_GC();
+    Any tmp_86 = py::box(str("d6"));  SNK_KEEP(tmp_86); SNK_GC();
+    Any tmp_87 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d6>,
             fn<Any(Any)>>(dynamic_raising_operations::d6,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"d6", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_84); SNK_CHECK_GC(80);
-    Any tmp_85 = py::box(std::pair<Any, Any>{tmp_83, tmp_84});  SNK_KEEP(tmp_85); SNK_GC();
+            SNK_KEEP(tmp_87); SNK_CHECK_GC(80);
+    Any tmp_88 = py::box(std::pair<Any, Any>{tmp_86, tmp_87});  SNK_KEEP(tmp_88); SNK_GC();
     {
-        auto&& held = list<Any>{tmp_4, tmp_7, tmp_10, tmp_13, tmp_16, tmp_19, tmp_22, tmp_25,
-                tmp_28, tmp_31, tmp_34, tmp_37, tmp_40, tmp_43, tmp_46, tmp_49, tmp_52, tmp_55,
-                tmp_58, tmp_61, tmp_64, tmp_67, tmp_70, tmp_73, tmp_76, tmp_79, tmp_82, tmp_85};
+        auto&& held = list<Any>{tmp_7, tmp_10, tmp_13, tmp_16, tmp_19, tmp_22, tmp_25, tmp_28,
+                tmp_31, tmp_34, tmp_37, tmp_40, tmp_43, tmp_46, tmp_49, tmp_52, tmp_55, tmp_58,
+                tmp_61, tmp_64, tmp_67, tmp_70, tmp_73, tmp_76, tmp_79, tmp_82, tmp_85, tmp_88};
                 SNK_KEEP(held);
         for (Any item80_4 : held) {  SNK_KEEP(item80_4); SNK_GC_POLL(80);
             // L80: for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8",
@@ -1010,56 +1025,60 @@ void snk_h_top()
             dynamic_raising_operations::snk_h_set_Zudyn_g_80_0 = true;
             Any _dyn_n_80_0_1 = dynamic_raising_operations::_dyn_n_80_0;
             dynamic_raising_operations::n = py::stored_global<Any>(_dyn_n_80_0_1);
+            dynamic_raising_operations::snk_h_set_n = true;
             Any _dyn_g_80_0_1 = dynamic_raising_operations::_dyn_g_80_0;
             dynamic_raising_operations::g = py::stored_global<Any>(_dyn_g_80_0_1);
-            dynamic_raising_operations::t(dynamic_raising_operations::n,
-                    dynamic_raising_operations::g, tuple_of<Any>{dynamic_raising_operations::b});
-                    SNK_CHECK(80);
+            dynamic_raising_operations::snk_h_set_g = true;
+            Any n_1 = dynamic_raising_operations::n;
+            Any g_1 = dynamic_raising_operations::g;
+            Any b_1 = dynamic_raising_operations::b;  SNK_KEEP(b_1);
+            dynamic_raising_operations::t(n_1, g_1, tuple_of<Any>{b_1});
+                    SNK_DROP(b_1); SNK_CHECK(80);
         }
     }
     // L81: for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-    Any tmp_86 = py::box(str("a3"));  SNK_KEEP(tmp_86); SNK_GC();
-    Any tmp_87 =
+    Any tmp_89 = py::box(str("a3"));  SNK_KEEP(tmp_89); SNK_GC();
+    Any tmp_90 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a3>,
             fn<Any(Any, Any)>>(dynamic_raising_operations::a3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a3", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_87); SNK_CHECK_GC(81);
-    Any tmp_88 = py::box(std::pair<Any, Any>{tmp_86, tmp_87});  SNK_KEEP(tmp_88); SNK_GC();
-    Any tmp_89 = py::box(str("a4"));  SNK_KEEP(tmp_89); SNK_GC();
-    Any tmp_90 =
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_90); SNK_CHECK_GC(81);
+    Any tmp_91 = py::box(std::pair<Any, Any>{tmp_89, tmp_90});  SNK_KEEP(tmp_91); SNK_GC();
+    Any tmp_92 = py::box(str("a4"));  SNK_KEEP(tmp_92); SNK_GC();
+    Any tmp_93 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::a4>,
             fn<Any(Any, Any)>>(dynamic_raising_operations::a4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
             static constexpr py::dyn::FuncInfo info{"a4", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_90); SNK_CHECK_GC(81);
-    Any tmp_91 = py::box(std::pair<Any, Any>{tmp_89, tmp_90});  SNK_KEEP(tmp_91); SNK_GC();
-    Any tmp_92 = py::box(str("b2"));  SNK_KEEP(tmp_92); SNK_GC();
-    Any tmp_93 =
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_93); SNK_CHECK_GC(81);
+    Any tmp_94 = py::box(std::pair<Any, Any>{tmp_92, tmp_93});  SNK_KEEP(tmp_94); SNK_GC();
+    Any tmp_95 = py::box(str("b2"));  SNK_KEEP(tmp_95); SNK_GC();
+    Any tmp_96 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b2>,
             fn<void(Any, Any)>>(dynamic_raising_operations::b2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b2", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_93); SNK_CHECK_GC(81);
-    Any tmp_94 = py::box(std::pair<Any, Any>{tmp_92, tmp_93});  SNK_KEEP(tmp_94); SNK_GC();
-    Any tmp_95 = py::box(str("b3"));  SNK_KEEP(tmp_95); SNK_GC();
-    Any tmp_96 =
+            return Any(); });  SNK_KEEP(tmp_96); SNK_CHECK_GC(81);
+    Any tmp_97 = py::box(std::pair<Any, Any>{tmp_95, tmp_96});  SNK_KEEP(tmp_97); SNK_GC();
+    Any tmp_98 = py::box(str("b3"));  SNK_KEEP(tmp_98); SNK_GC();
+    Any tmp_99 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b3>,
             fn<void(Any, Any)>>(dynamic_raising_operations::b3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
             static constexpr py::dyn::FuncInfo info{"b3", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_96); SNK_CHECK_GC(81);
-    Any tmp_97 = py::box(std::pair<Any, Any>{tmp_95, tmp_96});  SNK_KEEP(tmp_97); SNK_GC();
-    Any tmp_98 = py::box(str("d2"));  SNK_KEEP(tmp_98); SNK_GC();
-    Any tmp_99 =
+            return Any(); });  SNK_KEEP(tmp_99); SNK_CHECK_GC(81);
+    Any tmp_100 = py::box(std::pair<Any, Any>{tmp_98, tmp_99});  SNK_KEEP(tmp_100); SNK_GC();
+    Any tmp_101 = py::box(str("d2"));  SNK_KEEP(tmp_101); SNK_GC();
+    Any tmp_102 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::d2>,
             fn<void(Any, Any)>>(dynamic_raising_operations::d2,
             []() -> const py::dyn::FuncInfo* {
@@ -1067,20 +1086,20 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"d2", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
             return Any(); });
-            SNK_KEEP(tmp_99);
+            SNK_KEEP(tmp_102);
             SNK_DROP(tmp_1, tmp_11, tmp_12, tmp_14, tmp_15, tmp_17, tmp_18, tmp_2);
             SNK_DROP(tmp_20, tmp_21, tmp_23, tmp_24, tmp_26, tmp_27, tmp_29, tmp_3);
-            SNK_DROP(tmp_30, tmp_32, tmp_33, tmp_35, tmp_36, tmp_38, tmp_39, tmp_41);
-            SNK_DROP(tmp_42, tmp_44, tmp_45, tmp_47, tmp_48, tmp_5, tmp_50, tmp_51);
-            SNK_DROP(tmp_53, tmp_54, tmp_56, tmp_57, tmp_59, tmp_6, tmp_60, tmp_62);
-            SNK_DROP(tmp_63, tmp_65, tmp_66, tmp_68, tmp_69, tmp_71, tmp_72, tmp_74);
-            SNK_DROP(tmp_75, tmp_77, tmp_78, tmp_8, tmp_80, tmp_81, tmp_83, tmp_84);
-            SNK_DROP(tmp_86, tmp_87, tmp_89, tmp_9, tmp_90, tmp_92, tmp_93, tmp_95);
-            SNK_DROP(tmp_96); SNK_CHECK_GC(81);
-    Any tmp_100 = py::box(std::pair<Any, Any>{tmp_98, tmp_99});
-            SNK_KEEP(tmp_100); SNK_DROP(tmp_98, tmp_99); SNK_GC();
+            SNK_DROP(tmp_30, tmp_32, tmp_33, tmp_35, tmp_36, tmp_38, tmp_39, tmp_4);
+            SNK_DROP(tmp_41, tmp_42, tmp_44, tmp_45, tmp_47, tmp_48, tmp_5, tmp_50);
+            SNK_DROP(tmp_51, tmp_53, tmp_54, tmp_56, tmp_57, tmp_59, tmp_6, tmp_60);
+            SNK_DROP(tmp_62, tmp_63, tmp_65, tmp_66, tmp_68, tmp_69, tmp_71, tmp_72);
+            SNK_DROP(tmp_74, tmp_75, tmp_77, tmp_78, tmp_8, tmp_80, tmp_81, tmp_83);
+            SNK_DROP(tmp_84, tmp_86, tmp_87, tmp_89, tmp_9, tmp_90, tmp_92, tmp_93);
+            SNK_DROP(tmp_95, tmp_96, tmp_98, tmp_99); SNK_CHECK_GC(81);
+    Any tmp_103 = py::box(std::pair<Any, Any>{tmp_101, tmp_102});
+            SNK_KEEP(tmp_103); SNK_DROP(tmp_101, tmp_102); SNK_GC();
     {
-        auto&& held_2 = list<Any>{tmp_88, tmp_91, tmp_94, tmp_97, tmp_100};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_91, tmp_94, tmp_97, tmp_100, tmp_103};  SNK_KEEP(held_2);
         for (Any item81_4 : held_2) {  SNK_KEEP(item81_4); SNK_GC_POLL(81);
             // L81: for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n,
             //         g, b, 1)
@@ -1092,11 +1111,15 @@ void snk_h_top()
             dynamic_raising_operations::snk_h_set_Zudyn_g_81_0 = true;
             Any _dyn_n_81_0_1 = dynamic_raising_operations::_dyn_n_81_0;
             dynamic_raising_operations::n = py::stored_global<Any>(_dyn_n_81_0_1);
+            dynamic_raising_operations::snk_h_set_n = true;
             Any _dyn_g_81_0_1 = dynamic_raising_operations::_dyn_g_81_0;
             dynamic_raising_operations::g = py::stored_global<Any>(_dyn_g_81_0_1);
-            dynamic_raising_operations::t(dynamic_raising_operations::n,
-                    dynamic_raising_operations::g,
-                    tuple_of<Any>{dynamic_raising_operations::b, py::box(Int(1))});  SNK_CHECK(81);
+            dynamic_raising_operations::snk_h_set_g = true;
+            Any n_2 = dynamic_raising_operations::n;  SNK_KEEP(n_2);
+            Any g_2 = dynamic_raising_operations::g;  SNK_KEEP(g_2);
+            Any b_2 = dynamic_raising_operations::b;  SNK_KEEP(b_2);
+            dynamic_raising_operations::t(n_2, g_2, tuple_of<Any>{b_2, py::box(Int(1))});
+                    SNK_DROP(b_2, g_2, n_2); SNK_CHECK(81);
         }
     }
 }

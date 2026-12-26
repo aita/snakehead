@@ -26,6 +26,7 @@ using py::Any, py::dict, py::fn, py::str;
 export namespace snk::dynamic_string_template {
 
 inline Any t{};
+inline bool snk_h_set_t{};
 inline str _dyn_t_10_0{};
 inline bool snk_h_set_Zudyn_t_10_0{};
 
