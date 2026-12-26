@@ -3050,7 +3050,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let owned = List.map (fun (a : expr) ->
         match a.e, base_ty a.ty with
         | Call (Builtin { bk = IterOp "borrow"; _ }, _, _), _ -> false
-        | _, (TIter _ | TGen _) -> true
+        | _, (TIter _ | TGen _) -> Semantic.Let_go.made a
         | _ -> false) args in
     (* (reversed() of a list: its length now, the second argument) *)
     let rev_list = op = "reversed" && (match args with [ a ] -> (match base_ty a.ty with TList _ -> true | _ -> false) | _ -> false) in
@@ -3480,12 +3480,11 @@ and stmt fc (s : stmt) =
      patch fc jf (here fc);
      patch_breaks fc)
    | ForIter (v, e, body) ->
-     (* over a generator: a generator call (closed when the loop is left early, as CPython
-        closes the one the loop held), or one held elsewhere (left open) *)
+     (* over a generator: one made for the loop (closed when the loop is left early, as CPython
+        closes the one the loop held), or one that may be held elsewhere (left open) *)
      let e, owned = match e.e with
        | Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false)
-       | Call _ | CallValue _ -> (e, true)
-       | _ -> (e, false) in
+       | _ -> (e, Semantic.Let_go.made e) in
      let g = temp loc fc in
      into fc e g;
      let sent = temp loc fc in

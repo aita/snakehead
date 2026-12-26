@@ -38,6 +38,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
+- A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
+  made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
+  through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
+  it is a dropped generator, as below.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
