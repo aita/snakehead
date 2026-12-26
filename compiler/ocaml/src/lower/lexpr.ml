@@ -1030,6 +1030,14 @@ let dyn_site fx name =
    [kargs]): a function or a method of the first argument as its facts name it
    (Hir.builtin_info), or a form written here. *)
 let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr list) (cargs : C.expr list) (kargs : (C.expr * ik) list) =
+  let cargs = match b.bk with
+    | IterOp ("map" | "filter" | "filter_true" | "zip" | "enumerate") ->
+      (* a source that may be held elsewhere (Let_go) is not closed with the iterator *)
+      List.map2 (fun (a : expr) c -> match a.ty, a.e with
+          | (TIter _ | TGen _), Call (Builtin { bk = IterOp _; _ }, _, _) -> c
+          | (TIter _ | TGen _), _ when not (Semantic.Let_go.made a) -> C.Call (C.Id "snakehead::borrow", [ c ])
+          | _ -> c) args cargs
+    | _ -> cargs in
   let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
   match (b.info.bcall, b.bk) with
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->

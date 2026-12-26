@@ -50,6 +50,7 @@ from hir.hir import (
     or_none,
 )
 from semantic.defassign import unbound_reads
+from semantic.let_go import LetGo
 from semantic.qualname import qualnames
 from semantic.texts import Texts
 from vm.image import Image, Unsupported
@@ -130,6 +131,7 @@ class Gen:
         self.tracked: dict[int, bool] = {}  # vm_layout.family_tracked()'s
         self.tracked_known = False
         self.texts = Texts(p)
+        self.let_go = LetGo(p)
         self.closures: dict[int, str] = {}  # each closure's __qualname__, by its index
         for m in p.modules:
             if len(m.closures) > 0 or len(m.method_closures) > 0:
