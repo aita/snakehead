@@ -3068,7 +3068,7 @@ let judged_ignores (p : program) =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false; Check.same_name := None;
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
@@ -3128,6 +3128,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in
+  (* (one name for a field and a method stays an error with every name an Any, which may fail for that sooner) *)
+  let fail e = match !Check.same_name with
+    | Some (file, loc, msg) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (loc, msg))
+    | None -> raise e in
   match go false with
   | p -> finish p
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
@@ -3138,8 +3142,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
     (match go false with
      | p -> finish p
-     | exception _ -> Syntax.Diag.file := file; raise e)
-  | exception e -> Syntax.Diag.warn_before_error ~default:source never_called; raise e
+     | exception _ -> Syntax.Diag.file := file; fail e)
+  | exception e -> Syntax.Diag.warn_before_error ~default:source never_called; fail e
 
 (* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)
 and dynamic_copies () =

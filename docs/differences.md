@@ -479,7 +479,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 - **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
   the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
-  and a method by the name of a base class's field. Each is an error with both lines; give one of the two another name.
+  a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
+  error with both lines; give one of the two another name.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in

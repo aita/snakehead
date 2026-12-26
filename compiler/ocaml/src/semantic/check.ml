@@ -15192,9 +15192,22 @@ let dc_factories classes =
       | _ -> ()) classes
 
 (* A method or a property under the name of a field: of its own class, declared in the body or set by a method, or of
-   a base class. CPython keeps one of the two in the class, and an object's own field hides a method; the C++ has one
-   member of a name. (A value of the class's body: Class_consts.one_meaning; a constant of a base class: Decl.overrides.) *)
+   a base class; and a field under the name of a base's method. CPython keeps one of the two in the class, and an
+   object's own field hides a method; the C++ has one member of a name. (A value of the class's body: Class_consts.one_meaning; a constant of a base class: Decl.overrides.) *)
+let same_name : (string * A.loc * string) option ref = ref None   (* the first such error of the program (Front.load_program) *)
 let one_name (cls : cls) =
+  let error loc fmt = Printf.ksprintf (fun msg ->
+      if !same_name = None then same_name := Some (!Syntax.Diag.file, loc, msg);
+      error loc "%s" msg) fmt in
+  (* a field over a base's method: the base's code, and any that has the object as a base's, calls the method *)
+  if not (List.exists (fun t -> Hashtbl.mem t cls.cmod) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ]) then
+    List.iter (fun (f : field) ->
+        match Option.bind cls.base (fun b -> plain_method b f.fname) with
+        | Some m when not m.mcls.cbuiltin && m.mcls.chost = None && not (is_user_property m && property_setter m <> None) ->
+          let what = if is_user_property m then "property" else "method" in
+          error f.floc "the field %s of %s has the name of a %s of its base class %s%s: not supported yet, give one of them another name" f.fname cls.cname what m.mcls.cname
+            (if m.mcls.cmod = cls.cmod then Printf.sprintf " (line %d)" m.mloc.line else "")
+        | _ -> ()) (cls.dfields @ cls.fields);
   List.iter (fun (m : meth) ->
       let what = if is_user_property m then "property" else "method" in
       match field_owner cls m.mname with
