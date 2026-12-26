@@ -26,15 +26,19 @@ let meets n = Hashtbl.length names > 0 && String.ends_with ~suffix:"_" n && Hash
 let is_own n = String.ends_with ~suffix:mark n
 let unmarked n = if is_own n then String.sub n 0 (String.length n - String.length mark) else n
 
-(* [s] with each such name in it as the program writes it; [with_]: what stands for the mark *)
+(* [s] with each such name in it as the program writes it; [with_]: what stands for the mark. The mark after anything but a name
+   met is the program's own text, as the name of a private use character in a str constant is *)
 let written ?(with_ = "") s =
-  if not (String.contains s '\xEE') then s
+  if Hashtbl.length names = 0 || not (String.contains s '\xEE') then s
   else begin
     let k = String.length mark and n = String.length s in
     let b = Buffer.create n in
+    let after_name i =
+      let ends m () found = found || (let l = String.length m in l <= i && String.sub s (i - l) l = m) in
+      Hashtbl.fold ends names false in
     let rec go i =
       if i < n then
-        if i + k <= n && String.sub s i k = mark then (Buffer.add_string b with_; go (i + k)) else (Buffer.add_char b s.[i]; go (i + 1)) in
+        if i + k <= n && String.sub s i k = mark && after_name i then (Buffer.add_string b with_; go (i + k)) else (Buffer.add_char b s.[i]; go (i + 1)) in
     go 0;
     Buffer.contents b
   end

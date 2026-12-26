@@ -191,9 +191,15 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
-  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  or of a value of another type); `vars()` of an object below `Fraction` or a class of `pathlib` has their own fields too, which CPython keeps in slots
+  (one of `Fraction`'s set to a value of another type is a TypeError there, where CPython stores it); `o.closed = v` of an object below `io.StringIO` is
+  CPython's AttributeError with the text of a property; `vars(e)` of an exception has no `__notes__` after `add_note()`;
+  `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- In dynamic code the attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
+  `__suppress_context__`, a `__traceback__` of None, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`). Setting another of theirs after
+  `__init__` (`msg` or `lineno` of a class below `SyntaxError`, `name` below `ImportError`, `__notes__`) is a TypeError that says so.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
@@ -214,10 +220,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
   function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
   long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
-- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
-  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
-  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
-  is left out.)
+- The exit of a loop that has a `break` does not narrow: after `while v is None: ...` with a `break` where `v` was just
+  assigned, mypy takes `v` as what both ways out leave, and Snakehead as the union. Test it again after the loop.
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
   with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.

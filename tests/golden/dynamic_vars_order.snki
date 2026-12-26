@@ -40,4 +40,4 @@ class More(Few): heap
 def names(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, KeyboardInterrupt; may allocate; escapes o
 def $init() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
 def $start() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
-cpp-interface e8ab4e1795f1248d9654f6d3ce5b8e51
+cpp-interface f459b95fce46150a2097fd584636e908

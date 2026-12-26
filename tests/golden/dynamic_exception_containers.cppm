@@ -26,8 +26,9 @@ export namespace snk::dynamic_exception_containers {
 struct X : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def f(v):
@@ -45,7 +46,7 @@ void snk_h_start();
 
 // the names of class X for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
         &py::dyn::clone_object<X>};

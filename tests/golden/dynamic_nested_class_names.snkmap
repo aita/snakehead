@@ -548,13 +548,13 @@ file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 54 19 class Color(Enum):
 62 22 class Num(IntEnum):
 70 25 class Error(Exception):
-78 9 class Outer:
-88 30 class Sub(Outer.Item):
-115 46 attempt(lambda: Outer.Color(5))
-122 47 attempt(lambda: color("a"))
-130 48 attempt(lambda: Outer.Num(5))
-g 171
-172 48 attempt(lambda: Outer.Num(5))
+79 9 class Outer:
+89 30 class Sub(Outer.Item):
+116 46 attempt(lambda: Outer.Color(5))
+123 47 attempt(lambda: color("a"))
+131 48 attempt(lambda: Outer.Num(5))
+g 172
+173 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 26 17 self.v = v

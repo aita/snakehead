@@ -683,10 +683,17 @@ Object* return_args(const R& r)
 }
 }  // namespace detail
 
+// The value of a StopIteration, or the code of a SystemExit, that was set after it was made (os_error_)
+inline bool has_set_value(const BaseException* e) { return e->os_error_ != nullptr && !is_instance(e, &OSError::descriptor); }
+// Sets it, or an OSError's own attribute `which` (os_error_attribute)
+void set_own_value(BaseException* e, int which, const Any& v);
+
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).
 inline Any exception_value(const BaseException* e)
 {
+    if (has_set_value(e)) [[unlikely]]
+        return detail::ListSlot<Any>::get(static_cast<const ListObject<Any>*>(e->os_error_)->items[0]);
     const auto* args = static_cast<const ListObject<Any>*>(e->args_);
     if (args == nullptr || args->items.empty())
         return Any();
