@@ -1303,6 +1303,12 @@ void Tracer::mark_as(const Object *o, const Type *t) noexcept
         /* no page's, a tombstone, or inside a run, whose later pages have no header */
         if (id == detail::no_id || id == detail::tomb_id || (entry & detail::cont_bit) != 0)
             return;
+        /* another heap's page: only a promoted object is of any concern here, and that to the shared cycle's mark
+         * alone. Nothing of the page is read otherwise: its heap may give it back to the system meanwhile, which it does not
+         * with a page that ever held a promoted object; nor does the shared sweep while the cycle marks. */
+        if (id != heap_->state.id && ((id != detail::shared_id && (entry & detail::mixed_bit) == 0) ||
+                                      !detail::shared_marking.load(std::memory_order_acquire)))
+            return;
         const auto a = reinterpret_cast<std::uintptr_t>(o);
         const std::uintptr_t cells = (a & ~(page_size - 1)) + page_header;
         if (a < cells)
@@ -1310,7 +1316,7 @@ void Tracer::mark_as(const Object *o, const Type *t) noexcept
         const Cell c = cell_of(o);
         if (c.index >= c.page->cells || a != cells + c.index * c.page->cell)
             return;
-        /* (another heap's page: its bits are for its own thread to read) */
+        /* (another heap's bits are for its own thread to read) */
         if (id == heap_->state.id) {
             if ((c.page->alloc[c.word()] & c.bit()) == 0)
                 return;
