@@ -43,9 +43,6 @@ struct R : snakehead::Object {
 inline std::uint64_t hash_key(R* o) { return snakehead::hash_key(o->hash_()); }
 inline bool key_equal(R* a, R* b) { return snakehead::py_eq(a, b); }
 inline std::pair<snakehead::Int, snakehead::str> as_tuple_(const R* o) { return {o->a, o->b}; }
-inline std::uint64_t hash_key(const R* o) { return snakehead::hash_key(as_tuple_(o)); }
-inline bool key_equal(const R* a,
-                      const R* b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L21: class U(NamedTuple):
 struct U : snakehead::Object {

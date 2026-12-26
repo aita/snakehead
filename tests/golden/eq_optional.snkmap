@@ -3,7 +3,7 @@ file eq_optional.cppm eq_optional.py
 20 7 class T:
 36 18 class U(T):
 45 23 class V:
-56 30 class Holder:
+58 30 class Holder:
 file eq_optional.impl.cpp eq_optional.py
 20 8 def __init__(self, n: int = 0) -> None:
 22 9 self.n = n

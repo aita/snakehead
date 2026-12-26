@@ -1,0 +1,19 @@
+[../../stdlib/math.py]
+copysign: noraise; noalloc
+$init: may raise ValueError; noalloc
+[value_dataclass_own_eq.py]
+Never.__eq__: noraise; noalloc
+Never.__hash__: noraise; noalloc
+Close.__eq__: noraise; noalloc
+Close.__hash__: noraise; noalloc
+Signed.__eq__: noraise; noalloc
+Signed.__hash__: noraise; noalloc
+Point.__eq__: noraise; noalloc
+Point.__hash__: noraise; noalloc
+Hashed.__hash__: noraise; noalloc
+never: may raise ValueError, KeyError; may allocate: line 73 allocates a list
+close: may raise KeyError; may allocate: line 86 allocates a list
+signed: may raise ValueError; may allocate: line 93 allocates a list
+point: may raise KeyError, ValueError; may allocate: line 100 allocates a list
+$init: may raise ValueError, KeyError; may allocate: line 107 calls never, which allocates a list (line 73)
+$start: may raise ValueError, KeyError; may allocate: line 5 calls $init, which calls never, which allocates a list (line 73)
