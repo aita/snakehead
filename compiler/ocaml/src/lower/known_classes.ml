@@ -126,7 +126,7 @@ let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general
       | Some me when plain typed me && own_field c name = None && not (own_attr c name)
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
-                         | Some below -> me.mvirtual && plain typed below && List.for_all2 (fun (p : param) (q : param) -> p.pty = q.pty) me.msig.params below.msig.params && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
+                         | Some below -> me.mvirtual && plain typed below && List.for_all2 (fun (p : param) (q : param) -> equal_ty p.pty q.pty) me.msig.params below.msig.params && equal_ty below.msig.ret me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
         boxed me.msig.ret (C.Call (C.Arrow (self, Semantic.Names.cpp name),
                                       List.map2 (fun (p : param) (x, typed) -> match p.pty, typed with TAny, _ | _, None -> x | _, Some (_, x) -> x) me.msig.params args))
       | _ -> None)

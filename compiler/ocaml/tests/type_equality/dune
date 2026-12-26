@@ -1,0 +1,13 @@
+; dune test: no =, compare, List.mem, ... of the compiler compares HIR types or classes by structure
+
+(test
+ (name type_equality)
+ (libraries compiler-libs.common)
+ (deps
+  (glob_files %{project_root}/compiler/ocaml/src/hir/.hir.objs/byte/*.cmt)
+  (glob_files %{project_root}/compiler/ocaml/src/semantic/.semantic.objs/byte/*.cmt)
+  (glob_files %{project_root}/compiler/ocaml/src/opt/.opt.objs/byte/*.cmt)
+  (glob_files %{project_root}/compiler/ocaml/src/lower/.lower.objs/byte/*.cmt)
+  (glob_files %{project_root}/compiler/ocaml/src/vm/.vm.objs/byte/*.cmt))
+ (action
+  (run %{test} %{deps})))

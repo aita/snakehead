@@ -187,6 +187,7 @@ compiles one program, or `snakehead build` one program per run):
 
 ```
 dune test                                           # compiler/ocaml/tests; hir: Hir.children reaches every HIR constructor;
+                                                    # type_equality: no = or List.mem of the compiler on HIR types (the .cmt files);
                                                     # wasm: a wasm fault report rewritten with the source map;
                                                     # cdef: snakehead.ffi's cdef grammar and build files;
                                                     # bigint: Syntax.Bigint against CPython's results

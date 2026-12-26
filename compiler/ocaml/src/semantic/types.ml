@@ -1942,7 +1942,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TInt when e.ty = TFloat && !Implicit.active ->
         error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
       | TFloat when e.ty = TInt -> ()
-      | TFixed k when e.ty = widened k ->
+      | TFixed k when equal_ty e.ty (widened k) ->
         error loc "a plain %s where %s is expected: write %s(x), which keeps x modulo the width" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
       | _ when mentions_any target && not (mentions_any e.ty) ->

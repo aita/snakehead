@@ -361,7 +361,7 @@ let param_placeholder = TVar "?param"
 
 (* -- joins ------------------------------------------------------------------------------- *)
 
-let equal_hook : (ty -> ty -> bool) ref = ref ( = )
+let equal_hook : (ty -> ty -> bool) ref = ref equal_ty
 let union_hook : (ty list -> ty) ref = ref (fun ts -> TUnion ts)
 
 (* Two cdata of different C types as one that takes both (Cdata_check) *)

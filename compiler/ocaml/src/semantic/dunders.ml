@@ -245,7 +245,7 @@ let check_reflected_first loc (a : ty) (b : ty) op =
     if subclass ga gb || subclass gb ga then
       Closed_world.check (Printf.sprintf "%s:%s:%s:%s" rn ga.cname gb.cname ga.cmod) (fun () ->
           let own = Option.map (fun (m : meth) -> generic_of m.mcls) (find a rn) in
-          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && Some k <> own) (own_below ga rn) in
+          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && not (match own with Some o -> o == k | None -> false)) (own_below ga rn) in
           match first with
           | Some (k, _) when subclass k gb || subclass gb k ->
             error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet"

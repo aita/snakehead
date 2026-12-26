@@ -1199,9 +1199,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
             | _, C.Call (C.Id "snakehead::box", [ raw ]) when x.ty <> TAny -> Some (x.ty, raw)
             | _ -> None) args operands in
         dyn_operation ~site ~typed ~line:e.loc.line spec operands in
-    let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
+    let call = if equal_ty e.ty given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
-     | t when t = given -> call
+     | t when equal_ty t given -> call
      | TAny | TNone -> call
      | TIter TAny when op = "iter" ->
        (* for x in v: iter(v), walked a step at a time as the VM's (a list read live, a generator

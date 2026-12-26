@@ -618,7 +618,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n <> "" && n.[0] = '<' && List.mem_assoc n Typed_loops.tests ->
     let t = List.assoc n Typed_loops.tests and x = check_expr fs a in
     let is t = call_builtin (AnyIs t) TBool loc [ x ] in
-    if x.ty <> TAny then mk (Bool (x.ty = t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
+    if x.ty <> TAny then mk (Bool (equal_ty x.ty t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
     else if t = TInt then is Typed_loops.just_int
     else if n = Typed_loops.is_bytes then mk (Or [ is TBytes; is TByteArray ]) TBool loc
     else is t
@@ -1578,7 +1578,7 @@ and optional_items fs (items : A.expr list) : ty option =
       | _ ->
         let one (x : A.expr) = (unwiden (check_expr fs x)).ty in
         let join acc t = match acc with
-          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && a <> t -> Some TFloat
+          | Some (TInt | TFloat as a) when (t = TInt || t = TFloat) && not (equal_ty a t) -> Some TFloat
           | Some a -> Implicit.join a t
           | None -> None in
         (match List.map one some with
@@ -3991,7 +3991,7 @@ and compare_checked fs loc ops xs =
           List.for_all (fun (x : expr) -> equal_ty x.ty t) xs && sortable t
           && List.for_all (fun o -> o <> A.Eq && o <> A.NotEq) ops
         | _ -> false) in
-    let tvar_ok = lists_ok || (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> x.ty = (List.hd xs).ty) xs | _ -> false) in
+    let tvar_ok = lists_ok || (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> equal_ty x.ty (List.hd xs).ty) xs | _ -> false) in
     let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
     let xs =
       if tvar_ok then xs
@@ -11004,7 +11004,7 @@ and static_test fs (test : A.expr) : bool option =
       | _ -> None in
     let types = List.map named (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
     match lookup_local fs n with
-    | Some { vty = (TStr | TBytes | TByteArray | TInt | TFloat | TBool) as ty; _ } when types <> [] && List.for_all Option.is_some types -> Some (List.mem (Some ty) types)
+    | Some { vty = (TStr | TBytes | TByteArray | TInt | TFloat | TBool) as ty; _ } when types <> [] && List.for_all Option.is_some types -> Some (List.exists (function Some t -> equal_ty t ty | None -> false) types)
     | _ -> None)
   | _ -> None
 
@@ -11438,7 +11438,7 @@ and function_value key name (call : A.loc -> ty list -> ty) =
   let own = { Implicit.fv_call = call; fv_sig = (fun () -> None); fv_name = name } in
   let any_of g = { own with fv_call = fun loc tys ->
       let g = Implicit.group g in
-      if not (List.mem (loc, tys) (Hashtbl.find_all Implicit.group_calls g)) then Hashtbl.add Implicit.group_calls g (loc, tys);
+      if not (List.exists (fun (l, us) -> l = loc && List.length us = List.length tys && List.for_all2 equal_ty us tys) (Hashtbl.find_all Implicit.group_calls g)) then Hashtbl.add Implicit.group_calls g (loc, tys);
       let given = List.filter_map (fun (k, (v : Implicit.fvalue)) ->
           if Implicit.group k = g then Some (v.fv_call loc tys) else None) (List.rev !Implicit.functions) in
       let first = List.hd given in
