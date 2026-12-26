@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file dynamic_dataclass_text.cppm dynamic_dataclass_text.py
+30 5 class J:
+44 9 class K:
+file dynamic_dataclass_text.impl.cpp dynamic_dataclass_text.py
+39 7 print(J(1), J("a"))
+51 11 print(K(1))
+53 12 print(f"{K(1)}", str(K(2)), repr(K(3)))
+68 13 print([K(1)], (K("a"), 2), {"k": K(None)}, [J([1])], f"{[J(1)]}")
+f 40 90 1 <module>
+94 7 print(J(1), J("a"))

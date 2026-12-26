@@ -1603,11 +1603,22 @@ and joined_items fs (first : A.expr) (f : expr) (rest : A.expr list) : (ty * exp
     Some (t, List.map (fun (l, x) -> expect_ty l ~target:t x) ((first.loc, f) :: xs))
   | _ -> None
 
-(* In dynamic code, a display of Anys ([a, "x"], (a, 1)) where its text is made: an Any, whose
+(* Whether the text of a [t] shows an Any that a dataclass holds, for which its generated __repr__ has no text *)
+and shows_any ?(seen = []) (t : ty) =
+  let any = shows_any ~seen in
+  match t with
+  | TClass c -> c.dataclass && c.drepr && (not (List.memq c seen)) && find_method c "__repr__" = None
+                && List.exists (fun (f : field) -> f.fopts.frepr && (mentions_any f.fty || shows_any ~seen:(c :: seen) f.fty)) (dc_fields c)
+  | TOptional t | TList t | TTupleOf t | TDict (_, t) -> any t
+  | TTuple ts | TUnion ts -> List.exists any ts
+  | _ -> false
+
+(* In dynamic code, a display of Anys ([a, "x"], (a, 1)) or an object with one in it where its text is made: an Any, whose
    text the runtime makes *)
 and boxed_anys (x : expr) =
   match x.ty with
   | (TList _ | TTuple _ | TTupleOf _ | TDict _) as t when dynamic_now () && mentions_any t && dyn_boxable [ x ] -> to_any x.loc x
+  | t when dynamic_now () && shows_any t && dyn_boxable [ x ] -> to_any x.loc x
   | _ -> x
 
 (* f"...": its literal parts and replacement fields *)
@@ -5265,7 +5276,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
   let vals = List.map (fun a ->
       let x = as_bound (check_any fs a) in
       (* a list[Any] or a tuple of Anys of dynamic code: printed as an Any *)
-      let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny) && dyn_boxable [ x ] then to_any x.loc x else x in
+      let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny || shows_any x.ty) && dyn_boxable [ x ] then to_any x.loc x else x in
       (* an Any of dynamic code: its text made by print, after every argument, as for a value *)
       if not (dyn_any [ x ]) then (no_any x "printing it"; printable_check a.A.loc x.ty);
       x) args in
