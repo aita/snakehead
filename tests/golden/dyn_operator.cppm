@@ -59,7 +59,6 @@ inline bool snk_h_set_k{};
 inline bool snk_h_set_f{};
 inline V* v{};
 inline Any w{};
-inline bool snk_h_set_xs{};
 inline Any g{};
 inline bool snk_h_set_g{};
 inline Any h{};

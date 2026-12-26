@@ -262,7 +262,7 @@ struct Box : Object {
     SNK_SMALL void e43();
 
     // L201: def e44(self):
-    SNK_SMALL void e44();
+    void e44();
 
     // L204: def e45(self):
     SNK_SMALL void e45();

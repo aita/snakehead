@@ -26,50 +26,15 @@ export namespace snk::dynamic_protocol_classes {
 
 // L6: class HasArea(Protocol):
 struct HasArea : Object {
-
-    // L7: def area(self):
-    virtual void area() = 0;
-
-    virtual Object* snk_object_() const = 0;   // the object it was made from
-};
-
-// a T that conforms to HasArea, stored as a HasArea (type erasure): its functions call the object's
-template <class T>
-struct HasArea_of final : HasArea {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    T obj;
+    Any dyn_attrs_{};
 
-    explicit HasArea_of(T obj);
-
-    void area() override;
-
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    // L7: def area(self):
+    SNK_SMALL void area();
 
     void trace_fields(py::Tracer& t) const;
 };
-
-template <class T> HasArea_of<T>::HasArea_of(T obj) : obj(obj) {}
-
-template <class T> void HasArea_of<T>::area()
-{
-    obj->area();
-}
-
-template <class T> void HasArea_of<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->obj);
-}
-
-template <class T> const py::GcType HasArea_of<T>::gc_type{sizeof(HasArea_of<T>),
-        &py::trace_object<HasArea_of<T>>, nullptr, false, 0, &HasArea_of<T>::descriptor};
-template <class T> const py::Descriptor HasArea_of<T>::descriptor{"HasArea", nullptr,
-        &HasArea_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<HasArea_of<T>>};
-
-// what HasArea asks of a class (the checker has checked the types)
-template <class T>
-concept HasArea_protocol = requires(T x) { x->area(); };
 
 // L10: class Square:
 struct Square : Object {
@@ -127,6 +92,20 @@ void snk_h_init();
 //         Movie(title="Alien", year=1979) print(m["year"], m["title"])
 void snk_h_start();
 
+// the names of class HasArea for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Method snk_dyn_HasArea_methods_[] = {
+    {"area", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<HasArea*>(o)->area();
+        return Any(); }},
+};
+inline const py::dyn::ClassTable snk_dyn_HasArea_{&HasArea::descriptor, nullptr, 0,
+        snk_dyn_HasArea_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<HasArea*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<HasArea>())); }, "HasArea", 0, nullptr,
+        0, &py::dyn::clone_object<HasArea>};
+inline const bool snk_dyn_HasArea_registered_ = py::dyn::register_class(&snk_dyn_HasArea_);
+
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Square_fields_[] = {
     {"n", [](Object* o) -> Any { return py::box(static_cast<Square*>(o)->n); },
@@ -165,12 +144,12 @@ inline const py::dyn::Field snk_dyn_Movie_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Movie_init_[] = {{"title", 0, false}, {"year", 0, false}};
 inline const py::dyn::DataField snk_dyn_Movie_data_[] = {
-    {"title", 7},
-    {"year", 7},
+    {"title", 15},
+    {"year", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Movie_{&Movie::descriptor, snk_dyn_Movie_fields_, 2,
         nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Movie*>(o)->dyn_attrs_;
-        }, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 3, snk_dyn_Movie_data_, 2, nullptr};
+        }, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 131, snk_dyn_Movie_data_, 2, nullptr};
 inline const bool snk_dyn_Movie_registered_ = py::dyn::register_class(&snk_dyn_Movie_);
 
 }  // namespace snk::dynamic_protocol_classes

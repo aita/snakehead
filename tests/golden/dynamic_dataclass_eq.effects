@@ -1,5 +1,9 @@
-Never.__init__: noraise; noalloc
-Never.__eq__: noraise; noalloc
-same: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 runs a dynamic operation, which may do anything
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 allocates a Never object (it escapes: stored in a module variable at line 27)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a Never object (it escapes: stored in a module variable at line 27) (line 27)
+V.__init__: noraise; noalloc
+V.__eq__: noraise; noalloc
+V.__hash__: noraise; noalloc
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+L.__init__: noraise; noalloc
+L.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
+N.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 allocates a str
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 23 allocates a list
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which allocates a list (line 23)

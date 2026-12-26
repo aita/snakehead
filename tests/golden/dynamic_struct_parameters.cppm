@@ -39,7 +39,6 @@ struct M : Object {
 inline Any D{};
 inline Any snk_u_Zudyndef_accZd_got{};
 inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
-inline bool snk_h_set_Zudyndef_accZd_got{};
 inline Int snk_u_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};

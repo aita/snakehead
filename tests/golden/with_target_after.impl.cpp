@@ -10,6 +10,7 @@
 // assigned on every path out of the statement).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module with_target_after;
@@ -144,7 +145,7 @@ Int plain()
         });
     }
             py::expect_none_left(); SNK_GC();
-    return r->n;
+    return py::small(r->n);
 }
 
 // L35: def swallowed() -> int:
@@ -194,7 +195,7 @@ Int maybe(bool flag)
 
 Int get_closure_0::operator()()
 {
-    return r->n * 3;
+    return py::small(r->n * 3);
 }
 
 // L49: def shared() -> int:
@@ -217,7 +218,7 @@ Int shared()
     r->n = 5;
     // L54: return get() + r.n
     Int tmp_1 = get();  SNK_KEEP(tmp_1); SNK_DROP(get); SNK_GC();
-    return tmp_1 + r->n;
+    return tmp_1 + py::small(r->n);
 }
 
 // with_target_after.py's top, which the initialisation runs.

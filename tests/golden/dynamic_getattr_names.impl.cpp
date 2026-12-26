@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -65,7 +66,7 @@ SNK_SMALL Any h(Any o, Any name)
 // L13: def h(o, name):
 Int snk_h_ov200_h(O* o, str name)
 {
-    return o->a;
+    return py::small(o->a);
 }
 
 // L13: def h(o, name):

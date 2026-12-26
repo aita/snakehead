@@ -128,7 +128,7 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
+      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
         pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
@@ -252,6 +252,55 @@ let init_shape (c : cls) (body : A.stmt list) =
 (* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
    its block (Check.is_sys_exit) *)
 let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
+(* The functions and methods whose result is a TypeIs[T], each by its place, as above: the types T is one of, and whether the body is that
+   test of its first parameter and no more, so that a call is the test (Check.told) *)
+let type_is : (string * string * A.loc, ty list * bool) Hashtbl.t = Hashtbl.create 8
+
+(* The result TypeIs[t] of [f]: a bool, of which a condition is told more *)
+let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.expr) =
+  let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let ty = ann_ty menv t in
+  let no why = error t.loc "TypeIs[%s] is not supported: %s" (ty_name ty) why in
+  if not (dynamic_now ()) then
+    List.iter (function
+        | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ | TList TAny | TDict (TStr, TAny) -> ()
+        | TClass c when is_protocol c -> no "a Protocol's members are looked for when compiling, not while the program runs"
+        | TClass c when is_typeddict c -> no "a TypedDict is a dict while the program runs, and no test shows its keys' types"
+        | TClass c when c.tparams = [] && c.targs = [] && c.origin = None -> ()
+        | TClass _ -> no "no test shows a class's type arguments while the program runs"
+        | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ ->
+          no "no test shows the types of a container's items while the program runs (list[Any] and dict[str, Any] can be tested)"
+        | TAny -> no "every value is one"
+        | TVar _ -> no "what the type parameter stands for is not known while the program runs"
+        | _ -> no "no test shows it while the program runs yet") (members ty);
+  let a = f.fargs in
+  let first = match a.posonlyargs @ a.args with
+    | _ :: x :: _ when is_method && not (List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators) -> x.name
+    | x :: _ when not is_method || List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators -> x.name
+    | _ -> error t.loc "a function whose result is a TypeIs[T] takes the value it tells of as its first argument" in
+  let same (x : A.expr) = x.desc = A.Name first in
+  let rec tests (e : A.expr) = match e.desc with
+    | A.Compare (x, [ A.Is ], [ { desc = A.Constant A.None_; _ } ]) when same x -> Some [ TNone ]
+    | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) when same x && not (Hashtbl.mem menv.globals "isinstance") -> named t
+    | A.BoolOp (A.Or, es) -> all tests es
+    | _ -> None
+  and named (t : A.expr) = match t.desc with
+    | A.Tuple ts -> all named ts
+    | A.BinOp (a, A.BitOr, b) -> all named [ a; b ]
+    | A.Name "list" -> Some [ TList TAny ]
+    | A.Name "dict" -> Some [ TDict (TStr, TAny) ]
+    | A.Constant A.None_ | A.Name ("int" | "float" | "bool" | "str" | "bytes" | "bytearray") -> Some [ ann_ty menv t ]
+    | A.Name n -> (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> Some [ TClass c ] | Some (GEnum en) -> Some [ TEnum en ] | _ -> None)
+    | _ -> None
+  and all : 'a. ('a -> ty list option) -> 'a list -> ty list option = fun f xs ->
+    List.fold_left (fun got x -> match got, f x with Some a, Some b -> Some (a @ b) | _ -> None) (Some []) xs in
+  let within xs ys = List.for_all (fun x -> List.exists (equal_ty x) ys) xs in
+  let bare = match (match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: rest -> rest | b -> b) with
+    | [ { A.s = A.Return (Some e); _ } ] when not is_method -> (match tests e with Some ts -> within ts (members ty) && within (members ty) ts | None -> false)
+    | _ -> false in
+  Hashtbl.replace type_is (!Hir.cur_mod, f.fname, loc) (members ty, bare);
+  TBool
 
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
@@ -387,7 +436,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   let ret =
     match f.returns with
     | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
-    | Some r -> ann_ty menv r
+    | Some r -> (match type_is_of menv r with Some t -> type_is_result menv ~is_method loc f t | None -> ann_ty menv r)
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
   in
@@ -803,10 +852,13 @@ let rec has_dict (c : cls) =
   || (declared_slots g = None && not g.dslots && not bare)
   || (match g.base with Some b -> has_dict b | None -> false)
 
+(* Whether an object of [c], or of a class below it, has a __dict__ *)
+let rec family_has_dict (c : cls) = has_dict c || List.exists family_has_dict (generic_of c).subclasses
+
 let declare_slots (cls : cls) (c : A.classdef) =
   let key = (cls.cmod, cls.cname) in
   Hashtbl.remove slots key;
-  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
+  (* (dynamic code's is a class attribute as well: Dynamic.class_attrs) *)
   match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
   | [] -> ()
   | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
@@ -819,6 +871,7 @@ let declare_slots (cls : cls) (c : A.classdef) =
       | A.Tuple xs | A.List xs | A.Set xs -> List.map name xs
       | _ -> [ name v ] in
     let identifier n =
+      let n = Syntax.Own_member.unmarked n in
       n <> "" && not (n.[0] >= '0' && n.[0] <= '9')
       && String.for_all (fun ch -> ch = '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || Char.code ch >= 128) n in
     let bound = W.assigned_names (List.filter (fun s -> slots_value s = None && (match s.A.s with A.AnnAssign (_, _, None, _) -> false | _ -> true)) c.cbody) in
@@ -1210,7 +1263,6 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
     List.iter (fun (d : A.expr) -> match d.desc with
-        | A.Name "property" -> error d.loc "a property in a Protocol is not supported yet"
         | A.Name ("staticmethod" | "classmethod" as k) -> error d.loc "a @%s in a Protocol is not supported yet" k
         | _ -> ()) f.decorators;
     List.iter (fun (d : A.expr) -> if d.desc = A.Constant A.Ellipsis then
@@ -1255,7 +1307,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       let name (a : A.arg) = A.mk (A.Name (if a.name = "cls" then Hidden.class_object else a.name)) s.sloc in
       let names = List.map name (f.fargs.posonlyargs @ f.fargs.args)
                   @ List.map (fun a -> A.mk (A.Starred (name a)) s.sloc) (Option.to_list f.fargs.vararg) in
-      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs in
+      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs
+                @ List.map (fun (a : A.arg) -> { A.arg = None; value = name a; kloc = s.sloc }) (Option.to_list f.fargs.kwarg) in
       let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, kws)) s.sloc in
       ((if f.is_async then { msig with ret = TCoro msig.ret } else msig),
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
@@ -1299,7 +1352,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
 (* A property's setter (`@x.setter`), a method under a hidden name (Hir.property_setter): one
    value, of the type the getter gives, and no result. *)
 let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
-  if cls.ckind = CKProtocol then error s.sloc "a property in a Protocol is not supported yet";
+  if cls.ckind = CKProtocol then error s.sloc "a property's setter in a Protocol is not supported yet: declare an attribute, `%s: T`, for what is assigned too" f.fname;
   if cls.frozen then error s.sloc "a property's setter in a frozen dataclass is not supported";
   if f.is_async || W.contains_yield f.body then error s.sloc "a property's setter that is a generator or a coroutine is not supported";
   (match f.returns with
@@ -1640,32 +1693,44 @@ let with_no_hash (cls : cls) (c : A.classdef) =
     | _ -> c)
   | _ -> c
 
-(* What [x], a method, a field or an attribute of the class [cls] in a program, would replace: a private method or field that a
-   standard module's class has here and CPython's has not (Private_names). CPython's class has no such name, so there both work;
-   here ours would run or read the program's. A field of the program by the name of a method of ours is a second member, and both work. *)
-let private_clash loc (what : [ `Field | `Method ]) (cls : cls) x =
-  let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
-  if W.is_private x && not (Stdmods.in_std_module ()) then
-    match List.find_opt std (cls :: strict_ancestors cls) with
-    (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
-    | Some first when not (Stdmods.in_dir (Filename.concat (Sys.getcwd ()) !Syntax.Diag.file)) ->
-      let g = generic_of first in
-      let has names = List.mem x (String.split_on_char ' ' names) in
-      Option.iter (fun (methods, fields) ->
-          let kind = if what <> `Field && has methods then Some "method" else if has fields then Some "field" else None in
-          Option.iter (fun kind ->
-              error loc "%s%s of %s has the name of a private %s of Snakehead's own %s.%s, which it would replace: not supported yet, give it another name"
-                (if what = `Field then "the field " else "") x cls.cname kind (Syntax.Twins.python_name g.cmod)
-                (match given_name g with Some (n, _) -> n | None -> g.cname)) kind)
-        (List.assoc_opt (g.cmod, g.cname) Private_names.names)
-    | _ -> ()
+(* Whether [n] is a private member of a standard module's class that CPython's class has not (Private_names) *)
+let is_ours md cname n =
+  Stdmods.is_std_module md
+  && match List.assoc_opt (md, cname) Private_names.names with
+  | Some (methods, fields) -> List.mem n (String.split_on_char ' ' methods) || List.mem n (String.split_on_char ' ' fields)
+  | None -> false
+let () = Syntax.Own_member.is_ours := is_ours
+let ours_somewhere : (string, unit) Hashtbl.t Lazy.t = lazy (
+  let t = Hashtbl.create 1024 in
+  List.iter (fun (_, (methods, fields)) -> List.iter (fun n -> Hashtbl.replace t n ()) (String.split_on_char ' ' methods @ String.split_on_char ' ' fields)) Private_names.names;
+  t)
+
+(* Notes [x], a member that the class [cls] of a program gives itself, where a class above it has one of that name that is ours
+   alone: the program is loaded again, with a name of its own for it (Syntax.Own_member) *)
+let private_clash (cls : cls) x =
+  if W.is_private x && not (Stdmods.in_std_module ())
+     && List.exists (fun (c : cls) -> let g = generic_of c in is_ours g.cmod g.cname x) (strict_ancestors cls)
+     (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
+     && not (Stdmods.in_dir (Filename.concat (Sys.getcwd ()) !Syntax.Diag.file)) then Syntax.Own_member.meet x
+
+(* The class statement [c] of [cls], whose methods override those above it by the name as written, where such a name is another
+   class's own and here one that CPython has (queue.Queue._put) *)
+let shared_names (cls : cls) (c : A.classdef) =
+  if Hashtbl.length Syntax.Own_member.names = 0 then c else
+  let name n = match cls.base with
+    | Some b when Syntax.Own_member.is_own n && not (List.exists (fun (k : cls) -> plain_method_ k n <> None) [ b ]) && find_method b n <> None ->
+      Syntax.Own_member.unmarked n
+    | _ -> n in
+  { c with cbody = List.map (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef f -> { s with s = A.FunctionDef { f with fname = name f.fname } }
+        | _ -> s) c.cbody }
 
 (* The same for what the class statement [c] of [cls] gives it: its methods, its body's names, and what its methods store in their
    own object *)
 let private_clashes (cls : cls) (c : A.classdef) =
   if cls.base <> None then begin
     let rec store self (t : A.expr) = match t.desc with
-      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash t.loc `Field cls x
+      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash cls x
       | A.Tuple ts | A.List ts -> List.iter (store self) ts
       | A.Starred t -> store self t
       | _ -> () in
@@ -1679,20 +1744,20 @@ let private_clashes (cls : cls) (c : A.classdef) =
        | _ -> ());
       List.iter (List.iter (inside self)) (W.blocks s) in
     let rec bound (t : A.expr) = match t.desc with
-      | A.Name x -> private_clash t.loc `Field cls x
+      | A.Name x -> private_clash cls x
       | A.Tuple ts | A.List ts -> List.iter bound ts
       | _ -> () in
     List.iter (fun (s : A.stmt) ->
         match s.s with
         | A.FunctionDef f ->
-          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then private_clash s.sloc `Method cls f.fname;
+          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then private_clash cls f.fname;
           (match f.fargs.posonlyargs @ f.fargs.args with
            | first :: _ -> List.iter (inside (Some first.name)) f.body
            | [] -> ())
         | A.Assign (ts, _) -> List.iter bound ts
         | A.AnnAssign (t, _, _, _) -> bound t
         | _ -> ()) c.cbody;
-    Hashtbl.iter (fun (file, k, x) loc -> if file = !Syntax.Diag.file && k = cls.cname then private_clash loc `Field cls x) Dynamic.attr_places
+    Hashtbl.iter (fun (file, k, x) _ -> if file = !Syntax.Diag.file && k = cls.cname then private_clash cls x) Dynamic.attr_places
   end
 
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
@@ -1704,6 +1769,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  let c = shared_names cls c in
   private_clashes cls c;
   let c = with_no_hash cls c in
   let own = ref [] and kw_marker = ref false in
@@ -1712,10 +1778,11 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
-      | _ when slots_value s <> None && not (dynamic_now ()) -> []
+      | _ when slots_value s <> None -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
+        let f = if td then Syntax.Own_member.unmarked f else f in   (* (a key, which is text) *)
         if d <> None then error s.sloc "%s" (if td then "a TypedDict's key has no default" else "a Protocol's attribute has no value: declare its type only");
         let req, ann = match ann.desc with
           | A.Subscript ({ desc = A.Name ("Required" | "NotRequired" as w); _ }, t)
@@ -1939,7 +2006,9 @@ let named_call (m : meth) =
   Hashtbl.mem Types.dynamic_mods m.mcls.cmod && not (is_class_level m) && not (is_property m) && m.mast.type_params = [] && m.mhost = None
   && (m.mname = "__call__" || not (String.starts_with ~prefix:"__" m.mname)) && not (Names.is_hidden m.mname)
 
-let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
+(* (a standard module's code calls its own methods through their table there too: CALLV) *)
+let by_name (m : meth) =
+  named_call m && ((!Class_consts.open_ended && not (Stdmods.in_std_module () && Stdmods.is_std_module m.mcls.cmod)) || List.memq m !loose_methods)
 
 let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 
@@ -2241,6 +2310,8 @@ let dynamic_instances classes =
                 | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
                 | t -> map_ty any t in
               let kind (p : param) = match any p.pty with
+                | TList TAny when Dynamic.chooses cls.cmod m.mname -> Some (TAny, `Sequence)
+                | TIter TAny when cls.cmod = "random" && m.mname = "sample" -> Some (TAny, `Sequence)
                 | TIter t when Dynamic.items_name t <> None -> Some (TAny, `Items (Option.get (Dynamic.items_name t)))
                 | TOptional (TIter t) when Dynamic.items_name t <> None -> Some (TAny, `Items_or_none (Option.get (Dynamic.items_name t)))
                 | t when dyn_reads_as t -> Some (t, `Same)
@@ -2258,6 +2329,7 @@ let dynamic_instances classes =
                   let call n = e (A.Call (e (A.Name n), [ x ], [])) in
                   match how with
                   | `Same -> x
+                  | `Sequence -> Dynamic.of_sequence x
                   | `Items name -> call name
                   | `Items_or_none name ->
                     let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call name ], [])) in
@@ -2265,6 +2337,23 @@ let dynamic_instances classes =
                 let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
                 let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
                                       List.map (fun ((p : param), k) -> { A.arg = Some p.pname; value = given (p, k); kloc = loc }) by_name)) in
+                (* random.Random's choice(xs) of dynamic code: xs[self._index_below(len(xs))], as choices() and sample() *)
+                let call = match List.partition (fun (_, (_, k)) -> k = `Sequence) params with
+                  | [ ((p : param), _) ], rest ->
+                    let xs = e (A.Name p.pname) in
+                    let special n args = e (A.Call (e (A.Name n), args, [])) in
+                    let own n args = e (A.Call (e (A.Attribute (e (A.Name "self"), n)), special "<len>" [ xs ] :: args, [])) in
+                    let floats ((p : param), (_, how)) = match how with
+                      | `Items_or_none name ->
+                        let x = e (A.Name p.pname) in
+                        e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special name [ x ]))
+                      | _ -> e (A.Name p.pname) in
+                    if m.mname = "choice" then special "<at>" [ xs; own "_index_below" [] ]
+                    else
+                      let places = own (if m.mname = "sample" then "_sample_indices" else "_weighted") (List.map floats rest) in
+                      let i = e (A.Name "at") in
+                      e (A.ListComp (special "<at>" [ xs; i ], [ { A.target = i; iter = places; ifs = [] } ]))
+                  | _ -> call in
                 let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length m.mname) m.mname cls.cname in
                 Hashtbl.replace Syntax.Diag.shown_names name m.mname;
                 [ m;
@@ -2767,7 +2856,7 @@ let protocol_params menv (f : A.funcdef) =
         match x.annotation with
         | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p && Types.traits_of menv.globals ann = Types.no_traits ->
+          | Some (GClass p) when is_protocol p && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
             let tname = pn ^ "_" ^ x.name in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];

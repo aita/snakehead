@@ -1,0 +1,13 @@
+HasArea.area: noraise; noalloc
+Named.name: noraise; noalloc
+Sized.size: noraise; noalloc
+Sq.__init__: noraise; noalloc
+Sq.area: noraise; may allocate: line 35 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Ex.__init__: noraise; noalloc
+Ex.area: noraise; noalloc
+Ex.name: noraise; noalloc
+Bag.__len__: noraise; noalloc
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 allocates a list
+g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 60 allocates a list
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which allocates a list (line 60)

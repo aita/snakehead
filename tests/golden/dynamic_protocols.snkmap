@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file dynamic_protocols.cppm dynamic_protocols.py
+26 8 class HasArea(Protocol):
+39 15 class Named(HasArea, Protocol):
+50 21 class Sized(typing.Protocol):
+62 28 class Sq:
+78 38 class Ex(Named):
+96 49 class Lazy(HasArea):
+104 53 class Bag(Sized):
+g 148
+149 53 class Bag(Sized):
+g 163
+164 53 class Bag(Sized):
+g 196
+197 53 class Bag(Sized):
+g 200
+201 53 class Bag(Sized):
+g 226
+227 53 class Bag(Sized):
+g 229
+230 53 class Bag(Sized):
+g 232
+233 53 class Bag(Sized):
+g 253
+254 53 class Bag(Sized):
+file dynamic_protocols.impl.cpp dynamic_protocols.py
+24 11 def area(self): ...
+f 25 29 11 area
+32 18 def name(self, n: int = ...) -> str: ...
+f 33 37 18 name
+40 23 def size(self) -> int: ...
+43 31 def __init__(self, a):
+45 32 self.a = a
+49 34 def area(self):
+51 35 return self.a**2
+55 39 def __init__(self):
+57 40 self.sides = 1
+61 42 def area(self):
+65 43 return 0
+f 62 66 42 area
+69 45 def name(self):
+73 46 return "ex"
+f 70 74 45 name
+77 56 def __len__(self):
+79 57 return 3
+83 60 def f(x: HasArea, ys: list[HasArea] = []):
+88 61 return [y.area() for y in [x, *ys]]
+f 84 107 60 f
+110 64 def g(x: Sized) -> int:
+117 65 return x.size + len(x)
+f 111 123 64 g
+126 0 
+139 29 sides = 4
+141 54 size = 7
+144 60 def f(x: HasArea, ys: list[HasArea] = []):
+146 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
+157 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
+213 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
+f 127 222 1 <module>
+226 0 

@@ -21,6 +21,7 @@ unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, 
 $init: noraise; noalloc
 [../../stdlib/math.py]
 $init: may raise ValueError; noalloc
+[../../stdlib/_dyn_math.py]
 [dynamic_struct_parameters.py]
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError, Exception; may allocate: line 9 makes a function value, which allocates
 e: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError, Exception; may allocate: line 18 makes a function value, which allocates

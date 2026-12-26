@@ -73,9 +73,9 @@ void pairs()
             py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5)}));
             SNK_CHECK_GC(11);
     bool held11_5 = py::dyn::lt(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}));  SNK_GC();
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}));  SNK_CHECK_GC(11);
     bool held11_6 = py::dyn::gt(py::box(std::tuple<Any>{py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}));  SNK_GC();
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}));  SNK_CHECK_GC(11);
     py::print_in_turn(held11, held11_2, held11_3, held11_4, held11_5, held11_6);  SNK_CHECK_GC(11);
     std::pair<Int, Int> chained12_4 = std::pair<Int, Int>{3, 4};  SNK_KEEP(chained12_4);
     auto held_2 = chained12_4;  SNK_KEEP(held_2);

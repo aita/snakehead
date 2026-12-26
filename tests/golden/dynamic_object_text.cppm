@@ -126,8 +126,8 @@ inline const py::dyn::Field snk_dyn_D_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_D_init_[] = {{"v", 0, false}, {"n", 0, false}};
 inline const py::dyn::DataField snk_dyn_D_data_[] = {
-    {"v", 7},
-    {"n", 7},
+    {"v", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
@@ -136,7 +136,7 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2
          const auto a0_ = py::dyn::to_object<V>(a[0], false);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<D>(), a0_, a1_))); },
-        "D.__init__", 3, snk_dyn_D_data_, 2, &py::dyn::clone_object<D>};
+        "D.__init__", 131, snk_dyn_D_data_, 2, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
@@ -147,7 +147,7 @@ inline const py::dyn::Field snk_dyn_E_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_E_init_[] = {{"d", 0, false}};
 inline const py::dyn::DataField snk_dyn_E_data_[] = {
-    {"d", 7},
+    {"d", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
@@ -155,7 +155,7 @@ inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<D>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
-        3, snk_dyn_E_data_, 1, &py::dyn::clone_object<E>};
+        131, snk_dyn_E_data_, 1, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_object_text

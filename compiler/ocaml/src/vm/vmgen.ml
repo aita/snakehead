@@ -95,6 +95,7 @@ let img = ref (new_img ())
 let reflect_records = ref false
 
 let const_index k =
+  let k = match k with KStr s -> KStr (Syntax.Own_member.written s) | k -> k in
   let key = match k with
     | KInt n -> "i" ^ Int64.to_string n
     | KFloat f -> "f" ^ Int64.to_string (Int64.bits_of_float f)
@@ -106,7 +107,12 @@ let const_index k =
 (* -- names ----------------------------------------------------------------------------- *)
 
 let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+(* A method's name in the link by which the machine finds it: a standard module's private one that CPython's class has not is found by
+   no text that a program has *)
+let link_name (m : meth) =
+  let g = generic_of m.mcls in
+  if !Syntax.Own_member.is_ours g.cmod g.cname m.mname then "<" ^ m.mname ^ ">" else m.mname
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ link_name m
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -344,7 +350,7 @@ let mlink (recv : cls) (m : meth) =
     let g = generic_of m.mcls in
     let rec up (c : cls) = if generic_of c == g then Some c else match base_of c with Some b -> up b | None -> None in
     let owner = match up (inst recv) with Some c -> c | None -> inst m.mcls in
-    class_link owner ^ "." ^ m.mname
+    class_link owner ^ "." ^ link_name m
   end
 
 (* the link of method m called on x *)
@@ -686,7 +692,8 @@ let rec param_type loc (t : ty) =
         let name = const_index (KStr m.mname) in
         let ret = word m.msig.ret in
         let ps = List.map (fun (p : param) -> try 1 + param_type loc p.pty with Unsupported _ -> 0) m.msig.params in
-        name :: (List.length ps + 1) :: ret :: ps) c.methods in
+        (* (a property, which a field gives too: 2^31) *)
+        name :: (if is_property m then 1 lsl 31 else List.length ps + 1) :: ret :: ps) c.methods in
     let ms = fields @ methods in
     intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
   | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
@@ -1631,8 +1638,9 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
   | _ when fixed_width loc ty <> None -> fixed_call fc loc (Option.get (fixed_width loc ty)) (fixed_opcode loc o) a (Some b) d
   | TStr, A.Add -> let ra = chain_operand fc ~fresh a d in let rb = expr fc b in abc fc "CONCAT" d ra rb
   | TStr, A.Mult ->
-    let s, n = if base_ty a.ty = TStr then (a, b) else (b, a) in
-    let ra = expr fc s in let rb = expr fc n in abc fc "STRMUL" d ra rb
+    (* (n * s: each evaluated in turn) *)
+    let ra = expr fc a in let rb = expr fc b in
+    if base_ty a.ty = TStr then abc fc "STRMUL" d ra rb else abc fc "STRMUL" d rb ra
   | TTuple _, A.Add ->
     (* t + u of fixed tuples: a tuple of their items *)
     let ra = expr fc a in let rb = expr fc b in
@@ -1656,10 +1664,10 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     word fc (native "list.extend");
     abc fc "MOV" d t 0
   | (TList _ | TTupleOf _), A.Mult ->
-    let l, n = match base_ty a.ty with TList _ | TTupleOf _ -> (a, b) | _ -> (b, a) in
     let base = temps loc fc 2 in
-    into fc l base;
-    into fc n (base + 1);
+    (match base_ty a.ty with
+     | TList _ | TTupleOf _ -> into fc a base; into fc b (base + 1)
+     | _ -> into fc a (base + 1); into fc b base);
     abx fc "CALLN" base 2;
     word fc (native "list.repeat");
     if base <> d then abc fc "MOV" d base 0
@@ -2007,10 +2015,16 @@ and call fc loc ty callee args order d =
         | _ -> None in
       (match stands with
        (* (the receiver as that class: a method of a generic class above it is its instance's) *)
-       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
+       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, { recv with ty = TClass c } :: others))
        | None -> (callee, args))
     | _ -> (callee, args) in
   let args = Semantic.Host_spans.as_lists callee args in
+  match callee, args with
+  (* a Protocol's property that a field of the class gives *)
+  | Method m, [ ({ ty = TClass c; _ } as o) ] when is_protocol m.mcls && is_property m && not (is_protocol c) && find_field c m.mname <> None ->
+    let f = Option.get (find_field c m.mname) in
+    into fc { e = Field (o, c, f); ty; loc } d
+  | _ ->
   match callee with
   | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
     (* a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
@@ -2075,6 +2089,8 @@ and call fc loc ty callee args order d =
     word fc (native "object.format");
     if base <> d then abc fc "MOV" d base 0
   | Method m when is_default_text m -> unsupported loc "a format spec on an object in the VM"
+  | Method m when is_protocol m.mcls && is_property m ->
+    attr_native fc loc "attr.get" [ List.hd args; { e = Str m.mname; ty = TStr; loc } ] [ 0; 1 ] d
   | Method m when is_protocol m.mcls ->
     (* on a Protocol's value: the method its class has by that name *)
     let base = window fc loc args order in
@@ -2095,7 +2111,9 @@ and call fc loc ty callee args order d =
     word fc (funcref link);
     if base <> d then abc fc "MOV" d base 0
   | GenericMethod (m, tys) ->
-    if m.mvirtual || !late_bind then unsupported loc "a generic method that a subclass overrides in the VM";
+    (* (a REPL's later class may override one; a standard module calls its own only to make the instance that dynamic code
+       finds by name, Decl.dynamic_instances) *)
+    if m.mvirtual || (!late_bind && not (Semantic.Stdmods.is_std_module m.mcls.cmod)) then unsupported loc "a generic method that a subclass overrides in the VM";
     (* (of a generic class: the method of the receiver's instance, in its arguments too) *)
     let owner = if not (is_generic_cls m.mcls) then None else begin
         let g = generic_of m.mcls in
@@ -3926,7 +3944,7 @@ and try_ fc loc body hs orelse fin =
 
 let u32 b n = Buffer.add_int32_le b (Int32.of_int (n land 0xffffffff))
 let u16 b n = Buffer.add_uint16_le b (n land 0xffff)
-let str b s = u32 b (String.length s); Buffer.add_string b s
+let str b s = let s = Syntax.Own_member.written s in u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
 (* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
@@ -4161,7 +4179,7 @@ let compile_meth ?cls file (m : meth) =
   if m.mhost <> None || m.mast.type_params <> [] then ()
   else begin
     let owner = match cls with Some c -> c | None -> m.mcls in
-    let link = match cls with Some c -> class_link c ^ "." ^ m.mname | None -> meth_link m in
+    let link = match cls with Some c -> class_link c ^ "." ^ link_name m | None -> meth_link m in
     (* (of a constrained generic class: the combination of its instance's arguments) *)
     let m = match cls with
       | Some c when m.mmono <> [] ->
@@ -4228,7 +4246,7 @@ let () =
 
 let () =
   request_meth := fun loc owner m tys ->
-    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ m.mname | None -> meth_link m) tys in
+    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ link_name m | None -> meth_link m) tys in
     if needs_instance link m.mloc then begin
       Hashtbl.replace requested_instances link ();
       (* (the key: a constrained class's arguments, then the method's own constrained ones) *)
@@ -4484,7 +4502,7 @@ let compile_dc_init file (c : cls) =
   let params = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then [] else
       List.map (fun (p : param) ->
           if not (Semantic.Decl.is_factory_default p.pdefault) then p
-          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
+          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
   emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
@@ -4494,7 +4512,8 @@ let compile_dc_init file (c : cls) =
 let rec carries_attrs (c : cls) =
   let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
-  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && Semantic.Decl.has_dict c
+      && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
 
 (* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
    and its type; or 1, a value struct's classref, its type and its fields' values in order *)
@@ -4563,7 +4582,9 @@ let emit_class (c : cls) =
   let fields = class_fields c in
   u32 b (List.length fields);
   (* (each name with a NUL after it: read where the image is; image version 20) *)
-  List.iter (fun (n, t) -> str b n; Buffer.add_char b '\000'; u32 b t) fields;
+  (* (a standard module's private one that CPython's class has not is not found by name) *)
+  let beside n = Hir.own_beside c n || Hir.has_ours c n in
+  List.iter (fun (n, t) -> str b (if beside n then "<" ^ n ^ ">" else n); Buffer.add_char b '\000'; u32 b t) fields;
   (* the generated __repr__ and __eq__ (the nearest dataclass's, unless a class below it has its
      own): the fields they show and compare, as indices of the object's *)
   let rec nearest_dc (x : cls) =
@@ -4614,8 +4635,10 @@ let emit_class (c : cls) =
             let decl = match decl with TList _ | TDict _ -> const_index (KStr (ty_name decl)) | _ -> 0xffffffff in
             (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt, decl)) gx.fields) in
   let facts = field_facts c in
-  let facts_needed = !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
-  let rec slots (k : cls) = (generic_of k).dslots || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
+  (* (an image that a program loads may have none) *)
+  let facts_needed = (nearest_dc c <> None && !Semantic.Front.loaded = None && Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses")
+                     || !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
+  let rec slots (k : cls) = (generic_of k).dslots || (Semantic.Decl.declared_slots k <> None && not (Semantic.Decl.has_dict k)) || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
@@ -4679,6 +4702,7 @@ let emit_class (c : cls) =
       let acc = List.fold_left (fun a ((n, _, _) as m) -> if List.exists (fun (x, _, _) -> x = n) a then a else a @ [ m ]) acc own in
       match g.base with Some b when not b.cbuiltin && b.chost = None -> up b acc | _ -> acc in
     up c [] in
+  let members = List.filter (fun (n, _, _) -> not (beside n)) members in
   u32 b (List.length members);
   List.iter (fun (n, k, v) ->
       str b n; Buffer.add_uint8 b k;

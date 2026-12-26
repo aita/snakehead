@@ -702,9 +702,11 @@ void main()
     list<Int> by_steps_1 = bytes_words::by_steps(
             py::int_constant<std::int64_t{4611686018427387904}>());
             SNK_KEEP(by_steps_1); SNK_CHECK(104);
-    list<Int> by_steps_2 = bytes_words::by_steps(std::int64_t{9223372036854775807});
+    list<Int> by_steps_2 = bytes_words::by_steps(
+            py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(by_steps_2); SNK_CHECK(104);
-    list<Int> by_steps_3 = bytes_words::by_steps(std::int64_t{-9223372036854775799});
+    list<Int> by_steps_3 = bytes_words::by_steps(
+            py::int_constant<std::int64_t{-9223372036854775799}>());
             SNK_KEEP(by_steps_3); SNK_CHECK(104);
     list<Int> by_steps_4 = bytes_words::by_steps(py::small(py::len(data).value() - 3));
             SNK_DROP(data); SNK_CHECK(104);

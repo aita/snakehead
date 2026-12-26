@@ -1,0 +1,6 @@
+snakehead-interface 1
+module zlib (../../stdlib/zlib.py)
+imports 
+def _version(runtime: bool) -> str: may allocate
+def $init() -> None: may allocate
+cpp-interface 91f3da48b083f613f288911f831d89ec

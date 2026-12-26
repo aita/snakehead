@@ -138,100 +138,102 @@ file struct_.impl.cpp ../../stdlib/struct.py
 503 115 _AS_INT = 0  # its __index__()
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-45 46 inf: Final = float("inf")
-53 47 nan: Final = float("nan")
-59 46 inf: Final = float("inf")
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
+file _dyn_math.cppm ../../stdlib/_dyn_math.py
+file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
 29 53 class M:
-48 9 def g(x):
-58 18 def g():
-68 24 def g():
-75 27 def w():
-82 29 def nn():
-90 33 def fmt(): return "fn"
-97 32 def dd():
-104 35 def ii():
-111 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-g 153
-154 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+47 9 def g(x):
+57 18 def g():
+67 24 def g():
+74 27 def w():
+81 29 def nn():
+89 33 def fmt(): return "fn"
+96 32 def dd():
+103 35 def ii():
+110 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+g 152
+153 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
 file dynamic_struct_parameters.impl.cpp dynamic_struct_parameters.py
-31 54 def acc2(self, d, fmt, *, got={}):
-49 55 got[fmt] = struct.unpack_from(fmt, d)[0]
-62 56 return dict(got)
-f 32 66 54 acc2
-68 9 def g(x):
-74 11 case [fmt, _]: return fmt
-97 12 case {"k": fmt}: return fmt
-114 13 case str() as fmt: return fmt
-122 14 return "none"
-f 69 123 9 g
-126 8 def f(d, fmt):
-130 9 def g(x):
-135 15 return struct.unpack_from(fmt, d), g([5, 6]), g({"k": 1}), g("s"), g(1)
-f 127 154 8 f
-156 18 def g():
-161 19 try: raise ValueError("v")
-l 162 164
-166 20 except ValueError as fmt: return str(fmt)
-l 165 168
-169 19 try: raise ValueError("v")
-f 157 170 18 g
-173 17 def e(d, fmt):
-177 18 def g():
-181 21 return struct.unpack_from(fmt, d), g()
-f 174 195 17 e
-197 24 def g():
-201 25 for fmt in (1, 2): pass
-209 26 return fmt
-f 198 211 24 g
-213 27 def w():
-219 28 if (fmt := 3): return fmt
-f 214 224 27 w
-226 29 def nn():
-230 31 fmt = "changed"
-f 227 231 29 nn
-233 33 def fmt(): return "fn"
-238 32 def dd():
-242 33 def fmt(): return "fn"
-244 34 return fmt()
-f 239 246 32 dd
-248 35 def ii():
-252 36 import math as fmt
-253 37 return fmt.pi
-f 249 254 35 ii
-256 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-262 23 def h(d, fmt):
-268 24 def g():
-270 27 def w():
-271 29 def nn():
-272 32 def dd():
-273 35 def ii():
-281 38 a = struct.unpack_from(fmt, d)
-298 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-318 40 nn()
-319 41 return r, fmt
-f 263 320 23 h
-323 44 def acc(d, fmt, got=[]):
-345 45 got.append(struct.unpack_from(fmt, d)[0])
-365 46 return got
-f 324 366 44 acc
-369 48 def t():
-373 49 print("t")
-374 50 return 5
-f 370 375 48 t
-378 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-f 379 405 51 kk
-408 4 import struct
-420 0 
-425 5 D = b"\x01\x00\xfe\xff"
-428 16 print(f(D, "<h"), f(D, "<b"))
-434 22 print(e(D, "<h"))
-438 42 print(h(D, "<h"), h(D, "<b"))
-444 44 def acc(d, fmt, got=[]):
-449 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
-467 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-471 52 print(kk(D, "<h"), kk(D, "<b"))
-479 54 def acc2(self, d, fmt, *, got={}):
-484 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
-f 409 496 1 <module>
-500 4 import struct
+32 54 def acc2(self, d, fmt, *, got={}):
+50 55 got[fmt] = struct.unpack_from(fmt, d)[0]
+63 56 return dict(got)
+f 33 67 54 acc2
+69 9 def g(x):
+75 11 case [fmt, _]: return fmt
+98 12 case {"k": fmt}: return fmt
+115 13 case str() as fmt: return fmt
+123 14 return "none"
+f 70 124 9 g
+127 8 def f(d, fmt):
+131 9 def g(x):
+136 15 return struct.unpack_from(fmt, d), g([5, 6]), g({"k": 1}), g("s"), g(1)
+f 128 155 8 f
+157 18 def g():
+162 19 try: raise ValueError("v")
+l 163 165
+167 20 except ValueError as fmt: return str(fmt)
+l 166 169
+170 19 try: raise ValueError("v")
+f 158 171 18 g
+174 17 def e(d, fmt):
+178 18 def g():
+182 21 return struct.unpack_from(fmt, d), g()
+f 175 196 17 e
+198 24 def g():
+202 25 for fmt in (1, 2): pass
+210 26 return fmt
+f 199 212 24 g
+214 27 def w():
+220 28 if (fmt := 3): return fmt
+f 215 225 27 w
+227 29 def nn():
+231 31 fmt = "changed"
+f 228 232 29 nn
+234 33 def fmt(): return "fn"
+239 32 def dd():
+243 33 def fmt(): return "fn"
+245 34 return fmt()
+f 240 247 32 dd
+249 35 def ii():
+253 36 import math as fmt
+254 37 return fmt.pi
+f 250 255 35 ii
+257 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+263 23 def h(d, fmt):
+269 24 def g():
+271 27 def w():
+272 29 def nn():
+273 32 def dd():
+274 35 def ii():
+282 38 a = struct.unpack_from(fmt, d)
+299 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+319 40 nn()
+320 41 return r, fmt
+f 264 321 23 h
+324 44 def acc(d, fmt, got=[]):
+343 45 got.append(struct.unpack_from(fmt, d)[0])
+363 46 return got
+f 325 364 44 acc
+367 48 def t():
+371 49 print("t")
+372 50 return 5
+f 368 373 48 t
+376 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+f 377 403 51 kk
+406 4 import struct
+418 0 
+423 5 D = b"\x01\x00\xfe\xff"
+426 16 print(f(D, "<h"), f(D, "<b"))
+432 22 print(e(D, "<h"))
+436 42 print(h(D, "<h"), h(D, "<b"))
+442 44 def acc(d, fmt, got=[]):
+445 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
+463 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+467 52 print(kk(D, "<h"), kk(D, "<b"))
+475 54 def acc2(self, d, fmt, *, got={}):
+480 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
+f 407 492 1 <module>
+496 4 import struct

@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+41 126 class partial:
+g 93
+94 126 class partial:
+g 98
+99 126 class partial:
+g 103
+104 126 class partial:
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+35 131 def __init__(self, func, /, *args, **keywords):
+49 132 if not callable(func):
+56 133 raise TypeError("the first argument must be callable")
+59 134 if isinstance(func, partial):
+61 135 args = func.args + args
+65 136 merged = dict(func.keywords)
+69 137 merged.update(keywords)
+70 138 keywords = merged
+71 139 func = func.func
+74 140 self.func = func
+75 141 self.args = args
+76 142 self.keywords = keywords
+80 144 def __call__(self, /, *args, **keywords):
+92 145 given = dict(self.keywords)
+95 146 given.update(keywords)
+97 147 return self.func(*self.args, *args, **given)
+107 149 def __repr__(self):
+118 150 args = [repr(self.func)]
+129 151 args.extend([repr(x) for x in self.args])
+143 152 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+164 153 return f"functools.partial({', '.join(args)})"
+170 0 
+180 13 _missing = object()
+183 16 def reduce(function, iterable, initial=_missing, /):
+187 33 _kwd_mark = (object(),)
+194 0 
+file dynamic_int_base_value.cppm dynamic_int_base_value.py
+38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
+30 4 def f(t, *a, **k): return t(*a, **k)
+f 31 41 4 f
+44 5 def e(g):
+49 6 try: return g()
+l 50 53
+55 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
+l 54 59
+60 6 try: return g()
+f 45 61 5 e
+63 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 64 73 9 <lambda>
+f 76 85 9 <lambda>
+f 88 97 9 <lambda>
+100 3 import functools
+109 8 b = functools.partial(int, base=2)
+119 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 101 151 1 <module>
+155 3 import functools

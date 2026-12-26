@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """snakehead_system: the C functions of the system that io and os call (docs/design/files.md), a cffi build
-file that the compiler reads (docs/hosts.md, "snakehead.ffi").
+file that the compiler reads (docs/ffi.md, "snakehead.ffi").
 
 The one layer of the standard library that calls the system. Every function is a few lines over the
 C library or Win32, with what differs between systems inside it:

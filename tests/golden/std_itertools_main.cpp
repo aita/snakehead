@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "std_itertools.py",
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::std_itertools::main, argc, argv, &snk_module_, 83);
+    return snakehead::run_main(snk::std_itertools::main, argc, argv, &snk_module_, 81);
 }

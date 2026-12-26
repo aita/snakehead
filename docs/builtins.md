@@ -1,6 +1,48 @@
 # The language: built-in types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for operators, built-in types and built-in functions. It also says how they are built in C++;
+you can pass over those parts.
+
+## In short
+
+| Supported | Differs or is missing |
+|---|---|
+| `int` of any size, `float`, `bool`, `str`, `bytes`, `bytearray` | |
+| `list`, `tuple`, `dict` (in the order of insertion), `set` | a set is iterated only as `sorted(s)` |
+| comprehensions, f-strings, slices, unpacking | a generator expression only as an argument of `sum`, `max`, `sorted`, `str.join` and the like |
+| the common built-in functions | `eval`, `exec`, `globals`; `str.format` of a template that is not a literal |
+
+<!-- from: examples/builtins_tour.py -->
+```python
+def main() -> None:
+    print(2**100)
+    words = "the cat sat on the mat".split()
+    counts: dict[str, int] = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    print(counts)
+    print(sorted(set(words)))
+    print(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:2])
+    print([(i, w.upper()) for i, w in enumerate(words) if w.endswith("at")])
+    low, *rest = sorted(len(w) for w in words)
+    print(low, rest, f"{sum(rest) / len(rest):.3f}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/builtins_tour.out -->
+```
+1267650600228229401496703205376
+{'the': 2, 'cat': 1, 'sat': 1, 'on': 1, 'mat': 1}
+['cat', 'mat', 'on', 'sat', 'the']
+[('the', 2), ('cat', 1)]
+[(1, 'CAT'), (2, 'SAT'), (5, 'MAT')]
+2 [3, 3, 3, 3, 3] 3.000
+```
+
+What follows is the detail.
 
 ## Operators, assert and comprehensions
 
@@ -330,7 +372,7 @@ checked then (CPython's ValueError and message).
 
 `bytes` and `bytearray` follow CPython 3.14's behaviour and messages. A `bytes` is an
 immutable heap object laid out as a str is (`snakehead::BytesObject`: its length, then its bytes
-and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one is a null
+and a NUL, so a `char *` of snakehead.ffi can point into it; the empty one is a null
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
@@ -351,7 +393,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   (the same type), `for x in b` (ints), `in` of an int or of a bytes-like part, `==`, `!=`, `<`,
   `<=`, `>`, `>=` and chains (bytes and bytearray compare with each other, byte by byte), `+` (the
   left operand's type), `*` by an int on either side, truth, `hash` of a bytes (CPython's
-  SipHash13 of the bytes, so `hash(b"abc")` equals CPython's under `PYTHONHASHSEED=0`; a bytearray
+  SipHash13 of the bytes, with the process's secret as a str's, below; a bytearray
   is unhashable, an error), `repr`, `str` and `print` (`b'...'`, `bytearray(b'...')`, quotes
   chosen as CPython chooses them), `!r` and `{}` in f-strings, `list(b)`.
 - **bytearray changes**: item assignment (`set()`: an int outside `range(256)` is the ValueError
@@ -555,10 +597,10 @@ equal elements (`{0.0, -0.0, 1.0}` keeps `0.0`), of the same types, constant exp
 `set(d)` of a dict sizes the table for its keys first (`set_of_keys`), calling each key's
 `__hash__` again, where CPython reads the hash the dict keeps. The table costs memory for this
 order: a slot is 16 bytes (the hash and the element's index) beside the elements, so a set of
-1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes as under `PYTHONHASHSEED=0`
-(Built-in functions), so a set of strs prints in the order CPython gives it then (but where CPython
-builds a set constant anew because one of its strs is interned already, whose order can be another:
-the same elements collide in another turn); CPython's own changes from run to run, and printing one warns (`cpython-may-diff`). A set of plain Enum
+1,000,000 ints peaks at 99 MB, against 73 MB for a dict's table over the same elements. A str hashes with a random
+secret, as CPython's (Built-in functions), so a set of strs prints in another order at each run, and printing one warns (`cpython-may-diff`). Under one seed for both it is the order
+CPython gives it (but where CPython builds a set constant anew because one of its strs is interned already, whose order can be another:
+the same elements collide in another turn). A set of plain Enum
 members, IntEnums, Flags or objects is not printed yet: their hashes here are not CPython's. A
 program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/set_text.py`,
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
@@ -677,13 +719,13 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is
   made of its bits (SPEC.md 4.3 row 7): CPython hashes the float object's
   identity, which compiled code has not.
-  **A str is hashed as CPython hashes it under `PYTHONHASHSEED=0`** (SipHash-1-3 of its code
-  points as CPython stores them, one, two or four bytes each, with a key of zeros): CPython's
-  own key is random per process, so a program printing a str's hash gives another number
-  under CPython each run unless PYTHONHASHSEED is set; Snakehead gives the one fixed answer
-  CPython gives with the seed 0. `tests/corpus_test.py` runs CPython with `PYTHONHASHSEED=0`.
-  These are the hashes `hash()` gives; dicts and sets keep their own (they need only agree
-  with equality, Dicts and sets).
+  **A str and a bytes are hashed as CPython hashes them** (SipHash-1-3, of a str's code
+  points as CPython stores them, one, two or four bytes each), **with a secret that is random for each process**: a
+  program printing a str's hash gives another number each run, here and there. `SNAKEHEAD_HASH_SEED=N` (0 to
+  4294967295) gives the values CPython gives under `PYTHONHASHSEED=N`, and `snakehead build --hash-seed N` builds the
+  seed in ([Options](options.md#the-seed-of-the-hashes)). `tests/corpus_test.py` runs both with the seed 0. A microcontroller's and a WebAssembly build have that seed.
+  These are the hashes `hash()` gives, and sets; a dict of plain keys keeps its own, of another secret, which no
+  program sees ([design/core-tables.md](design/core-tables.md)).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
 - **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element

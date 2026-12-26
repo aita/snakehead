@@ -56,3 +56,17 @@ print(g.cells, g.rows)
 try: g.rows["x"]
 except TypeError as e: print(e)
 early(2)
+
+
+# (a list of what the function itself gives)
+def build(depth):
+    if depth == 1:
+        return [None] * 3
+    arr = [None] * 4
+    for i in range(4):
+        arr[i] = build(depth - 1)
+    return arr
+
+
+tree = build(3)
+print(tree, len(tree[0]), tree[1][2] is None)

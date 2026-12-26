@@ -100,10 +100,11 @@ SUITES = [
     # cheap, and of the files themselves
     suite("spdx", 2, r"(?!docs/).*\.(py|sh|ml|mli|mly|c|cc|cpp|cppm|h|hpp|inc|def|v)$", r".*THIRD-PARTY-NOTICES"),
     suite("docs", 2, r"docs/", r"README\.md$", r"COMPILER\.md$", r"SPEC\.md$"),
+    suite("docs_examples", 60, r"docs/.*\.md$", r"docs/examples/"),
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
-    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/ocaml/src/semantic/private_names\.ml", script="tools/private_names.py", args="--check"),
+    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/(ocaml/src/semantic|python/hir)/private_names\.(ml|py)", script="tools/private_names.py", args="--check"),
     suite("generated-parsers", 1, r"compiler/polypact/", r"compiler/(python|ocaml/src)/syntax/pygram\.(py|ml)", script="compiler/polypact/generate.py", args="--check"),
     suite("number-tables", 5, r"tools/number_tables\.py", r"runtime/src/core_number_tables\.cpp", script="tools/number_tables.py", args="--check"),
     # the front end: records of what `snakehead check` says
@@ -186,7 +187,7 @@ SUITES = [
 ]
 
 ALWAYS_LEFT = ("the module form, GCC, MSVC and WebAssembly; the release profile, the sanitizers, --stress, --all-threads, "
-               "--store-entry, --poison-freed, --assert-ranges and --no-opt")
+               "--store-entry, --assert-ranges and --no-opt")
 # files whose change no test sees, or that are the CI's own
 NO_TEST = re.compile(r"(\.github/|\.gitignore$|LICENSE|bench/|backend/|runtime/bench/|tools/(bench_drafts|buildbench|jobs_bench|rtti_bench)|.*\.opam$)")
 

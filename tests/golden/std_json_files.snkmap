@@ -58,6 +58,14 @@ file io.cppm ../../stdlib/io.py
 1582 1725 def __next__(self) -> str:
 1608 2144 def __iter__(self) -> Iterator[str]:
 1636 2164 def __next__(self) -> str:
+g 1819
+1820 2164 def __next__(self) -> str:
+g 1822
+1823 2164 def __next__(self) -> str:
+g 1825
+1826 2164 def __next__(self) -> str:
+g 1828
+1829 2164 def __next__(self) -> str:
 g 1831
 1832 2164 def __next__(self) -> str:
 g 1834
@@ -68,346 +76,252 @@ g 1840
 1841 2164 def __next__(self) -> str:
 g 1843
 1844 2164 def __next__(self) -> str:
-g 1846
-1847 2164 def __next__(self) -> str:
 g 1849
 1850 2164 def __next__(self) -> str:
 g 1852
 1853 2164 def __next__(self) -> str:
-g 1855
-1856 2164 def __next__(self) -> str:
 g 1858
 1859 2164 def __next__(self) -> str:
-g 1861
-1862 2164 def __next__(self) -> str:
-g 1864
-1865 2164 def __next__(self) -> str:
-g 1870
-1871 2164 def __next__(self) -> str:
-g 1873
-1874 2164 def __next__(self) -> str:
-g 1879
-1880 2164 def __next__(self) -> str:
-g 1907
-1908 2164 def __next__(self) -> str:
+g 1886
+1887 2164 def __next__(self) -> str:
+g 1892
+1893 2164 def __next__(self) -> str:
+g 1896
+1897 2164 def __next__(self) -> str:
+g 1902
+1903 2164 def __next__(self) -> str:
+g 1909
+1910 2164 def __next__(self) -> str:
 g 1913
 1914 2164 def __next__(self) -> str:
-g 1917
-1918 2164 def __next__(self) -> str:
-g 1923
-1924 2164 def __next__(self) -> str:
-g 1930
-1931 2164 def __next__(self) -> str:
-g 1934
-1935 2164 def __next__(self) -> str:
+g 1916
+1917 2164 def __next__(self) -> str:
+g 1919
+1920 2164 def __next__(self) -> str:
+g 1922
+1923 2164 def __next__(self) -> str:
+g 1925
+1926 2164 def __next__(self) -> str:
+g 1931
+1932 2164 def __next__(self) -> str:
 g 1937
 1938 2164 def __next__(self) -> str:
-g 1940
-1941 2164 def __next__(self) -> str:
-g 1943
-1944 2164 def __next__(self) -> str:
-g 1946
-1947 2164 def __next__(self) -> str:
-g 1952
-1953 2164 def __next__(self) -> str:
-g 1958
-1959 2164 def __next__(self) -> str:
-g 1965
-1966 2164 def __next__(self) -> str:
-g 1970
-1971 2164 def __next__(self) -> str:
-g 1984
-1985 2164 def __next__(self) -> str:
-g 2001
-2002 2164 def __next__(self) -> str:
-g 2007
-2008 2164 def __next__(self) -> str:
-g 2011
-2012 2164 def __next__(self) -> str:
-g 2015
-2016 2164 def __next__(self) -> str:
-g 2070
-2071 2164 def __next__(self) -> str:
+g 1944
+1945 2164 def __next__(self) -> str:
+g 1949
+1950 2164 def __next__(self) -> str:
+g 1963
+1964 2164 def __next__(self) -> str:
+g 1979
+1980 2164 def __next__(self) -> str:
+g 1985
+1986 2164 def __next__(self) -> str:
+g 1989
+1990 2164 def __next__(self) -> str:
+g 2017
+2018 2164 def __next__(self) -> str:
+g 2026
+2027 2164 def __next__(self) -> str:
+g 2029
+2030 2164 def __next__(self) -> str:
+g 2032
+2033 2164 def __next__(self) -> str:
+g 2035
+2036 2164 def __next__(self) -> str:
+g 2038
+2039 2164 def __next__(self) -> str:
+g 2041
+2042 2164 def __next__(self) -> str:
+g 2044
+2045 2164 def __next__(self) -> str:
+g 2047
+2048 2164 def __next__(self) -> str:
+g 2050
+2051 2164 def __next__(self) -> str:
+g 2053
+2054 2164 def __next__(self) -> str:
+g 2058
+2059 2164 def __next__(self) -> str:
+g 2061
+2062 2164 def __next__(self) -> str:
+g 2067
+2068 2164 def __next__(self) -> str:
 g 2073
 2074 2164 def __next__(self) -> str:
 g 2076
 2077 2164 def __next__(self) -> str:
-g 2079
-2080 2164 def __next__(self) -> str:
-g 2082
-2083 2164 def __next__(self) -> str:
-g 2085
-2086 2164 def __next__(self) -> str:
-g 2088
-2089 2164 def __next__(self) -> str:
-g 2091
-2092 2164 def __next__(self) -> str:
-g 2094
-2095 2164 def __next__(self) -> str:
-g 2097
-2098 2164 def __next__(self) -> str:
-g 2100
-2101 2164 def __next__(self) -> str:
-g 2105
-2106 2164 def __next__(self) -> str:
-g 2108
-2109 2164 def __next__(self) -> str:
-g 2114
-2115 2164 def __next__(self) -> str:
-g 2118
-2119 2164 def __next__(self) -> str:
-g 2122
-2123 2164 def __next__(self) -> str:
+g 2080
+2081 2164 def __next__(self) -> str:
+g 2084
+2085 2164 def __next__(self) -> str:
+g 2121
+2122 2164 def __next__(self) -> str:
 g 2126
 2127 2164 def __next__(self) -> str:
-g 2130
-2131 2164 def __next__(self) -> str:
-g 2136
-2137 2164 def __next__(self) -> str:
-g 2139
-2140 2164 def __next__(self) -> str:
-g 2142
-2143 2164 def __next__(self) -> str:
-g 2146
-2147 2164 def __next__(self) -> str:
-g 2150
-2151 2164 def __next__(self) -> str:
-g 2153
-2154 2164 def __next__(self) -> str:
-g 2157
-2158 2164 def __next__(self) -> str:
-g 2161
-2162 2164 def __next__(self) -> str:
-g 2164
-2165 2164 def __next__(self) -> str:
-g 2168
-2169 2164 def __next__(self) -> str:
-g 2212
-2213 2164 def __next__(self) -> str:
-g 2217
-2218 2164 def __next__(self) -> str:
-g 2221
-2222 2164 def __next__(self) -> str:
+g 2129
+2130 2164 def __next__(self) -> str:
+g 2132
+2133 2164 def __next__(self) -> str:
+g 2135
+2136 2164 def __next__(self) -> str:
+g 2138
+2139 2164 def __next__(self) -> str:
+g 2141
+2142 2164 def __next__(self) -> str:
+g 2144
+2145 2164 def __next__(self) -> str:
+g 2147
+2148 2164 def __next__(self) -> str:
+g 2185
+2186 2164 def __next__(self) -> str:
+g 2191
+2192 2164 def __next__(self) -> str:
+g 2194
+2195 2164 def __next__(self) -> str:
+g 2197
+2198 2164 def __next__(self) -> str:
+g 2200
+2201 2164 def __next__(self) -> str:
+g 2203
+2204 2164 def __next__(self) -> str:
+g 2209
+2210 2164 def __next__(self) -> str:
+g 2213
+2214 2164 def __next__(self) -> str:
+g 2219
+2220 2164 def __next__(self) -> str:
 g 2224
 2225 2164 def __next__(self) -> str:
-g 2227
-2228 2164 def __next__(self) -> str:
 g 2230
 2231 2164 def __next__(self) -> str:
-g 2233
-2234 2164 def __next__(self) -> str:
 g 2236
 2237 2164 def __next__(self) -> str:
 g 2239
 2240 2164 def __next__(self) -> str:
-g 2242
-2243 2164 def __next__(self) -> str:
-g 2245
-2246 2164 def __next__(self) -> str:
-g 2249
-2250 2164 def __next__(self) -> str:
-g 2252
-2253 2164 def __next__(self) -> str:
-g 2256
-2257 2164 def __next__(self) -> str:
-g 2299
-2300 2164 def __next__(self) -> str:
-g 2305
-2306 2164 def __next__(self) -> str:
-g 2308
-2309 2164 def __next__(self) -> str:
-g 2311
-2312 2164 def __next__(self) -> str:
-g 2314
-2315 2164 def __next__(self) -> str:
-g 2317
-2318 2164 def __next__(self) -> str:
-g 2320
-2321 2164 def __next__(self) -> str:
-g 2324
-2325 2164 def __next__(self) -> str:
-g 2327
-2328 2164 def __next__(self) -> str:
-g 2331
-2332 2164 def __next__(self) -> str:
-g 2335
-2336 2164 def __next__(self) -> str:
-g 2341
-2342 2164 def __next__(self) -> str:
-g 2345
-2346 2164 def __next__(self) -> str:
-g 2351
-2352 2164 def __next__(self) -> str:
-g 2355
-2356 2164 def __next__(self) -> str:
-g 2360
-2361 2164 def __next__(self) -> str:
-g 2366
-2367 2164 def __next__(self) -> str:
-g 2370
-2371 2164 def __next__(self) -> str:
-g 2376
-2377 2164 def __next__(self) -> str:
-g 2379
-2380 2164 def __next__(self) -> str:
-g 2407
-2408 2164 def __next__(self) -> str:
-g 2413
-2414 2164 def __next__(self) -> str:
-g 2416
-2417 2164 def __next__(self) -> str:
-g 2419
-2420 2164 def __next__(self) -> str:
-g 2422
-2423 2164 def __next__(self) -> str:
-g 2425
-2426 2164 def __next__(self) -> str:
-g 2429
-2430 2164 def __next__(self) -> str:
-g 2435
-2436 2164 def __next__(self) -> str:
-g 2438
-2439 2164 def __next__(self) -> str:
-g 2475
-2476 2164 def __next__(self) -> str:
-g 2481
-2482 2164 def __next__(self) -> str:
-g 2484
-2485 2164 def __next__(self) -> str:
-g 2487
-2488 2164 def __next__(self) -> str:
-g 2490
-2491 2164 def __next__(self) -> str:
-g 2493
-2494 2164 def __next__(self) -> str:
-g 2496
-2497 2164 def __next__(self) -> str:
-g 2500
-2501 2164 def __next__(self) -> str:
-g 2503
-2504 2164 def __next__(self) -> str:
-g 2507
-2508 2164 def __next__(self) -> str:
-g 2512
-2513 2164 def __next__(self) -> str:
-g 2518
-2519 2164 def __next__(self) -> str:
-g 2522
-2523 2164 def __next__(self) -> str:
-g 2528
-2529 2164 def __next__(self) -> str:
-g 2533
-2534 2164 def __next__(self) -> str:
-g 2539
-2540 2164 def __next__(self) -> str:
-g 2543
-2544 2164 def __next__(self) -> str:
-g 2549
-2550 2164 def __next__(self) -> str:
-g 2552
-2553 2164 def __next__(self) -> str:
-g 2584
-2585 2164 def __next__(self) -> str:
-g 2590
-2591 2164 def __next__(self) -> str:
+g 2267
+2268 2164 def __next__(self) -> str:
+g 2273
+2274 2164 def __next__(self) -> str:
+g 2276
+2277 2164 def __next__(self) -> str:
+g 2279
+2280 2164 def __next__(self) -> str:
+g 2282
+2283 2164 def __next__(self) -> str:
+g 2286
+2287 2164 def __next__(self) -> str:
+g 2292
+2293 2164 def __next__(self) -> str:
+g 2295
+2296 2164 def __next__(self) -> str:
+g 2328
+2329 2164 def __next__(self) -> str:
+g 2334
+2335 2164 def __next__(self) -> str:
+g 2337
+2338 2164 def __next__(self) -> str:
+g 2340
+2341 2164 def __next__(self) -> str:
+g 2343
+2344 2164 def __next__(self) -> str:
+g 2346
+2347 2164 def __next__(self) -> str:
+g 2352
+2353 2164 def __next__(self) -> str:
+g 2356
+2357 2164 def __next__(self) -> str:
+g 2362
+2363 2164 def __next__(self) -> str:
+g 2367
+2368 2164 def __next__(self) -> str:
+g 2373
+2374 2164 def __next__(self) -> str:
+g 2377
+2378 2164 def __next__(self) -> str:
+g 2383
+2384 2164 def __next__(self) -> str:
+g 2386
+2387 2164 def __next__(self) -> str:
+g 2418
+2419 2164 def __next__(self) -> str:
+g 2424
+2425 2164 def __next__(self) -> str:
+g 2428
+2429 2164 def __next__(self) -> str:
+g 2433
+2434 2164 def __next__(self) -> str:
+g 2440
+2441 2164 def __next__(self) -> str:
+g 2444
+2445 2164 def __next__(self) -> str:
+g 2447
+2448 2164 def __next__(self) -> str:
+g 2450
+2451 2164 def __next__(self) -> str:
+g 2453
+2454 2164 def __next__(self) -> str:
+g 2456
+2457 2164 def __next__(self) -> str:
+g 2462
+2463 2164 def __next__(self) -> str:
+g 2467
+2468 2164 def __next__(self) -> str:
+g 2474
+2475 2164 def __next__(self) -> str:
+g 2479
+2480 2164 def __next__(self) -> str:
+g 2527
+2528 2164 def __next__(self) -> str:
+g 2544
+2545 2164 def __next__(self) -> str:
+g 2547
+2548 2164 def __next__(self) -> str:
+g 2550
+2551 2164 def __next__(self) -> str:
+g 2559
+2560 2164 def __next__(self) -> str:
+g 2562
+2563 2164 def __next__(self) -> str:
+g 2565
+2566 2164 def __next__(self) -> str:
+g 2568
+2569 2164 def __next__(self) -> str:
+g 2571
+2572 2164 def __next__(self) -> str:
+g 2574
+2575 2164 def __next__(self) -> str:
+g 2577
+2578 2164 def __next__(self) -> str:
+g 2580
+2581 2164 def __next__(self) -> str:
+g 2586
+2587 2164 def __next__(self) -> str:
+g 2591
+2592 2164 def __next__(self) -> str:
 g 2594
 2595 2164 def __next__(self) -> str:
-g 2599
-2600 2164 def __next__(self) -> str:
-g 2606
-2607 2164 def __next__(self) -> str:
+g 2597
+2598 2164 def __next__(self) -> str:
+g 2601
+2602 2164 def __next__(self) -> str:
+g 2604
+2605 2164 def __next__(self) -> str:
 g 2610
 2611 2164 def __next__(self) -> str:
-g 2613
-2614 2164 def __next__(self) -> str:
 g 2616
 2617 2164 def __next__(self) -> str:
-g 2619
-2620 2164 def __next__(self) -> str:
-g 2622
-2623 2164 def __next__(self) -> str:
-g 2628
-2629 2164 def __next__(self) -> str:
-g 2633
-2634 2164 def __next__(self) -> str:
-g 2640
-2641 2164 def __next__(self) -> str:
-g 2645
-2646 2164 def __next__(self) -> str:
-g 2756
-2757 2164 def __next__(self) -> str:
-g 2773
-2774 2164 def __next__(self) -> str:
-g 2776
-2777 2164 def __next__(self) -> str:
-g 2779
-2780 2164 def __next__(self) -> str:
-g 2782
-2783 2164 def __next__(self) -> str:
-g 2791
-2792 2164 def __next__(self) -> str:
-g 2794
-2795 2164 def __next__(self) -> str:
-g 2797
-2798 2164 def __next__(self) -> str:
-g 2800
-2801 2164 def __next__(self) -> str:
-g 2803
-2804 2164 def __next__(self) -> str:
-g 2806
-2807 2164 def __next__(self) -> str:
-g 2809
-2810 2164 def __next__(self) -> str:
-g 2812
-2813 2164 def __next__(self) -> str:
-g 2817
-2818 2164 def __next__(self) -> str:
-g 2820
-2821 2164 def __next__(self) -> str:
-g 2823
-2824 2164 def __next__(self) -> str:
-g 2829
-2830 2164 def __next__(self) -> str:
-g 2834
-2835 2164 def __next__(self) -> str:
-g 2838
-2839 2164 def __next__(self) -> str:
-g 2843
-2844 2164 def __next__(self) -> str:
-g 2847
-2848 2164 def __next__(self) -> str:
-g 2850
-2851 2164 def __next__(self) -> str:
-g 2853
-2854 2164 def __next__(self) -> str:
-g 2856
-2857 2164 def __next__(self) -> str:
-g 2860
-2861 2164 def __next__(self) -> str:
-g 2863
-2864 2164 def __next__(self) -> str:
-g 2867
-2868 2164 def __next__(self) -> str:
-g 2870
-2871 2164 def __next__(self) -> str:
-g 2876
-2877 2164 def __next__(self) -> str:
-g 2881
-2882 2164 def __next__(self) -> str:
-g 2887
-2888 2164 def __next__(self) -> str:
-g 2941
-2942 2164 def __next__(self) -> str:
-g 2945
-2946 2164 def __next__(self) -> str:
-g 2948
-2949 2164 def __next__(self) -> str:
-g 2951
-2952 2164 def __next__(self) -> str:
-g 2954
-2955 2164 def __next__(self) -> str:
-g 2958
-2959 2164 def __next__(self) -> str:
+g 2665
+2666 2164 def __next__(self) -> str:
+g 2669
+2670 2164 def __next__(self) -> str:
+g 2672
+2673 2164 def __next__(self) -> str:
+g 2675
+2676 2164 def __next__(self) -> str:
+g 2678
+2679 2164 def __next__(self) -> str:
+g 2682
+2683 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2320,14 +2234,14 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 90 284 class JSONDecoder:
-g 239
-240 284 class JSONDecoder:
-g 249
-250 284 class JSONDecoder:
-g 253
-254 284 class JSONDecoder:
-g 256
-257 284 class JSONDecoder:
+g 237
+238 284 class JSONDecoder:
+g 247
+248 284 class JSONDecoder:
+g 251
+252 284 class JSONDecoder:
+g 254
+255 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1
@@ -2346,10 +2260,10 @@ file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 124 353 self.strict = strict
 125 354 self.object_pairs_hook = object_pairs_hook
 128 355 self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
-133 357 self._plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
+133 357 self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
 155 359 def decode(self, s: str) -> Any:
 169 360 """Return the Python representation of ``s`` (a ``str`` instance
-176 364 if self._plain:
+176 364 if self._snk_plain:
 178 365 scanner = Scanner(s, self.strict)
 182 366 try:
 184 367 obj = scanner.value(scanner.space(0))
@@ -2366,7 +2280,7 @@ l 194 213
 256 377 raise JSONDecodeError("Extra data", s, end)
 262 378 return obj
 266 380 def scan_once(self, s, idx):
-280 381 if not self._plain:
+280 381 if not self._snk_plain:
 287 382 return _scan_once(self, s, idx)
 292 383 if idx < 0:
 295 384 raise ValueError("idx cannot be negative")
@@ -2392,206 +2306,206 @@ l 364 370
 386 63 if end > size:
 387 64 return size
 392 65 while end < size and s[end] in WHITESPACE_STR:
-407 66 end += 1
-409 67 return end
-417 70 def py_scanstring(s, end, strict=True):
-429 71 """Scan the string s for a JSON string. End is the index of the
-436 79 if end > sys.maxsize:
-440 80 raise OverflowError("Python int too large to convert to C ssize_t")
-445 81 if end < 0 or end > len(s):
-454 82 raise ValueError("end is out of bounds")
-457 83 scanner = Scanner(s, bool(strict))
-463 84 try:
-465 85 text = scanner.string(scanner.byte_at(end))
-l 464 470
-472 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-l 471 484
-486 88 return text, scanner.place(scanner.end)
-500 94 def JSONObject(decoder, s, end):
-508 95 object_hook = decoder.object_hook
-530 96 object_pairs_hook = decoder.object_pairs_hook
-535 97 _ws = WHITESPACE_STR
-538 98 pairs = []
-540 101 nextchar = s[end:end + 1]
-558 103 if nextchar != '"':
-563 104 if nextchar and nextchar in _ws:
-569 105 end = _space(s, end)
-574 106 nextchar = s[end:end + 1]
-590 108 if nextchar == '}':
-592 109 if object_pairs_hook is not None:
-593 110 result = object_pairs_hook(pairs)
-596 111 return result, end + 1
-600 112 pairs = {}
-602 113 if object_hook is not None:
-603 114 pairs = object_hook(pairs)
-607 115 return pairs, end + 1
-613 116 elif nextchar != '"':
-617 118 "Expecting property name enclosed in double quotes", s, end)
-618 117 raise JSONDecodeError(
-622 118 "Expecting property name enclosed in double quotes", s, end)
-624 117 raise JSONDecodeError(
-628 119 end += 1
-629 120 while True:
-631 121 key, end = scanstring(s, end, decoder.strict)
-648 124 if s[end:end + 1] != ':':
-653 125 end = _space(s, end)
-659 126 if s[end:end + 1] != ':':
-665 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-673 128 end += 1
-675 130 try:
-680 131 if s[end] in _ws:
-685 132 end += 1
-689 133 if s[end] in _ws:
-694 134 end = _space(s, end + 1)
-l 676 703
-l 704 704
-706 138 try:
-708 139 value, end = _scan_once(decoder, s, end)
-l 707 714
-716 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 715 723
-724 142 pairs.append((key, value))
-726 143 try:
-728 144 nextchar = s[end]
-733 145 if nextchar in _ws:
-737 146 end = _space(s, end + 1)
-743 147 nextchar = s[end]
-l 727 746
-747 149 nextchar = ''
-l 747 748
-749 150 end += 1
-755 152 if nextchar == '}':
-757 153 break
-761 154 elif nextchar != ',':
-764 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-773 156 comma_idx = end - 1
-775 157 end = _space(s, end)
-780 158 nextchar = s[end:end + 1]
-783 159 end += 1
-790 160 if nextchar != '"':
-795 161 if nextchar == '}':
-799 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-809 164 "Expecting property name enclosed in double quotes", s, end - 1)
-810 163 raise JSONDecodeError(
-815 164 "Expecting property name enclosed in double quotes", s, end - 1)
-816 163 raise JSONDecodeError(
-819 165 if object_pairs_hook is not None:
-820 166 result = object_pairs_hook(pairs)
-821 167 return result, end
-824 168 pairs = dict(pairs)
-826 169 if object_hook is not None:
-827 170 pairs = object_hook(pairs)
-830 171 return pairs, end
-834 174 def JSONArray(decoder, s, end):
-839 175 _ws = WHITESPACE_STR
-853 176 values = []
-855 177 nextchar = s[end:end + 1]
-860 178 if nextchar in _ws:
-864 179 end = _space(s, end + 1)
-870 180 nextchar = s[end:end + 1]
-876 182 if nextchar == ']':
-879 183 return values, end + 1
-882 184 while True:
-883 185 try:
-885 186 value, end = _scan_once(decoder, s, end)
-l 884 891
-893 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 892 900
-901 189 values.append(value)
-903 190 nextchar = s[end:end + 1]
-908 191 if nextchar in _ws:
-912 192 end = _space(s, end + 1)
-918 193 nextchar = s[end:end + 1]
-922 194 end += 1
-927 195 if nextchar == ']':
-929 196 break
-933 197 elif nextchar != ',':
-936 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-945 199 comma_idx = end - 1
-946 200 try:
-951 201 if s[end] in _ws:
-956 202 end += 1
-960 203 if s[end] in _ws:
-965 204 end = _space(s, end + 1)
-975 205 nextchar = s[end:end + 1]
-l 947 979
-l 980 980
-984 208 if nextchar == ']':
-988 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-999 211 return values, end
-1003 214 def _number(s, idx):
-1007 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-1017 217 size = len(s)
-1019 218 digits = "0123456789"
-1020 219 pos = idx
-1023 220 if s[pos:pos + 1] == "-":
-1027 221 pos += 1
-1031 222 if pos >= size or s[pos] not in digits:
-1040 223 return None
-1047 224 if s[pos] == "0":
-1050 225 pos += 1
-1054 227 while pos < size and s[pos] in digits:
-1065 228 pos += 1
-1068 229 real = False
-1074 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1086 231 real = True
-1087 232 pos += 1
-1090 233 while pos < size and s[pos] in digits:
-1102 234 pos += 1
-1118 235 if pos < size and s[pos] in "eE":
-1123 236 at = pos + 1
-1126 237 if at < size and s[at] in "+-":
-1131 238 at += 1
-1140 239 if at < size and s[at] in digits:
-1146 240 real = True
-1149 241 while at < size and s[at] in digits:
-1161 242 at += 1
-1163 243 pos = at
-1171 244 return pos, real
-1175 247 def _scan_once(decoder, string, idx):
-1185 248 if idx < 0:
-1203 249 raise ValueError("idx cannot be negative")
-1206 250 nextchar = string[idx:idx + 1]
-1211 251 if not nextchar:
-1214 252 raise StopIteration(idx)
-1229 254 if nextchar == '"':
-1232 255 return scanstring(string, idx + 1, decoder.strict)
-1255 256 elif nextchar == '{':
-1258 257 return JSONObject(decoder, string, idx + 1)
-1271 258 elif nextchar == '[':
-1274 259 return JSONArray(decoder, string, idx + 1)
-1286 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1299 261 return None, idx + 4
-1308 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1321 263 return True, idx + 4
-1328 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1338 265 return False, idx + 5
-1350 267 m = _number(string, idx)
-1351 268 if m is not None:
-1353 269 end, real = m
-1357 270 text = string[idx:end]
-1360 271 if real:
-1363 272 return decoder.parse_float(text), end
-1368 273 return decoder.parse_int(text), end
-1380 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1392 275 return decoder.parse_constant('NaN'), idx + 3
-1403 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1416 277 return decoder.parse_constant('Infinity'), idx + 8
-1426 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1439 279 return decoder.parse_constant('-Infinity'), idx + 9
-1446 281 raise StopIteration(idx)
-1451 268 if m is not None:
-1459 19 from json._scan import ScanError, Scanner
-1464 0 
-1474 24 NaN = float("nan")
-1477 25 PosInf = float("inf")
-1480 26 NegInf = float("-inf")
-1488 51 _CONSTANTS = {
-1495 57 WHITESPACE_STR = ' \t\n\r'
-1500 91 scanstring = py_scanstring
-g 1507
-1508 91 scanstring = py_scanstring
-1517 19 from json._scan import ScanError, Scanner
+404 66 end += 1
+406 67 return end
+414 70 def py_scanstring(s, end, strict=True):
+426 71 """Scan the string s for a JSON string. End is the index of the
+433 79 if end > sys.maxsize:
+437 80 raise OverflowError("Python int too large to convert to C ssize_t")
+442 81 if end < 0 or end > len(s):
+451 82 raise ValueError("end is out of bounds")
+454 83 scanner = Scanner(s, bool(strict))
+460 84 try:
+462 85 text = scanner.string(scanner.byte_at(end))
+l 461 467
+469 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
+l 468 481
+483 88 return text, scanner.place(scanner.end)
+497 94 def JSONObject(decoder, s, end):
+505 95 object_hook = decoder.object_hook
+526 96 object_pairs_hook = decoder.object_pairs_hook
+530 97 _ws = WHITESPACE_STR
+531 98 pairs = []
+533 101 nextchar = s[end:end + 1]
+551 103 if nextchar != '"':
+556 104 if nextchar and nextchar in _ws:
+562 105 end = _space(s, end)
+567 106 nextchar = s[end:end + 1]
+583 108 if nextchar == '}':
+585 109 if object_pairs_hook is not None:
+586 110 result = object_pairs_hook(pairs)
+589 111 return result, end + 1
+593 112 pairs = {}
+595 113 if object_hook is not None:
+596 114 pairs = object_hook(pairs)
+600 115 return pairs, end + 1
+606 116 elif nextchar != '"':
+610 118 "Expecting property name enclosed in double quotes", s, end)
+611 117 raise JSONDecodeError(
+615 118 "Expecting property name enclosed in double quotes", s, end)
+617 117 raise JSONDecodeError(
+621 119 end += 1
+622 120 while True:
+624 121 key, end = scanstring(s, end, decoder.strict)
+639 124 if s[end:end + 1] != ':':
+644 125 end = _space(s, end)
+650 126 if s[end:end + 1] != ':':
+656 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+664 128 end += 1
+666 130 try:
+671 131 if s[end] in _ws:
+676 132 end += 1
+680 133 if s[end] in _ws:
+685 134 end = _space(s, end + 1)
+l 667 694
+l 695 695
+697 138 try:
+699 139 value, end = _scan_once(decoder, s, end)
+l 698 705
+707 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 706 714
+715 142 pairs.append((key, value))
+717 143 try:
+719 144 nextchar = s[end]
+724 145 if nextchar in _ws:
+728 146 end = _space(s, end + 1)
+734 147 nextchar = s[end]
+l 718 737
+738 149 nextchar = ''
+l 738 739
+740 150 end += 1
+746 152 if nextchar == '}':
+748 153 break
+752 154 elif nextchar != ',':
+755 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+764 156 comma_idx = end - 1
+766 157 end = _space(s, end)
+771 158 nextchar = s[end:end + 1]
+774 159 end += 1
+781 160 if nextchar != '"':
+786 161 if nextchar == '}':
+790 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+800 164 "Expecting property name enclosed in double quotes", s, end - 1)
+801 163 raise JSONDecodeError(
+806 164 "Expecting property name enclosed in double quotes", s, end - 1)
+807 163 raise JSONDecodeError(
+810 165 if object_pairs_hook is not None:
+811 166 result = object_pairs_hook(pairs)
+812 167 return result, end
+815 168 pairs = dict(pairs)
+817 169 if object_hook is not None:
+818 170 pairs = object_hook(pairs)
+821 171 return pairs, end
+825 174 def JSONArray(decoder, s, end):
+830 175 _ws = WHITESPACE_STR
+841 176 values = []
+843 177 nextchar = s[end:end + 1]
+848 178 if nextchar in _ws:
+852 179 end = _space(s, end + 1)
+858 180 nextchar = s[end:end + 1]
+864 182 if nextchar == ']':
+867 183 return values, end + 1
+870 184 while True:
+871 185 try:
+873 186 value, end = _scan_once(decoder, s, end)
+l 872 879
+881 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 880 888
+889 189 values.append(value)
+891 190 nextchar = s[end:end + 1]
+896 191 if nextchar in _ws:
+900 192 end = _space(s, end + 1)
+906 193 nextchar = s[end:end + 1]
+910 194 end += 1
+915 195 if nextchar == ']':
+917 196 break
+921 197 elif nextchar != ',':
+924 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+933 199 comma_idx = end - 1
+934 200 try:
+939 201 if s[end] in _ws:
+944 202 end += 1
+948 203 if s[end] in _ws:
+953 204 end = _space(s, end + 1)
+963 205 nextchar = s[end:end + 1]
+l 935 967
+l 968 968
+972 208 if nextchar == ']':
+976 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+987 211 return values, end
+991 214 def _number(s, idx):
+995 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+1005 217 size = len(s)
+1007 218 digits = "0123456789"
+1008 219 pos = idx
+1011 220 if s[pos:pos + 1] == "-":
+1015 221 pos += 1
+1019 222 if pos >= size or s[pos] not in digits:
+1028 223 return None
+1035 224 if s[pos] == "0":
+1038 225 pos += 1
+1042 227 while pos < size and s[pos] in digits:
+1053 228 pos += 1
+1056 229 real = False
+1062 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1074 231 real = True
+1075 232 pos += 1
+1078 233 while pos < size and s[pos] in digits:
+1090 234 pos += 1
+1106 235 if pos < size and s[pos] in "eE":
+1111 236 at = pos + 1
+1114 237 if at < size and s[at] in "+-":
+1119 238 at += 1
+1128 239 if at < size and s[at] in digits:
+1134 240 real = True
+1137 241 while at < size and s[at] in digits:
+1149 242 at += 1
+1151 243 pos = at
+1159 244 return pos, real
+1163 247 def _scan_once(decoder, string, idx):
+1173 248 if idx < 0:
+1191 249 raise ValueError("idx cannot be negative")
+1194 250 nextchar = string[idx:idx + 1]
+1199 251 if not nextchar:
+1202 252 raise StopIteration(idx)
+1217 254 if nextchar == '"':
+1220 255 return scanstring(string, idx + 1, decoder.strict)
+1240 256 elif nextchar == '{':
+1243 257 return JSONObject(decoder, string, idx + 1)
+1256 258 elif nextchar == '[':
+1259 259 return JSONArray(decoder, string, idx + 1)
+1271 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1284 261 return None, idx + 4
+1293 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1306 263 return True, idx + 4
+1313 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1323 265 return False, idx + 5
+1335 267 m = _number(string, idx)
+1336 268 if m is not None:
+1338 269 end, real = m
+1342 270 text = string[idx:end]
+1345 271 if real:
+1348 272 return decoder.parse_float(text), end
+1353 273 return decoder.parse_int(text), end
+1365 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1377 275 return decoder.parse_constant('NaN'), idx + 3
+1388 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1401 277 return decoder.parse_constant('Infinity'), idx + 8
+1411 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1424 279 return decoder.parse_constant('-Infinity'), idx + 9
+1431 281 raise StopIteration(idx)
+1436 268 if m is not None:
+1444 19 from json._scan import ScanError, Scanner
+1449 0 
+1459 24 NaN = float("nan")
+1462 25 PosInf = float("inf")
+1465 26 NegInf = float("-inf")
+1473 51 _CONSTANTS = {
+1480 57 WHITESPACE_STR = ' \t\n\r'
+1483 91 scanstring = py_scanstring
+g 1490
+1491 91 scanstring = py_scanstring
+1498 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -2796,7 +2710,7 @@ file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 37 190 def __init__(self, encoder):
 43 191 self.encoder = encoder
 46 192 self.markers = {} if encoder.check_circular else None
-60 193 self.indent = encoder._indent_text()
+60 193 self.indent = encoder._snk_indent_text()
 64 194 self.out = []
 68 196 def string(self, s):
 76 197 return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
@@ -2906,118 +2820,118 @@ l 488 497
 673 314 elif isinstance(o, dict):
 681 315 self.object(o, level)
 683 317 markerid = self.mark(o)
-688 318 if self.encoder._default is not None:
-693 319 newobj = self.encoder._default(o)
-696 321 newobj = self.encoder.default(o)
-704 322 try:
-705 323 self.value(newobj, level)
-l 705 706
-709 325 exc.add_note(f'when serializing {type(o).__name__} object')
-716 326 raise
-l 707 717
-718 327 self.unmark(markerid)
-750 178 for chunk in self._chunks(o):
-752 179 yield chunk
-784 168 """Encode the given object and yield each string
-786 178 for chunk in self._chunks(o):
-828 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-833 57 """Constructor for JSONEncoder, with sensible defaults.
-838 99 self.skipkeys = skipkeys
-839 100 self.ensure_ascii = ensure_ascii
-840 101 self.check_circular = check_circular
-841 102 self.allow_nan = allow_nan
-842 103 self.sort_keys = sort_keys
-843 104 self.indent = indent
-844 105 self.item_separator = ', '
-845 106 self.key_separator = ': '
-846 107 if separators is not None:
-848 108 item_separator, key_separator = separators
-852 109 self.item_separator = item_separator
-853 110 self.key_separator = key_separator
-854 111 elif indent is not None:
-855 112 self.item_separator = ','
-857 114 self._default = default
-877 116 def default(self, o: Any) -> Any:
-883 135 raise TypeError(f'Object of type {type(o).__name__} '
-890 138 def _indent_text(self):
-894 139 if self.indent is None or isinstance(self.indent, str):
-895 140 return self.indent
-898 141 return ' ' * self.indent
-903 143 def _plain(self, o):
-907 144 """o's text where json._encode can make it, else None."""
-912 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-919 146 if option is not True and option is not False:
-926 147 return None
-931 148 for option in (self.item_separator, self.key_separator):
-935 149 if not isinstance(option, str):
-936 150 return None
-943 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-952 152 self.item_separator, self.key_separator).encode(o)
-953 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-956 152 self.item_separator, self.key_separator).encode(o)
-957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
-961 154 def encode(self, o: Any) -> str:
-966 155 """Return a JSON string representation of a Python data structure.
-968 162 text = self._plain(o)
-969 163 if text is None:
-971 164 text = ''.join(self._chunks(o))
-978 165 return text
-983 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-989 181 def _chunks(self, o):
-995 182 writer = _Writer(self)
-1001 183 writer.value(o, 0)
-1008 184 return writer.out
-1014 19 from json._encode import PlainEncoder, float_text
-1017 0 
-1022 19 from json._encode import PlainEncoder, float_text
+688 318 if self.encoder._snk_default is not None:
+694 319 newobj = self.encoder._snk_default(o)
+698 321 newobj = self.encoder.default(o)
+706 322 try:
+707 323 self.value(newobj, level)
+l 707 708
+711 325 exc.add_note(f'when serializing {type(o).__name__} object')
+718 326 raise
+l 709 719
+720 327 self.unmark(markerid)
+752 178 for chunk in self._snk_chunks(o):
+754 179 yield chunk
+786 168 """Encode the given object and yield each string
+788 178 for chunk in self._snk_chunks(o):
+831 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+836 57 """Constructor for JSONEncoder, with sensible defaults.
+841 99 self.skipkeys = skipkeys
+842 100 self.ensure_ascii = ensure_ascii
+843 101 self.check_circular = check_circular
+844 102 self.allow_nan = allow_nan
+845 103 self.sort_keys = sort_keys
+846 104 self.indent = indent
+847 105 self.item_separator = ', '
+848 106 self.key_separator = ': '
+849 107 if separators is not None:
+851 108 item_separator, key_separator = separators
+855 109 self.item_separator = item_separator
+856 110 self.key_separator = key_separator
+857 111 elif indent is not None:
+858 112 self.item_separator = ','
+860 114 self._snk_default = default
+880 116 def default(self, o: Any) -> Any:
+886 135 raise TypeError(f'Object of type {type(o).__name__} '
+893 138 def _snk_indent_text(self):
+897 139 if self.indent is None or isinstance(self.indent, str):
+898 140 return self.indent
+901 141 return ' ' * self.indent
+906 143 def _snk_plain(self, o):
+910 144 """o's text where json._encode can make it, else None."""
+915 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+922 146 if option is not True and option is not False:
+929 147 return None
+934 148 for option in (self.item_separator, self.key_separator):
+938 149 if not isinstance(option, str):
+939 150 return None
+946 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+955 152 self.item_separator, self.key_separator).encode(o)
+956 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+959 152 self.item_separator, self.key_separator).encode(o)
+960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+964 154 def encode(self, o: Any) -> str:
+969 155 """Return a JSON string representation of a Python data structure.
+971 162 text = self._snk_plain(o)
+972 163 if text is None:
+974 164 text = ''.join(self._snk_chunks(o))
+981 165 return text
+986 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+992 181 def _snk_chunks(self, o):
+998 182 writer = _Writer(self)
+1004 183 writer.value(o, 0)
+1011 184 return writer.out
+1017 19 from json._encode import PlainEncoder, float_text
+1020 0 
+1025 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
 140 130 """Serialize ``obj`` as a JSON formatted stream to ``fp`` (a
 144 174 if (not skipkeys and ensure_ascii and
-148 178 iterable = _default_encoder.iterencode(obj)
-153 180 if cls is None:
-154 181 cls = JSONEncoder
-160 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
-176 188 for chunk in iterable:
-181 189 fp.write(chunk)
-229 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
-238 238 if (not skipkeys and ensure_ascii and
-242 242 return _default_encoder.encode(obj)
-251 243 if cls is None:
-252 244 cls = JSONEncoder
-259 245 text: str = cls(
-273 250 return text
-296 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-308 273 return loads(fp.read(),
-g 319
-320 273 return loads(fp.read(),
-375 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-384 314 if s.startswith('\ufeff'):
-387 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
-393 318 if (cls is None and object_hook is None and
-396 321 return _default_decoder.decode(s)
-404 322 if cls is None:
-405 323 cls = JSONDecoder
-407 324 if object_hook is not None:
-408 325 kw['object_hook'] = object_hook
-410 326 if object_pairs_hook is not None:
-411 327 kw['object_pairs_hook'] = object_pairs_hook
-413 328 if parse_float is not None:
-414 329 kw['parse_float'] = parse_float
-416 330 if parse_int is not None:
-417 331 kw['parse_int'] = parse_int
-419 332 if parse_constant is not None:
-420 333 kw['parse_constant'] = parse_constant
-423 334 return cls(**kw).decode(s)
-435 112 from json.decoder import JSONDecodeError, JSONDecoder
-442 113 from json.encoder import JSONEncoder
-443 0 
-449 115 __version__ = '2.0.9'
-451 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-455 123 _default_encoder = JSONEncoder()
-463 124 _default_decoder = JSONDecoder()
-472 112 from json.decoder import JSONDecodeError, JSONDecoder
+147 178 iterable = _default_encoder.iterencode(obj)
+150 180 if cls is None:
+151 181 cls = JSONEncoder
+157 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+173 188 for chunk in iterable:
+178 189 fp.write(chunk)
+226 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
+235 238 if (not skipkeys and ensure_ascii and
+239 242 return _default_encoder.encode(obj)
+246 243 if cls is None:
+247 244 cls = JSONEncoder
+254 245 text: str = cls(
+268 250 return text
+291 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+303 273 return loads(fp.read(),
+g 314
+315 273 return loads(fp.read(),
+370 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+379 314 if s.startswith('\ufeff'):
+382 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+388 318 if (cls is None and object_hook is None and
+391 321 return _default_decoder.decode(s)
+397 322 if cls is None:
+398 323 cls = JSONDecoder
+400 324 if object_hook is not None:
+401 325 kw['object_hook'] = object_hook
+403 326 if object_pairs_hook is not None:
+404 327 kw['object_pairs_hook'] = object_pairs_hook
+406 328 if parse_float is not None:
+407 329 kw['parse_float'] = parse_float
+409 330 if parse_int is not None:
+410 331 kw['parse_int'] = parse_int
+412 332 if parse_constant is not None:
+413 333 kw['parse_constant'] = parse_constant
+416 334 return cls(**kw).decode(s)
+428 112 from json.decoder import JSONDecodeError, JSONDecoder
+435 113 from json.encoder import JSONEncoder
+436 0 
+442 115 __version__ = '2.0.9'
+444 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+448 123 _default_encoder = JSONEncoder()
+454 124 _default_decoder = JSONDecoder()
+462 112 from json.decoder import JSONDecodeError, JSONDecoder
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1583 21 EPERM = lib.sys_errno(0)
@@ -3103,42 +3017,38 @@ g 728
 729 178 def __iter__(self) -> Iterator[str]:
 g 731
 732 178 def __iter__(self) -> Iterator[str]:
-g 734
-735 178 def __iter__(self) -> Iterator[str]:
+g 736
+737 178 def __iter__(self) -> Iterator[str]:
 g 739
 740 178 def __iter__(self) -> Iterator[str]:
-g 742
-743 178 def __iter__(self) -> Iterator[str]:
-g 770
-771 178 def __iter__(self) -> Iterator[str]:
+g 761
+762 178 def __iter__(self) -> Iterator[str]:
+g 764
+765 178 def __iter__(self) -> Iterator[str]:
+g 768
+769 178 def __iter__(self) -> Iterator[str]:
 g 773
 774 178 def __iter__(self) -> Iterator[str]:
 g 777
 778 178 def __iter__(self) -> Iterator[str]:
 g 781
 782 178 def __iter__(self) -> Iterator[str]:
-g 786
-787 178 def __iter__(self) -> Iterator[str]:
+g 784
+785 178 def __iter__(self) -> Iterator[str]:
+g 787
+788 178 def __iter__(self) -> Iterator[str]:
 g 790
 791 178 def __iter__(self) -> Iterator[str]:
-g 794
-795 178 def __iter__(self) -> Iterator[str]:
 g 797
 798 178 def __iter__(self) -> Iterator[str]:
 g 800
 801 178 def __iter__(self) -> Iterator[str]:
 g 803
 804 178 def __iter__(self) -> Iterator[str]:
-g 810
-811 178 def __iter__(self) -> Iterator[str]:
-g 813
-814 178 def __iter__(self) -> Iterator[str]:
-g 816
-817 178 def __iter__(self) -> Iterator[str]:
-g 820
-821 178 def __iter__(self) -> Iterator[str]:
-g 825
-826 178 def __iter__(self) -> Iterator[str]:
+g 807
+808 178 def __iter__(self) -> Iterator[str]:
+g 812
+813 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -3706,38 +3616,38 @@ file os.cppm ../../stdlib/os/__init__.py
 470 181 class DirEntry:
 516 232 class ScandirIterator:
 556 242 def __next__(self) -> DirEntry:
-g 753
-754 242 def __next__(self) -> DirEntry:
+g 750
+751 242 def __next__(self) -> DirEntry:
+g 755
+756 242 def __next__(self) -> DirEntry:
 g 758
 759 242 def __next__(self) -> DirEntry:
 g 761
 762 242 def __next__(self) -> DirEntry:
-g 764
-765 242 def __next__(self) -> DirEntry:
-g 769
-770 242 def __next__(self) -> DirEntry:
+g 766
+767 242 def __next__(self) -> DirEntry:
+g 771
+772 242 def __next__(self) -> DirEntry:
 g 774
 775 242 def __next__(self) -> DirEntry:
 g 777
 778 242 def __next__(self) -> DirEntry:
-g 780
-781 242 def __next__(self) -> DirEntry:
-g 785
-786 242 def __next__(self) -> DirEntry:
-g 821
-822 242 def __next__(self) -> DirEntry:
-g 829
-830 242 def __next__(self) -> DirEntry:
-g 832
-833 242 def __next__(self) -> DirEntry:
-g 835
-836 242 def __next__(self) -> DirEntry:
-g 838
-839 242 def __next__(self) -> DirEntry:
-g 841
-842 242 def __next__(self) -> DirEntry:
-g 845
-846 242 def __next__(self) -> DirEntry:
+g 782
+783 242 def __next__(self) -> DirEntry:
+g 802
+803 242 def __next__(self) -> DirEntry:
+g 810
+811 242 def __next__(self) -> DirEntry:
+g 813
+814 242 def __next__(self) -> DirEntry:
+g 816
+817 242 def __next__(self) -> DirEntry:
+g 819
+820 242 def __next__(self) -> DirEntry:
+g 822
+823 242 def __next__(self) -> DirEntry:
+g 826
+827 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1594 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1596 185 self.name = name
@@ -3908,12 +3818,12 @@ g 162
 163 158 class Segment:
 g 173
 174 158 class Segment:
-g 219
-220 158 class Segment:
-g 225
-226 158 class Segment:
-g 259
-260 158 class Segment:
+g 200
+201 158 class Segment:
+g 206
+207 158 class Segment:
+g 240
+241 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 34 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 38 162 self.many = recursive and part == "**"
@@ -4180,14 +4090,10 @@ file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 77 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 125 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 158 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 243
-244 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 249
-250 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 257
-258 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 264
-265 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+g 238
+239 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+g 244
+245 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 75 31 n = len(parts)
 76 32 if at == n:
@@ -4266,140 +4172,140 @@ file pathlib.cppm ../../stdlib/pathlib.py
 295 416 class PurePosixPath(PurePath):
 315 427 class PureWindowsPath(PurePath):
 338 438 class Path(PurePath):
-467 839 class PosixPath(Path):
-491 851 class WindowsPath(Path):
-514 582 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
-550 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 686
-687 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 689
-690 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 693
-694 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 705
-706 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 708
-709 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 711
-712 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 714
-715 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 717
-718 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 720
-721 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 723
-724 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 728
-729 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 732
-733 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 735
-736 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 739
-740 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 743
-744 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 747
-748 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 751
-752 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 754
-755 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 758
-759 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 762
-763 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 766
-767 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+474 846 class PosixPath(Path):
+498 858 class WindowsPath(Path):
+521 589 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
+557 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 682
+683 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 691
+692 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 700
+701 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 709
+710 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 715
+716 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 721
+722 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 724
+725 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 727
+728 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 730
+731 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 733
+734 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 738
+739 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 741
+742 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 745
+746 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 749
+750 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 753
+754 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 757
+758 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 760
+761 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 764
+765 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 768
+769 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 772
-773 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 775
-776 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 778
-779 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 817
-818 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 830
-831 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 886
-887 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 889
-890 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 892
-893 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 897
-898 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 900
-901 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 904
-905 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 909
-910 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 914
-915 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+773 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 780
+781 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 786
+787 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 789
+790 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 792
+793 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 801
+802 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 919
-920 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+920 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 922
-923 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+923 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 925
-926 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 928
-929 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 931
-932 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 934
-935 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 937
-938 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 941
-942 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 944
-945 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 956
-957 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+926 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 930
+931 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 933
+934 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 938
+939 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 943
+944 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 948
+949 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 951
+952 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 954
+955 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 957
+958 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 960
-961 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 973
-974 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 976
-977 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 980
-981 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 987
-988 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 996
-997 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1006
-1007 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1009
-1010 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1014
-1015 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1017
-1018 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+961 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 963
+964 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 966
+967 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 969
+970 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 974
+975 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 977
+978 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 991
+992 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1003
+1004 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1007
+1008 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1020
+1021 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 1023
-1024 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1031
-1032 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1035
-1036 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1040
-1041 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+1024 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1032
+1033 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1042
+1043 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 1045
-1046 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+1046 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 1050
-1051 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1054
-1055 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1058
-1059 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1070
-1071 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1087
-1088 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1099
-1100 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+1051 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1053
+1054 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1059
+1060 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1067
+1068 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1071
+1072 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1076
+1077 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1079
+1080 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1084
+1085 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1089
+1090 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1098
+1099 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1107
+1108 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1112
+1113 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1117
+1118 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1124
+1125 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1129
+1130 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 55 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 59 78 self._windows = False
@@ -4618,47 +4524,47 @@ file pathlib.impl.cpp ../../stdlib/pathlib.py
 995 434 def _is_windows(self) -> bool:
 997 435 return True
 1001 427 class PureWindowsPath(PurePath):
-1024 845 def _is_windows(self) -> bool:
-1028 846 if os.name == "nt":
-1030 847 raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
-1033 848 return False
-1037 839 class PosixPath(Path):
-1083 857 def _is_windows(self) -> bool:
-1087 858 if os.name != "nt":
-1089 859 raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
-1092 860 return True
-1096 851 class WindowsPath(Path):
-1161 584 globber = Globber(os.path.sep, self._folds(case_sensitive), case_sensitive is not None, recurse_symlinks)
-1163 585 start = os.path.join(self._str, "")
-1168 586 for path in globber.select(start, parts, 0, False):
-1172 587 yield self._made(path[2:] if self._str == "." else path)
-1180 586 for path in globber.select(start, parts, 0, False):
-1223 604 left: list[tuple[str, tuple[list[str], list[str]] | None]] = [(self._str, None)]
-1226 605 while left:
-1229 606 here, listed = left.pop()
-1232 607 if listed is not None:
-1234 608 yield self._made(here), listed[0], listed[1]
-1241 609 continue
-1243 610 dirs: list[str] = []
-1244 611 files: list[str] = []
-1245 612 try:
-1246 613 for entry in os.scandir(here):
-1263 614 if entry.is_dir(follow_symlinks=follow_symlinks):
-1272 615 dirs.append(entry.name)
-1274 617 files.append(entry.name)
-1278 613 for entry in os.scandir(here):
+1024 852 def _is_windows(self) -> bool:
+1028 853 if os.name == "nt":
+1030 854 raise NotImplementedError("cannot instantiate 'PosixPath' on your system")
+1033 855 return False
+1037 846 class PosixPath(Path):
+1083 864 def _is_windows(self) -> bool:
+1087 865 if os.name != "nt":
+1089 866 raise NotImplementedError("cannot instantiate 'WindowsPath' on your system")
+1092 867 return True
+1096 858 class WindowsPath(Path):
+1161 591 globber = Globber(os.path.sep, self._folds(case_sensitive), case_sensitive is not None, recurse_symlinks)
+1163 592 start = os.path.join(self._str, "")
+1168 593 for path in globber.select(start, parts, 0, False):
+1172 594 yield self._made(path[2:] if self._str == "." else path)
+1180 593 for path in globber.select(start, parts, 0, False):
+1223 611 left: list[tuple[str, tuple[list[str], list[str]] | None]] = [(self._str, None)]
+1226 612 while left:
+1229 613 here, listed = left.pop()
+1232 614 if listed is not None:
+1234 615 yield self._made(here), listed[0], listed[1]
+1241 616 continue
+1243 617 dirs: list[str] = []
+1244 618 files: list[str] = []
+1245 619 try:
+1246 620 for entry in os.scandir(here):
+1263 621 if entry.is_dir(follow_symlinks=follow_symlinks):
+1272 622 dirs.append(entry.name)
+1274 624 files.append(entry.name)
+1278 620 for entry in os.scandir(here):
 l 1246 1281
-1282 619 if on_error is not None:
-1283 620 on_error(e)
-1285 621 continue
+1282 626 if on_error is not None:
+1283 627 on_error(e)
+1285 628 continue
 l 1282 1286
-1287 612 try:
-1289 622 if top_down:
-1291 623 yield self._made(here), dirs, files
-1298 625 left.append((here, (dirs, files)))
-1304 626 for name in reversed(dirs):
-1307 627 left.append((name if here == "." else os.path.join(here, name), None))
-1321 626 for name in reversed(dirs):
+1287 619 try:
+1289 629 if top_down:
+1291 630 yield self._made(here), dirs, files
+1298 632 left.append((here, (dirs, files)))
+1304 633 for name in reversed(dirs):
+1307 634 left.append((name if here == "." else os.path.join(here, name), None))
+1321 633 for name in reversed(dirs):
 1348 449 def _snk_narrow_parents(self) -> tuple["Path", ...]:
 1352 451 found: list[Path] = []
 1353 452 for n in range(len(self._tail) - 1, -1, -1):
@@ -4709,197 +4615,199 @@ l 1442 1443
 1617 540 return f.read()
 l 1614 1619
 1620 539 with FileIO(self._str, "rb") as f:
-1626 542 def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
-1635 544 with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
-1645 545 return f.read()
-l 1642 1647
-1648 544 with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
-1653 547 def write_bytes(self, data: bytes) -> int:
-1662 549 with BufferedWriter(FileIO(self._str, "wb")) as f:
-1671 550 return f.write(data)
-l 1668 1673
-1674 549 with BufferedWriter(FileIO(self._str, "wb")) as f:
-1680 552 def write_text(self, data: str, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> int:
-1689 554 with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
-1699 555 return f.write(data)
-l 1696 1701
-1702 554 with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
-1710 557 def iterdir(self) -> Iterator["Path"]:
-1714 562 found: list[Path] = []
-1719 563 for name in os.listdir(self._str):
-1725 564 found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
-1742 565 return iter(found)
-1746 567 def _pattern_parts(self, pattern: str) -> list[str]:
-1752 568 drv, root, rel = os.path.splitroot(pattern)
-1756 569 if root or drv:
-1758 570 raise NotImplementedError("Non-relative patterns are unsupported")
-1761 571 sep = os.path.sep
-1762 572 if self._windows:
-1763 573 rel = rel.replace("/", sep)
-1765 574 parts = [x for x in rel.split(sep) if x and x != "."]
-1774 575 if not parts:
-1776 576 raise ValueError(f"Unacceptable pattern: {pattern!r}")
-1780 577 if rel.endswith(sep):
-1781 579 parts.append("")
-1783 580 return parts
-1788 582 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
-1798 589 def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
-1803 592 return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
-1812 594 def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
-1818 598 return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
-1830 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-1841 629 def absolute(self) -> Self:
-1847 634 if self.is_absolute():
-1849 635 return self
-1851 636 if self._root:
-1853 637 return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
-1864 639 cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
-1876 640 return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
-1889 642 def resolve(self, strict: bool = False) -> Self:
-1894 647 return self._made(os.path.realpath(self._str, strict=strict))
-1906 649 def readlink(self) -> Self:
-1911 653 return self._made(os.readlink(self._str))
-1921 655 def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
-1926 657 if exist_ok:
-1927 661 try:
-1928 662 os.utime(self._str, None)
-1932 663 return
-l 1928 1933
-l 1934 1935
-1936 661 try:
-1941 666 os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
-1951 668 def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
-1955 670 try:
-1956 671 os.mkdir(self._str, mode)
-l 1956 1958
-1959 673 if not parents or not self._tail:
-1961 674 raise
-1964 675 self.parent.mkdir(parents=True, exist_ok=True)
-1968 676 self.mkdir(mode, parents=False, exist_ok=exist_ok)
-l 1959 1969
-1972 680 if not exist_ok or not self.is_dir():
-1979 681 raise
-l 1970 1981
-1986 683 def chmod(self, mode: int) -> None:
-1990 685 os.chmod(self._str, mode)
-1997 687 def unlink(self, missing_ok: bool = False) -> None:
-2001 690 try:
-2002 691 os.unlink(self._str)
-l 2002 2004
-2005 693 if not missing_ok:
-2007 694 raise
-l 2005 2009
-2014 696 def rmdir(self) -> None:
-2018 698 os.rmdir(self._str)
-2030 700 def rename(self, target: StrPath) -> Self:
-2034 708 os.rename(self._str, target)
-2037 709 return self.with_segments(target)
-2054 711 def replace(self, target: StrPath) -> Self:
-2058 719 os.replace(self._str, target)
-2061 720 return self.with_segments(target)
-2071 722 def _refuse(self, why: str, target: PurePath) -> OSError:
-2075 723 return OSError(22, why, str(self), None, str(target))
-2081 725 def _distinct(self, target: PurePath) -> None:
-2085 727 if self == target:
-2087 728 raise self._refuse("Source and target are the same path", target)
-2092 729 if target.is_relative_to(self):
-2097 730 raise self._refuse("Source path is a parent of target path", target)
-2104 732 def _different(self, target: "Path") -> None:
-2109 734 try:
-2111 735 same = self.samefile(target)
-l 2110 2116
-2117 737 same = False
-l 2117 2118
-2119 738 if same:
-2121 739 raise self._refuse("Source and target are the same file", target)
-2127 741 def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
-2136 742 if not follow_symlinks and self.is_symlink():
-2140 743 os.symlink(os.readlink(self._str), target, self.is_dir())
-2150 744 return
-2161 745 if self.is_dir():
-2163 746 os.mkdir(target)
-2169 747 for child in self.iterdir():
-2175 748 child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
-l 2172 2184
-l 2185 2186
-2189 750 self._different(Path(target))
-2194 751 shutil.copyfile(self._str, target)
-2199 752 if preserve_metadata:
-2200 753 shutil.copystat(self._str, target)
-2208 755 def _into(self, target_dir: StrPath) -> str:
-2212 756 if not self.name:
-2214 757 raise ValueError(f"{self!r} has an empty name")
-2217 758 return os.path.join(target_dir, self.name)
-2225 760 def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
-2231 762 to = self.with_segments(target)
-2237 763 self._distinct(to)
-2238 764 self._copy(to._str, follow_symlinks, preserve_metadata)
-2239 765 return to
-2245 767 def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
-2252 769 return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
-2261 771 def move(self, target: StrPath) -> Self:
-2269 773 to = self.with_segments(target)
-2275 774 self._different(to)
-2276 775 try:
-2277 776 os.replace(self._str, to._str)
-2281 777 return to
-l 2277 2283
-2287 779 if err.errno != 18:   # EXDEV, another file system
-2290 780 raise
-l 2284 2293
-2294 775 try:
-2296 781 self._distinct(to)
-2297 782 self._copy(to._str, False, True)
-2302 783 if self.is_dir() and not self.is_symlink():
-2309 784 shutil.rmtree(self._str)
-2312 786 self.unlink()
-2314 787 return to
-2319 789 def move_into(self, target_dir: StrPath) -> Self:
-2324 791 return self.move(self._into(target_dir))
-2334 793 def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
-2339 796 os.symlink(target, self._str, target_is_directory)
-2348 798 def hardlink_to(self, target: StrPath) -> None:
-2352 802 os.link(target, self._str)
-2360 804 def expanduser(self) -> Self:
-2364 808 if not self._drv and not self._root and self._tail and self._tail[0][:1] == "~":
-2366 809 homedir = os.path.expanduser(self._tail[0])
-2369 810 if homedir[:1] == "~":
-2371 811 raise RuntimeError("Could not determine home directory.")
-2375 812 return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
-2386 813 return self
-2390 438 class Path(PurePath):
-2802 457 def cwd(cls) -> Self:
-2822 47 def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
-2827 49 if isinstance(arg, str):
-2828 50 return arg
-2830 51 if isinstance(arg, PurePath):
-2831 53 return arg.as_posix() if arg._windows and not windows else arg._str
-2834 54 return arg.__fspath__()
-2838 57 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
-2843 58 sep = "\\" if windows else "/"
-2844 59 joined = sep.join(tail)
-2845 60 if drv or root:
-2846 61 return drv + root + joined
-2851 62 if tail and windows and ntpath.splitdrive(tail[0])[0]:
-2856 63 return "." + sep + joined
-2859 64 return joined
-2863 407 def _quoted(path: str) -> str:
-2867 408 safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/"
-2868 409 found: list[str] = []
-2873 410 for b in os.fsencode(path):
-2877 411 c = chr(b)
-2878 412 found.append(c if c in safe else f"%{b:02X}")
-2882 413 return "".join(found)
-2894 832 def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-2905 836 return open_as(self._str, mode, buffering, encoding, errors, newline, True)
-2914 17 import ntpath
-2919 18 import os
-2920 19 import posixpath
-2921 20 import shutil
-2922 23 from io import BufferedRandom, BufferedReader, BufferedWriter, FileIO, TextIOWrapper, open_as
-2923 27 from snakehead_glob import Globber
-2924 28 from snakehead_pattern import Pattern, match_parts
-2929 17 import ntpath
+1628 542 def open(self, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1638 547 return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+1649 549 def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
+1658 551 with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
+1668 552 return f.read()
+l 1665 1670
+1671 551 with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:
+1676 554 def write_bytes(self, data: bytes) -> int:
+1685 556 with BufferedWriter(FileIO(self._str, "wb")) as f:
+1694 557 return f.write(data)
+l 1691 1696
+1697 556 with BufferedWriter(FileIO(self._str, "wb")) as f:
+1703 559 def write_text(self, data: str, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> int:
+1712 561 with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
+1722 562 return f.write(data)
+l 1719 1724
+1725 561 with _snk_method_open(self, "w", -1, encoding, errors, newline) as f:
+1733 564 def iterdir(self) -> Iterator["Path"]:
+1737 569 found: list[Path] = []
+1742 570 for name in os.listdir(self._str):
+1748 571 found.append(self._made(name if self._str == "." else os.path.join(self._str, name)))
+1765 572 return iter(found)
+1769 574 def _pattern_parts(self, pattern: str) -> list[str]:
+1775 575 drv, root, rel = os.path.splitroot(pattern)
+1779 576 if root or drv:
+1781 577 raise NotImplementedError("Non-relative patterns are unsupported")
+1784 578 sep = os.path.sep
+1785 579 if self._windows:
+1786 580 rel = rel.replace("/", sep)
+1788 581 parts = [x for x in rel.split(sep) if x and x != "."]
+1797 582 if not parts:
+1799 583 raise ValueError(f"Unacceptable pattern: {pattern!r}")
+1803 584 if rel.endswith(sep):
+1804 586 parts.append("")
+1806 587 return parts
+1811 589 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
+1821 596 def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+1826 599 return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
+1835 601 def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+1841 605 return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
+1853 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+1864 636 def absolute(self) -> Self:
+1870 641 if self.is_absolute():
+1872 642 return self
+1874 643 if self._root:
+1876 644 return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
+1887 646 cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
+1899 647 return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
+1912 649 def resolve(self, strict: bool = False) -> Self:
+1917 654 return self._made(os.path.realpath(self._str, strict=strict))
+1929 656 def readlink(self) -> Self:
+1934 660 return self._made(os.readlink(self._str))
+1944 662 def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
+1949 664 if exist_ok:
+1950 668 try:
+1951 669 os.utime(self._str, None)
+1955 670 return
+l 1951 1956
+l 1957 1958
+1959 668 try:
+1964 673 os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
+1974 675 def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+1978 677 try:
+1979 678 os.mkdir(self._str, mode)
+l 1979 1981
+1982 680 if not parents or not self._tail:
+1984 681 raise
+1987 682 self.parent.mkdir(parents=True, exist_ok=True)
+1991 683 self.mkdir(mode, parents=False, exist_ok=exist_ok)
+l 1982 1992
+1995 687 if not exist_ok or not self.is_dir():
+2002 688 raise
+l 1993 2004
+2009 690 def chmod(self, mode: int) -> None:
+2013 692 os.chmod(self._str, mode)
+2020 694 def unlink(self, missing_ok: bool = False) -> None:
+2024 697 try:
+2025 698 os.unlink(self._str)
+l 2025 2027
+2028 700 if not missing_ok:
+2030 701 raise
+l 2028 2032
+2037 703 def rmdir(self) -> None:
+2041 705 os.rmdir(self._str)
+2053 707 def rename(self, target: StrPath) -> Self:
+2057 715 os.rename(self._str, target)
+2060 716 return self.with_segments(target)
+2077 718 def replace(self, target: StrPath) -> Self:
+2081 726 os.replace(self._str, target)
+2084 727 return self.with_segments(target)
+2094 729 def _refuse(self, why: str, target: PurePath) -> OSError:
+2098 730 return OSError(22, why, str(self), None, str(target))
+2104 732 def _distinct(self, target: PurePath) -> None:
+2108 734 if self == target:
+2110 735 raise self._refuse("Source and target are the same path", target)
+2115 736 if target.is_relative_to(self):
+2120 737 raise self._refuse("Source path is a parent of target path", target)
+2127 739 def _different(self, target: "Path") -> None:
+2132 741 try:
+2134 742 same = self.samefile(target)
+l 2133 2139
+2140 744 same = False
+l 2140 2141
+2142 745 if same:
+2144 746 raise self._refuse("Source and target are the same file", target)
+2150 748 def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
+2159 749 if not follow_symlinks and self.is_symlink():
+2163 750 os.symlink(os.readlink(self._str), target, self.is_dir())
+2173 751 return
+2184 752 if self.is_dir():
+2186 753 os.mkdir(target)
+2192 754 for child in self.iterdir():
+2198 755 child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
+l 2195 2207
+l 2208 2209
+2212 757 self._different(Path(target))
+2217 758 shutil.copyfile(self._str, target)
+2222 759 if preserve_metadata:
+2223 760 shutil.copystat(self._str, target)
+2231 762 def _into(self, target_dir: StrPath) -> str:
+2235 763 if not self.name:
+2237 764 raise ValueError(f"{self!r} has an empty name")
+2240 765 return os.path.join(target_dir, self.name)
+2248 767 def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+2254 769 to = self.with_segments(target)
+2260 770 self._distinct(to)
+2261 771 self._copy(to._str, follow_symlinks, preserve_metadata)
+2262 772 return to
+2268 774 def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+2275 776 return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
+2284 778 def move(self, target: StrPath) -> Self:
+2292 780 to = self.with_segments(target)
+2298 781 self._different(to)
+2299 782 try:
+2300 783 os.replace(self._str, to._str)
+2304 784 return to
+l 2300 2306
+2310 786 if err.errno != 18:   # EXDEV, another file system
+2313 787 raise
+l 2307 2316
+2317 782 try:
+2319 788 self._distinct(to)
+2320 789 self._copy(to._str, False, True)
+2325 790 if self.is_dir() and not self.is_symlink():
+2332 791 shutil.rmtree(self._str)
+2335 793 self.unlink()
+2337 794 return to
+2342 796 def move_into(self, target_dir: StrPath) -> Self:
+2347 798 return self.move(self._into(target_dir))
+2357 800 def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
+2362 803 os.symlink(target, self._str, target_is_directory)
+2371 805 def hardlink_to(self, target: StrPath) -> None:
+2375 809 os.link(target, self._str)
+2383 811 def expanduser(self) -> Self:
+2387 815 if not self._drv and not self._root and self._tail and self._tail[0][:1] == "~":
+2389 816 homedir = os.path.expanduser(self._tail[0])
+2392 817 if homedir[:1] == "~":
+2394 818 raise RuntimeError("Could not determine home directory.")
+2398 819 return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
+2409 820 return self
+2413 438 class Path(PurePath):
+2835 457 def cwd(cls) -> Self:
+2855 47 def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
+2860 49 if isinstance(arg, str):
+2861 50 return arg
+2863 51 if isinstance(arg, PurePath):
+2864 53 return arg.as_posix() if arg._windows and not windows else arg._str
+2867 54 return arg.__fspath__()
+2871 57 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
+2876 58 sep = "\\" if windows else "/"
+2877 59 joined = sep.join(tail)
+2878 60 if drv or root:
+2879 61 return drv + root + joined
+2884 62 if tail and windows and ntpath.splitdrive(tail[0])[0]:
+2889 63 return "." + sep + joined
+2892 64 return joined
+2896 407 def _quoted(path: str) -> str:
+2900 408 safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/"
+2901 409 found: list[str] = []
+2906 410 for b in os.fsencode(path):
+2910 411 c = chr(b)
+2911 412 found.append(c if c in safe else f"%{b:02X}")
+2915 413 return "".join(found)
+2927 839 def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+2938 843 return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+2947 17 import ntpath
+2952 18 import os
+2953 19 import posixpath
+2954 20 import shutil
+2955 23 from io import BufferedRandom, BufferedReader, BufferedWriter, FileIO, TextIOWrapper, open_as
+2956 27 from snakehead_glob import Globber
+2957 28 from snakehead_pattern import Pattern, match_parts
+2962 17 import ntpath
 file std_json_files.cppm std_json_files.py
 file std_json_files.impl.cpp std_json_files.py
 29 8 def main() -> None:

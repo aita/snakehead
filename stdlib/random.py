@@ -57,15 +57,15 @@ from __future__ import annotations
 import math as _math
 import sys as _sys
 from collections.abc import Iterable
-from typing import Final
+from typing import Any, Final
 
 from snakehead.pragma import cpp
-from snakehead.types import i64, u32, u64
+from snakehead.types import i64, narrow, u32, u64
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",
            "randint", "random", "randrange", "sample", "seed", "shuffle", "triangular",
-           "uniform", "vonmisesvariate", "weibullvariate"]
+           "uniform", "vonmisesvariate", "weibullvariate", "_snk_choice_of_range", "_snk_choices_of_range"]
 
 _BPF: Final = 53  # Number of bits in a float
 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
@@ -93,13 +93,20 @@ def _entropy() -> int:
     ...
 
 
+def _range_length(start: int, stop: int, step: int) -> int:
+    if step == 0:
+        raise ValueError("range() arg 3 must not be zero")
+    n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+    return n if n > 0 else 0
+
+
 class Random:
     """Random number generator base class used by bound module functions."""
 
     def __init__(self, x: int | None = None) -> None:
         self._state: list[u32] = []
         self._index = 625
-        self._gauss_next: float | None = None
+        self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
         self._start(x)
 
     def _start(self, x: int | None) -> None:
@@ -115,7 +122,7 @@ class Random:
             if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
                 break
         self._init_by_array(key)
-        self._gauss_next = None
+        self.gauss_next = None
 
     def _init_by_array(self, key: list[u32]) -> None:
         mt = [u32(19650218)]
@@ -377,6 +384,16 @@ class Random:
         c = None if cum_weights is None else list(cum_weights)
         return [population[j] for j in self._weighted(len(population), w, c, k)]
 
+    # (choice() and choices() of a range(...), whose items no list holds)
+    def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+        return start + step * self._index_below(_range_length(start, stop, step))
+
+    def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+                          cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
+        w = None if weights is None else list(weights)
+        c = None if cum_weights is None else list(cum_weights)
+        return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+
     # -------------------- real-valued distributions  -------------------
 
     def uniform(self, a: float, b: float) -> float:
@@ -412,14 +429,14 @@ class Random:
 
     def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
         """Gaussian distribution."""
-        z = self._gauss_next
-        self._gauss_next = None
-        if z is None:
-            x2pi = self.random() * (2.0 * _math.pi)
-            g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-            z = _math.cos(x2pi) * g2rad
-            self._gauss_next = _math.sin(x2pi) * g2rad
-        return mu + z * sigma
+        held = self.gauss_next
+        self.gauss_next = None
+        if held is not None:
+            return mu + narrow(float, held) * sigma
+        x2pi = self.random() * (2.0 * _math.pi)
+        g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+        self.gauss_next = _math.sin(x2pi) * g2rad
+        return mu + _math.cos(x2pi) * g2rad * sigma
 
     def lognormvariate(self, mu: float, sigma: float) -> float:
         """Log normal distribution."""
@@ -596,7 +613,7 @@ class _Shared(Random):
 
     def seed(self, a: int | None = None) -> None:
         _seed(_entropy() if a is None else a)
-        self._gauss_next = None
+        self.gauss_next = None
 
     def _next(self) -> u32:
         return u32(_word())
@@ -630,6 +647,16 @@ def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
 def randint(a: int, b: int) -> int:
     """Return random integer in range [a, b], including both end points."""
     return _inst.randint(a, b)
+
+
+# choice(range(...)) and choices(range(...)) of typed code
+def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+    return _inst._choice_of_range(start, stop, step)
+
+
+def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+                          cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
+    return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights, k=k)
 
 
 def choice[T](seq: list[T]) -> T:

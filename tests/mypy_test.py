@@ -56,8 +56,9 @@ def system_stub() -> str:
     return "\n".join([*lines, "", "lib: _Lib", "ffi = FFI", ""])
 
 
-# hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them
-NOT_MYPYS = {"hasattr_module_branches", "value_classes"}
+# hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
+# program without hints and without the marker, on purpose
+NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name"}
 
 
 def main() -> int:
@@ -69,7 +70,7 @@ def main() -> int:
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
-        ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
+        ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
         # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
         ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS), ROOT, []),

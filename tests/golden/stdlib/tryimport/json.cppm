@@ -136,8 +136,6 @@ inline Any snk_u_ZuZuall_Zu{};
 inline Any snk_u_ZuZuauthor_Zu{};
 inline Any _default_encoder{};
 inline Any _default_decoder{};
-inline bool snk_h_set_Zudefault_encoder{};
-inline bool snk_h_set_Zudefault_decoder{};
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,

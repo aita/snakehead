@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file dynamic_none_lists.cppm dynamic_none_lists.py
-57 4 class D:
-71 6 class Piles:
-94 25 class Late:
-110 32 class Cells:
-g 167
-168 32 class Cells:
-g 204
-205 32 class Cells:
-g 207
-208 32 class Cells:
+58 4 class D:
+72 6 class Piles:
+95 25 class Late:
+111 32 class Cells:
+g 173
+174 32 class Cells:
+g 209
+210 32 class Cells:
 g 212
 213 32 class Cells:
-g 216
-217 32 class Cells:
-g 243
-244 32 class Cells:
-g 246
-247 32 class Cells:
-g 277
-278 32 class Cells:
-g 281
-282 32 class Cells:
+g 217
+218 32 class Cells:
+g 221
+222 32 class Cells:
+g 248
+249 32 class Cells:
+g 251
+252 32 class Cells:
+g 282
+283 32 class Cells:
+g 286
+287 32 class Cells:
 file dynamic_none_lists.impl.cpp dynamic_none_lists.py
 34 5 def __init__(self, n): self.n = n; self.next = None
 41 7 def __init__(self): self.piles = None; self.count = 0
@@ -76,16 +76,26 @@ l 334 337
 f 317 344 45 early
 347 51 def leaf(n): return [None] * n
 f 348 355 51 leaf
-358 24 print(Piles().go())
-371 31 print(Late().go())
-374 52 c = Cells(4)
-377 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-387 54 g = Cells(2)
-389 55 print(g.cells, g.rows)
-391 56 try: g.rows["x"]
-l 392 397
-399 57 except TypeError as e: print(e)
-l 398 401
-402 58 early(2)
-f 359 403 1 <module>
-407 24 print(Piles().go())
+358 62 def build(depth):
+363 63 if depth == 1:
+364 64 return [None] * 3
+366 65 arr = [None] * 4
+367 66 for i in range(4):
+371 67 arr[i] = build(depth - 1)
+376 68 return arr
+f 359 377 62 build
+380 24 print(Piles().go())
+393 31 print(Late().go())
+396 52 c = Cells(4)
+399 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+409 54 g = Cells(2)
+411 55 print(g.cells, g.rows)
+413 56 try: g.rows["x"]
+l 414 419
+421 57 except TypeError as e: print(e)
+l 420 423
+424 58 early(2)
+427 71 tree = build(3)
+430 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 381 440 1 <module>
+444 24 print(Piles().go())

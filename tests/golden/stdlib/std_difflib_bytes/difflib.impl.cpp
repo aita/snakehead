@@ -314,9 +314,9 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(Any& out)
         nn = py::dyn::unbound();
         group = py::dyn::unbound();
 
-        // L615: codes = self._opcodes()
-        _opcodes_1 = self->_opcodes();  SNK_LEAVE_PASS();
-        codes = _opcodes_1;
+        // L615: codes = self._snk_opcodes()
+        _snk_opcodes_1 = self->_snk_opcodes();  SNK_LEAVE_PASS();
+        codes = _snk_opcodes_1;
         // L616: if not codes:
         //           codes = [("equal", 0, 1, 0, 1)]
         tmp_1 = py::dyn::truth(codes);  SNK_LEAVE_PASS();
@@ -2277,7 +2277,7 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             //           # pump out a '-', '?', '+', '?' quad for the synched lines
             //           atags = btags = ""
             //           cruncher.set_seqs(aelt, belt)
-            //           for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
+            //           for tag, ai1, ai2, bj1, bj2 in cruncher._snk_opcodes():
             //               la, lb = ai2 - ai1, bj2 - bj1
             //               if tag == 'replace':
             //                   atags += '^' * la
@@ -2303,7 +2303,7 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                         ? (py::dyn::as_a<SequenceMatcher>(cruncher)->set_seqs(aelt, belt) , Any())
                         : py::dyn::callmethod(site_set_seqs_1, cruncher, {aelt, belt}));
                         SNK_LEAVE_PASS();
-                // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
+                // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._snk_opcodes():
                 //            la, lb = ai2 - ai1, bj2 - bj1
                 //            if tag == 'replace':
                 //                atags += '^' * la
@@ -2318,13 +2318,13 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 //            else:
                 //                raise ValueError('unknown tag %r' % (tag,))
                 tmp_32 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
-                        ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
-                        : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
+                        ? py::dyn::as_a<SequenceMatcher>(cruncher)->_snk_opcodes()
+                        : py::dyn::callmethod(site_snk_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
                 tmp_33 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_32}));
                         SNK_LEAVE_PASS();
                 generator_2 = tmp_33;
                 while (generator_2->next(snk_h_item1001_20)) {
-                    // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
+                    // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._snk_opcodes():
                     values_4 = [](const Any& t) {
                              return std::tuple<Any, Any, Any, Any, Any>{py::dyn::item(t, 0),
                             py::dyn::item(t, 1), py::dyn::item(t, 2), py::dyn::item(t, 3),
@@ -2500,7 +2500,7 @@ bool Differ_compare::body_1(str& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(snk_h_item901_12)) {
-            // L901: for tag, alo, ahi, blo, bhi in cruncher._opcodes():
+            // L901: for tag, alo, ahi, blo, bhi in cruncher._snk_opcodes():
             values_1 =
                     [](const Any& t) { return std::tuple<Any, Any, Any, Any, Any>{
                     py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2),
@@ -2680,10 +2680,10 @@ bool Differ_compare::snk_h_step(str& out)
         sequencematcher_1 = py::init_rooted(py::make<SequenceMatcher>(), self->linejunk, a, b,
                 true);  SNK_LEAVE_PASS();
         cruncher = py::box(sequencematcher_1);
-        // L901: for tag, alo, ahi, blo, bhi in cruncher._opcodes():
+        // L901: for tag, alo, ahi, blo, bhi in cruncher._snk_opcodes():
         tmp_1 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
-                ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
-                : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
+                ? py::dyn::as_a<SequenceMatcher>(cruncher)->_snk_opcodes()
+                : py::dyn::callmethod(site_snk_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
         generator_1 = tmp_2;
     case 1:;
@@ -4606,10 +4606,10 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     Any j = py::dyn::unbound();
     Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, i, j, k, (Any) alo_1, (Int) value_1,
-                    (Any) ahi_1, (Any) blo_1, (Int) value_2, (Any) bhi_1, (Any) _longest_1,
+                    (Any) ahi_1, (Any) blo_1, (Int) value_2, (Any) bhi_1, (Any) _snk_longest_1,
                     (std::tuple<Any, Any, Any>) values_1);
-    // L402: i, j, k = self._longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b) if
-    //         bhi is None else bhi)
+    // L402: i, j, k = self._snk_longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b)
+    //         if bhi is None else bhi)
 
     Any alo_1 = py::box(alo);  SNK_KEEP(alo_1);
     Int value_1;  SNK_KEEP(value_1);
@@ -4629,11 +4629,12 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
         value_2 = *bhi;  SNK_KEEP(value_2);
     }
     Any bhi_1 = py::box(value_2);  SNK_KEEP(bhi_1);
-    Any _longest_1 = _longest(alo_1, ahi_1, blo_1, bhi_1);  SNK_KEEP(_longest_1); SNK_CHECK(402);
+    Any _snk_longest_1 = _snk_longest(alo_1, ahi_1, blo_1, bhi_1);
+            SNK_KEEP(_snk_longest_1); SNK_CHECK(402);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(_longest_1, 3));
-            SNK_KEEP(values_1); SNK_DROP(_longest_1, ahi, ahi_1, alo, alo_1, bhi, bhi_1, blo);
+            py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(_snk_longest_1, 3));
+            SNK_KEEP(values_1); SNK_DROP(_snk_longest_1, ahi, ahi_1, alo, alo_1, bhi, bhi_1, blo);
             SNK_DROP(blo_1); SNK_CHECK(402);
     i = std::get<0>(values_1);  SNK_KEEP(i);
     j = std::get<1>(values_1);  SNK_KEEP(j);
@@ -4645,8 +4646,8 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     return py::init(py::make<Match>(), tmp_3, tmp_4, tmp_5);
 }
 
-// L405: def _longest(self, alo, ahi, blo, bhi):
-Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
+// L405: def _snk_longest(self, alo, ahi, blo, bhi):
+Any SequenceMatcher::_snk_longest(Any alo, Any ahi, Any blo, Any bhi)
 {
     SNK_LIB_FRAME(Any);
 
@@ -5229,7 +5230,7 @@ list<Match*> SequenceMatcher::get_matching_blocks()
     matching_blocks = py::box(list<Any>());  SNK_KEEP(matching_blocks);
     // L492: while queue:
     //           alo, ahi, blo, bhi = queue.pop()
-    //           i, j, k = x = self._longest(alo, ahi, blo, bhi)
+    //           i, j, k = x = self._snk_longest(alo, ahi, blo, bhi)
     //           # a[alo:i] vs b[blo:j] unknown
     //           # a[i:i+k] same as b[j:j+k]
     //           # a[i+k:ahi] vs b[j+k:bhi] unknown
@@ -5253,8 +5254,9 @@ list<Match*> SequenceMatcher::get_matching_blocks()
         ahi = std::get<1>(values_2);  SNK_KEEP(ahi);
         blo = std::get<2>(values_2);  SNK_KEEP(blo);
         bhi = std::get<3>(values_2);  SNK_KEEP(bhi);
-        Any chained494_12 = _longest(alo, ahi, blo, bhi);  SNK_KEEP(chained494_12); SNK_CHECK(494);
-        // L494: i, j, k = x = self._longest(alo, ahi, blo, bhi)
+        Any chained494_12 = _snk_longest(alo, ahi, blo, bhi);
+                SNK_KEEP(chained494_12); SNK_CHECK(494);
+        // L494: i, j, k = x = self._snk_longest(alo, ahi, blo, bhi)
         std::tuple<Any, Any, Any> values_3 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(chained494_12, 3));
@@ -5449,13 +5451,13 @@ list<Match*> SequenceMatcher::get_matching_blocks()
 list<std::tuple<str, Int, Int, Int, Int>> SequenceMatcher::get_opcodes()
 {
     SNK_LIB_FRAME(list<std::tuple<str, Int, Int, Int, Int>>);
-    SNK_ROOTS_IN(py::ctx(), this, (Any) _opcodes_1);
+    SNK_ROOTS_IN(py::ctx(), this, (Any) _snk_opcodes_1);
 
-    // L561: return self._opcodes()
+    // L561: return self._snk_opcodes()
 
-    Any _opcodes_1 = _opcodes();  SNK_KEEP(_opcodes_1); SNK_CHECK(561);
+    Any _snk_opcodes_1 = _snk_opcodes();  SNK_KEEP(_snk_opcodes_1); SNK_CHECK(561);
     list<std::tuple<str, Int, Int, Int, Int>> tmp_1 =
-            py::dyn::given<py::dyn::Given::Keep>(_opcodes_1,
+            py::dyn::given<py::dyn::Given::Keep>(_snk_opcodes_1,
             [](const Any& v) -> list<std::tuple<str, Int, Int, Int, Int>> {
              return py::dyn::to_list_by<std::tuple<str, Int, Int, Int, Int>>(v,
             "list[tuple[str, int, int, int, int]]",
@@ -5469,8 +5471,8 @@ list<std::tuple<str, Int, Int, Int, Int>> SequenceMatcher::get_opcodes()
     return tmp_1;
 }
 
-// L563: def _opcodes(self):
-Any SequenceMatcher::_opcodes()
+// L563: def _snk_opcodes(self):
+Any SequenceMatcher::_snk_opcodes()
 {
     SNK_LIB_FRAME(Any);
 
@@ -5999,7 +6001,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     Any line2 = py::dyn::unbound();
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
                     (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2, (Int) size_2,
-                    (Int) item_1, (Int) item_3, (Any) tmp_10, (Any) tmp_12, (Any) tmp_15);
+                    (Int) item_1, (Int) item_3, (Any) tmp_12, (Any) tmp_14, (Any) tmp_17);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -6056,7 +6058,9 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             //            n += 1
             Int item_1{};
             SNK_REQUIRE(py::Octets(text).item(i_2, item_1), 1844);  SNK_KEEP(item_1);
-            if (py::dyn::eq(py::box(item_1), py::box(str(std::string_view("\000", 1))))) {
+            bool tmp_8 = py::dyn::eq(py::box(item_1), py::box(str(std::string_view("\000", 1))));
+                    SNK_CHECK(1844);
+            if (tmp_8) {
                 i_2 += 1;  SNK_KEEP(i_2);
                 // L1846: mark = text[i]
                 Int item_2{};
@@ -6072,7 +6076,8 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
                 //            n += 1
                 Int item_3{};
                 SNK_REQUIRE(py::Octets(text).item(i_2, item_3), 1848);  SNK_KEEP(item_3);
-                if (py::dyn::eq(py::box(item_3), py::box(str("\001")))) {
+                bool tmp_9 = py::dyn::eq(py::box(item_3), py::box(str("\001")));  SNK_CHECK(1848);
+                if (tmp_9) {
                     i_2 += 1;  SNK_KEEP(i_2);
                     mark = py::box(str(""));  SNK_KEEP(mark);
                 } else {
@@ -6095,11 +6100,11 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
         //                i += 1
         //                n += 1
         while (true) {  SNK_GC();
-            bool tmp_8 = py::dyn::lt(n, max);  SNK_CHECK(1843);
-            bool and_1 = tmp_8;
+            bool tmp_10 = py::dyn::lt(n, max);  SNK_CHECK(1843);
+            bool and_1 = tmp_10;
             if (and_1) {
-                bool tmp_9 = py::dyn::lt(i, size);  SNK_CHECK(1843);
-                and_1 = tmp_9;
+                bool tmp_11 = py::dyn::lt(i, size);  SNK_CHECK(1843);
+                and_1 = tmp_11;
             }
             if (!and_1)
                 break;  SNK_POLL(1843);
@@ -6113,10 +6118,10 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             //        else:
             //            i += 1
             //            n += 1
-            Any tmp_10 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_10); SNK_CHECK(1844);
-            bool tmp_11 = py::dyn::eq(tmp_10, py::box(str(std::string_view("\000", 1))));
-                    SNK_DROP(tmp_10); SNK_CHECK(1844);
-            if (tmp_11) {
+            Any tmp_12 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_12); SNK_CHECK(1844);
+            bool tmp_13 = py::dyn::eq(tmp_12, py::box(str(std::string_view("\000", 1))));
+                    SNK_DROP(tmp_12); SNK_CHECK(1844);
+            if (tmp_13) {
                 i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1845);
                 mark = py::dyn::getitem(text, i);  SNK_KEEP(mark); SNK_CHECK(1846);
                 i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1847);
@@ -6127,10 +6132,10 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
                 //        else:
                 //            i += 1
                 //            n += 1
-                Any tmp_12 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_12); SNK_CHECK(1848);
-                bool tmp_13 = py::dyn::eq(tmp_12, py::box(str("\001")));
-                        SNK_DROP(tmp_12); SNK_CHECK(1848);
-                if (tmp_13) {
+                Any tmp_14 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_14); SNK_CHECK(1848);
+                bool tmp_15 = py::dyn::eq(tmp_14, py::box(str("\001")));
+                        SNK_DROP(tmp_14); SNK_CHECK(1848);
+                if (tmp_15) {
                     i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1849);
                     mark = py::box(str(""));  SNK_KEEP(mark);
                 } else {
@@ -6149,13 +6154,13 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     // L1862: if mark:
     //            line1 = line1 + '\1'
     //            line2 = '\0' + mark + line2
-    bool tmp_14 = py::dyn::truth(mark);  SNK_CHECK(1862);
-    if (tmp_14) {
+    bool tmp_16 = py::dyn::truth(mark);  SNK_CHECK(1862);
+    if (tmp_16) {
         line1 = py::dyn::add(line1, py::box(str("\001")));  SNK_KEEP(line1); SNK_CHECK_GC(1863);
         // L1864: line2 = '\0' + mark + line2
-        Any tmp_15 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(1864);
-        line2 = py::dyn::add(tmp_15, line2);  SNK_KEEP(line2); SNK_DROP(tmp_15); SNK_CHECK(1864);
+        Any tmp_17 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
+                SNK_KEEP(tmp_17); SNK_CHECK_GC(1864);
+        line2 = py::dyn::add(tmp_17, line2);  SNK_KEEP(line2); SNK_DROP(tmp_17); SNK_CHECK(1864);
     }
             SNK_DROP(mark);
 
@@ -7682,7 +7687,7 @@ void SequenceMatcher_get_grouped_opcodes::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_i2_628_8);
     py::trace(t, this->_dyn_j1_628_8);
     py::trace(t, this->_dyn_j2_628_8);
-    py::trace(t, this->_opcodes_1);
+    py::trace(t, this->_snk_opcodes_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

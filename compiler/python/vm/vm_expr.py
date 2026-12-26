@@ -297,7 +297,7 @@ def unbound_check(g: Gen, x: Expr, v: Var) -> Expr | None:
     """A read of a module variable the top may leave unassigned, outside the top: its flag tested, CPython's
     NameError, or another module's AttributeError. (The read inside is on line -1: checked by no other.)"""
     if (v.id, x.line, x.col) in g.unbound:
-        how = "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
+        how = "builtin:defined" if v.is_global else "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
         return vm_dyn.dyn(how, ANY, x.line, [Expr(x.e, x.ty, -1), str_expr(v.name, x.line)])
     if not v.maybe_unbound or not v.is_global or x.line < 0 or (g.in_init and v.module == g.here_mod):
         return None
@@ -522,6 +522,10 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             pack(g, code, line, elt_of(line, x.ty), xs, spread, d)
         case Format() as fmt:
             format_(g, code, line, fmt, d)
+        case Comp(body, result) if isinstance(x.ty, TNone) and not isinstance(result.ty, TNone):
+            # (a print() or a log call with statements before it: its local, of any type, is no value of it)
+            vm_stmt.stmts(g, code, body)
+            code.abc(LOADNIL, d, 0, 0)
         case Comp(body, result):
             vm_stmt.stmts(g, code, body)
             code.move(d, code.reg_of(result, line))
@@ -1180,10 +1184,13 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             rb = expr(g, code, b)
             code.abc(CONCAT, d, ra, rb)
         case TStr() if op == "mult":
-            s, n = (a, b) if is_str(a.ty) else (b, a)
-            ra = expr(g, code, s)
-            rb = expr(g, code, n)
-            code.abc(STRMUL, d, ra, rb)
+            # (n * s: each evaluated in turn)
+            ra = expr(g, code, a)
+            rb = expr(g, code, b)
+            if is_str(a.ty):
+                code.abc(STRMUL, d, ra, rb)
+            else:
+                code.abc(STRMUL, d, rb, ra)
         case TArray() if op == "add":
             vm_dyn.bytes_native(g, code, line, "arr.add", [a, b], [0, 1], d)
         case TArray() if op == "mult":
@@ -1233,10 +1240,13 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             native(g, code, base, 2, "list.extend")
             code.abc(MOV, d, made, 0)
         case TList() | TTupleOf() if op == "mult":
-            xs, times = (b, a) if is_int(a.ty) or is_bool(a.ty) else (a, b)
             base = code.temps(2, line)
-            into(g, code, xs, base)
-            into(g, code, times, base + 1)
+            if is_int(a.ty) or is_bool(a.ty):
+                into(g, code, a, base + 1)
+                into(g, code, b, base)
+            else:
+                into(g, code, a, base)
+                into(g, code, b, base + 1)
             native(g, code, base, 2, "list.repeat")
             code.move(d, base)
         case _:
@@ -1604,6 +1614,11 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given
             virtual = m.is_virtual
             # (the receiver as that class: a method of a generic class above it is its instance's)
             args = [Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)] + args[1:]
+        elif m.user_property:
+            # a Protocol's property that a field of the class gives, or one of a Protocol's value, found by its name
+            o = args[0] if k is None else Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)
+            read_field(g, code, line, o, m.name, m.cls if k is None else k, d)
+            return
     if is_default_text(m):
         default_text(g, code, line, m, args, d)
         return

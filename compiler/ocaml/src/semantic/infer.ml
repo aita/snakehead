@@ -233,6 +233,11 @@ let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option
     | None -> None)
   | [] -> None
 
+let imports_copy units =
+  List.exists (fun (u : unit_in) ->
+      u.py = "copy" || List.exists (fun (_, (m, _)) -> m = "copy") u.imports
+      || List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "copy") als | _ -> false) u.ast.body) units
+
 (* The hints a method's slots must have whatever its calls: object's (__eq__ takes an object,
    __str__ gives a str) and those of the written method it overrides, with its parameters in
    the same places. *)
@@ -258,6 +263,10 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          | _ -> ()) ps;
      if f.returns = None && !ret = None then ret := Some r
    | None -> ());
+  (* copy.deepcopy() calls it by its name, with a memo of its own (stdlib/copy.py) *)
+  (match (f.fname, ps) with
+   | "__deepcopy__", [ { annotation = None; aloc; _ } ] when !params = [] && imports_copy units -> params := [ (aloc, "object") ]
+   | _ -> ());
   if !params = [] && !ret = None then None
   else Some { params = List.rev !params; ret = !ret; locals = []; tparams = []; label = "forced" }
 
@@ -1217,7 +1226,7 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
@@ -1226,8 +1235,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, tg ^ ": " ^ t)) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, v.vtarget ^ ": " ^ v.vhint)) r.vars in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines

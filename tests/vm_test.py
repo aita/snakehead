@@ -64,9 +64,7 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = {
-    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
-}
+CORPUS_KNOWN: set[str] = set()
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
@@ -116,8 +114,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
     above): each must give CPython's stdout and exit status on the VM,
     as it does on the C++ path (a construct the VM does not have must be refused when compiling,
     not run wrong)."""
-    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
+    # (one seed of the hashes of strs on both sides, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
     compiled = same = total = 0
     failures = 0
     for name, py_file, build, args in PROGRAMS:

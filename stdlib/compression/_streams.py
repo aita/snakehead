@@ -239,18 +239,18 @@ class CompressedFile(io.BufferedIOBase):
         super().__init__()
         self._fp = fp
         self._owned = owned   # (opened here by its name: closed with this one)
-        self._reader: DecompressReader | None = None
+        self._snk_reader: DecompressReader | None = None
         self._written = 0
         self._wrote = False   # (once it is closed: what it was open for)
         self._finisher: Iterator[None] | None = None
 
-    def _finish_when_dropped(self) -> None:
+    def _snk_finish_when_dropped(self) -> None:
         """what the __init__() of a file to write ends with: one let go of without a close() is closed by the collection
         that finds it, or at the program's end, so that the end of its stream is written"""
         self._finisher = _finishing(self)
         next(self._finisher)
 
-    def _abandon(self) -> None:
+    def _snk_abandon(self) -> None:
         """closed, with nothing more written: what __init__() does before it raises"""
         self._closed = True
         if self._owned:
@@ -258,10 +258,10 @@ class CompressedFile(io.BufferedIOBase):
 
     # what each writes
 
-    def _packed(self, data: bytes) -> bytes:
+    def _snk_packed(self, data: bytes) -> bytes:
         raise NotImplementedError()
 
-    def _rest(self) -> bytes:
+    def _snk_rest(self) -> bytes:
         """the end of the stream"""
         raise NotImplementedError()
 
@@ -269,9 +269,9 @@ class CompressedFile(io.BufferedIOBase):
         if self._closed:
             raise ValueError("I/O operation on closed file")
 
-    def _reading(self) -> DecompressReader:
+    def _snk_reading(self) -> DecompressReader:
         self._check_not_closed()
-        reader = self._reader
+        reader = self._snk_reader
         if reader is None:
             raise io.UnsupportedOperation("File not open for reading")
         return reader
@@ -286,12 +286,12 @@ class CompressedFile(io.BufferedIOBase):
             return
         self._closed = True
         self._finisher = None
-        self._wrote = self._reader is None
+        self._wrote = self._snk_reader is None
         try:
-            if self._reader is None:
-                self._fp.write(self._rest())
+            if self._snk_reader is None:
+                self._fp.write(self._snk_rest())
         finally:
-            self._reader = None
+            self._snk_reader = None
             if self._owned:
                 self._fp.close()
 
@@ -307,7 +307,7 @@ class CompressedFile(io.BufferedIOBase):
 
     @property
     def mode(self) -> str:
-        return "wb" if self._wrote or (self._reader is None and not self._closed) else "rb"
+        return "wb" if self._wrote or (self._snk_reader is None and not self._closed) else "rb"
 
     def fileno(self) -> int:
         """Return the file descriptor for the underlying file."""
@@ -318,17 +318,17 @@ class CompressedFile(io.BufferedIOBase):
         """Return whether the file supports seeking."""
         if not self.readable():
             return False
-        return self._reading().seekable()
+        return self._snk_reading().seekable()
 
     def readable(self) -> bool:
         """Return whether the file was opened for reading."""
         self._check_not_closed()
-        return self._reader is not None
+        return self._snk_reader is not None
 
     def writable(self) -> bool:
         """Return whether the file was opened for writing."""
         self._check_not_closed()
-        return self._reader is None
+        return self._snk_reader is None
 
     def peek(self, size: int = -1, /) -> bytes:
         """Return buffered data without advancing the file position.
@@ -336,7 +336,7 @@ class CompressedFile(io.BufferedIOBase):
         Always returns at least one byte of data, unless at EOF.
         The exact number of bytes returned is unspecified.
         """
-        return self._reading().peek()
+        return self._snk_reading().peek()
 
     def read(self, size: int | None = -1) -> bytes:
         """Read up to size uncompressed bytes from the file.
@@ -344,7 +344,7 @@ class CompressedFile(io.BufferedIOBase):
         If size is negative or omitted, read until EOF is reached.
         Returns b"" if the file is already at EOF.
         """
-        return self._reading().read(-1 if size is None else size)
+        return self._snk_reading().read(-1 if size is None else size)
 
     def read1(self, size: int | None = -1) -> bytes:
         """Read up to size uncompressed bytes, while trying to avoid
@@ -353,7 +353,7 @@ class CompressedFile(io.BufferedIOBase):
 
         Returns b"" if the file is at EOF.
         """
-        reader = self._reading()
+        reader = self._snk_reading()
         return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
 
     def readline(self, size: int | None = -1) -> bytes:
@@ -363,7 +363,7 @@ class CompressedFile(io.BufferedIOBase):
         non-negative, no more than size bytes will be read (in which
         case the line may be incomplete). Returns b'' if already at EOF.
         """
-        return self._reading().readline(-1 if size is None else size)
+        return self._snk_reading().readline(-1 if size is None else size)
 
     def write(self, data: bytes) -> int:
         """Write a bytes object to the file.
@@ -374,9 +374,9 @@ class CompressedFile(io.BufferedIOBase):
         is called.
         """
         self._check_not_closed()
-        if self._reader is not None:
+        if self._snk_reader is not None:
             raise io.UnsupportedOperation("File not open for writing")
-        self._fp.write(self._packed(data))
+        self._fp.write(self._snk_packed(data))
         self._written += len(data)
         return len(data)
 
@@ -399,7 +399,7 @@ class CompressedFile(io.BufferedIOBase):
         this operation may be extremely slow.
         """
         self._check_not_closed()
-        reader = self._reader
+        reader = self._snk_reader
         if reader is None:
             raise io.UnsupportedOperation("Seeking is only supported on files open for reading")
         if not reader.seekable():
@@ -409,5 +409,5 @@ class CompressedFile(io.BufferedIOBase):
     def tell(self) -> int:
         """Return the current file position."""
         self._check_not_closed()
-        reader = self._reader
+        reader = self._snk_reader
         return self._written if reader is None else reader.tell()

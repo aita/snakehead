@@ -233,8 +233,11 @@ let write_file_atomic path text =
    compiles an object the other is writing or keys it. The lock goes with the process. A file
    system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
    into one directory are then not serialised. *)
-let with_lock dir f =
-  let fd = Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 in
+let with_lock ?(quiet = false) dir f =
+  let prerr_endline s = if not quiet then prerr_endline s in
+  match Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 with
+  | exception Unix.Unix_error _ when quiet -> f ()
+  | fd ->
   Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
       (try Unix.lockf fd Unix.F_TLOCK 0 with
        | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES | Unix.EWOULDBLOCK), _, _) ->
@@ -410,6 +413,10 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
+(* --hash-seed, build(hash_seed=N): the seed of the hashes of strs and bytes, which a program else draws or reads from the
+   environment (docs/design/core-tables.md) *)
+let hash_seed : int option ref = ref None
+
 (* --int (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_INT_BITS *)
 let int_mode_defines d =
   (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_INT_BITS=" ^ string_of_int !Syntax.Int_mode.bits ])
@@ -418,6 +425,20 @@ let int_mode_defines d =
   @ (if !Syntax.Threads.on && Syntax.Threads.unlocked () then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.alone then [ d ^ "SNAKEHEAD_THREADS_ALONE" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then [ d ^ "SNAKEHEAD_HOST_KEEPS" ] else [])
+  @ (match !hash_seed with Some n -> [ Printf.sprintf "%sSNAKEHEAD_HASH_SEED=%du" d n ] | None -> [])
+
+(* The header a precompiled header is made from: MSVC finds the units' use of it by this name (/Yu) *)
+let pch_header = "snakehead-pch.hpp"
+
+(* MSVC's debug information. The header form's is in the objects (/Z7): a unit that uses a precompiled header must
+   write to the PDB that the header's compile did, which units compiled at once cannot, and an object of the shared cache
+   would name a PDB of another build directory. The module form keeps a PDB for each object (/Zi). *)
+let msvc_debug t ~modules obj =
+  if not t.debug then [] else if modules then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [ "/Z7" ]
+
+(* The object MSVC makes with a precompiled header, which holds the header's debug information: every program that
+   has a unit compiled with the header is linked with it *)
+let pch_object t pch = match t.kind with Msvc _ -> Some (pch ^ ".obj") | Clang _ | Gcc _ | Emscripten _ -> None
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?(engine = false) ?(cflags = []) ?pch src obj =
@@ -468,12 +489,16 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
     [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
-    let debug = (if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else []) @ check_define "/D" t @ int_mode_defines "/D" in
+    let debug = msvc_debug t ~modules obj @ check_define "/D" t @ int_mode_defines "/D" in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
            @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
-    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags ~engine t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
+    (* [pch]: its header is found beside it, after every other directory *)
+    let pch_args, pch_dirs = match pch with
+      | Some p -> [ "/Yu" ^ pch_header; "/FI" ^ pch_header; "/Fp" ^ p ], [ Filename.dirname p ]
+      | None -> [], [] in
+    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags ~engine t @ debug @ modules @ pch_args @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes @ pch_dirs)
                                 @ List.map (fun d -> "/D" ^ d) defines @ cflags
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
@@ -490,7 +515,16 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
                    @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
-  | Gcc _ | Msvc _ | Emscripten _ -> []
+  | Msvc { cl; env } ->
+    (* the header alone, by /FI: the source beside it is a comment *)
+    let source = Filename.remove_extension src ^ ".cpp" in
+    write_file source "// The unit that MSVC precompiles snakehead-pch.hpp in.\n";
+    let debug = msvc_debug t ~modules:false pch @ check_define "/D" t @ int_mode_defines "/D" in
+    [ { prog = cl; args = msvc_flags @ opt_flags t @ debug @ List.map (fun d -> "/D" ^ d) defines
+                   @ [ "/Yc" ^ pch_header; "/FI" ^ pch_header; "/Fp" ^ pch ]
+                   @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes @ [ Filename.dirname src ])
+                   @ [ "/sourceDependencies"; pch ^ ".d"; "/c"; source; "/Fo" ^ pch ^ ".obj" ]; env = Some env; quiet = true } ]
+  | Gcc _ | Emscripten _ -> []
 
 (* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
 let threads_define d = if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else []
@@ -536,6 +570,7 @@ let c_program_step ?(trace = false) t ~cflags ~libs ~deps src exe =
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+                       "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else ""); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
@@ -738,9 +773,9 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
       else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc" ] else []) @ [ "-Wl,-s" ] in
-    (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
-       #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
-    let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
+    (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
+       #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
+    let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
     (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and

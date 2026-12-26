@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/hosts.md](../hosts.md), "snakehead.ffi"), and B, for programs that
+**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
 run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library

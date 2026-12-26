@@ -360,27 +360,27 @@ file dynamic_struct_scopes.cppm dynamic_struct_scopes.py
 47 47 class R:
 61 51 class Q:
 75 55 class W:
-107 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
-117 20 def inner(): return rd(D, F)
-128 23 def inner(F="<b"): return rd(D, F)
-g 174
-175 23 def inner(F="<b"): return rd(D, F)
-g 177
-178 23 def inner(F="<b"): return rd(D, F)
-g 181
-182 23 def inner(F="<b"): return rd(D, F)
-g 215
-216 23 def inner(F="<b"): return rd(D, F)
-g 219
-220 23 def inner(F="<b"): return rd(D, F)
-g 242
-243 23 def inner(F="<b"): return rd(D, F)
-g 245
-246 23 def inner(F="<b"): return rd(D, F)
-g 259
-260 23 def inner(F="<b"): return rd(D, F)
-g 264
-265 23 def inner(F="<b"): return rd(D, F)
+108 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
+118 20 def inner(): return rd(D, F)
+129 23 def inner(F="<b"): return rd(D, F)
+g 175
+176 23 def inner(F="<b"): return rd(D, F)
+g 178
+179 23 def inner(F="<b"): return rd(D, F)
+g 182
+183 23 def inner(F="<b"): return rd(D, F)
+g 216
+217 23 def inner(F="<b"): return rd(D, F)
+g 220
+221 23 def inner(F="<b"): return rd(D, F)
+g 243
+244 23 def inner(F="<b"): return rd(D, F)
+g 246
+247 23 def inner(F="<b"): return rd(D, F)
+g 260
+261 23 def inner(F="<b"): return rd(D, F)
+g 265
+266 23 def inner(F="<b"): return rd(D, F)
 file dynamic_struct_scopes.impl.cpp dynamic_struct_scopes.py
 29 38 def __enter__(self): return "<b"
 35 39 def __exit__(self, *a): pass
@@ -457,13 +457,13 @@ f 413 426 34 p
 451 8 F = "<h"
 453 10 print(g("<i"), g(F))
 457 37 F = "<i"
-460 41 x = rd(D, F)
-465 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
-485 43 for F2 in ("<b", "<i"): print(rd(D, F2))
-498 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-512 46 F = "<h"
-514 50 print(R("<i").go(), R("<b").go())
-520 54 print(Q().go())
-524 59 print(W(["<b", "<i"]).go())
-f 430 528 1 <module>
-532 4 import struct
+461 41 x = rd(D, F)
+466 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
+486 43 for F2 in ("<b", "<i"): print(rd(D, F2))
+499 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
+513 46 F = "<h"
+515 50 print(R("<i").go(), R("<b").go())
+521 54 print(Q().go())
+525 59 print(W(["<b", "<i"]).go())
+f 430 529 1 <module>
+533 4 import struct

@@ -30,7 +30,9 @@ let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subc
 let own_field (c : cls) name = List.find_opt (fun (f : field) -> f.fname = name) c.fields
 let own_method (c : cls) name = List.find_opt (fun (me : meth) -> me.mname = name) c.methods
 let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.exists (fun (x : const) -> x.kname = name) c.classvars
-let has (c : cls) name = own_field c name <> None || own_method c name <> None || own_attr c name
+(* (a standard module's private one that CPython's class has not is found by no name of the program's: Syntax.Own_member) *)
+let has (c : cls) name =
+  (own_field c name <> None || own_method c name <> None || own_attr c name) && not (!Syntax.Own_member.is_ours c.cmod c.cname name)
 
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
@@ -140,11 +142,15 @@ let field_of (c : cls) name =
 
 let member (self : C.expr) (f : field) = C.Arrow (self, Semantic.Names.cpp f.fname)
 
+(* its value: a field of machine ints as an int *)
+let value (c : cls) self (f : field) =
+  if Semantic.Field_ranges.is_machine c f then C.Call (C.Id "snakehead::Int", [ member self f ]) else member self f
+
 (* o.name *)
 let read ?(of_ = TAny) (o : C.expr) name (general : C.expr) =
   choose ~of_ ~plainly:false o name general (fun c self ->
       Option.bind (field_of c name) (fun (f : field) ->
-          boxed ~field:true f.fty (member self f)))
+          boxed ~field:true f.fty (value c self f)))
 
 (* o.name where every field of the name is of the type [t]: the value as it is; [general] gives one of that type too *)
 let read_as ?(of_ = TAny) (t : ty) (o : C.expr) name (general : C.expr) =
@@ -152,7 +158,7 @@ let read_as ?(of_ = TAny) (t : ty) (o : C.expr) name (general : C.expr) =
       Option.bind (field_of c name) (fun (f : field) -> if not (equal_ty f.fty t) then None
         else match t with
           | TClass _ | TOptional _ -> Some (C.Call (C.Id (Printf.sprintf "static_cast<%s>" (cty t)), [ member self f ]))
-          | _ -> Some (member self f)))
+          | _ -> Some (value c self f)))
 
 (* o.name = v, of a field that takes any value, or of [typed] v's type *)
 let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general : C.expr) =
@@ -163,5 +169,5 @@ let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general
                       [ C.Bin ("=", member self f, C.Call (C.Id (Printf.sprintf "snakehead::stored<%s>" (cty f.fty)), [ self; x ])) ])) in
       match field_of c name, typed with
       | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
-      | Some f, Some (t, x) when not frozen && goes ~target:f.fty t -> set f x
+      | Some f, Some (t, x) when not frozen && not (Semantic.Field_ranges.is_machine c f) && goes ~target:f.fty t -> set f x
       | _ -> None)

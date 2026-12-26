@@ -1190,6 +1190,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(100);
     dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(tmp_26);  SNK_CHECK(100);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_SZd_x = true;
     // L108: x = other
     Any tmp_27 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_class_lambdas::other>,
@@ -1200,6 +1201,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_27); SNK_CHECK_GC(108);
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(tmp_27);  SNK_CHECK(108);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_x = true;
     // L109: y = lambda self: "Ty"
     Any tmp_28 = py::dyn::function(fn<Any(Any)>(lambda_closure_25{}),
             []() -> const py::dyn::FuncInfo* {
@@ -1213,7 +1215,9 @@ void snk_h_top()
             SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(109);
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(tmp_28);
             SNK_DROP(tmp_28); SNK_CHECK(109);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_y = true;
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_class_lambdas::snk_h_set_Zudyncls_VZd_x = true;
 
     {
         auto&& held_3 = list<P*>{py::make<S>(), py::make<P>(), py::make<T>(), py::make<U>()};

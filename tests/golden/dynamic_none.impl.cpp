@@ -813,14 +813,22 @@ SNK_SMALL void Box::e43()
 }
 
 // L201: def e44(self):
-SNK_SMALL void Box::e44()
+void Box::e44()
 {
-    SNK_DEF("e44", 201, void);
+    SNK_DEF("e44", 201, void);  SNK_ROOTS(this, (Any) part_chained_1);
 
     // L202: print(1 < self.n < 100)
-    Any tmp_1 = py::box(Int(1));
-    Any tmp_2 = std::visit([](const auto& v) { return py::box(v); }, this->n);
-    py::print(py::dyn::lt(tmp_1, tmp_2) && py::dyn::lt(tmp_2, py::box(Int(100))));
+    Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, this->n);
+            SNK_KEEP(part_chained_1); SNK_GC();
+    bool tmp_1 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(202);
+    bool and_1 = tmp_1;
+    if (and_1) {
+        bool tmp_2 = py::dyn::lt(part_chained_1, py::box(Int(100)));  SNK_CHECK_GC(202);
+        and_1 = tmp_2;
+    }
+            SNK_DROP(part_chained_1);
+    bool part_chained_1_result = and_1;
+    py::print(part_chained_1_result);  SNK_GC();
 }
 
 // L204: def e45(self):
@@ -2014,10 +2022,10 @@ Any lambda_closure_43::operator()()
 
 Any lambda_closure_44::operator()()
 {
-    SNK_DEF("<lambda>", 421, Any);
+    SNK_DEF("<lambda>", 421, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L421: box.e44()
-    box->e44();  SNK_CHECK(421);  SNK_ROOTS((Any) shorter_value);
+    box->e44();  SNK_CHECK_GC(421);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

@@ -138,13 +138,11 @@ inline Any ws{};
 inline list<Any> heap = list<Any>::of_object(nullptr);
 inline Any x{};
 inline bool snk_h_set_x{};
-inline bool snk_h_set_held{};
 inline Rng* rng{};
 inline bool snk_h_set_xs{};
 inline list<Any> h = list<Any>::of_object(nullptr);
 inline double nan{};
 inline list<Int> count = list<Int>::of_object(nullptr);
-inline bool snk_h_set_count{};
 
 // L43: def shown(vs):
 str shown(Any vs);

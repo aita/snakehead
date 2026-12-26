@@ -58,8 +58,8 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 file dynamic_class_scope.cppm dynamic_class_scope.py
 27 6 class C:
 36 18 class E(Enum):
-60 12 t = (lambda: x)()
-67 15 q = lambda x=x: x
+64 12 t = (lambda: x)()
+71 15 q = lambda x=x: x
 file dynamic_class_scope.impl.cpp dynamic_class_scope.py
 25 12 t = (lambda: x)()
 f 26 30 12 <lambda>
@@ -71,21 +71,21 @@ f 52 66 15 <lambda>
 69 4 from enum import Enum
 75 0 
 90 5 x = "g"
-103 7 x = 1
-104 8 y = [x for _ in range(2)]
-109 9 w = [i for i in range(x)]
-139 10 v = x
-141 11 u = {k: x for k in "a"}
-150 12 t = (lambda: x)()
-153 13 s = list(x for _ in "a")
-162 14 r = [x for x in "ab"]
-171 15 q = lambda x=x: x
-174 16 p = [(x, i) for i in (x, 2) if x]
-187 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
-204 18 class E(Enum):
-208 19 A = 1
-215 20 B = A + 1
-228 21 D = sum([A for A in (3, 4)])
-244 22 print(list(E))
-f 70 252 1 <module>
-256 4 from enum import Enum
+104 7 x = 1
+105 8 y = [x for _ in range(2)]
+110 9 w = [i for i in range(x)]
+140 10 v = x
+142 11 u = {k: x for k in "a"}
+151 12 t = (lambda: x)()
+154 13 s = list(x for _ in "a")
+163 14 r = [x for x in "ab"]
+172 15 q = lambda x=x: x
+175 16 p = [(x, i) for i in (x, 2) if x]
+188 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
+205 18 class E(Enum):
+210 19 A = 1
+219 20 B = A + 1
+234 21 D = sum([A for A in (3, 4)])
+252 22 print(list(E))
+f 70 260 1 <module>
+264 4 from enum import Enum
