@@ -149,13 +149,17 @@ inline Int id_number(const snakehead::gc::Object* o)
 
 // object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
 // identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
-// numbers fill a table's slots; of an address (even: an object outside every heap), the address
-// rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
+// numbers fill a table's slots, on top of a constant whose low bits are 0: an object does not
+// meet the small int that another's __hash__ gives, whose __eq__ may call the two equal (nor
+// does CPython's, of an address); of an address (even: an object outside every heap), the
+// address rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
 inline std::int64_t identity_hash(const snakehead::gc::Object* o)
 {
     const std::uint64_t n = identity_of(o);
-    if ((n & 1) != 0)
-        return static_cast<std::int64_t>(n >> 1);
+    if ((n & 1) != 0) {
+        constexpr std::int64_t base = detail::word_bits == 32 ? 0x2b5d0000 : 0x2b5d4f1a90000000;
+        return base + static_cast<std::int64_t>(n >> 1);
+    }
     return static_cast<std::int64_t>((n >> 4) | (n << (8 * sizeof(std::uint64_t) - 4)));
 }
 template <class T>
