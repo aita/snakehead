@@ -76,7 +76,7 @@ class _Groups:
             self.same = False
 
     def in_group(self):
-        return self.more and (self.same or self.target == self.now)
+        return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
 
 
 def _grouper(g, id):
