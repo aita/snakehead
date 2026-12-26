@@ -1165,7 +1165,7 @@ Object* set_copy(Object* s)
     return r;
 }
 
-Word dyn_aslist(Word v);
+Word dyn_aslist(Word v, const char* no_items = nullptr);
 
 bool is_gen(Word w);
 bool is_dyniter(Word w);
@@ -1547,7 +1547,6 @@ const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
     }
 }
 
-Word dyn_aslist(Word v);
 
 const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
@@ -3137,7 +3136,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
         snakehead::Bound a(nullptr), b(nullptr);
         if (!slice_bounds(lo, hi, a, b))
             return;
-        Object* items = dyn_aslist(x).p;   // any iterable, as CPython takes it
+        Object* items = dyn_aslist(x, snakehead::dyn::no_slice_items).p;   // any iterable, as CPython takes it
         if (raised())
             return;
         list_at<Word>(v.p).set_slice(a, b, step, list_at<Word>(items));
@@ -3150,7 +3149,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
         snakehead::Bound a(nullptr), b(nullptr);
         if (!slice_bounds(lo, hi, a, b))
             return;
-        const Word items = dyn_aslist(x);
+        const Word items = dyn_aslist(x, snakehead::dyn::no_slice_items);
         if (!raised())
             splice_typed(v, a, b, step, list_at<Word>(items.p));
         return;
@@ -3771,7 +3770,6 @@ Word dyn_getattr(Word v, std::string_view name)
 }
 
 snakehead::Any shared_any(Word w);
-Word dyn_aslist(Word v);
 // (put: of an object being made, as object.__setattr__: a frozen one's too)
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
@@ -4137,7 +4135,7 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     if (nfirst != 0)
         all.append(first[0]);
     // (f(*xs, k=v)'s xs, any iterable)
-    const Word given = any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &ListObject<Word>::gc_type ? x[0] : spread_display("list*1", x, 1);
+    const Word given = any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &ListObject<Word>::gc_type ? x[0] : spread_display("args*1", x, 1);
     if (raised())
         return all.object();
     SNAKEHEAD_VM_HOLD(given.p);
@@ -4235,7 +4233,7 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
             items.append(x[i]);
             continue;
         }
-        Object* src = dyn_aslist(x[i]).p;
+        Object* src = dyn_aslist(x[i], what == "set" ? nullptr : what == "args" ? snakehead::dyn::no_spread_args : snakehead::dyn::no_spread).p;
         if (raised())
             return Word();
         for (std::int64_t k = 0; k < list_size(src); k++)
@@ -5304,7 +5302,6 @@ void gen_close(GenObj* g)
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
 // as it is now (as CPython walks it), a snapshot of a str's characters or a dict's keys, or a
 // generator, resumed one value at a time
-Word dyn_aslist(Word v);
 Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
 {
     return wp(new_dyniter_of(dyniter_class, "iterator", src, kind, index));
@@ -5576,7 +5573,7 @@ bool dyn_step(DynIter* it, Word* out)
 }
 
 // the list a for loop of dynamic code walked before DynIter, and list(x)
-Word dyn_aslist(Word v)
+Word dyn_aslist(Word v, const char* no_items)   // (no_items: not_iterable's text)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), list_of_foreign(v))
     const AnyKind k = any_kind(v);
@@ -5625,7 +5622,7 @@ Word dyn_aslist(Word v)
             out.append(x);
         return raised() ? Word() : wp(out.object());
     }
-    return snakehead::dyn::not_iterable(to_any(v)), Word();
+    return snakehead::dyn::not_iterable(to_any(v), no_items), Word();
 }
 
 // a, b = v: v's values as a tuple of Anys, as many as the targets (CPython's ValueErrors).

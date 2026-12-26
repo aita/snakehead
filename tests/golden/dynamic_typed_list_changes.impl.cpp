@@ -259,7 +259,7 @@ void tries(Any f, tuple_of<Any> _dyn_a)
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L20: print(f(*a))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);

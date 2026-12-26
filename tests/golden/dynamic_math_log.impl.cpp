@@ -36,7 +36,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
         // L9: print(a, f(*a))
         Any held9 = a;  SNK_KEEP(held9);
         // L9: print(a, f(*a))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
         Any held9_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
                 SNK_KEEP(held9_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(9);

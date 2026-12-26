@@ -1539,13 +1539,13 @@ struct Verifier {
                 const std::string_view what = name.substr(0, star), mask = name.substr(star + 1);
                 std::uint32_t used = 0;
                 const bool pairs = what == "dict" || what == "kwargs";
-                need(pairs || what == "list" || what == "tuple" || what == "set", "an unknown display");
+                need(pairs || what == "list" || what == "args" || what == "tuple" || what == "set", "an unknown display");
                 for (const char m : mask) {
                     need(m == '0' || m == '1', "a display's items are marked wrongly");
                     used += pairs && m == '0' ? 2 : 1;
                 }
                 need(used == n, "a display with another number of items");
-                out = what == "kwargs" ? Val{V_KWARGS, 0, 0} : what == "list" ? ref(s_list_any) : any();
+                out = what == "kwargs" ? Val{V_KWARGS, 0, 0} : what == "list" || what == "args" ? ref(s_list_any) : any();
             } else {
                 const std::string_view f = name.substr(0, name.find('/'));
                 const auto* rule = std::find_if(std::begin(builtin_rules), std::end(builtin_rules), [&](const BuiltinRule& k) { return k.name == f; });

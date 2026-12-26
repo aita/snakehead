@@ -1274,7 +1274,12 @@ void no_slice(const Any& a, SliceUse use, bool keys)
         return no_item_assignment(a);
     return type_error(quoted(a) + " object does not support item deletion");
 }
-void not_iterable(const Any& a) { return type_error(quoted(a) + " object is not iterable"); }
+void not_iterable(const Any& a, const char* text)
+{
+    if (text == nullptr)
+        return type_error(quoted(a) + " object is not iterable");
+    return type_error(std::string_view(text).ends_with(' ') ? text + std::string(type_name(a)) : std::string(text));
+}
 void not_container(const Any& a) { return type_error("argument of type " + quoted(a) + " is not a container or iterable"); }
 
 
@@ -2540,7 +2545,7 @@ bool lacks_attribute(const Any& v, std::string_view name)
     return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && (name == "__notes__" || !name.starts_with("__"));
 }
 
-list<Any> values_of(const Any& v);
+list<Any> values_of(const Any& v, const char* no_items = nullptr);
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
@@ -3298,7 +3303,6 @@ SetObj* set_copy(SetObj* s)
     return r;
 }
 
-list<Any> values_of(const Any& v);
 Any make_iter(const Any& v, bool stepped);
 
 // Set by walked() alone, for sum(), min(), max() and `in` over an iterator: every reference above that loop is in a root, so that the
@@ -3683,7 +3687,6 @@ bool CallIter::next(Any& out)
 template <class T>
 Any iter_any(T* it) { return Any::of_object(&T::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it))); }
 
-list<Any> values_of(const Any& v);
 
 // What a step over a table found, told once its lock is let go.
 enum class TableStep : std::uint8_t { found, ended, size_changed, keys_changed };
@@ -3856,7 +3859,7 @@ Any make_iter(const Any& v, bool stepped = true)
 // -- values, equality, order, text --
 
 // the values a for loop over v walks (an iterator's that are left, which it then has no more of)
-list<Any> values_of(const Any& v)
+list<Any> values_of(const Any& v, const char* no_items)   // (no_items: not_iterable's text)
 {
     list<Any> out;
     if (is_seq(v)) {
@@ -3892,7 +3895,7 @@ list<Any> values_of(const Any& v)
         if (!raised())
             return values_of(it);
     } else if (known(v) || has_table(v) || is_func(v) || is_bound(v)) {
-        not_iterable(v);
+        not_iterable(v, no_items);
     } else {
         not_yet(std::string("iterating a '") + type_name(v) + "'");
     }
@@ -4526,7 +4529,7 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
 {
     Spec s;
     s.name = spec.substr(0, spec.size() - 2);
-    const Any given = x[0].type() == list_desc() ? x[0] : spread_display("list*1", x, 1);   // (f(*xs, k=v)'s xs, any iterable)
+    const Any given = x[0].type() == list_desc() ? x[0] : spread_display("args*1", x, 1);   // (f(*xs, k=v)'s xs, any iterable)
     if (raised())
         return {};
     for (const Any& a : list_of(given))
@@ -4607,7 +4610,7 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
         if (mask[i] == '0')
             items.append(x[i]);
         else
-            for (const Any& v : values_of(x[i]))
+            for (const Any& v : values_of(x[i], what == "set" ? nullptr : what == "args" ? no_spread_args : no_spread))
                 items.append(v);
         if (raised())
             return Any();
@@ -7385,7 +7388,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         Bound lo(nullptr), hi(nullptr);
         if (!slice_bounds(x[1], x[2], lo, hi))
             return Any();
-        const list<Any> given = is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]);   // (a list is read where it is)
+        const list<Any> given = is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4], no_slice_items);   // (a list is read where it is)
         if (raised())   // (an __iter__ or a __next__: nothing is replaced)
             return Any();
         if (is_field_list(x[0]))

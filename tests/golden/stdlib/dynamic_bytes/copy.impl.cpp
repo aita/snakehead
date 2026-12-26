@@ -965,7 +965,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
         }
     }
     // L238: y = func(*args)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(238);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
     y = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});  SNK_KEEP(y); SNK_CHECK_GC(238);

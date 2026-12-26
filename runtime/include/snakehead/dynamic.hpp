@@ -1795,7 +1795,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_item_assignment(const Any& a);
 // object with the method), where CPython hands it a slice object, which dynamic code does not have
 enum class SliceUse { Get, Set, Del };
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a, const char* text = nullptr);   // (text: another one, the type's name after one that ends in a space)
+inline constexpr const char* no_spread = "Value after * must be an iterable, not ";
+inline constexpr const char* no_spread_args = "argument after * must be an iterable, not ";
+inline constexpr const char* no_slice_items = "must assign iterable to extended slice";
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_container(const Any& a);
 
 }  // namespace snakehead::dyn

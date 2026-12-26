@@ -45,7 +45,7 @@ SNK_SMALL Any call(Any fn, tuple_of<Any> _dyn_a)
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L35: return fn(*a)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
             SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, fn, tmp_1, tmp_2); SNK_CHECK_GC(35);

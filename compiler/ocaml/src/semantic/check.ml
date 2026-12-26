@@ -4290,7 +4290,7 @@ and dyn_spread_call fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword li
   let pos () = match args with
     (* (f( *xs, k=v): xs as it is, whose items the call takes once the keywords' values are computed) *)
     | [ { desc = A.Starred x; _ } ] when kws <> [] && (check_any fs x).ty = TAny -> as_bound (check_any fs x)
-    | _ -> dyn_items fs "list" loc args in
+    | _ -> dyn_items fs (match args with [ { desc = A.Starred _; _ } ] -> "args" | _ -> "list") loc args in
   let named () = dyn_dict_items fs "kwargs" loc (List.map (fun (k : A.keyword) ->
       (Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.kloc) k.arg, k.value)) kws) in
   match f.desc with
