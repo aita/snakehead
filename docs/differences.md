@@ -561,6 +561,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
   from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where
   CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
+- `Fraction(x)` of an `x` whose type is known only as the program runs takes an int, a float, a str or a Fraction; of another
+  object with `as_integer_ratio()`, a Decimal, it is a TypeError.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one is a compile-time error in another module than
   P's, in a tuple of classes, and of an `x` that is no name or attribute; so is `P()`, which is CPython's TypeError.
@@ -581,7 +583,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `nonlocal` one and in other code it is refused.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
   for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
-  that reads a name of the method's own class: there it must be a constant, or the call that leaves the
+  that reads a name of the method's own class, other than one of its number, str, bool or None constants: there it must be a constant, or the call that leaves the
   argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
