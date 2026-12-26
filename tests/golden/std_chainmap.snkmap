@@ -172,73 +172,73 @@ file std_chainmap.impl.cpp std_chainmap.py
 65 8 high = {"b": 20, "c": 30}
 66 9 cm = ChainMap(low, high)
 70 10 print(cm, len(cm), bool(cm))
-76 11 print(cm["a"], cm["b"], cm["c"], cm.get("c"), cm.get("z"), cm.get("z", 5), "c" in cm, "z" in cm)
-87 12 print(list(cm), list(cm.keys()), list(cm.values()), list(cm.items()))
-l 92 96
-l 97 98
-l 104 108
-l 109 110
-l 116 120
-l 121 122
-l 128 132
-l 133 134
-139 13 print(cm.keys(), cm.values(), cm.items(), len(cm.keys()), "a" in cm.keys(), 30 in cm.values(), ("b", 2) in cm.items())
-159 14 for k, v in cm.items():
-167 15 print(k, v)
-l 162 170
-l 171 172
-175 16 for k in cm:
-179 17 print(k, end=" ")
-l 178 182
-l 183 184
-185 18 print()
-186 19 cm["c"] = 3
-188 20 print(cm, low, high)
-190 21 high["d"] = 4
-192 22 print(cm["d"], sorted(cm))
-l 198 202
-l 203 204
-207 23 child = cm.new_child()
-209 24 child["a"] = 100
-211 25 print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
-227 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
-236 27 copy = cm.copy()
-237 28 copy["a"] = -1
-239 29 print(copy["a"], cm["a"], copy.maps[1] is high)
-245 30 del cm["c"]
-247 31 print(cm["c"], cm.pop("a"), cm)
-250 32 for bad in range(3):
-253 33 try:
-254 34 if bad == 0:
-255 35 del cm["c"]
-256 36 elif bad == 1:
-257 37 cm.pop("d")
-260 39 print(cm["nope"])
-l 254 263
-265 42 print(str(e).strip("'\"").split(":")[0])
-l 264 269
-273 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
-276 44 cm.update({"f": 6})
-278 45 print(cm.popitem(), cm)
-280 46 cm.clear()
-282 47 print(cm, len(cm))
-285 48 try:
-286 49 cm.popitem()
-l 286 287
-289 51 print(e)
-l 288 291
-294 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
-303 53 merged = cm | {"g": 7}
-305 54 cm |= {"h": 8}
-307 55 print(merged, cm)
-309 56 empty: ChainMap[int, str] = ChainMap()
-313 57 print(empty, bool(empty), len(empty), list(empty))
-l 321 325
-l 326 327
-331 58 empty[1] = "one"
-333 59 print(empty, collections.ChainMap({1: 2}))
-f 29 339 6 show
-342 2 import collections
-346 62 show()
-f 343 347 1 <module>
-351 2 import collections
+75 11 print(cm["a"], cm["b"], cm["c"], cm.get("c"), cm.get("z"), cm.get("z", 5), "c" in cm, "z" in cm)
+86 12 print(list(cm), list(cm.keys()), list(cm.values()), list(cm.items()))
+l 91 95
+l 96 97
+l 103 107
+l 108 109
+l 115 119
+l 120 121
+l 127 131
+l 132 133
+138 13 print(cm.keys(), cm.values(), cm.items(), len(cm.keys()), "a" in cm.keys(), 30 in cm.values(), ("b", 2) in cm.items())
+155 14 for k, v in cm.items():
+163 15 print(k, v)
+l 158 166
+l 167 168
+171 16 for k in cm:
+175 17 print(k, end=" ")
+l 174 178
+l 179 180
+181 18 print()
+182 19 cm["c"] = 3
+184 20 print(cm, low, high)
+186 21 high["d"] = 4
+188 22 print(cm["d"], sorted(cm))
+l 194 198
+l 199 200
+203 23 child = cm.new_child()
+205 24 child["a"] = 100
+207 25 print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
+221 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
+230 27 copy = cm.copy()
+231 28 copy["a"] = -1
+233 29 print(copy["a"], cm["a"], copy.maps[1] is high)
+239 30 del cm["c"]
+241 31 print(cm["c"], cm.pop("a"), cm)
+244 32 for bad in range(3):
+247 33 try:
+248 34 if bad == 0:
+249 35 del cm["c"]
+250 36 elif bad == 1:
+251 37 cm.pop("d")
+254 39 print(cm["nope"])
+l 248 257
+259 42 print(str(e).strip("'\"").split(":")[0])
+l 258 263
+267 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
+270 44 cm.update({"f": 6})
+272 45 print(cm.popitem(), cm)
+274 46 cm.clear()
+276 47 print(cm, len(cm))
+278 48 try:
+279 49 cm.popitem()
+l 279 280
+282 51 print(e)
+l 281 284
+287 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
+296 53 merged = cm | {"g": 7}
+298 54 cm |= {"h": 8}
+299 55 print(merged, cm)
+300 56 empty: ChainMap[int, str] = ChainMap()
+304 57 print(empty, bool(empty), len(empty), list(empty))
+l 312 316
+l 317 318
+322 58 empty[1] = "one"
+324 59 print(empty, collections.ChainMap({1: 2}))
+f 29 329 6 show
+332 2 import collections
+336 62 show()
+f 333 337 1 <module>
+341 2 import collections

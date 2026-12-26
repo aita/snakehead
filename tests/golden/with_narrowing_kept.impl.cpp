@@ -199,7 +199,7 @@ Int use(DB* db, Optional<Int> n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((DB*) db_1, (str) f_1, (str) f_2, (list<str>) print_arg1, (str) print_text0);
+    SNK_ROOTS((DB*) db_1, (str) f_1, (str) f_2, (list<str>) print_arg1);
 
     // L38: db = DB()
 
@@ -219,8 +219,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L43: print(e, db.log)
         list<str> print_arg1 = with_narrowing_kept::db->log;  SNK_KEEP(print_arg1);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(43);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(43);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 

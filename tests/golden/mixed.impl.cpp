@@ -202,19 +202,14 @@ std::pair<Int, Int> minmax(list<Int> xs)
 void main()
 {
     SNK_DEF("main", 72, void);
-    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (str) print_text1, (Int) tick_1, (Int) tick_2,
-            (Int) tick_3, (Int) length_1, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (Int) x, (Int) v, (mixed::evens*) evens_1,
-            (list<Item*>) items, (Item*) print_arg3);
+    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (Int) tick_1, (Int) tick_2, (Int) tick_3,
+            (Int) length_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
+            (Int) v, (mixed::evens*) evens_1, (list<Item*>) items, (Item*) print_arg3);
 
     Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
     Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
     Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
-    // L76: print(a, b, c)
-    str print_text0 = a->str_();  SNK_DROP(a); SNK_CHECK(76);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(76);
-    str print_text1 = b->str_();  SNK_KEEP(print_text1); SNK_DROP(b); SNK_CHECK(76);
-    py::print(print_text1, py::text_of(c));  SNK_DROP(c, print_text1); SNK_CHECK_GC(76);
+    py::print(py::text_of(a), py::text_of(b), py::text_of(c));  SNK_DROP(a, b, c); SNK_CHECK_GC(76);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     Int tick_1 = mixed::tick("ab", 2);  SNK_KEEP(tick_1); SNK_CHECK(77);
     Int tick_2 = mixed::tick("cde", 3);  SNK_KEEP(tick_2); SNK_CHECK(77);

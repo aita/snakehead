@@ -44,21 +44,17 @@ void snk_h_top()
     Int held15 = new_types_dynamic::f(3);
             SNK_ROOTS(held15, (Int) g_1, (Int) held15_2, (Int) g_2, (Any) held15_3, (Any) held15_4);
 
-    // L15: print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
-
     Int g_1 = new_types_dynamic::g(4);  SNK_KEEP(g_1); SNK_CHECK_GC(15);
     Int held15_2 = g_1;  SNK_KEEP(held15_2);
 
-    // L15: print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
     Int g_2 = new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);
     Any held15_3 = py::dyn::run(py::dyn::Op(49), "type", {py::box(g_2)});
             SNK_KEEP(held15_3); SNK_CHECK_GC(15);
 
     Any held15_4 = py::box(list<Any>{py::box(Int(2))});  SNK_KEEP(held15_4); SNK_GC();
 
-    py::print_with(" ", " ", held15, held15_2);  SNK_CHECK_GC(15);
-
-    py::print_with(" ", "\n", held15_3, held15_4);  SNK_DROP(held15_3, held15_4); SNK_CHECK_GC(15);
+    py::print_in_turn(held15, held15_2, held15_3, held15_4);
+            SNK_DROP(held15_3, held15_4); SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (new_types_dynamic.py's top): it runs once, at the first import of

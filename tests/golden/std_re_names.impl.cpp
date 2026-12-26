@@ -328,9 +328,7 @@ void snk_h_top()
     ::snk::re::Match<str>* held81_3 =
             ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(a)\\1"}, "ab", 0);  SNK_KEEP(held81_3); SNK_CHECK_GC(81);
-    py::print_with(" ", " ", held81);  SNK_CHECK_GC(81);
-    py::print_with(" ", " ", held81_2);  SNK_CHECK_GC(81);
-    py::print_with(" ", "\n", held81_3);  SNK_CHECK_GC(81);
+    py::print_in_turn(held81, held81_2, held81_3);  SNK_CHECK_GC(81);
     ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
             "a|(b)"}, enum_value_(::snk::re::DEBUG));
             SNK_DROP(_findall_groups_1, _findall_texts_1, _findall_texts_2, _split_texts_1);

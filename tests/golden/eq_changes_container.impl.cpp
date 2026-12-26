@@ -241,18 +241,15 @@ void main()
                         r = py::format("error ", tmp_1);  SNK_KEEP(r);
                     } SNK_END_TRY
                     // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-                    // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
                     Int tmp_2 = py::len(eq_changes_container::W->xs);  SNK_CHECK(82);
                     std::int64_t held82 = tmp_2.value();
                     list<Item*> held82_2 = eq_changes_container::W->xs.slice(0, 6);
                             SNK_KEEP(held82_2); SNK_CHECK(82);
-                    // L82: print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
                     Int tmp_3 = py::len(eq_changes_container::W->d);  SNK_CHECK(82);
                     std::int64_t held82_3 = tmp_3.value();
                     Int held82_4 = eq_changes_container::W->calls;  SNK_KEEP(held82_4);
-                    py::print_with(" ", " ", how, k, r, held82);  SNK_DROP(r); SNK_CHECK(82);
-                    py::print_with(" ", "\n", held82_2, held82_3, held82_4);
-                            SNK_DROP(held82_2); SNK_CHECK(82);
+                    py::print_in_turn(how, k, r, held82, held82_2, held82_3, held82_4);
+                            SNK_DROP(r, held82_2); SNK_CHECK(82);
                 }
             }
         }

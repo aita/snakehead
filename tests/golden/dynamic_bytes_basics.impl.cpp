@@ -73,10 +73,7 @@ void snk_h_top()
     Any held6_5 = py::dyn::run(py::dyn::Op(44), "",
             {dynamic_bytes_basics::name, Any(), Any(), py::box(Int(-1))});
             SNK_KEEP(held6_5); SNK_CHECK_GC(6);
-    py::print_with(" ", " ", held6);  SNK_CHECK_GC(6);
-    py::print_with(" ", " ", held6_2, held6_3);  SNK_CHECK_GC(6);
-    py::print_with(" ", " ", held6_4);  SNK_CHECK_GC(6);
-    py::print_with(" ", "\n", held6_5);  SNK_CHECK_GC(6);
+    py::print_in_turn(held6, held6_2, held6_3, held6_4, held6_5);  SNK_CHECK_GC(6);
     // L7: d = {name: 1, b"x": 2}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {dynamic_bytes_basics::name, py::box(Int(1)), py::box(py::bytes_literal<"x">()),
@@ -93,9 +90,7 @@ void snk_h_top()
             py::dyn::run(py::dyn::Op(19), "",
             {py::box(py::bytes_literal<"x">()), dynamic_bytes_basics::d}));  SNK_CHECK_GC(8);
     Any held8_5 = dynamic_bytes_basics::d;  SNK_KEEP(held8_5);
-    py::print_with(" ", " ", held8);  SNK_CHECK_GC(8);
-    py::print_with(" ", " ", held8_2);  SNK_CHECK_GC(8);
-    py::print_with(" ", "\n", held8_3, held8_4, held8_5);  SNK_CHECK_GC(8);
+    py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK_GC(8);
     dynamic_bytes_basics::ba = py::stored_global<Any>(
             py::box(bytearray::of_view(py::bytes_literal<"hello">())));  SNK_GC();
     py::dyn::setitem(dynamic_bytes_basics::ba, py::box(Int(0)), py::box(Int(72)));
@@ -116,9 +111,7 @@ void snk_h_top()
             SNK_KEEP(held14_3); SNK_CHECK_GC(14);
     Any held14_4 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_basics::ba});
             SNK_KEEP(held14_4); SNK_CHECK_GC(14);
-    py::print_with(" ", " ", held14, held14_2);  SNK_CHECK_GC(14);
-    py::print_with(" ", " ", held14_3);  SNK_CHECK_GC(14);
-    py::print_with(" ", "\n", held14_4);  SNK_CHECK_GC(14);
+    py::print_in_turn(held14, held14_2, held14_3, held14_4);  SNK_CHECK_GC(14);
     // L15: for c in name:
     //          print(c, end=" ")
     Iterator<Any>* tmp_3 = py::dyn::iterate(
@@ -155,12 +148,7 @@ void snk_h_top()
             SNK_KEEP(held19_5); SNK_CHECK_GC(19);
     Any held19_6 = py::dyn::mul(dynamic_bytes_basics::name, py::box(Int(2)));
             SNK_KEEP(held19_6); SNK_CHECK_GC(19);
-    py::print_with(" ", " ", held19);  SNK_CHECK_GC(19);
-    py::print_with(" ", " ", held19_2);  SNK_CHECK_GC(19);
-    py::print_with(" ", " ", held19_3);  SNK_CHECK_GC(19);
-    py::print_with(" ", " ", held19_4);  SNK_CHECK_GC(19);
-    py::print_with(" ", " ", held19_5);  SNK_CHECK_GC(19);
-    py::print_with(" ", "\n", held19_6);  SNK_CHECK_GC(19);
+    py::print_in_turn(held19, held19_2, held19_3, held19_4, held19_5, held19_6);  SNK_CHECK_GC(19);
 
     // L30: print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba,
     //         bytearray))
@@ -215,9 +203,8 @@ void snk_h_top()
     Any held35_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(dynamic_bytes_basics::e), py::box(Int(1))});
             SNK_KEEP(held35_7); SNK_CHECK_GC(35);
-    py::print_with(" ", " ", held35, held35_2, held35_3, held35_4, held35_5, held35_6);
+    py::print_in_turn(held35, held35_2, held35_3, held35_4, held35_5, held35_6, held35_7);
             SNK_CHECK_GC(35);
-    py::print_with(" ", "\n", held35_7);  SNK_CHECK_GC(35);
     // L36: print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name),
     //         sorted(name), max(name))
     bytes held36 = py::encode_utf8("s");  SNK_KEEP(held36); SNK_CHECK_GC(36);
@@ -235,11 +222,8 @@ void snk_h_top()
             SNK_DROP(held19_5, held19, held19_6, held35_6, held35_7, held35, held6_2, held6_4);
             SNK_DROP(held6_5, held6, held8_2, held8_3, held8_5, held8, tmp_1, tmp_12);
             SNK_DROP(tmp_13, tmp_15, tmp_16, tmp_18, tmp_19, tmp_2, tmp_3, tmp_8); SNK_CHECK_GC(36);
-    py::print_with(" ", " ", held36, held36_2);  SNK_DROP(held36_2, held36); SNK_GC();
-    py::print_with(" ", " ", held36_3);  SNK_DROP(held36_3); SNK_CHECK_GC(36);
-    py::print_with(" ", " ", held36_4);  SNK_DROP(held36_4); SNK_CHECK_GC(36);
-    py::print_with(" ", " ", held36_5);  SNK_DROP(held36_5); SNK_CHECK_GC(36);
-    py::print_with(" ", "\n", held36_6);  SNK_DROP(held36_6); SNK_CHECK_GC(36);
+    py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5, held36_6);
+            SNK_DROP(held36_2, held36_3, held36_4, held36, held36_5, held36_6); SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (dynamic_bytes_basics.py's top): it runs once, at the first import of

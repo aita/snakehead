@@ -152,6 +152,9 @@ FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
+    "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
     "tests/cases/dynamic_declined_by_name.py::T.__eq__": DYNAMIC_MODULE,
     "tests/cases/dynamic_declined_by_name.py::T.__lt__": DYNAMIC_MODULE,
     "tests/cases/dynamic_declined_by_name.py::M.__le__": DYNAMIC_MODULE,
@@ -1115,6 +1118,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/jobs_generic.py::Holder.get": PLACEHOLDER_USE,
     "tests/cases/jobs_generic.py::gather": ALIASED_IMPORT,
     "tests/cases/jobs_generic.py::one": ALIASED_IMPORT,
+    "tests/cases/jobs_result_kept.py::broken": BY_DESIGN_RAISE_ONLY,
     "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,

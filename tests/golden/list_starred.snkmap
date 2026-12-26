@@ -33,25 +33,25 @@ f 151 157 37 side
 227 46 print(
 229 50 cs = [C(5)]
 231 51 items: list[A] = [A(1), *cs]
-240 52 print(items, [A(3), *cs], [*cs, A(4)])
-f 161 260 43 parts
-263 55 def many(xs: list[int]) -> int:
-412 57 [
-554 56 return len(
-f 264 555 55 many
-558 203 def main() -> None:
-577 204 parts()
-579 205 print(many([1, 2]))
-581 206 xs = [1, 2]
-583 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
-604 208 ys = [*xs]
-607 209 ys.append(5)
-609 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
-648 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
-677 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
-688 213 some: list[int | None] = [None, *xs]
-696 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
-704 215 for v in [*xs, 1000]:
-708 216 print(v, end=" ")
-711 217 print()
-f 559 712 203 main
+239 52 print(items, [A(3), *cs], [*cs, A(4)])
+f 161 257 43 parts
+260 55 def many(xs: list[int]) -> int:
+409 57 [
+551 56 return len(
+f 261 552 55 many
+555 203 def main() -> None:
+574 204 parts()
+576 205 print(many([1, 2]))
+578 206 xs = [1, 2]
+580 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
+601 208 ys = [*xs]
+604 209 ys.append(5)
+606 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
+645 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
+674 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
+685 213 some: list[int | None] = [None, *xs]
+693 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+701 215 for v in [*xs, 1000]:
+705 216 print(v, end=" ")
+708 217 print()
+f 556 709 203 main

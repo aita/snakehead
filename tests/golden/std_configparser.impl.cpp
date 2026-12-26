@@ -43,9 +43,9 @@ void basics()
             (list<str>) comp, (str) elt,
             (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
             (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
-            (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) tmp_1, (Int) tmp_2,
-            (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4, (str) tmp_5,
-            (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
+            (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6, (str) tmp_1,
+            (Int) tmp_2, (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4,
+            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
             (std::pair<str, str>) item46_8,
             (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
             (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
@@ -89,10 +89,11 @@ void basics()
     // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
     str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
     str print_arg5 = py::repr(_getitem_1);  SNK_KEEP(print_arg5); SNK_GC();
-    str print_arg6 = s->name();
-    str print_text0 = s->str_();
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
+    str print_arg6 = s->name();  SNK_KEEP(print_arg6);
+    py::print(py::text_of(s), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
+            print_arg6);
+            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
+            SNK_CHECK_GC(39);
     // L40: print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server",
     //         "debug"), s.getint("port"),
     //            s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"),
@@ -202,9 +203,7 @@ void basics()
         // L50: print(section, c[section])
         ::snk::configparser::SectionProxy* print_arg1_2 = c->snk_u_ZuZugetitem_Zu(section);
                 SNK_KEEP(print_arg1_2); SNK_CHECK(50);
-        py::print_with(" ", " ", section);  SNK_CHECK(50);
-        str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2);
-        py::print(print_text1);  SNK_CHECK(50);
+        py::print(section, py::text_of(print_arg1_2));  SNK_DROP(print_arg1_2); SNK_CHECK(50);
     }
             SNK_DROP(RawConfigParser_iter_2, section); py::expect_none_left(); SNK_GC();
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(51);
@@ -298,8 +297,8 @@ void edit()
     std::pair<str, ::snk::configparser::SectionProxy*> held80_2 = c->popitem();
             SNK_KEEP(held80_2); SNK_CHECK(80);
     list<str> held80_3 = c->sections();  SNK_KEEP(held80_3);
-    py::print_with(" ", " ", held80);  SNK_DROP(held80); SNK_CHECK_GC(80);
-    py::print_with(" ", "\n", held80_2, held80_3);  SNK_DROP(held80_2, held80_3); SNK_CHECK_GC(80);
+    py::print_in_turn(held80, held80_2, held80_3);
+            SNK_DROP(held80, held80_2, held80_3); SNK_CHECK_GC(80);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(81);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -344,7 +343,7 @@ void errors()
 {
     SNK_DEF("errors", 96, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) text, (::snk::configparser::ConfigParser*) c,
-            (::snk::configparser::SectionProxy*) _getitem_1);
+            (::snk::configparser::SectionProxy*) _getitem_1, (str) print_arg0);
 
     {
         auto&& held = [] {
@@ -379,10 +378,8 @@ void errors()
                 py::print(_getitem_2);  SNK_CHECK(102);
             } SNK_EXCEPT(::snk::configparser::Error, e) {
                 // L104: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(104);
-                str print_text1 = e->str_();
-                py::print(print_text1);  SNK_CHECK(104);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of(e));  SNK_DROP(print_arg0); SNK_CHECK(104);
             } SNK_END_TRY
         }
     }

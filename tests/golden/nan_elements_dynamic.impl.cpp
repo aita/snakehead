@@ -114,15 +114,12 @@ void snk_h_top()
             bool held8_4 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {nan_elements_dynamic::x, nan_elements_dynamic::s}));  SNK_CHECK(8);
-            // L8: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
             Any tmp_4 = py::dyn::callmethod(site_keys_1, nan_elements_dynamic::d, {});
                     SNK_KEEP(tmp_4); SNK_CHECK(8);
             bool held8_5 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "", {nan_elements_dynamic::x, tmp_4}));
                     SNK_CHECK(8);
-            py::print_with(" ", " ", held8);
-            py::print_with(" ", " ", held8_2);  SNK_CHECK(8);
-            py::print_with(" ", "\n", held8_3, held8_4, held8_5);  SNK_CHECK(8);
+            py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK(8);
             py::dyn::callmethod(site_discard_1, nan_elements_dynamic::s, {nan_elements_dynamic::x});
                     SNK_CHECK(9);
             // L10: print(len(s), len(s & {1.0}))

@@ -68,10 +68,20 @@ l 324 332
 l 333 336
 f 318 338 34 <lambda>
 341 18 xs = [1, 2]
-355 19 print(
-370 25 print(
-384 31 print(
-393 35 sum(x for x in xs),
-397 31 print(
-f 342 401 1 <module>
-405 18 xs = [1, 2]
+355 20 tried(lambda: sum(stop(x) for x in xs)),
+357 21 tried(lambda: list(stop(x) for x in xs)),
+358 22 tried(lambda: set(stop(x) for x in xs)),
+359 23 tried(lambda: tuple(stop(x) for x in xs)),
+360 19 print(
+368 26 tried(lambda: sorted(stop(x) for x in xs)),
+369 27 tried(lambda: min(stop(x) for x in xs)),
+370 28 tried(lambda: any(stop(x) for x in xs)),
+371 29 tried(lambda: all(stop(x) for x in xs)),
+372 25 print(
+380 32 tried(lambda: max(stop(x) for x in xs)),
+381 33 tried(lambda: [stop(x) for x in xs]),
+382 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+383 35 sum(x for x in xs),
+388 31 print(
+f 342 390 1 <module>
+394 18 xs = [1, 2]

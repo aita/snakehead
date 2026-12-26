@@ -2226,7 +2226,7 @@ and box_reg fc loc ty r d =
   match base_ty ty with
   | _ when enum_of ty <> None -> abc fc "BOX" d r member; word fc (type_index loc ty)   (* (an object of its type and position) *)
   | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
-  | TList (TTuple _) when member = 0 -> abc fc "BOX" d r 0; word fc (type_index loc ty)
+  | TList (TTuple _ | TTupleOf _) when member = 0 -> abc fc "BOX" d r 0; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
   | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
@@ -2523,7 +2523,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TTuple _ | TTupleOf _ when shares_lists x.ty && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
-    | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TList (TTuple _ | TTupleOf _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion ts when union_ok x.ty && List.exists (fun t -> typed_items t || lists_in_tuple t) ts && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod ->
       let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
@@ -2543,8 +2543,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | _ -> 0 in
     let r = expr fc x in
     abc fc "UNBOX" d r c; word fc w; word fc where
-  (* a list of an Enum's members, positions there (Enum_twins): by its type *)
-  | Dyn "boxlist" when (match (arg 0).ty with TList t -> enum_of t <> None | _ -> false) ->
+  (* a list of an Enum's members, positions there (Enum_twins), or of tuples, whose items are typed words: by its type *)
+  | Dyn "boxlist" when (match (arg 0).ty with TList _ as t -> typed_inside t | _ -> false) ->
     let r = expr fc (arg 0) in abc fc "BOX" d r 0; word fc (type_index loc (arg 0).ty)
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
@@ -3640,7 +3640,7 @@ and stmt fc (s : stmt) =
        (* (a global's or a captured variable's: the value sent into a temporary, then stored) *)
        let direct = x.vglobal = None && not x.boxed in
        let into_reg = if direct then reg_of loc fc x else temp loc fc in
-       abc fc "YIELD" r into_reg 1;
+       abc fc "YIELD" r into_reg (if x.vty = TAny then 2 else 1);
        (* a send type that cannot hold None: next() or a for loop resuming it is a TypeError *)
        let holds_none = match base_ty x.vty with
          | TNone | TOptional _ | TAny -> true
@@ -3663,18 +3663,20 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     let sends = match base_ty e.ty with TGen (_, TAny, _) -> 2 | _ -> 1 in
+     word fc (1 lor 0x80 lor (if sends = 2 then 0x100 else 0));   (* what was sent to this generator, None or not, sent on *)
      let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in
      (* into the union this generator yields, each value of a generator of one of its members *)
      let inner = match base_ty e.ty with TIter y | TGen (y, _, _) -> y | _ -> TAny in
+     (* (2: what is sent is an Any, passed on as it is; the inner one converts it where its own is not: RESUME's bit 8) *)
      (if union_ok fc.yields && not (union_ok inner) then begin
         let b = temp loc fc in
         box_reg fc loc inner t b;
-        abc fc "YIELD" b sent 1
+        abc fc "YIELD" b sent sends
       end
-      else abc fc "YIELD" t sent 1);
+      else abc fc "YIELD" t sent sends);
      let yend = here fc in
      jump_to fc "LOOP" 0 top;
      (* closed while it waits here (close(), or dropped): the generator it delegates to is
@@ -4484,7 +4486,7 @@ let compile_dc_init file (c : cls) =
 let rec carries_attrs (c : cls) =
   let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
-  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
 
 (* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
    and its type; or 1, a value struct's classref, its type and its fields' values in order *)
@@ -4651,12 +4653,12 @@ let emit_class (c : cls) =
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
-     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property *)
+     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method *)
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
       let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
-                                    else Some (m.mname, if is_user_property m then 5 else 1)) g.methods
+                                    else Some (m.mname, if is_user_property m then 5 else if is_class_level m then 6 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
                 @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, _) -> (n, 2)) g.moved in
       let own = List.map (fun (n, k) ->

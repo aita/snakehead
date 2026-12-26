@@ -75,33 +75,33 @@ f 264 269 91 delta
 272 96 print(num(2) * delta(3))
 317 97 print(delta(3) * num(2))
 324 98 print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
-336 99 print(Date(1) + Delta(2))
-341 100 print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
-351 101 print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
-354 102 n = 7
-356 103 n2 = n * Delta(2)
-361 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
-374 105 for bad in (0, 1):
-379 106 try:
-381 107 print(Delta(1) + (bad - 1))
-l 380 388
-390 109 print(e)
-l 389 392
-395 110 for d in [Delta(2), Delta(0)]:
-401 111 try:
-403 112 print(Delta(4) // d)
-l 402 409
-411 114 print(e)
-l 410 413
-416 115 try:
-418 116 print(Delta(4) // None)
-l 417 422
-424 118 print(e)
-l 423 426
-427 119 try:
-429 120 print(Delta(4) // 2)
-l 428 433
-435 122 print(e)
-l 434 437
-f 273 438 1 <module>
-442 96 print(num(2) * delta(3))
+335 99 print(Date(1) + Delta(2))
+340 100 print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
+350 101 print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
+353 102 n = 7
+355 103 n2 = n * Delta(2)
+360 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
+369 105 for bad in (0, 1):
+374 106 try:
+376 107 print(Delta(1) + (bad - 1))
+l 375 383
+385 109 print(e)
+l 384 387
+390 110 for d in [Delta(2), Delta(0)]:
+396 111 try:
+398 112 print(Delta(4) // d)
+l 397 404
+406 114 print(e)
+l 405 408
+411 115 try:
+413 116 print(Delta(4) // None)
+l 412 417
+419 118 print(e)
+l 418 421
+422 119 try:
+424 120 print(Delta(4) // 2)
+l 423 428
+430 122 print(e)
+l 429 432
+f 273 433 1 <module>
+437 96 print(num(2) * delta(3))

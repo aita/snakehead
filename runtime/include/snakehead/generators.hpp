@@ -42,6 +42,8 @@ struct Iterator : IteratorBase {
     virtual Object* stop_args() { return nullptr; }
     // The exception a suspended generator is handling, or null (throw_into)
     virtual BaseException* handled() const { return nullptr; }
+    // Whether its yields give what send() passes (a send type other than None)
+    virtual bool takes_sent() const { return false; }
 };
 
 namespace detail {
@@ -158,6 +160,7 @@ struct Generator : Iterator<Y> {
             return detail::return_args(returned);
     }
     BaseException* handled() const override { return exc_; }
+    bool takes_sent() const override { return !std::is_same_v<S, NoneType>; }
 };
 
 // What a coroutine waits on: a host object whose result the coroutine reads once it is

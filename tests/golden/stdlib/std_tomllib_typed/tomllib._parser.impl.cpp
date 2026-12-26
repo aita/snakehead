@@ -1174,7 +1174,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any snk_u_1 = py::box(tmp_4);  SNK_KEEP(snk_u_1);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
             SNK_KEEP(tmp_5); SNK_CHECK(379);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(379);
+    Any tmp_6 = py::dyn::iterator_of(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(379);
     Any genexpr_379_30 = py::dyn::from_iterator(
             _genexpr_379_30(tmp_6, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
 

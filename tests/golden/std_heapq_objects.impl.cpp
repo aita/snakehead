@@ -327,9 +327,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Queue*) queue_1, (Int) i_1, (Int) i_2, (str) tmp_1, (list<Job*>) comp,
             (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (Job*) print_arg2,
-            (str) print_text1, (str) print_text0_3, (list<Job*>) comp_3,
-            (py::shadow::ErasedWide) held, (Int) n, (list<Job*>) tmp_2,
-            (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
+            (Job*) print_arg0_2, (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n,
+            (list<Job*>) tmp_2, (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
             (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
             (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
 
@@ -406,20 +405,15 @@ void snk_h_top()
     fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
     Job* print_arg2 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_2,
             less_2);  SNK_KEEP(print_arg2); SNK_CHECK(49);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(49);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(49);
-    str print_text1 = print_arg1->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(49);
-    py::print(print_text1, py::text_of(print_arg2));
-            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(49);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
+            SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(49);
     // L54: print(jobs[0], len(jobs))
     // L54: print(jobs[0], len(jobs))
     Job* item_3 = nullptr;
     SNK_REQUIRE(std_heapq_objects::jobs.item(0, item_3), 54);
-    Job* print_arg0_2 = item_3;
+    Job* print_arg0_2 = item_3;  SNK_KEEP(print_arg0_2);
     std::int64_t print_arg1_2 = py::len(std_heapq_objects::jobs).value();
-    str print_text0_2 = print_arg0_2->str_();  SNK_CHECK(54);
-    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(54);
+    py::print(py::text_of(print_arg0_2), print_arg1_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(54);
     SNK_TRY {
         // L56: heapq.heappush(jobs, Job(-1, "bad"))
         Job* item_4 = py::init(py::make<Job>(), -1, "bad");
@@ -429,8 +423,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L58: print(e, len(jobs))
         std::int64_t print_arg1_3 = py::len(std_heapq_objects::jobs).value();
-        str print_text0_3 = py::exception_str(e);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(58);
-        py::print(print_text0_3, print_arg1_3);  SNK_DROP(print_text0_3); SNK_CHECK_GC(58);
+        py::print(py::text_of_exception(e), print_arg1_3);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     // L59: xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
     list<Job*> comp_3;  SNK_KEEP(comp_3);

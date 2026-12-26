@@ -66,9 +66,6 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
-    "generator_closed_at_collect",   # ... and a generator just dropped: it is closed at a later collection
-    "compressed_unclosed",   # ... and a compressed file
-    "mmap_views_dropped",     # the VM's collector scans registers conservatively: a view that is done with may look in use
 }
 
 

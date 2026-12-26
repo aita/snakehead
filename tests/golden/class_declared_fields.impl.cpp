@@ -187,8 +187,8 @@ void main()
             (py::stack<Bare>) bare_obj, (py::stack<Bare>) bare_obj_1, (py::stack<Box<str>>) box_obj,
             (py::stack<Counted>) counted_obj, (py::stack<Named>) named_obj, (Add*) a,
             (py::shadow::ErasedWide) held, (Expr*) e, (str) shown_1, (str) shown_2, (Bare*) b,
-            (Bare*) d, (Point*) p, (str) tmp_1, (str) snk_u, (Box<str>*) b2, (Counted*) c,
-            (str) tmp_2, (Named*) n, (Failure*) failure_1, (Int) print_arg1_2, (str) print_text0_2);
+            (Bare*) d, (Int) print_arg1, (Point*) p, (str) tmp_1, (str) snk_u, (Box<str>*) b2,
+            (Counted*) c, (str) tmp_2, (Named*) n, (Failure*) failure_1, (Int) print_arg1_2);
 
     py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
@@ -220,11 +220,10 @@ void main()
     Bare* d = py::init_rooted(bare_obj_1.make(), "d");  SNK_KEEP(d); SNK_GC();
     py::set_field(b, &Expr::loc, &Expr::fields_set_, 0, &Expr::fields_order_, 0) = 7;
     // L124: print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
-    Int print_arg1 = class_declared_fields::where(b);  SNK_CHECK(124);
+    Int print_arg1 = class_declared_fields::where(b);  SNK_KEEP(print_arg1); SNK_CHECK(124);
     bool print_arg2 = py::field_is_set(d, &Expr::fields_set_, 0);  SNK_DROP(d);
     bool print_arg3 = py::field_is_set(b, &Expr::fields_set_, 0);
-    str print_text0 = b->str_();
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(124);
+    py::print(py::text_of(b), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(124);
     Point* p = py::init(py::make<Point>(), 3, 4);  SNK_KEEP(p);
     py::print(p->total());  SNK_CHECK_GC(126);
     SNK_TRY {
@@ -281,8 +280,7 @@ void main()
     } SNK_EXCEPT(Failure, f) {
         // L150: print(f, f.code)
         Int print_arg1_2 = f->code;  SNK_KEEP(print_arg1_2);
-        str print_text0_2 = py::exception_str(f);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(150);
-        py::print(print_text0_2, print_arg1_2);  SNK_DROP(print_text0_2); SNK_CHECK_GC(150);
+        py::print(py::text_of_exception(f), print_arg1_2);  SNK_CHECK_GC(150);
     } SNK_END_TRY
 }
 

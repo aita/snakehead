@@ -227,10 +227,10 @@ inline const py::dyn::Method snk_dyn_A_methods_[] = {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0))) : a[2]);
         if (py::raised()) return Any();
-        return static_cast<A*>(o)->snk_h_own_5_count_A(a[0], a1_, a2_); }},
+        return static_cast<A*>(o)->A::snk_h_own_5_count_A(a[0], a1_, a2_); }},
     {"name", snk_dyn_A_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<A*>(o)->snk_h_own_4_name_A(a[0]); }},
+         return static_cast<A*>(o)->A::snk_h_own_4_name_A(a[0]); }},
     {"note", snk_dyn_A_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<A*>(o)->snk_h_own_4_note_A(a[0]); }},

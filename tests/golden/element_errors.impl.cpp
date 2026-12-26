@@ -203,9 +203,8 @@ void main()
                 // L102: print(n, type(x).__name__, x, repr(x))
                 str print_arg1 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg1);
                 str print_arg3 = py::exception_repr(x);  SNK_KEEP(print_arg3); SNK_CHECK(102);
-                py::print_with(" ", " ", n, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(102);
-                str print_text2 = py::exception_str(x);  SNK_CHECK(102);
-                py::print(print_text2, print_arg3);  SNK_DROP(print_arg3); SNK_CHECK(102);
+                py::print(n, print_arg1, py::text_of_exception(x), print_arg3);
+                        SNK_DROP(print_arg1, print_arg3); SNK_CHECK(102);
             } SNK_END_TRY
         }
     }

@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_int_or_float.cppm dynamic_int_or_float.py
 65 10 class Box:
-115 51 def one(v):
-119 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
-153 53 b = Box(v)
-156 54 print(b, b.v, isinstance(b.v, int))
-161 55 b.w = v
-165 56 print(b, b.w, isinstance(back(v), int))
+116 51 def one(v):
+120 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+154 53 b = Box(v)
+157 54 print(b, b.v, isinstance(b.v, int))
+162 55 b.w = v
+166 56 print(b, b.w, isinstance(back(v), int))
 171 57 local: int | float = v
 174 58 print(local, pair((v, "a")), rest(v, 1, v))
 187 59 for f in [show, show_none, show_str, show_default, back, result]:
@@ -22,33 +22,33 @@ g 249
 250 59 for f in [show, show_none, show_str, show_default, back, result]:
 g 259
 260 59 for f in [show, show_none, show_str, show_default, back, result]:
-270 60 print(f(v), end=" ")
-275 61 print()
-f 116 276 51 one
-278 51 def one(v):
-282 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
-316 53 b = Box(v)
-319 54 print(b, b.v, isinstance(b.v, int))
-324 55 b.w = v
-328 56 print(b, b.w, isinstance(back(v), int))
-334 57 local: int | float = v
-337 58 print(local, pair((v, "a")), rest(v, 1, v))
-350 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 356
-357 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 368
-369 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 380
-381 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 393
-394 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 412
-413 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 422
-423 59 for f in [show, show_none, show_str, show_default, back, result]:
-433 60 print(f(v), end=" ")
-438 61 print()
-f 279 439 51 one
+269 60 print(f(v), end=" ")
+274 61 print()
+f 117 275 51 one
+277 51 def one(v):
+281 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+315 53 b = Box(v)
+318 54 print(b, b.v, isinstance(b.v, int))
+323 55 b.w = v
+327 56 print(b, b.w, isinstance(back(v), int))
+332 57 local: int | float = v
+335 58 print(local, pair((v, "a")), rest(v, 1, v))
+348 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 354
+355 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 366
+367 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 378
+379 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 391
+392 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 410
+411 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 420
+421 59 for f in [show, show_none, show_str, show_default, back, result]:
+430 60 print(f(v), end=" ")
+435 61 print()
+f 278 436 51 one
 file dynamic_int_or_float.impl.cpp dynamic_int_or_float.py
 g 33
 g 45

@@ -504,8 +504,7 @@ void main()
             c->say();  SNK_CHECK(115);
             // L116: print(c, str(c))
             str print_arg1 = c->str_();  SNK_KEEP(print_arg1); SNK_CHECK(116);
-            str print_text0 = c->str_();  SNK_CHECK(116);
-            py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
+            py::print(py::text_of(c), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
         }
     }
     // L117: print(B().go())

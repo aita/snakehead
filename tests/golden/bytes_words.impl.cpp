@@ -265,7 +265,6 @@ void add(bytearray out_, Int n)
             std::int64_t part_struct_at_2 = part_struct_offset;
             py::structs::write_int(part_struct_buffer, part_struct_at_2, 4, true,
                     part_struct_value1);  SNK_DROP(part_struct_buffer);
-            bool part_struct_struct = true;
         }
     }
 }
@@ -467,7 +466,6 @@ void put(bytearray out_, Int i, Int v)
                             SNK_CHECK(58);
                     py::structs::write_int(part_struct_buffer_5, part_struct_at_5 + 3, 1, true,
                             _int_8);  SNK_DROP(part_struct_buffer_5);
-                    bool part_struct_struct_5 = true;
                 } else {
                     // L60: struct.pack_into("<3sdf", out, i, b"abcd", 0.5, v)
                     bytearray part_struct_buffer_6 = out_;  SNK_KEEP(part_struct_buffer_6);
@@ -499,7 +497,6 @@ void put(bytearray out_, Int i, Int v)
                             0.5);  SNK_CHECK(60);
                     py::structs::write_float(part_struct_buffer_6, part_struct_at_6 + 11, 4, true,
                             part_struct_value3);  SNK_DROP(part_struct_buffer_6); SNK_CHECK(60);
-                    bool part_struct_struct_6 = true;
                 }
             } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
                 py::print(write, py::text_of_exception(e));  SNK_CHECK(62);

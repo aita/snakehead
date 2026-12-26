@@ -46,8 +46,9 @@ void shown(str name, fn<std::variant<bytes, Int>()> call)
     } SNK_EXCEPT(OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
         Optional<Int> print_arg2 = py::os_error_errno(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(18);
-        py::print(name, "OSError", os_pread::union_text_(print_arg2), py::text_of_exception(e));
+        py::print_with(" ", " ", name, "OSError", os_pread::union_text_(print_arg2));
                 SNK_DROP(print_arg2); SNK_CHECK_GC(18);
+        py::print(py::text_of_exception(e));  SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 

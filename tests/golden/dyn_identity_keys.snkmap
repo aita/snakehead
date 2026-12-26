@@ -65,25 +65,25 @@ file dyn_identity_keys.cppm dyn_identity_keys.py
 110 42 Loose = namedtuple("Loose", "a b")
 131 46 class Frozen:
 144 51 class Data:
-156 55 class Color(Enum):
-g 211
-212 55 class Color(Enum):
-g 236
-237 55 class Color(Enum):
-g 239
-240 55 class Color(Enum):
-g 254
-255 55 class Color(Enum):
-g 268
-269 55 class Color(Enum):
-g 287
-288 55 class Color(Enum):
-g 290
-291 55 class Color(Enum):
-g 319
-320 55 class Color(Enum):
-g 322
-323 55 class Color(Enum):
+157 55 class Color(Enum):
+g 212
+213 55 class Color(Enum):
+g 237
+238 55 class Color(Enum):
+g 240
+241 55 class Color(Enum):
+g 255
+256 55 class Color(Enum):
+g 269
+270 55 class Color(Enum):
+g 288
+289 55 class Color(Enum):
+g 291
+292 55 class Color(Enum):
+g 320
+321 55 class Color(Enum):
+g 323
+324 55 class Color(Enum):
 file dyn_identity_keys.impl.cpp dyn_identity_keys.py
 28 11 def __init__(self, n):
 30 12 self.n = n
@@ -143,12 +143,12 @@ g 484
 494 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
 495 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
 498 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
-529 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
-549 74 del d[c]
-552 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-573 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-586 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-615 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-648 94 print(churn())
-f 383 650 1 <module>
-654 0 
+520 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+538 74 del d[c]
+541 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
+558 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+571 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+600 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+633 94 print(churn())
+f 383 635 1 <module>
+639 0 

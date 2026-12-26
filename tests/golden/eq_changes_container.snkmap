@@ -73,9 +73,9 @@ f 115 196 43 attempt
 l 235 238
 240 81 r = f"error {e}"
 l 239 242
-245 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 200 260 71 main
-263 11 W = World()
-272 85 main()
-f 264 273 1 <module>
-277 11 W = World()
+244 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 200 257 71 main
+260 11 W = World()
+269 85 main()
+f 261 270 1 <module>
+274 11 W = World()

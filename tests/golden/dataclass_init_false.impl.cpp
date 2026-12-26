@@ -97,7 +97,8 @@ void main()
     SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1,
             (py::stack<Temp>) temp_obj_2, (py::stack<Range>) range_obj,
             (py::stack<Range>) range_obj_1, (py::stack<Range>) range_obj_2,
-            (py::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (Range*) x, (Range*) y);
+            (py::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (Int) print_arg1_2, (Range*) x,
+            (Range*) y);
 
     py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
     py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
@@ -109,15 +110,13 @@ void main()
     Temp* t = py::init(temp_obj.make(), 100.0);  SNK_KEEP(t); SNK_GC();
     // L35: print(t, t.fahrenheit())
     double print_arg1 = t->fahrenheit();
-    str print_text0 = t->str_();
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(35);
+    py::print(py::text_of(t), print_arg1);  SNK_CHECK_GC(35);
     py::print(t->eq_(py::init(temp_obj_1.make(), 100.0)), t->eq_(py::init(temp_obj_2.make(), 0.0)));
             SNK_DROP(t); SNK_GC();
     Range* r = py::init(range_obj.make(), 5);  SNK_KEEP(r); SNK_CHECK_GC(37);
     // L38: print(r, r.size())
-    Int print_arg1_2 = r->size();
-    str print_text0_2 = r->str_();  SNK_CHECK(38);
-    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(38);
+    Int print_arg1_2 = r->size();  SNK_KEEP(print_arg1_2);
+    py::print(py::text_of(r), print_arg1_2);  SNK_CHECK_GC(38);
     SNK_TRY {
         py::init(range_obj_1.make(), -1);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(ValueError, e) {
@@ -128,10 +127,8 @@ void main()
     // L46: print(x, y, x == y, x == r)
     bool print_arg2 = x->eq_(y);  SNK_KEEP(y);
     bool print_arg3 = x->eq_(r);  SNK_DROP(r);
-    str print_text0_3 = x->str_();  SNK_DROP(x); SNK_CHECK(46);
-    py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(46);
-    str print_text1 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
-    py::print(print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(46);
+    py::print(py::text_of(x), py::text_of(y), print_arg2, print_arg3);
+            SNK_DROP(x, y); SNK_CHECK_GC(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

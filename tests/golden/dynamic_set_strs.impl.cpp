@@ -38,9 +38,7 @@ void snk_h_top()
             {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
             SNK_KEEP(held4_2); SNK_CHECK_GC(4);
 
-    py::print_with(" ", " ", held4);  SNK_CHECK_GC(4);
-
-    py::print_with(" ", "\n", held4_2);  SNK_CHECK_GC(4);
+    py::print_in_turn(held4, held4_2);  SNK_CHECK_GC(4);
     dynamic_set_strs::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(str("x")), py::box(str("yy")), py::box(str("")), py::box(str("zé")),
             py::box(Int(4)), py::box(str("a longer one")),
@@ -53,9 +51,7 @@ void snk_h_top()
     Any held6_3 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str(""))})});
             SNK_KEEP(held6_3); SNK_DROP(held4_2, held4); SNK_CHECK_GC(6);
-    py::print_with(" ", " ", held6);  SNK_DROP(held6); SNK_CHECK_GC(6);
-    py::print_with(" ", " ", held6_2);  SNK_DROP(held6_2); SNK_CHECK_GC(6);
-    py::print_with(" ", "\n", held6_3);  SNK_DROP(held6_3); SNK_CHECK_GC(6);
+    py::print_in_turn(held6, held6_2, held6_3);  SNK_DROP(held6_2, held6_3, held6); SNK_CHECK_GC(6);
     dynamic_set_strs::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"b", 1}, {"a", 2}});
     // L8: print(d, d["a"], "b" in d)
     Int item_1{};

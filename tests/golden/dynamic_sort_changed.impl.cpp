@@ -170,13 +170,11 @@ void main()
     Any held38 = xs;  SNK_KEEP(held38);
     Any held38_2 = py::dyn::run(py::dyn::Op(49), "sorted", {xs});
             SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(2)), py::box(Int(1)), py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
     Any held38_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});
             SNK_KEEP(held38_3); SNK_CHECK_GC(38);
-    // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
     Any snk_u = py::box(str("bca"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::ord_>,
@@ -189,10 +187,8 @@ void main()
     Any held38_4 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
             {snk_u, tmp_8, py::box(true)});
             SNK_KEEP(held38_4); SNK_DROP(make, snk_u, tmp_7, tmp_8, xs); SNK_CHECK_GC(38);
-    py::print_with(" ", " ", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
-    py::print_with(" ", " ", held38_2);  SNK_DROP(held38_2); SNK_CHECK_GC(38);
-    py::print_with(" ", " ", held38_3);  SNK_DROP(held38_3); SNK_CHECK_GC(38);
-    py::print_with(" ", "\n", held38_4);  SNK_DROP(held38_4); SNK_CHECK_GC(38);
+    py::print_in_turn(held38, held38_2, held38_3, held38_4);
+            SNK_DROP(held38, held38_2, held38_3, held38_4); SNK_CHECK_GC(38);
 }
 
 // dynamic_sort_changed.py's top, which the initialisation runs.

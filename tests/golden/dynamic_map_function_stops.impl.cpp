@@ -240,10 +240,7 @@ void main()
             SNK_KEEP(held37_3); SNK_CHECK_GC(37);
     Any held37_4 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
             SNK_KEEP(held37_4); SNK_CHECK_GC(37);
-    py::print_with(" ", " ", held37);  SNK_CHECK_GC(37);
-    py::print_with(" ", " ", held37_2);  SNK_CHECK_GC(37);
-    py::print_with(" ", " ", held37_3);  SNK_CHECK_GC(37);
-    py::print_with(" ", "\n", held37_4);  SNK_CHECK_GC(37);
+    py::print_in_turn(held37, held37_2, held37_3, held37_4);  SNK_CHECK_GC(37);
     // L38: m = map(f, [1, 2, 3, 4, 5, 6, 7])
     Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
@@ -274,9 +271,7 @@ void main()
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
     Any held41_3 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
             SNK_KEEP(held41_3); SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41);  SNK_CHECK_GC(41);
-    py::print_with(" ", " ", held41_2);  SNK_CHECK_GC(41);
-    py::print_with(" ", "\n", held41_3);  SNK_CHECK_GC(41);
+    py::print_in_turn(held41, held41_2, held41_3);  SNK_CHECK_GC(41);
     // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
     Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
@@ -330,9 +325,8 @@ void main()
             SNK_DROP(held41_2, held41_3, snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
             SNK_DROP(tmp_14, tmp_16, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, tmp_9, v); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_2);  SNK_DROP(held44_2); SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_3);  SNK_DROP(held44_3); SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2, held44_3);
+            SNK_DROP(held44, held44_2, held44_3); SNK_CHECK_GC(44);
 }
 
 // dynamic_map_function_stops.py's top, which the initialisation runs.
