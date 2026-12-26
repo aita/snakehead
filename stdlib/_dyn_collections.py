@@ -19,6 +19,9 @@ class DictBase:
     def __init__(self):
         self._d = {}
 
+    def _held(self):
+        return self._d
+
     def __len__(self):
         return len(self._d)
 
@@ -45,7 +48,7 @@ class DictBase:
 
     def __eq__(self, other):
         if isinstance(other, DictBase):
-            return self._d == other._d
+            return self._d == other._held()
         if isinstance(other, dict):
             return self._d == other
         return NotImplemented
@@ -86,7 +89,7 @@ class DictBase:
 def _fill(d, other):
     """dict.update()'s part for its positional argument: a mapping, or (key, value) pairs"""
     if isinstance(other, DictBase):
-        d.update(other._d)
+        d.update(other._held())
     else:
         d.update(other)
 
@@ -191,9 +194,9 @@ class OrderedDict(DictBase):
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
-            return self._d == other._d and list(self._d) == list(other._d)
+            return self._d == other._held() and list(self._d) == list(other._held())
         if isinstance(other, DictBase):
-            return self._d == other._d
+            return self._d == other._held()
         if isinstance(other, dict):
             return self._d == other
         return NotImplemented
@@ -400,7 +403,7 @@ class Counter(DictBase):
             newcount = count + other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
+        for elem, count in other._held().items():
             if elem not in self._d and count > 0:
                 result[elem] = count
         return result
@@ -414,7 +417,7 @@ class Counter(DictBase):
             newcount = count - other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
+        for elem, count in other._held().items():
             if elem not in self._d and count < 0:
                 result[elem] = 0 - count
         return result
@@ -429,7 +432,7 @@ class Counter(DictBase):
             newcount = other_count if count < other_count else count
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
+        for elem, count in other._held().items():
             if elem not in self._d and count > 0:
                 result[elem] = count
         return result

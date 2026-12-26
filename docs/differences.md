@@ -452,10 +452,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
   taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
   (`print(sep=)`).
-- Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
-  `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+- Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `zip_longest` and `re` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
   makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
+  `x.__dict__` and `vars(x)` are an object there that reads and sets x's attributes (`stdlib/_dyn_vars.py`): those `__init__` sets come
+  first in it, whatever their order, and what it gives to iterate over is a copy; it removes none, and has none of a class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but

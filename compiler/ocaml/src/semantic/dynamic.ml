@@ -1185,6 +1185,7 @@ let built_ins_module = Hir.built_ins_module
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
+let vars_name = "_dyn_vars_of"   (* vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict *)
 let from_name = "<yield from>"
 let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
@@ -1274,10 +1275,10 @@ let union_aliases (body : A.stmt list) =
         | _ -> s) body
   end
 
-let built_in_values ~known (body : A.stmt list) =
+let built_in_values ~std ~known (body : A.stmt list) =
   let bound = bound_names body in
   List.iter (fun n -> Hashtbl.replace bound n 1) known;
-  let used = ref 0 and binds = ref false and delegates = ref false in
+  let used = ref 0 and binds = ref false and delegates = ref false and vars = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
@@ -1290,6 +1291,12 @@ let built_in_values ~known (body : A.stmt list) =
       when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
       binds := true;
       { e with desc = A.Call (f, a, k @ [ { A.arg = Some bind_keyword; value = A.mk (A.Name bind_name) e.loc; kloc = e.loc } ]) }
+    | A.Attribute (x, "__dict__") when not std ->
+      vars := true;
+      { e with desc = A.Call (A.mk (A.Name vars_name) e.loc, [ x ], []) }
+    | A.Call (({ desc = A.Name "vars"; _ } as f), [ ({ desc; _ } as x) ], []) when not std && not (Hashtbl.mem bound "vars") && (match desc with A.Starred _ -> false | _ -> true) ->
+      vars := true;
+      { e with desc = A.Call ({ f with desc = A.Name vars_name }, [ x ], []) }
     (* `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other *)
     | A.YieldFrom g ->
       delegates := true;
@@ -1301,6 +1308,7 @@ let built_in_values ~known (body : A.stmt list) =
   (body,
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
    @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else [])
+   @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", [ alias "object_dict" (Some vars_name) ], 0)) ] else [])
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
@@ -1308,7 +1316,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums (own_built_ins (union_aliases body)))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases body)))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
