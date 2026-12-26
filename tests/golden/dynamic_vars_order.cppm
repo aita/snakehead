@@ -269,6 +269,7 @@ struct E : Exception {
     static const py::Descriptor descriptor;
     Any code{};
     Any extra{};
+    Any dyn_attrs_{};
 
     // L46: def __init__(self, code):
     SNK_SMALL void init_(Int code);
@@ -547,7 +548,8 @@ inline const py::dyn::Field snk_dyn_E_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_E_init_[] = {{"code", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_E_init_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
+        snk_dyn_E_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",

@@ -916,6 +916,31 @@ Any os_error_attribute(const BaseException* e, int which)
 }
 
 namespace {
+// The bits of an OSError's own attributes that are there: a file name of None that was set is one, as in CPython
+unsigned os_error_there(const BaseException* e)
+{
+    if (e->os_error_ == nullptr)
+        return 0;
+    if (os_error_values(e)->items.size() > 5)
+        return static_cast<unsigned>(os_error_attribute(e, 5).int_value().value());
+    return 3U | (os_error_attribute(e, 2).is_none() ? 0U : 4U) | (os_error_attribute(e, 3).is_none() ? 0U : 8U);
+}
+}  // namespace
+
+void set_own_value(BaseException* e, int which, const Any& v)
+{
+    list<Any> own;
+    if (is_instance(e, &OSError::descriptor)) {
+        for (int i = 0; i < 5; i++)
+            own.append(i == which ? v : os_error_attribute(e, i));
+        own.append(Any::of_int(Int(static_cast<std::int64_t>(os_error_there(e) | (1U << which)))));
+    } else {
+        own.append(v);
+    }
+    store(e->os_error_, stored(e, static_cast<Object*>(own.object())));
+}
+
+namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow
 void os_error_holds(const char* name, const char* type, const Any& v)
 {
@@ -1015,7 +1040,7 @@ bool exception_str_into(std::string& out, const BaseException* e)
 #endif
 {
     // OSError.__str__: its file names are not in its args
-    if (e->os_error_ != nullptr) {
+    if (const unsigned there = is_instance(e, &OSError::descriptor) ? os_error_there(e) : 0; (there & 4) != 0 || (there & 3) == 3) {
         const auto show = [&out](const Any& v) {   // str(v), false where its text raises
             if (!any_is_str(v))
                 return any_repr_into(out, v);
@@ -1030,11 +1055,11 @@ bool exception_str_into(std::string& out, const BaseException* e)
         out += "] ";
         if (!show(text))
             return false;
-        if (!file.is_none()) {
+        if ((there & 4) != 0) {
             out += ": ";
             if (!any_repr_into(out, file))
                 return false;
-            if (!file2.is_none()) {
+            if ((there & 8) != 0) {
                 out += " -> ";
                 if (!any_repr_into(out, file2))
                     return false;
@@ -1075,7 +1100,7 @@ void link_key_text() { key_text = key_str_into; }
 
 str exception_str(const BaseException* e)
 {
-    if (args_size(e) == 1 && any_is_str(arg_at(e, 0)) && !is_instance(e, &KeyError::descriptor))
+    if (e->os_error_ == nullptr && args_size(e) == 1 && any_is_str(arg_at(e, 0)) && !is_instance(e, &KeyError::descriptor))
         return unbox_str(arg_at(e, 0));   // (the object itself)
     std::string out;
     (void)exception_str_into(out, e);
@@ -1106,12 +1131,12 @@ list<str> exception_notes(BaseException* e)
 
 std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
 {
-    const std::size_t n = args_size(e);
+    const std::size_t n = has_set_value(e) ? 1 : args_size(e);
     if (n == 0)
         return std::monostate{};
     const char* held = "tuple";
     if (n == 1) {
-        const Any& a = arg_at(e, 0);
+        const Any a = exception_value(e);
         if (a.is_none())
             return std::monostate{};
         if (a.type() == &int_type)
@@ -1130,6 +1155,8 @@ std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
 
 int system_exit_status(const BaseException* e)
 {
+    if (has_set_value(e))
+        return system_exit_status(exception_with<SystemExit>(exception_value(e)));
     if (args_size(e) == 0)
         return 0;
     if (args_size(e) == 1) {

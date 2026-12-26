@@ -252,12 +252,22 @@ def has_dict(c: Cls) -> bool:
 
 
 def is_plain(c: Cls) -> bool:
+    """A class with none of the built-in ones above it but the exceptions."""
     k: Cls | None = c
     while k is not None:
         if k.builtin:
-            return False
+            return is_exception(k)
         k = k.base
     return True
+
+
+def is_exception(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "BaseException":
+            return True
+        k = k.base
+    return False
 
 
 def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
