@@ -205,6 +205,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
+  of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
+  or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
+- `s |= t`, `s.update(t)` and `d.update(e)` of a set or a dict of dynamic code that threads share add one element at a time,
+  as the elements may be of any type, whose `__eq__` may run: another thread may see a part of them there, where CPython
+  adds numbers and strings all at once; and `s ^ t` reads one after the other. (A list's operations are one step for the others.)
+- An OrderedDict changed while dynamic code iterates over it raises a dict's `RuntimeError` ("dictionary changed size
+  during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
@@ -245,13 +253,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - An operator of an `IntEnum`'s member in dynamic code that raises names the member's value, not its class, and the operator without its `=`:
   `E.A &= 1.5` says `unsupported operand type(s) for &: 'int' and 'float'`, where CPython says `for &=: 'E' and 'float'`. `stdlib/_enum.py` computes with the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `open(p)` in dynamic code takes a `str` where the type of `p` is not known when compiling: a `Path`, `bytes` or a descriptor there is a `TypeError`
+  (`expected str, got Path`), so `open(str(p))`.
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
 - In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
   key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
+  run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
+- A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
+  parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
+  there is not noticed.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
@@ -545,7 +560,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
 - Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` (CPython shows its address: rejected, as is printing a
+  generated `__repr__` in typed code (CPython shows its address: rejected; dynamic code shows one too, another in each run; so is printing a
   `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a

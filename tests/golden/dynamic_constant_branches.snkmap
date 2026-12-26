@@ -1,0 +1,215 @@
+snakehead-sourcemap 1
+file struct_.cppm ../../stdlib/struct.py
+67 52 class error(Exception):
+file struct_.impl.cpp ../../stdlib/struct.py
+61 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
+67 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+73 67 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+79 71 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
+85 75 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
+91 79 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
+97 83 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
+107 103 def _native_long() -> int: ...
+113 107 def _native_pointer() -> int: ...
+124 149 def _exact(length: int, size: int) -> int:
+128 151 if length != size:
+130 152 raise error(f"unpack requires a buffer of {size} bytes")
+133 153 return 0
+142 212 def _item_size(code: str, native: bool) -> int:
+144 214 if code in "xcbB?sp":
+145 215 return 1
+147 216 if code in "hHe":
+148 217 return 2
+150 218 if code in "iIf":
+151 219 return 4
+153 220 if code in "qQd":
+154 221 return 8
+156 222 if code in "lL":
+157 223 return _native_long() if native else 4
+159 224 if native and code in "nNP":
+160 225 return _native_pointer()
+162 226 return 0
+167 229 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+171 231 groups: list[tuple[str, int, int, int]] = []
+172 232 native = True
+173 233 i = 0
+174 234 n = len(format)
+175 235 if n and format[0] in "@=<>!":
+176 236 native = format[0] == "@"
+177 237 i = 1
+179 238 size = 0
+180 239 while i < n:
+181 240 c = format[i]
+182 241 i += 1
+183 242 if c in " \t\n\r\f\v":
+184 243 continue
+186 244 count = 1
+187 245 if c in "0123456789":
+189 246 count = ord(c) - ord("0")
+192 247 while i < n and format[i] in "0123456789":
+194 248 digit = ord(format[i]) - ord("0")
+197 249 if count > (_MAX - digit) // 10:
+201 250 raise error("total struct size too long")
+204 251 count = count * 10 + digit
+205 252 i += 1
+207 253 if i >= n:
+209 254 raise error("repeat count given without format specifier")
+212 255 c = format[i]
+213 256 i += 1
+215 257 item = _item_size(c, native)
+216 258 if item == 0:
+218 259 raise error("bad char in struct format")
+220 260 if native and item > 1:
+221 261 size = (size + item - 1) // item * item
+226 262 if count > (_MAX - size) // item:
+230 263 raise error("total struct size too long")
+232 264 groups.append((c, count, size, item))
+233 265 size += count * item
+235 266 return groups, size
+240 269 def _text(format: str | bytes) -> str:
+245 271 if isinstance(format, bytes):
+246 272 text = format.decode("latin-1")
+248 274 format.encode("ascii")
+249 275 text = format
+252 276 if "\0" in text:
+254 277 raise error("embedded null character")
+256 278 return text
+265 281 def calcsize(format: str | bytes, /) -> int:
+270 283 return _groups(_text(format))[1]
+281 289 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+289 290 little = not format.startswith((">", "!"))
+290 291 out: list[Any] = []
+309 292 for code, count, offset, size in _groups(format)[0]:
+315 293 at = start + offset
+316 294 if code == "s":
+317 295 out.append(_read_bytes(buffer, at, count))
+318 296 elif code == "p":
+319 297 out.append(_read_pascal(buffer, at, count))
+320 298 elif code != "x":
+332 299 for k in range(count):
+345 300 if code == "c":
+346 301 out.append(_read_bytes(buffer, at + k, 1))
+348 302 elif code == "?":
+349 303 out.append(_read_bool(buffer, at + k))
+351 304 elif code in "efd":
+352 305 out.append(_read_float(buffer, at + k * size, size, little))
+356 306 elif code in "bhilqn":
+357 307 out.append(_read_int(buffer, at + k * size, size, little))
+362 309 out.append(_read_uint(buffer, at + k * size, size, little))
+370 300 if code == "c":
+371 301 out.append(_read_bytes(buffer, at + k, 1))
+373 302 elif code == "?":
+374 303 out.append(_read_bool(buffer, at + k))
+376 304 elif code in "efd":
+377 305 out.append(_read_float(buffer, at + k * size, size, little))
+381 306 elif code in "bhilqn":
+382 307 out.append(_read_int(buffer, at + k * size, size, little))
+387 309 out.append(_read_uint(buffer, at + k * size, size, little))
+397 310 return out
+401 425 def _held(buffer: bytes | bytearray) -> bytes:
+405 426 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+415 429 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+419 431 text = _text(format)
+421 432 size = _groups(text)[1]
+424 433 b = _held(buffer)
+426 434 return tuple(_items(text, b, _exact(len(b), size)))
+432 115 _AS_INT = 0  # its __index__()
+435 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+436 117 _AS_BOOL = 2  # bool() of it, and of any value
+437 118 _TYPE_NAME = 3  # the name of any value's type
+442 115 _AS_INT = 0  # its __index__()
+file dynamic_constant_branches.cppm dynamic_constant_branches.py
+28 4 class P:
+41 45 class C:
+98 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+g 129
+130 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+file dynamic_constant_branches.impl.cpp dynamic_constant_branches.py
+27 5 def __init__(self): self.v = 7
+33 6 def get(o, key):
+38 7 if callable(key): return key(o)
+45 8 return getattr(o, key)
+f 34 48 6 get
+51 10 def text(fmt):
+57 11 if isinstance(fmt, bytes): fmt = fmt.decode()
+64 12 return fmt + "!"
+f 52 67 10 text
+70 14 def text2(fmt):
+75 15 try: fmt = fmt.decode()
+l 76 79
+l 80 80
+81 17 return fmt
+f 71 82 14 text2
+85 19 def items(fmt):
+92 20 if isinstance(fmt, dict): return list(fmt.items())
+105 21 return fmt
+f 86 106 19 items
+109 23 def order(fmt):
+113 24 if isinstance(fmt, str): return fmt[0] in "<>"
+122 25 return fmt[0] in b"<>"
+f 110 127 23 order
+130 29 def read(data, fmt):
+137 30 if isinstance(fmt, bytes): fmt = fmt.decode()
+144 31 return struct.unpack(fmt, data)
+f 131 155 29 read
+158 33 def bad(data, fmt):
+165 34 return struct.unpack(fmt, data)
+f 159 181 33 bad
+184 33 def bad(data, fmt):
+189 34 return struct.unpack(fmt, data)
+f 185 194 33 bad
+197 37 def size(fmt):
+202 38 if fmt[0] in "<>": return struct.calcsize(fmt)
+213 39 return struct.calcsize("<" + fmt)
+f 198 217 37 size
+220 41 def pick(o, name):
+226 42 if name is None: return o
+231 43 if name.startswith("_"): return "private"
+238 44 return getattr(o, name)
+f 221 241 41 pick
+244 41 def pick(o, name):
+249 42 if name is None: return o
+253 43 if name.startswith("_"): return "private"
+258 44 return getattr(o, name)
+f 245 261 41 pick
+264 41 def pick(o, name):
+269 42 if name is None: return o
+273 43 if name.startswith("_"): return "private"
+278 44 return getattr(o, name)
+f 265 281 41 pick
+284 49 def conv(v, how):
+289 50 if how == "int": return int(v)
+295 51 if how: return how(v)
+300 52 return v
+f 285 301 49 conv
+304 53 def rd(d, f, how=None):
+312 54 a, = struct.unpack(f, d)
+331 55 return conv(a, how)
+f 305 333 53 rd
+336 53 def rd(d, f, how=None):
+341 54 a, = struct.unpack(f, d)
+348 55 return conv(a, how)
+f 337 351 53 rd
+353 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+f 354 364 9 <lambda>
+367 0 
+379 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+g 386
+387 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+391 13 print(text("a"))
+395 18 print(text2("a"))
+399 22 print(items("a"))
+403 26 print(order("<h"))
+406 27 import struct
+408 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
+413 35 try: bad(b"\1", "<q")
+l 414 416
+418 36 except struct.error as e: print(e)
+l 417 420
+422 40 print(size("<hh"), size("q"), read(b"\1", "b"))
+427 46 x = 1
+429 47 _y = 2
+432 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
+439 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
+f 368 452 1 <module>
+456 0 

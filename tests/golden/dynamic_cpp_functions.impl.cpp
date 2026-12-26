@@ -263,22 +263,18 @@ void values()
 
     py::Cell<Any>* p = py::make<py::Cell<Any>>();
     py::Cell<Any>* inc = py::make<py::Cell<Any>>();
-    // L43: p = power
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(43);
-    p->value = py::stored<Any>(p, tmp_1);  SNK_CHECK(43);
-    // L43: p = power
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(43);
-    inc->value = py::stored<Any>(inc, tmp_2);  SNK_CHECK(43);
-    Any twice = py::dyn::unbound();  SNK_CHECK(43);
-            SNK_ROOTS(p, inc, tmp_1, tmp_2, twice, (Any) tmp_3, (Any) held44, (Any) held44_2,
-                    (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6, (Any) tmp_4,
-                    (Any) held47, (Any) held47_2, (Any) held47_3, (Any) compose_1, (Any) held47_4,
-                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_5, (dict<str, Any>) table,
+    p->value = py::stored<Any>(p, py::dyn::unbound());
+    inc->value = py::stored<Any>(inc, py::dyn::unbound());
+    Any twice = py::dyn::unbound();
+            SNK_ROOTS(p, inc, twice, (Any) tmp_1, (Any) held44, (Any) held44_2, (Any) held44_3,
+                    (Any) held44_4, (Any) held44_5, (Any) held44_6, (Any) tmp_2, (Any) held47,
+                    (Any) held47_2, (Any) held47_3, (Any) compose_1, (Any) held47_4, (Any) snk_u,
+                    (Any) snk_u_1, (Any) tmp_3, (dict<str, Any>) table,
                     (py::shadow::ErasedWide) held, (str) name, (Any) item_1, (Any) held50,
-                    (list<Any>) apply_all_1, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (py::shadow::ErasedWide) held_2, (Any) call);
+                    (list<Any>) apply_all_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) call);
     // L43: p = power
-    Any tmp_3 =
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_cpp_functions::power>,
             fn<Any(Any, Any, Any)>>(dynamic_cpp_functions::power,
             []() -> const py::dyn::FuncInfo* {
@@ -289,8 +285,8 @@ void values()
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(1))) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
-    p->value = py::stored<Any>(p, tmp_3);  SNK_CHECK(43);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    p->value = py::stored<Any>(p, tmp_1);  SNK_CHECK(43);
     // L44: print(p(3), p(3, 3), p(2, exp=5), p(base=4), p(2, scale=10), p(2, 3, scale=2))
     Any held44 = py::dyn::call(p->value, {py::box(Int(3))});  SNK_KEEP(held44); SNK_CHECK_GC(44);
     Any held44_2 = py::dyn::call(p->value, {py::box(Int(3)), py::box(Int(3))});
@@ -306,7 +302,7 @@ void values()
             SNK_KEEP(held44_6); SNK_CHECK_GC(44);
     py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);  SNK_CHECK_GC(44);
     // L45: inc = lambda v, by=1: v + by
-    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_1{}),
+    Any tmp_2 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}, {"by", 0, true}};
             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", ps, 2};
@@ -314,8 +310,8 @@ void values()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
-    inc->value = py::stored<Any>(inc, tmp_4);  SNK_CHECK(45);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+    inc->value = py::stored<Any>(inc, tmp_2);  SNK_CHECK(45);
     twice = dynamic_cpp_functions::compose(inc->value, inc->value);  SNK_KEEP(twice); SNK_CHECK(46);
     // L47: print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
     Any held47 = py::dyn::call(inc->value, {py::box(Int(1))});  SNK_KEEP(held47); SNK_CHECK_GC(47);
@@ -330,14 +326,14 @@ void values()
     // L48: table = {"sq": p, "inc": inc, "neg": lambda v: -v}
     Any snk_u = p->value;  SNK_KEEP(snk_u);
     Any snk_u_1 = inc->value;  SNK_KEEP(snk_u_1);
-    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
+    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", ps, 1};
             return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
-    dict<str, Any> table = dict<str, Any>{{"sq", snk_u}, {"inc", snk_u_1}, {"neg", tmp_5}};
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
+    dict<str, Any> table = dict<str, Any>{{"sq", snk_u}, {"inc", snk_u_1}, {"neg", tmp_3}};
             SNK_KEEP(table);
     {
         auto&& held = py::sorted(table.keys_view().list(), false);  SNK_KEEP(held); SNK_GC();
@@ -361,46 +357,46 @@ void values()
     //              print(call())
     //          except TypeError as e:
     //              print("TE", e)
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_4{p}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_4{p}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
+            return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
+    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_5{p}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
+            return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(52);
+    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_6{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(52);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_5{p}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_7{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(52);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_6{p}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_8{inc}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_7{p}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
-            return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(52);
-    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_8{inc}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"values.<locals>.<lambda>", nullptr, 0};
-            return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_10);
+            SNK_KEEP(tmp_8);
             SNK_DROP(apply_all_1, compose_1, inc, p, held44, held44_2, held44_3, held44_4);
             SNK_DROP(held44_5, held44_6, held47, held47_2, held47_3, held47_4, snk_u, snk_u_1);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, twice); SNK_CHECK_GC(52);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, twice); SNK_CHECK_GC(52);
     {
-        auto&& held_2 = list<Any>{tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};  SNK_KEEP(held_2);
         for (Any call : held_2) {  SNK_KEEP(call); SNK_GC_POLL(52);
             SNK_TRY {
                 // L54: print(call())
-                Any tmp_11 = py::dyn::call(call, {});  SNK_CHECK(54);
-                py::print(tmp_11);  SNK_CHECK(54);
+                Any tmp_9 = py::dyn::call(call, {});  SNK_CHECK(54);
+                py::print(tmp_9);  SNK_CHECK(54);
             } SNK_EXCEPT(TypeError, e) {
                 py::print("TE", py::text_of_exception(e));  SNK_CHECK(56);
             } SNK_END_TRY
@@ -441,8 +437,8 @@ void keys()
 {
     SNK_DEF("keys", 59, void);
 
-    Any words = py::dyn::unbound();  SNK_CHECK(60);
-    Any nums = py::dyn::unbound();  SNK_CHECK(60);
+    Any words = py::dyn::unbound();
+    Any nums = py::dyn::unbound();
             SNK_ROOTS(words, nums, (Any) tmp_1, (Any) held61, (Any) tmp_2, (Any) held61_2,
                     (Any) tmp_3, (Any) held62, (Any) tmp_4, (Any) held62_2, (Any) tmp_5,
                     (Any) tmp_6);
@@ -520,7 +516,7 @@ void generators()
 {
     SNK_DEF("generators", 70, void);
 
-    Any ev = py::dyn::unbound();  SNK_CHECK(71);
+    Any ev = py::dyn::unbound();
     Iterator<Int>* c = py::make<dynamic_cpp_functions::counter>(10);
             SNK_ROOTS(ev, c, (Int) tmp_1, (Int) tmp_2, (Int) count73_16, (Int) counted73_16,
                     (Int) v, (Iterator<Int>*) generator_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_3,

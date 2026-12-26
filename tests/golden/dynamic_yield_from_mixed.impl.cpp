@@ -43,13 +43,13 @@ bool gen::body_1(Any& out)
         }
         py::take_sent<true>(x, sent, "Any");
         // L9: x = yield x + 1
-        tmp_2 = py::dyn::add(x, py::box(Int(1)));
+        tmp_1 = py::dyn::add(x, py::box(Int(1)));
         if (py::raised()) {
             py::tb_here(&fn_, 9);
             tstate_1 = 0;
             return false;
         }
-        out = tmp_2;
+        out = tmp_1;
         tstate_1 = 2;
         return true;
     case 2:;
@@ -75,18 +75,7 @@ bool gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L7: try:
-        //         x = yield 1
-        //         x = yield x + 1
-        //     finally:
-        //         print("fin")
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 7);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        x = tmp_1;
+        x = py::dyn::unbound();
         // L7: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -496,31 +485,38 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_close_1{"close"};
-            SNK_ROOTS((W*) w_1, (Generator<Any, Any, Any>*) run_1, (Any) held29, (Any) held29_2,
-                    (W*) w_2, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1, (W*) w_3,
+    dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((W*) w_1, (Generator<Any, Any, Any>*) run_1, (Any) g_1, (Any) held29,
+                    (Any) g_2, (Any) held29_2, (Any) g_3, (W*) w_2, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (W*) w_3,
                     (dynamic_yield_from_mixed::W_run*) W_run_1);
-    dynamic_yield_from_mixed::g = py::stored_global<Any>(Any());  SNK_GC();
-
     // L28: g = W(gen()).run()
+
     W* w_1 = py::init(py::make<W>(),
             py::dyn::from_generator(py::make<dynamic_yield_from_mixed::gen>()));
             SNK_KEEP(w_1); SNK_CHECK_GC(28);
     Generator<Any, Any, Any>* run_1 = w_1->run();  SNK_KEEP(run_1); SNK_CHECK(28);
     dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::from_generator(run_1));  SNK_GC();
+
+    dynamic_yield_from_mixed::snk_h_set_g = true;
     // L29: print(next(g), g.send(5))
-    Any held29 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_mixed::g});
-            SNK_KEEP(held29); SNK_CHECK_GC(29);
-    Any held29_2 = py::dyn::callmethod(site_send_1, dynamic_yield_from_mixed::g, {py::box(Int(5))});
+    Any g_1 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_1);
+    Any held29 = py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_KEEP(held29); SNK_CHECK_GC(29);
+    Any g_2 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_2);
+    Any held29_2 = py::dyn::callmethod(site_send_1, g_2, {py::box(Int(5))});
             SNK_KEEP(held29_2); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2);  SNK_CHECK_GC(29);
-    py::dyn::callmethod(site_close_1, dynamic_yield_from_mixed::g, {});  SNK_CHECK(30);
+    // L30: g.close()
+    Any g_3 = dynamic_yield_from_mixed::g;  SNK_KEEP(g_3);
+    py::dyn::callmethod(site_close_1, g_3, {});  SNK_CHECK(30);
     py::print("after");  SNK_GC();
     // L32: for x in W([1, 2]):
     //          print(x)
     W* w_2 = py::init(py::make<W>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(w_2); SNK_CHECK_GC(32);
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(w_2)}));
-            SNK_KEEP(tmp_1); SNK_DROP(run_1, held29_2, held29, w_1, w_2); SNK_CHECK_GC(32);
+            SNK_KEEP(tmp_1); SNK_DROP(g_1, g_2, g_3, run_1, held29_2, held29, w_1, w_2);
+            SNK_CHECK_GC(32);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
     while (generator_1->next(x)) {  SNK_GC_POLL(32);
         dynamic_yield_from_mixed::snk_h_set_x = true;
@@ -592,7 +588,6 @@ void gen::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->held_1);

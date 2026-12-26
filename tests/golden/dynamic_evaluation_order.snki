@@ -1,0 +1,28 @@
+snakehead-interface 1
+module dynamic_evaluation_order (dynamic_evaluation_order.py)
+imports _dyn_builtins
+class Square: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def label(sep: Any, end: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end; overridden in dynamic_evaluation_order.Tile
+  def $dflt_label($mask: int, sep: Any, end: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end; overridden in dynamic_evaluation_order.Tile
+class Tile(Square): heap
+  def label(sep: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end
+  def $dflt_label($mask: int, sep: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end
+def show(s: Square) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def grow(xs: Any, x: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, x
+def only(_dyn_a: tuple[Any, ...], start: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, start, end
+def ended(first: Any, _dyn_a: tuple[Any, ...], end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes first, _dyn_a, end
+class Row: heap
+  field cells: Any
+  def __init__(_dyn_cells: tuple[Any, ...], last: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_cells, last
+class Wide(Row): heap
+  def __init__(names: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes names
+def tr(n: int, x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
+def gen(n: int) -> Iterator[int]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes n
+class Bag: heap
+  def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
+def Bag___iter__(self: Bag) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
+def $init() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
+def $start() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
+cpp-interface 56d83b74476ba90359d601ca2caeb599

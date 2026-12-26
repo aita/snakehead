@@ -168,10 +168,10 @@ file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 131 40 class G:
 177 61 class A:
 215 83 class F:
-g 420
-421 83 class F:
-g 423
-424 83 class F:
+g 424
+425 83 class F:
+g 427
+428 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
 g 37
 g 43
@@ -190,49 +190,50 @@ f 109 116 64 __post_init__
 132 70 self.cache = {"v": self.a}
 138 71 return self.cache
 f 120 140 68 get
-149 27 def sets(o):
-165 28 before = o.kind, o.level
-173 29 o.zz = 6
-175 30 o.kind = o.kind + "!"
-178 31 o.level += 2
-183 32 return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
-f 150 195 27 sets
-198 47 def generated(o: G):
-210 48 sets(o)
-214 49 c = copy.copy(o)
-215 50 d = copy.deepcopy(o)
-216 51 r = replace(o, h=3)
-218 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
-227 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
-f 199 250 47 generated
-253 74 def swap(o):
-263 75 o.other = o.b
-266 76 return o.other, hasattr(o, "b"), o.get(), o
-f 254 272 74 swap
-275 88 def refused(o):
-280 89 for name in ("a", "b", "k"):
+g 149
+155 27 def sets(o):
+171 28 before = o.kind, o.level
+179 29 o.zz = 6
+181 30 o.kind = o.kind + "!"
+184 31 o.level += 2
+189 32 return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
+f 156 201 27 sets
+204 47 def generated(o: G):
+216 48 sets(o)
+217 49 c = copy.copy(o)
+218 50 d = copy.deepcopy(o)
+219 51 r = replace(o, h=3)
+221 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
+231 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
+f 205 254 47 generated
+257 74 def swap(o):
+267 75 o.other = o.b
+270 76 return o.other, hasattr(o, "b"), o.get(), o
+f 258 275 74 swap
+278 88 def refused(o):
+284 89 for name in ("a", "b", "k"):
 287 90 try:
 288 91 setattr(o, name, 1)
 l 288 290
 292 93 print(type(e).__name__, e)
 l 291 295
-300 94 print(o, o.k)
-f 276 304 88 refused
-307 5 import copy
-322 0 
-338 12 kind = "k"
-340 13 level = 0
-342 19 kind = "m"
-344 23 kind = "p"
-346 24 level = 0
-349 35 for c in (L, M, P):
+299 94 print(o, o.k)
+f 279 301 88 refused
+304 5 import copy
+320 0 
+336 12 kind = "k"
+338 13 level = 0
+340 19 kind = "m"
+342 23 kind = "p"
+344 24 level = 0
+347 35 for c in (L, M, P):
 363 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-381 43 kind = "g"
-383 44 level = 0
-386 56 generated(G())
-389 57 print(M(5), M(5) == M(5))
-395 79 print(swap(A(3)))
+382 43 kind = "g"
+384 44 level = 0
+387 56 generated(G())
+390 57 print(M(5), M(5) == M(5))
+396 79 print(swap(A(3)))
 399 85 k = 2
 402 97 refused(F())
-f 308 404 1 <module>
-408 5 import copy
+f 305 403 1 <module>
+407 5 import copy

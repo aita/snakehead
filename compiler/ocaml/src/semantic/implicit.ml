@@ -51,10 +51,16 @@ let root f =
   in_root := true;
   Fun.protect ~finally:(fun () -> in_root := was) (fun () -> noting (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed))
 
+(* How many classes of the program name a class of this name as a base, and whether each module's are declared:
+   a method that says nothing of its result waits for those that do (Check.given_by_family) *)
+let based_on : (string, int) Hashtbl.t = Hashtbl.create 16
+let all_declared = ref false
+
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
    modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
 let last_chance = ref false
 let rec run_postponed ?(last = true) ~go_on () =
+  all_declared := true;
   match List.rev !postponed with
   | [] -> ()
   | fs ->
@@ -94,6 +100,9 @@ type inst = {
 
 (* A recursive instance's result, from its returns that did not wait on it: key -> type text *)
 let ret_guess : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* ... and what a part of one that waits gives, in this run: key -> type *)
+let parts : (string, ty) Hashtbl.t = Hashtbl.create 8
 
 (* A local's or a field's partial type, settled by its first use: key -> type text *)
 let partial_res : (string, string) Hashtbl.t = Hashtbl.create 8
@@ -224,6 +233,20 @@ let unsettled () =
       | _ -> acc) placeholders None in
   Option.map snd first
 
+(* ... of each function: what one waits for is seldom another's, and a program has many *)
+let unsettled_each () =
+  let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
+  (* ("param@m.f#1:y", "local@m.f(int)@4:8:xs#elt") *)
+  let owner k = match String.split_on_char '@' k with
+    | _ :: f :: _ -> List.hd (String.split_on_char '(' (List.hd (String.split_on_char '#' f)))
+    | _ -> k in
+  let firsts = Hashtbl.create 16 in
+  Hashtbl.iter (fun n p -> match p with
+      | PPartial (k, _) when not (Hashtbl.mem partial_res k) && String.length n > 2 ->
+        (match Hashtbl.find_opt firsts (owner k) with Some (m, _) when m <= number n -> () | _ -> Hashtbl.replace firsts (owner k) (number n, k))
+      | _ -> ()) placeholders;
+  Hashtbl.fold (fun _ (_, k) acc -> k :: acc) firsts []
+
 let note_called k =
   Hashtbl.replace called k ();
   match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()
@@ -278,9 +301,9 @@ let rec run_unseen () =
 let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
 
 let reset_run () =
-  unseen := []; Hashtbl.reset partial_vars;
+  unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
-  Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
+  Hashtbl.reset instances; Hashtbl.reset parts; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)

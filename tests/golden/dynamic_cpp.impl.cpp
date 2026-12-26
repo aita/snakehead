@@ -56,8 +56,8 @@ Any total(Any xs)
 {
     SNK_DEF("total", 19, Any);
 
-    Any s = py::dyn::unbound();  SNK_CHECK(20);
-    Any x = py::dyn::unbound();  SNK_CHECK(20);
+    Any s = py::dyn::unbound();
+    Any x = py::dyn::unbound();
             SNK_ROOTS(xs, s, x, (Any) _dyn_x_21_4, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1);
     s = py::box(Int(0));  SNK_KEEP(s); SNK_GC();
@@ -83,8 +83,8 @@ Any words(Any text)
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_strip_1{"strip"};
-    Any counts = py::dyn::unbound();  SNK_CHECK(27);
-    Any w = py::dyn::unbound();  SNK_CHECK(27);
+    Any counts = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(text, counts, w, (Any) _dyn_w_28_4, (Any) tmp_1, (Iterator<Any>*) tmp_2,
                     (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_5);
     counts = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(counts); SNK_CHECK_GC(27);
@@ -145,19 +145,19 @@ void main()
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_nope_1{"nope"};
-    Any x = py::dyn::unbound();  SNK_CHECK(38);
-    Any y = py::dyn::unbound();  SNK_CHECK(38);
-    Any s = py::dyn::unbound();  SNK_CHECK(38);
-    Any n = py::dyn::unbound();  SNK_CHECK(38);
-    Any v = py::dyn::unbound();  SNK_CHECK(38);
-    Any xs = py::dyn::unbound();  SNK_CHECK(38);
-    Any zs = py::dyn::unbound();  SNK_CHECK(38);
-    Any ys = py::dyn::unbound();  SNK_CHECK(38);
-    Any i = py::dyn::unbound();  SNK_CHECK(38);
-    Any ch = py::dyn::unbound();  SNK_CHECK(38);
-    Any d = py::dyn::unbound();  SNK_CHECK(38);
-    Any k = py::dyn::unbound();  SNK_CHECK(38);
-    Any vals = py::dyn::unbound();  SNK_CHECK(38);
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any xs = py::dyn::unbound();
+    Any zs = py::dyn::unbound();
+    Any ys = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any ch = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any vals = py::dyn::unbound();
             SNK_ROOTS_GROUPS((x, y, s, n, v, xs, zs, ys, i, ch, d, k, vals, (Any) held40,
                     (Any) held40_2, (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) held40_6,
                     (Any) held40_7, (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held41_4,

@@ -41,6 +41,15 @@ enum class Op : std::uint8_t {
 const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
+// CPython's words for `del o[key]` of an object of this type that has no items to delete: a sequence is asked by an
+// int key, as a place in it, and any other object by its key
+inline const char* no_item_deletion(std::string_view type, bool int_key)
+{
+    for (const std::string_view other : {"NoneType", "int", "float", "bool", "function", "method", "builtin_function_or_method", "generator"})
+        if (type == other)
+            int_key = false;
+    return int_key ? "doesn't support item deletion" : "does not support item deletion";
+}
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
@@ -1505,9 +1514,17 @@ SNAKEHEAD_INLINE Any free(Any a, const char* name)
         return unbound_error(name, true), Any();
     return a;
 }
+SNAKEHEAD_COLD void undefined_error(const char* name);
+SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the module's, read in its top
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return undefined_error(name), Any();
+    return a;
+}
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)
 constexpr std::uint32_t name_hash(std::string_view s)
@@ -1803,6 +1820,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
+bool vars_unordered(std::string_view names, std::string_view name, bool gives);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

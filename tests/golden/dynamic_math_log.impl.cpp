@@ -51,8 +51,8 @@ void main()
     SNK_DEF("main", 14, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    Any h = py::dyn::unbound();  SNK_CHECK(15);
-    Any args = py::dyn::unbound();  SNK_CHECK(15);
+    Any h = py::dyn::unbound();
+    Any args = py::dyn::unbound();
             SNK_ROOTS(h, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (std::tuple<Any, Any, Any>) values_1, (Any) two, (Any) ten,
                     (py::shadow::ErasedWide) held, (Any) _dyn_args_16_4, (Any) tmp_4, (Any) tmp_5,

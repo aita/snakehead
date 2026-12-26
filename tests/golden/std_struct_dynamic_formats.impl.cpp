@@ -159,7 +159,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
 
-    Any g = py::dyn::unbound();  SNK_CHECK(14);
+    Any g = py::dyn::unbound();
             SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_g_15_8, (str) tmp_9, (Any) tmp_10,

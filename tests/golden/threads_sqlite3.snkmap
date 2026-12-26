@@ -334,14 +334,12 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 312 466 class Row:
 342 506 class Cursor:
 403 783 class Connection:
-524 479 def __iter__(self) -> Iterator[Any]:
-562 745 def __iter__(self) -> Iterator[Any]:
-g 890
-891 745 def __iter__(self) -> Iterator[Any]:
-g 927
-928 745 def __iter__(self) -> Iterator[Any]:
-g 932
-933 745 def __iter__(self) -> Iterator[Any]:
+528 479 def __iter__(self) -> Iterator[Any]:
+565 745 def __iter__(self) -> Iterator[Any]:
+g 893
+894 745 def __iter__(self) -> Iterator[Any]:
+g 930
+931 745 def __iter__(self) -> Iterator[Any]:
 g 935
 936 745 def __iter__(self) -> Iterator[Any]:
 g 938
@@ -352,36 +350,38 @@ g 944
 945 745 def __iter__(self) -> Iterator[Any]:
 g 947
 948 745 def __iter__(self) -> Iterator[Any]:
-g 1022
-1023 745 def __iter__(self) -> Iterator[Any]:
-g 1026
-1027 745 def __iter__(self) -> Iterator[Any]:
+g 950
+951 745 def __iter__(self) -> Iterator[Any]:
+g 1025
+1026 745 def __iter__(self) -> Iterator[Any]:
 g 1029
 1030 745 def __iter__(self) -> Iterator[Any]:
 g 1032
 1033 745 def __iter__(self) -> Iterator[Any]:
 g 1035
 1036 745 def __iter__(self) -> Iterator[Any]:
-g 1040
-1041 745 def __iter__(self) -> Iterator[Any]:
-g 1045
-1046 745 def __iter__(self) -> Iterator[Any]:
-g 1050
-1051 745 def __iter__(self) -> Iterator[Any]:
-g 1055
-1056 745 def __iter__(self) -> Iterator[Any]:
-g 1062
-1063 745 def __iter__(self) -> Iterator[Any]:
-g 1066
-1067 745 def __iter__(self) -> Iterator[Any]:
+g 1038
+1039 745 def __iter__(self) -> Iterator[Any]:
+g 1043
+1044 745 def __iter__(self) -> Iterator[Any]:
+g 1048
+1049 745 def __iter__(self) -> Iterator[Any]:
+g 1053
+1054 745 def __iter__(self) -> Iterator[Any]:
+g 1059
+1060 745 def __iter__(self) -> Iterator[Any]:
+g 1063
+1064 745 def __iter__(self) -> Iterator[Any]:
+g 1067
+1068 745 def __iter__(self) -> Iterator[Any]:
 g 1070
 1071 745 def __iter__(self) -> Iterator[Any]:
-g 1073
-1074 745 def __iter__(self) -> Iterator[Any]:
+g 1074
+1075 745 def __iter__(self) -> Iterator[Any]:
 g 1077
 1078 745 def __iter__(self) -> Iterator[Any]:
-g 1080
-1081 745 def __iter__(self) -> Iterator[Any]:
+g 1083
+1084 745 def __iter__(self) -> Iterator[Any]:
 g 1086
 1087 745 def __iter__(self) -> Iterator[Any]:
 g 1089
@@ -392,42 +392,38 @@ g 1095
 1096 745 def __iter__(self) -> Iterator[Any]:
 g 1098
 1099 745 def __iter__(self) -> Iterator[Any]:
-g 1101
-1102 745 def __iter__(self) -> Iterator[Any]:
-g 1169
-1170 745 def __iter__(self) -> Iterator[Any]:
+g 1166
+1167 745 def __iter__(self) -> Iterator[Any]:
+g 1179
+1180 745 def __iter__(self) -> Iterator[Any]:
 g 1182
 1183 745 def __iter__(self) -> Iterator[Any]:
 g 1185
 1186 745 def __iter__(self) -> Iterator[Any]:
-g 1188
-1189 745 def __iter__(self) -> Iterator[Any]:
-g 1192
-1193 745 def __iter__(self) -> Iterator[Any]:
-g 1197
-1198 745 def __iter__(self) -> Iterator[Any]:
-g 1200
-1201 745 def __iter__(self) -> Iterator[Any]:
-g 1208
-1209 745 def __iter__(self) -> Iterator[Any]:
+g 1189
+1190 745 def __iter__(self) -> Iterator[Any]:
+g 1194
+1195 745 def __iter__(self) -> Iterator[Any]:
+g 1198
+1199 745 def __iter__(self) -> Iterator[Any]:
+g 1202
+1203 745 def __iter__(self) -> Iterator[Any]:
+g 1206
+1207 745 def __iter__(self) -> Iterator[Any]:
+g 1209
+1210 745 def __iter__(self) -> Iterator[Any]:
 g 1212
 1213 745 def __iter__(self) -> Iterator[Any]:
-g 1216
-1217 745 def __iter__(self) -> Iterator[Any]:
-g 1219
-1220 745 def __iter__(self) -> Iterator[Any]:
+g 1215
+1216 745 def __iter__(self) -> Iterator[Any]:
+g 1218
+1219 745 def __iter__(self) -> Iterator[Any]:
 g 1222
 1223 745 def __iter__(self) -> Iterator[Any]:
-g 1225
-1226 745 def __iter__(self) -> Iterator[Any]:
-g 1228
-1229 745 def __iter__(self) -> Iterator[Any]:
-g 1232
-1233 745 def __iter__(self) -> Iterator[Any]:
-g 1237
-1238 745 def __iter__(self) -> Iterator[Any]:
-g 1240
-1241 745 def __iter__(self) -> Iterator[Any]:
+g 1227
+1228 745 def __iter__(self) -> Iterator[Any]:
+g 1230
+1231 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 62 370 super().__init__(message)
@@ -565,444 +561,444 @@ l 529 532
 533 979 return False
 544 480 for value in self._data:
 546 481 yield value
-575 480 for value in self._data:
-631 746 while True:
-633 747 row: tuple[Any, ...] | None = self._raw()
-635 748 if row is None:
-636 749 return
-640 750 yield self._given(row)
-673 467 def __init__(self, cursor: Cursor, data: tuple[Any, ...], /) -> None:
-680 468 self._data: Any = data
-681 469 described: tuple[Any, ...] | None = cursor.description
-683 470 self._names: list[str] = [] if described is None else [str(d[0]) for d in described]
-704 472 def keys(self) -> list[str]:
-709 474 return list(self._names)
-716 476 def __len__(self) -> int:
-721 477 return len(self._data)
-726 479 def __iter__(self) -> Iterator[Any]:
-732 483 def __getitem__(self, key: Any, /) -> Any:
-738 484 if isinstance(key, int):
-746 485 if key >= len(self._data) or key < -len(self._data):
-756 486 raise IndexError("tuple index out of range")
-760 487 return self._data[key]
-763 488 if isinstance(key, str):
-764 489 i = 0
-765 490 for name in self._names:
-772 491 if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
-794 492 return self._data[i]
-797 493 i += 1
-802 494 raise IndexError("No item with that key" if self._names else f"No item with key {key!r}")
-814 495 raise IndexError("Index must be int or string")
-818 497 def __eq__(self, other: object, /) -> bool:
-823 498 if not isinstance(other, Row):
-825 499 return NotImplemented
-830 500 return self._names == other._names and self._data == other._data
-845 502 def __hash__(self) -> int:
-851 503 return hash(tuple(self._names)) ^ hash(self._data)
-862 509 def __init__(self, connection: Connection, /) -> None:
-866 510 connection._check_thread()
-867 511 self.connection: Connection = connection
-868 512 self.arraysize: int = 1
-869 513 self.rowcount: int = -1
-870 514 self.lastrowid: int | None = None
-871 515 self.description: tuple[Any, ...] | None = None
-873 516 self.row_factory: Any = None
-874 517 self._statement: _Statement | None = None
-875 518 self._closed: bool = False
-876 519 self._locked: bool = False   # execute() runs, which may call the program's code: an iterator of parameters
-880 521 def _check(self) -> None:
-884 522 if self._closed:
-886 523 raise ProgrammingError("Cannot operate on a closed cursor.")
-889 524 self.connection._check_thread()
-890 525 self.connection._check_open()
-891 526 if self._locked:
-893 527 raise ProgrammingError("Recursive use of cursors not allowed.")
-899 532 def _drop(self) -> None:
-903 533 if self._statement is None:
-906 534 return
-908 535 handle = self.connection._handle
-911 536 _hold(handle)
-912 537 try:
-914 538 statement = self._statement
-917 539 if statement is not None:
-918 540 self._statement = None
-920 541 self.connection._give_back(statement)
-l 913 924
-925 543 _let_go(handle)
-l 925 926
-930 545 def _lock(self) -> None:
-934 546 """the cursor for one execute() at a time"""
-936 547 handle = self.connection._handle
-938 548 _hold(handle)
-939 549 locked = self._locked
-940 550 self._locked = True
-941 551 _let_go(handle)
-944 552 if locked:
-947 553 raise ProgrammingError("Recursive use of cursors not allowed.")
-953 555 def _bind_one(self, statement: _Statement, position: int, value: Any) -> None:
-957 556 trouble = _bind(statement.handle, position, value)
-966 557 if trouble == 0:
-968 558 return
-972 559 if trouble < 0:
-975 560 _check(_error(statement.handle))
-981 561 if trouble == 1:
-985 562 raise ProgrammingError(f"Error binding parameter {position}: type '{type(value).__name__}' is not supported")
-994 563 if trouble == 2:
-997 564 raise OverflowError("Python int too large to convert to SQLite INTEGER")
-1002 565 if trouble == 5:
-1005 566 str(value).encode()   # (raises: a surrogate)
-1011 567 raise OverflowError("string longer than INT_MAX bytes" if trouble == 3 else "BLOB longer than INT_MAX bytes")
-1018 569 def _bind_all(self, statement: _Statement, parameters: Any) -> None:
-1022 570 needed = len(statement.names)
-1046 571 if isinstance(parameters, dict):
-1054 572 i = 0
-1055 573 for name in statement.names:
-1059 574 i += 1
-1063 575 if not name:
-1067 576 raise ProgrammingError(f"Binding {i} has no name, but you supplied a "
-1077 578 if name[1:] not in parameters:
-1084 579 raise ProgrammingError(f"You did not supply a value for binding parameter :{name[1:]}.")
-1094 580 self._bind_one(statement, i, parameters[name[1:]])
-1100 581 return
-1102 582 if isinstance(parameters, str):
-1103 583 parameters = list(parameters)
-1108 584 if not isinstance(parameters, (tuple, list)):
-1113 585 raise ProgrammingError("parameters are of unsupported type")
-1117 586 supplied = len(parameters)
-1123 587 if supplied != needed:
-1128 589 f"statement uses {needed}, and there are {supplied} supplied.")
-1130 588 raise ProgrammingError("Incorrect number of bindings supplied. The current "
-1134 589 f"statement uses {needed}, and there are {supplied} supplied.")
-1136 590 i = 0
-1146 591 for value in parameters:
-1151 592 i += 1
-1153 593 name = statement.names[i - 1]
-1173 594 if name and name[0] != "?":
-1182 595 raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but you "
-1195 597 self._bind_one(statement, i, value)
-1202 599 def _run(self, sql: str, sets: Any, many: bool) -> None:
-1206 600 self._check()
-1207 601 self._lock()
-1208 602 try:
-1209 603 self._run_locked(sql, sets, many)
-l 1209 1210
-1211 605 self._locked = False
-l 1211 1212
-1216 607 def _run_locked(self, sql: str, sets: Any, many: bool) -> None:
-1239 608 connection = self.connection
-1256 609 self.description = None
-1258 610 self._drop()
-1259 611 try:
-1261 612 statement = connection._statement_of(sql)
-1265 613 self._statement = statement
-1270 614 if many and statement.readonly:
-1276 615 raise ProgrammingError("executemany() can only execute DML statements.")
-1282 616 self.rowcount = 0 if statement.is_dml else -1
-1286 619 level = connection._level
-1290 620 if level is not None and statement.is_dml and not connection.in_transaction:
-1298 621 _run_sql(connection._handle, "BEGIN " + level)
-1306 622 row = False
-1331 623 for parameters in sets:
-1337 624 self._bind_all(statement, parameters)
-1341 625 status = _step(statement.handle)
-1354 626 if status < 0:
-1357 627 reply = _error(statement.handle)
-1365 628 if _waits_for_dropped(reply):
-1368 629 _reset(statement.handle)
-1371 630 status = _step(statement.handle)
-1376 631 if status < 0:
-1379 632 reply = _error(statement.handle)
-1386 633 if status < 0:
-1388 634 _check(reply)
-1392 635 row = status > 0
-1394 636 if self.description is None:
-1396 637 columns = _column_count(statement.handle)
-1404 638 if columns > 0:
-1409 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
-1411 640 for i in range(columns)])
-1414 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
-1415 640 for i in range(columns)])
-1416 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
-1467 641 if not row:
-1471 642 if statement.is_dml:
-1475 643 self.rowcount += _figure(connection._handle, _CHANGES)
-1481 644 _reset(statement.handle)
-1487 645 if not many:
-1489 646 self.lastrowid = _figure(connection._handle, _LAST_ROWID)
-1496 647 if not row:
-1498 648 self._drop()
-l 1260 1500
-1501 650 self._drop()
-1502 651 self.rowcount = -1
-1504 652 raise
-l 1501 1505
-1510 654 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-1514 656 self._run(sql, [parameters], False)
-1515 657 return self
-1520 659 def executemany(self, sql: str, seq_of_parameters: Any, /) -> Cursor:
-1524 661 self._run(sql, seq_of_parameters, True)
-1525 662 return self
-1529 664 def executescript(self, sql_script: str, /) -> Cursor:
-1538 665 """Executes multiple SQL statements at once."""
-1542 666 self._check()
-1543 667 if "\0" in sql_script:
-1545 668 raise ValueError("embedded null character")
-1547 669 connection = self.connection
-1550 670 if len(sql_script.encode()) > _limit(connection._handle, SQLITE_LIMIT_SQL_LENGTH, -1):
-1557 671 raise DataError("query string is too large")
-1561 673 if connection.in_transaction:
-1565 674 _run_sql(connection._handle, "COMMIT")
-1569 675 reply = _script(connection._handle, sql_script)
-1575 676 if _waits_for_dropped(reply):
-1579 677 reply = _script(connection._handle, _data(reply).decode())   # (from the statement that failed on)
-1586 678 _check(reply)
-1587 679 return self
-1591 681 def _raw(self) -> tuple[Any, ...] | None:
-1597 682 """the next row, before row_factory; None: there is none"""
-1604 683 self._check()
-1605 684 statement = self._statement
-1606 685 if statement is None:
-1607 686 return None
-1609 687 handle = statement.handle
-1610 688 row: Any = _next(handle)
-1611 689 if row is None:
-1613 690 text = _undecodable(handle)
-1615 691 self.connection._check_open()   # (another thread's close() in the meantime)
-1618 692 if not text:   # (another thread took the last row)
-1620 693 return None
-1623 694 raise OperationalError(text)
-1627 695 status = _status(handle)
-1637 696 if status <= 0:
-1643 697 if status < 0:
-1645 698 reply = _error(handle)
-1646 699 self._drop()
-1647 700 _check(reply)
-1651 701 if statement.is_dml:
-1655 702 self.rowcount = _figure(self.connection._handle, _CHANGES)
-1659 703 self._drop()
-1662 704 return row
-1673 706 def _given(self, row: tuple[Any, ...]) -> Any:
-1677 707 """a row as row_factory makes it, which may be None"""
-1678 708 factory = self.row_factory
-1680 709 return row if factory is None else factory(self, row)
-1692 711 def fetchone(self) -> Any:
-1697 713 row: tuple[Any, ...] | None = self._raw()
-1699 714 return None if row is None else self._given(row)
-1710 716 def fetchmany(self, size: int | None = None) -> list[Any]:
-1714 717 """Fetches several rows from the resultset.
-1717 722 left = self.arraysize if size is None else size
-1721 723 if left < 0:
-1724 724 raise ValueError("Cannot convert negative int")
-1728 725 if left > 0xFFFFFFFF:
-1731 726 raise OverflowError("Python int too large for C uint32_t")
-1734 727 rows: list[Any] = []
-1741 728 while left > 0:
-1745 729 row: tuple[Any, ...] | None = self._raw()
-1746 730 if row is None:
-1747 731 break
-1750 732 rows.append(self._given(row))
-1752 733 left -= 1
-1754 734 return rows
-1759 736 def fetchall(self) -> list[Any]:
-1763 738 rows: list[Any] = []
-1764 739 while True:
-1765 740 row: tuple[Any, ...] | None = self._raw()
-1766 741 if row is None:
-1767 742 return rows
-1770 743 rows.append(self._given(row))
-1778 745 def __iter__(self) -> Iterator[Any]:
-1784 752 def __next__(self) -> Any:
-1788 753 row: tuple[Any, ...] | None = self._raw()
-1789 754 if row is None:
-1791 755 raise StopIteration
-1794 756 return self._given(row)
-1800 758 def close(self) -> None:
-1804 760 if self._locked:
-1806 761 raise ProgrammingError("Recursive use of cursors not allowed.")
-1809 762 self.connection._check_thread()
-1810 763 self.connection._check_open()
-1811 764 self._drop()
-1812 765 self._closed = True
-1817 767 def setinputsizes(self, sizes: Any, /) -> None:
-1821 770 def setoutputsize(self, size: Any, column: Any = None, /) -> None:
-1828 78 def _failure(reply: Any) -> int: ...
-1838 82 def _message(reply: Any) -> str: ...
-1848 86 def _number(reply: Any) -> int: ...
-1858 90 def _made(reply: Any) -> Any: ...
-1868 94 def _open(path: str, timeout: float, uri: bool) -> Any: ...
-1874 98 def _close(connection: Any) -> None: ...
-1882 102 def _exec(connection: Any, sql: str) -> Any: ...
-1892 106 def _script(connection: Any, sql: str) -> Any: ...
-1902 110 def _prepare(connection: Any, sql: str) -> Any: ...
-1912 114 def _step(statement: Any) -> int: ...
-1922 118 def _error(statement: Any) -> Any: ...
-1932 122 def _reset(statement: Any) -> None: ...
-1940 126 def _bind(statement: Any, position: int, value: Any) -> int: ...
-1950 130 def _next(statement: Any) -> Any: ...
-1960 134 def _status(statement: Any) -> int: ...
-1970 138 def _data(reply: Any) -> bytes: ...
-1980 142 def _undecodable(statement: Any) -> str: ...
-1990 146 def _column_count(statement: Any) -> int: ...
-2000 150 def _parameter_count(statement: Any) -> int: ...
-2010 154 def _column_name(statement: Any, i: int) -> str: ...
-2020 158 def _parameter_name(statement: Any, i: int) -> str: ...
-2030 162 def _figure(connection: Any, which: int) -> int: ...
-2040 166 def _limit(connection: Any, category: int, value: int) -> int: ...
-2050 170 def _interrupt(connection: Any) -> None: ...
-2058 174 def _hold(connection: Any) -> None: ...
-2066 178 def _let_go(connection: Any) -> None: ...
-2074 182 def _tidy() -> bool: ...
-2080 186 def _version() -> str: ...
-2086 190 def _complete(sql: str) -> bool: ...
-2092 194 def _get_ident() -> int: ...
-2098 408 def _error_of(code: int, message: str) -> Error:
-2102 409 primary = code & 255
-2107 410 if primary in [SQLITE_INTERNAL, SQLITE_NOTFOUND]:
-2113 411 return InternalError(message)
-2121 412 if primary in [SQLITE_ERROR, SQLITE_PERM, SQLITE_ABORT, SQLITE_BUSY, SQLITE_LOCKED, SQLITE_READONLY,
-2131 415 return OperationalError(message)
-2135 416 if primary == SQLITE_TOOBIG:
-2137 417 return DataError(message)
-2141 418 if primary in [SQLITE_CONSTRAINT, SQLITE_MISMATCH]:
-2147 419 return IntegrityError(message)
-2151 420 if primary in [SQLITE_MISUSE, SQLITE_RANGE]:
-2157 421 return InterfaceError(message)
-2159 422 return DatabaseError(message)
-2163 425 def _check(reply: Any) -> None:
-2167 426 """raises what a call's reply says went wrong"""
-2171 427 failure = _failure(reply)
-2175 428 if failure == 0:
-2177 429 return
-2181 430 if failure == 3:
-2184 431 raise MemoryError()
-2187 432 code = _number(reply)
-2190 433 e: Error = _error_of(code, _message(reply))
-2194 434 e.sqlite_errorcode = code
-2197 435 e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
-2201 436 raise e
-2207 439 def _waits_for_dropped(reply: Any) -> bool:
-2213 441 if _failure(reply) != 1:
-2215 442 return False
-2220 443 if _number(reply) & 255 not in [SQLITE_BUSY, SQLITE_LOCKED] and _message(reply) != "cannot VACUUM - SQL statements in progress":
-2229 444 return False
-2233 445 return _tidy()
-2237 448 def _run_sql(connection: Any, sql: str) -> None:
-2241 449 """a statement of the module's own (BEGIN, COMMIT, ROLLBACK)"""
-2243 450 reply = _exec(connection, sql)
-2246 451 if _waits_for_dropped(reply):
-2248 452 reply = _exec(connection, sql)
-2251 453 _check(reply)
-2255 774 def _level_of(level: str | None) -> str | None:
-2259 775 if level is None:
-2261 776 return None
-2264 777 upper = level.upper()
-2268 778 if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
-2276 779 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
-2282 780 return upper
-2300 982 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
-2309 989 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2316 993 def complete_statement(statement: str) -> bool:
-2318 995 return _complete(statement)
-2322 0 
-2328 325 sqlite_version: str = _version()
-2331 326 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2345 328 _ERROR_NAMES: dict[int, str] = {
+573 480 for value in self._data:
+628 746 while True:
+630 747 row: tuple[Any, ...] | None = self._raw()
+632 748 if row is None:
+633 749 return
+637 750 yield self._given(row)
+670 467 def __init__(self, cursor: Cursor, data: tuple[Any, ...], /) -> None:
+677 468 self._data: Any = data
+678 469 described: tuple[Any, ...] | None = cursor.description
+680 470 self._names: list[str] = [] if described is None else [str(d[0]) for d in described]
+701 472 def keys(self) -> list[str]:
+706 474 return list(self._names)
+713 476 def __len__(self) -> int:
+718 477 return len(self._data)
+723 479 def __iter__(self) -> Iterator[Any]:
+729 483 def __getitem__(self, key: Any, /) -> Any:
+735 484 if isinstance(key, int):
+743 485 if key >= len(self._data) or key < -len(self._data):
+753 486 raise IndexError("tuple index out of range")
+757 487 return self._data[key]
+760 488 if isinstance(key, str):
+761 489 i = 0
+762 490 for name in self._names:
+769 491 if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
+791 492 return self._data[i]
+794 493 i += 1
+799 494 raise IndexError("No item with that key" if self._names else f"No item with key {key!r}")
+811 495 raise IndexError("Index must be int or string")
+815 497 def __eq__(self, other: object, /) -> bool:
+820 498 if not isinstance(other, Row):
+822 499 return NotImplemented
+827 500 return self._names == other._names and self._data == other._data
+842 502 def __hash__(self) -> int:
+848 503 return hash(tuple(self._names)) ^ hash(self._data)
+859 509 def __init__(self, connection: Connection, /) -> None:
+863 510 connection._check_thread()
+864 511 self.connection: Connection = connection
+865 512 self.arraysize: int = 1
+866 513 self.rowcount: int = -1
+867 514 self.lastrowid: int | None = None
+868 515 self.description: tuple[Any, ...] | None = None
+870 516 self.row_factory: Any = None
+871 517 self._statement: _Statement | None = None
+872 518 self._closed: bool = False
+873 519 self._locked: bool = False   # execute() runs, which may call the program's code: an iterator of parameters
+877 521 def _check(self) -> None:
+881 522 if self._closed:
+883 523 raise ProgrammingError("Cannot operate on a closed cursor.")
+886 524 self.connection._check_thread()
+887 525 self.connection._check_open()
+888 526 if self._locked:
+890 527 raise ProgrammingError("Recursive use of cursors not allowed.")
+896 532 def _drop(self) -> None:
+900 533 if self._statement is None:
+903 534 return
+905 535 handle = self.connection._handle
+908 536 _hold(handle)
+909 537 try:
+911 538 statement = self._statement
+914 539 if statement is not None:
+915 540 self._statement = None
+917 541 self.connection._give_back(statement)
+l 910 921
+922 543 _let_go(handle)
+l 922 923
+927 545 def _lock(self) -> None:
+931 546 """the cursor for one execute() at a time"""
+933 547 handle = self.connection._handle
+935 548 _hold(handle)
+936 549 locked = self._locked
+937 550 self._locked = True
+938 551 _let_go(handle)
+941 552 if locked:
+944 553 raise ProgrammingError("Recursive use of cursors not allowed.")
+950 555 def _bind_one(self, statement: _Statement, position: int, value: Any) -> None:
+954 556 trouble = _bind(statement.handle, position, value)
+963 557 if trouble == 0:
+965 558 return
+969 559 if trouble < 0:
+972 560 _check(_error(statement.handle))
+978 561 if trouble == 1:
+982 562 raise ProgrammingError(f"Error binding parameter {position}: type '{type(value).__name__}' is not supported")
+991 563 if trouble == 2:
+994 564 raise OverflowError("Python int too large to convert to SQLite INTEGER")
+999 565 if trouble == 5:
+1002 566 str(value).encode()   # (raises: a surrogate)
+1008 567 raise OverflowError("string longer than INT_MAX bytes" if trouble == 3 else "BLOB longer than INT_MAX bytes")
+1015 569 def _bind_all(self, statement: _Statement, parameters: Any) -> None:
+1019 570 needed = len(statement.names)
+1043 571 if isinstance(parameters, dict):
+1051 572 i = 0
+1052 573 for name in statement.names:
+1056 574 i += 1
+1060 575 if not name:
+1064 576 raise ProgrammingError(f"Binding {i} has no name, but you supplied a "
+1074 578 if name[1:] not in parameters:
+1081 579 raise ProgrammingError(f"You did not supply a value for binding parameter :{name[1:]}.")
+1091 580 self._bind_one(statement, i, parameters[name[1:]])
+1097 581 return
+1099 582 if isinstance(parameters, str):
+1100 583 parameters = list(parameters)
+1105 584 if not isinstance(parameters, (tuple, list)):
+1110 585 raise ProgrammingError("parameters are of unsupported type")
+1114 586 supplied = len(parameters)
+1120 587 if supplied != needed:
+1125 589 f"statement uses {needed}, and there are {supplied} supplied.")
+1127 588 raise ProgrammingError("Incorrect number of bindings supplied. The current "
+1131 589 f"statement uses {needed}, and there are {supplied} supplied.")
+1133 590 i = 0
+1143 591 for value in parameters:
+1148 592 i += 1
+1150 593 name = statement.names[i - 1]
+1170 594 if name and name[0] != "?":
+1179 595 raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but you "
+1192 597 self._bind_one(statement, i, value)
+1199 599 def _run(self, sql: str, sets: Any, many: bool) -> None:
+1203 600 self._check()
+1204 601 self._lock()
+1205 602 try:
+1206 603 self._run_locked(sql, sets, many)
+l 1206 1207
+1208 605 self._locked = False
+l 1208 1209
+1213 607 def _run_locked(self, sql: str, sets: Any, many: bool) -> None:
+1236 608 connection = self.connection
+1253 609 self.description = None
+1255 610 self._drop()
+1256 611 try:
+1258 612 statement = connection._statement_of(sql)
+1262 613 self._statement = statement
+1267 614 if many and statement.readonly:
+1273 615 raise ProgrammingError("executemany() can only execute DML statements.")
+1279 616 self.rowcount = 0 if statement.is_dml else -1
+1283 619 level = connection._level
+1287 620 if level is not None and statement.is_dml and not connection.in_transaction:
+1295 621 _run_sql(connection._handle, "BEGIN " + level)
+1303 622 row = False
+1328 623 for parameters in sets:
+1334 624 self._bind_all(statement, parameters)
+1338 625 status = _step(statement.handle)
+1351 626 if status < 0:
+1354 627 reply = _error(statement.handle)
+1362 628 if _waits_for_dropped(reply):
+1365 629 _reset(statement.handle)
+1368 630 status = _step(statement.handle)
+1373 631 if status < 0:
+1376 632 reply = _error(statement.handle)
+1383 633 if status < 0:
+1385 634 _check(reply)
+1389 635 row = status > 0
+1391 636 if self.description is None:
+1393 637 columns = _column_count(statement.handle)
+1401 638 if columns > 0:
+1406 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
+1408 640 for i in range(columns)])
+1411 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
+1412 640 for i in range(columns)])
+1413 639 self.description = tuple([(_column_name(statement.handle, i), None, None, None, None, None, None)
+1464 641 if not row:
+1468 642 if statement.is_dml:
+1472 643 self.rowcount += _figure(connection._handle, _CHANGES)
+1478 644 _reset(statement.handle)
+1484 645 if not many:
+1486 646 self.lastrowid = _figure(connection._handle, _LAST_ROWID)
+1493 647 if not row:
+1495 648 self._drop()
+l 1257 1497
+1498 650 self._drop()
+1499 651 self.rowcount = -1
+1501 652 raise
+l 1498 1502
+1507 654 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+1511 656 self._run(sql, [parameters], False)
+1512 657 return self
+1517 659 def executemany(self, sql: str, seq_of_parameters: Any, /) -> Cursor:
+1521 661 self._run(sql, seq_of_parameters, True)
+1522 662 return self
+1526 664 def executescript(self, sql_script: str, /) -> Cursor:
+1535 665 """Executes multiple SQL statements at once."""
+1539 666 self._check()
+1540 667 if "\0" in sql_script:
+1542 668 raise ValueError("embedded null character")
+1544 669 connection = self.connection
+1547 670 if len(sql_script.encode()) > _limit(connection._handle, SQLITE_LIMIT_SQL_LENGTH, -1):
+1554 671 raise DataError("query string is too large")
+1558 673 if connection.in_transaction:
+1562 674 _run_sql(connection._handle, "COMMIT")
+1566 675 reply = _script(connection._handle, sql_script)
+1572 676 if _waits_for_dropped(reply):
+1576 677 reply = _script(connection._handle, _data(reply).decode())   # (from the statement that failed on)
+1583 678 _check(reply)
+1584 679 return self
+1588 681 def _raw(self) -> tuple[Any, ...] | None:
+1594 682 """the next row, before row_factory; None: there is none"""
+1601 683 self._check()
+1602 684 statement = self._statement
+1603 685 if statement is None:
+1604 686 return None
+1606 687 handle = statement.handle
+1607 688 row: Any = _next(handle)
+1608 689 if row is None:
+1610 690 text = _undecodable(handle)
+1612 691 self.connection._check_open()   # (another thread's close() in the meantime)
+1615 692 if not text:   # (another thread took the last row)
+1617 693 return None
+1620 694 raise OperationalError(text)
+1624 695 status = _status(handle)
+1634 696 if status <= 0:
+1640 697 if status < 0:
+1642 698 reply = _error(handle)
+1643 699 self._drop()
+1644 700 _check(reply)
+1648 701 if statement.is_dml:
+1652 702 self.rowcount = _figure(self.connection._handle, _CHANGES)
+1656 703 self._drop()
+1659 704 return row
+1670 706 def _given(self, row: tuple[Any, ...]) -> Any:
+1674 707 """a row as row_factory makes it, which may be None"""
+1675 708 factory = self.row_factory
+1677 709 return row if factory is None else factory(self, row)
+1689 711 def fetchone(self) -> Any:
+1694 713 row: tuple[Any, ...] | None = self._raw()
+1696 714 return None if row is None else self._given(row)
+1707 716 def fetchmany(self, size: int | None = None) -> list[Any]:
+1711 717 """Fetches several rows from the resultset.
+1714 722 left = self.arraysize if size is None else size
+1718 723 if left < 0:
+1721 724 raise ValueError("Cannot convert negative int")
+1725 725 if left > 0xFFFFFFFF:
+1728 726 raise OverflowError("Python int too large for C uint32_t")
+1731 727 rows: list[Any] = []
+1738 728 while left > 0:
+1742 729 row: tuple[Any, ...] | None = self._raw()
+1743 730 if row is None:
+1744 731 break
+1747 732 rows.append(self._given(row))
+1749 733 left -= 1
+1751 734 return rows
+1756 736 def fetchall(self) -> list[Any]:
+1760 738 rows: list[Any] = []
+1761 739 while True:
+1762 740 row: tuple[Any, ...] | None = self._raw()
+1763 741 if row is None:
+1764 742 return rows
+1767 743 rows.append(self._given(row))
+1775 745 def __iter__(self) -> Iterator[Any]:
+1781 752 def __next__(self) -> Any:
+1785 753 row: tuple[Any, ...] | None = self._raw()
+1786 754 if row is None:
+1788 755 raise StopIteration
+1791 756 return self._given(row)
+1797 758 def close(self) -> None:
+1801 760 if self._locked:
+1803 761 raise ProgrammingError("Recursive use of cursors not allowed.")
+1806 762 self.connection._check_thread()
+1807 763 self.connection._check_open()
+1808 764 self._drop()
+1809 765 self._closed = True
+1814 767 def setinputsizes(self, sizes: Any, /) -> None:
+1818 770 def setoutputsize(self, size: Any, column: Any = None, /) -> None:
+1825 78 def _failure(reply: Any) -> int: ...
+1835 82 def _message(reply: Any) -> str: ...
+1845 86 def _number(reply: Any) -> int: ...
+1855 90 def _made(reply: Any) -> Any: ...
+1865 94 def _open(path: str, timeout: float, uri: bool) -> Any: ...
+1871 98 def _close(connection: Any) -> None: ...
+1879 102 def _exec(connection: Any, sql: str) -> Any: ...
+1889 106 def _script(connection: Any, sql: str) -> Any: ...
+1899 110 def _prepare(connection: Any, sql: str) -> Any: ...
+1909 114 def _step(statement: Any) -> int: ...
+1919 118 def _error(statement: Any) -> Any: ...
+1929 122 def _reset(statement: Any) -> None: ...
+1937 126 def _bind(statement: Any, position: int, value: Any) -> int: ...
+1947 130 def _next(statement: Any) -> Any: ...
+1957 134 def _status(statement: Any) -> int: ...
+1967 138 def _data(reply: Any) -> bytes: ...
+1977 142 def _undecodable(statement: Any) -> str: ...
+1987 146 def _column_count(statement: Any) -> int: ...
+1997 150 def _parameter_count(statement: Any) -> int: ...
+2007 154 def _column_name(statement: Any, i: int) -> str: ...
+2017 158 def _parameter_name(statement: Any, i: int) -> str: ...
+2027 162 def _figure(connection: Any, which: int) -> int: ...
+2037 166 def _limit(connection: Any, category: int, value: int) -> int: ...
+2047 170 def _interrupt(connection: Any) -> None: ...
+2055 174 def _hold(connection: Any) -> None: ...
+2063 178 def _let_go(connection: Any) -> None: ...
+2071 182 def _tidy() -> bool: ...
+2077 186 def _version() -> str: ...
+2083 190 def _complete(sql: str) -> bool: ...
+2089 194 def _get_ident() -> int: ...
+2095 408 def _error_of(code: int, message: str) -> Error:
+2099 409 primary = code & 255
+2103 410 if primary in [SQLITE_INTERNAL, SQLITE_NOTFOUND]:
+2109 411 return InternalError(message)
+2117 412 if primary in [SQLITE_ERROR, SQLITE_PERM, SQLITE_ABORT, SQLITE_BUSY, SQLITE_LOCKED, SQLITE_READONLY,
+2127 415 return OperationalError(message)
+2131 416 if primary == SQLITE_TOOBIG:
+2133 417 return DataError(message)
+2137 418 if primary in [SQLITE_CONSTRAINT, SQLITE_MISMATCH]:
+2143 419 return IntegrityError(message)
+2147 420 if primary in [SQLITE_MISUSE, SQLITE_RANGE]:
+2153 421 return InterfaceError(message)
+2155 422 return DatabaseError(message)
+2159 425 def _check(reply: Any) -> None:
+2163 426 """raises what a call's reply says went wrong"""
+2167 427 failure = _failure(reply)
+2171 428 if failure == 0:
+2173 429 return
+2177 430 if failure == 3:
+2180 431 raise MemoryError()
+2183 432 code = _number(reply)
+2186 433 e: Error = _error_of(code, _message(reply))
+2190 434 e.sqlite_errorcode = code
+2193 435 e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
+2199 436 raise e
+2205 439 def _waits_for_dropped(reply: Any) -> bool:
+2211 441 if _failure(reply) != 1:
+2213 442 return False
+2218 443 if _number(reply) & 255 not in [SQLITE_BUSY, SQLITE_LOCKED] and _message(reply) != "cannot VACUUM - SQL statements in progress":
+2227 444 return False
+2231 445 return _tidy()
+2235 448 def _run_sql(connection: Any, sql: str) -> None:
+2239 449 """a statement of the module's own (BEGIN, COMMIT, ROLLBACK)"""
+2240 450 reply = _exec(connection, sql)
+2243 451 if _waits_for_dropped(reply):
+2245 452 reply = _exec(connection, sql)
+2248 453 _check(reply)
+2252 774 def _level_of(level: str | None) -> str | None:
+2256 775 if level is None:
+2258 776 return None
+2261 777 upper = level.upper()
+2265 778 if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
+2273 779 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
+2279 780 return upper
+2297 982 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
+2306 989 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
+2313 993 def complete_statement(statement: str) -> bool:
+2315 995 return _complete(statement)
+2319 0 
+2325 325 sqlite_version: str = _version()
+2328 326 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2343 328 _ERROR_NAMES: dict[int, str] = {
 2456 654 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2459 881 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2465 0 
+2461 881 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2469 0 
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
 28 12 def own(seed: int) -> None:
 35 13 con = sqlite3.connect(":memory:")
-38 14 con.execute("create table t (id integer primary key, v int, s text)")
-43 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
-51 16 total = 0
-52 17 for turn in range(5):
-62 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-69 19 if isinstance(row, tuple):
-71 20 v = row[0]
-75 21 if isinstance(v, int):
-77 22 total += v
-85 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
-93 24 con.commit()
-94 25 con.close()
-95 26 with lock:
-98 27 sums.append(total)
-l 97 99
-101 26 with lock:
-f 29 102 12 own
-105 30 def churn(rounds: int) -> None:
-113 31 for n in range(rounds):
-128 32 kept.append([str(n), str(n + 1)])
-132 33 if len(kept) > 50:
-133 34 kept.clear()
+39 14 con.execute("create table t (id integer primary key, v int, s text)")
+50 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
+58 16 total = 0
+59 17 for turn in range(5):
+69 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+76 19 if isinstance(row, tuple):
+78 20 v = row[0]
+82 21 if isinstance(v, int):
+84 22 total += v
+92 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+106 24 con.commit()
+107 25 con.close()
+108 26 with lock:
+111 27 sums.append(total)
+l 110 112
+114 26 with lock:
+f 29 115 12 own
+118 30 def churn(rounds: int) -> None:
+126 31 for n in range(rounds):
 141 32 kept.append([str(n), str(n + 1)])
-143 33 if len(kept) > 50:
-144 34 kept.clear()
-f 106 149 30 churn
-152 41 def add(who: int) -> None:
-158 42 for n in range(100):
-162 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
-173 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
-184 46 if isinstance(row, tuple):
-186 47 v = row[0]
-193 48 if not isinstance(v, int) or v != n + 1:
-200 49 with lock:
-203 50 sums.append(-1)
-l 202 204
-206 49 with lock:
-f 153 213 41 add
-216 57 def texts(who: int) -> None:
-222 58 for n in range(300):
-232 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
-243 60 if isinstance(row, tuple):
-245 61 v = row[0]
-252 62 if not isinstance(v, int) or v != n % 7 + who * 10:
-259 63 with lock:
-262 64 sums.append(-2)
-l 261 263
-265 63 with lock:
-f 217 272 57 texts
-275 71 def refused() -> None:
-279 72 try:
-280 73 strict.execute("select 1")
-l 280 283
-285 75 said.append(str(e).split(".")[0])
-l 284 290
-f 276 291 71 refused
-294 82 def stop() -> None:
-300 83 while not stopped.wait(0.01):
-305 84 endless.interrupt()
-f 295 307 82 stop
-310 4 import sqlite3
-332 7 lock = threading.Lock()
-335 8 sums: list[int] = []
-336 9 kept: list[list[str]] = []
-340 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-345 38 shared.execute("create table c (who int, n int)")
-351 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
-358 67 strict = sqlite3.connect(":memory:")
-363 68 said: list[str] = []
-366 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
-371 79 stopped = threading.Event()
-377 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-404 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
-427 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
-445 90 threads.append(threading.Thread(target=stop))
-452 91 for t in threads:
-461 92 t.start()
-465 93 try:
-466 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
-470 95 print("it ended")
-l 466 471
-473 97 print(e, e.sqlite_errorname)
-l 472 475
-476 98 stopped.set()
-477 99 for t in threads:
-486 100 t.join()
-490 101 print(sorted(sums), said)
-497 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-513 103 if isinstance(row, tuple):
-516 104 print([v for v in row if isinstance(v, int)])
-f 311 531 1 <module>
-535 4 import sqlite3
+145 33 if len(kept) > 50:
+146 34 kept.clear()
+154 32 kept.append([str(n), str(n + 1)])
+156 33 if len(kept) > 50:
+157 34 kept.clear()
+f 119 162 30 churn
+165 41 def add(who: int) -> None:
+172 42 for n in range(100):
+176 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
+189 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
+208 46 if isinstance(row, tuple):
+210 47 v = row[0]
+217 48 if not isinstance(v, int) or v != n + 1:
+224 49 with lock:
+227 50 sums.append(-1)
+l 226 228
+230 49 with lock:
+f 166 237 41 add
+240 57 def texts(who: int) -> None:
+246 58 for n in range(300):
+256 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
+275 60 if isinstance(row, tuple):
+277 61 v = row[0]
+284 62 if not isinstance(v, int) or v != n % 7 + who * 10:
+291 63 with lock:
+294 64 sums.append(-2)
+l 293 295
+297 63 with lock:
+f 241 304 57 texts
+307 71 def refused() -> None:
+311 72 try:
+313 73 strict.execute("select 1")
+l 312 324
+326 75 said.append(str(e).split(".")[0])
+l 325 333
+f 308 334 71 refused
+337 82 def stop() -> None:
+343 83 while not stopped.wait(0.01):
+351 84 endless.interrupt()
+f 338 355 82 stop
+358 4 import sqlite3
+382 7 lock = threading.Lock()
+385 8 sums: list[int] = []
+386 9 kept: list[list[str]] = []
+390 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+398 38 shared.execute("create table c (who int, n int)")
+412 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
+421 67 strict = sqlite3.connect(":memory:")
+428 68 said: list[str] = []
+432 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
+439 79 stopped = threading.Event()
+446 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+473 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+496 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
+514 90 threads.append(threading.Thread(target=stop))
+521 91 for t in threads:
+530 92 t.start()
+534 93 try:
+537 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+549 95 print("it ended")
+l 535 550
+552 97 print(e, e.sqlite_errorname)
+l 551 554
+556 98 stopped.set()
+559 99 for t in threads:
+568 100 t.join()
+573 101 print(sorted(sums), said)
+582 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+605 103 if isinstance(row, tuple):
+608 104 print([v for v in row if isinstance(v, int)])
+f 359 623 1 <module>
+627 4 import sqlite3

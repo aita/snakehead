@@ -7,6 +7,8 @@
 module;
 
 #include <string_view>
+#include <tuple>
+#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

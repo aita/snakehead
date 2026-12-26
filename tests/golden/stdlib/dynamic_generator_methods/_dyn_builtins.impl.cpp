@@ -49,23 +49,14 @@ bool delegate_::body_1(Any& out)
 bool delegate_::snk_h_step(Any& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_4);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L125: """`yield from` an iterator with a send(), a throw() or a close() that is no
-        //         generator of dynamic code, as PEP 380 has it."""
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        given = tmp_1;
-        // L125: """`yield from` an iterator with a send(), a throw() or a close() that is no
-        //         generator of dynamic code, as PEP 380 has it."""
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        thrown = tmp_2;
-        // L125: """`yield from` an iterator with a send(), a throw() or a close() that is no
-        //         generator of dynamic code, as PEP 380 has it."""
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        value = tmp_3;
+        given = py::dyn::unbound();
+        thrown = py::dyn::unbound();
+        value = py::dyn::unbound();
         given = Any();
         thrown = Any();
         while (true) {
@@ -74,47 +65,47 @@ bool delegate_::snk_h_step(Any& out)
                     {
                         // L131: if not hasattr(it, "throw"):
                         //           raise thrown
-                        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_4);
+                        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
+                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_1);
                         if (py::raised())
                             return;
-                        bool tmp_5 = py::dyn::truth(tmp_4);
+                        bool tmp_2 = py::dyn::truth(tmp_1);
                         if (py::raised())
                             return;
-                        if (!tmp_5) {
+                        if (!tmp_2) {
                             // L132: raise thrown
-                            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
+                            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
                             if (py::raised())
                                 return;
-                            BaseException* tmp_7 = py::dyn::to_object<BaseException>(tmp_6, false);
+                            BaseException* tmp_4 = py::dyn::to_object<BaseException>(tmp_3, false);
                             if (py::raised())
                                 return;
-                            py::raise(tmp_7);
+                            py::raise(tmp_4);
                             return;
                         }
                     }
                     {
                         // L133: value = it.throw(thrown)
-                        Any tmp_8 = py::dyn::callmethod(site_throw_1, it, {thrown});
+                        Any tmp_5 = py::dyn::callmethod(site_throw_1, it, {thrown});
                         if (py::raised())
                             return;
-                        value = tmp_8;
+                        value = tmp_5;
                     }
                 } else if (given.is_none()) {
                     {
                         // L135: value = next(it)
-                        Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {it});
+                        Any tmp_6 = py::dyn::run(py::dyn::Op(42), "", {it});
                         if (py::raised())
                             return;
-                        value = tmp_9;
+                        value = tmp_6;
                     }
                 } else {
                     {
                         // L137: value = it.send(given)
-                        Any tmp_10 = py::dyn::callmethod(site_send_1, it, {given});
+                        Any tmp_7 = py::dyn::callmethod(site_send_1, it, {given});
                         if (py::raised())
                             return;
-                        value = tmp_10;
+                        value = tmp_7;
                     }
                 }
             } SNK_EXCEPT(StopIteration, stop) {
@@ -138,10 +129,10 @@ bool delegate_::snk_h_step(Any& out)
                 py::generator_handle(this, py::take_raised(), hprev_1);
                 // L144: if hasattr(it, "close"):
                 //           it.close()
-                tmp_11 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
+                tmp_8 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
                         SNK_LEAVE_PASS();
-                tmp_12 = py::dyn::truth(tmp_11);  SNK_LEAVE_PASS();
-                if (tmp_12) {
+                tmp_9 = py::dyn::truth(tmp_8);  SNK_LEAVE_PASS();
+                if (tmp_9) {
                     py::dyn::callmethod(site_close_1, it, {});  SNK_LEAVE_PASS();
                 }
                 // L146: raise
@@ -200,11 +191,8 @@ void delegate_::trace_fields(py::Tracer& t) const
     py::trace(t, this->value);
     py::trace(t, this->stop);
     py::trace(t, this->e);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
     py::trace(t, this->returning);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

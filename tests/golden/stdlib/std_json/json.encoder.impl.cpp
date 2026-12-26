@@ -119,7 +119,7 @@ Any Writer_::mark(Any o)
 {
     SNK_LIB_FRAME(Any);
 
-    Any markerid = py::dyn::unbound();  SNK_CHECK(203);  SNK_ROOTS_IN(py::ctx(), this, o, markerid);
+    Any markerid = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, o, markerid);
     if (this->markers.is_none()) {
         return Any();
     }
@@ -159,12 +159,12 @@ void Writer_::array(Any lst, Any level)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_append_6{"append"};
     static constinit const py::dyn::Site site_append_7{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(216);
-    Any markerid = py::dyn::unbound();  SNK_CHECK(216);
-    Any separator = py::dyn::unbound();  SNK_CHECK(216);
-    Any newline_indent = py::dyn::unbound();  SNK_CHECK(216);
-    Any i = py::dyn::unbound();  SNK_CHECK(216);
-    Any value = py::dyn::unbound();  SNK_CHECK(216);
+    Any out_ = py::dyn::unbound();
+    Any markerid = py::dyn::unbound();
+    Any separator = py::dyn::unbound();
+    Any newline_indent = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any value = py::dyn::unbound();
     out_ = this->out_;
             SNK_ROOTS(this, lst, level, out_, markerid, separator, newline_indent, i, value,
                     (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Int) count227_24, (Any) counted227_24,
@@ -278,14 +278,14 @@ void Writer_::object(Any dct, Any level)
     static constinit const py::dyn::Site site_append_9{"append"};
     static constinit const py::dyn::Site site_append_10{"append"};
     static constinit const py::dyn::Site site_append_11{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(241);
-    Any markerid = py::dyn::unbound();  SNK_CHECK(241);
-    Any item_separator = py::dyn::unbound();  SNK_CHECK(241);
-    Any newline_indent = py::dyn::unbound();  SNK_CHECK(241);
-    Any first = py::dyn::unbound();  SNK_CHECK(241);
-    Any items = py::dyn::unbound();  SNK_CHECK(241);
-    Any key = py::dyn::unbound();  SNK_CHECK(241);
-    Any value = py::dyn::unbound();  SNK_CHECK(241);
+    Any out_ = py::dyn::unbound();
+    Any markerid = py::dyn::unbound();
+    Any item_separator = py::dyn::unbound();
+    Any newline_indent = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any items = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
     out_ = this->out_;
             SNK_ROOTS(this, dct, level, out_, markerid, item_separator, newline_indent, first,
                     items, key, value, (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_4,
@@ -536,8 +536,8 @@ void Writer_::value(Any o, Any level)
     static constinit const py::dyn::Site site_default_1{"_default"};
     static constinit const py::dyn::Site site_default_2{"_default"};
     static constinit const py::dyn::Site site_default_3{"default"};
-    Any markerid = py::dyn::unbound();  SNK_CHECK(296);
-    Any newobj = py::dyn::unbound();  SNK_CHECK(296);
+    Any markerid = py::dyn::unbound();
+    Any newobj = py::dyn::unbound();
             SNK_ROOTS(this, o, level, markerid, newobj, (Any) tmp_1, (Any) tmp_4, (str) tmp_6,
                     (Any) tmp_7, (Any) tmp_10, (str) tmp_11);
     if (py::any_is_str(o)) {
@@ -755,12 +755,12 @@ bool JSONEncoder_iterencode::body_1(str& out)
         while (generator_1->next(_dyn_chunk_178_8)) {
             chunk = _dyn_chunk_178_8;
             // L179: yield chunk
-            tmp_3 = py::dyn::to_str(chunk);
+            tmp_2 = py::dyn::to_str(chunk);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_3;
+            out = tmp_2;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -787,22 +787,11 @@ bool JSONEncoder_iterencode::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L168: """Encode the given object and yield each string
-        //       representation as available.
-        //
-        //       For example::
-        //
-        //           for chunk in JSONEncoder().iterencode(bigobject):
-        //               mysocket.write(chunk)
-        //
-        //       Snakehead: the whole object is encoded when the first chunk is taken.
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        chunk = tmp_1;
+        chunk = py::dyn::unbound();
         // L178: for chunk in self._chunks(o):
         _chunks_1 = self->_chunks(o);  SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_chunks_1}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_2;
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_chunks_1}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -847,8 +836,8 @@ void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, b
 {
     SNK_LIB_FRAME(void);
 
-    Any item_separator = py::dyn::unbound();  SNK_CHECK(57);
-    Any key_separator = py::dyn::unbound();  SNK_CHECK(57);
+    Any item_separator = py::dyn::unbound();
+    Any key_separator = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, indent, separators, default_, item_separator,
                     key_separator);
 
@@ -921,7 +910,7 @@ Any JSONEncoder::_plain(Any o)
 {
     SNK_LIB_FRAME(Any);
 
-    Any option = py::dyn::unbound();  SNK_CHECK(144);
+    Any option = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, option, (py::shadow::ErasedWide) held,
                     (Any) _dyn_option_145_8, (py::shadow::ErasedWide) held_2,
                     (Any) _dyn_option_148_8, (Any) _indent_text_1, (Any) tmp_6,
@@ -980,7 +969,7 @@ str JSONEncoder::encode(Any o)
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any text = py::dyn::unbound();  SNK_CHECK(155);
+    Any text = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, text, (Any) snk_u, (Any) _chunks_1);
     text = _plain(o);  SNK_KEEP(text); SNK_CHECK(162);
     if (text.is_none()) {
@@ -1009,7 +998,7 @@ Any JSONEncoder::_chunks(Any o)
 
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_out_1{"out"};
-    Any writer = py::dyn::unbound();  SNK_CHECK(182);
+    Any writer = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, writer, (Writer_*) _writer_1);
     // L182: writer = _Writer(self)
     Writer_* _writer_1 = py::init_rooted(py::make<Writer_>(), py::box(this));
@@ -1029,7 +1018,7 @@ Any JSONEncoder::_chunks(Any o)
 void snk_h_top()
 {
     ::snk::json::_encode::snk_h_init();
-    encoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    encoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/json/encoder.py's top): it runs once, at the first
@@ -1097,10 +1086,9 @@ void JSONEncoder_iterencode::trace_fields(py::Tracer& t) const
     py::trace(t, this->_one_shot);
     py::trace(t, this->chunk);
     py::trace(t, this->_dyn_chunk_178_8);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_chunks_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

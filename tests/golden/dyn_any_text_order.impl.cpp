@@ -88,11 +88,11 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
+    dyn_any_text_order::seen = py::stored_global<Any>(py::dyn::unbound());
+    dyn_any_text_order::g = py::stored_global<A*>(nullptr);
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) held29, (A*) held29_2,
                     (Any) held29_3);
-    dyn_any_text_order::seen = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_any_text_order::g = py::stored_global<A*>(nullptr);
     dyn_any_text_order::seen = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));

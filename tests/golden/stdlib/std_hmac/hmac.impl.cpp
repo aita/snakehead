@@ -116,7 +116,7 @@ HMAC* HMAC::copy()
     static constinit const py::dyn::Site site_inner_1{"_inner"};
     static constinit const py::dyn::Site site_outer_1{"_outer"};
     static constinit const py::dyn::Site site_digest_size_1{"digest_size"};
-    Any other = py::dyn::unbound();  SNK_CHECK(107);
+    Any other = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
                     (::snk::hashlib::Hash_*) copy_2);
     // L111: other = HMAC(b"", None, self._inner.name)
@@ -143,8 +143,7 @@ bytes HMAC::digest()
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
-    Any h = py::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(py::ctx(), this, h, (Any) tmp_1, (bytes) digest_1);
+    Any h = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, h, (Any) tmp_1, (bytes) digest_1);
     // L124: h = self._outer.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
     h = py::box(copy_1);  SNK_KEEP(h);
@@ -197,7 +196,7 @@ bool compare_digest(Any a, Any b)
 {
     SNK_LIB_FRAME(bool);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(36);
+    Any x = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, b, x, (str) tmp_1, (str) tmp_2, (bytes) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_x_52_4, (str) tmp_9, (Any) tmp_10,
                     (bytes) tmp_11);
@@ -336,7 +335,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(18);
-    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 
     hmac::snk_h_default_ZuhashZd_data = py::stored_global<bytes>(py::bytes_literal<"">());
 }

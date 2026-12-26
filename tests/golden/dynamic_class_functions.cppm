@@ -47,7 +47,7 @@ struct A : Object {
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L22: def s(x):
-    SNK_SMALL static Any s(Any x);
+    SNK_SMALL static Int s(Int x);
 
     // L26: def p(self):
     SNK_SMALL Int p();
@@ -103,6 +103,8 @@ inline Any _dyn_c_69_0{};
 inline Any _dyn_o_69_0{};
 inline bool snk_h_set_Zudyn_c_69_0{};
 inline bool snk_h_set_Zudyn_o_69_0{};
+inline bool snk_h_set_c{};
+inline bool snk_h_set_o{};
 inline dict<str, Any> table = dict<str, Any>::of_object(nullptr);
 
 // L51: def reads(c, o):
@@ -166,8 +168,9 @@ inline const py::dyn::Method snk_dyn_A_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<A*>(o)->snk_u_ZuZulen_Zu()); }},
     {"s", snk_dyn_A_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->s(a[0]); },
-        true},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<A*>(o)->s(a0_)); }, true},
 };
 inline const py::dyn::Field snk_dyn_A_attrs_[] = {
     {"p", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->p()); },

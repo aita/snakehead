@@ -72,7 +72,7 @@ SNK_SMALL Any N::_make(Any iterable)
 {
     SNK_DEF("_make", 52, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(52);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
@@ -119,9 +119,9 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-    Any c = py::dyn::unbound();  SNK_CHECK(68);
-    Any args = py::dyn::unbound();  SNK_CHECK(68);
-    Any kw = py::dyn::unbound();  SNK_CHECK(68);
+    Any c = py::dyn::unbound();
+    Any args = py::dyn::unbound();
+    Any kw = py::dyn::unbound();
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
@@ -198,9 +198,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(Any());
-            SNK_GC();
+    dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_call_errors::snk_u_Zudyncls_NZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_call_errors::snk_u_Zudyncls_DZd_z = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 

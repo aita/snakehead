@@ -226,10 +226,20 @@ inline Int WARN{};
 inline Int INFO{};
 inline Int DEBUG{};
 inline Int NOTSET{};
+inline bool snk_h_set_Zunames{};
+inline bool snk_h_set_Zulevels{};
+inline bool snk_h_set_Zufields{};
+inline bool snk_h_set_ZudefaultFormatter{};
 inline Any snk_h_default_HandlerZd_ZuZuinit_ZuZd_level{};
+inline bool snk_h_set_Zddefault_HandlerZd_ZuZuinit_ZuZd_level{};
+inline bool snk_h_set_Zudisable{};
 inline Any snk_h_default_LoggerZd_ZuZuinit_ZuZd_level{};
+inline bool snk_h_set_Zddefault_LoggerZd_ZuZuinit_ZuZd_level{};
+inline bool snk_h_set_root{};
 inline dict<str, Any> _loggers = dict<str, Any>::of_object(nullptr);
+inline bool snk_h_set_Zuloggers{};
 inline Int snk_h_default_disableZd_level{};
+inline bool snk_h_set_Zddefault_disableZd_level{};
 
 // L46: def getLevelName(level: Any) -> Any:
 // Return the textual representation of logging level 'level' (or the level of a name).
@@ -443,11 +453,7 @@ inline const py::dyn::Param snk_dyn_Handler_params5_[] = {{"record", 0, false}};
 inline const py::dyn::Param snk_dyn_Handler_params6_[] =
         {{"record", 0, false}, {"error", 0, false}};
 inline const py::dyn::Method snk_dyn_Handler_methods_[] = {
-    {"__init__", snk_dyn_Handler_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
-        if (py::raised()) return Any(); static_cast<Handler*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_Handler_params0_, 1, nullptr},
     {"setLevel", snk_dyn_Handler_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Handler*>(o)->setLevel(a[0]); return Any(); }},
@@ -469,13 +475,8 @@ inline const py::dyn::Param snk_dyn_Handler_init_[] = {{"level", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_Handler_fields_, 2,
         snk_dyn_Handler_methods_, 7, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Handler*>(o)->dyn_attrs_; },
-        snk_dyn_Handler_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Handler>(), a0_))); },
-        "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<Handler>};
+        snk_dyn_Handler_init_, 1, nullptr, "Handler.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Handler>};
 inline const bool snk_dyn_Handler_registered_ = py::dyn::register_class(&snk_dyn_Handler_);
 
 // the names of class StreamHandler for dynamic code (snakehead::dyn::ClassTable)
@@ -520,12 +521,7 @@ inline const py::dyn::Method snk_dyn_NullHandler_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_NullHandler_init_[] = {{"level", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_NullHandler_{&NullHandler::descriptor, nullptr, 0,
-        snk_dyn_NullHandler_methods_, 2, nullptr, 0, nullptr, snk_dyn_NullHandler_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<NullHandler>(), a0_))); },
+        snk_dyn_NullHandler_methods_, 2, nullptr, 0, nullptr, snk_dyn_NullHandler_init_, 1, nullptr,
         "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<NullHandler>};
 inline const bool snk_dyn_NullHandler_registered_ = py::dyn::register_class(&snk_dyn_NullHandler_);
 
@@ -571,12 +567,7 @@ inline const py::dyn::Param snk_dyn_Logger_params17_[] =
 inline const py::dyn::Param snk_dyn_Logger_params18_[] =
         {{"level", 0, false}, {"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
 inline const py::dyn::Method snk_dyn_Logger_methods_[] = {
-    {"__init__", snk_dyn_Logger_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1]);
-        if (py::raised()) return Any(); static_cast<Logger*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__init__", snk_dyn_Logger_params0_, 2, nullptr},
     {"setLevel", snk_dyn_Logger_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Logger*>(o)->setLevel(a[0]); return Any(); }},
@@ -657,13 +648,8 @@ inline const py::dyn::Param snk_dyn_Logger_init_[] = {{"name", 0, false}, {"leve
 inline const py::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Logger_fields_, 6,
         snk_dyn_Logger_methods_, 19, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Logger*>(o)->dyn_attrs_; },
-        snk_dyn_Logger_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Logger>(), a0_, a1_))); },
-        "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
+        snk_dyn_Logger_init_, 2, nullptr, "Logger.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Logger>};
 inline const bool snk_dyn_Logger_registered_ = py::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::logging

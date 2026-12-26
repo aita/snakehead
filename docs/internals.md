@@ -42,7 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
-| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `unreached.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, what typed code does with a list it is given, a typed module's Enums there |
+| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `unreached.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, those with a copy for each constant they are passed, what typed code does with a list it is given, a typed module's Enums there |
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
 | `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
@@ -264,6 +264,8 @@ python tests/opts_test.py [--update]                # tests/opts: each rewrite o
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against
+                                                    # CPython: on the VM, and N of them compiled; what differs or is refused is listed, and the lists only shrink
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython

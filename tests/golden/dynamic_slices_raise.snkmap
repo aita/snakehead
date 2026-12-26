@@ -2,15 +2,15 @@ snakehead-sourcemap 1
 file dynamic_slices_raise.cppm dynamic_slices_raise.py
 27 11 class Bad:
 39 16 class Bad2:
-66 6 def g():
-g 125
-126 6 def g():
-g 143
-144 6 def g():
-g 146
-147 6 def g():
-g 149
-150 6 def g():
+68 6 def g():
+g 127
+128 6 def g():
+g 145
+146 6 def g():
+g 148
+149 6 def g():
+g 151
+152 6 def g():
 file dynamic_slices_raise.impl.cpp dynamic_slices_raise.py
 26 12 def __iter__(self):
 31 13 raise KeyError("it")
@@ -48,18 +48,18 @@ f 151 156 45 s3
 163 50 a += v
 f 160 164 49 s4
 167 0 
-180 53 for f in (s1, s2, s3, s4):
-g 186
-187 53 for f in (s1, s2, s3, s4):
-g 194
-195 53 for f in (s1, s2, s3, s4):
-g 202
-203 53 for f in (s1, s2, s3, s4):
-g 210
-211 53 for f in (s1, s2, s3, s4):
-225 54 for v in (g, Bad, Bad2):
-g 234
-235 54 for v in (g, Bad, Bad2):
-246 55 tries(f, [1, 2, 3, 4], v())
-f 168 256 1 <module>
-260 0 
+181 53 for f in (s1, s2, s3, s4):
+g 187
+188 53 for f in (s1, s2, s3, s4):
+g 195
+196 53 for f in (s1, s2, s3, s4):
+g 203
+204 53 for f in (s1, s2, s3, s4):
+g 211
+212 53 for f in (s1, s2, s3, s4):
+228 54 for v in (g, Bad, Bad2):
+g 237
+238 54 for v in (g, Bad, Bad2):
+250 55 tries(f, [1, 2, 3, 4], v())
+f 168 261 1 <module>
+265 0 

@@ -121,7 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::graphlib::snk_h_init();
+    ::snk::graphlib::snk_h_init();  SNK_GC();
 }
 
 // The module's initialisation (std_graphlib.py's top): it runs once, at the first import of the

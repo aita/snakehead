@@ -115,11 +115,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let n = Semantic.Names.cpp f.fname in
         (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp): [written] is where *)
         let has, written = match bit_field c f.fname with
-          | Some (g, bit) when not (is_defaultable g f.fname) ->
+          | Some (g, bit) ->
             let order = match Semantic.Unset.order_index g f.fname with
               | Some i -> Printf.sprintf ", &%s::fields_order_, %d" cn i
               | None -> "" in
-            (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
+            (* (one that has a class default is there where it is not set: its write is recorded, for vars()) *)
+            ((if is_defaultable g f.fname then None else Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit)),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
         field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
@@ -250,7 +251,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
                 && not (purpose = Registered && (List.length cparams > max_params || Semantic.Stdmods.missing_abstract c <> None)) in
     let make =
-      if not makes then "nullptr"
+      if not makes || is_typeddict c then "nullptr"
       else
         let held, xs = Dyn_conv.held_args (List.filter_map Fun.id cargs) in
         let made =
@@ -305,5 +306,6 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  if not (dynamic c || reached c) then []
+  (* no object is of a Protocol (each is of its own class), and a generic class is a template: it has no descriptor of its own *)
+  if is_protocol c || c.tparams <> [] || not (dynamic c || reached c) then []
   else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])

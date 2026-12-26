@@ -9,7 +9,6 @@
 //         file's methods.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::io_dynamic_stored {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::io_dynamic_stored
 
@@ -41,15 +40,17 @@ struct Out : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
-inline Any p{};
-inline Any o{};
+inline str d{};
+inline str p{};
+inline bool snk_h_set_p{};
+inline Out* o{};
+inline bool snk_h_set_o{};
 
 // L15: def write(p, text):
-Any write(Any p, Any text);
+Int write(str p, str text);
 
 // L19: def put(o, n):
-SNK_SMALL void put(Any o, Any n);
+SNK_SMALL void put(Out* o, str n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

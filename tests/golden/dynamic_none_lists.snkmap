@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file dynamic_none_lists.cppm dynamic_none_lists.py
+57 4 class D:
+71 6 class Piles:
+94 25 class Late:
+110 32 class Cells:
+g 167
+168 32 class Cells:
+g 204
+205 32 class Cells:
+g 207
+208 32 class Cells:
+g 212
+213 32 class Cells:
+g 216
+217 32 class Cells:
+g 243
+244 32 class Cells:
+g 246
+247 32 class Cells:
+g 277
+278 32 class Cells:
+g 281
+282 32 class Cells:
+file dynamic_none_lists.impl.cpp dynamic_none_lists.py
+34 5 def __init__(self, n): self.n = n; self.next = None
+41 7 def __init__(self): self.piles = None; self.count = 0
+48 8 def push(self, d, i):
+53 9 top = self.piles[i]
+57 10 if top is not None and d.n >= top.n: raise Exception("big")
+61 11 d.next = top
+63 12 self.piles[i] = d
+f 49 67 8 push
+70 13 def pop(self, i):
+75 14 top = self.piles[i]
+79 15 if top is None: raise Exception("empty")
+83 16 self.piles[i] = top.next
+89 17 top.next = None
+90 18 return top
+f 71 91 13 pop
+94 19 def go(self):
+98 20 self.piles = [None, None, None]
+100 21 for i in range(5, 0, -1): self.push(D(i), 0)
+107 22 self.push(self.pop(0), 1)
+110 23 return self.piles[1].n, self.piles[2] is None
+f 95 121 19 go
+124 26 def __init__(self): self.v = None
+130 27 def go(self):
+134 28 self.v = []
+137 29 self.v.append(3)
+140 30 return len(self.v)
+f 131 142 27 go
+145 33 def __init__(self, n):
+149 34 self.cells = [None for _ in range(n)]
+178 35 self.rows = None
+f 146 180 33 __init__
+183 36 def fill(self):
+188 37 for i in range(len(self.cells)): self.cells[i] = i * 2
+216 38 self.rows = {}
+219 39 self.rows["a"] = [1]
+224 40 return len(self.cells), self.cells[1] + self.cells[2]
+f 184 247 36 fill
+250 41 def table(n):
+254 42 t = [None for _ in range(n)]
+287 43 for i in range(n): t[i] = str(i)
+312 44 return t
+f 251 313 41 table
+316 45 def early(n):
+323 46 xs = [None] * n
+326 47 try: print(xs[0] + 1)
+l 327 333
+335 48 except TypeError as e: print(e)
+l 334 337
+338 49 xs[0] = 1
+340 50 print(xs[0] + 1, xs)
+f 317 344 45 early
+347 51 def leaf(n): return [None] * n
+f 348 354 51 leaf
+357 24 print(Piles().go())
+370 31 print(Late().go())
+373 52 c = Cells(4)
+376 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+386 54 g = Cells(2)
+388 55 print(g.cells, g.rows)
+390 56 try: g.rows["x"]
+l 391 396
+398 57 except TypeError as e: print(e)
+l 397 400
+401 58 early(2)
+f 358 402 1 <module>
+406 24 print(Piles().go())

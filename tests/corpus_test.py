@@ -226,6 +226,7 @@ PROGRAMS += [
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # hasattr() of a module of the program's, answered when compiling
     ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
+    ("hastypes", "tests/modules/hastypes/hastypes.py", "tests/modules/hastypes/hastypes.py", []),
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
@@ -396,10 +397,17 @@ PROGRAMS += [
     ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
     ("dynowncalls", "tests/modules/dynowncalls/dynowncalls.py", "tests/modules/dynowncalls/dynowncalls.py", []),
     ("dyncomputed", "tests/modules/dyncomputed/dyncomputed.py", "tests/modules/dyncomputed/dyncomputed.py", []),
+    # abstract methods and ones that only raise: a call gives what the others of the family give
+    ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
+    ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
     ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
+    # constants that calls pass to functions without hints, for struct's formats and getattr()'s names
+    ("dynconstargs", "tests/modules/dynconstargs/constargs.py", "tests/modules/dynconstargs/constargs.py", []),
+    ("dynconstvalue", "tests/modules/dynconstargs/constvalue.py", "tests/modules/dynconstargs/constvalue.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),

@@ -44,11 +44,8 @@ struct delegate_ final : Generator<Any, Any, Any> {
     Any value;
     StopIteration* stop = nullptr;
     BaseException* e = nullptr;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_11;
-    bool tmp_12;
+    Any tmp_8;
+    bool tmp_9;
     bool returning = false;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

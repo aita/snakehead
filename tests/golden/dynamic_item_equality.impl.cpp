@@ -115,9 +115,9 @@ void main()
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_values_1{"values"};
-    Any v = py::dyn::unbound();  SNK_CHECK(45);
-    Any k = py::dyn::unbound();  SNK_CHECK(45);
-    Any s = py::dyn::unbound();  SNK_CHECK(45);
+    Any v = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any s = py::dyn::unbound();
             SNK_ROOTS(v, k, s, (py::shadow::ErasedWide) held, (Any) _dyn_v_45_4, (Any) tmp_1,
                     (Any) tmp_2, (Int) held48_3, (Any) tmp_3, (Int) held48_4, (Any) tmp_4,
                     (Any) held48_5, (Any) tmp_5, (Any) held48_6, (Any) held51, (Any) tmp_6,

@@ -342,9 +342,9 @@ let parse_opts args =
     | "--no-modules" :: rest -> o.modules <- Some false; go rest
     | x :: rest when Syntax.Diag.warning_option x -> go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
-    | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
+    | "--emit-annotated" :: rest -> o.emit_annotated <- true; Semantic.Const_params.off := true; go rest
     | "--record" :: f :: rest -> Semantic.Infer.record_file := Some f; go rest
-    | "--write-record" :: f :: rest -> o.write_record <- Some f; go rest
+    | "--write-record" :: f :: rest -> o.write_record <- Some f; Semantic.Const_params.off := true; go rest
     | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
     | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
   in
@@ -391,6 +391,7 @@ let () =
   end;
   if cmd = "annotate" then begin
     Semantic.Typed_loops.enabled := false;
+    Semantic.Const_params.off := true;
     (* snakehead annotate FILE... [--check] [--diff] [--project FILE] [--record FILE]: type inference
        over each program, and the hints it filled written into its modules; --check lists the
        files that lack hints (exit 1), --diff prints the change *)

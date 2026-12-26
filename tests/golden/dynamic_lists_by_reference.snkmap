@@ -3,69 +3,69 @@ file dynamic_lists_by_reference.cppm dynamic_lists_by_reference.py
 33 7 class C:
 52 15 class T:
 69 123 class Q:
-93 29 def all_ways(l, v):
-98 30 l[0] = v
-100 31 l.insert(1, v)
-101 32 l.extend([v, v])
-102 33 l += [v]
-103 34 l[1:2] = [v, v]
-104 35 del l[0]
-105 36 l.pop()
-106 37 l.pop(0)
-107 38 l.reverse()
-109 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 94 118 29 all_ways
-120 29 def all_ways(l, v):
-124 30 l[0] = v
-126 31 l.insert(1, v)
-127 32 l.extend([v, v])
-128 33 l += [v]
-129 34 l[1:2] = [v, v]
-130 35 del l[0]
-131 36 l.pop()
-132 37 l.pop(0)
-133 38 l.reverse()
-135 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 121 144 29 all_ways
-146 29 def all_ways(l, v):
-151 30 l[0] = v
-153 31 l.insert(1, v)
-154 32 l.extend([v, v])
-155 33 l += [v]
-156 34 l[1:2] = [v, v]
-157 35 del l[0]
-158 36 l.pop()
-159 37 l.pop(0)
-160 38 l.reverse()
-162 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 147 171 29 all_ways
-173 29 def all_ways(l, v):
-178 30 l[0] = v
-180 31 l.insert(1, v)
-181 32 l.extend([v, v])
-182 33 l += [v]
-183 34 l[1:2] = [v, v]
-184 35 del l[0]
-185 36 l.pop()
-186 37 l.pop(0)
-187 38 l.reverse()
-189 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 174 202 29 all_ways
-205 72 l.sort(key=lambda v: -v)
-212 70 def srt(l):
-219 77 def walk(l):
-226 87 def back(l):
-233 103 def clear(l):
-g 276
-277 103 def clear(l):
-g 280
-281 103 def clear(l):
-g 348
-349 103 def clear(l):
-g 367
-368 103 def clear(l):
-g 371
-372 103 def clear(l):
+94 29 def all_ways(l, v):
+99 30 l[0] = v
+101 31 l.insert(1, v)
+102 32 l.extend([v, v])
+103 33 l += [v]
+104 34 l[1:2] = [v, v]
+105 35 del l[0]
+106 36 l.pop()
+107 37 l.pop(0)
+108 38 l.reverse()
+110 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 95 119 29 all_ways
+121 29 def all_ways(l, v):
+125 30 l[0] = v
+127 31 l.insert(1, v)
+128 32 l.extend([v, v])
+129 33 l += [v]
+130 34 l[1:2] = [v, v]
+131 35 del l[0]
+132 36 l.pop()
+133 37 l.pop(0)
+134 38 l.reverse()
+136 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 122 145 29 all_ways
+147 29 def all_ways(l, v):
+152 30 l[0] = v
+154 31 l.insert(1, v)
+155 32 l.extend([v, v])
+156 33 l += [v]
+157 34 l[1:2] = [v, v]
+158 35 del l[0]
+159 36 l.pop()
+160 37 l.pop(0)
+161 38 l.reverse()
+163 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 148 172 29 all_ways
+174 29 def all_ways(l, v):
+179 30 l[0] = v
+181 31 l.insert(1, v)
+182 32 l.extend([v, v])
+183 33 l += [v]
+184 34 l[1:2] = [v, v]
+185 35 del l[0]
+186 36 l.pop()
+187 37 l.pop(0)
+188 38 l.reverse()
+190 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 175 203 29 all_ways
+206 72 l.sort(key=lambda v: -v)
+213 70 def srt(l):
+220 77 def walk(l):
+227 87 def back(l):
+234 103 def clear(l):
+g 277
+278 103 def clear(l):
+g 281
+282 103 def clear(l):
+g 349
+350 103 def clear(l):
+g 368
+369 103 def clear(l):
+g 372
+373 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 g 27
 33 8 def __init__(self, n):
@@ -164,19 +164,19 @@ f 188 194 103 clear
 f 198 276 50 main
 279 115 def pairs(xs):
 283 116 return [(i, x) for i, x in enumerate(xs)]
-f 280 300 115 pairs
-303 119 def ints(n):
-307 120 return [i for i in range(n)]
-f 304 338 119 ints
-341 0 
-352 111 main()
-355 131 p = pairs("ab")
-359 132 p.append(3)
-362 133 n = ints(3)
-366 134 n.append("x")
-369 135 q = Q(1)
-371 136 q.add(7)
-372 137 q.items[0] = None
-375 138 print(p, n, q.items)
-f 342 380 1 <module>
-384 0 
+f 280 297 115 pairs
+300 119 def ints(n):
+304 120 return [i for i in range(n)]
+f 301 329 119 ints
+332 0 
+342 111 main()
+345 131 p = pairs("ab")
+347 132 p.append(3)
+350 133 n = ints(3)
+354 134 n.append("x")
+357 135 q = Q(1)
+359 136 q.add(7)
+360 137 q.items[0] = None
+363 138 print(p, n, q.items)
+f 333 368 1 <module>
+372 0 

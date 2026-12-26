@@ -1560,6 +1560,15 @@ Value Convert::any(const Any& a)
             return raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), Value();
         if (kind == 'd')
             return dynamic_dict(a, pairs);
+        if (kind == 'e') {   // an Enum's member: Color.RED, whatever its __str__ and __repr__
+            std::string name;
+            pairs(a, [](void* data, const Any& type, const Any& member) {
+                if (any_is_str(member))
+                    *static_cast<std::string*>(data) = std::string(unbox_str(type).view()) + "." + std::string(unbox_str(member).view());
+            }, &name);
+            if (!name.empty())
+                return text(name);
+        }
     }
     return shown([](const void* p, std::string& out) { out = any_repr_text(*static_cast<const Any*>(p)); }, &a);
 }

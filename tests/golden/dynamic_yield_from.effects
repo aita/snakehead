@@ -4,7 +4,7 @@ delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError
 gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 is a generator, whose call allocates its frame
 outer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 19 is a generator, whose call allocates its frame
 drop: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 25 is a generator, whose call allocates its frame
-use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
+use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 allocates a list
 It.__init__: noraise; noalloc
 It.__iter__: noraise; noalloc
 It.__next__: may raise StopIteration; may allocate: line 50 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates

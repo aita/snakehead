@@ -84,12 +84,14 @@ def main() -> int:
                        # these programs are checked by the compiler and the corpus, not here
         if any(is_dynamic(p) for p in d.rglob("*.py")) or any("dynamic=True" in p.read_text() for p in d.rglob("snakehead.build")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
-        if d.name in ("madelater", "hasnames", "importraise"):
+        if d.name in ("madelater", "hasnames", "hastypes", "importraise"):
             continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)
     for d in sorted(p for p in (ROOT / "tests" / "cycles").iterdir() if p.is_dir() and not (p / "inferred.txt").exists()):
+        if all(is_dynamic(p) for p in d.rglob("*.py")):
+            continue
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
@@ -106,7 +108,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), sorted(d.glob("*.py")), d, [d, *stubs]))
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name != "vars_unordered.py"], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]

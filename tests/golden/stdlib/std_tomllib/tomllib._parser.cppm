@@ -144,9 +144,26 @@ inline Any HEXDIGIT_CHARS{};
 inline Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
 inline Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 inline Int MAX_KEY_PARTS{};
+inline bool snk_h_set_MAX_KEY_PARTS{};
+inline bool snk_h_set_ASCII_CTRL{};
+inline bool snk_h_set_ILLEGAL_BASIC_STR_CHARS{};
+inline bool snk_h_set_ILLEGAL_MULTILINE_BASIC_STR_CHARS{};
+inline bool snk_h_set_ILLEGAL_LITERAL_STR_CHARS{};
+inline bool snk_h_set_ILLEGAL_MULTILINE_LITERAL_STR_CHARS{};
+inline bool snk_h_set_ILLEGAL_COMMENT_CHARS{};
+inline bool snk_h_set_TOML_WS{};
+inline bool snk_h_set_TOML_WS_AND_NEWLINE{};
+inline bool snk_h_set_BARE_KEY_CHARS{};
+inline bool snk_h_set_KEY_INITIAL_CHARS{};
+inline bool snk_h_set_HEXDIGIT_CHARS{};
 inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
+inline bool snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS{};
 inline Any snk_h_default_loadZd_parse_float{};
+inline bool snk_h_set_Zddefault_loadZd_parse_float{};
 inline Any snk_h_default_loadsZd_parse_float{};
+inline bool snk_h_set_Zddefault_loadsZd_parse_float{};
+inline bool snk_h_set_Zudyncls_FlagsZd_FROZZEN{};
+inline bool snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 
 }  // namespace snk::tomllib::_parser
 

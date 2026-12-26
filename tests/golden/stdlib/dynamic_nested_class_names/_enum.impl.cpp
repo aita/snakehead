@@ -126,7 +126,7 @@ Any Enum::_add_(Any members, Any member)
     static constinit const py::dyn::Site site_sort_order_1{"_sort_order_"};
     static constinit const py::dyn::Site site_sort_order_2{"_sort_order_"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
-    Any m = py::dyn::unbound();  SNK_CHECK(43);
+    Any m = py::dyn::unbound();
     Any _dyn_m_44_8;
             SNK_ROOTS_IN(py::ctx(), members, member, m, _dyn_m_44_8, (Any) tmp_1,
                     (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_7, (Any) tmp_8);
@@ -190,8 +190,8 @@ Any Enum::_auto_(Any members)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_value_3{"_value_"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any values = py::dyn::unbound();  SNK_CHECK(56);
-    Any m = py::dyn::unbound();  SNK_CHECK(56);
+    Any values = py::dyn::unbound();
+    Any m = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), members, values, m, (Any) _dyn_m_58_8, (Any) tmp_1,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) tmp_5,
                     (Any) value_1, (Any) tmp_8);

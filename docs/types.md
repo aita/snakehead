@@ -907,7 +907,9 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
   (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
-  `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
+  `Coroutine` and a generic class without arguments (`strict_bare_*.py`). Dynamic code takes `list`, `dict`, `set`,
+  `tuple`, `frozenset`, `deque` and a generic class so: ones of `Any`, or of the type every use agrees on
+  (`tests/cases/dynamic_bare_hints.py`, `dynamic_bare_hints_inferred.py`);
 - unannotated decorators (`strict_untyped_decorator.py`);
 - names from modules without types: only the program's own modules, the standard modules Snakehead
   types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).
@@ -949,9 +951,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   on the written hints, does.
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
-  out, and the next run uses the returns that did not wait), a partial type settled by its first
-  use (`x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
-  passed where another call gives the type). While a partial type is unsettled, a statement
+  out, and the next run uses the returns that did not wait, or the part of one that did not: an arm of a
+  conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
+  gives None at once), a partial type settled by its first
+  use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
+  passed where another call gives the type, or to a function that calls itself, whose body does). While a partial type is unsettled, a statement
   that fails is left out (and its blocks still checked); the first such error is reported if
   the run ends without settling it.
 - **Hints.** Each function's distinct instances become its forms, tried in order where the final

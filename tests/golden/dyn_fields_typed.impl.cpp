@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dyn_fields_typed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::list;
+using py::Int, py::NotImplementedError, py::list;
 
 constexpr const char* snk_file_ = "dyn_fields_typed.py";
 
@@ -70,20 +70,20 @@ void Sys::adv(double dt)
 }
 
 // L25: def loop(self, n):
-Any Base::loop(Int n)
+bool Base::loop(Int n)
 {
-    SNK_DEF("loop", 25, Any);
+    SNK_DEF("loop", 25, bool);
 
     // L26: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 26);
 }
 
 // L30: def loop(self, n):
-Any NB::loop(Int n)
+bool NB::loop(Int n)
 {
-    SNK_DEF("loop", 30, Any);
+    SNK_DEF("loop", 30, bool);
     SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj, (Sys*) s, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1, (Body*) item_1);
+            (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
     Sys* s = py::init_rooted(sys_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(31);
@@ -114,8 +114,8 @@ Any NB::loop(Int n)
     }
     // L34: return self._ok(s.bodies[1].x, n)
     Body* item_1 = nullptr;
-    SNK_REQUIRE(s->bodies.item(1, item_1), 34);  SNK_KEEP(item_1); SNK_DROP(s);
-    return py::box(_ok(item_1->x, n));
+    SNK_REQUIRE(s->bodies.item(1, item_1), 34);
+    return _ok(item_1->x, n);
 }
 
 // L36: def _ok(self, r, n):
@@ -127,13 +127,13 @@ SNK_SMALL bool NB::_ok(double r, Int n)
 // dyn_fields_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj, (Any) loop_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj);
 
     py::stack<NB> nb_obj;  SNK_KEEP(nb_obj);
 
     // L40: print(NB().loop(3))
-    Any loop_1 = nb_obj.make()->loop(3);  SNK_KEEP(loop_1); SNK_CHECK_GC(40);
-    py::print(loop_1);  SNK_DROP(loop_1); SNK_CHECK_GC(40);
+    bool loop_1 = nb_obj.make()->loop(3);  SNK_CHECK_GC(40);
+    py::print(loop_1);  SNK_GC();
 }
 
 // The module's initialisation (dyn_fields_typed.py's top): it runs once, at the first import of the
@@ -165,32 +165,31 @@ void Body::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->m);
-    py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Body, "Body", "__main__");
+const py::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
+const py::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
+        py::type_id("__main__", "Body"), py::Kind::Class, 0, py::object_offset_of<Body>};
 
 void Sys::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->bodies);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sys, "Sys", "__main__");
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
 void NB::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const py::GcType NB::gc_type{sizeof(NB), &py::trace_object<NB>, Base::gc_type.finalize, false, 0,
+const py::GcType NB::gc_type{sizeof(NB), nullptr, Base::gc_type.finalize, false, 0,
         &NB::descriptor};
 const py::Descriptor NB::descriptor{"NB", &Base::descriptor, &NB::gc_type, "__main__",
         py::type_id("__main__", "NB"), py::Kind::Class, 0, py::object_offset_of<NB>, 1,

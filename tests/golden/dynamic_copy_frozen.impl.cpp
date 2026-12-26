@@ -36,7 +36,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 9, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(9);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
@@ -103,16 +103,16 @@ void main()
     static constinit const py::dyn::Site site_w_1{"w"};
     static constinit const py::dyn::Site site_v_3{"v"};
     static constinit const py::dyn::Site site_v_4{"v"};
-    Any held = py::dyn::unbound();  SNK_CHECK(30);
-    Any p = py::dyn::unbound();  SNK_CHECK(30);
-    Any a = py::dyn::unbound();  SNK_CHECK(30);
-    Any b = py::dyn::unbound();  SNK_CHECK(30);
-    Any f = py::dyn::unbound();  SNK_CHECK(30);
-    Any c = py::dyn::unbound();  SNK_CHECK(30);
-    Any g = py::dyn::unbound();  SNK_CHECK(30);
-    Any e = py::dyn::unbound();  SNK_CHECK(30);
-    Any o = py::dyn::unbound();  SNK_CHECK(30);
-    Any n = py::dyn::unbound();  SNK_CHECK(30);
+    Any held = py::dyn::unbound();
+    Any p = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any f = py::dyn::unbound();
+    Any c = py::dyn::unbound();
+    Any g = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any o = py::dyn::unbound();
+    Any n = py::dyn::unbound();
             SNK_ROOTS(held, p, a, b, f, c, g, e, o, n, (Any) copy_1, (Any) deepcopy_1,
                     (std::pair<Any, Any>) values_1, (str) tmp_4, (str) tmp_5, (Any) tmp_6,
                     (Any) tmp_8, (P*) tmp_10, (P*) tmp_11, (Any) tmp_12, (Any) copy_2,
@@ -246,8 +246,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();
-    dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
+    ::snk::copy::snk_h_init();  SNK_GC();
+    dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
