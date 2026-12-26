@@ -2000,6 +2000,26 @@ const ClassTable* namedtuple_table(const Any& a)
         return nullptr;
     return namedtuple_of(a.type());
 }
+
+// Whether a class has no __hash__ though one above it has: the nearest class that has either
+// writes (or generates) an __eq__ alone, which sets its __hash__ to None in CPython
+bool hash_is_none(const Descriptor* type)
+{
+    for (const Descriptor* d = type; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d)) {
+            bool eq = (t->generated & data_eq) != 0;
+            for (std::uint16_t i = 0; i < t->nmethods; i++) {
+                if (std::string_view("__hash__") == t->methods[i].name)
+                    return false;
+                eq = eq || std::string_view("__eq__") == t->methods[i].name;
+            }
+            if ((t->generated & data_hash) != 0)
+                return false;
+            if (eq)
+                return true;
+        }
+    return false;
+}
 Any namedtuple_fields(const ClassTable* t)
 {
     list<Any> names;
@@ -2381,7 +2401,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     }
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
-        if (dunder(a, "__hash__", nullptr, 0, h)) {
+        if (!hash_is_none(a.type()) && dunder(a, "__hash__", nullptr, 0, h)) {
             *out = raised() ? 0 : snakehead::detail::hash_word(int_val(h));   // (a generated one's too: its value is a hash already)
             return true;
         }
