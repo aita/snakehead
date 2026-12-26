@@ -3251,7 +3251,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      a load is about is an Any again in the next; an error about none of them makes all of them Anys again, as
      they were (Flow; docs/design/flow-types.md, 4). *)
   let rec typed_more tries p =
-    let tried = if tries > 8 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
+    let tried = if tries > Flow.rounds then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.support k) || Hashtbl.mem Flow.live k) tried in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.rejected k)) tried in
@@ -3304,7 +3304,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Anys.upgrading := false;
       match result with
       (* (a name that is typed now and only ever made an Any of: it was better off as one) *)
-      | Some p when Flow.only_boxed p tried <> [] && tries < 8 ->
+      | Some p when Flow.only_boxed p tried <> [] && tries < Flow.rounds ->
         let boxed = Flow.only_boxed p tried in
         if !Dynamic.why then prerr_endline ("flow: only used as Anys, so Anys again: " ^ String.concat ", " (List.map Anys.text boxed));
         back boxed;

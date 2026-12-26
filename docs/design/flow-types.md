@@ -139,8 +139,12 @@ it did not accept. A try is taken when its load has no error and no name would b
 
 **The cost** is one load more where every name tried is taken, some more where names go back, and the load before
 the tries again where none is taken. The solver itself takes 1 to 10 ms on the programs below.
+Measured on the join with the inference's line (2026-12-26), user seconds of `check` and of `cpp`, without the pass
+and with it: the 14 programs of are-we-fast-yet 4.10 to 5.99 and 4.16 to 5.78 (DeltaBlue alone 1.24 to 2.33: six
+loads more, for 15 names; CD six for 2); the 145 `tests/cases/dynamic_*.py` 12.49 to 13.80 and 9.70 to 11.03. A load
+is about a seventh of what the inference takes on such a program without the pass, so each round costs that much.
 
-`SNAKEHEAD_FLOW=off` runs without the pass. `SNAKEHEAD_FLOW_STATS=1` tells what was tried and taken, and the loads.
+`SNAKEHEAD_FLOW=off` runs without the pass. `SNAKEHEAD_FLOW_ROUNDS=N` gives the names still tried up after N rounds that failed (8). `SNAKEHEAD_FLOW_STATS=1` tells what was tried and taken, and the loads.
 `SNAKEHEAD_FLOW_SHOW=1` prints the sets and ends (section 6). `SNAKEHEAD_FLOW_WHY=1` tells each place that comes to
 hold anything, and where.
 
