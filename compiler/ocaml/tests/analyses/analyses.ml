@@ -152,7 +152,7 @@ let warnings out (p : program) =
   Semantic.Passes.cpython_diffs p;
   List.iter (fun (w : Syntax.Diag.warning) ->
       Printf.bprintf out "warning %s:%d:%d [%s] %s; %s: fine\n" (Filename.basename w.wfile) w.wloc.line w.wloc.col (Option.value w.once ~default:"") w.what w.hint)
-    (List.rev !Syntax.Diag.warnings)
+    (Syntax.Diag.given ~default:"")
 
 (* The HIR as it was where the error came: some of the analyses have marked it *)
 let rejected source out =
