@@ -185,6 +185,9 @@ def samples(tmp: Path) -> None:
     import corpus_test
     everything = [p[0] for p in corpus_test.PROGRAMS]
     ci.PLAN = tmp / "ci-plan"
+    for programs in (1, 2, 3, 5, 8, 200):
+        lanes = [lane for k in (1, 2) for lane in ci.lanes_of(programs, ci.shard.Shard(k, 2), 4)]
+        expect(sorted(lanes) == sorted(f"{k}/{min(8, programs)}" for k in range(1, min(8, programs) + 1)), f"two machines run every lane of {programs} programs once: {lanes}")
     seen: dict[str, set[str]] = {}
     for number in range(4 * ci.PARTS):
         ci.write_plan(number, ["changed_one"], everything[number % ci.PARTS::ci.PARTS])

@@ -348,7 +348,7 @@ JOBS = [
     Job("sample-msvc", SAMPLE, MSVC, [
         some("--cc", "msvc", turn=(2, 0)),
         some("--cc", "msvc", "--modules", turn=(2, 1)),
-    ]),
+    ], 2),   # (they start last, after Windows' compiler)
     Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))]),
     Job("sample-linux", SAMPLE, LLVM, [
         some("--cc", "clang", "--all-threads", "--stress", turn=(4, 0, 1, 2)),
@@ -684,6 +684,12 @@ def chosen(c: Command) -> list[str]:
     return sorted({*plan["changed"], *(plan["part"] if plan["number"] % c.turn[0] in c.turn[1:] else [])})
 
 
+def lanes_of(programs: int, part: shard.Shard, parallel: int) -> list[str]:
+    """The shards of so few programs that machine [part] runs, [parallel] at once: none is empty, and a machine may have none."""
+    n = min(parallel * part.n, programs)
+    return [f"{k}/{n}" for k in range(part.k, n + 1, part.n)]
+
+
 # -- running a job -----------------------------------------------------------------------------
 
 def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool) -> int:
@@ -707,8 +713,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
                 continue
             file = PLAN / f"programs-{job.commands.index(c)}.txt"
             file.write_text("\n".join(names) + "\n", encoding="utf-8")
-            lanes = min(parallel, len(names))
-            work += [(f"{c} (of {len(names)} programs) --shard {k}/{lanes}", [*argv, "--programs", str(file), "--shard", f"{k}/{lanes}"], env) for k in range(1, lanes + 1)]
+            work += [(f"{c} (of {len(names)} programs) --shard {lane}", [*argv, "--programs", str(file), "--shard", lane], env) for lane in lanes_of(len(names), part, parallel)]
         elif c.sharded:
             # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
             for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
