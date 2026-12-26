@@ -1326,7 +1326,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
     Bytes_check.slice_step loc v (slice_bound fs lo) (slice_bound fs hi) st'
   | (TBytes | TByteArray), _ when not (is_slice_object fs i) ->
-    let i = check_expr fs i in
+    let i = check_index fs i in
     let i = if dyn_any [ i ] then dyn_index fs v.ty i else i in
     no_any i "indexing with it";
     Bytes_check.index loc v i
@@ -1386,21 +1386,21 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr.u64_key) *)
     mk (Index (v, i')) t loc
   | TStr, _ ->
-    let i = check_expr fs i in
+    let i = check_index fs i in
     let i = if dyn_any [ i ] then dyn_index fs v.ty i
       else if (match i.ty with TClass c -> Dynamic.is_value_enum c | _ -> false) then expect_ty i.loc ~target:TInt i else i in
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a str index must be an int";
     mk (Index (v, i)) TStr loc
   | (TList t | TTupleOf t), _ ->
-    let i = check_expr fs i in
+    let i = check_index fs i in
     let i = if dyn_any [ i ] then dyn_index fs v.ty i
       else if (match i.ty with TClass c -> Dynamic.is_value_enum c | _ -> false) then expect_ty i.loc ~target:TInt i else i in
     no_any i "indexing with it";
     if i.ty <> TInt then error i.loc "a list index must be an int";
     mk (Index (v, i)) t loc
   | TTuple ts, _ -> (
-    let i' = check_expr fs i in
+    let i' = check_index fs i in
     if i'.ty <> TInt then error i.loc "a tuple index must be an int";
     let n = List.length ts in
     match const_int i' with
@@ -1423,7 +1423,13 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | TClass _, _ when dynamic_now () && dyn_boxable [ v ] -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
+  | TType _, _ when dynamic_now () -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ]   (* (cls[name] in an Enum) *)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
+
+(* An index: a bool is the int it is, ("no", "yes")[ok] *)
+and check_index fs (i : A.expr) =
+  let x = check_expr fs i in
+  if x.ty = TBool then check_expr fs (a_call "int" [ i ] i.loc) else x
 
 (* The class of the built-in slice (stdlib/snakehead_slice.py), where a module of the program names it *)
 and slice_class () =
