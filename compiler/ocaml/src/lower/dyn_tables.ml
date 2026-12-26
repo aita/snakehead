@@ -245,7 +245,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
+        let whole = lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a in
+        match if whole = None && Semantic.Stdmods.is_std_module c.cmod then Dyn_conv.to_some_text p.pty a else whole with
           | None -> None
           | Some x ->
             match p.pdefault with

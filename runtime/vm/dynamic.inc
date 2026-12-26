@@ -2162,7 +2162,8 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     *out = dyn_call(f, args, n + 1, 1);
     if (any_eq && any_kind(*out) == A_NONE && !raised())
         return false;
-    return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any());
+    return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any())
+           && !(n == 1 && raised() && snakehead::dyn::operand_declined(c->descp, name));
 }
 
 Word indexed(Word x);

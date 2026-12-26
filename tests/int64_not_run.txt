@@ -11,6 +11,7 @@ display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
 dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
+dynamic_std_operators: decimal needs ints of any size
 enumerate_big_start: ints past 64 bits
 field_count_test: ints past 64 bits
 fixed_abs_int: ints past 64 bits
@@ -19,6 +20,7 @@ fixed_of_big: ints past 64 bits
 fixed_of_float: a fixed width of a float past 64 bits goes through an int, whose conversion fails
 fixed_u64_past_int64: ints past 64 bits
 format_spec_runtime: ints past 64 bits
+fstring_counter_and_call: ints past 64 bits
 hash_of_large: hash() of an int past 64 bits
 hashes: hash() of an int past 64 bits
 int_big: a literal past 64 bits
@@ -118,4 +120,3 @@ vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
 vm_dynamic_typed_loops: ints past 64 bits
 wrap_i64_big: ints past 64 bits
-fstring_counter_and_call: ints past 64 bits

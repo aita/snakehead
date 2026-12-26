@@ -1725,6 +1725,9 @@ inline bool said_no(Asking& asking, const Any& result)
 {
     return asking.no() || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
 }
+// Whether the pending exception says no more than that an operator's or an order's method `name` of a class of a standard
+// module (t) does not take this operand, where CPython's returns NotImplemented: then nothing is pending any more
+bool operand_declined(const Descriptor* t, std::string_view name);
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
@@ -1745,6 +1748,8 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)
+bool subclass_of(const Descriptor* d, const Descriptor* t);
 // Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
 bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);

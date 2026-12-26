@@ -146,6 +146,15 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+(* An Any [v] as the union [t] that a standard module's constructor takes, by the members that dynamic code has: Decimal() of
+   an int, a str, a float or a Decimal, though not of a tuple of its parts, which is the TypeError of to_union here *)
+let to_some_text (t : ty) (v : string) =
+  match t with
+  | TUnion ts when to_text t v = None ->
+    let ts = List.filter (function TInt | TFloat | TBool | TStr -> true | TClass k -> not (is_protocol k) && to_text (TClass k) v <> None | _ -> false) ts in
+    if List.length ts > 1 && Semantic.Types.dyn_reads_as (TUnion ts) then Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name (TUnion ts)))) else None
+  | _ -> None
+
 (* The arguments [xs] of a call of a typed function from dynamic code: what converts them, each into a
    variable and tested before the call (a conversion leaves its TypeError pending), and the call's arguments *)
 let held_args (xs : string list) =

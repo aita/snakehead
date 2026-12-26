@@ -88,7 +88,19 @@ void type_error(std::string_view message)
         raise_kind(FaultKind::TypeError, message.data(), message.size());
 }
 
-std::string quoted(const Any& a) { return std::string("'") + type_name(a) + "'"; }
+// (a class that CPython writes in C has its module in the name that an error gives)
+std::string quoted(const Any& a)
+{
+    const std::string_view name = type_name(a);
+    std::string text = "'";
+    if (a.object() != nullptr && a.kind() != Kind::Type && a.type()->module != nullptr) {
+        const std::string_view module = a.type()->module;
+        if (module == "datetime" || (module == "decimal" && name == "Decimal")
+            || (module == "collections" && (name == "deque" || name == "defaultdict" || name == "OrderedDict")))
+            text.append(module).append(".");
+    }
+    return text.append(name).append("'");
+}
 
 // int ** int: an int for a non-negative exponent (wrapped as every product is), a float for a
 // negative one, as in CPython
@@ -2326,14 +2338,14 @@ bool dunder(const Any& v, const Site& s, const Any* rest, std::size_t n, Any& ou
         const Unrooted unrooted;
         Asking asking;
         out = m->call(v.object_unchecked(), rest);
-        return !said_no(asking, out);
+        return !said_no(asking, out) && !(n == 1 && raised() && operand_declined(v.type(), std::string_view(s.name, s.size)));
     }
     const Method* const method = method_at(v, s);
     if (method == nullptr)
         return false;
     Asking asking;
     out = call_bound(v, method, rest, n, nullptr, 0, true);
-    return !said_no(asking, out);
+    return !said_no(asking, out) && !(n == 1 && raised() && operand_declined(v.type(), std::string_view(s.name, s.size)));
 }
 
 // whether v is an object of a class of dynamic code with the method of that name
@@ -6766,6 +6778,50 @@ bool instance_of(const Any& a, const Descriptor* t)
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
 
+bool operand_declined(const Descriptor* t, std::string_view name)
+{
+    static constexpr std::string_view modules[] = {"datetime", "decimal", "fractions", "ipaddress", "pathlib", "statistics"};
+    static constexpr std::string_view orders[] = {"__lt__", "__le__", "__gt__", "__ge__", "__divmod__"};
+    const BaseException* const e = ctx().raised;
+    if (descriptor_of(e) != &TypeError::descriptor || e->args_ == nullptr)
+        return false;
+    const list<Any> args = list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    // (raise_narrowed_type's text)
+    if (args.size() != 1 || !is_str(args[0]) || !str_of(args[0]).view().starts_with("expected "))
+        return false;
+    bool standard = false;
+    for (; t != nullptr && !standard; t = t->base)
+        standard = t->module != nullptr && std::find(std::begin(modules), std::end(modules), std::string_view(t->module)) != std::end(modules);
+    bool of_operator = std::find(std::begin(orders), std::end(orders), name) != std::end(orders);
+    for (const auto& both : binary_sites)
+        of_operator = of_operator || name == both[0].name || name == both[1].name;
+    if (!standard || !of_operator)
+        return false;
+    (void)take_raised();
+    return true;
+}
+
+bool subclass_of(const Descriptor* d, const Descriptor* t)
+{
+    if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
+        return true;
+    // the classes that CPython derives from a built-in type (instance_of)
+    for (const Descriptor* b = d; b != nullptr; b = b->base) {
+        if (b->module == nullptr)
+            continue;
+        const std::string_view name = type_short_name(b);
+        if (std::strcmp(b->module, "_enum") == 0
+            && ((t == &int_type && name == "IntEnum") || (t == &StrObject::descriptor && name == "StrEnum")))
+            return true;
+        if (std::strcmp(b->module, "collections") == 0 && name == "DictBase" && t == builtin_type("dict"))
+            return true;
+    }
+    for (const Descriptor* b = d; b != nullptr; b = b->base)   // (a built-in type has no table of its bases)
+        if (b == t)
+            return true;
+    return false;
+}
+
 bool dunder_operation(std::string_view name, std::size_t nargs, Op& op)
 {
     struct Entry {
@@ -7672,7 +7728,7 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
     shadow::root<1>(roots, b);
     Asking asking;
     out = m->call(self.object_unchecked(), &other);
-    if (said_no(asking, out)) [[unlikely]]
+    if (said_no(asking, out) || (raised() && operand_declined(self.type(), binary_sites[static_cast<int>(op)][left ? 0 : 1].name))) [[unlikely]]
         out = settled(arithmetic_declined(op, a, b, in));
     return true;
 }
