@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # A generic function as a function value orders the objects it is given by their own methods, as a call of it does,
-# and what those methods raise reaches the handler
+# and what those methods raise reaches the handler; == of a dataclass compares its fields there too
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from snakehead.types import Ordered
 
@@ -37,6 +38,11 @@ class Bad:
         raise ValueError("no ge")
 
 
+@dataclass
+class P:
+    n: int
+
+
 def less[T: Ordered](x: T, y: T) -> bool:
     return x < y
 
@@ -47,6 +53,10 @@ def order[T: Ordered](xs: list[T]) -> list[T]:
 
 def least[T: Ordered](xs: list[T]) -> T:
     return min(xs)
+
+
+def holds[T](xs: list[T], x: T) -> bool:
+    return x in xs
 
 
 def main() -> None:
@@ -62,6 +72,8 @@ def main() -> None:
         print(d(Bad(), Bad()))
     except ValueError as e:
         print("caught", e)
+    h: Callable[[list[P], P], bool] = holds
+    print(h([P(1)], P(1)), h([P(1)], P(2)))
 
 
 main()
