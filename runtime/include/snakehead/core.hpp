@@ -104,6 +104,8 @@ struct or_none<std::variant<Ts...>> {
     using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
                                     std::variant<Ts..., std::monostate>>;
 };
+template <class T>
+inline constexpr bool none_is_null = std::is_pointer_v<T>;   // None of such a type is a null reference (and a fn's)
 }  // namespace detail
 template <class T>
 using Optional = typename detail::or_none<T>::type;
@@ -2589,12 +2591,17 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const std::var
     return true;
 }
 
-// ... and a T | None of a type parameter T, read again as a T: None by now is the TypeError
-template <class O>
-SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_value(const O& v, const char* where, const char* expected)
+// ... and a T | None of a type parameter T, read again as a T: None by now is the TypeError, but for a T that holds None itself
+// (int | None), one of whose values it is. An object's type and that or None are one C++ type here: the TypeError too.
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_value(const Optional<T>& v, const char* where, const char* expected)
 {
-    if (v == none) [[unlikely]]
-        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
+    if constexpr (!std::is_same_v<Optional<T>, T> || detail::none_is_null<T>) {
+        if (v == none) [[unlikely]]
+            return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0,
+                                               detail::none_is_null<T> ? "NoneType (where T may be None itself, keep the value in a local)"
+                                                                       : "NoneType"), false;
+    }
     return true;
 }
 
@@ -2656,6 +2663,8 @@ template <class F>
 struct detail::or_none<fn<F>> {   // (None: no function)
     using type = fn<F>;
 };
+template <class F>
+inline constexpr bool detail::none_is_null<fn<F>> = true;
 
 // isinstance(o, d) of an object (not null).
 SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(descriptor_of(o), d); }

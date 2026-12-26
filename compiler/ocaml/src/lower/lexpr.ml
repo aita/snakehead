@@ -2206,8 +2206,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
   | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
-    let holds = if open_optional x.ty <> None then C.Call (C.Id "snakehead::holds_value", [ c; field_where x; narrow_expected e.ty ])
-      else C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ]) in
+    let holds = match open_optional x.ty with
+      | Some t -> C.Call (C.Id ("snakehead::holds_value<" ^ cty t ^ ">"), [ c; field_where x; narrow_expected e.ty ])
+      | None -> C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ]) in
     (test pre holds, held_value x.ty k c, int_k e)
   | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
     (* an overloaded function's result as the union its chosen overload gives (Check: a call
