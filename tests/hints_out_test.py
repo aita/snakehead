@@ -70,6 +70,7 @@ COMPILED = {
 }
 # (what an older or a newer CPython 3.14 says)
 NEWER = {
+    "cases/std_hashlib_small_ints": "the text of a size that is too large",
     "cases/std_binascii": "base64's excess data and padding",
     "cases/std_bz2": "a decompressor that raised",
     "cases/std_compression_big_ints": "the text of a size past 32 bits",
@@ -123,8 +124,8 @@ REFUSED: dict[str, str] = {
         "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
         "cases/type_values", "cases/typevar_generics"), TYPING_VALUE),
     **dict.fromkeys((
-        "cases/class_attribute_defaults", "cases/class_constants", "cases/class_constants_values",
-        "cases/class_level_final", "cases/declared_types_kept", "cases/property_setters"), CLASS_ATTRIBUTE),
+        "cases/class_attribute_defaults", "cases/class_constants",
+        "cases/declared_types_kept", "cases/property_setters"), CLASS_ATTRIBUTE),
     "corpus/dunder_raises": "functools.total_ordering",
     "cases/exit_super": "a raise of an Any",
     "cases/functools_reduce_initial": "reduce(initial=...)",

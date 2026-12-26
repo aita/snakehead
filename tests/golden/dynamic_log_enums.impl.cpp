@@ -228,24 +228,15 @@ void snk_h_top()
     ::snk::_snakehead_log::snk_h_init();
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_A = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_A = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L10: class Color(Enum):
     //          RED = 1
     //          BLUE = "b"
