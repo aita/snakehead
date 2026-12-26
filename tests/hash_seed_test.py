@@ -2,7 +2,7 @@
 """The secret of the hashes of strs and bytes (docs/design/core-tables.md, "The hashes, and their secret"): a program compiled to
 C++ and the register VM under SNAKEHEAD_HASH_SEED, against CPython under PYTHONHASHSEED.
 
-    python tests/hash_seed_test.py [--cc clang|gcc] [--snakehead PATH] [--no-vm]
+    python tests/hash_seed_test.py [--cc clang|gcc|msvc] [--snakehead PATH] [--no-vm]
 
 - Without the variable (and with it empty, or "random") two processes print different hashes, and so do two child processes.
 - With a seed they print CPython's, sets of strs in CPython's order too; a child process takes its parent's variable.
@@ -10,6 +10,8 @@ C++ and the register VM under SNAKEHEAD_HASH_SEED, against CPython under PYTHONH
 - Hashes of numbers, None and tuples of them are the same under every seed.
 - Threads that hash first at the same moment agree.
 - `--hash-seed N` and build(hash_seed=N) make the seed a constant, and the variable is not read.
+
+On Windows without the child processes, which Snakehead does not start there yet.
 """
 from __future__ import annotations
 
@@ -93,7 +95,8 @@ def check_program(shown: list[str], no_hash: list[str], source: Path) -> list[st
         want, got = run([sys.executable, str(source)], seed, "PYTHONHASHSEED"), run(shown, seed)
         # (CPython reads it as it starts, a program at its first hash; `vm --run` writes the compiler's warnings before)
         words = 'must be "random" or an integer in range [0; 4294967295]'
-        if want.returncode != 1 or "PYTHONHASHSEED " + words not in want.stderr:
+        # (its unsigned long has 32 bits on Windows, where it takes -1 for 4294967295)
+        if (sys.platform != "win32" or seed != "-1") and (want.returncode != 1 or "PYTHONHASHSEED " + words not in want.stderr):
             fails.append(f"{seed!r}: CPython itself says {want.returncode}, {want.stderr}")
         if got.returncode != 1 or (got.stderr.splitlines() or [""])[-1] != f"Fatal error: {VARIABLE} {words}" or got.stdout.splitlines() != ["started", fixed]:
             fails.append(f"{seed!r}: exit status {got.returncode}, {got.stdout!r}, {got.stderr!r}")
@@ -126,9 +129,10 @@ def main() -> int:
             return [r.stdout.strip().splitlines()[-1]]
 
         shown = built("shown")   # (the runtime first, which the cache keeps for the others)
-        jobs = [("no_hash",), ("threads",), ("children",), ("shown", "--hash-seed", "1"), ("project",), ("project", "--hash-seed=0")]
+        starts_children = sys.platform != "win32"
+        jobs = [("no_hash",), ("threads",), ("shown", "--hash-seed", "1"), ("project",), ("project", "--hash-seed=0"), *([("children",)] if starts_children else [])]
         with ThreadPoolExecutor(3) as pool:
-            no_hash, threads, children, one, project, zero = pool.map(lambda j: built(*j), jobs)
+            no_hash, threads, one, project, zero, *children = pool.map(lambda j: built(*j), jobs)
         source = tmp / "shown" / "shown.py"
         fails += [f"compiled, {f}" for f in check_program(shown, no_hash, source)]
         if not args.no_vm:
@@ -143,12 +147,13 @@ def main() -> int:
             if r.returncode != 2 or "--hash-seed takes a number, 0 to 4294967295" not in r.stderr:
                 fails.append(f"--hash-seed={bad}: exit status {r.returncode}, {r.stderr}")
         fails += [f"threads: {r.stdout!r} {r.stderr}" for _ in range(20) if (r := run(threads, None)).stdout != "1 True True\n"]
-        r = run(children * 3, None)
-        if len(set(r.stdout.splitlines())) != 3:
-            fails.append(f"children without a seed: {r.stdout!r} {r.stderr}")
-        r = run(children * 3, "3")
-        if len(r.stdout.splitlines()) != 3 or len(set(r.stdout.splitlines())) != 1:
-            fails.append(f"children of one seed: {r.stdout!r} {r.stderr}")
+        for exe in children:
+            r = run(exe * 3, None)
+            if len(set(r.stdout.splitlines())) != 3:
+                fails.append(f"children without a seed: {r.stdout!r} {r.stderr}")
+            r = run(exe * 3, "3")
+            if len(r.stdout.splitlines()) != 3 or len(set(r.stdout.splitlines())) != 1:
+                fails.append(f"children of one seed: {r.stdout!r} {r.stderr}")
     print("\n".join(f"FAIL {f}" for f in fails) or "the hashes' seed: ok")
     return 1 if fails else 0
 
