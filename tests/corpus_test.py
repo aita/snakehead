@@ -1107,9 +1107,9 @@ def options_named() -> str:
     """The options that decide how long a program takes: the command's, less those that choose programs."""
     words, skip = [], False
     for w in sys.argv[1:]:
-        if skip or w in ("--shard", "--only", "--programs", "--snakehead", "--passed", "--record"):
+        if skip or w in ("--shard", "--only", "--programs", "--snakehead", "--passed", "--record", "--hash-seed"):
             skip = not skip
-        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=", "--passed=", "--record=")):
+        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=", "--passed=", "--record=", "--hash-seed=")):
             words.append(w)
     return " ".join(words)
 

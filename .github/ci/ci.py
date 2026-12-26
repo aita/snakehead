@@ -513,7 +513,8 @@ def local_imports(script: str) -> frozenset[str]:
 def programs_key(job: Job, image: str) -> str:
     """The key of what a corpus job's programs have in common."""
     mine = local_imports("tests/corpus_test.py")
-    return digest(["1", job.name, image, *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
+    # (the commands: what they give a program as it runs is in no program's own key)
+    return digest(["1", job.name, image, *(str(c) for c in job.commands), *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
 
 
 def image() -> str:

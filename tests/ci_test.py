@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -217,6 +218,9 @@ def keys(tmp: Path) -> None:
         whole = [a != b for a, b in zip(*found)]
         return {j.name for j, c in zip(jobs, whole) if c}, {j.name for j, c in zip(jobs, whole[len(jobs):]) if c}
 
+    gcc = next(j for j in jobs if j.name == "corpus-gcc")
+    other = replace(gcc, commands=[ci.py("tests/corpus_test.py", "--cc", "gcc", "--hash-seed", "7", sharded=True)])
+    expect(ci.key(gcc, "1/3", "image") != ci.key(other, "1/3", "image") and ci.programs_key(gcc, "image") != ci.programs_key(other, "image"), "another option of a job is another key")
     kept = ci.tree
     every = {j.name for j in jobs}
     try:
