@@ -16735,10 +16735,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       and expr ~direct who (x : expr) =
         (match x.e with
          (* (a module that is loaded here may import this one, and call any function of it) *)
-         | Call (Func { name = "import_module" | "_import_module"; fmod = "importlib"; _ }, _, _) -> List.iter (fun v -> if not (definite v) then v.vmaybe <- true) vars
+         | Call (Func { name = "import_module" | "_import_module"; fmod = "importlib"; _ }, _, _) when Hashtbl.mem Early_reads.open_to_loaded mod_name -> List.iter (fun v -> if not (definite v) then v.vmaybe <- true) vars
          (* (an operation of dynamic code may call any function that was made a value, or a method) *)
          | Call (Builtin { bk = Dyn op; _ }, _, _) when not (String.starts_with ~prefix:"builtin:unbound" op) ->
-           List.iter (fun (v : var) -> if not (definite v || v.vmaybe) && (!Effects.loads || read_later ~line v.vname) then v.vmaybe <- true) vars
+           List.iter (fun (v : var) -> if not (definite v || v.vmaybe) && (Hashtbl.mem Early_reads.open_to_loaded mod_name || read_later ~line v.vname) then v.vmaybe <- true) vars
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && unbound v -> v.vmaybe <- true

@@ -3406,6 +3406,13 @@ and load_program_once ~again ~project source : program =
   let cname_of py = (Hashtbl.find st.units py).cname in
   loads := List.exists (fun (u : unit_) ->
       List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order;
+  Hashtbl.reset Early_reads.open_to_loaded;
+  (let rec reach (u : unit_) =
+     if not (Hashtbl.mem Early_reads.open_to_loaded u.cname) then begin
+       Hashtbl.replace Early_reads.open_to_loaded u.cname ();
+       List.iter (fun m -> Option.iter reach (Hashtbl.find_opt st.units m)) u.deps
+     end in
+   if !loads then List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) && registered project.register u then reach u) st.order);
   exports := List.filter_map (fun (u : unit_) ->
       if Stdmods.in_dir u.path || (!loaded <> None && not (in_loaded u.path)) then None
       else

@@ -8,10 +8,14 @@
 
    A name counts as in Unreached: as a name, an attribute, or a str that is it. Where a name may be computed, or the module's
    names listed, every function counts. The other modules of an import cycle may run while this one's top does: what they
-   mention counts from its start ([beside]). In a program that loads modules as it runs any function may be called: a module
-   that is loaded may import this one (Check.check_init_order). *)
+   mention counts from its start ([beside]). Where the program loads modules as it runs, any
+   function may be called of a module that they may come to ([open_to_loaded]). *)
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
+
+(* The modules of the program (by their C++ names) that a module loaded as it runs may come to: those that the program lets it
+   import (register=), and what these import. Set by Front. Lifetime: one program. *)
+let open_to_loaded : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 type known = {
   live : (string, unit) Hashtbl.t;  (** what the code that may have run mentions *)
