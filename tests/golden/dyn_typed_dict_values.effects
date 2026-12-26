@@ -1,0 +1,62 @@
+[../../stdlib/_enum.py]
+Enum.__init__: noraise; noalloc
+Enum.name: may raise TypeError; noalloc
+Enum.value: noraise; noalloc
+Enum.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 allocates a str
+Enum.__str__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 allocates a str
+Enum.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 runs a dynamic operation, which may do anything
+Enum.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+Enum.__deepcopy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+Enum._add_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+Enum._auto_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 runs a dynamic operation, which may do anything
+[dyn_typed_dict_values.py]
+Shop.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 allocates a dict
+Shop.grow: may raise KeyError, TypeError; may allocate: line 32 appends to a list, which can allocate
+Shop.grow_pair: may raise KeyError, TypeError; may allocate: line 35 appends to a list, which can allocate
+Shop.show: noraise; may allocate: line 38 allocates a str
+Shop.kind: may raise KeyError, TypeError; noalloc
+Shop.dig: may raise KeyError, RuntimeError; may allocate: line 44 stores into a dict, which can allocate
+Shop.dig_many: may raise IndexError, KeyError, TypeError; may allocate: line 49 stores into a dict, which can allocate
+Shop.count_none: noraise; may allocate: line 53 allocates a list
+Shop.grow_rows: may raise IndexError; may allocate: line 56 stores into a dict, which can allocate
+Shop.own_pair: noraise; may allocate: line 60 allocates a list
+Shop.owner_words: may raise KeyError; may allocate: line 63 stores into a dict, which can allocate
+Shop.call: may raise KeyError; may allocate: line 67 calls a function value, which may do anything
+Shop.count: noraise; noalloc
+Shop.has: noraise; noalloc
+Shop.set_size: may raise KeyError; noalloc
+Shop.view: may raise IndexError, KeyError; may allocate: line 80 stores into a dict, which can allocate
+Shop.same: noraise; noalloc
+Shop.add: noraise; may allocate: line 89 stores into a dict, which can allocate
+len_of: noraise; noalloc
+hold: noraise; may allocate: line 100 appends to a list, which can allocate
+table: noraise; may allocate: line 104 allocates a dict
+total: noraise; may allocate: line 108 allocates a list
+widths: noraise; noalloc
+longest: may raise ValueError; may allocate: line 119 allocates a list
+keep: noraise; noalloc
+back: noraise; noalloc
+lists: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 132 runs a dynamic operation, which may do anything
+enums: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 139 runs a dynamic operation, which may do anything
+own_pairs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 144 runs a dynamic operation, which may do anything
+deep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 151 runs a dynamic operation, which may do anything
+deep_held: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 runs a dynamic operation, which may do anything
+maybe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 166 runs a dynamic operation, which may do anything
+views: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 172 runs a dynamic operation, which may do anything
+reads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 176 allocates a dict
+kept: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 180 runs a dynamic operation, which may do anything
+copies: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 188 runs a dynamic operation, which may do anything
+walks: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 194 runs a dynamic operation, which may do anything
+values_bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 202 runs a dynamic operation, which may do anything
+take_floats_fine: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 208 runs a dynamic operation, which may do anything
+classes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 215 runs a dynamic operation, which may do anything
+tables: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 220 runs a dynamic operation, which may do anything
+strs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 227 runs a dynamic operation, which may do anything
+pops: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 231 runs a dynamic operation, which may do anything
+dels: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 238 runs a dynamic operation, which may do anything
+frozen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 245 runs a dynamic operation, which may do anything
+members: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 251 allocates a dict
+read_lists: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 256 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 263 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 262 calls $init, which runs a dynamic operation, which may do anything (line 11)

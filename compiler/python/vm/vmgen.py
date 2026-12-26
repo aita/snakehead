@@ -46,6 +46,7 @@ from vm.vm_stmt import stmts
 from vm.vm_types import (
     BOOL,
     BOUND,
+    TAGGED,
     ClassInstance,
     ClosureInstance,
     FuncInstance,
@@ -286,6 +287,9 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
 
 def compile_program(p: Program) -> bytearray:
     BOUND.clear()
+    TAGGED.clear()
+    if any(m.dynamic for m in p.modules):
+        TAGGED["on"] = True
     g = Gen(p)
     root = p.modules[p.root]
     for m in p.modules:

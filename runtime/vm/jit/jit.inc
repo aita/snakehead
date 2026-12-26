@@ -297,7 +297,7 @@ JH(h_box)
 }
 JH(h_dynto)
 {
-    const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
+    const Word v = opC(ins) == given_held ? dyn_held(R[opB(ins)], im, ip[1]) : dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
     if (raised())
         return 1;
     R[opA(ins)] = v;

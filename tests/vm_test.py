@@ -64,9 +64,7 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = {
-    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
-}
+CORPUS_KNOWN: set[str] = set()
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
@@ -305,13 +303,18 @@ class A:
     def p(self) -> list[dict[KEY, VALUE]]:
         return [self.d]
 
+    def size(self) -> int:
+        return len(self.d)
+
 
 def f(a):
     for read in (lambda: a.d, lambda: a.m(), lambda: a.p):
-        try:
-            print(read())
-        except TypeError as e:
-            print(e)
+        d = read()
+        if type(d) is list:
+            d = d[0]
+        print(d, len(d), list(d.items()))
+        d[KEY(7)] = VALUE(8)
+        print(d, d == a.d, a.size())
 
 
 f(A())
@@ -319,18 +322,18 @@ f(A())
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
-    TypeError, where the values were shown wrongly before."""
+    """A typed dict of plain words that dynamic code reads and changes (a field, a result, a property): the one that
+    typed code has, as CPython's."""
     src = out / "typed_dict.py"
     for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
         src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
         r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
                            capture_output=True, text=True, env=env, timeout=300)
-        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
-        if r.stdout != want:
+        want = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, timeout=60).stdout
+        if r.stdout != want or want == "":
             print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
             return 1
-    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    print("ok   typed dict (one of plain words read and changed by dynamic code)")
     return 0
 
 

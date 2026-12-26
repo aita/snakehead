@@ -203,7 +203,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a generator, a class
     of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
-  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
+  - a generic function or class;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a

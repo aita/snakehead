@@ -360,10 +360,16 @@ constexpr bool dict_value_shared()
     else
         return std::is_same_v<V, snakehead::Int> || std::is_same_v<V, double> || std::is_same_v<V, snakehead::str>;
 }
+// (a program with dynamic code has Anys in every dict but a dict[str, Any]: each crosses as a copy)
+#ifdef SNAKEHEAD_VM_TAGGED_DICTS
+constexpr bool tagged_dicts = true;
+#else
+constexpr bool tagged_dicts = false;
+#endif
 // (a dict's entries hold the VM's values as 8-byte words: a value of another width, a str or a
 // list on a 32-bit target, makes another layout, which crosses as a copy)
 template <class K, class V>
-constexpr bool dict_shared = (std::is_same_v<K, snakehead::str> || std::is_same_v<K, snakehead::Int>) && dict_value_shared<V>()
+constexpr bool dict_shared = !tagged_dicts && (std::is_same_v<K, snakehead::str> || std::is_same_v<K, snakehead::Int>) && dict_value_shared<V>()
                              && sizeof(typename snakehead::detail::Table<K, V>::Entry)
                                     == sizeof(typename snakehead::detail::Table<K, std::uint64_t>::Entry)
                              && alignof(V) == alignof(std::uint64_t);
@@ -372,7 +378,9 @@ constexpr bool dict_shared = (std::is_same_v<K, snakehead::str> || std::is_same_
 template <class K>
 constexpr int dict_what()
 {
-    if constexpr (std::is_same_v<K, snakehead::str>)
+    if constexpr (tagged_dicts)
+        return 3;
+    else if constexpr (std::is_same_v<K, snakehead::str>)
         return 1;
     else if constexpr (std::is_same_v<K, snakehead::Int> || std::is_integral_v<K>)
         return 2;

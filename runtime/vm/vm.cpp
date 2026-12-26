@@ -385,6 +385,8 @@ Object* extra_attrs(Object* o);
 Word* class_attr_of(Object* o, std::string_view name);
 Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
+Word dyn_held(Word w, const Image* im, std::uint32_t t);
+Word held_word(Word w, const Image* im, std::uint32_t t);
 std::string set_text(Object* s);
 void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
@@ -401,7 +403,19 @@ const snakehead::gc::Type* dict_a_strs()
     return &t;
 }
 inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
-inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o); }
+// A dict of dynamic code that typed code holds as a dict[K, V] other than a dict[str, Any], once dynamic code has it, or had it
+// first: its type names K and V, by which a change by dynamic code is checked (dynamic.inc, fit_entry).
+struct DictType {
+    snakehead::gc::Type type;   // (first: an object's type is this)
+    const Image* im;
+    std::uint32_t t;   // (of tag T_TAGGED)
+};
+void trace_typed_dict(snakehead::gc::Object* g, Tracer& t) noexcept { VDictA::gc_type.trace(g, t); }
+inline const DictType* dict_type_of(const Object* o)
+{
+    return o->type->trace == &trace_typed_dict ? reinterpret_cast<const DictType*>(o->type) : nullptr;
+}
+inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o) || dict_type_of(o) != nullptr; }
 
 // -- lists ----------------------------------------------------------------------------------
 // A list keeps its elements at their type's own width, as the C++ path does (opcodes.def): the
@@ -779,6 +793,7 @@ constexpr bool op_linked(Op op)
 constexpr bool op_linked(Op) { return true; }
 #endif
 
+struct DictType;
 struct TypeDesc {
     TypeTag tag;
     std::uint32_t a = 0, b = 0;        // LIST, TUPOF: elem; DICT: key, value; CLASS: classref; OPT: inner; ENUM
@@ -793,6 +808,7 @@ struct TypeDesc {
     std::uint32_t twin = 0;
     mutable const Word* members = nullptr;
     mutable std::int32_t place = -1;   // the field of theirs that keeps the position
+    const DictType* dict = nullptr;   // TAGGED: the type of its dicts (null: of any keys and values)
 };
 
 struct VClass;
@@ -3311,7 +3327,14 @@ constexpr NativeEntry native_table[] = {
         const auto i = static_cast<std::size_t>(iv(a[1]).value());
         if (is_a_dict(a[0].p)) {   // (its keys and values Anys)
             const auto e = static_cast<VDictA*>(a[0].p)->table.entries[i];
-            if (iv(a[2]).value() == 2) {
+            if (iv(a[2]).value() == 3) {
+                const auto ty = static_cast<std::uint32_t>(iv(a[3]).value());
+                Object* const t = new_tuple(2, tref_of(native_image, ty));
+                shade_word(fields_of(t)[0] = held_word(e.key.w, native_image, native_image->types[ty].items[0]));
+                if (!raised())
+                    shade_word(fields_of(t)[1] = held_word(e.value, native_image, native_image->types[ty].items[1]));
+                *r = wp(t);
+            } else if (iv(a[2]).value() == 2) {
                 // (of one that typed code walks: its own type's)
                 const auto ty = static_cast<std::uint32_t>(iv(a[3]).value());
                 const bool typed = is_dict_a_strs(a[0].p) && native_image->types[ty].tag == T_TUPLE && native_image->types[native_image->types[ty].items[0]].tag == T_STR;
@@ -3925,7 +3948,13 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             else
                 s += "(" + key_text() + ", " + text_of(v, im, dd.b, false) + ")";
         };
-        if (has_strs(dw.p)) {
+        if (is_a_dict(dw.p) && im->types[d.a].tag == T_ANY) {
+            for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(dw.p)).items()) {
+                const std::string key = d.b == 1 ? "" : any_text(k.w, false);
+                s += (first ? "" : ", ") + (d.b == 0 ? key : d.b == 1 ? any_text(v, false) : "(" + key + ", " + any_text(v, false) + ")");
+                first = false;
+            }
+        } else if (has_strs(dw.p)) {
             each_strs(dw.p, [&](const str& k, Word v) { item([&] { return repr(k).text(); }, v); });
         } else {
             for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(dw.p)).items())
@@ -4768,6 +4797,8 @@ std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
         return -1;
     for (const std::uint32_t t : d.items) {
         const TypeTag tag = im->types[t].tag;
+        if (tag == T_TAGGED)   // (its words are Anys: tagged_member)
+            continue;
         if (tag == T_DICT ? is_dict_object(w.p) : tag == T_LIST ? is_list_object(w.p) : is_tuple_object(w.p))
             return t;
     }
@@ -5373,7 +5404,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_NONE: return k == A_NONE;
     case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
     case T_LIST: return k == A_OBJ && (is_list_object(w.p) || foreign_list(w));
-    case T_DICT: return k == A_OBJ && is_dict_object(w.p);
+    case T_DICT: case T_TAGGED: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPOF:
         if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
@@ -5399,7 +5430,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_BOOL: return "bool";
     case T_STR: return "str";
     case T_LIST: return "list";
-    case T_DICT: return "dict";
+    case T_DICT: case T_TAGGED: return "dict";
     case T_TUPLE: case T_TUPOF: return "tuple";
     case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : "object";
     default: return "object";
@@ -5465,6 +5496,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             *out = w;
             ok = k == A_OBJ && (is_typed_dict(w.p, im, what) || (is_a_dict(w.p) && dyn_to(w, im, what, out)));
             break;
+        case T_TAGGED: *out = w; ok = k == A_OBJ && is_dict_object(w.p); break;
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
                 ok = true;
@@ -6167,9 +6199,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 r.error = "a list's storage out of range";
         } else if (d.tag == T_TUPOF || d.tag == T_CLASS || d.tag == T_OPT)
             d.a = r.u32();
-        else if (d.tag == T_DICT) {
+        else if (d.tag == T_DICT || d.tag == T_TAGGED) {
             d.a = r.u32();
             d.b = r.u32();
+            if (d.tag == T_TAGGED && (d.a >= nt || d.b >= nt))
+                r.error = "a dict's type out of range";
         } else if (d.tag == T_KIND) {
             d.a = r.u8();
         } else if (d.tag == T_VIEW) {
@@ -6211,6 +6245,15 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         im->types.push_back(d);
     }
+    for (std::uint32_t i = 0; i < im->types.size() && r.error == nullptr; i++)
+        if (TypeDesc& d = im->types[i]; d.tag == T_TAGGED) {
+            const auto any = [&](std::uint32_t x) { return im->types[x].any_value() && im->types[x].items.empty(); };
+            if (any(d.a) && any(d.b))
+                continue;
+            auto* const made = new DictType{variant_of(VDictA::gc_type), im, i};
+            made->type.trace = &trace_typed_dict;
+            d.dict = made;
+        }
     im->trefs.assign(im->types.size(), TREF_UNKNOWN);
     for (std::uint32_t i = 0; i < im->types.size() && r.error == nullptr; i++)
         if (im->types[i].tag == T_TUPLE) {
@@ -6738,6 +6781,15 @@ void str_trans_native(int op, Word* a, std::uint32_t n, Word* r)
         if (x.size() != y.size())
             return raise_text<ValueError>("the first two maketrans arguments must have equal length");
         const std::vector<char32_t> from = snakehead::detail::code_points_of(x), to = snakehead::detail::code_points_of(y);
+        if (n == 4) {   // (of a program with dynamic code: its keys are Anys too)
+            const dict<AnyKey, Word> t;
+            for (std::size_t i = 0; i < from.size(); ++i)
+                t.set(AnyKey{box_int(static_cast<std::int64_t>(from[i]))}, box_int(static_cast<std::int64_t>(to[i])));
+            for (const char32_t c : snakehead::detail::code_points_of(as_str(a[2])))
+                t.set(AnyKey{box_int(static_cast<std::int64_t>(c))}, wp(nullptr));
+            *r = wp(t.object());
+            return;
+        }
         Object* d = new_dict_of<Int>(n > 2 ? K_W : K_I);
         auto t = dict<Int, Word>::of_object(static_cast<VDictI*>(d));
         for (std::size_t i = 0; i < from.size(); ++i)
@@ -6749,6 +6801,21 @@ void str_trans_native(int op, Word* a, std::uint32_t n, Word* r)
                 t.set(Int(static_cast<std::int64_t>(c)), none);
             }
         *r = wp(d);
+        return;
+    }
+    if (op == 1 && is_a_dict(a[0].p)) {
+        const dict<AnyKey, Word> t;
+        for (auto [key, value] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(a[0].p)).items()) {
+            if (any_kind(key.w) == A_INT) {
+                t.set(key, value);
+                continue;
+            }
+            const std::vector<char32_t> c = snakehead::detail::code_points_of(as_str(key.w));
+            if (c.size() != 1)
+                return raise_text<ValueError>("string keys in translatetable must be of length 1");
+            t.set(AnyKey{box_int(static_cast<std::int64_t>(c[0]))}, value);
+        }
+        *r = wp(t.object());
         return;
     }
     if (op == 1) {
@@ -6768,11 +6835,15 @@ void str_trans_native(int op, Word* a, std::uint32_t n, Word* r)
         *r = wp(d);
         return;
     }
-    const auto table = dict<Int, Word>::of_object(static_cast<VDictI*>(a[1].p));
-    const std::int64_t vk = iv(a[2]).value();
+    const bool anys = is_a_dict(a[1].p);
+    const auto find = [&](std::int64_t c) -> const Word* {
+        return anys ? dict<AnyKey, Word>::of_object(static_cast<VDictA*>(a[1].p)).find(AnyKey{box_int(c)})
+                    : dict<Int, Word>::of_object(static_cast<VDictI*>(a[1].p)).find(Int(c));
+    };
+    const std::int64_t vk = anys ? 2 : iv(a[2]).value();
     std::string out;
     for (const char32_t c : snakehead::detail::code_points_of(as_str(a[0]))) {
-        const Word* v = table.find(Int(static_cast<std::int64_t>(c)));
+        const Word* v = find(static_cast<std::int64_t>(c));
         if (v == nullptr) {
             snakehead::detail::append_code_point(out, c);
             continue;
@@ -8560,7 +8631,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         }
         VM_CASE(DYNTO) {
             const std::uint32_t t = *ip++;
-            const Word v_ = dyn_convert(R[opB(ins)], im, t, nullptr, static_cast<Given>(opC(ins)));
+            const Word v_ = opC(ins) == given_held ? dyn_held(R[opB(ins)], im, t) : dyn_convert(R[opB(ins)], im, t, nullptr, static_cast<Given>(opC(ins)));
             VM_RAISED();
             R[a] = v_;
             VM_NEXT;
@@ -9198,7 +9269,7 @@ void each_item(std::uint64_t c, void (*f)(void* ctx, std::uint64_t k, std::uint6
     } else if (is_a_dict(o)) {
         for (const auto& e : static_cast<VDictA*>(o)->table.entries)
             if (e.live)
-                f(ctx, e.key.w.u, e.value.u);
+                f(ctx, e.key.w.u, any_kind(e.value) == A_OBJ && e.value.p != nullptr && is_typed_ref(e.value.p) ? wp(typed_ref_of(e.value.p)).u : e.value.u);
     } else if (is_set_object(o)) {
         set_each(o, [&](Word k, std::int64_t) { f(ctx, k.u, 0); });
     } else {

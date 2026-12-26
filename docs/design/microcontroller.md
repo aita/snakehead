@@ -1015,9 +1015,9 @@ a typed module instead). Other modules keep today's checks.
   kind for a call that dynamic code makes: 0 no change of it from then on, 1 nothing, 2 none until the call ends, 3 its items
   given back then, 4 a `TypeError` (docs/design/dynamic-speed.md, 4; image version 31).
   A typed field, a result or what a generator yields is boxed by its type when dynamic code reads
-  it, a list's tuples too; a typed dict that holds ints, floats or bools as plain words (a
-  `dict[int, int]`, a `dict[str, float]`) is a `TypeError` there, as storing one as an `Any` is
-  an error when compiling: make it a `dict[str, Any]`.
+  it, a list's tuples too. A typed dict other than a `dict[str, Any]` is a dict of dynamic code from the
+  start in a program that has such code, and knows its types once dynamic code has it (type tag 23, `DYNTO`'s
+  C 5: what typed code put there itself; image version 34; [typed-tables.md](typed-tables.md), "On the VM").
 - **The C++ path** (all five stages) lowers each `Dyn` to a function of the shared runtime, its
   operands boxed (a typed list as the VM boxes it): the common ones to one
   of their own, which tests for ints, floats and the class the place saw last before anything else
@@ -1852,7 +1852,8 @@ These cross as themselves, as on the C++ path (SPEC.md 5.2 B13 to B16): a change
 makes is the other's, and the host may keep one in a `Handle`. One the host makes is given the
 VM's type when it crosses back (`snakehead::vm::adopt_items`), and so is a list among its values.
 
-The VM holds the other containers otherwise: a dict of other keys holds Anys, a set holds Anys,
+The VM holds the other containers otherwise: a dict of other keys holds Anys, in a program with
+dynamic code every dict but a `dict[str, Any]` does, a set holds Anys,
 and a list of a host's objects holds the objects' headers. These cross as a copy. The glue
 writes the copy back into the script's container when the call returns, by clearing the
 container and adding each item again. This differs from the C++ path in the following ways:

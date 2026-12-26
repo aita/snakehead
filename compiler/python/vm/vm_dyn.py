@@ -36,21 +36,47 @@ from hir.hir import (
     TStr,
     TTuple,
     TTupleOf,
+    TUnion,
     Ty,
 )
 from vm.image import Unsupported
 from vm.vm_code import BIAS, Code, HandlerRange
-from vm.vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, into, native, runtime_call, window
+from vm.vm_expr import (
+    any_box,
+    box_reg,
+    compare,
+    expr,
+    full_order,
+    int_expr,
+    into,
+    native,
+    runtime_call,
+    window,
+)
 from vm.vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm.vm_native_table import KNOWN
 from vm.vm_natives import DYN2_OPS, OP_CODES
-from vm.vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
+from vm.vm_ops import (
+    BOX,
+    CALL,
+    DLEN,
+    DYN,
+    DYN2,
+    DYNTO,
+    JMP,
+    LOADB,
+    LOADI,
+    LOADK,
+    MOV,
+    NEWLIST,
+)
 from vm.vm_types import (
     ANY,
     BOOL,
     INT,
     NONE,
     Gen,
+    adict_kv,
     base_ty,
     classref,
     enum_of,
@@ -60,11 +86,11 @@ from vm.vm_types import (
     list_kind,
     reflect_kind,
     resolve,
+    tagged,
     ty_name,
     type_index,
     typed_inside,
     union_ok,
-    untagged_dict,
 )
 
 MAX_DISPLAY = 64
@@ -87,7 +113,30 @@ def dyn_to(t: Ty, line: int, x: Expr) -> Expr:
 
 
 def converted(of: Ty, ty: Ty, line: int, x: Expr) -> Expr:
-    return Expr(Call(CBuiltin(Builtin("dynamic_to", "read", of, "form", "", True, False)), [x], [0]), ty, line)
+    """What a dict or a set of typed code holds, read as an `of`: typed code put it there."""
+    return Expr(Call(CBuiltin(Builtin("dynamic_to", "held" if tagged() else "read", of, "form", "", True, False)), [x], [0]), ty, line)
+
+
+def held_box(g: Gen, x: Expr) -> Expr:
+    """A key or a value of a dict of dynamic code: in a program with dynamic code a typed list, in a tuple too, by
+    reference, which says its items' type."""
+    if tagged() and has_lists(g, x.ty):
+        return dyn("reflist", ANY, x.line, [x])
+    return any_box(x)
+
+
+def has_lists(g: Gen, t: Ty) -> bool:
+    match resolve(g, t):
+        case TList(TAny()):
+            return False
+        case TList():
+            return True
+        case TTuple(ts) | TUnion(ts):
+            return any(has_lists(g, u) for u in ts)
+        case TTupleOf(e) | TOptional(e) | TLiteral(e, _):
+            return has_lists(g, e)
+        case _:
+            return False
 
 
 def cmp_op(op: str) -> str:
@@ -123,7 +172,7 @@ def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: lis
         return
     if name == "reflist":
         match args[0].ty:
-            case TSet() | TFrozenSet() | TDict() if not untagged_dict(g, args[0].ty):   # (one of dynamic code already)
+            case TSet() | TFrozenSet() | TDict(TStr(), TAny()):   # (one of dynamic code already)
                 into(g, code, args[0], d)
                 return
             case _:
@@ -155,7 +204,7 @@ def long_dict(g: Gen, code: Code, line: int, ty: Ty, args: list[Expr], d: int) -
     for i in range(0, len(args), 34):
         saved = code.top
         part = t if i == 0 else code.temp(line)
-        into(g, code, dyn("builtin:dict_of", ty, line, [any_box(a) for a in args[i : i + 34]]), part)
+        into(g, code, dyn("builtin:dict_of", ty, line, [held_box(g, a) for a in args[i : i + 34]]), part)
         if i > 0:
             merge = dyn("ior", ty, line, [code.reg_local(t, ty, line), code.reg_local(part, ty, line)])
             into(g, code, merge, code.temp(line))
@@ -179,7 +228,7 @@ def live_view(t: Ty) -> bool:
     is a list, its snapshot.)"""
     match base_ty(t):
         case TDictView(_, k, v):
-            return not is_adict(TDict(k, v))
+            return tagged() or not is_adict(TDict(k, v))
         case _:
             return False
 
@@ -189,6 +238,8 @@ def view_of(name: str, ty: Ty, line: int, x: Expr) -> Expr:
 
 
 def is_plain_dict(t: Ty) -> bool:
+    if tagged() and is_adict(t):
+        return True
     match base_ty(t):
         case TDict():
             return not is_adict(t)
@@ -199,7 +250,7 @@ def is_plain_dict(t: Ty) -> bool:
 def view_dict(x: Expr) -> Expr:
     """The dict a live view reads: d itself for d.keys() written there."""
     match x.e:
-        case Call(CBuiltin(Builtin("dict_view")), [d]) if not is_adict(d.ty):
+        case Call(CBuiltin(Builtin("dict_view")), [d]) if tagged() or not is_adict(d.ty):
             return d
         case Call(CBuiltin(Builtin("runtime", form="method", cpp=name)), [d]) if is_plain_dict(d.ty) and name in VIEWS:
             return d
@@ -292,11 +343,8 @@ def is_items(t: Ty) -> bool:
 
 
 def key_value(t: Ty) -> tuple[Ty, Ty]:
-    match t:
-        case TDict(k, v):
-            return (k, v)
-        case _:
-            return (ANY, ANY)
+    held = adict_kv(t)
+    return (ANY, ANY) if held is None else held
 
 
 def adict_view(line: int, view: str, x: Expr) -> Expr:
@@ -350,17 +398,17 @@ def special(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
             if len(args) > MAX_DISPLAY:
                 long_dict(g, code, line, x.ty, args, d)
             else:
-                into(g, code, dyn("builtin:dict_of", x.ty, line, [any_box(a) for a in args]), d)
+                into(g, code, dyn("builtin:dict_of", x.ty, line, [held_box(g, a) for a in args]), d)
         case "dict_merge" if is_adict(x.ty):
             into(g, code, dyn("ior", x.ty, line, args), d)  # {**d, ...}: d's entries into the dict being made
         case "dict_set" if adict:
             if len(order) > 0 and order[0] == 0:
-                into(g, code, dyn("setitem", NONE, line, [args[0], any_box(args[1]), any_box(args[2])]), d)
+                into(g, code, dyn("setitem", NONE, line, [args[0], held_box(g, args[1]), held_box(g, args[2])]), d)
             else:
                 # the value first, as CPython evaluates d[k] = v
                 rv = expr(g, code, args[2])
                 value = code.reg_local(rv, args[2].ty, line)
-                into(g, code, dyn("setitem", NONE, line, [args[0], any_box(args[1]), any_box(value)]), d)
+                into(g, code, dyn("setitem", NONE, line, [args[0], held_box(g, args[1]), held_box(g, value)]), d)
         case "del_item" if adict:
             into(g, code, dyn("delitem", NONE, line, [args[0], any_box(args[1])]), d)
         case "len" if adict or is_set(first):
@@ -368,8 +416,8 @@ def special(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: li
         case "len" if live_view(first):
             r = expr(g, code, view_dict(args[0]))
             code.abc(DLEN, d, r, 0)
-        case "dict_view" if adict:
-            into(g, code, adict_view(line, view_name(b.name), args[0]), d)
+        case "dict_view" if adict and (not tagged() or b.name.startswith("$")) and b.name != "$dict":
+            into(g, code, adict_view(line, view_name(b.name.removeprefix("$")), args[0]), d)
         case "set" if is_set(x.ty):
             if len(args) == 0:
                 into(g, code, dyn("builtin:set", x.ty, line, []), d)
@@ -411,6 +459,11 @@ def special_method(g: Gen, code: Code, x: Expr, cpp: str, given: list[Expr], adi
         else:
             compare(g, code, line, "in", given[1], view_list(given[0]), d)
         return True
+    if adict and tagged() and cpp in VIEWS and live_view(x.ty):
+        base = window(g, code, line, given[:1], [0])
+        native(g, code, base, 1, "view.new")
+        code.move(d, base)
+        return True
     if adict and cpp in VIEWS:
         into(g, code, adict_view(line, view_name(cpp), given[0]), d)
         return True
@@ -421,7 +474,7 @@ def special_method(g: Gen, code: Code, x: Expr, cpp: str, given: list[Expr], adi
     if name == "pop_or_none":
         name = "pop"
         args = given + [Expr(Leaf("none"), NONE, given[0].line)]
-    call = dyn("callmethod:" + name, ANY, line, args[:1] + [any_box(a) for a in args[1:]])
+    call = dyn("callmethod:" + name, ANY, line, args[:1] + [held_box(g, a) if adict else any_box(a) for a in args[1:]])
     match base_ty(x.ty):
         case TNone() | TAny():
             into(g, code, call, d)

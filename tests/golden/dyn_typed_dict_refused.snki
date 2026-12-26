@@ -1,0 +1,60 @@
+snakehead-interface 1
+module dyn_typed_dict_refused (dyn_typed_dict_refused.py)
+imports _enum
+class Kind(_enum.Enum): heap
+class Shop: heap
+  field words: dict[str, int]
+  field lists: dict[str, list[int]]
+  field kinds: dict[str, Kind]
+  field pairs: dict[str, tuple[int, list[int]]]
+  field deep: dict[str, dict[str, dict[str, int]]]
+  field many: dict[str, list[dict[str, int]]]
+  field maybe: dict[str, int | None]
+  field rows: list[dict[str, int]]
+  field flags: dict[str, bool]
+  field owners: dict[str, Shop]
+  field calls: dict[str, Callable[[dict[str, int]], int]]
+  field sets: dict[str, set[int]]
+  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def grow(k: str, n: int) -> None: may raise KeyError, TypeError, RecursionError; may allocate; escapes k, n
+  def grow_pair(k: str) -> None: may raise KeyError, TypeError, RecursionError; may allocate; escapes k
+  def show() -> str: may raise ValueError, RecursionError; may allocate
+  def kind(k: str) -> str: may raise KeyError, TypeError, RecursionError; noalloc; escapes k
+  def dig() -> None: may raise KeyError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+  def dig_many() -> None: may raise IndexError, KeyError, TypeError, RecursionError; may allocate
+  def count_none() -> int: may raise KeyboardInterrupt, RecursionError; noalloc
+  def grow_rows() -> None: may raise IndexError, RecursionError; may allocate
+  def own_pair() -> None: may raise RecursionError; may allocate
+  def owner_words() -> str: may raise KeyError, ValueError, RecursionError; may allocate
+  def call(k: str) -> int: may raise KeyError, RecursionError; may allocate; escapes k
+  def count() -> int: noalloc
+  def has(k: str) -> bool: may raise RecursionError; noalloc
+  def set_size(k: str) -> int: may raise KeyError, RecursionError; noalloc; escapes k
+  def view() -> str: may raise ValueError, IndexError, KeyError, RecursionError; may allocate
+  def same(d: dict[str, int]) -> bool: may raise RecursionError; noalloc
+  def add(k: str) -> None: may raise RecursionError; may allocate; escapes k
+def len_of(d: dict[str, int]) -> int: noalloc
+def hold(d: dict[str, float]) -> None: may allocate; escapes d
+def keep(s: Shop, d: dict[str, int]) -> dict[str, int]: noalloc; escapes d
+def merge(d: Any, other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, other
+def update(d: Any, other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, other
+def wrong(x: Any) -> Any: may raise RecursionError; may allocate; escapes x
+def list_held_changed(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def default(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def pairs(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def pairs_changed(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def values_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def values_none(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def values_int_flag(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def keys_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def list_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def list_item_bad(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def nested_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def nested_bad_later(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def update_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def merge_bad(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def take_two(s: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 70482957706a16c173ff252dd65f0e96

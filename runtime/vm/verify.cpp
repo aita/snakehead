@@ -399,7 +399,7 @@ struct Verifier {
                 break;
             case T_TUPOF: case T_OPT: d.a = inner(); break;
             case T_CLASS: d.a = r.u32(); break;
-            case T_DICT: d.a = inner(); d.b = inner(); break;
+            case T_DICT: case T_TAGGED: d.a = inner(); d.b = inner(); break;
             case T_TUPLE: case 18: case T_UNION: inners(); break;
             case T_KIND: case 20:
                 d.a = r.u8();
@@ -449,6 +449,7 @@ struct Verifier {
                     usable = false;
                 break;
             case 20: s.tag = T_ANY; break;
+            case T_TAGGED: s.a = s.b = 0; break;   // (its keys and values are Anys: the types prove nothing)
             case T_TUPLE: case 18: case T_UNION:
                 for (const std::uint32_t t : d.items) {
                     s.items.push_back(types[t]);
@@ -529,6 +530,7 @@ struct Verifier {
         case T_ANY: return maybe || (s.a == 0 && s.items.empty()) ? any() : any(t);
         case 18: case T_UNION: return maybe || s.tag == T_UNION ? any() : any(t);
         case T_KIND: return {};
+        case T_TAGGED: return any();
         case T_OPT: {
             const Shape& e = of(s.a);
             if (e.tag == T_INT || e.tag == T_BOOL || e.tag == T_FLOAT || e.tag == T_ANY || e.tag == 18 || e.tag == T_NONE)
@@ -562,7 +564,7 @@ struct Verifier {
         case T_NONE: return v.k == V_ZERO;
         case T_TYPE: return v.k == V_TYPE || (maybe && v.k == V_ZERO);
         case T_KIND: return false;
-        case T_UNION: return is_any(v);
+        case T_UNION: case T_TAGGED: return is_any(v);
         case T_ANY:
             if (s.a == 0)
                 return is_any(v);
@@ -570,6 +572,8 @@ struct Verifier {
         case 18: {
             if (v.k == V_ANY && v.t == t + 1)
                 return true;
+            if (std::all_of(s.items.begin(), s.items.end(), [&](std::uint32_t i) { return of(i).tag == T_TAGGED; }))
+                return is_any(v);
             for (const std::uint32_t i : s.items)
                 if (v.k == V_ANY ? i == s_any || v.t == i + 1 : v.k != V_INT && v.k != V_BOOL && v.k != V_FLOAT && fits(v, i))
                     return true;
@@ -1303,7 +1307,7 @@ struct Verifier {
         case T_LIST: case T_TUPOF: case T_OPT: return compared(s.a);
         case T_DICT: return (of(s.a).tag == T_STR || of(s.a).tag == T_INT) && compared(s.b);
         case T_TUPLE: return std::all_of(s.items.begin(), s.items.end(), [&](std::uint32_t i) { return compared(i); });
-        case T_GEN: case T_KIND: case T_UNION: case 18: return false;
+        case T_GEN: case T_KIND: case T_UNION: case T_TAGGED: case 18: return false;
         default: return true;
         }
     }
@@ -2349,7 +2353,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case DYNTO: {
         want_any(b);
         const std::uint32_t t = type_of_word(w);
-        need(converts(t) && c < given_ways, "an Any read as a type that proves too little");
+        need(converts(t) && c <= given_ways, "an Any read as a type that proves too little");
         // (a loaded module's conversion takes no generator but one whose values are Anys: dynamic.inc, dyn_to)
         write(a, of(t).tag == T_GEN ? Val{V_GEN, s_any + 1, std::int64_t{s_any} + 1} : value_of(t));
         return true;

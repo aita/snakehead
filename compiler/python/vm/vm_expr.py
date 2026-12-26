@@ -205,12 +205,12 @@ from vm.vm_types import (
     Gen,
     base_ty,
     classref,
-    dict_key_ok,
     elt_of,
     enum_of,
     fixed_width,
     generic_class,
     global_index,
+    has_tagged,
     inst,
     is_adict,
     is_bool,
@@ -996,6 +996,9 @@ def box_reg(g: Gen, code: Code, line: int, ty: Ty, r: int, d: int) -> None:
         code.word(type_index(g, ty, line))
         return
     match base_ty(ty):
+        case TAny() | TOptional() | TUnion() if has_tagged(g, ty):
+            code.abc(BOX, d, r, member)
+            code.word(type_index(g, ty, line))
         case TNone():
             code.abc(LOADNIL, d, 0, 0)
         case t if is_boxed_type(t):
@@ -1206,7 +1209,7 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
                 vm_dyn.bytes_native(g, code, line, "b.mul", [b, a], [1, 0], d)
             else:
                 vm_dyn.bytes_native(g, code, line, "b.mul", [a, b], [0, 1], d)
-        case TDict(k_ty, _) if op == "bitor" and dict_key_ok(k_ty):
+        case TDict() if op == "bitor":
             # d | e: a copy of d, e merged into it
             ra = expr(g, code, a)
             base = code.temps(2, line)
@@ -1782,6 +1785,8 @@ def set_args(g: Gen, code: Code, line: int, e: int, anys: list[int]) -> int:
 
 
 # The modules of this cycle: after the definitions they import from here.
-from vm import vm_builtin  # noqa: E402
-from vm import vm_dyn  # noqa: E402
-from vm import vm_stmt  # noqa: E402
+from vm import (
+    vm_builtin,  # noqa: E402
+    vm_dyn,  # noqa: E402
+    vm_stmt,  # noqa: E402
+)

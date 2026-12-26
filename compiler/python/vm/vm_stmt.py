@@ -66,8 +66,29 @@ from hir.hir import (
     exit_returns_truth,
 )
 from vm.image import Unsupported
-from vm.vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region
-from vm.vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, raw_native, set_inplace, view_list
+from vm.vm_code import (
+    BIAS,
+    Close,
+    Code,
+    Final,
+    Handled,
+    HandlerRange,
+    Leave,
+    Loop,
+    Nothing,
+    Region,
+)
+from vm.vm_dyn import (
+    adict_view,
+    bytes_native,
+    dyn,
+    held_box,
+    is_bytes,
+    key_value,
+    raw_native,
+    set_inplace,
+    view_list,
+)
 from vm.vm_expr import (
     any_box,
     attr_native,
@@ -427,7 +448,7 @@ def set_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, x: Expr) -> None:
         if is_adict(c.ty):
             value = code.reg_local(rv, x.ty, line)
             to = code.temp(line)
-            into(g, code, dyn("setitem", NONE, line, [c, any_box(i), any_box(value)]), to)
+            into(g, code, dyn("setitem", NONE, line, [c, held_box(g, i), held_box(g, value)]), to)
         else:
             rc = expr(g, code, c)
             ri = expr(g, code, i)
@@ -458,7 +479,7 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
         to = code.temp(line)
         aug_value(g, code, line, op, code.reg_local(read, ty, line), x, read, to)
         value = code.reg_local(to, ty, line)
-        into(g, code, dyn("setitem", NONE, line, [held, any_box(key), any_box(value)]), code.temp(line))
+        into(g, code, dyn("setitem", NONE, line, [held, held_box(g, key), held_box(g, value)]), code.temp(line))
         return
     if is_bytearray(c.ty) or is_array(c.ty):
         raw = raw_item(c.ty)

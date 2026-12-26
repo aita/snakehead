@@ -2,8 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. A `dict[str, int]` is still
-refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own.
+**Status: built** (2026-12-26), on the C++ path and on the register VM, each in its own way: the next four sections are the C++ path's, "On the VM" is the VM's.
 
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.
@@ -51,6 +50,28 @@ Instructions of one operation on a dict or a set of dynamic code, before and aft
 
 A program without dynamic code has the C++ it had. One with it grows where a class or a function has such a type, and what was a refusal is now an entry.
 
+## On the VM
+
+A typed dict of the VM's holds its keys and values without tags, which dynamic code cannot read. So in a program that has dynamic code each typed dict is one of dynamic code from the
+start, as every set is, and as a dict of tuples or floats as keys was before (`Vmgen.tagged`). Both sides have one object, and nothing is converted when it goes from one to the other. A
+`dict[str, Any]` stays as it is, and a program without dynamic code has the code and the dicts it had.
+
+- **The dict knows its type** once dynamic code has it, or once typed code keeps one of dynamic code's: its type for the collector (`DictType`, one for each `dict[K, V]` of an image) names K
+  and V. A change by dynamic code is checked by that type (`fit_entry`), with the words of the C++ path. Until then only typed code has it, which is checked where it is compiled.
+- **A list in a dict** is held by reference (`FieldListW`), so that dynamic code reads and changes the list of the typed code. A list of dynamic code that is put there follows the rules of lists.
+- **Typed code that only reads a dict of dynamic code** has that dict, whose items are looked at first; the dict does not learn a type then.
+- **Refused**, as on the C++ path: a dict that typed code holds as two types, ints in one kept as `dict[str, float]`.
+- **A host's function** that takes or gives a typed dict has a copy in such a program, which is written back when the call returns, as it had for a dict of tuples: a change that the host makes later to one it
+  keeps is not seen by the program ([microcontroller.md](microcontroller.md), 9.13).
+
+It has forms that the C++ path has not yet: a list of typed dicts and a dict of functions, in both directions.
+
+What it costs typed code of a program with dynamic code, for a million operations on the VM (x86-64, in ms): `d[k] = d.get(k, 0) + 1` 45 before and 47 after, `d[i]` and `d[i] = v` of ints 20 and 22, a step
+of `for k, v in d.items()` 25 and 23, `k in d` 12 and 29.
+
+Before, only a dict of ints, floats and bools was refused. One of strs or of objects (`dict[str, str]`) was given to dynamic code as it is, unchecked: an int that dynamic code stored there was read as a str by
+typed code, which ended the process.
+
 ## Not yet
 
-`pop()` of a typed set by dynamic code, whose order depends on the pops before; `intersection_update()`, `difference_update()` and `symmetric_difference_update()` of one with what is no set; `TypedDict`s; the VM's typed dicts.
+`pop()` of a typed set by dynamic code, whose order depends on the pops before; `intersection_update()`, `difference_update()` and `symmetric_difference_update()` of one with what is no set; `TypedDict`s; on the C++ path a list of typed dicts, and a dict of functions.

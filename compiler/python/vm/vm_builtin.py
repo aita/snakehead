@@ -63,6 +63,7 @@ from vm.vm_dyn import (
     raw_native,
     reflect,
     special,
+    view_dict,
     view_list,
 )
 from vm.vm_expr import (
@@ -153,6 +154,8 @@ from vm.vm_types import (
     elt_of,
     enum_of,
     fixed_width,
+    has_tagged,
+    is_adict,
     is_bool,
     is_flag,
     is_int,
@@ -160,7 +163,10 @@ from vm.vm_types import (
     items_type,
     kind_of,
     list_kind,
+    member_kind,
     py_name,
+    resolve,
+    tagged,
     tuple_type,
     type_index,
     union_boxes,
@@ -452,7 +458,7 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             dynamic(g, code, x, b.name, args, order, d)
         case "dynamic_to" if b.of is not None:
             r = expr(g, code, args[0])
-            code.abc(DYNTO, d, r, LENT.index(b.name))
+            code.abc(DYNTO, d, r, 5 if b.name == "held" else LENT.index(b.name))
             code.word(type_index(g, b.of, line))
         case "hash" if b.of is not None:
             hashed = param_hash(g, b.of, args[0], line)
@@ -520,6 +526,8 @@ def any_is(x: Expr, t: Ty) -> Expr:
 
 def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     """An Any's test or read: a type of the table (0) or a classref (1)."""
+    if tagged() and is_adict(t):
+        return (0, member_kind(g, t, line))
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
@@ -795,7 +803,25 @@ def boxed_literal(x: Expr) -> int:
             return -1
 
 
-def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
+def box(g: Gen, code: Code, line: int, given: Expr, d: int) -> None:
+    x = given
+    match given.ty:
+        case TVar():
+            x = Expr(given.e, resolve(g, given.ty), given.line)
+        case _:
+            pass
+    match base_ty(x.ty):
+        case TDictView(view, _, _) if tagged():
+            into(g, code, dyn("callmethod:" + view, ANY, line, [view_dict(x)]), d)
+            return
+        case TTuple() | TTupleOf():
+            pass
+        case _:
+            if has_tagged(g, x.ty):
+                r = expr(g, code, x)
+                code.abc(BOX, d, r, 2)
+                code.word(type_index(g, x.ty, line))
+                return
     if enum_of(g, x.ty) is None:
         w = boxed_literal(x)
         if w >= 0:
@@ -841,7 +867,7 @@ def shares_lists(t: Ty) -> bool:
     does not read."""
     match base_ty(t):
         case TTuple() | TTupleOf():
-            return holds_typed(t, False) and not holds_typed(t, True)
+            return holds_typed(t, False) and (tagged() or not holds_typed(t, True))
         case _:
             return False
 
@@ -1264,6 +1290,13 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
                     with_int(g, code, x, "tuple.at", args, len(ts), order, d)
                 case _:
                     raise Unsupported("this tuple's index in the VM", line)
+        case "snakehead::str_maketrans" if is_str(args[0].ty) and tagged():
+            # (a dict of Anys: a fourth argument says so, and the third is there)
+            empty = str_expr("", args[0].line)
+            all_four = args + ([empty] if n == 2 else []) + [empty]
+            native_call(g, code, line, "str.maketrans", all_four, full_order(n, order) + list(range(n, 4)), d)
+        case "snakehead::str_maketrans" if is_adict(args[0].ty) and n == 1:
+            native_call(g, code, line, "str.maketrans_d", [args[0], int_expr(0, args[0].line)], [0, 1], d)
         case "snakehead::str_maketrans" if is_str(args[0].ty):
             native_call(g, code, line, "str.maketrans", args, order, d)
         case "snakehead::str_maketrans" if n == 1:

@@ -43,7 +43,6 @@ So the build for the tests is another one, in `build/test/`, and the command's l
 
 In this order, none of it in the first step:
 
-1. Typed dicts without `--native`, on the VM ([typed-tables.md](typed-tables.md); with `--native` they are built).
-2. Generic functions and classes, callable for the types that the build holds.
-3. pytest's `raises`, `parametrize`, fixtures and the rest of its core: [test-pytest.md](test-pytest.md).
-4. Replacing a function or a variable of the program in a build for tests, where every call would go through a table.
+1. Generic functions and classes, callable for the types that the build holds.
+2. pytest's `raises`, `parametrize`, fixtures and the rest of its core: [test-pytest.md](test-pytest.md).
+3. Replacing a function or a variable of the program in a build for tests, where every call would go through a table.

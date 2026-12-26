@@ -228,6 +228,8 @@ dyn_operator
 dyn_percent_order
 dyn_slice_texts
 dyn_sys_exit
+dyn_typed_dict_refused
+dyn_typed_dict_values
 dyn_vars_loop
 dyn_zlib_bytearray
 dynamic_and_or_mixed

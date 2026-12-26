@@ -827,6 +827,39 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2, 9] True\n"
         "0\n",
     ),
+    # a dict of the program takes no key and no value of another type from dynamic code (docs/differences.md)
+    "dyn_typed_dict_refused": (
+        "list_held_changed typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "default typed code made this list, list[int], of one of dynamic code, which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "pairs typed code made this list, list[int], of one of dynamic code, which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "pairs_changed typed code made this list, list[int], of one of dynamic code, which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "values_bad a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "values_none a dict[str, int] takes no NoneType at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "values_int_flag a dict[str, bool] takes no int at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "keys_bad a dict[str, int] takes no int at a key that is a int (typed code holds it, whose hint gives the types in it)\n"
+        "list_bad a dict[str, list[int]] takes no list at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "list_item_bad a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "nested_bad a dict[str, dict[str, dict[str, int]]] takes no dict at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "nested_bad_later a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "update_bad a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "merge_bad a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)\n"
+        "take_two typed code takes this dict as dict[str, float], and other typed code holds it as dict[str, int] (give one of them a copy)\n",
+        "list_held_changed (\"{'a': [1, 2], 'x': [1, 3]}\", [1, 3])\n"
+        "default ([3, 4], [3, 4], None, [3, 4])\n"
+        "pairs ({'p': (1, [2, 9])}, True)\n"
+        "pairs_changed {'p': (1, [2, 4, 9])}\n"
+        "values_bad None\n"
+        "values_none None\n"
+        "values_int_flag {'b': 1}\n"
+        "keys_bad None\n"
+        "list_bad None\n"
+        "list_item_bad {'a': [1, 2, 'x']}\n"
+        "nested_bad None\n"
+        "nested_bad_later None\n"
+        "update_bad None\n"
+        "merge_bad None\n"
+        "take_two None\n",
+    ),
     # two nans made apart are one item where their bits are, as in PyPy (SPEC.md 4.3 row 8a)
     "nan_tuples_by_value": (
         "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"

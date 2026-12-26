@@ -58,10 +58,17 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                               T_KIND = 19, // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
                                         // whatever types (18: in the image, an Any with its members)
                               T_UNION = 21,   // only a parameter's: a union, items its members' types
-                              T_PROTOCOL // only a parameter's: a Protocol, a its name's const, items its
+                              T_PROTOCOL, // only a parameter's: a Protocol, a its name's const, items its
                                         // members (a field: its name's const, 0, its type + 1; a method: its
                                         // name's, 1 + its parameters, its result's type + 1, then theirs)
+                              T_TAGGED   // a dict of dynamic code that typed code holds, its keys and values Anys, by
+                                        // the types that its hint gives them (a, b): only an Any's member, or a
+                                        // parameter's (docs/design/typed-tables.md)
 };
+
+// DYNTO's C: a snakehead::dyn::Given, or this: what a dict or a set of typed code holds, which typed code put there, is
+// only read
+constexpr std::uint32_t given_held = 5;
 
 // How a generator was resumed (RESUME's mode word): what its yield, its end or an exception
 // leaving it gives the resumer.

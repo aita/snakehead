@@ -4,7 +4,21 @@
 
 from __future__ import annotations
 
-from hir.hir import Builtin, Call, CBuiltin, Expr, TBool, TDict, TDictView, TFunc, TGen, TIter, TList, TTuple, Ty
+from hir.hir import (
+    Builtin,
+    Call,
+    CBuiltin,
+    Expr,
+    TBool,
+    TDict,
+    TDictView,
+    TFunc,
+    TGen,
+    TIter,
+    TList,
+    TTuple,
+    Ty,
+)
 from vm.image import Unsupported
 from vm.vm_code import BIAS, Code, Frame, HandlerRange, emit_func
 from vm.vm_expr import into, lget, native, window
@@ -32,7 +46,20 @@ from vm.vm_ops import (
     TRUTH,
     YIELD,
 )
-from vm.vm_types import ANY, INT, Gen, base_ty, is_adict, is_typed_dict, resolve, tuple_type, ty_names, type_index
+from vm.vm_types import (
+    ANY,
+    INT,
+    Gen,
+    adict_kv,
+    base_ty,
+    is_adict,
+    is_typed_dict,
+    resolve,
+    tagged,
+    tuple_type,
+    ty_names,
+    type_index,
+)
 
 
 def view_mode(name: str) -> int:
@@ -63,7 +90,7 @@ def dict_walked(x: Expr) -> tuple[Expr, int] | None:
         case _:
             pass
     match base_ty(x.ty):
-        case TDictView(view, k, v) if not is_adict(TDict(k, v)):
+        case TDictView(view, k, v) if tagged() or not is_adict(TDict(k, v)):
             of = Builtin("dict_view", "$dict", None, "form", "", False, False)
             return (Expr(Call(CBuiltin(of), [x], [0]), TDict(k, v), x.line), view_mode(view))
         case _:
@@ -92,32 +119,42 @@ def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, siz
     code.abc(MOV, c + 1, w + 1, 0)
     code.abx(LOADI, c + 2, mode + BIAS)
     pair = 0
-    if mode == 2:
+    if mode == 2 and tagged() and is_adict(ty):
+        held_items(g, code, line, ty, c)
+    elif mode == 2:
         match base_ty(ty):
             case TDict(key, value):
                 pair = type_index(g, TTuple((key, value)), line)
             case _:
                 pass
-    code.abx(LOADI, c + 3, pair + BIAS)
+    if not (mode == 2 and tagged() and is_adict(ty)):
+        code.abx(LOADI, c + 3, pair + BIAS)
     native(g, code, c, 4, "dict.item_at")
     walked_item(g, code, line, mode, ty, c)
     return (top, jf, c)
 
 
+def held_items(g: Gen, code: Code, line: int, ty: Ty, c: int) -> None:
+    """dict.item_at's mode 3: the (key, value) tuple of a dict whose keys and values are Anys, as typed code has one."""
+    held = adict_kv(ty)
+    pair = TTuple((ANY, ANY) if held is None else held)
+    code.abx(LOADI, c + 2, 3 + BIAS)
+    code.abx(LOADI, c + 3, type_index(g, pair, line) + BIAS)
+
+
 def walked_item(g: Gen, code: Code, line: int, mode: int, ty: Ty, c: int) -> None:
     """What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
-    match ty:
-        case TDict(k, v) if is_adict(ty):
-            elt: Ty = TTuple((k, v))
-            if mode == 0:
-                elt = k
-            elif mode == 1:
-                elt = v
-            if base_ty(elt) != ANY:
-                code.abc(DYNTO, c, c, 0)
-                code.word(type_index(g, elt, line))
-        case _:
-            pass
+    held = adict_kv(ty)
+    if held is None or (tagged() and mode == 2):
+        return
+    elt: Ty = TTuple(held)
+    if mode == 0:
+        elt = held[0]
+    elif mode == 1:
+        elt = held[1]
+    if base_ty(elt) != ANY:
+        code.abc(DYNTO, c, c, 5 if tagged() else 0)
+        code.word(type_index(g, elt, line))
 
 
 # -- the generators ------------------------------------------------------------------------------------------
@@ -412,7 +449,10 @@ def dict_backwards(g: Gen, code: Code, walk: Walk, mode: int, ty: Ty, line: int)
             pair = type_index(g, TTuple((k_ty, v_ty)), line)
         case _:
             pass
-    code.abx(LOADI, c + 3, pair + BIAS)
+    if mode == 2 and tagged() and is_adict(ty):
+        held_items(g, code, line, ty, c)
+    else:
+        code.abx(LOADI, c + 3, pair + BIAS)
     native(g, code, c, 4, "dict.item_at")
     walked_item(g, code, line, mode, ty, c)
     code.abc(YIELD, c, 0, 0)

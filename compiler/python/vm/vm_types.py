@@ -381,6 +381,15 @@ def combination[T](line: int, instances: list[tuple[list[Ty], T]], key: list[Ty]
     raise Unsupported("this combination of a constrained generic's type arguments in the VM", line)
 
 
+# Whether the program has dynamic code ("on" there): each dict but a dict[str, Any] is then one of dynamic code already,
+# whose keys and values have their tags, so that both sides hold one object (docs/design/typed-tables.md)
+TAGGED: dict[str, bool] = {}
+
+
+def tagged() -> bool:
+    return "on" in TAGGED
+
+
 def base_ty(t: Ty) -> Ty:
     match t:
         case TInt() | TStr() | TBool() | TFloat() | TList() | TClass():
@@ -391,7 +400,7 @@ def base_ty(t: Ty) -> Ty:
             return FLOAT if name in ("f32", "f64") else INT
         case TSet() | TFrozenSet():
             return ANY  # a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys
-        case TDict(k, _) if not dict_key_ok(k):
+        case TDict(k, v) if boxed_dict(k, v):
             return ANY  # a dict of dynamic code: its keys and values Anys
         case TEnum():
             return INT
@@ -411,12 +420,27 @@ def dict_key_ok(k: Ty) -> bool:
             return False
 
 
-def is_adict(t: Ty) -> bool:
+def boxed_dict(k: Ty, v: Ty) -> bool:
+    """A dict whose keys and values are Anys: of keys that are no strs and no ints, and in a program with dynamic code
+    any but a dict[str, Any]."""
+    return not dict_key_ok(k) or (tagged() and not (k == TStr() and v == ANY))
+
+
+def adict_kv(t: Ty) -> tuple[Ty, Ty] | None:
+    """The keys' and the values' types of a dict of dynamic code; None: it is none."""
     match t:
-        case TDict(k, _):
-            return not dict_key_ok(k)
+        case TDict(k, v) if boxed_dict(k, v):
+            return (k, v)
+        case TVar(name) if tagged() and name in BOUND and BOUND[name] != t:
+            return adict_kv(BOUND[name])
+        case TLiteral(b, _) if tagged():
+            return adict_kv(b)
         case _:
-            return False
+            return None
+
+
+def is_adict(t: Ty) -> bool:
+    return adict_kv(t) is not None
 
 
 def is_typed_dict(t: Ty) -> bool:
@@ -672,6 +696,8 @@ def union_ok(g: Gen, t: Ty) -> bool:
 
 def typed_inside(g: Gen, t: Ty) -> bool:
     """Whether a value of type t, held as an Any, holds words that only their type explains."""
+    if tagged() and is_adict(t):
+        return False  # (a list in it is held by its type: held_box)
     match t:
         case TDict(_, v) if is_adict(t):
             return typed_inside(g, v)
@@ -690,19 +716,21 @@ def typed_inside(g: Gen, t: Ty) -> bool:
             return False
 
 
-def untagged_dict(g: Gen, t: Ty) -> bool:
-    """Whether a value of type t has a dict whose words have no tags, which dynamic code cannot read in the VM yet."""
+def has_tagged(g: Gen, t: Ty) -> bool:
+    """A value that is or holds, not in a list, a dict of dynamic code whose hint gives its types, which that dict is to
+    know when dynamic code has it."""
+    if not tagged():
+        return False
+    if is_adict(t):
+        return True
     match t:
-        case TDict(TStr(), TAny()):
-            return False
-        case TDict(_, v) if is_adict(t):
-            return typed_inside(g, v) or typed_word(g, v)
-        case TDict():
-            return True
-        case TList(e) | TTupleOf(e) | TOptional(e) | TSet(e) | TFrozenSet(e):
-            return untagged_dict(g, e)
         case TTuple(ts) | TUnion(ts):
-            return any(untagged_dict(g, u) for u in ts)
+            return any(has_tagged(g, u) for u in ts)
+        case TTupleOf(e) | TOptional(e) | TLiteral(e, _):
+            return has_tagged(g, e)
+        case TVar(name) if name in BOUND:
+            r = resolve(g, t)
+            return r != t and has_tagged(g, r)
         case _:
             return False
 
@@ -787,7 +815,7 @@ def type_index(g: Gen, t: Ty, line: int) -> int:
 def describe(g: Gen, raw: Ty, line: int) -> int:
     im = g.image
     t = base_ty(raw)
-    if is_adict(raw) and typed_inside(g, raw):
+    if is_adict(raw) and (tagged() or typed_inside(g, raw)):
         return any_of(g, [raw], line)
     enum = flag_of(g, raw)
     if enum is None:
@@ -826,7 +854,7 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
             return class_desc(g, g.program.classes[c])
         case TType() | TPlain("exception_type"):
             return im.add_type("y", [17])
-        case TDictView(m, k, v) if not is_adict(TDict(k, v)):
+        case TDictView(m, k, v) if tagged() or not is_adict(TDict(k, v)):
             i = type_index(g, TDict(k, v), line)
             mode = 0 if m == "keys" else 1 if m == "values" else 2
             return im.add_type(f"v{i},{mode}", [16, i, mode])
@@ -892,10 +920,15 @@ def any_of(g: Gen, members: list[Ty], line: int) -> int:
     for m in members:
         flat_union(g, m, ts)
     im = g.image
-    if not any(typed_inside(g, t) or is_typed_list(t) for t in ts):
+    if not any(typed_inside(g, t) or has_tagged(g, t) or is_typed_list(t) for t in ts):
         return im.add_type("a", [13])
     out: list[int] = []
     for t in ts:
+        held = adict_kv(t) if tagged() else None
+        if held is not None:
+            if held != (ANY, ANY):
+                out.append(tagged_type(g, held[0], held[1], line))
+            continue
         match t:
             case TTuple(us):
                 out.append(tuple_desc(g, [any_of(g, [u], line) for u in us]))
@@ -913,6 +946,13 @@ def any_of(g: Gen, members: list[Ty], line: int) -> int:
     return im.add_type("A" + commas(out), [18, len(out)] + out)
 
 
+def tagged_type(g: Gen, k: Ty, v: Ty, line: int) -> int:
+    """A dict of dynamic code whose keys and values are of these types (only one of an Any's members, or a parameter's)."""
+    ki = type_index(g, k, line)
+    vi = type_index(g, v, line)
+    return g.image.add_type(f"D{ki},{vi}", [23, ki, vi])
+
+
 def member_kind(g: Gen, named: Ty, line: int) -> int:
     """The type that ANYIS tests for a union's member: a dict and a set held as Anys by their kind."""
     m = named
@@ -921,6 +961,9 @@ def member_kind(g: Gen, named: Ty, line: int) -> int:
             m = BOUND.get(name, named)
         case _:
             pass
+    held = adict_kv(m) if tagged() else None
+    if held is not None:
+        return tagged_type(g, held[0], held[1], line)
     match m:
         case TDict() if is_adict(m):
             return g.image.add_type("k0", [19], 0)

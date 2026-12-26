@@ -45,11 +45,7 @@ BOTH = {
 }
 REFUSED = {
     "vm": {**BOTH,
-           "test_counts": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_setmethod": "setting the attribute 'total' of a 'type'",
-           "test_field": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_method": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
+           "test_setmethod": "setting the attribute 'total' of a 'type'"},
     "native": {**BOTH,
                "test_setmethod": "setting the attribute 'total' of the class",
                "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
@@ -112,7 +108,7 @@ TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_change
 for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "has_dict", "mro", "class_dict", "function_defaults",
               "module_vars"]:
     TRAPS_BOTH |= {f"test_{_name}", f"test_{_name}_raises"}
-TRAPS_REFUSED = {"vm": TRAPS_BOTH | {"test_factory_of_dict"}, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
+TRAPS_REFUSED = {"vm": TRAPS_BOTH, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
 # those whose verdict is the other one: an int or a bool given where the program's hint says float or int is one from then on, the
 # language's own rule for typed code (docs/usage.md, "Tests")
 TRAPS_RULE = {"test_shown_as_float", "test_bool_for_int"}

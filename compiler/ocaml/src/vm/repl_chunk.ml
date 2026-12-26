@@ -19,6 +19,7 @@ open Vmgen.Chunk
    module's variables, and each class's fields and method slots. *)
 let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk : string * string list * (string * string) list =
   img := new_img ();
+  tagged := true;   (* (a later chunk may be the first with dynamic code) *)
   reflect_records := false;
   host_calls := [];
   Queue.clear pending_instances;

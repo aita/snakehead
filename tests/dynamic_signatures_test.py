@@ -253,7 +253,7 @@ FORMS: list[Form] = [give, take, through, through_value, default, star, star_val
                      method, method_value, attribute, assigned, generator, variable]
 
 # A refusal: what a program that dynamic code cannot run yet says
-REFUSED = re.compile(r"does not run on the C\+\+ path yet|read by dynamic code is not supported yet|TypeError: (field .*: )?expected ")
+REFUSED = re.compile(r"does not run on the C\+\+ path yet|TypeError: (field .*: )?expected ")
 
 
 def in_dynamic(text: str) -> str:

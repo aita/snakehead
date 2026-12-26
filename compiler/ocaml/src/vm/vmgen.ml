@@ -64,6 +64,7 @@ type const = KInt of int64 | KFloat of float | KStr of string | KBytes of string
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
            | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
+           | DTagged of int * int   (* a dict of dynamic code, whose keys and values are of these types (only one of an Any's members, or of a parameter's) *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DUnion of int list   (* a parameter's: a union, by its members' types *)
            | DProtocol of int * int list   (* a parameter's: a Protocol, its name and its members (member_words) *)
@@ -363,6 +364,10 @@ let dc_link (c : cls) (dc : cls) =
 (* the class of the method being compiled (its self's), for super().__init__() *)
 let cur_self : cls option ref = ref None
 
+(* Whether the program has dynamic code: each dict but a dict[str, Any] is then one of dynamic code already, whose keys and values
+   have their tags, so that both sides hold one object (docs/design/typed-tables.md) *)
+let tagged = ref false
+
 let rec base_ty (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> base_ty (List.assoc n !tsubst)
@@ -370,7 +375,7 @@ let rec base_ty (t : ty) =
   | TMaybe t -> base_ty (or_none t)
   | TFixed f -> if fixed_is_float f then TFloat else TInt
   | TSet _ | TFrozenSet _ -> TAny   (* a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys *)
-  | TDict (k, _) when not (dict_key_ok k) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
+  | TDict (k, v) when boxed_dict k v -> TAny   (* a dict of dynamic code: its keys and values Anys *)
   | TEnum _ -> TInt
   | t -> t
 
@@ -378,14 +383,32 @@ let rec base_ty (t : ty) =
    (tuples, floats, objects) is dynamic code's, its keys hashed and compared as CPython's *)
 and dict_key_ok (k : ty) = match base_ty k with TStr | TInt | TBool -> true | _ -> false
 
-let is_adict (t : ty) = match t with TDict (k, _) -> not (dict_key_ok k) | _ -> false
-let adict_kv (t : ty) = match t with TDict (k, v) -> (k, v) | _ -> (TAny, TAny)
+(* a dict whose keys and values are Anys: of keys that are no strs and no ints, and in a program with dynamic code any but a dict[str, Any] *)
+and boxed_dict k v = not (dict_key_ok k) || (!tagged && not (k = TStr && v = TAny))
+
+let rec adict_kv (t : ty) =
+  match t with
+  | TDict (k, v) when boxed_dict k v -> Some (k, v)
+  | TVar n when !tagged -> (match List.assoc_opt n !tsubst with Some u when u <> t -> adict_kv u | _ -> None)
+  | TLiteral (b, _) when !tagged -> adict_kv b
+  | _ -> None
+let is_adict (t : ty) = adict_kv t <> None
+let adict_kv (t : ty) = Option.value (adict_kv t) ~default:(TAny, TAny)
 
 let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
 
 (* a set[T]: a set of dynamic code, its elements boxed (any_box) on the way in *)
 let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
 let any_box (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+(* a key or a value of a dict of dynamic code: in a program with dynamic code a typed list, in a tuple too, by reference, which says its items' type *)
+let held_box (x : expr) =
+  let rec lists t = match resolve t with
+    | TList TAny -> false
+    | TList _ -> true
+    | TTuple ts | TUnion ts -> List.exists lists ts
+    | TTupleOf e | TOptional e | TMaybe e | TLiteral (e, _) -> lists e
+    | _ -> false in
+  if !tagged && lists x.ty then Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ] else any_box x
 
 (* reflect.Kind's position of a field's type (Semantic.Reflect_types.kind_names, as
    Reflect_tables.field_type gives it), and whether it may be None *)
@@ -534,6 +557,7 @@ let enum_twin (e : enum_) =
 let rec typed_inside (t : ty) =
   match t with
   | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> typed_inside (resolve t)
+  | _ when !tagged && is_adict t -> false   (* (a list in it is held by its type: held_box) *)
   | TDict (_, v) when is_adict t -> typed_inside v
   | TDict _ -> true
   | TList e -> typed_word e || typed_inside e
@@ -546,16 +570,13 @@ and typed_word (t : ty) =
   enum_of t <> None || flag_of t <> None
   || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
 
-(* A dict in a value of type t whose words have no tags, which dynamic code cannot read here yet: a TypeError when it runs (docs/design/typed-tables.md); one of
-   keys that are no strs and no ints is a dict of dynamic code already, as every set is *)
-let rec untagged_dict (t : ty) =
-  match t with
-  | TDict (TStr, TAny) -> false
-  | TDict (_, v) when is_adict t -> typed_inside v || typed_word v
-  | TDict _ -> true
-  | TList e | TTupleOf e | TOptional e | TSet e | TFrozenSet e -> untagged_dict e
-  | TTuple ts | TUnion ts -> List.exists untagged_dict ts
-  | _ -> false
+(* a value that is or holds, not in a list, a dict of dynamic code whose hint gives its types, which that dict is to know when dynamic code has it (DTagged) *)
+let rec has_tagged (t : ty) =
+  !tagged && (is_adict t || match t with
+    | TTuple ts | TUnion ts -> List.exists has_tagged ts
+    | TTupleOf e | TOptional e | TMaybe e | TLiteral (e, _) -> has_tagged e
+    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> has_tagged (resolve t)
+    | _ -> false)
 
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
 let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4
@@ -564,7 +585,7 @@ let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
   let d = match t with
-    | _ when is_adict raw && typed_inside raw -> any_of loc [ raw ]
+    | _ when is_adict raw && (!tagged || typed_inside raw) -> any_of loc [ raw ]
     | _ when flag_of raw <> None ->
       let e = Option.get (flag_of raw) in
       DEnum (const_index (KStr e.ename), 32 lor (if e.ekind = EIntFlag then 64 else 0),
@@ -593,7 +614,7 @@ let rec type_index loc (t : ty) : int =
     | TClass c when is_host_class c -> DAny   (* (a host's object, which an Any word holds as it is) *)
     | TClass c -> DClass (classref c)
     | TType _ | TExcType -> DType
-    | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
+    | TDictView (m, k, v) when !tagged || not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
     | TDictView (VKeys, k, _) -> DList (type_index loc k, 0)
     | TDictView (VValues, _, v) -> DList (type_index loc v, 0)
     | TDictView (VItems, k, v) -> DList (type_index loc (TTuple [ k; v ]), 0)
@@ -609,6 +630,7 @@ let rec type_index loc (t : ty) : int =
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
+    | DTagged (k, v) -> Printf.sprintf "D%d,%d" k v
     | DUnion ts -> "U" ^ String.concat "," (List.map string_of_int ts)
     | DProtocol (n, ms) -> Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))
     | DBytes k -> Printf.sprintf "B%d" k
@@ -633,17 +655,21 @@ and any_of loc (ts : ty list) =
     | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
     | t -> [ t ] in
   let ts = List.concat_map flat ts in
-  if not (List.exists (fun t -> typed_inside t || (match t with TList e -> base_ty e <> TAny | _ -> false)) ts) then DAny
+  if not (List.exists (fun t -> typed_inside t || has_tagged t || (match t with TList e -> base_ty e <> TAny | _ -> false)) ts) then DAny
   else begin
     let item t = let d = any_of loc [ t ] in intern_any d in
     DAnyOf (List.filter_map (fun t ->
         match t with
         | TTuple us -> let us = List.map item us in Some (intern !img.types ("t" ^ String.concat "," (List.map string_of_int us)) (fun () -> DTuple us))
         | TTupleOf u -> let u = item u in Some (intern !img.types (Printf.sprintf "T%d" u) (fun () -> DTupleOf u))
+        | _ when !tagged && is_adict t -> (match adict_kv t with TAny, TAny -> None | k, v -> Some (tagged_type loc k v))
         | TDict (k, v) when is_adict t -> let k = item k in let v = item v in Some (intern !img.types (Printf.sprintf "d%d,%d" k v) (fun () -> DDict (k, v)))
         | TList _ | TDict _ -> Some (type_index loc t)
         | _ -> None) ts)
   end
+
+(* a dict of dynamic code whose keys and values are of these types *)
+and tagged_type loc k v = let k = type_index loc k in let v = type_index loc v in intern !img.types (Printf.sprintf "D%d,%d" k v) (fun () -> DTagged (k, v))
 
 and intern_any d =
   let key = match d with DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts) | _ -> "a" in
@@ -655,6 +681,7 @@ let member_kind loc (m : ty) =
   let m = match m with TVar n -> Option.value (List.assoc_opt n !tsubst) ~default:m | _ -> m in
   let kind k = intern !img.types (Printf.sprintf "k%d" k) (fun () -> DKind k) in
   match m with
+  | _ when !tagged && is_adict m -> let k, v = adict_kv m in tagged_type loc k v
   | TDict _ when is_adict m -> kind 0
   | TSet _ -> kind 1
   | TFrozenSet _ -> kind 2
@@ -707,7 +734,7 @@ let rec param_type loc (t : ty) =
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
 let shares_lists (t : ty) =
   let rec has f t = f t || match t with TTuple ts -> List.exists (has f) ts | TTupleOf t | TOptional t | TList t -> has f t | _ -> false in
-  has (function TList TAny -> false | TList _ -> true | _ -> false) t && not (has (function TDict _ -> true | _ -> false) t)
+  has (function TList TAny -> false | TList _ -> true | _ -> false) t && (!tagged || not (has (function TDict _ -> true | _ -> false) t))
 
 (* a list whose items typed code does not keep as Anys do, and the list does not say so: tuples and enums' members *)
 let rec typed_items (t : ty) = match base_ty t with
@@ -1827,14 +1854,14 @@ and dict_walked (e : expr) =
 
 (* A view of a typed dict as a value is live: an object of one word, the dict (vm.cpp's T_VIEW).
    (A view of a dict of dynamic code is a list, its snapshot.) *)
-and live_view (t : ty) = match base_ty t with TDictView (_, k, v) -> not (is_adict (TDict (k, v))) | _ -> false
+and live_view (t : ty) = match base_ty t with TDictView (_, k, v) -> !tagged || not (is_adict (TDict (k, v))) | _ -> false
 
 (* the dict a live view reads: d itself for d.keys() written there *)
 and view_dict (e : expr) =
   match e.e, base_ty e.ty with
-  | Call (Builtin { bk = DictView _; _ }, [ d ], _), _ when not (is_adict d.ty) -> d
+  | Call (Builtin { bk = DictView _; _ }, [ d ], _), _ when !tagged || not (is_adict d.ty) -> d
   | Call (Builtin { bk = Runtime; info = { bcall = CMethod n; _ } }, [ d ], _), _
-    when (match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false)
+    when (match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> !tagged && is_adict d.ty)
          && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] -> d
   | _, TDictView (_, k, v) -> Semantic.Builtin_facts.call (DictView "$dict") (TDict (k, v)) e.loc [ e ]
   | _ -> e
@@ -1879,6 +1906,7 @@ and dict_walk_head ?size fc loc w mode (dty : ty) =
   abc fc "MOV" (c + 1) (w + 1) 0;
   abx fc "LOADI" (c + 2) (mode + 32768);
   (match base_ty dty, mode with
+   | _ when !tagged && mode = 2 && is_adict dty -> held_items fc loc dty c
    | TDict (k, v), 2 -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
    | _ -> abx fc "LOADI" (c + 3) 32768);
   abx fc "CALLN" c 4;
@@ -1886,12 +1914,18 @@ and dict_walk_head ?size fc loc w mode (dty : ty) =
   walked_item fc loc mode dty c;
   (top, jf, c)
 
+(* dict.item_at's mode 3: the (key, value) tuple of a dict whose keys and values are Anys, as typed code has one *)
+and held_items fc loc dty c =
+  let k, v = adict_kv dty in
+  abx fc "LOADI" (c + 2) (3 + 32768);
+  abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
+
 (* What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type *)
 and walked_item fc loc mode dty c =
   if is_adict dty then begin
     let k, v = adict_kv dty in
     let elt = match mode with 0 -> k | 1 -> v | _ -> TTuple [ k; v ] in
-    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (type_index loc elt))
+    if base_ty elt <> TAny && not (!tagged && mode = 2) then (abc fc "DYNTO" c c (if !tagged then 5 else 0); word fc (type_index loc elt))
   end
 
 (* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
@@ -2218,7 +2252,10 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
   end
 
 (* an Any (of dynamic code's dict) read as a t *)
-and dyn_to loc t (x : expr) = match base_ty t with TAny -> x | _ -> Semantic.Builtin_facts.call (DynTo (t, LRead)) t loc [ x ]
+and dyn_to loc t (x : expr) = match base_ty t with TAny -> x | _ -> Semantic.Builtin_facts.call (DynTo (held t, LRead)) t loc [ x ]
+
+(* the type that what a dict or a set of typed code holds is read as: as a literal of no values, which says that typed code put it there *)
+and held t = if !tagged then TLiteral (t, []) else t
 
 (* a dict of dynamic code's keys, values or items, as the list a view is in the VM *)
 and adict_view loc view (d : expr) =
@@ -2241,6 +2278,7 @@ and box_reg fc loc ty r d =
   let member = if Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod then 0 else 1 in
   match base_ty ty with
   | _ when enum_of ty <> None -> abc fc "BOX" d r member; word fc (type_index loc ty)   (* (an object of its type and position) *)
+  | TAny | TOptional _ | TUnion _ when has_tagged ty -> abc fc "BOX" d r member; word fc (type_index loc ty)
   | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
   | TList (TTuple _ | TTupleOf _) when member = 0 -> abc fc "BOX" d r 0; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
@@ -2357,7 +2395,7 @@ and type_of_obj fc loc (a : expr) d =
 and long_dict fc loc ty args d =
   (* in CPython's groups of 17 items, each after the first a dict merged into the first (dict::display) *)
   let t = temp loc fc in
-  let group xs r = into fc (Semantic.Builtin_facts.call (Dyn "builtin:dict_of") ty loc (List.map any_box xs)) r in
+  let group xs r = into fc (Semantic.Builtin_facts.call (Dyn "builtin:dict_of") ty loc (List.map held_box xs)) r in
   let rec go first xs =
     if xs <> [] then begin
       let part = List.filteri (fun i _ -> i < 34) xs and rest = List.filteri (fun i _ -> i >= 34) xs in
@@ -2418,6 +2456,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | KR -> unsupported loc "this element type (%s) in the VM" (ty_name t) in
   (* an Any's test or read: a type of the table (C = 0) or a classref (C = 1) *)
   let any_what t = match base_ty t with
+    | _ when !tagged && is_adict t -> (0, member_kind loc t)
     | TClass c -> (1, classref c)
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TTupleOf _ | TNone -> (0, type_index loc t)
     | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
@@ -2425,15 +2464,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   match b.bk with
   | DictLit when is_adict ty && List.length args > max_display -> long_dict fc loc ty args d
   | DictMerge when is_adict ty -> dyn "ior" ty args   (* {**d, ...}: d's entries into the dict being made *)
-  | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
-  | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box (arg 2) ]
+  | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map held_box args)
+  | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; held_box (arg 1); held_box (arg 2) ]
   | DictSet when is_adict (arg 0).ty ->
-    if order = [ 0; 1; 2 ] then dyn "setitem" TNone (List.map2 (fun i x -> if i = 0 then x else any_box x) [ 0; 1; 2 ] args)
+    if order = [ 0; 1; 2 ] then dyn "setitem" TNone (List.map2 (fun i x -> if i = 0 then x else held_box x) [ 0; 1; 2 ] args)
     else
       (* the value first, as CPython evaluates d[k] = v *)
       let rv = expr fc (arg 2) in
       let v = reg_local fc rv (arg 2).ty loc in
-      dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
+      dyn "setitem" TNone [ arg 0; held_box (arg 1); held_box v ]
   | DelItem when is_adict (arg 0).ty -> dyn "delitem" TNone [ arg 0; any_box (arg 1) ]
   | Len when is_adict (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Runtime when (match b.info.bcall with CMethod "mapping" -> true | _ -> false) && live_view (arg 0).ty -> into fc (view_dict (arg 0)) d
@@ -2458,9 +2497,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        dyn "contains" TBool [ any_box (arg 1); items ]
      | _ -> compare fc loc A.In (arg 1) (view_list (arg 0)) d)
   | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
-  | DictView view when is_adict (arg 0).ty ->
+  | DictView view when is_adict (arg 0).ty && (not !tagged || view.[0] = '$') && view <> "$dict" ->
+    let view = if view.[0] = '$' then String.sub view 1 (String.length view - 1) else view in
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
     into fc (adict_view loc view (arg 0)) d
+  | Runtime when !tagged && live_view ty && (match b.info.bcall with CMethod n -> is_adict (arg 0).ty && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] | _ -> false) ->
+    native_call "view.new"
   | Runtime when (match b.info.bcall with CMethod n -> is_adict (arg 0).ty && List.mem n [ "keys"; "values"; "items"; "keys_view"; "values_view"; "items_view" ] | _ -> false) ->
     let view = match b.info.bcall with CMethod n -> (match n with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items") | _ -> "" in
     into fc (adict_view loc view (arg 0)) d
@@ -2470,7 +2512,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     else dyn (if b.info.bcall = CFunc "snakehead::set_constant" then "builtin:set_ofc" else "builtin:set_of") ty (List.map any_box args)
   | Len when is_set (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Sorted when is_set (arg 0).ty ->
-    into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
+    into fc (Semantic.Builtin_facts.call (DynTo (held ty, LRead)) ty loc [ Semantic.Builtin_facts.call (Dyn "builtin:sorted") TAny loc [ arg 0 ] ]) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of" -> true | _ -> false) -> dyn "builtin:set" ty [ boxed_elements loc (arg 0) ]
   | Runtime when (match b.info.bcall with CFunc "snakehead::set_of_keys" -> true | _ -> false) -> dyn "builtin:set_keys" ty [ boxed_elements loc (arg 0) ]
   | FrozenSetOf -> dyn "builtin:frozenset" ty [ boxed_elements loc (arg 0) ]
@@ -2521,13 +2563,17 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let name = match b.info.bcall with CMethod n -> n | _ -> assert false in
     let name = match name with "get_or_none" -> "get" | n -> n in
     let name, args = if name = "pop_or_none" then ("pop", args @ [ { (arg 0) with e = None_; ty = TNone } ]) else (name, args) in
-    let call = Semantic.Builtin_facts.call (Dyn ("callmethod:" ^ name)) TAny loc (arg 0 :: List.map any_box (List.tl args)) in
+    let call = Semantic.Builtin_facts.call (Dyn ("callmethod:" ^ name)) TAny loc (arg 0 :: List.map (if is_adict (arg 0).ty then held_box else any_box) (List.tl args)) in
     match base_ty ty with
     | TNone | TAny -> into fc call d
-    | _ -> into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ call ]) d)
+    | _ -> into fc (Semantic.Builtin_facts.call (DynTo (held ty, LRead)) ty loc [ call ]) d)
   | AnyBox -> (
-    let x = arg 0 in
+    let x = match (arg 0).ty with TVar _ as t -> { (arg 0) with ty = resolve t } | _ -> arg 0 in
     match (base_ty x.ty, x.e) with
+    | TDictView (m, _, _), _ when !tagged ->
+      dyn (match m with VKeys -> "callmethod:keys" | VValues -> "callmethod:values" | VItems -> "callmethod:items") TAny [ view_dict x ]
+    | t, _ when has_tagged x.ty && (match t with TTuple _ | TTupleOf _ -> false | _ -> true) ->
+      let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | _, _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | (TInt | TFloat | TBool), (Int _ | Float _ | Bool _) when boxed_literal x <> None ->
       (* a literal: its Any word made here, a constant (no BOX each time it is met) *)
@@ -2571,7 +2617,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 30) *)
-  | Dyn "reflist" when (match (arg 0).ty with TSet _ | TFrozenSet _ | TDict _ -> not (untagged_dict (arg 0).ty) | _ -> false) -> into fc (arg 0) d
+  | Dyn "reflist" when (match (arg 0).ty with TSet _ | TFrozenSet _ | TDict (TStr, TAny) -> true | _ -> false) -> into fc (arg 0) d
   | Dyn "reflist" ->
     let r = expr fc (arg 0) in
     abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)
@@ -2596,6 +2642,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        let base = window fc loc args order in
        abc fc "DYN" d base (List.length args));
     word fc (id lor (k lsl 8))
+  | DynTo (TLiteral (t, []), LRead) when !tagged ->
+    let r = expr fc (arg 0) in
+    abc fc "DYNTO" d r 5; word fc (type_index loc t)
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)
@@ -2978,7 +3027,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let k = match base_ty (arg 0).ty with TTuple ts -> List.length ts | _ -> unsupported loc "this tuple's index in the VM" in
       builtin fc loc ty b (args @ [ { (arg 1) with e = Int (Int64.of_int k); ty = TInt } ]) (full_order 2 order @ [ 2 ]) d
     | CFunc "snakehead::tuple_index" -> native_call "tuple.at"
+    | CFunc "snakehead::str_maketrans" when base_ty (arg 0).ty = TStr && !tagged && List.length args < 4 ->
+      (* (a dict of Anys: a fourth argument says so, and the third is there) *)
+      let empty = { (arg 0) with e = Str ""; ty = TStr } in
+      let given = args @ (if List.length args = 2 then [ empty ] else []) @ [ empty ] in
+      builtin fc loc ty b given (full_order (List.length args) order @ List.init (4 - List.length args) (fun i -> List.length args + i)) d
     | CFunc "snakehead::str_maketrans" when base_ty (arg 0).ty = TStr -> native_call "str.maketrans"
+    | CFunc "snakehead::str_maketrans" when is_adict (arg 0).ty && List.length args = 1 ->
+      builtin fc loc ty b (args @ [ { (arg 0) with e = Int 0L; ty = TInt } ]) [ 0; 1 ] d
     | CFunc "snakehead::str_maketrans" when List.length args = 1 ->
       (* maketrans(d): the result's values kept as d's are (its list kind) *)
       let k = match base_ty (arg 0).ty with TDict (_, v) -> list_kind v | _ -> unsupported loc "maketrans of this in the VM" in
@@ -3262,7 +3318,7 @@ and store_reg fc loc (v : var) r =
 and changed_in_place (t : ty) op =
   match t, base_ty t, op with
   | TSet _, _, _ | _, TList _, (A.Add | A.Mult) -> true
-  | _, TDict (k, _), A.BitOr -> dict_key_ok k
+  | _, TDict _, A.BitOr -> true
   | _ -> false
 
 and aug_value fc loc op (cur : expr) v t r =
@@ -3270,7 +3326,7 @@ and aug_value fc loc op (cur : expr) v t r =
   | TDict _, _, A.BitOr when is_adict cur.ty -> into fc (Semantic.Builtin_facts.call (Dyn "ior") cur.ty loc [ cur; v ]) r
   | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-  | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TDict _, A.BitOr -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, (TByteArray | TArray _), (A.Add | A.Mult) -> bytes_native fc loc (raw_native cur.ty (if op = A.Add then "iadd" else "imul")) [ cur; v ] [ 0; 1 ] r
   | _ -> into fc { e = Arith (op, cur, v); ty = cur.ty; loc } r
 
@@ -3299,7 +3355,7 @@ and stmt fc (s : stmt) =
      assign fc loc v (reg_local fc r v.vty loc)
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when (match base_ty v.vty with TList _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
+   | AugLocal (v, (A.BitOr as o), e) when (match base_ty v.vty with TDict _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, A.BitOr, e) when is_adict v.vty ->
      assign fc loc v (Semantic.Builtin_facts.call (Dyn "ior") v.vty loc [ { e = Local v; ty = v.vty; loc }; e ])
@@ -3346,7 +3402,7 @@ and stmt fc (s : stmt) =
    | SetIndex (c, i, v) when is_adict c.ty ->
      let rv = expr fc v in
      let v = reg_local fc rv v.ty loc in
-     into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c; any_box i; any_box v ]) (temp loc fc)
+     into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c; held_box i; held_box v ]) (temp loc fc)
    | AugIndex (c, i, op, v) when is_adict c.ty ->
      (* d[k] op= v: d and k once, the item read, changed and stored *)
      let rc = expr fc c and ri = expr fc i in
@@ -3357,7 +3413,7 @@ and stmt fc (s : stmt) =
      let r = temp loc fc in
      aug_value fc loc op (reg_local fc t vt loc) v t r;
      let nv = reg_local fc r vt loc in
-     into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c'; any_box i'; any_box nv ]) (temp loc fc)
+     into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c'; held_box i'; held_box nv ]) (temp loc fc)
    | AugIndex (c, i, op, v) when (match base_ty c.ty with TByteArray | TArray _ -> true | _ -> false) ->
      (* b[k] op= v: b and k once, the byte read, changed and stored (b.set checks its range) *)
      let rc = expr fc c and ri = expr fc i in
@@ -4351,6 +4407,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      abc fc "MOV" (c + 1) (w + 1) 0;
      abx fc "LOADI" (c + 2) (mode + 32768);
      (match base_ty dt, mode with
+      | _ when !tagged && mode = 2 && is_adict dt -> held_items fc loc dt c
       | TDict (k, v), 2 -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
       | _ -> abx fc "LOADI" (c + 3) 32768);
      abx fc "CALLN" c 4;
@@ -4803,7 +4860,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 33;
+  u16 b 34;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4831,6 +4888,7 @@ let write_image ?exports ~entry () =
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
+      | DTagged (k, v) -> Buffer.add_uint8 b 23; u32 b k; u32 b v
       | DUnion ts -> Buffer.add_uint8 b 21; u32 b (List.length ts); List.iter (u32 b) ts
       | DProtocol (n, ms) -> Buffer.add_uint8 b 22; u32 b n; u32 b (List.length ms); List.iter (u32 b) ms
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
@@ -4945,6 +5003,8 @@ let register_closures (p : program) =
 
 let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> string option) (p : program) : string =
   img := new_img ();
+  tagged := Hashtbl.length Semantic.Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_TAGGED" <> None;   (* (that: of any program, for the tests) *)
+  Host_glue.tagged := !tagged;
   reflect_records := false;
   host_calls := [];
   Queue.clear pending_instances;

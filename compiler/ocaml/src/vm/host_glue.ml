@@ -10,6 +10,10 @@
 open Hir
 module C = Cppgen.Cpp
 
+(* whether each dict of the program but a dict[str, Any] is one of dynamic code (Vmgen.tagged): it crosses as a copy then *)
+let tagged = ref false
+let include_host () = (if !tagged then "#define SNAKEHEAD_VM_TAGGED_DICTS 1\n" else "") ^ "#include \"vm_host.hpp\"\n"
+
 (* How the glue reads a word as a value of type [t] (vm_host.hpp). *)
 let from_word (t : ty) w =
   let h = "snakehead::vm::host::" in
@@ -211,7 +215,7 @@ let text ?(force_modules = false) ?runner ~(abs : string -> string) (p : program
     List.iter (fun n -> Printf.bprintf b "import %s;\n" n) host_modules
   end
   else Buffer.add_string b "#include \"snakehead/snakehead.hpp\"\n";
-  Buffer.add_string b "#include \"vm_host.hpp\"\n\nnamespace {\n\n";
+  Buffer.add_string b (include_host () ^ "\nnamespace {\n\n");
   (* the glue's classes of the script's subclasses of host classes *)
   List.iter (function
       | Sub (c, h, link, nfields, overrides) ->
@@ -359,7 +363,7 @@ let entry_module ~(abs : string -> string) (p : program) (m : module_) =
   Printf.bprintf b "export module %s;\n\nimport snakehead;\n" m.mod_name;
   List.iter (fun n -> Printf.bprintf b "import %s;\n" n) host_modules;
   Buffer.add_string b "\n";
-  Buffer.add_string b "extern \"C++\" {\n#include \"vm_host.hpp\"\n";
+  Buffer.add_string b ("extern \"C++\" {\n" ^ include_host ());
   Buffer.add_string b "namespace snakehead::vm {\nstd::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n);\n}\n}\n\n";
   List.iter (function
       | IClass ({ base = Some { chost = Some _; _ }; _ } as c) when entry_class m c ->
