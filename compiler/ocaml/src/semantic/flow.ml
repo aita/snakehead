@@ -495,7 +495,28 @@ let exception_names = [ "add_note"; "args"; "characters_written"; "code"; "deriv
 
 (* -- names -------------------------------------------------------------------------------- *)
 
-type ctx = { f : int; in_cls : int option; comp : (string * key) list }
+(* The locals of a function that a function or class inside it binds too (nonlocal) *)
+let rebound_of : (int, (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64
+let rebound id =
+  match Hashtbl.find_opt rebound_of id with
+  | Some t -> t
+  | None ->
+    let t = Hashtbl.create 2 in
+    let rec inner (b : A.stmt list) = List.iter (fun (x : A.stmt) -> match x.s with
+        | A.Nonlocal ns -> List.iter (fun n -> Hashtbl.replace t n ()) ns
+        | A.FunctionDef d -> inner d.body
+        | A.ClassDef c -> inner c.cbody
+        | _ -> List.iter inner (W.blocks x)) b in
+    let rec outer (b : A.stmt list) = List.iter (fun (x : A.stmt) -> match x.s with
+        | A.FunctionDef d -> inner d.body
+        | A.ClassDef c -> inner c.cbody
+        | _ -> List.iter outer (W.blocks x)) b in
+    (match (fn_of id).body with Def d -> outer d.body | _ -> ());
+    Hashtbl.replace rebound_of id t;
+    t
+
+type ctx = { f : int; in_cls : int option; comp : (string * key) list;
+             narrow : (string * (atom -> bool)) list   (** what a test lets through of a local, where the tests holds *) }
 
 type name = Place of key | Builtin of string
 
@@ -857,6 +878,78 @@ and compare_ (ops : A.cmpop list) (vs : v list) =
   else if List.for_all (function Top -> false | Of s -> S.for_all plain s) vs then one Bool
   else (List.iter leave vs; Top)   (* (a special method's result, which is not followed yet) *)
 
+(* -- tests -------------------------------------------------------------------------------- *)
+
+(* A local of the function looked at that only its own body binds: what a test said of it holds until the body
+   assigns it *)
+and narrowable ctx n =
+  not (List.mem_assoc n ctx.comp)
+  && (match resolve ctx n with Place (Var (f, m)) -> f = ctx.f && m = n | _ -> false)
+  && not (Hashtbl.mem (rebound (fn_of ctx.f).orig) n)
+
+and under_ ctx l = if l = [] then ctx else { ctx with narrow = l @ ctx.narrow }
+and narrowed ctx n v =
+  if ctx.narrow = [] then v
+  else match v with
+    | Top -> Top
+    | Of s -> Of (List.fold_left (fun s (m, p) -> if m = n then S.filter p s else s) s ctx.narrow)
+
+(* What a condition lets through of the locals it tests, where it is true and where it is false: `x is None`,
+   `x is not None`, `x` (no None where true), isinstance(x, C), `not`, `and`, `or` *)
+and cond ctx (c : A.expr) : (string * (atom -> bool)) list * (string * (atom -> bool)) list =
+  let name (x : A.expr) = match x.desc with A.Name n when narrowable ctx n -> Some n | _ -> None in
+  let is_none = function None_ -> true | _ -> false in
+  match c.desc with
+  | A.Compare (x, [ (A.Is | A.IsNot) as op ], [ { desc = A.Constant A.None_; _ } ]) ->
+    (match name x with
+     | Some n ->
+       let yes = [ (n, is_none) ] and no = [ (n, fun a -> not (is_none a)) ] in
+       if op = A.Is then (yes, no) else (no, yes)
+     | None -> ([], []))
+  | A.Name _ -> (match name c with Some n -> ([ (n, fun a -> not (is_none a)) ], []) | None -> ([], []))
+  | A.UnaryOp (A.Not, x) -> let yes, no = cond ctx x in (no, yes)
+  | A.BoolOp (A.And, xs) -> (List.concat_map (fun x -> fst (cond ctx x)) xs, [])
+  | A.BoolOp (A.Or, xs) -> ([], List.concat_map (fun x -> snd (cond ctx x)) xs)
+  | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) when (match resolve ctx "isinstance" with Builtin _ -> true | _ -> false) ->
+    (match name x, instance_of ctx t with
+     | Some n, Some (surely, maybe) -> ([ (n, maybe) ], [ (n, fun a -> not (surely a)) ])
+     | _ -> ([], []))
+  | _ -> ([], [])
+
+(* isinstance with [t]: the values that surely are instances, and those that may be. An object of a class that
+   is not followed, or with a base outside the program, may be one of anything. *)
+and instance_of ctx (t : A.expr) : ((atom -> bool) * (atom -> bool)) option =
+  let unknown = function Obj (c, _) -> let k = cls_of c in ignore (get1 (Shape c)); k.opaque || k.outside | _ -> false in
+  let builtin_ pm = Some (pm, fun a -> pm a || unknown a) in
+  match t.desc with
+  | A.Tuple ts ->
+    let parts = List.map (instance_of ctx) ts in
+    if parts = [] || List.exists (fun x -> x = None) parts then None
+    else (let parts = List.filter_map Fun.id parts in
+          Some ((fun a -> List.exists (fun (s, _) -> s a) parts), fun a -> List.exists (fun (_, m) -> m a) parts))
+  | A.Name n when (match resolve ctx n with Builtin _ -> true | _ -> false) ->
+    (match n with
+     | "int" -> builtin_ (function Int | Bool -> true | _ -> false)
+     | "float" -> builtin_ (function Float -> true | _ -> false)
+     | "bool" -> builtin_ (function Bool -> true | _ -> false)
+     | "str" -> builtin_ (function Str -> true | _ -> false)
+     | "bytes" -> builtin_ (function Bytes -> true | _ -> false)
+     | "list" -> builtin_ (function Lst _ -> true | _ -> false)
+     | "dict" -> builtin_ (function Dct _ -> true | _ -> false)
+     | "tuple" -> builtin_ (function Tup _ -> true | _ -> false)
+     | "set" | "frozenset" -> Some ((fun _ -> false), fun a -> (match a with St _ -> true | _ -> false) || unknown a)
+     | _ -> None)
+  | _ ->
+    (match eval ctx t with
+     | Of s when S.cardinal s = 1 ->
+       (match S.choose s with
+        | Cls c when not (cls_of c).opaque ->
+          let below d = ignore (get1 (Shape d)); List.mem c (cls_of d).mro in
+          Some ((function Obj (d, _) -> not (cls_of d).opaque && below d | _ -> false),
+                (function Obj (d, _) -> (cls_of d).opaque || below d | _ -> false))
+        | _ -> None)
+     | _ -> None)
+
 (* (over the copies of a function, and the times it is looked at) *)
 and receives u (l : A.loc) v =
   let t = (s ()).receivers in
@@ -882,15 +975,26 @@ and eval ctx (e : A.expr) : v =
           | None -> true
           | Some line -> (match cur.body with Module _ -> cur.u.cname = m && e.loc.line <= line | _ -> false) in
         if before then join (get k) Top else get k
-      | Place k -> get k
+      | Place k -> narrowed ctx n (get k)
       | Builtin _ -> Top)
   | A.NamedExpr (t, x) -> let v = ev x in assign ctx t v; v
   | A.Lambda (a, b) ->
     let id = new_fn u e.loc (Lam (a, b)) "<lambda>" ~parent:(Some ctx.f) ~cls:None ~kind:Plain in
     defaults ctx id a;
     one (Fn id)
-  | A.IfExp (c, a, b) -> ignore (ev c); join (ev a) (ev b)
-  | A.BoolOp (_, xs) -> joins (List.map ev xs)
+  | A.IfExp (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in join (eval (under_ ctx yes) a) (eval (under_ ctx no) b)
+  | A.BoolOp (op, xs) ->
+    (* (an operand is reached where those before it were true, of `and`, or false; `or` gives none of them but
+       the last where it is None) *)
+    let rec go ctx = function
+      | [] -> none
+      | [ x ] -> eval ctx x
+      | x :: rest ->
+        let v = eval ctx x in
+        let yes, no = cond ctx x in
+        let v = if op = A.Or then (match v with Of s -> Of (S.remove None_ s) | Top -> Top) else v in
+        join v (go (under_ ctx (if op = A.And then yes else no)) rest) in
+    go ctx xs
   | A.UnaryOp (A.Not, x) -> ignore (ev x); one Bool
   | A.UnaryOp (_, x) -> (match ev x with
       | Of s when S.for_all (fun a -> number a || a = None_) s -> Of (S.map (function Bool -> Int | a -> a) (S.remove None_ s))
@@ -916,6 +1020,8 @@ and eval ctx (e : A.expr) : v =
         | None -> leave (ev x); add (Dkey g) Top; add (Elem g) Top) ks vs;
     one (Dct g)
   | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) ->
+    (* (a generator runs later, when a test may hold no more) *)
+    let ctx = match e.desc with A.GeneratorExp _ -> { ctx with narrow = [] } | _ -> ctx in
     let ctx = comprehension ctx gs in
     let g = site u e.loc 0 in
     add (Elem g) (eval ctx x);
@@ -1069,7 +1175,39 @@ and decorator_kind (ds : A.expr list) =
   | [ { desc = A.Attribute (_, "setter"); _ } ] -> Some Setter
   | _ -> None
 
-and stmts ctx (b : A.stmt list) = List.iter (stmt ctx) b
+(* Whether a body leaves the block it is in at its end: what follows an `if` of such a body is under the test's
+   other side *)
+and leaves (body : A.stmt list) =
+  match List.rev body with
+  | [] -> false
+  | (s : A.stmt) :: _ -> (match s.s with
+      | A.Return _ | A.Raise _ | A.Break | A.Continue -> true
+      | A.If (_, a, b) -> leaves a && leaves b
+      | _ -> false)
+
+and stmts ctx (b : A.stmt list) =
+  ignore (List.fold_left (fun ctx (st : A.stmt) ->
+      (* (what a test said of a name holds up to the statement that assigns it: in a statement with bodies, the
+         assignment may come before a use, in a round of a loop) *)
+      let bound = lazy (binds [ st ]) in
+      let without ctx = if ctx.narrow = [] then ctx else { ctx with narrow = List.filter (fun (n, _) -> not (Hashtbl.mem (Lazy.force bound) n)) ctx.narrow } in
+      let compound = match st.s with A.If _ | A.While _ | A.For _ | A.Try _ | A.With _ | A.Match _ -> true | _ -> false in
+      let ctx = if compound then without ctx else ctx in
+      stmt ctx st;
+      let ctx = without ctx in
+      match st.s with
+      | A.If (c, a, b) when leaves a <> leaves b ->
+        let yes, no = cond ctx c in
+        let l = List.filter (fun (n, _) -> not (Hashtbl.mem (Lazy.force bound) n)) (if leaves a then no else yes) in
+        under_ ctx l
+      (* (`x.name` first of all in a statement: what follows is reached where x was no None, which has no such name) *)
+      | A.Expr e | A.Assign (_, e) | A.AugAssign (_, _, e) ->
+        let object_of (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute ({ desc = A.Name n; _ }, a); _ }, _, _) | A.Attribute ({ desc = A.Name n; _ }, a)
+            when not (special a) && narrowable ctx n && not (Hashtbl.mem (Lazy.force bound) n) -> [ (n, fun a -> a <> None_) ]
+          | _ -> [] in
+        under_ ctx (object_of e)
+      | _ -> ctx) ctx b)
 
 and stmt ctx (st : A.stmt) =
   let ev = eval ctx in
@@ -1112,7 +1250,7 @@ and stmt ctx (st : A.stmt) =
          if objects then (leave (Of rest); leave r);
          assign ctx t (join (Of (S.filter held s)) (if S.is_empty rest then none else if objects then Top else binop op (Of rest) r)))
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
-    | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); stmts ctx a; stmts ctx b
+    | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) -> assign ctx t (items (ev it)); stmts ctx a; stmts ctx b
     | A.With (its, b) ->
       List.iter (fun (w : A.withitem) -> let v = ev w.context_expr in
@@ -1260,7 +1398,7 @@ let run_fn id =
   s.cur <- id;
   s.steps <- s.steps + 1;
   if s.steps > s.limit then raise Too_much;
-  let ctx = { f = id; in_cls = None; comp = [] } in
+  let ctx = { f = id; in_cls = None; comp = []; narrow = [] } in
   (match f.body with
    | Module b when f.u.std -> std_top ctx b
    | Module b -> stmts ctx b
@@ -1293,6 +1431,7 @@ let names_computed (units : unit_in list) =
 (* The program's sets: every module's top is run, then what it reaches until nothing changes *)
 let solve1 ?(limit = max_int) (units : unit_in list) =
   why := Sys.getenv_opt "SNAKEHEAD_FLOW_WHY" <> None;
+  Hashtbl.reset rebound_of;
   let s = { units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;

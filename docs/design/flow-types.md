@@ -2,10 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-26). Built: the solver without contexts and without narrowing, and its
-types tried on the names that the present inference leaves `Any` (section 4). Not built: narrowing inside the solving, objects kept apart by the place that makes
-them, special methods and library functions that call back followed rather than left open, closed sets of classes
-in the checker and in the C++ (section 8).
+**Status: built in part** (checked 2026-12-26). Built: the solver, with the tests of locals (section 5) and the
+objects of container classes kept apart by the place that makes them (section 7); its types tried on the names
+that the present inference leaves `Any` (section 4). Not built: the types of section 7 carried to the checker,
+special methods and library functions that call back followed rather than left open, closed sets of classes in
+the checker and in the C++ (section 8).
 
 The types of a program without hints are found today by the checker's errors, in the order of the program
 ([dynamic-speed.md](dynamic-speed.md), section 2). What that loses is told there in section 9. This pass finds
@@ -186,6 +187,18 @@ dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enum
 `iter`, `next`, `reversed`, `type`, `getattr` and `setattr` of a constant name, and those built-ins whose result is
 one type; `del` of an attribute.
 
+**Tests** (`Flow.cond`). A read of a local under a test holds what the test lets through: `x is None` and
+`x is not None`; `x` alone, which is no None where it is true; `isinstance(x, C)` with a class of the program, a
+built-in type or a tuple of them, where an object of a class that is not followed may be an instance of anything;
+`not`, `and`, `or`; the branches of a conditional expression and the later operands of `and` and `or` (and `a or
+b` gives no None of `a`). It holds in the body of the `if` or the `while`, and after an `if` whose body leaves
+(`return`, `raise`, `continue`, `break`) under the other side; and after a statement that begins with `x.name`,
+`x` is no None. Always only up to the statement that assigns the name: before a statement with bodies that
+assigns it anywhere inside (a later round of a loop comes before), after any other. Only of a local of the
+function itself that no function inside it binds; not in a generator expression, which runs later. The set of
+the name itself stays whole: what is narrower is what is assigned, passed and returned under the test.
+`tests/flow/shape_tests.py` says which sets must be narrow.
+
 ## 6. The tests
 
 - **Against CPython** (`tests/flow_test.py`). A recorder runs a program under CPython and notes the type of every
@@ -225,11 +238,11 @@ Measured, the sets of every name (one type / one type or None / several / anythi
 
 | | one run | two runs | classes kept apart, copies of functions | seconds, both runs |
 |---|---|---|---|---:|
-| Havlak | 284 / 4 / 3 / 206 | 372 / 69 / 12 / 11 | 15, 143 | 0.012 |
-| CD | 281 / 34 / 1 / 154 | 355 / 55 / 37 / 21 | 13, 151 | 0.018 |
-| DeltaBlue | 358 / 50 / 82 / 19 | 366 / 79 / 57 / 7 | 13, 262 | 0.016 |
+| Havlak | 284 / 4 / 3 / 206 | 375 / 66 / 12 / 11 | 15, 143 | 0.012 |
+| CD | 284 / 31 / 1 / 154 | 360 / 50 / 37 / 21 | 13, 151 | 0.018 |
+| DeltaBlue | 360 / 48 / 82 / 19 | 368 / 77 / 57 / 7 | 13, 262 | 0.016 |
 | Json | 231 / 3 / 14 / 20 | 242 / 3 / 14 / 7 | 5, 39 | 0.005 |
-| Richards | | 226 / 53 / 10 / 7 | 3, 35 | 0.005 |
+| Richards | 219 / 53 / 17 / 7 | 226 / 53 / 10 / 7 | 3, 35 | 0.005 |
 
 And what the object of an attribute or of a method call can be, which is what a test of the class where it is
 used needs (`Flow.receiver`, by the module and the object's place; one type / one or None / two to four / more /
@@ -237,14 +250,15 @@ anything):
 
 | | one run | two runs |
 |---|---|---|
-| Havlak | 200 / 0 / 0 / 0 / 149 | 286 / 48 / 8 / 0 / 4 |
-| CD | 149 / 149 / 0 / 0 / 116 | 216 / 162 / 33 / 0 / 3 |
-| DeltaBlue | 247 / 56 / 77 / 22 / 8 | 248 / 77 / 82 / 0 / 3 |
+| Havlak | 200 / 0 / 0 / 0 / 149 | 299 / 35 / 8 / 0 / 4 |
+| CD | 197 / 101 / 0 / 0 / 116 | 269 / 109 / 33 / 0 / 3 |
+| DeltaBlue | 257 / 46 / 77 / 22 / 8 | 260 / 65 / 82 / 0 / 3 |
 | Json | 236 / 0 / 0 / 7 / 10 | 241 / 0 / 0 / 7 / 3 |
-| Richards | 113 / 22 / 21 / 0 / 3 | 119 / 22 / 15 / 0 / 3 |
+| Richards | 116 / 19 / 21 / 0 / 3 | 122 / 19 / 15 / 0 / 3 |
 
 The largest programs of the tests (1,300 to 1,600 lines) take 0.001 to 0.009 s for both runs. The test against
-CPython holds with two runs (section 6), and `tests/flow/shape_apart.py` says which sets must be narrow.
+CPython holds with two runs (section 6), and `tests/flow/shape_apart.py` says which sets must be narrow. (The
+figures are with the tests of section 5.)
 
 **The hints are still those of the first run.** With the second run's sets as hints
 (`SNAKEHEAD_FLOW_CONTEXTS=hints`: also for a name that is an `Any` only for what it is given, such as
@@ -260,10 +274,10 @@ section 4), and what section 8's second point is about.
 
 ## 8. What comes next
 
-1. The rest of the solver: narrowing inside the solving (`x.name` lets through the classes that answer the name,
-   `isinstance`, `is None`), which would take the None out of most of the "one type or None" above; lists,
-   dicts, sets and tuples that meet in one place as one group; generators; exceptions to the clauses that catch
-   them; special methods; the library functions that call back.
+1. The rest of the solver: tests of attributes (`self.x is not None`), which need to know what a call between
+   the test and the use may store; `x.name` letting through only the classes that answer the name; lists, dicts,
+   sets and tuples that meet in one place as one group; generators; exceptions to the clauses that catch them;
+   special methods; the library functions that call back.
 2. The object of an attribute or a call, by the solver: where an `Any` is used and `Flow.receiver` has one class,
    or up to four, the place tests for those and goes on with the typed object, and the name-wide table is not
    asked. Then closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
