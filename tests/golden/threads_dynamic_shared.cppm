@@ -10,6 +10,7 @@
 // and iterators that several threads step.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -22,7 +23,7 @@ import threading;
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::threads_dynamic_shared
 
@@ -32,7 +33,9 @@ export namespace snk::threads_dynamic_shared {
 struct Thing : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    str b{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -98,8 +101,17 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
+inline const py::dyn::Field snk_dyn_Thing_fields_[] = {
+    {"b", [](Object* o) -> Any { return py::box(py::load(static_cast<Thing*>(o)->b)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::store_set_field(py::stored<str>(o, x), static_cast<Thing*>(o), &Thing::b,
+        &Thing::fields_set_, 0); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Thing*>(o), &Thing::fields_set_,
+        0); }},
+};
+inline const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, snk_dyn_Thing_fields_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_;
+        }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
         &py::dyn::clone_object<Thing>};

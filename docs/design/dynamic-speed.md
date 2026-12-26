@@ -210,6 +210,22 @@ becomes a new object each time (`is` tells), so a name that would is an `Any` to
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
+### Attributes that no `__init__` sets
+
+`self.color = c` in another method, `square.used = False` in a function: the class says nothing of them, so an object keeps them in a
+dictionary of its own, and every name that meets one is an `Any`. Where all the values that a run of the search stores into such an
+attribute have one type, the next load declares it a field of the class (`semantic/late_fields.ml`), as `color: int` in the class's body
+does: one that may be read before it is set, which is CPython's `AttributeError`. What is put into an empty list, set or dict in it
+says what its items are. What that run had made an `Any` for want of the field is a name with a type again.
+
+It is a guess that the next load judges: a statement that speaks of the attribute and fails takes the declaration away before anything
+else is made an `Any` for it. Left alone are a name that a class above or below sets in its `__init__` or has in its body, an attribute with values of several types, one that a computed `setattr()` may store
+into, one with the name of a method, and every attribute of a program that asks for all of an object's (`vars(o)`, `o.__dict__`), whose order only
+the dictionary has. `SNAKEHEAD_LATE_FIELDS=0` leaves it out, for a comparison.
+
+go of pyperformance: 158 of 161 names were `Any`s, 9 of 154 are; 324 ms -> 59 (CPython 384). The engine of section 9: 830 `Any`s -> 737, 3% fewer
+instructions, 2.5 s more of the checker's time.
+
 ### Functions kept in one place
 
 `self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.

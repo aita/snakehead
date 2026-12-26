@@ -2804,7 +2804,9 @@ and field_access fs loc (b : expr) attr =
       | _ -> (attr, TStr) in
     call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc ("snakehead::unicode_error_" ^ name))) ty loc [ b ]
   | TClass c -> (
-    ensure_fields fs.menv c ~reader:fs;
+    (* (dynamic code: a class whose __init__ is being checked, further down the calls it makes, has the fields that it was
+       given so far) *)
+    if not (mixed_now () && Hashtbl.mem mctx.in_progress (generic_of c).cname && find_field c attr <> None) then ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
     | Some _ when method_over_field c attr && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
     | Some f when has_class_value c attr -> instance_attribute fs loc b c f
@@ -8627,6 +8629,19 @@ and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
            | _ -> None)
        | _ -> None)
 
+(* The type of a value that goes to an Any, before it is boxed *)
+and bound_ty (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y.ty | _ -> x.ty
+
+(* What is put into the container that is an attribute of an object, one its class does not declare (Late_fields) *)
+and note_late_items (b : expr) items =
+  match b.e with
+  | Call (Builtin { bk = Dyn spec; _ }, [ o ], _) when mixed_now () && String.starts_with ~prefix:"getattr:" spec -> (
+    let f = String.sub spec 8 (String.length spec - 8) in
+    match bound_ty o with
+    | TClass c when Hashtbl.mem mixed_mods c.cmod && find_field c f = None -> Late_fields.note_items (generic_of c) f items
+    | _ -> ())
+  | _ -> ()
+
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
 and method_by_name ?(noted = true) fs loc (b : expr) attr args kws =
     (* g.throw(ValueError): an exception of the class, made here *)
@@ -8639,8 +8654,13 @@ and method_by_name ?(noted = true) fs loc (b : expr) attr args kws =
     let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
     let made = if noted then dyn else fun op ty loc args -> Anys.unreached (fun () -> dyn op ty loc args) in
+    let given = List.map (fun a -> as_bound (check_any fs a)) args in
+    (match (attr, given) with
+     | "append", [ x ] -> note_late_items b (`Of (`List, bound_ty x))
+     | "add", [ x ] -> note_late_items b (`Of (`Set, bound_ty x))
+     | _ -> ());
     made ("callmethod:" ^ spec) TAny loc
-      ((having_method loc b attr args kws :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
+      ((having_method loc b attr args kws :: given) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
 
 (* b.attr(...) found by the object's class when it runs *)
 and dyn_method_call fs loc (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
@@ -15533,10 +15553,16 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       let of_class = match obj.e with Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TClass _; _ } as o) ], _) -> o | _ -> obj in
       (* (None is told by the store itself, in its own words) *)
       let obj = match of_class.e with NotNone (o, _) when of_class != obj -> to_any obj.loc o | _ -> obj in
+      let seen (x : expr) =
+        (match of_class.ty with
+         | TClass c | TOptional (TClass c) when mixed_now () && Hashtbl.mem mixed_mods c.cmod && find_field c f = None ->
+           Late_fields.note (generic_of c) f (bound_ty x)
+         | _ -> ());
+        x in
       (match store_by_name fs loc of_class f value with
-       | Some x -> one (ExprStmt (Anys.unreached (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
+       | Some x -> let x = seen x in one (ExprStmt (Anys.unreached (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
        | None ->
-         let x = as_bound (check_any fs value) in
+         let x = seen (as_bound (check_any fs value)) in
          one (ExprStmt (dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
     | Call (Method m, [ obj ], _) ->
       let setter = Option.get (property_setter m) in
@@ -15732,6 +15758,7 @@ and assign_item_ fs loc (target : A.expr) (value : A.expr) =
   | Call (Builtin { bk = Dyn "getitem"; _ }, [ v; k ], _) ->
     (* v[k] = x of an Any v: x first, then v, then k *)
     let x = as_bound (check_any fs value) in
+    note_late_items v (`Under (bound_ty k, bound_ty x));
     one (ExprStmt (dyn_ordered "setitem" TNone loc [ v; k; x ] [ 2; 0; 1 ]))
   | Index (l, i) when (match l.ty with TDict _ -> true | _ -> false) ->
     (* a new key is kept: a fixed-width one asks for int(x) (check_subscript reads it) *)

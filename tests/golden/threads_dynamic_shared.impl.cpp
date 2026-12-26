@@ -76,13 +76,12 @@ void one_thread()
     SNK_DEF("one_thread", 25, void);
 
     static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_b_1{"b"};
-    static constinit const py::dyn::Site site_b_2{"b"};
     Any i = py::dyn::unbound();
     std::int64_t bad = 0;
             SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (Any) attribute_value_3, (str) tmp_2,
-                    (str) tmp_3, (Any) snk_u, (Any) tmp_4, (str) tmp_5, (Any) tmp_7, (str) tmp_8,
-                    (Int) held34, (Any) tmp_10, (Any) held34_2, (Int) held34_3);
+                    (str) tmp_3, (Any) snk_u, (Thing*) value_1, (str) tmp_4, (str) tmp_5,
+                    (Any) tmp_6, (str) tmp_7, (Int) held34, (Any) tmp_9, (Any) held34_2,
+                    (Int) held34_3);
     for (std::int64_t _dyn_i_27_4 = 0; _dyn_i_27_4 < 60; ) {  SNK_GC_POLL(27);
         const std::int64_t _dyn_i_27_4_end_1 = py::range_block_end(_dyn_i_27_4, 60, 1);
         for (; _dyn_i_27_4 < _dyn_i_27_4_end_1; _dyn_i_27_4++) {  SNK_GC();
@@ -99,8 +98,9 @@ void one_thread()
             // L29: OBJ.b = "val-" + str(i)
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                     SNK_KEEP(tmp_2); SNK_CHECK(29);
-            py::dyn::setattr(site_b_1, py::box(py::load_global(threads_dynamic_shared::OBJ)),
-                    py::box("val-" + tmp_2));  SNK_CHECK(29);
+            py::store_set_field(py::stored<str>(py::load_global(threads_dynamic_shared::OBJ),
+                    "val-" + tmp_2), py::load_global(threads_dynamic_shared::OBJ), &Thing::b,
+                    &Thing::fields_set_, 0);
             // L30: KEYED[(i, "k")] = ["v" + str(i)]
             str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                     SNK_KEEP(tmp_3); SNK_CHECK(30);
@@ -110,25 +110,25 @@ void one_thread()
             threads_dynamic_shared::churn(200);  SNK_CHECK(31);
             // L32: if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
             //          bad += 1
-            Any tmp_4 = py::dyn::getattr(site_b_2,
-                    py::box(py::load_global(threads_dynamic_shared::OBJ)));
-                    SNK_KEEP(tmp_4); SNK_CHECK(32);
+            Thing* value_1 = py::load_global(threads_dynamic_shared::OBJ);  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::field_set_ok(value_1, &Thing::fields_set_, 0, "b"), 32);
+            str tmp_4 = py::load(py::get_field(value_1, &Thing::b, &Thing::fields_set_, 0, "b"));
+                    SNK_KEEP(tmp_4);
             str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                     SNK_KEEP(tmp_5); SNK_CHECK(32);
-            bool tmp_6 = py::dyn::ne(tmp_4, py::box("val-" + tmp_5));  SNK_CHECK(32);
-            bool or_1 = tmp_6;
+            bool or_1 = tmp_4 != "val-" + tmp_5;
             if (!or_1) {
-                Any tmp_7 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
+                Any tmp_6 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
                         py::box(std::pair<Any, Any>{i, py::box(str("k"))}));
+                        SNK_KEEP(tmp_6); SNK_CHECK(32);
+                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                         SNK_KEEP(tmp_7); SNK_CHECK(32);
-                str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                        SNK_KEEP(tmp_8); SNK_CHECK(32);
-                bool tmp_9 = py::dyn::ne(tmp_7, py::box(list<Any>{py::box("v" + tmp_8)}));
-                        SNK_DROP(tmp_7, tmp_8); SNK_CHECK(32);
-                or_1 = tmp_9;
+                bool tmp_8 = py::dyn::ne(tmp_6, py::box(list<Any>{py::box("v" + tmp_7)}));
+                        SNK_DROP(tmp_6, tmp_7); SNK_CHECK(32);
+                or_1 = tmp_8;
             }
                     SNK_DROP(attribute_of_3, attribute_value_3, snk_u, tmp_1, tmp_2, tmp_3, tmp_4);
-                    SNK_DROP(tmp_5);
+                    SNK_DROP(tmp_5, value_1);
             if (or_1) {
                 bad += 1;
             }
@@ -137,11 +137,11 @@ void one_thread()
     // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
     Int held34 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));
             SNK_KEEP(held34); SNK_CHECK_GC(34);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted",
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted",
             {py::load_global(threads_dynamic_shared::SEEN)});
-            SNK_KEEP(tmp_10); SNK_DROP(i); SNK_CHECK_GC(34);
-    Any held34_2 = py::dyn::getslice(tmp_10, Any(), py::box(Int(3)), Any());
-            SNK_KEEP(held34_2); SNK_DROP(tmp_10); SNK_CHECK_GC(34);
+            SNK_KEEP(tmp_9); SNK_DROP(i); SNK_CHECK_GC(34);
+    Any held34_2 = py::dyn::getslice(tmp_9, Any(), py::box(Int(3)), Any());
+            SNK_KEEP(held34_2); SNK_DROP(tmp_9); SNK_CHECK_GC(34);
     Int held34_3 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));
             SNK_KEEP(held34_3); SNK_CHECK(34);
     py::print_in_turn(bad, held34, held34_2, held34_3);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
@@ -649,6 +649,7 @@ void snk_h_start()
 
 void Thing::trace_fields(py::Tracer& t) const
 {
+    py::trace(t, this->b);
     py::trace(t, this->dyn_attrs_);
 }
 
