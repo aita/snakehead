@@ -569,6 +569,10 @@ def seen_type(t: Ty) -> Ty:
 
 def type_ref(g: Gen, code: Code, line: int, t: Ty, d: int) -> None:
     """A type object of a type named when compiling."""
+    # (a variable's register, whose type a loaded image is held to, takes no number)
+    at = d
+    if any(r == d for r in code.vars.values()):
+        at = code.temps(1, line)
     known = 0
     match t:
         case TInt() | TFixed():
@@ -594,8 +598,9 @@ def type_ref(g: Gen, code: Code, line: int, t: Ty, d: int) -> None:
         case TByteArray():
             known = 11
         case TClass(i) if not generic_class(g.program.classes[i]):
-            code.abx(LOADI, d, classref(g, g.program.classes[i]) + BIAS)
-            native(g, code, d, 1, "type.ref")
+            code.abx(LOADI, at, classref(g, g.program.classes[i]) + BIAS)
+            native(g, code, at, 1, "type.ref")
+            code.move(d, at)
             return
         case TEnum(i):
             base = code.temps(2, line)
@@ -607,8 +612,9 @@ def type_ref(g: Gen, code: Code, line: int, t: Ty, d: int) -> None:
             return
         case _:
             raise Unsupported("this type as a value in the VM", line)
-    code.abx(LOADI, d, BIAS - known)
-    native(g, code, d, 1, "type.ref")
+    code.abx(LOADI, at, BIAS - known)
+    native(g, code, at, 1, "type.ref")
+    code.move(d, at)
 
 
 def hashable(g: Gen, t: Ty) -> bool:
