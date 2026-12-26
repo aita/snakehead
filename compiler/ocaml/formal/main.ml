@@ -43,6 +43,9 @@ let usage =
   check --values, interp --values: FILE's program as build compiles it, its ordinary classes held by value where
                  nothing can tell (docs/design/value-classes.md). check says first how many are, and nothing else
                  where none is. With --opt too, both
+  fields FILE    the int fields that a build holds as machine integers (Semantic.Field_ranges): whether every store into one
+                 stays in the range found, by the rules of the locals' ranges; nothing where there is none
+  narrow-fields FILE   the control of that check: how many of the fields' ranges it refuses narrower by one at an end
   --hold CLASS   the control of --values: CLASS held by value whatever the compiler found of its uses
 
   --project FILE, --int SIZE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
@@ -189,6 +192,11 @@ let () =
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (params @ ranges @ lines, params_ok && ok && ranges_ok)
+    | "fields" | "narrow-fields" ->
+      let p = Semantic.Front.load_program ~project file in
+      ignore (Rewrites.run ~project p);
+      Semantic.Field_ranges.program ~unseen:(Semantic.Project.has_host project || project.register <> Semantic.Project.Reg_none) p;
+      if cmd = "fields" then report (Formal.Range_bridge.field_report p) else List.iter print_endline (Formal.Range_bridge.field_control p)
     | "relations" -> List.iter print_endline (Formal.Relations_bridge.report (Semantic.Front.load_program ~project file))
     | "forget" -> List.iter print_endline (Formal.Param_classes.control (Semantic.Front.load_program ~project file))
     | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (checked ()))

@@ -2274,6 +2274,8 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
         a->global = a->asks ? nullptr : m.attr->global;
+    } else if (a->extras >= 0 && own_of_exception(type, name)) {   // (never among them)
+        a->extras = -1;
     }
     return a;
 }
@@ -2664,7 +2666,8 @@ list<Any> values_of(const Any& v, const char* no_items = nullptr);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
-    if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr) {
+    if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr
+        && find_member(v, name).table == nullptr) {
         const Any items = name == "args" ? list_any(values_of(x)) : Any();
         if (raised() || set_exception_attr(v.object(), name, x, items))
             return true;
@@ -6689,6 +6692,19 @@ Any pow_mod(const Any& b, const Any& e, const Any& m)
     return Any::of_int(snakehead::pow_mod(int_val(b), int_val(e), int_val(m)));
 }
 
+// The place in os_error_ of an OSError's own attribute, or of a StopIteration's value and a SystemExit's code; or -1
+static int own_value_at(const Object* o, std::string_view name)
+{
+    if (is_instance(o, &OSError::descriptor)) {
+#if defined(_WIN32)
+        if (name == "winerror")
+            return 4;
+#endif
+        return name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : name == "filename2" ? 3 : -1;
+    }
+    return (name == "value" && is_instance(o, &StopIteration::descriptor)) || (name == "code" && is_instance(o, &SystemExit::descriptor)) ? 0 : -1;
+}
+
 bool exception_attr(Object* o, std::string_view name, Any& out)
 {
     const tuple_of<Any> args = exception_args(static_cast<BaseException*>(o));
@@ -6697,11 +6713,12 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         return true;
     }
     if (name == "value" && is_instance(o, &StopIteration::descriptor)) {
-        out = args.size().value() != 0 ? args[0] : Any();
+        out = exception_value(static_cast<BaseException*>(o));
         return true;
     }
     if (name == "code" && is_instance(o, &SystemExit::descriptor)) {
-        out = args.size().value() == 0 ? Any() : args.size().value() == 1 ? args[0] : box(args);
+        out = args.size().value() == 0 || has_set_value(static_cast<BaseException*>(o)) ? exception_value(static_cast<BaseException*>(o))
+            : args.size().value() == 1 ? args[0] : box(args);
         return true;
     }
     if (name == "__cause__" || name == "__context__") {
@@ -6717,19 +6734,51 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = Any::of_bool(static_cast<const BaseException*>(o)->suppress_context);
         return true;
     }
-    int at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : name == "filename2" ? 3 : -1;
-#if defined(_WIN32)
-    if (name == "winerror")
-        at = 4;
-#endif
-    if (at < 0 || !is_instance(o, &OSError::descriptor))
+    const int at = own_value_at(o, name);
+    if (at < 0)
         return false;
     out = os_error_attribute(static_cast<BaseException*>(o), at);
     return true;
 }
 
+// Whether one of CPython's own classes that o's is below has the attribute itself, beside the dict of the object
+bool own_of_exception(const Descriptor* type, std::string_view name)
+{
+    struct Own {
+        const Descriptor* of;
+        std::string_view names;   // (with a space around each)
+    };
+    static constexpr std::string_view of_unicode = " encoding object start end reason ";
+    static const Own table[] = {
+        {&BaseException::descriptor, " args __cause__ __context__ __suppress_context__ __traceback__ __notes__ __class__ __dict__ "},
+        {&StopIteration::descriptor, " value "},
+        {&SystemExit::descriptor, " code "},
+        {&OSError::descriptor, " errno strerror filename filename2 characters_written "},
+        {&ImportError::descriptor, " msg name path name_from "},
+        {&NameError::descriptor, " name "},
+        {&AttributeError::descriptor, " name obj "},
+        {&SyntaxError::descriptor, " msg filename lineno offset text end_lineno end_offset print_file_and_line "},
+        {&UnicodeEncodeError::descriptor, of_unicode},
+        {&UnicodeDecodeError::descriptor, of_unicode},
+        {&UnicodeTranslateError::descriptor, of_unicode},
+    };
+    const std::string asked = " " + std::string(name) + " ";
+    for (const Descriptor* d = type; d != nullptr; d = d->base)
+        for (const Own& own : table)
+            if (own.of == d && own.names.find(asked) != std::string_view::npos)
+                return true;
+#if defined(_WIN32)
+    for (const Descriptor* d = type; name == "winerror" && d != nullptr; d = d->base)
+        if (d == &OSError::descriptor)
+            return true;
+#endif
+    return false;
+}
+
 bool set_exception_attr(Object* o, std::string_view name, const Any& v, const Any& items)
 {
+    if (!own_of_exception(descriptor_of(o), name))
+        return false;
     auto* const e = static_cast<BaseException*>(o);
     if (name == "args") {
         const list<Any> copy = list_of(items).copy();
@@ -6742,9 +6791,17 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
         e->suppress_context = v.bool_value();
         return true;
     }
+    if (name == "__traceback__") {
+        if (!v.is_none())
+            return type_error("__traceback__ must be a traceback or None"), true;
+        store(e->traceback, static_cast<Traceback*>(nullptr));
+        return true;
+    }
+    if (const int at = own_value_at(o, name); at >= 0)
+        return set_own_value(e, at, v), true;
     const bool cause = name == "__cause__";
     if (!cause && name != "__context__")
-        return false;
+        return type_error("setting '" + std::string(name) + "' of an exception of the class " + type_name(Any::of_object(descriptor_of(o), o)) + " after __init__ is not supported yet: a class above it has it"), true;
     if (!v.is_none() && (v.object() == nullptr || known(v) || !is_instance(v.object(), &BaseException::descriptor)))
         return type_error(std::string("exception ") + (cause ? "cause" : "context") + " must be None or derive from BaseException"), true;
     auto* const other = v.is_none() ? nullptr : static_cast<BaseException*>(v.object());

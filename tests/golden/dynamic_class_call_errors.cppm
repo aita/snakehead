@@ -145,6 +145,7 @@ struct X : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any b{};
+    Any dyn_attrs_{};
 
     // L58: def __init__(self, a, b):
     SNK_SMALL void init_(Any a, Any b);
@@ -375,7 +376,8 @@ inline const py::dyn::Field snk_dyn_X_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_X_init_[] = {{"a", 0, false}, {"b", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, snk_dyn_X_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_X_init_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; },
+        snk_dyn_X_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<X>(), a[0], a[1]))); },
         "X.__init__", 0, nullptr, 0, &py::dyn::clone_object<X>};

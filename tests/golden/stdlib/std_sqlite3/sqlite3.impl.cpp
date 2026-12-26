@@ -2506,7 +2506,10 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Warning::trace_fields(py::Tracer&) const {}
+void Warning::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Warning::gc_type{sizeof(Warning), &py::trace_object<Warning>, nullptr, false, 0,
         &Warning::descriptor};
@@ -2518,6 +2521,7 @@ void Error::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->sqlite_errorcode);
     py::trace(t, this->sqlite_errorname);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,

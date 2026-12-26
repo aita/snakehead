@@ -73,8 +73,9 @@ export namespace snk::graphlib {
 struct CycleError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: class TopologicalSorter:
@@ -199,7 +200,8 @@ inline const bool snk_dyn_NodeInfo_p_registered_ = py::dyn::register_class(&snk_
 
 // the names of class CycleError for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nullptr, 0, nullptr,
-        0, nullptr, 0, nullptr, nullptr, 0,
+        0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<CycleError*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<CycleError>())); }, "CycleError", 0,
         nullptr, 0, &py::dyn::clone_object<CycleError>};

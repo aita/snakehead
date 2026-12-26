@@ -58,6 +58,8 @@ struct BaseException : Object {
     // An OSError's errno, strerror, filename, filename2 and winerror, in this order: a
     // ListObject<Any>, null for one not made from an errno and a text (os_error_of_args). It is
     // here, not in OSError, so that a script's class (the VM's have one layout) holds it too.
+    // A sixth value, where dynamic code set one of them (set_own_value): the bits of those that are
+    // there, None or not. A StopIteration's: its value, a SystemExit's: its code, set so.
     Object* os_error_ = nullptr;
 
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
