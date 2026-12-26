@@ -13,16 +13,9 @@ export module placelib;
 
 import snakehead;
 
-namespace snk::placelib {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::placelib
-
 export namespace snk::placelib {
 
 // L11: def f(x: int) -> int:
-Int f(Int x);
+snakehead::Int f(snakehead::Int x);
 
 }  // namespace snk::placelib

@@ -98,100 +98,6 @@ let flag_tested = ref false
 (* Whether the statements being lowered are in an outer loop's copy for values past 64 bits (lfor_range) *)
 let in_cold_copy = ref false
 
-(* print("a", x, y), where making x's text or y's may run code of the program's, which may print or raise: what is before
-   such a text is written first (Check, Hold.values_first), by statements of their own:
-
-     print_with(" ", " ", "a"); str t = <x's text>; print_with(" ", " ", t); print(y);
-
-   They are one here: print_in_turn("a", text_of(x), y), whose arguments' texts the runtime makes in turn (str.hpp), or
-   print("a", text_of(x)) where the only such texts are objects'. Only names and constants are given, so nothing is
-   evaluated before its time; Shadow keeps those that are references in slots during the call. *)
-let print_at_once (xs : C.stmt list) =
-  (* an argument whose text is <made>, and whether it is made in its turn by any print() *)
-  let late = function
-    | C.Call (C.Id "snakehead::exception_str", [ (C.Id _ as e) ]) -> Some (C.Call (C.Id "snakehead::text_of_exception", [ e ]), true)
-    | C.Call (C.Id "snakehead::exception_own_str", [ (C.Id _ as e) ]) -> Some (C.Call (C.Id "snakehead::own_text_of_exception", [ e ]), true)
-    (* (a mark says how little the method does: without it Shadow takes the most) *)
-    | C.Call ((C.Arrow ((C.Id o as e), "str_") | C.Lined (_, C.Arrow ((C.Id o as e), "str_"))), []) when not (String.contains o ':') && o <> "this" ->
-      Some (C.Call (C.Id "snakehead::text_of", [ e ]), true)
-    | C.Call (C.Id "snakehead::format", [ (C.Id v as e) ]) when v.[0] <> '"' -> Some (e, false)
-    | _ -> None in
-  let rec atom = function
-    | C.Id _ -> true
-    | C.Un ("-", a) | C.Lined (_, a) -> atom a
-    | _ -> false in
-  let after_test (xs : C.stmt list) = match xs with
-    | ({ C.st = C.Test (C.TCheck _); _ } as t) :: tl -> Some t, tl
-    | _ -> None, xs in
-  (* a write: whether to stderr, sep and end (None: a space and a newline), and what is written *)
-  let write (x : C.stmt) = match x.st with
-    | C.ExprS (C.Call (C.Id "snakehead::print", ys)) -> Some (false, None, ys)
-    | C.ExprS (C.Call (C.Id "snakehead::print_stderr", ys)) -> Some (true, None, ys)
-    | C.ExprS (C.Call (C.Id "snakehead::print_with", sep :: end_ :: ys)) -> Some (false, Some (sep, end_), ys)
-    | C.ExprS (C.Call (C.Id "snakehead::print_stderr_with", sep :: end_ :: ys)) -> Some (true, Some (sep, end_), ys)
-    | _ -> None in
-  (* the next write with the text made before it: the write's statement, its parts, the test after it, whether its first
-     argument is made in its turn by itself, and what follows *)
-  let next (xs : C.stmt list) =
-    let written made test xs = match xs with
-      | x :: tl -> (
-        match write x with
-        | Some (err, ends, ys) when List.for_all atom ys -> (
-          let ys = match made, ys with
-            | None, _ -> Some (ys, false)
-            | Some (t, (m, by_itself)), C.Id t' :: ys when t = t' && not (List.mem (C.Id t) ys) -> Some (m :: ys, by_itself)
-            | _ -> None in
-          match ys with
-          | Some (ys, by_itself) -> let test', tl = after_test tl in Some (x, err, ends, ys, (if test = None then test' else test), by_itself, tl)
-          | None -> None)
-        | _ -> None)
-      | [] -> None in
-    match xs with
-    | { C.st = C.Decl ("snakehead::str", t, C.Eq made); _ } :: tl when late made <> None ->
-      let test, tl = after_test tl in
-      written (Some (t, Option.get (late made))) test tl
-    | _ -> written None None xs in
-  let blank = C.Id "\" \"" and newline = C.Id "\"\\n\"" in
-  let rec go (xs : C.stmt list) = match next xs with
-    | None -> (match xs with x :: rest -> x :: go rest | [] -> [])
-    | Some (x, err, ends, ys, test, _, rest) ->
-      (* [turn]: whether an argument after the first writes is made in its turn, and not by itself *)
-      let rec more ends ys test turn rest =
-        match ends, next rest with
-        | Some (sep, e), Some (_, err', ends', ys', test', by_itself, rest') when e = sep && err' = err
-                         && (match ends' with Some (sep', _) -> sep' = sep | None -> sep = blank) ->
-          more ends' (ys @ ys') (if test = None then test' else test) (turn || not by_itself) rest'
-        | _ -> ends, ys, test, turn, rest in
-      let ends, ys, test, turn, rest = more ends ys test false rest in
-      let ends = if ends = Some (blank, newline) then None else ends in
-      let turn = turn && List.length ys > 1 in
-      let name = "snakehead::print" ^ (if err then "_stderr" else "") ^ (if turn then "_in_turn" else "")
-                 ^ (if ends <> None || (err && turn) then "_with" else "") in
-      let ends = if err && turn && ends = None then Some (blank, newline) else ends in
-      let given = match ends with Some (a, b) -> [ a; b ] | None -> [] in
-      { x with C.st = C.ExprS (C.Call (C.Id name, given @ ys)) } :: Option.to_list test @ go rest in
-  (* (a Comp's value, where nothing was held: a statement reads none) *)
-  let xs = match List.rev xs with
-    | { C.st = C.Decl ("bool", _, C.Eq (C.Id "true")); _ } :: ({ C.st = C.Test _ | C.ExprS _; _ } :: _ as before) -> List.rev before
-    | _ -> xs in
-  (* a copy of a local (`Any held = x;`), which only what is written reads: the local itself, where nothing between uses it *)
-  let rec named = function
-    | ({ C.st = C.Decl ("snakehead::Any", h, C.Eq (C.Id x)); _ } as d) :: rest when not (String.contains x ':') ->
-      let rest = named rest in
-      let copies (y : C.stmt) = match y.st with C.Decl (_, _, C.Eq (C.Id _)) -> true | _ -> false in
-      if List.for_all (fun (y : C.stmt) -> match write y with
-          | Some (_, _, ys) -> List.for_all atom ys
-          | None -> not (Shadow.stmt_uses h y) && (copies y || not (Shadow.stmt_uses x y))) rest
-      then
-        let rec put e = match e with C.Id n when n = h -> C.Id x | C.Lined (k, a) -> C.Lined (k, put a) | e -> e in
-        List.map (fun (y : C.stmt) -> match y.st with
-            | C.ExprS (C.Call (f, ys)) when write y <> None -> { y with C.st = C.ExprS (C.Call (f, List.map put ys)) }
-            | _ -> y) rest
-      else d :: rest
-    | x :: rest -> x :: named rest
-    | [] -> [] in
-  go (named xs)
-
 (* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
@@ -619,9 +525,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | Comp (b, _) ->
       (* a statement's value is not read: a comprehension's loops (or a print() that held its
          arguments before converting them) run for their effects only *)
-      (match print_at_once (lblock fx sx b) with
-       | [ { C.st = C.ExprS _; _ }; { C.st = C.Test _; _ } ] as one -> split [] one
-       | several -> split several [])
+      split (lblock fx sx b) []
     | _ -> (
       let pre, ce = lexpr fx sx x in
       match (pre, unread ce) with
@@ -696,11 +600,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       let names = "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]" in
-      let wide = wide_parts v.vty in
-      (* (each value held beside the names: lines that do not read like the Python's) *)
-      (if pre = [] && (wide || Shadow.enabled () && Shadow.holds_value body) then [ C.s (C.Comment [ List.hd (stmt_comment fx.src s.sloc) ]) ] else [])
-      @ split pre (C.s (
-        if wide then
+      split pre (C.s (
+        if wide_parts v.vty then
           let t = Shadow.fresh_held () in
           C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
         else C.ForEach ("auto", names, cl, body)) :: after)
@@ -1075,8 +976,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
     | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || (Int64.compare step (Int64.shift_left 1L 62) < 0 && not (Syntax.Int_mode.narrow ()))
-    (* `len(b) - 3`: by its range *)
-    | _ -> Semantic.Cpp_shape.stop_far fx.place.ranges stop step
+    | _ -> false
   in
   let incr ?(stop = cb) n =
     let lit v = C.Id (int_literal v) in

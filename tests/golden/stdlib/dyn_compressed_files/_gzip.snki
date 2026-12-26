@@ -12,4 +12,4 @@ def _past_text(data: bytes, start: int) -> int: may allocate; escapes start
 def _header_end(data: bytes) -> int: may raise _gzip.BadGzipFile, EOFError, IndexError; may allocate; escapes data
 def decompress(data: bytes) -> bytes: may raise _gzip.BadGzipFile, EOFError, IndexError, OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes data
 def $init() -> None: may allocate
-cpp-interface d8d7625b32c20625dfe44524f8e1d8f0
+cpp-interface 7904cf7986bf9010d15a75b8775143d5

@@ -15,44 +15,31 @@ export module fixed_of_big;
 
 import snakehead;
 
-namespace snk::fixed_of_big {
-
-namespace py = snakehead;
-using py::Int, py::list;
-
-}  // namespace snk::fixed_of_big
-
 export namespace snk::fixed_of_big {
 
 inline std::int64_t z{};
-inline list<std::int32_t> xs = list<std::int32_t>::of_object(nullptr);
+inline snakehead::list<std::int32_t> xs = snakehead::list<std::int32_t>::of_object(nullptr);
 inline std::uint8_t y{};
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n);
+SNK_SMALL snakehead::Int big(snakehead::Int n);
 
 // L10: def low(n: int) -> int:
-SNK_SMALL Int low(Int n);
+SNK_SMALL snakehead::Int low(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, xs);
+    snakehead::trace(snk_h_tracer, xs);
 }
 
 // fixed_of_big.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (fixed_of_big.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (fixed_of_big.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L14: print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)),
-//         u64(low(5)), u32(low(5))) print(i64(5) * big(5), i64(5) + big(5), u64(5) - big(5), i32(5)
-//         ^ big(1), i64(big(5)) ^ i64(200)) print(i64(5) == big(5), i64(5) < big(5), u64(2**64 - 1)
-//         == 2**64 - 1, str(u64(2**64 - 1))) print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) <<
-//         big(0), i64(5) // big(5), big(5) % i64(3)) z = i64(5) z *= big(5) xs = [i32(5), i32(6)]
-//         xs[0] <<= big(0) xs[1] += big(1) y = u8(5) y >>= big(0) print(z, xs, y) try:
+// L14: print(i64(big(5)), u64(big(5)), i32(big(5)), u8(big(5)), i8(low(5)), i64(low(5)), u64(low(5)), u32(low(5))) print(i64(5) * big(5), i64(5) + big(5), u64(5) - big(5), i32(5) ^ big(1), i64(big(5)) ^ i64(200)) print(i64(5) == big(5), i64(5) < big(5), u64(2**64 - 1) == 2**64 - 1, str(u64(2**64 - 1))) print(i32(5) >> big(0), i32(-5) >> big(0), i32(5) << big(0), i64(5) // big(5), big(5) % i64(3)) z = i64(5) z *= big(5) xs = [i32(5), i32(6)] xs[0] <<= big(0) xs[1] += big(1) y = u8(5) y >>= big(0) print(z, xs, y) try:
 void snk_h_start();
 
 }  // namespace snk::fixed_of_big

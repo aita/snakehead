@@ -552,18 +552,6 @@ and ev_ st facts (x : expr) : info =
     (* a bool as an int: [0, 1], a new int *)
     (match runtime_name x.e with Some (_, args) -> List.iter (fun a -> ignore (ev st facts a)) args | None -> ());
     fixed (of_ints B.zero B.one)
-  | _ when (match runtime_name x.e with
-      | Some (("snakehead::structs::read_uint" | "snakehead::structs::read_int"), [ _; _; { e = Int n; _ }; _ ]) ->
-        Int64.to_int n < 8 && not (Syntax.Int_mode.narrow () && n > 2L)
-      | _ -> false) -> (
-    (* so many bytes read as an int *)
-    match runtime_name x.e with
-    | Some (name, ([ _; _; { e = Int n; _ }; _ ] as args)) ->
-      List.iter (fun a -> ignore (ev st facts a)) args;
-      let bits = 8 * Int64.to_int n in
-      if name = "snakehead::structs::read_uint" then fixed (of_ints B.zero (B.sub (B.pow2 bits) B.one))
-      else fixed (of_ints (B.neg (B.pow2 (bits - 1))) (B.sub (B.pow2 (bits - 1)) B.one))
-    | _ -> assert false)
   | _ when (match runtime_name x.e with Some ("snakehead::abs_int", [ _ ]) -> true | _ -> false) -> (
     match runtime_name x.e with Some (_, [ a ]) -> fixed (abs_ (ev st facts a).range) | _ -> assert false)
   | _ when (match runtime_name x.e with

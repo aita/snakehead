@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Sets that several threads change at once: each operation is one, with elements the runtime
-//         compares and
+// Sets that several threads change at once: each operation is one, with elements the runtime compares and
 // with elements whose own __eq__ and __hash__ run; a set's order is CPython's after them.
 module;
 
@@ -18,65 +17,59 @@ export module threads_sets;
 
 import snakehead;
 
-namespace snk::threads_sets {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::set, py::str;
-
-}  // namespace snk::threads_sets
-
 export namespace snk::threads_sets {
 
 // L7: class Key:
-struct Key : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    str word{};
+struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::str word{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L12: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
     // L18: def __hash__(self) -> int:
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L22: class Shared:
-struct Shared : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    set<Int> ints{};
-    set<str> words{};
-    set<Key*> keys{};
-    set<std::pair<Int, str>> pairs{};
-    set<Int> updated{};
-    set<Key*> marks{};
+struct Shared : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::set<snakehead::Int> ints{};
+    snakehead::set<snakehead::str> words{};
+    snakehead::set<Key*> keys{};
+    snakehead::set<std::pair<snakehead::Int, snakehead::str>> pairs{};
+    snakehead::set<snakehead::Int> updated{};
+    snakehead::set<Key*> marks{};
 
     // L23: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None:
-void adds(Shared* s, Int who, Int rounds, list<Int> lost);
+void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
+          snakehead::list<snakehead::Int> lost);
 
 // L58: def reads(s: Shared, rounds: int, lost: list[int]) -> None:
-void reads(Shared* s, Int rounds, list<Int> lost);
+void reads(Shared* s, snakehead::Int rounds, snakehead::list<snakehead::Int> lost);
 
 // L98: def changes() -> None:
 struct changes_closure_0 {
     Shared* box;
     void operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: def main() -> None:
@@ -85,8 +78,7 @@ void main();
 // threads_sets.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_sets.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_sets.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L71: def main() -> None:

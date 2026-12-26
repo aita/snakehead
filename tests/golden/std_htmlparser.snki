@@ -17,4 +17,4 @@ def run(doc: str, convert: bool, step: int) -> None: may raise ValueError, ZeroD
 def main() -> None: may raise ValueError, ZeroDivisionError, TypeError, KeyboardInterrupt, IndexError, re.PatternError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, Exception, AttributeError; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, ZeroDivisionError, Exception, AttributeError; may allocate
-cpp-interface 38424fa63367c0161851309b957c591c
+cpp-interface 3988603bdbc5971f27dce62c2f6c59d4

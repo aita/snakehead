@@ -15,55 +15,48 @@ export module sort_key_fault;
 
 import snakehead;
 
-namespace snk::sort_key_fault {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::str;
-
-}  // namespace snk::sort_key_fault
-
 export namespace snk::sort_key_fault {
 
 // L5: class E(Exception):
-struct E : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct E : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L9: def k(v: int) -> int:
-Int k(Int v);
+snakehead::Int k(snakehead::Int v);
 
 // L15: def k2(v: int) -> int:
-SNK_SMALL Int k2(Int v);
+SNK_SMALL snakehead::Int k2(snakehead::Int v);
 
 // L32: lambda v:
 struct lambda_closure_0 {
-    Int operator()(Int v);
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L37: lambda v:
 struct lambda_closure_1 {
-    str operator()(str v);
+    snakehead::str operator()(snakehead::str v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L44: lambda v:
 struct lambda_closure_2 {
-    Int operator()(Int v);
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L46: lambda v:
 struct lambda_closure_3 {
-    Int operator()(Int v);
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L19: def main() -> None:
@@ -72,8 +65,7 @@ void main();
 // sort_key_fault.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L57: main()

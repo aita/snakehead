@@ -1,7 +1,0 @@
-snakehead-interface 1
-module math (../../stdlib/math.py)
-imports 
-def gamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def $init() -> None: may raise ValueError; noalloc
-cpp-interface d4a0cd7fec1bd52a30b4507c136af792

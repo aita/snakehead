@@ -1,83 +1,90 @@
 snakehead-sourcemap 1
 file dynamic_free_unbound.cppm dynamic_free_unbound.py
-25 3 def rd():
-33 17 print(rd(), (lambda: e)())
-44 27 def up():
-55 51 def rd():
+17 3 def rd():
+25 17 print(rd(), (lambda: e)())
+36 27 def up():
+47 51 def rd():
 file dynamic_free_unbound.impl.cpp dynamic_free_unbound.py
-23 3 def rd():
-28 4 return e
-f 24 30 3 rd
+17 3 def rd():
+22 4 return e
+f 18 25 3 rd
 32 17 print(rd(), (lambda: e)())
-f 33 39 17 <lambda>
-42 2 def f(c):
-47 3 def rd():
-52 6 try:
-54 7 print(rd())
-l 53 56
-58 9 print(type(x).__name__, x)
-l 57 60
-61 10 if c:
-62 11 e = 5
-65 12 try:
-67 13 print(rd())
-l 66 69
-71 15 print(type(x).__name__, x)
-l 70 74
-75 16 e = 6
-77 17 print(rd(), (lambda: e)())
-f 43 80 2 f
-82 27 def up():
-87 29 e += 1
-91 30 return e
-f 83 92 27 up
-95 24 def g():
-100 25 e = 1
-105 27 def up():
-108 32 print(up())
-110 33 try:
-112 34 raise ValueError("a")
-l 111 113
-114 35 except ValueError as e:
-l 115 116
-l 117 118
-l 114 119
-120 37 try:
-122 38 print(up())
-l 121 124
-126 40 print(type(x).__name__, x)
-l 125 128
-129 41 try:
-131 42 print([e for _ in range(2)])
-l 130 137
-139 44 print(type(x).__name__, x)
-l 138 142
-f 96 143 24 g
-145 51 def rd():
-150 52 return e
-f 146 152 51 rd
-155 48 def h():
-160 49 e = 5
-164 51 def rd():
-167 54 print(rd())
-169 55 try:
-171 56 raise ValueError("x")
-l 170 172
-173 57 except ValueError as e:
-176 58 print(e)
-l 174 178
-179 57 except ValueError as e:
-l 179 180
-l 173 181
-182 59 try:
-184 60 print(rd())
-l 183 186
-187 62 print("NameError", x)
-l 187 188
-f 156 189 48 h
-192 20 f(1)
-197 21 f(0)
-199 47 g()
-201 65 h()
-f 193 202 1 <module>
-206 20 f(1)
+f 33 40 17 <lambda>
+48 2 def f(c):
+56 3 def rd():
+67 6 try:
+71 7 print(rd())
+l 68 80
+84 9 print(type(x).__name__, x)
+l 81 98
+99 6 try:
+100 10 if c:
+101 11 e = 5
+105 12 try:
+109 13 print(rd())
+l 106 118
+122 15 print(type(x).__name__, x)
+l 119 136
+137 12 try:
+138 16 e = 6
+141 17 print(rd(), (lambda: e)())
+f 49 158 2 f
+160 27 def up():
+166 29 e += 1
+177 30 return e
+f 161 178 27 up
+186 24 def g():
+193 25 e = 1
+203 27 def up():
+206 32 print(up())
+215 33 try:
+219 34 raise ValueError("a")
+l 216 221
+224 35 except ValueError as e:
+l 225 228
+l 229 237
+l 222 239
+240 33 try:
+241 37 try:
+245 38 print(up())
+l 242 254
+258 40 print(type(x).__name__, x)
+l 255 272
+274 37 try:
+275 41 try:
+279 42 print([e for _ in range(2)])
+l 276 294
+298 44 print(type(x).__name__, x)
+l 295 312
+313 41 try:
+f 187 314 24 g
+316 51 def rd():
+321 52 return e
+f 317 324 51 rd
+332 48 def h():
+339 49 e = 5
+348 51 def rd():
+351 54 print(rd())
+360 55 try:
+364 56 raise ValueError("x")
+l 361 366
+369 57 except ValueError as e:
+375 58 print(e)
+l 370 384
+389 57 except ValueError as e:
+l 385 393
+l 367 395
+397 55 try:
+398 59 try:
+402 60 print(rd())
+l 399 411
+415 62 print("NameError", x)
+l 412 424
+425 59 try:
+f 333 426 48 h
+429 20 f(1)
+437 21 f(0)
+439 47 g()
+441 65 h()
+f 430 443 1 <module>
+446 20 f(1)

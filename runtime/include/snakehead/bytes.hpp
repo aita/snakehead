@@ -586,68 +586,6 @@ public:
         (void)put(index, value);
     }
 
-    // A view's item (snakehead::views): the byte at i, or -1 where there is none (now); and one stored, whether there was
-    SNAKEHEAD_INLINE std::int64_t at_or_none(std::int64_t i) const
-    {
-        if (static_cast<std::uint64_t>(i) < o_->items.shown_size()) [[likely]]
-            return o_->items[static_cast<std::size_t>(i)];
-        if constexpr (atomic_operations) {
-            const LockedRead hold(o_);
-            if (static_cast<std::uint64_t>(i) < o_->items.size())
-                return o_->items[static_cast<std::size_t>(i)];
-        }
-        return -1;
-    }
-    // N bytes from i into `to` (a cast view's word), or from it: false where they are not all there. (No lock where the
-    // bytes are shown: another thread's store may be seen in part, as in CPython without the GIL.)
-    template <std::size_t N>
-    SNAKEHEAD_INLINE bool load_if_there(std::int64_t i, unsigned char* to) const
-    {
-        if (static_cast<std::uint64_t>(i) + N <= o_->items.shown_size()) [[likely]] {
-            std::memcpy(to, o_->items.begin() + i, N);
-            return true;
-        }
-        if constexpr (atomic_operations) {
-            const LockedRead hold(o_);
-            if (static_cast<std::uint64_t>(i) + N <= o_->items.size()) {
-                std::memcpy(to, o_->items.begin() + i, N);
-                return true;
-            }
-        }
-        return false;
-    }
-    template <std::size_t N>
-    SNAKEHEAD_INLINE bool store_if_there(std::int64_t i, const unsigned char* from) const
-    {
-        if (static_cast<std::uint64_t>(i) + N <= o_->items.shown_size()) [[likely]] {
-            std::memcpy(o_->items.begin() + i, from, N);
-            return true;
-        }
-        if constexpr (atomic_operations) {
-            const LockedWrite hold(o_);
-            if (static_cast<std::uint64_t>(i) + N <= o_->items.size()) {
-                std::memcpy(o_->items.begin() + i, from, N);
-                return true;
-            }
-        }
-        return false;
-    }
-    SNAKEHEAD_INLINE bool set_if_there(std::int64_t i, std::uint8_t b) const
-    {
-        if (static_cast<std::uint64_t>(i) < o_->items.shown_size()) [[likely]] {
-            o_->items[static_cast<std::size_t>(i)] = b;
-            return true;
-        }
-        if constexpr (atomic_operations) {
-            const LockedWrite hold(o_);
-            if (static_cast<std::uint64_t>(i) < o_->items.size()) {
-                o_->items[static_cast<std::size_t>(i)] = b;
-                return true;
-            }
-        }
-        return false;
-    }
-
     SNAKEHEAD_INLINE void append(Int value) const
     {
         std::uint8_t b;

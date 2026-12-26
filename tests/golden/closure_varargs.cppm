@@ -14,24 +14,18 @@ export module closure_varargs;
 
 import snakehead;
 
-namespace snk::closure_varargs {
-
-namespace py = snakehead;
-using py::Int, py::str, py::tuple_of;
-
-}  // namespace snk::closure_varargs
-
 export namespace snk::closure_varargs {
 
 // L8: def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 struct f_closure_0 {
-    str operator()(Int a, tuple_of<Int> rest, Int k, str m = "x");
+    snakehead::str operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
+                              snakehead::Int k, snakehead::str m = "x");
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L5: def outer(base: int) -> None:
-void outer(Int base);
+void outer(snakehead::Int base);
 
 // L18: def main() -> None:
 SNK_SMALL void main();

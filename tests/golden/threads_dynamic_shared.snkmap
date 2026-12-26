@@ -1,182 +1,176 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-56 92 class Lock:
-96 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
-g 251
-252 660 return run
-g 254
-255 660 return run
+47 92 class Lock:
+86 577 class Thread:
+188 658 def run() -> None:
+200 659 function(a)
+211 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+213 658 def run() -> None:
+214 660 return run
+g 237
+g 238
+g 239
+g 240
+g 241
+g 242
+243 660 return run
+g 259
+g 260
 g 261
-262 660 return run
-g 264
-265 660 return run
-g 267
-268 660 return run
-g 270
-271 660 return run
-g 306
-307 660 return run
-g 309
-310 660 return run
-g 312
-313 660 return run
-g 318
-319 660 return run
+g 262
+263 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
-48 97 def __init__(self) -> None:
-50 98 self._state: int = 0
-57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-61 105 _check_timeout(blocking, timeout)
-63 106 return _lock_acquire(self, blocking, timeout)
-71 108 def release(self) -> None:
-75 113 _lock_release(self)
-80 115 def locked(self) -> bool:
-82 117 return _lock_locked(self)
-86 119 def __enter__(self) -> bool:
-91 120 return _lock_acquire(self, True, -1.0)
-97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-101 123 _lock_release(self)
+37 97 def __init__(self) -> None:
+39 98 self._state: int = 0
+46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+49 105 _check_timeout(blocking, timeout)
+52 106 return _lock_acquire(self, blocking, timeout)
+61 108 def release(self) -> None:
+64 113 _lock_release(self)
+70 115 def locked(self) -> bool:
+72 117 return _lock_locked(self)
+76 119 def __enter__(self) -> bool:
+80 120 return _lock_acquire(self, True, -1.0)
+86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+89 123 _lock_release(self)
 112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 116 593 self._target = target
 118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-126 596 self._ident: int = 0  # set before the thread runs
-127 597 self._started: int = 0
-128 598 self._done: int = 0
-136 600 def start(self) -> None:
-140 606 _thread_start(self, self.name, self.run)
-150 608 def run(self) -> None:
-154 615 target = self._target
-155 616 if target is not None:
-156 617 target()
-166 619 def join(self, timeout: float | None = None) -> None:
-170 626 if self._started == 0:
-172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+136 596 self._ident: int = 0  # set before the thread runs
+137 597 self._started: int = 0
+138 598 self._done: int = 0
+146 600 def start(self) -> None:
+151 606 _thread_start(self, self.name, self.run)
+162 608 def run(self) -> None:
+166 615 target = self._target
+169 616 if target is not None:
+170 617 target()
+182 619 def join(self, timeout: float | None = None) -> None:
+187 626 if self._started == 0:
+189 627 raise RuntimeError("cannot join thread before it is started")
+192 628 if self._ident == get_ident():
+194 629 raise RuntimeError("cannot join current thread")
+197 630 if timeout is None:
+198 631 _thread_join(self, -1.0)
+201 633 _check_range(timeout)
+203 634 _thread_join(self, max(timeout, 0.0))
+211 637 def ident(self) -> int | None:
+213 639 ident = self._ident
+214 640 return ident if ident != 0 else None
+220 642 def is_alive(self) -> bool:
+222 644 return self._started != 0 and not _thread_done(self)
+245 34 def get_ident() -> int:
+255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+265 49 def _lock_release(lock: Lock) -> None: ...
+273 53 def _lock_locked(lock: Lock) -> bool: ...
+279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+297 70 def _thread_done(thread: Thread) -> bool: ...
+303 74 def _isnan(x: float) -> bool: ...
+309 77 def _check_range(timeout: float) -> None:
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+314 79 raise ValueError("Invalid value NaN (not a number)")
+317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+319 81 raise OverflowError("timestamp out of range for platform time_t")
+325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+328 85 _check_range(timeout)
+330 86 if not blocking and timeout != -1.0:
+332 87 raise ValueError("can't specify a timeout for a non-blocking call")
+335 88 if timeout < 0 and timeout != -1.0:
+337 89 raise ValueError("timeout value must be a non-negative number")
+343 567 def _newname(target: str) -> str:
+350 569 with _counter_lock:
+354 570 _counter += 1
+356 571 n = _counter
+l 353 358
+360 569 with _counter_lock:
+361 572 if target != "":
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
+382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_shared.cppm threads_dynamic_shared.py
-32 7 class Thing:
+22 7 class Thing:
 file threads_dynamic_shared.impl.cpp threads_dynamic_shared.py
-31 17 def churn(n):
-35 18 total = 0
-39 19 for i in range(n):
-54 20 xs = [str(i), str(i + 1), str(i + 2)]
-58 21 total += len(xs[1])
-65 20 xs = [str(i), str(i + 1), str(i + 2)]
-66 21 total += len(xs[1])
-70 22 return total
-f 32 71 17 churn
-74 25 def one_thread():
-81 26 bad = 0
-87 27 for i in range(60):
-92 28 SEEN.add("key-" + str(i))
-100 29 OBJ.b = "val-" + str(i)
-108 30 KEYED[(i, "k")] = ["v" + str(i)]
-116 31 churn(200)
-119 32 if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
-143 33 bad += 1
-148 34 print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
-f 75 163 25 one_thread
-166 37 def change(who):
-177 38 for i in range(600):
-179 39 key = "s" + str(who) + "-" + str(i % 50)
-183 40 SEEN.add(key)
-188 41 TABLE[key] = [who, i]
-194 42 KEYED[(who + 100, i % 40)] = str(i)
-203 43 setattr(OBJ, "a" + str(who), [i, i])
-213 44 if i % 3 == 0:
-215 45 SEEN.discard(key)
-220 46 TABLE.pop(key, None)
-225 47 KEYED.pop((who + 100, i % 40), None)
-f 167 236 37 change
-239 50 def look(bad):
-250 51 for i in range(300):
-259 52 if "key-1" not in SEEN:
-266 53 bad.append("in")
-269 54 both = SEEN | {"extra"}
-277 55 if not (both >= {"key-2", "key-3"}) or len(both) < 61:
-287 56 bad.append("or")
-289 57 for who in (1, 2):
-293 58 pair = getattr(OBJ, "a" + str(who), [0, 0])
-305 59 if pair[0] != pair[1]:
-311 60 bad.append("attribute")
-315 61 v = TABLE.get("s" + str(who) + "-1", [who, 0])
-325 62 if v[0] != who:
-329 63 bad.append("table")
-337 64 if KEYED.get((5, "k")) != ["v5"]:
-346 65 bad.append("keyed")
-f 240 350 50 look
-353 72 def step(out):
-358 73 n = 0
-364 74 for x in NUMBERS:
-372 75 n += int(x) >= 0
-379 76 for i, x in COUNTED:
-392 77 n += i >= 1 << 70 and int(x) >= 0
-407 78 out.append(n > 0 or n == 0)
-f 354 409 72 step
-412 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
-437 0 
-443 11 SEEN = set()
-447 12 OBJ = Thing()
-450 13 TABLE = {}
-454 14 KEYED = {}
-459 68 NUMBERS = iter([str(i) for i in range(4000)])
-473 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
-491 81 one_thread()
-492 82 bad = []
-495 83 out = []
-500 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
-515 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
-540 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
-565 87 for t in ts:
-579 88 t.start()
-583 89 for t in ts:
-597 90 t.join()
-602 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
-f 413 617 1 <module>
-621 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+36 17 def churn(n):
+41 18 total = 0
+61 19 for i in range(n):
+97 20 xs = [str(i), str(i + 1), str(i + 2)]
+132 21 total += len(xs[1])
+144 22 return total
+f 37 145 17 churn
+148 25 def one_thread():
+156 26 bad = 0
+167 27 for i in range(60):
+175 28 SEEN.add("key-" + str(i))
+184 29 OBJ.b = "val-" + str(i)
+193 30 KEYED[(i, "k")] = ["v" + str(i)]
+203 31 churn(200)
+207 32 if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
+241 33 bad += 1
+248 34 print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
+f 149 273 25 one_thread
+276 37 def change(who):
+285 38 for i in range(600):
+300 39 key = "s" + str(who) + "-" + str(i % 50)
+315 40 SEEN.add(key)
+319 41 TABLE[key] = [who, i]
+323 42 KEYED[(who + 100, i % 40)] = str(i)
+343 43 setattr(OBJ, "a" + str(who), [i, i])
+366 44 if i % 3 == 0:
+373 45 SEEN.discard(key)
+377 46 TABLE.pop(key, None)
+382 47 KEYED.pop((who + 100, i % 40), None)
+f 277 400 37 change
+403 50 def look(bad):
+415 51 for i in range(300):
+444 52 if "key-1" not in SEEN:
+448 53 bad.append("in")
+453 54 both = SEEN | {"extra"}
+462 55 if not (both >= {"key-2", "key-3"}) or len(both) < 61:
+475 56 bad.append("or")
+479 57 for who in (1, 2):
+489 58 pair = getattr(OBJ, "a" + str(who), [0, 0])
+500 59 if pair[0] != pair[1]:
+511 60 bad.append("attribute")
+516 61 v = TABLE.get("s" + str(who) + "-1", [who, 0])
+534 62 if v[0] != who:
+540 63 bad.append("table")
+550 64 if KEYED.get((5, "k")) != ["v5"]:
+560 65 bad.append("keyed")
+f 404 566 50 look
+569 72 def step(out):
+575 73 n = 0
+596 74 for x in NUMBERS:
+610 75 n += int(x) >= 0
+618 74 for x in NUMBERS:
+623 76 for i, x in COUNTED:
+646 77 n += i >= 1 << 70 and int(x) >= 0
+663 76 for i, x in COUNTED:
+665 78 out.append(n > 0 or n == 0)
+f 570 680 72 step
+683 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+706 0 
+737 11 SEEN = set()
+744 12 OBJ = Thing()
+748 13 TABLE = {}
+756 14 KEYED = {}
+764 68 NUMBERS = iter([str(i) for i in range(4000)])
+783 69 COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
+804 81 one_thread()
+806 82 bad = []
+809 83 out = []
+813 84 ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
+849 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
+888 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
+930 87 for t in ts:
+949 88 t.start()
+954 87 for t in ts:
+959 89 for t in ts:
+1010 90 t.join()
+1017 89 for t in ts:
+1019 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
+f 684 1036 1 <module>
+1039 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,

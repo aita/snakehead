@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A program that imports threading for its locks alone and never makes a second one: built without
-//         what more than one would need.
+// A program that imports threading for its locks alone and never makes a second one: built without what more than one would need.
 module;
 
 #include <variant>
@@ -16,54 +15,46 @@ export module threads_alone;
 import snakehead;
 import threading;
 
-namespace snk::threads_alone {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::dict, py::list;
-
-}  // namespace snk::threads_alone
-
 export namespace snk::threads_alone {
 
 // L13: class Item:
-struct Item : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    py::member<Item> next{};
+struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::member<Item> next{};
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* LOCK{};
-inline dict<Int, list<Int>> TABLE = dict<Int, list<Int>>::of_object(nullptr);
-inline Optional<list<Int>> LAST = Optional<list<Int>>{std::monostate{}};
+inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> TABLE = snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline std::variant<snakehead::list<snakehead::Int>, std::monostate> LAST = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
 
 // L19: def fill(n: int) -> int:
-Int fill(Int n);
+snakehead::Int fill(snakehead::Int n);
 
 // L39: def waits() -> list[bool]:
-list<bool> waits();
+snakehead::list<bool> waits();
 
 // L62: def queued() -> int:
-Int queued();
+snakehead::Int queued();
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, LOCK);
-    py::trace(tracer, TABLE);
-    py::trace(tracer, LAST);
+    snakehead::trace(snk_h_tracer, LOCK);
+    snakehead::trace(snk_h_tracer, TABLE);
+    snakehead::trace(snk_h_tracer, LAST);
 }
 
 // threads_alone.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_alone.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_alone.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L4: import queue import threading from threading import Condition

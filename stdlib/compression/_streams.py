@@ -10,7 +10,6 @@ Changes: type annotations; the reader has the buffer that an io.BufferedReader i
 """
 
 import io
-from collections.abc import Iterator
 from io import _BinaryBase
 from snakehead_files import PathLike
 
@@ -224,14 +223,6 @@ class DecompressReader:
         return self._end
 
 
-def _finishing(file: "CompressedFile") -> Iterator[None]:
-    # (suspended in its try as long as the file is held: the collector closes it, as any generator dropped there)
-    try:
-        yield
-    finally:
-        file.close()
-
-
 class CompressedFile(io.BufferedIOBase):
     """GzipFile, BZ2File, LZMAFile and ZstdFile: a file of bytes over the compressed one, _fp."""
 
@@ -242,13 +233,6 @@ class CompressedFile(io.BufferedIOBase):
         self._reader: DecompressReader | None = None
         self._written = 0
         self._wrote = False   # (once it is closed: what it was open for)
-        self._finisher: Iterator[None] | None = None
-
-    def _finish_when_dropped(self) -> None:
-        """what the __init__() of a file to write ends with: one let go of without a close() is closed by the collection
-        that finds it, or at the program's end, so that the end of its stream is written"""
-        self._finisher = _finishing(self)
-        next(self._finisher)
 
     def _abandon(self) -> None:
         """closed, with nothing more written: what __init__() does before it raises"""
@@ -285,7 +269,6 @@ class CompressedFile(io.BufferedIOBase):
         if self._closed:
             return
         self._closed = True
-        self._finisher = None
         self._wrote = self._reader is None
         try:
             if self._reader is None:

@@ -13,4 +13,4 @@ same: noraise; noalloc
 pair: may raise KeyError; may allocate: line 104 makes an int that has no range (`d["a"]` is an element of plain int), which may be a big int, which allocates
 pair_or_str: may raise KeyError; may allocate: line 110 makes an int that has no range (`d[1]` is an element of plain int), which may be a big int, which allocates
 of_dicts: may raise KeyError, IndexError; noalloc
-main: may raise KeyError, IndexError; may allocate: line 121 allocates a dict
+main: may raise KeyError, ValueError, IndexError; may allocate: line 121 allocates a dict

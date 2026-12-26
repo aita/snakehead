@@ -15,41 +15,41 @@ import snakehead;
 
 namespace snk::launch::parts {
 
-namespace py = snakehead;
-using py::Int, py::str;
-
-constexpr const char* snk_file_ = "launch/parts.py";
-
 // L5: def describe(n: int) -> str:
-SNK_SMALL str describe(Int n)
+SNK_SMALL snakehead::str describe(snakehead::Int n)
 {
-    SNK_DEF("describe", 5, str);  SNK_ROOTS((str) value_1);
-
+    static constexpr snakehead::Function fn_{"describe", "launch/parts.py", 5};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L6: return "part " + str(n)
-    str value_1 = py::format("part ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("part ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(6);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // launch/parts.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    py::print("launch.parts: loaded");
+    static constexpr snakehead::Function fn_{"<module>", "launch/parts.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print("launch.parts: loaded");
 }
 
-// The module's initialisation (launch/parts.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (launch/parts.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

@@ -16,32 +16,25 @@ export module big_int_owners;
 
 import snakehead;
 
-namespace snk::big_int_owners {
-
-namespace py = snakehead;
-using py::Int, py::fn;
-
-}  // namespace snk::big_int_owners
-
 export namespace snk::big_int_owners {
 
 // L6: def twice(n: int) -> None:
-void twice(Int n);
+void twice(snakehead::Int n);
 
 // L19: lambda:
 struct lambda_closure_0 {
-    py::Cell<Int>* b;
-    py::Cell<Int>* a;
-    Int operator()();
+    snakehead::Cell<snakehead::Int>* b;
+    snakehead::Cell<snakehead::Int>* a;
+    snakehead::Int operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def shared(n: int) -> Callable[[], int]:
-fn<Int()> shared(Int n);
+snakehead::fn<snakehead::Int()> shared(snakehead::Int n);
 
 // L31: def rotated(n: int) -> None:
-void rotated(Int n);
+void rotated(snakehead::Int n);
 
 // L45: def main() -> None:
 SNK_SMALL void main();

@@ -13,34 +13,27 @@ export module gc_module;
 
 import snakehead;
 
-namespace snk::gc_module {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::gc_module
-
 export namespace snk::gc_module {
 
 // L11: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    py::member<Node> me{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::member<Node> me{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def churn(rounds: int) -> int:
-Int churn(Int rounds);
+snakehead::Int churn(snakehead::Int rounds);
 
 // L26: def held(rounds: int) -> int:
 // With the collections held off, put back whatever happens.
-Int held(Int rounds);
+snakehead::Int held(snakehead::Int rounds);
 
 // L35: def figures() -> None:
 // Whether the collector ran, as its count of collections says.

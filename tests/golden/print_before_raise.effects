@@ -1,6 +1,0 @@
-X.__init__: noraise; noalloc
-X.__str__: may raise ValueError; may allocate: line 14 allocates a str
-ev: noraise; noalloc
-out: noraise; noalloc
-$init: may raise NameError; may allocate: line 27 allocates a list
-$start: may raise NameError; may allocate: line 27 calls $init, which allocates a list (line 27)

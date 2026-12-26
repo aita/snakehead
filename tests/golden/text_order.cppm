@@ -17,14 +17,11 @@ import snakehead;
 
 namespace snk::text_order {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -36,7 +33,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,129 +46,121 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::text_order {
 
 // L7: class Shown:
-struct Shown : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
-    Int n{};
+struct Shown : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
+    snakehead::Int n{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
-    SNK_SMALL str text();
+    SNK_SMALL snakehead::str text();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: @dataclass
 // L24: class Pair:
-struct Pair : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Shown> a{};
-    Int b{};
+struct Pair : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Shown> a{};
+    snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Shown* a, Int b);
+    void init_(Shown* a, snakehead::Int b);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: class Holder:
-struct Holder : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Shown> s{};
-    py::member<Shown> o{};
-    std::variant<Shown*, Int> u{};
-    Int n{};
+struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Shown> s{};
+    snakehead::member<Shown> o{};
+    std::variant<Shown*, snakehead::Int> u{};
+    snakehead::Int n{};
 
     // L30: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: class Swap:
-struct Swap : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Holder> h{};
+struct Swap : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Holder> h{};
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
     // L38: def __init__(self, h: Holder) -> None:
     SNK_SMALL void init_(Holder* h);
 
     // L41: def __str__(self) -> str:
-    SNK_SMALL str str_();
+    SNK_SMALL snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: class Pop:
-struct Pop : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Pop : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
-    SNK_SMALL str str_();
+    SNK_SMALL snakehead::str str_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 inline Shown* shown{};
-inline Int count{};
+inline snakehead::Int count{};
 inline Holder* h{};
 inline Swap* w{};
-inline list<Int> xs = list<Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline Pop* p{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, shown);
-    py::trace(tracer, count);
-    py::trace(tracer, h);
-    py::trace(tracer, w);
-    py::trace(tracer, xs);
-    py::trace(tracer, p);
+    snakehead::trace(snk_h_tracer, shown);
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, h);
+    snakehead::trace(snk_h_tracer, w);
+    snakehead::trace(snk_h_tracer, xs);
+    snakehead::trace(snk_h_tracer, p);
 }
 
 // text_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (text_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (text_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1}
-//         {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" %
-//         (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown,
-//         shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o}
-//         {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h)
-//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1:
-//         shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-//         print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
+// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1} {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" % (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown, shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h) print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}") print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
 void snk_h_start();
 
 }  // namespace snk::text_order

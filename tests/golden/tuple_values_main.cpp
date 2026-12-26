@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "tuple_values.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::tuple_values::main, argc, argv, &snk_module_, 51);
+    return snakehead::run_main(snk::tuple_values::main, argc, argv, &snk_module_, 46);
 }

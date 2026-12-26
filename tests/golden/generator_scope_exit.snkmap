@@ -1,21 +1,22 @@
 snakehead-sourcemap 1
 file generator_scope_exit.cppm generator_scope_exit.py
-33 10 def gen() -> Iterator[int]:
+25 10 def gen() -> Iterator[int]:
 file generator_scope_exit.impl.cpp generator_scope_exit.py
-39 12 yield 1
-49 13 yield 2
-c 33 61 10 gen
-76 11 try:
-84 15 print("closed")
-85 11 try:
-c 65 94 10 gen
-130 18 def main() -> None:
-134 19 g = gen()
-138 20 for x in g:
-140 21 break
-143 22 print("after loop")
-f 131 144 18 main
-147 26 main()
-152 29 print("module end")
-f 148 153 1 <module>
-157 26 main()
+32 12 yield 1
+42 13 yield 2
+c 27 54 10 gen
+71 11 try:
+81 15 print("closed")
+83 11 try:
+c 58 93 10 gen
+145 18 def main() -> None:
+150 19 g = gen()
+154 20 for x in g:
+162 21 break
+166 20 for x in g:
+168 22 print("after loop")
+f 146 170 18 main
+173 26 main()
+181 29 print("module end")
+f 174 183 1 <module>
+186 26 main()

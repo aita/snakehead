@@ -22,14 +22,11 @@ import snakehead;
 
 namespace snk::typed_dicts {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,65 +51,66 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::typed_dicts {
 
 // L9: class Movie(TypedDict):
-struct Movie : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str title{};
-    Int year{};
-    py::KeyOrder<2> keys_;
+struct Movie : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str title{};
+    snakehead::Int year{};
+    snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(py::KeyOrder<2> snk_h_keys, str title, Int year);
+    Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year);
 
     // (a dict's repr, in the order of its keys)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
     bool eq_(const Movie* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L14: class Options(TypedDict, total=False):
-struct Options : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Options : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     bool verbose{};
-    str name{};
-    Int level{};
-    py::KeyOrder<3> keys_;
+    snakehead::str name{};
+    snakehead::Int level{};
+    snakehead::KeyOrder<3> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Options(py::KeyOrder<3> snk_h_keys, bool verbose, str name, Int level);
+    Options(snakehead::KeyOrder<3> snk_h_keys, bool verbose, snakehead::str name,
+            snakehead::Int level);
 
     // (a dict's repr, in the order of its keys)
-    str repr_() const;
+    snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: class Shelf(TypedDict):
-struct Shelf : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str label{};
-    list<Movie*> movies{};
-    py::KeyOrder<2> keys_;
+struct Shelf : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str label{};
+    snakehead::list<Movie*> movies{};
+    snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Shelf(py::KeyOrder<2> snk_h_keys, str label, list<Movie*> movies);
+    Shelf(snakehead::KeyOrder<2> snk_h_keys, snakehead::str label, snakehead::list<Movie*> movies);
 
     // (a dict's repr, in the order of its keys)
-    str repr_() const;
+    snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: def describe(m: Movie) -> str:
-SNK_SMALL str describe(Movie* m);
+SNK_SMALL snakehead::str describe(Movie* m);
 
 // L31: def make(title: str) -> Movie:
-SNK_SMALL Movie* make(str title);
+SNK_SMALL Movie* make(snakehead::str title);
 
 // L35: def main() -> None:
 void main();

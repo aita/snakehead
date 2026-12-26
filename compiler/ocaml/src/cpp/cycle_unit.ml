@@ -219,8 +219,7 @@ let merge ~unit ~header ~names ~drop (members : (string * string * file) list) :
     local_includes = List.filter (fun i -> not (List.mem i drop)) (union (List.map (fun (f : file) -> f.local_includes) files));
     module_name = (if List.exists (fun (f : file) -> f.module_name <> None) files then Some unit else None);
     imports = List.filter (fun i -> not (List.mem i drop)) (union (List.map (fun (f : file) -> f.imports) files));
-    decls = merge_decls ~names (List.map (fun (_, ns, (f : file)) -> (ns, f.decls)) members);
-    names = List.concat_map (fun (f : file) -> f.names) files }
+    decls = merge_decls ~names (List.map (fun (_, ns, (f : file)) -> (ns, f.decls)) members) }
 
 (* The namespace each line of [text] (an emitted unit) is in, by line number from 1: the source
    map gives each member the records of its own namespace's lines. *)

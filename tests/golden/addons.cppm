@@ -13,70 +13,62 @@ export module addons;
 
 import snakehead;
 
-namespace snk::addons {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::addons
-
 export namespace snk::addons {
 
 // L5: class Plugin:
-struct Plugin : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Plugin : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L9: def run(self) -> str:
-    virtual str run();
+    virtual snakehead::str run();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: class Upper(Plugin):
 struct Upper : Plugin {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L14: def run(self) -> str:
-    SNK_SMALL str run() override;
+    SNK_SMALL snakehead::str run() override;
 
     // L17: def shout(self, word: str) -> str:
-    SNK_SMALL str shout(str word);
+    SNK_SMALL snakehead::str shout(snakehead::str word);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: @dataclass
 // L22: class Settings:
-struct Settings : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int level{};
+struct Settings : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int level{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int level = 1);
+    void init_(snakehead::Int level = 1);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int DEFAULT{};
+inline snakehead::Int DEFAULT{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, DEFAULT);
+    snakehead::trace(snk_h_tracer, DEFAULT);
 }
 
 // addons.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (addons.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (addons.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::addons

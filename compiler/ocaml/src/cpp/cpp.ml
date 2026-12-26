@@ -47,11 +47,6 @@ let mark_int = -5
 let mark_enter = -6
 (* On a str whose element is read as a str: one past ASCII is made anew, where a list's element is there. *)
 let mark_text = -8
-(* What the types say and the C++ does not, for the printer (Emit), which is not told the types; no pass reads them. On a
-   None (a null pointer, or the number of the member in a test of a union's index()): *)
-let mark_none = -9
-(* and on the read of the value of an Optional (T | None as a union of two) that is known to hold one. *)
-let mark_optional = -10
 
 type init = NoInit | Eq of expr | Brace of expr list
 
@@ -105,9 +100,6 @@ type func = {
   body : stmt list;
   fsrc : int option;
   prefix : string;  (** "explicit " *)
-  fields : string list;
-      (** a method's: the fields of its object that the body names alone (no local has their name), which the printer
-          writes this->x *)
 }
 
 type member =
@@ -124,14 +116,6 @@ type decl =
   | DNamespace of string * bool * decl list  (** name, exported *)
   | DBlank
 
-(* The short names a file may use in a namespace (Spelling). *)
-type names = {
-  ns : string;
-  alias : bool;  (** py for snakehead *)
-  bare : Set.Make (String).t;  (** the runtime's types that stand alone *)
-  own : bool;  (** a name of the module's own with the last part of its namespace alone *)
-}
-
 type file = {
   header : string list;  (** comment lines at the top *)
   pragma_once : bool;  (** a header (the header form: Split) *)
@@ -140,5 +124,4 @@ type file = {
   module_name : string option;
   imports : string list;
   decls : decl list;
-  names : names list;
 }

@@ -1,36 +1,36 @@
 snakehead-sourcemap 1
 file generic_optional_param.cppm generic_optional_param.py
 0 46 main()
-27 5 class Box[T]:
-40 6 def __init__(self, v: T) -> None:
-42 7 self.v = v
-57 10 class Node[T]:
-74 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
-76 12 self.v = v
-77 13 self.nxt = nxt
-81 15 def total(self) -> int:
-85 16 n = 0
-86 17 cur: Node[T] | None = self
-87 18 while cur is not None:
-88 19 n += 1
-89 20 cur = cur.nxt
-91 21 return n
-f 82 92 15 total
+17 5 class Box[T]:
+30 6 def __init__(self, v: T) -> None:
+32 7 self.v = v
+50 10 class Node[T]:
+67 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
+69 12 self.v = v
+70 13 self.nxt = nxt
+74 15 def total(self) -> int:
+79 16 n = 0
+80 17 cur: Node[T] | None = self
+81 18 while cur is not None:
+84 19 n += 1
+85 20 cur = cur.nxt
+87 21 return n
+f 75 88 15 total
 107 24 class Holder[T]:
 120 25 def __init__(self, b: Box[T] | None) -> None:
 122 26 self.b = b
-137 29 def get[T](b: Box[T] | None, d: T) -> T:
-139 30 if b is None:
-140 31 return d
-142 32 return b.v
+142 29 def get[T](b: Box[T] | None, d: T) -> T:
+144 30 if b is None:
+145 31 return d
+147 32 return b.v
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
-21 35 def main() -> None:
-34 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
-38 37 n = Node(1, Node(2, Node(3)))
-42 38 print(n.v, n.total(), n.nxt is None)
-45 39 s = Node("a")
-46 40 print(s.v, s.nxt is None)
-47 41 h = Holder(Box(2.5))
-50 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 22 60 35 main
+17 35 def main() -> None:
+36 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
+41 37 n = Node(1, Node(2, Node(3)))
+46 38 print(n.v, n.total(), n.nxt is None)
+55 39 s = Node("a")
+58 40 print(s.v, s.nxt is None)
+62 41 h = Holder(Box(2.5))
+67 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 18 78 35 main

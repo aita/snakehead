@@ -19,29 +19,22 @@ export module reentry;
 import snakehead;
 import host;
 
-namespace snk::reentry {
-
-namespace py = snakehead;
-using py::Int, py::list;
-
-}  // namespace snk::reentry
-
 export namespace snk::reentry {
 
 // L11: class Mover(Node):
 struct Mover : host::Node {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double x{};
     double y{};
     double vx{};
     double vy{};
-    Int hits{};
-    list<Int> slots{};
+    snakehead::Int hits{};
+    snakehead::list<snakehead::Int> slots{};
     using snk_host_ = host::Node;
 
     // L12: def __init__(self, i: int) -> None:
-    SNK_SMALL void init_(Int i);
+    SNK_SMALL void init_(snakehead::Int i);
 
     // L21: def update(self, dt: float) -> None:
     void update(double dt) override;
@@ -49,7 +42,7 @@ struct Mover : host::Node {
     // L30: def on_bounce(self) -> None:
     SNK_SMALL void on_bounce() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 }  // namespace snk::reentry

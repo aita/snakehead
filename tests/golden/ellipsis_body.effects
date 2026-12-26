@@ -1,6 +1,0 @@
-A.hook: noraise; noalloc
-A.two: noraise; noalloc
-todo: noraise; noalloc
-after: noraise; noalloc
-$init: noraise; noalloc
-$start: noraise; noalloc

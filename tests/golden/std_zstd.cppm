@@ -16,20 +16,13 @@ export module std_zstd;
 import snakehead;
 import random;
 
-namespace snk::std_zstd {
-
-namespace py = snakehead;
-using py::Int, py::bytes, py::dict, py::str;
-
-}  // namespace snk::std_zstd
-
 export namespace snk::std_zstd {
 
 // L10: def tried(data: bytes) -> str:
-str tried(bytes data);
+snakehead::str tried(snakehead::bytes data);
 
 // L17: def options(given: dict[int, int]) -> None:
-void options(dict<Int, Int> given);
+void options(snakehead::dict<snakehead::Int, snakehead::Int> given);
 
 // L27: def dictionaries(rng: random.Random) -> None:
 void dictionaries(::snk::random::Random* rng);
@@ -40,12 +33,10 @@ void main();
 // std_zstd.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_zstd.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (std_zstd.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import random from typing import Any from compression import zstd from compression.zstd
-//         import CompressionParameter
+// L3: import random from typing import Any from compression import zstd from compression.zstd import CompressionParameter
 void snk_h_start();
 
 }  // namespace snk::std_zstd

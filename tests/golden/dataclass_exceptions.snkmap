@@ -1,21 +1,22 @@
 snakehead-sourcemap 1
 file dataclass_exceptions.cppm dataclass_exceptions.py
-29 7 class Ex(Exception):
-44 11 class Below(Ex):
-53 16 class More(Ex):
+20 7 class Ex(Exception):
+35 11 class Below(Ex):
+44 16 class More(Ex):
 file dataclass_exceptions.impl.cpp dataclass_exceptions.py
-g 32
-g 45
-53 19 def __repr__(self) -> str:
-59 20 return f"<{self.code} {self.text}>"
-f 54 62 19 __repr__
-65 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
-85 24 print(
-97 27 print(repr(More(3)))
-100 28 try:
-102 29 raise Below(7)
-l 101 103
-105 31 print(e.code, str(e), e == Below(7), e == Below(8))
-l 104 111
-f 66 112 1 <module>
-116 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+g 25
+g 66
+74 19 def __repr__(self) -> str:
+83 20 return f"<{self.code} {self.text}>"
+f 75 88 19 __repr__
+108 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+134 24 print(
+140 27 print(repr(More(3)))
+150 28 try:
+154 29 raise Below(7)
+l 151 156
+160 31 print(e.code, str(e), e == Below(7), e == Below(8))
+l 157 174
+175 28 try:
+f 109 176 1 <module>
+179 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))

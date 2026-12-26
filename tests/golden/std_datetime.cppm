@@ -19,14 +19,11 @@ import datetime;
 
 namespace snk::std_datetime {
 
-namespace py = snakehead;
-using py::Int, py::Optional, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +35,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,49 +49,49 @@ export namespace snk::std_datetime {
 
 // L7: class Fixed(tzinfo):
 struct Fixed : ::snk::datetime::snk_h_type_tzinfo {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<::snk::datetime::timedelta> _offset{};
-    str _label{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<::snk::datetime::timedelta> _offset{};
+    snakehead::str _label{};
 
     // L8: def __init__(self, minutes: int, name: str) -> None:
-    SNK_SMALL void init_(Int minutes, str name);
+    SNK_SMALL void init_(snakehead::Int minutes, snakehead::str name);
 
     // L12: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* utcoffset(::snk::datetime::datetime* dt) override;
 
     // L15: def tzname(self, dt: datetime | None, /) -> str | None:
-    SNK_SMALL Optional<str> tzname(::snk::datetime::datetime* dt) override;
+    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(::snk::datetime::datetime* dt) override;
 
     // L18: def dst(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* dst(::snk::datetime::datetime* dt) override;
 
     // L21: def __repr__(self) -> str:
-    SNK_SMALL str repr_() override;
+    SNK_SMALL snakehead::str repr_() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: class Holiday(date):
 struct Holiday : ::snk::datetime::snk_h_type_date {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L43: lambda d:
 struct lambda_closure_0 {
     double operator()(::snk::datetime::timedelta* d);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L43: lambda d:
 struct lambda_closure_1 {
     double operator()(::snk::datetime::timedelta* d);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L29: def deltas() -> None:
@@ -102,9 +99,9 @@ void deltas();
 
 // L68: lambda x:
 struct lambda_closure_2 {
-    Int operator()(::snk::datetime::snk_h_type_date* x);
+    snakehead::Int operator()(::snk::datetime::snk_h_type_date* x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L58: def dates() -> None:
@@ -128,12 +125,10 @@ void clocks();
 // std_datetime.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_datetime.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_datetime.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,
-//         tzinfo) class Fixed(tzinfo):
+// L3: from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone, tzinfo) class Fixed(tzinfo):
 void snk_h_start();
 
 }  // namespace snk::std_datetime

@@ -1,6 +1,0 @@
-Box.__init__: noraise; noalloc
-Box.get: noraise; noalloc
-second: noraise; noalloc
-inside: noraise; noalloc
-$init: noraise; may allocate: line 23 makes an int that has no range (`Box(3).get()` is a call's result of plain int), which may be a big int, which allocates
-$start: noraise; may allocate: line 23 calls $init, which makes an int that has no range (`Box(3).get()` is a call's result of plain int), which may be a big int, which allocates (line 23)

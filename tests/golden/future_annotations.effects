@@ -7,4 +7,4 @@ build: may raise AttributeError; may allocate: line 51 allocates a Tree object (
 total: may raise IndexError, KeyError, ValueError; may allocate: line 59 allocates a list
 depth: noraise; may allocate: line 65 calls depth, which makes an int that has no range (`depth(c)` is a call's result of plain int), which may be a big int, which allocates (line 65)
 main: may raise AttributeError, IndexError, KeyError, ValueError; may allocate: line 70 allocates a list
-Node_walk: may raise IndexError, KeyError; may allocate: line 25 is a generator, whose call allocates its frame
+Node_walk: may raise IndexError, KeyError, ValueError; may allocate: line 25 is a generator, whose call allocates its frame

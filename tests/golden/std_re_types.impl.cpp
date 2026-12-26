@@ -23,680 +23,1223 @@ import re;
 
 namespace snk::std_re_types {
 
-namespace py = snakehead;
-using py::Any, py::AttributeError, py::IndexError, py::Int, py::Iterator, py::Optional,
-        py::TypeError, py::ValueError, py::bytes, py::dict, py::fn, py::list, py::none, py::str,
-        py::tuple_of;
-using py::operator*;
-
-constexpr const char* snk_file_ = "std_re_types.py";
-
 // L11: def shout(s: str) -> str:
-SNK_SMALL str shout(str s)
+SNK_SMALL snakehead::str shout(snakehead::str s)
 {
-    SNK_DEF("shout", 11, str);  SNK_ROOTS(s);
-
+    static constexpr snakehead::Function fn_{"shout", "std_re_types.py", 11};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     return s.upper();
 }
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-SNK_SMALL Optional<std::pair<str, str>> parse(str line)
+SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(snakehead::str line)
 {
-    SNK_DEF("parse", 15, Optional<std::pair<str, str>>);
-    SNK_ROOTS((::snk::re::Match<str>*) m, (Optional<str>) group_1, (str) tmp_1,
-            (Optional<str>) _getitem_1);
-
-    ::snk::re::Match<str>* m = std_re_types::LINE->match(line, 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK_GC(16);
-    if (!(m != none)) {
-        return Optional<std::pair<str, str>>{py::nothing};
+    static constexpr snakehead::Function fn_{"parse", "std_re_types.py", 15};
+    SNK_FRAME(std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str,
+              std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>);
+    ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
+                                                                           std::int64_t{4611686018427387903});
+    snakehead::shadow::root<0>(snk_roots_, m);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    if (!(m != nullptr)) {
+        return std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<1>};
     }
     // L19: return m.group("key"), m["value"]
-    Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<1>, "key"});
-            SNK_KEEP(group_1); SNK_CHECK(19);
-    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 19);  SNK_GC();
-    str tmp_1 = py::not_none(group_1);  SNK_KEEP(tmp_1); SNK_DROP(group_1);
-    Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
-            std::variant<Int, str>{std::in_place_index<1>, "value"});
-            SNK_KEEP(_getitem_1); SNK_DROP(m); SNK_CHECK(19);
-    SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 19);  SNK_GC();
-    str tmp_2 = py::not_none(_getitem_1);
-    return Optional<std::pair<str, str>>{py::some, std::pair<str, str>{tmp_1, tmp_2}};
+    std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<1>, "key"});
+    snakehead::shadow::root<1>(snk_roots_, group_1);
+    SNK_CHECK(19);
+    SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 19);
+    snakehead::shadow::root<1>(snk_roots_, group_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::not_none(group_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    std::variant<snakehead::str, std::monostate> _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                                                      snakehead::str>{std::in_place_index<1>, "value"});
+    snakehead::shadow::root<3>(snk_roots_, _getitem_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(19);
+    SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 19);
+    snakehead::shadow::root<3>(snk_roots_, _getitem_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::not_none(_getitem_1);
+    return std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>{std::in_place_index<0>,
+                                                                                   std::pair<snakehead::str,
+                                                                                   snakehead::str>{tmp_1, tmp_2}};
 }
 
 // L22: def notes(lines: list[str]) -> dict[str, str]:
-dict<str, str> notes(list<str> lines)
+snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead::str> lines)
 {
-    SNK_DEF("notes", 22, dict<str, str>);
-
-    dict<str, str> out_;
-            SNK_ROOTS(lines, out_, (str) line, (::snk::re::Match<str>*) m,
-                    (tuple_of<Optional<str>>) unpacked28_8, (Optional<str>) key,
-                    (Optional<str>) value, (Optional<str>) note, (str) snk_u);
-    for (str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(24);
-        ::snk::re::Match<str>* m = std_re_types::LINE->match(line, 0,
-                std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(25);
-        if (m == none) {
+    static constexpr snakehead::Function fn_{"notes", "std_re_types.py", 22};
+    SNK_FRAME(snakehead::dict<snakehead::str, snakehead::str>);
+    SNK_ENTER();
+    snakehead::dict<snakehead::str, snakehead::str> out_;
+    SNK_ROOTS(depth_.context(), decltype(lines), snakehead::dict<snakehead::str, snakehead::str>,
+              snakehead::str, ::snk::re::Match<snakehead::str>*,
+              snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, lines);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    for (snakehead::str line : lines) {
+        snakehead::shadow::root<2>(snk_roots_, line);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(24);
+        ::snk::re::Match<snakehead::str>* m = ::snk::std_re_types::LINE->match(line, 0,
+                                                                               std::int64_t{4611686018427387903});
+        snakehead::shadow::root<3>(snk_roots_, m);
+        SNK_CHECK(25);
+        if (m == nullptr) {
             continue;
         }
-        tuple_of<Optional<str>> unpacked28_8 = m->groups(Optional<str>{py::nothing});
-                SNK_KEEP(unpacked28_8); SNK_CHECK(28);
-        if (py::len(unpacked28_8) < 3) {
+        snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> snk_h_unpacked28_8 = m->groups(std::variant<snakehead::str,
+                                                                                                         std::monostate>{std::in_place_index<1>});
+        snakehead::shadow::root<4>(snk_roots_, snk_h_unpacked28_8);
+        SNK_CHECK(28);
+        if (snakehead::len(snk_h_unpacked28_8) < 3) {
             // L28: key, value, note = m.groups()
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("not enough values to unpack (expected 3, got ",
-                    py::len(unpacked28_8), ")"))), 28);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 3, got ", snakehead::len(snk_h_unpacked28_8), ")"))),
+                      28);
         }
-        if (py::len(unpacked28_8) > 3) {
+        if (snakehead::len(snk_h_unpacked28_8) > 3) {
             // L28: key, value, note = m.groups()
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("too many values to unpack (expected 3, got ",
-                    py::len(unpacked28_8), ")"))), 28);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 3, got ", snakehead::len(snk_h_unpacked28_8), ")"))),
+                      28);
         }
-                SNK_DROP(m);
-        Optional<str> key = unpacked28_8[0];  SNK_KEEP(key);
-        Optional<str> value = unpacked28_8[1];  SNK_KEEP(value);
-        Optional<str> note = unpacked28_8[2];  SNK_KEEP(note); SNK_DROP(unpacked28_8);
-        if (note != none) {
+        snakehead::shadow::unroot<3>(snk_roots_);
+        std::variant<snakehead::str, std::monostate> key = snk_h_unpacked28_8[0];
+        snakehead::shadow::root<5>(snk_roots_, key);
+        std::variant<snakehead::str, std::monostate> value = snk_h_unpacked28_8[1];
+        snakehead::shadow::root<6>(snk_roots_, value);
+        std::variant<snakehead::str, std::monostate> note = snk_h_unpacked28_8[2];
+        snakehead::shadow::root<7>(snk_roots_, note);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        if (note.index() != 1) {
             // L30: out[key] = note.strip()
-            str snk_u = (*note).strip();  SNK_KEEP(snk_u);
-            SNK_REQUIRE(py::not_none_key(key), 30);
-            out_.set(py::not_none(key), snk_u);  SNK_DROP(snk_u);
-        } else if (py::truthy(value)) {
+            snakehead::str snk_u = (*std::get_if<0>(&note)).strip();
+            snakehead::shadow::root<8>(snk_roots_, snk_u);
+            snakehead::shadow::root<7>(snk_roots_, note);
+            SNK_REQUIRE(snakehead::not_none_key(key), 30);
+            snakehead::shadow::root<5>(snk_roots_, key);
+            out_.set(snakehead::not_none(key), snk_u);
+            snakehead::shadow::unroot<8>(snk_roots_);
+        } else if (value.index() != 1 && snakehead::len(*std::get_if<0>(&value)) != 0) {
+            snakehead::shadow::root<6>(snk_roots_, value);
             // L32: out[key] = "=" + value
-            SNK_REQUIRE(py::not_none_key(key), 32);
-            out_.set(py::not_none(key), "=" + *value);
+            SNK_REQUIRE(snakehead::not_none_key(key), 32);
+            snakehead::shadow::root<5>(snk_roots_, key);
+            out_.set(snakehead::not_none(key), "=" + *std::get_if<0>(&value));
+            snakehead::shadow::root<6>(snk_roots_, value);
+        } else {
+            snakehead::shadow::root<6>(snk_roots_, value);
         }
-                SNK_DROP(key, note, value);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     return out_;
 }
 
 // L36: def number(m: re.Match[str]) -> str:
-SNK_SMALL str number(::snk::re::Match<str>* m)
+SNK_SMALL snakehead::str number(::snk::re::Match<snakehead::str>* m)
 {
-    SNK_DEF("number", 36, str);  SNK_ROOTS(m, (Int) tmp_1, (str) tmp_2);
-
+    static constexpr snakehead::Function fn_{"number", "std_re_types.py", 36};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L37: return str(int(m.group()) * 2)
-    Int tmp_1 = py::parse_int(m->_whole());  SNK_KEEP(tmp_1); SNK_DROP(m); SNK_CHECK_GC(37);
-    str tmp_2 = py::to_str(tmp_1 * 2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+    SNK_ROOTS(depth_.context(), decltype(m), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, m);
+    snakehead::Int tmp_1 = snakehead::parse_int(m->_whole());
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::to_str(tmp_1 * 2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     return tmp_2;
 }
 
 // L40: def total(text: str) -> int:
-Int total(str text)
+snakehead::Int total(snakehead::str text)
 {
-    SNK_DEF("total", 40, Int);
-
-    Int n = 0;
-            SNK_ROOTS(n, (::snk::re::Match<str>*) m, (Iterator<::snk::re::Match<str>*>*) finditer_1,
-                    (Iterator<::snk::re::Match<str>*>*) generator_1);
-    ::snk::re::Match<str>* m = nullptr;
+    static constexpr snakehead::Function fn_{"total", "std_re_types.py", 40};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int n = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::re::Match<snakehead::str>*,
+              snakehead::Iterator<::snk::re::Match<snakehead::str>*>*,
+              snakehead::Iterator<::snk::re::Match<snakehead::str>*>*);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    ::snk::re::Match<snakehead::str>* m = nullptr;
     // L42: for m in re.finditer(r"\d+", text):
     //          n += int(m.group())
-    Iterator<::snk::re::Match<str>*>* finditer_1 =
-            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\d+"}, text, 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(42);
-    Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;
-            SNK_KEEP(generator_1); SNK_DROP(finditer_1);
-    SNK_TRY {
-        while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(42);
-            // L43: n += int(m.group())
-            Int tmp_1 = py::parse_int(m->_whole());  SNK_CHECK(43);
-            n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
-        }
-                SNK_KEEP(m);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(42);
+    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                                             snakehead::str>{std::in_place_index<1>, "\\d+"},
+                                                                                                             text,
+                                                                                                             0);
+    snakehead::shadow::root<2>(snk_roots_, finditer_1);
+    SNK_CHECK(42);
+    snakehead::shadow::safe_point();
+    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_1 = finditer_1;
+    snakehead::shadow::root<3>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            while (generator_1->next(m)) {
+                snakehead::shadow::root<1>(snk_roots_, m);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(42);
+                // L43: n += int(m.group())
+                snakehead::Int tmp_1 = snakehead::parse_int(m->_whole());
+                SNK_CHECK(43);
+                snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, tmp_1));
+            }
+            snakehead::shadow::root<1>(snk_roots_, m);
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_1);
+            snakehead::shadow::root<3>(snk_roots_, generator_1);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_CHECK(42);
     return n;
 }
 
 // L47: def groups() -> None:
 void groups()
 {
-    SNK_DEF("groups", 47, void);
-    SNK_ROOTS((::snk::re::Match<str>*) m, (str) _whole_1, (str) _whole_2, (str) _whole_3,
-            (list<str>) whole, (str) snk_u, (str) shout_1, (tuple_of<Optional<str>>) unpacked52_4,
-            (Optional<str>) y, (Optional<str>) mo, (tuple_of<Optional<str>>) _several_1,
-            (Optional<str>) group_1, (list<Optional<str>>) _several_2, (::snk::re::Match<bytes>*) b,
-            (bytes) snk_u_1, (bytes) snk_u_2, (tuple_of<Optional<bytes>>) _several_3,
-            (tuple_of<Optional<bytes>>) groups_1, (str) tmp_1);
-
-    ::snk::re::Match<str>* m = ::snk::re::match<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
-            "(?P<y>\\d+)-(?P<m>\\d+)(-(?P<d>\\d+))?"}, "2026-12", 0);
-            SNK_KEEP(m); SNK_CHECK_GC(48);
-    if (!(m != none)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(49);
+    static constexpr snakehead::Function fn_{"groups", "std_re_types.py", 47};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), ::snk::re::Match<snakehead::str>*, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>,
+              std::variant<snakehead::str, std::monostate>,
+              snakehead::list<std::variant<snakehead::str, std::monostate>>,
+              ::snk::re::Match<snakehead::bytes>*, snakehead::bytes, snakehead::bytes,
+              snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>,
+              snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>, snakehead::str);
+    ::snk::re::Match<snakehead::str>* m = ::snk::re::match<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                           snakehead::str>{std::in_place_index<1>, "(?P<y>\\d+)-(?P<m>\\d+)(-(?P<d>\\d+))?"},
+                                                                           "2026-12", 0);
+    snakehead::shadow::root<0>(snk_roots_, m);
+    SNK_CHECK(48);
+    snakehead::shadow::safe_point();
+    if (!(m != nullptr)) {
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
+        SNK_CHECK(49);
+        snakehead::shadow::safe_point();
     }
     // L50: whole = [m.group(), m.group(0), m[0]]
-    str _whole_1 = m->_whole();  SNK_KEEP(_whole_1);
-    str _whole_2 = m->_whole();  SNK_KEEP(_whole_2);
-    str _whole_3 = m->_whole();  SNK_KEEP(_whole_3);
-    list<str> whole{_whole_1, _whole_2, _whole_3};  SNK_KEEP(whole);
+    snakehead::str _whole_1 = m->_whole();
+    snakehead::shadow::root<1>(snk_roots_, _whole_1);
+    snakehead::str _whole_2 = m->_whole();
+    snakehead::shadow::root<2>(snk_roots_, _whole_2);
+    snakehead::str _whole_3 = m->_whole();
+    snakehead::shadow::root<3>(snk_roots_, _whole_3);
+    snakehead::list<snakehead::str> whole{_whole_1, _whole_2, _whole_3};
+    snakehead::shadow::root<4>(snk_roots_, whole);
     // L51: print("/".join(whole), shout(whole[0]))
-    str snk_u = str("/").join(whole);  SNK_KEEP(snk_u); SNK_GC();
-    str shout_1 = std_re_types::shout(whole.unchecked(0));  SNK_KEEP(shout_1); SNK_CHECK(51);
-    py::print(snk_u, shout_1);  SNK_CHECK_GC(51);
-    tuple_of<Optional<str>> unpacked52_4 =
-            m->_several(tuple_of<std::variant<Int, str>>{
-            std::variant<Int, str>{std::in_place_index<1>, "y"},
-            std::variant<Int, str>{std::in_place_index<1>, "m"}});
-            SNK_KEEP(unpacked52_4); SNK_CHECK(52);
-    if (py::len(unpacked52_4) < 2) {
+    snakehead::str snk_u = snakehead::str("/").join(whole);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, whole);
+    snakehead::shadow::safe_point();
+    snakehead::str shout_1 = ::snk::std_re_types::shout(whole.unchecked(0));
+    snakehead::shadow::root<6>(snk_roots_, shout_1);
+    SNK_CHECK(51);
+    snakehead::print(snk_u, shout_1);
+    snakehead::shadow::root<6>(snk_roots_, shout_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    SNK_CHECK(51);
+    snakehead::shadow::safe_point();
+    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> snk_h_unpacked52_4 = m->_several(snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                                       snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "y"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "m"}});
+    snakehead::shadow::root<7>(snk_roots_, snk_h_unpacked52_4);
+    SNK_CHECK(52);
+    if (snakehead::len(snk_h_unpacked52_4) < 2) {
         // L52: y, mo = m.group("y", "m")
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("not enough values to unpack (expected 2, got ",
-                py::len(unpacked52_4), ")"))), 52);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked52_4), ")"))),
+                  52);
     }
-    if (py::len(unpacked52_4) > 2) {
+    if (snakehead::len(snk_h_unpacked52_4) > 2) {
         // L52: y, mo = m.group("y", "m")
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("too many values to unpack (expected 2, got ",
-                py::len(unpacked52_4), ")"))), 52);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked52_4), ")"))),
+                  52);
     }
-    Optional<str> y = unpacked52_4[0];  SNK_KEEP(y);
-    Optional<str> mo = unpacked52_4[1];  SNK_KEEP(mo);
+    std::variant<snakehead::str, std::monostate> y = snk_h_unpacked52_4[0];
+    snakehead::shadow::root<8>(snk_roots_, y);
+    std::variant<snakehead::str, std::monostate> mo = snk_h_unpacked52_4[1];
+    snakehead::shadow::root<9>(snk_roots_, mo);
     // L53: print(y, mo, m.group(1, 2, 4), m.group("d"), len(m.group("y", 2)))
-    tuple_of<Optional<str>> _several_1 =
-            m->_several(tuple_of<std::variant<Int, str>>{
-            std::variant<Int, str>{std::in_place_index<0>, 1},
-            std::variant<Int, str>{std::in_place_index<0>, 2},
-            std::variant<Int, str>{std::in_place_index<0>, 4}});
-            SNK_KEEP(_several_1); SNK_CHECK(53);
-    Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<1>, "d"});
-            SNK_KEEP(group_1); SNK_CHECK(53);
-    list<Optional<str>> _several_2 =
-            m->_several(tuple_of<std::variant<Int, str>>{
-            std::variant<Int, str>{std::in_place_index<1>, "y"},
-            std::variant<Int, str>{std::in_place_index<0>, 2}});
-            SNK_KEEP(_several_2); SNK_CHECK(53);
-    py::print(std_re_types::union_text_(y), std_re_types::union_text_(mo), _several_1,
-            std_re_types::union_text_(group_1), py::len(_several_2));  SNK_CHECK_GC(53);
-    ::snk::re::Match<bytes>* b = ::snk::re::match<bytes>(
-            std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
-            py::bytes_literal<"(a)(b)\?">()}, py::bytes_literal<"a">(), 0);
-            SNK_KEEP(b);
-            SNK_DROP(_several_1, _several_2, _whole_1, _whole_2, _whole_3, group_1, mo, shout_1);
-            SNK_DROP(unpacked52_4, snk_u, whole, y); SNK_CHECK_GC(54);
-    if (b != none) {
+    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> _several_1 = m->_several(snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                               snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4}});
+    snakehead::shadow::root<10>(snk_roots_, _several_1);
+    SNK_CHECK(53);
+    std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<1>, "d"});
+    snakehead::shadow::root<11>(snk_roots_, group_1);
+    SNK_CHECK(53);
+    snakehead::list<std::variant<snakehead::str, std::monostate>> _several_2 = m->_several(snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                           snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "y"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}});
+    snakehead::shadow::root<12>(snk_roots_, _several_2);
+    SNK_CHECK(53);
+    snakehead::print(::snk::std_re_types::union_text_(y), ::snk::std_re_types::union_text_(mo),
+                     _several_1, ::snk::std_re_types::union_text_(group_1),
+                     snakehead::len(_several_2));
+    snakehead::shadow::root<10>(snk_roots_, _several_1);
+    SNK_CHECK(53);
+    snakehead::shadow::safe_point();
+    ::snk::re::Match<snakehead::bytes>* b = ::snk::re::match<snakehead::bytes>(std::variant<::snk::re::Pattern<snakehead::bytes>*,
+                                                                               snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"(a)(b)\?">()},
+                                                                               snakehead::bytes_literal<"a">(),
+                                                                               0);
+    snakehead::shadow::root<13>(snk_roots_, b);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(54);
+    snakehead::shadow::safe_point();
+    if (b != nullptr) {
         // L56: print(b.group(), b[0], b.group(1, 2), b.groups(b"-"), b.group(2) is None)
-        bytes snk_u_1 = b->_whole();  SNK_KEEP(snk_u_1);
-        bytes snk_u_2 = b->_whole();  SNK_KEEP(snk_u_2);
-        tuple_of<Optional<bytes>> _several_3 =
-                b->_several(tuple_of<std::variant<Int, str>>{
-                std::variant<Int, str>{std::in_place_index<0>, 1},
-                std::variant<Int, str>{std::in_place_index<0>, 2}});
-                SNK_KEEP(_several_3); SNK_CHECK(56);
-        tuple_of<Optional<bytes>> groups_1 =
-                b->groups(Optional<bytes>{py::some, py::bytes_literal<"-">()});
-                SNK_KEEP(groups_1); SNK_CHECK_GC(56);
-        Optional<bytes> group_2 = b->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-                SNK_CHECK(56);
-        bool snk_u_3 = group_2 == none;
-        py::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
-                SNK_DROP(_several_3, groups_1, snk_u_1, snk_u_2); SNK_CHECK_GC(56);
+        snakehead::bytes snk_u_1 = b->_whole();
+        snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+        snakehead::bytes snk_u_2 = b->_whole();
+        snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+        snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> _several_3 = b->_several(snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                                     snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}});
+        snakehead::shadow::root<16>(snk_roots_, _several_3);
+        SNK_CHECK(56);
+        snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> groups_1 = b->groups(std::variant<snakehead::bytes,
+                                                                                                 std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"-">()});
+        snakehead::shadow::root<17>(snk_roots_, groups_1);
+        SNK_CHECK(56);
+        snakehead::shadow::safe_point();
+        std::variant<snakehead::bytes, std::monostate> group_2 = b->group(std::variant<snakehead::Int,
+                                                                          snakehead::str>{std::in_place_index<0>, 2});
+        SNK_CHECK(56);
+        bool snk_u_3 = group_2.index() == 1;
+        snakehead::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
+        snakehead::shadow::root<16>(snk_roots_, _several_3);
+        snakehead::shadow::root<17>(snk_roots_, groups_1);
+        snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+        snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::shadow::unroot<17>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::unroot<15>(snk_roots_);
+        SNK_CHECK(56);
+        snakehead::shadow::safe_point();
     }
-            SNK_DROP(b);
-    SNK_TRY {
-        // L58: print(m.group(1, 9))
-        tuple_of<Optional<str>> _several_4 =
-                m->_several(tuple_of<std::variant<Int, str>>{
-                std::variant<Int, str>{std::in_place_index<0>, 1},
-                std::variant<Int, str>{std::in_place_index<0>, 9}});  SNK_CHECK(58);
-        py::print(_several_4);  SNK_CHECK_GC(58);
-    } SNK_EXCEPT(IndexError, e) {
-        // L60: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
-    } SNK_END_TRY
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L58: print(m.group(1, 9))
+            snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> _several_4 = m->_several(snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                                       snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 9}});
+            SNK_CHECK(58);
+            snakehead::print(_several_4);
+            SNK_CHECK(58);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+            SNK_FRAME(void);
+            // L60: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<18>(snk_roots_, tmp_1);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<18>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
-Int lambda_closure_0::operator()(str key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
-    return py::len(key);
+    return snakehead::len(snk_h_key);
 }
 
-str lambda_closure_1::operator()(::snk::re::Match<str>* q)
-{
-    SNK_DEF("<lambda>", 111, str);  SNK_ROOTS(q);
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
+snakehead::str lambda_closure_1::operator()(::snk::re::Match<snakehead::str>* q)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "std_re_types.py", 111};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(q));
+    snakehead::shadow::root<0>(snk_roots_, q);
     return q->_whole();
 }
+
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 // L63: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 63, void);
-    SNK_ROOTS_GROUPS(((Optional<std::pair<str, str>>) parse_1,
-            (Optional<std::pair<str, str>>) parse_2, (Optional<std::pair<str, str>>) parse_3,
-            (dict<str, str>) notes_1, (str) sub_1, (Int) total_1, (::snk::re::Match<str>*) m,
-            (Optional<str>) group_1, (Optional<str>) group_2, (Optional<str>) group_3,
-            (str) shout_1, (Optional<str>) group_4, (str) snk_u, (Optional<str>) _getitem_1,
-            (Int) snk_u_1, (list<Optional<str>>) groups_1, (Optional<str>) g,
-            (Optional<str>) group_5, (str) tmp_1, (Optional<str>) group_6, (str) tmp_2,
-            (Optional<str>) group_7, (str) sub_2, (Optional<str>) _getitem_2, (str) escape_1,
-            (Optional<str>) _getitem_3, (str) sub_3, (Optional<str>) group_8, (Optional<str>) first,
-            (Optional<str>) group_9, (Optional<str>) tested84_7, (Optional<str>) group_10,
-            (Optional<str>) group_11, (Optional<str>) tested86_7, (Optional<str>) g2,
-            (dict<str, Optional<str>>) d, (::snk::re::Pattern<str>*) compile_1, (list<str>) parts,
-            (str) item_1, (str) snk_u_2, (list<str>) comp, (str) p, (list<str>) comp_2, (str) p_2,
-            (str) snk_u_3, (::snk::re::Pattern<str>*) compile_2, (list<str>) words,
-            (list<str>) tmp_3, (str) item_2, (str) shout_2, (::snk::re::Pattern<str>*) compile_3,
-            (list<str>) _split_texts_1, (::snk::re::Pattern<str>*) compile_4, (list<str>) ws,
-            (str) item_3, (::snk::re::Pattern<str>*) compile_5, (list<tuple_of<str>>) part_settled,
-            (list<std::pair<str, str>>) comp_3, (tuple_of<str>) elt, (tuple_of<str>) part_settled2,
-            (tuple_of<str>) unpacked100_32, (list<std::pair<str, str>>) part_settled_result,
-            (list<std::pair<str, str>>) ps, (str) item_4),
-            ((::snk::re::Pattern<str>*) compile_6, (list<tuple_of<str>>) _findall_groups_1,
-            (tuple_of<str>) item102_8, (tuple_of<str>) unpacked102_8,
-            (::snk::re::Pattern<str>*) compile_7, (list<str>) _findall_texts_1, (str) w,
-            (list<tuple_of<str>>) _findall_groups_2, (list<Optional<str>>) split_1,
-            (list<Any>) anys, (Int) snk_u_4, (list<str>) comp_4, (Any) a, (dict<str, Int>) comp_5,
-            (list<tuple_of<str>>) _findall_groups_3, (tuple_of<str>) item109_25,
-            (tuple_of<str>) unpacked109_25, (str) k_2, (Int) max_of_comp,
-            (::snk::re::Pattern<str>*) compile_8, (list<str>) _findall_texts_2, (str) x,
-            (list<::snk::re::Match<str>*>) comp_6, (::snk::re::Match<str>*) elt_2,
-            (Iterator<::snk::re::Match<str>*>*) generator_1, (::snk::re::Match<str>*) item_5));
-
-    std_re_types::groups();  SNK_CHECK_GC(64);
+    static constexpr snakehead::Function fn_{"main", "std_re_types.py", 63};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), std::variant<std::pair<snakehead::str, snakehead::str>,
+              std::monostate>, std::variant<std::pair<snakehead::str, snakehead::str>,
+              std::monostate>, std::variant<std::pair<snakehead::str, snakehead::str>,
+              std::monostate>, snakehead::dict<snakehead::str, snakehead::str>, snakehead::str,
+              snakehead::Int, ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::Int,
+              snakehead::list<std::variant<snakehead::str, std::monostate>>,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, snakehead::str, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, std::variant<snakehead::str, std::monostate>,
+              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
+              std::monostate>, snakehead::dict<snakehead::str, std::variant<snakehead::str,
+              std::monostate>>, ::snk::re::Pattern<snakehead::str>*,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str, snakehead::str, ::snk::re::Pattern<snakehead::str>*,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::str, ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>,
+              ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>, snakehead::str,
+              ::snk::re::Pattern<snakehead::str>*,
+              snakehead::list<snakehead::tuple_of<snakehead::str>>,
+              snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+              snakehead::tuple_of<snakehead::str>, snakehead::tuple_of<snakehead::str>,
+              snakehead::tuple_of<snakehead::str>, snakehead::list<std::pair<snakehead::str,
+              snakehead::str>>, snakehead::list<std::pair<snakehead::str, snakehead::str>>,
+              snakehead::str, ::snk::re::Pattern<snakehead::str>*,
+              snakehead::list<snakehead::tuple_of<snakehead::str>>,
+              snakehead::tuple_of<snakehead::str>, snakehead::tuple_of<snakehead::str>,
+              ::snk::re::Pattern<snakehead::str>*, snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::list<snakehead::tuple_of<snakehead::str>>,
+              snakehead::list<std::variant<snakehead::str, std::monostate>>,
+              snakehead::list<snakehead::Any>, snakehead::Int, snakehead::list<snakehead::str>,
+              snakehead::Any, snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::list<snakehead::tuple_of<snakehead::str>>,
+              snakehead::tuple_of<snakehead::str>, snakehead::tuple_of<snakehead::str>,
+              snakehead::str, snakehead::Int, ::snk::re::Pattern<snakehead::str>*,
+              snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::list<::snk::re::Match<snakehead::str>*>, ::snk::re::Match<snakehead::str>*,
+              snakehead::Iterator<::snk::re::Match<snakehead::str>*>*,
+              ::snk::re::Match<snakehead::str>*);
+    ::snk::std_re_types::groups();
+    SNK_CHECK(64);
+    snakehead::shadow::safe_point();
     // L65: print(parse("a = 1 # one"), parse("??"), parse("b="))
-    Optional<std::pair<str, str>> parse_1 = std_re_types::parse("a = 1 # one");
-            SNK_KEEP(parse_1); SNK_CHECK(65);
-    Optional<std::pair<str, str>> parse_2 = std_re_types::parse("??");
-            SNK_KEEP(parse_2); SNK_CHECK(65);
-    Optional<std::pair<str, str>> parse_3 = std_re_types::parse("b=");
-            SNK_KEEP(parse_3); SNK_CHECK(65);
-    py::print(std_re_types::union_text_(parse_1), std_re_types::union_text_(parse_2),
-            std_re_types::union_text_(parse_3));  SNK_CHECK_GC(65);
+    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_1 = ::snk::std_re_types::parse("a = 1 # one");
+    snakehead::shadow::root<0>(snk_roots_, parse_1);
+    SNK_CHECK(65);
+    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_2 = ::snk::std_re_types::parse("??");
+    snakehead::shadow::root<1>(snk_roots_, parse_2);
+    SNK_CHECK(65);
+    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_3 = ::snk::std_re_types::parse("b=");
+    snakehead::shadow::root<2>(snk_roots_, parse_3);
+    SNK_CHECK(65);
+    snakehead::print(::snk::std_re_types::union_text_(parse_1),
+                     ::snk::std_re_types::union_text_(parse_2),
+                     ::snk::std_re_types::union_text_(parse_3));
+    SNK_CHECK(65);
+    snakehead::shadow::safe_point();
     // L66: print(notes(["a = 1 # one", "b = 2", "c =", "--"]))
-    dict<str, str> notes_1 = std_re_types::notes(list<str>{"a = 1 # one", "b = 2", "c =", "--"});
-            SNK_KEEP(notes_1); SNK_CHECK(66);
-    py::print(notes_1);  SNK_CHECK_GC(66);
+    snakehead::dict<snakehead::str, snakehead::str> notes_1 = ::snk::std_re_types::notes(snakehead::list<snakehead::str>{"a = 1 # one",
+                                                                                                                         "b = 2",
+                                                                                                                         "c =",
+                                                                                                                         "--"});
+    snakehead::shadow::root<3>(snk_roots_, notes_1);
+    SNK_CHECK(66);
+    snakehead::print(notes_1);
+    snakehead::shadow::root<3>(snk_roots_, notes_1);
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
     // L67: print(re.sub(r"\d+", number, "a1b22"), total("1 22 333"))
-    str sub_1 = ::snk::re::sub<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\d+"},
-            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>,
-            std_re_types::number}, "a1b22", 0, 0);  SNK_KEEP(sub_1); SNK_CHECK(67);
-    Int total_1 = std_re_types::total("1 22 333");  SNK_KEEP(total_1); SNK_CHECK(67);
-    py::print(sub_1, total_1);  SNK_CHECK_GC(67);
-    ::snk::re::Match<str>* m = ::snk::re::search<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "(a)|(b)"}, "xxb",
-            0);  SNK_KEEP(m); SNK_CHECK_GC(68);
-    if (!(m != none)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(69);
+    snakehead::str sub_1 = ::snk::re::sub<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                          snakehead::str>{std::in_place_index<1>, "\\d+"},
+                                                          std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
+                                                          snakehead::str>{std::in_place_index<0>, ::snk::std_re_types::number},
+                                                          "a1b22", 0, 0);
+    snakehead::shadow::root<4>(snk_roots_, sub_1);
+    SNK_CHECK(67);
+    snakehead::Int total_1 = ::snk::std_re_types::total("1 22 333");
+    snakehead::shadow::root<5>(snk_roots_, total_1);
+    SNK_CHECK(67);
+    snakehead::print(sub_1, total_1);
+    snakehead::shadow::root<4>(snk_roots_, sub_1);
+    snakehead::shadow::root<5>(snk_roots_, total_1);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
+    ::snk::re::Match<snakehead::str>* m = ::snk::re::search<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                            snakehead::str>{std::in_place_index<1>, "(a)|(b)"},
+                                                                            "xxb", 0);
+    snakehead::shadow::root<6>(snk_roots_, m);
+    SNK_CHECK(68);
+    snakehead::shadow::safe_point();
+    if (!(m != nullptr)) {
+        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
+        SNK_CHECK(69);
+        snakehead::shadow::safe_point();
     }
     // L70: print(m.group(1), m.group(2), shout(m.group(2)), m.group(2) + "!", len(m[2]))
-    Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(group_1); SNK_CHECK(70);
-    Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(group_2); SNK_CHECK(70);
-    Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(group_3); SNK_CHECK(70);
-    SNK_REQUIRE(py::not_none_or(group_3, "expected str, got NoneType"), 70);  SNK_GC();
-    str shout_1 = std_re_types::shout(py::not_none(group_3));  SNK_KEEP(shout_1); SNK_CHECK(70);
-    Optional<str> group_4 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(group_4); SNK_CHECK(70);
-    SNK_REQUIRE(py::not_none_or(group_4, "unsupported operand type(s) for +: 'NoneType' and 'str'"),
-            70);  SNK_GC();
-    str snk_u = py::not_none(group_4) + "!";  SNK_KEEP(snk_u); SNK_GC();
-    Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
-            std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(_getitem_1); SNK_CHECK(70);
-    SNK_REQUIRE(py::not_none_or(_getitem_1, "object of type 'NoneType' has no len()"), 70);
-            SNK_GC();
-    Int snk_u_1 = py::len(py::not_none(_getitem_1));  SNK_KEEP(snk_u_1);
-    py::print(std_re_types::union_text_(group_1), std_re_types::union_text_(group_2), shout_1,
-            snk_u, snk_u_1);  SNK_CHECK_GC(70);
+    std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 1});
+    snakehead::shadow::root<7>(snk_roots_, group_1);
+    SNK_CHECK(70);
+    std::variant<snakehead::str, std::monostate> group_2 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<8>(snk_roots_, group_2);
+    SNK_CHECK(70);
+    std::variant<snakehead::str, std::monostate> group_3 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<9>(snk_roots_, group_3);
+    SNK_CHECK(70);
+    SNK_REQUIRE(snakehead::not_none_or(group_3, "expected str, got NoneType"), 70);
+    snakehead::shadow::root<9>(snk_roots_, group_3);
+    snakehead::shadow::safe_point();
+    snakehead::str shout_1 = ::snk::std_re_types::shout(snakehead::not_none(group_3));
+    snakehead::shadow::root<10>(snk_roots_, shout_1);
+    SNK_CHECK(70);
+    std::variant<snakehead::str, std::monostate> group_4 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<11>(snk_roots_, group_4);
+    SNK_CHECK(70);
+    SNK_REQUIRE(snakehead::not_none_or(group_4, "unsupported operand type(s) for +: 'NoneType' and 'str'"),
+                70);
+    snakehead::shadow::root<11>(snk_roots_, group_4);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_u = snakehead::not_none(group_4) + "!";
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    std::variant<snakehead::str, std::monostate> _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                                                      snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<13>(snk_roots_, _getitem_1);
+    SNK_CHECK(70);
+    SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "object of type 'NoneType' has no len()"), 70);
+    snakehead::shadow::root<13>(snk_roots_, _getitem_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_1 = snakehead::len(snakehead::not_none(_getitem_1));
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+    snakehead::print(::snk::std_re_types::union_text_(group_1),
+                     ::snk::std_re_types::union_text_(group_2), shout_1, snk_u, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, shout_1);
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+    SNK_CHECK(70);
+    snakehead::shadow::safe_point();
     // L71: for g in m.groups():
     //          print(g, g is None)
-    list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
-            SNK_KEEP(groups_1); SNK_CHECK(71);
-    for (Optional<str> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(71);
-        py::print(std_re_types::union_text_(g), g == none);  SNK_CHECK(72);
+    snakehead::list<std::variant<snakehead::str, std::monostate>> groups_1 = m->groups(std::variant<snakehead::str,
+                                                                                       std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<15>(snk_roots_, groups_1);
+    SNK_CHECK(71);
+    for (std::variant<snakehead::str, std::monostate> g : groups_1) {
+        snakehead::shadow::root<16>(snk_roots_, g);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(71);
+        snakehead::print(::snk::std_re_types::union_text_(g), g.index() == 1);
+        SNK_CHECK(72);
     }
-    SNK_TRY {
-        // L74: print(m.group(1).upper())
-        Optional<str> group_5 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-                SNK_KEEP(group_5); SNK_CHECK(74);
-        SNK_REQUIRE(py::not_none_attr_ok(group_5, "upper"), 74);
-        py::print(py::not_none(group_5).upper());  SNK_DROP(group_5); SNK_CHECK_GC(74);
-    } SNK_EXCEPT(AttributeError, e) {
-        // L76: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(76);
-    } SNK_END_TRY
-    SNK_TRY {
-        // L78: print("x" + m.group(1))
-        Optional<str> group_6 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-                SNK_KEEP(group_6); SNK_CHECK(78);
-        SNK_REQUIRE(py::not_none_or(group_6, "can only concatenate str (not \"NoneType\") to str"),
-                78);  SNK_GC();
-        py::print("x" + py::not_none(group_6));  SNK_DROP(group_6); SNK_CHECK_GC(78);
-    } SNK_EXCEPT(TypeError, e) {
-        // L80: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(80);
-    } SNK_END_TRY
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L74: print(m.group(1).upper())
+            std::variant<snakehead::str, std::monostate> group_5 = m->group(std::variant<snakehead::Int,
+                                                                            snakehead::str>{std::in_place_index<0>, 1});
+            snakehead::shadow::root<17>(snk_roots_, group_5);
+            SNK_CHECK(74);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(group_5, "upper"), 74);
+            snakehead::print(snakehead::not_none(group_5).upper());
+            snakehead::shadow::unroot<17>(snk_roots_);
+            SNK_CHECK(74);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
+            // L76: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<18>(snk_roots_, tmp_1);
+            SNK_CHECK(76);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<18>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(76);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L78: print("x" + m.group(1))
+            std::variant<snakehead::str, std::monostate> group_6 = m->group(std::variant<snakehead::Int,
+                                                                            snakehead::str>{std::in_place_index<0>, 1});
+            snakehead::shadow::root<19>(snk_roots_, group_6);
+            SNK_CHECK(78);
+            SNK_REQUIRE(snakehead::not_none_or(group_6, "can only concatenate str (not \"NoneType\") to str"),
+                        78);
+            snakehead::shadow::root<19>(snk_roots_, group_6);
+            snakehead::shadow::safe_point();
+            snakehead::print("x" + snakehead::not_none(group_6));
+            snakehead::shadow::unroot<19>(snk_roots_);
+            SNK_CHECK(78);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
+            // L80: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<20>(snk_roots_, tmp_2);
+            SNK_CHECK(80);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<20>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            SNK_CHECK(80);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
     // L81: print(re.sub("x", m.group(2), "axa"), re.escape(m[2]), re.sub(m[2], "-", "abc"))
-    Optional<str> group_7 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(group_7); SNK_CHECK(81);
-    SNK_REQUIRE(py::not_none_or(group_7,
-            "expected Callable[[Match[str]], str] | str, got NoneType"), 81);  SNK_GC();
-    str sub_2 = ::snk::re::sub<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "x"},
-            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
-            py::not_none(group_7)}, "axa", 0, 0);  SNK_KEEP(sub_2); SNK_CHECK(81);
-    Optional<str> _getitem_2 = m->snk_u_ZuZugetitem_Zu(
-            std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(_getitem_2); SNK_CHECK(81);
-    SNK_REQUIRE(py::not_none_or(_getitem_2, "expected str, got NoneType"), 81);  SNK_GC();
-    str escape_1 = ::snk::re::escape<str>(py::not_none(_getitem_2));
-            SNK_KEEP(escape_1); SNK_CHECK(81);
-    Optional<str> _getitem_3 = m->snk_u_ZuZugetitem_Zu(
-            std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(_getitem_3); SNK_CHECK(81);
-    SNK_REQUIRE(py::not_none_or(_getitem_3, "expected str, got NoneType"), 81);  SNK_GC();
-    str sub_3 = ::snk::re::sub<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
-            py::not_none(_getitem_3)},
-            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "-"}, "abc",
-            0, 0);  SNK_KEEP(sub_3); SNK_CHECK(81);
-    py::print(sub_2, escape_1, sub_3);  SNK_CHECK_GC(81);
+    std::variant<snakehead::str, std::monostate> group_7 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<21>(snk_roots_, group_7);
+    SNK_CHECK(81);
+    SNK_REQUIRE(snakehead::not_none_or(group_7, "expected Callable[[Match[str]], str] | str, got NoneType"),
+                81);
+    snakehead::shadow::root<21>(snk_roots_, group_7);
+    snakehead::shadow::safe_point();
+    snakehead::str sub_2 = ::snk::re::sub<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                          snakehead::str>{std::in_place_index<1>, "x"},
+                                                          std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
+                                                          snakehead::str>{std::in_place_index<1>, snakehead::not_none(group_7)},
+                                                          "axa", 0, 0);
+    snakehead::shadow::root<22>(snk_roots_, sub_2);
+    SNK_CHECK(81);
+    std::variant<snakehead::str, std::monostate> _getitem_2 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                                                      snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<23>(snk_roots_, _getitem_2);
+    SNK_CHECK(81);
+    SNK_REQUIRE(snakehead::not_none_or(_getitem_2, "expected str, got NoneType"), 81);
+    snakehead::shadow::root<23>(snk_roots_, _getitem_2);
+    snakehead::shadow::safe_point();
+    snakehead::str escape_1 = ::snk::re::escape<snakehead::str>(snakehead::not_none(_getitem_2));
+    snakehead::shadow::root<24>(snk_roots_, escape_1);
+    SNK_CHECK(81);
+    std::variant<snakehead::str, std::monostate> _getitem_3 = m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                                                      snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<25>(snk_roots_, _getitem_3);
+    SNK_CHECK(81);
+    SNK_REQUIRE(snakehead::not_none_or(_getitem_3, "expected str, got NoneType"), 81);
+    snakehead::shadow::root<25>(snk_roots_, _getitem_3);
+    snakehead::shadow::safe_point();
+    snakehead::str sub_3 = ::snk::re::sub<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                          snakehead::str>{std::in_place_index<1>, snakehead::not_none(_getitem_3)},
+                                                          std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
+                                                          snakehead::str>{std::in_place_index<1>, "-"},
+                                                          "abc", 0, 0);
+    snakehead::shadow::root<26>(snk_roots_, sub_3);
+    SNK_CHECK(81);
+    snakehead::print(sub_2, escape_1, sub_3);
+    snakehead::shadow::root<24>(snk_roots_, escape_1);
+    snakehead::shadow::root<22>(snk_roots_, sub_2);
+    snakehead::shadow::root<26>(snk_roots_, sub_3);
+    SNK_CHECK(81);
+    snakehead::shadow::safe_point();
     // L82: first: str | None = m.group(1)
-    Optional<str> group_8 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(group_8); SNK_CHECK(82);
-    Optional<str> first = group_8;  SNK_KEEP(first);
-    py::print(py::truthy(first) ? *first : "no", std_re_types::union_text_(first));
-            SNK_CHECK_GC(83);
+    std::variant<snakehead::str, std::monostate> group_8 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 1});
+    snakehead::shadow::root<27>(snk_roots_, group_8);
+    SNK_CHECK(82);
+    std::variant<snakehead::str, std::monostate> first = group_8;
+    snakehead::shadow::root<28>(snk_roots_, first);
+    snakehead::print(first.index() != 1 && snakehead::len(*std::get_if<0>(&first)) != 0 ? *std::get_if<0>(&first) : "no",
+                     ::snk::std_re_types::union_text_(first));
+    snakehead::shadow::root<28>(snk_roots_, first);
+    SNK_CHECK(83);
+    snakehead::shadow::safe_point();
     // L84: if m.group(2):
     //          print("two", m.group(2).upper())
-    Optional<str> group_9 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(group_9); SNK_CHECK(84);
-    Optional<str> tested84_7 = group_9;  SNK_KEEP(tested84_7);
-    bool test_answer84_7 = py::truthy(tested84_7);  SNK_GC();
-    if (test_answer84_7) {
+    // L84: m.group(2):
+    std::variant<snakehead::str, std::monostate> group_9 = m->group(std::variant<snakehead::Int,
+                                                                    snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<29>(snk_roots_, group_9);
+    SNK_CHECK(84);
+    std::variant<snakehead::str, std::monostate> snk_h_tested84_7 = group_9;
+    snakehead::shadow::root<30>(snk_roots_, snk_h_tested84_7);
+    bool snk_h_test_answer84_7 = snk_h_tested84_7.index() != 1 &&
+                                 snakehead::len(*std::get_if<0>(&snk_h_tested84_7)) != 0;
+    snakehead::shadow::root<30>(snk_roots_, snk_h_tested84_7);
+    snakehead::shadow::safe_point();
+    if (snk_h_test_answer84_7) {
         // L85: print("two", m.group(2).upper())
-        Optional<str> group_10 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-                SNK_KEEP(group_10); SNK_CHECK(85);
-        SNK_REQUIRE(py::not_none_attr_ok(group_10, "upper"), 85);
-        py::print("two", py::not_none(group_10).upper());  SNK_DROP(group_10); SNK_CHECK_GC(85);
+        std::variant<snakehead::str, std::monostate> group_10 = m->group(std::variant<snakehead::Int,
+                                                                         snakehead::str>{std::in_place_index<0>, 2});
+        snakehead::shadow::root<31>(snk_roots_, group_10);
+        SNK_CHECK(85);
+        SNK_REQUIRE(snakehead::not_none_attr_ok(group_10, "upper"), 85);
+        snakehead::print("two", snakehead::not_none(group_10).upper());
+        snakehead::shadow::unroot<31>(snk_roots_);
+        SNK_CHECK(85);
+        snakehead::shadow::safe_point();
     }
     // L86: if m.group(1):
     //          print("never")
-    Optional<str> group_11 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(group_11); SNK_CHECK(86);
-    Optional<str> tested86_7 = group_11;  SNK_KEEP(tested86_7);
-    bool test_answer86_7 = py::truthy(tested86_7);  SNK_GC();
-    if (test_answer86_7) {
-        py::print("never");  SNK_GC();
+    // L86: m.group(1):
+    std::variant<snakehead::str, std::monostate> group_11 = m->group(std::variant<snakehead::Int,
+                                                                     snakehead::str>{std::in_place_index<0>, 1});
+    snakehead::shadow::root<32>(snk_roots_, group_11);
+    SNK_CHECK(86);
+    std::variant<snakehead::str, std::monostate> snk_h_tested86_7 = group_11;
+    snakehead::shadow::root<33>(snk_roots_, snk_h_tested86_7);
+    bool snk_h_test_answer86_7 = snk_h_tested86_7.index() != 1 &&
+                                 snakehead::len(*std::get_if<0>(&snk_h_tested86_7)) != 0;
+    snakehead::shadow::root<33>(snk_roots_, snk_h_tested86_7);
+    snakehead::shadow::safe_point();
+    if (snk_h_test_answer86_7) {
+        snakehead::print("never");
+        snakehead::shadow::safe_point();
     }
-    Optional<str> g2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(g2); SNK_CHECK(88);
-    if (py::truthy(g2) && *g2 == "b") {
-        py::print((*g2).upper());  SNK_CHECK_GC(90);
+    std::variant<snakehead::str, std::monostate> g2 = m->group(std::variant<snakehead::Int,
+                                                               snakehead::str>{std::in_place_index<0>, 2});
+    snakehead::shadow::root<34>(snk_roots_, g2);
+    SNK_CHECK(88);
+    if (g2.index() != 1 && snakehead::len(*std::get_if<0>(&g2)) != 0 && *std::get_if<0>(&g2) == "b") {
+        snakehead::shadow::root<34>(snk_roots_, g2);
+        snakehead::print((*std::get_if<0>(&g2)).upper());
+        snakehead::shadow::root<34>(snk_roots_, g2);
+        SNK_CHECK(90);
+        snakehead::shadow::safe_point();
+    } else {
+        snakehead::shadow::root<34>(snk_roots_, g2);
     }
-            SNK_GC();
-    dict<str, Optional<str>> d = m->groupdict(Optional<str>{py::nothing});
-            SNK_KEEP(d); SNK_CHECK(91);
-    py::print(d, std_re_types::union_text_(d.get("x", Optional<str>{py::nothing})));
-            SNK_CHECK_GC(92);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> d = m->groupdict(std::variant<snakehead::str,
+                                                                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<35>(snk_roots_, d);
+    SNK_CHECK(91);
+    snakehead::print(d,
+                     ::snk::std_re_types::union_text_(d.get("x", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})));
+    snakehead::shadow::root<35>(snk_roots_, d);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
     // L93: parts = re.split(r"[,;]\s*", "a, b;c")
-    ::snk::re::Pattern<str>* compile_1 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "[,;]\\s*"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(93);
-    list<str> parts = compile_1->_split_texts("a, b;c", 0);  SNK_KEEP(parts); SNK_CHECK(93);
+    ::snk::re::Pattern<snakehead::str>* compile_1 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "[,;]\\s*"},
+                                                                                       0);
+    snakehead::shadow::root<36>(snk_roots_, compile_1);
+    SNK_CHECK(93);
+    snakehead::list<snakehead::str> parts = compile_1->_split_texts("a, b;c", 0);
+    snakehead::shadow::root<37>(snk_roots_, parts);
+    SNK_CHECK(93);
     // L94: print(parts, parts[0].upper(), [p.strip() for p in parts], "-".join(p for p in parts))
-    str item_1{};
-    SNK_REQUIRE(parts.item(0, item_1), 94);  SNK_KEEP(item_1);
-    str snk_u_2 = item_1.upper();  SNK_KEEP(snk_u_2); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
-    for (str p : parts) {  SNK_KEEP(p); SNK_GC_POLL(94);
-        comp.append(p.strip());
+    snakehead::str item_1{};
+    SNK_REQUIRE(parts.item(0, item_1), 94);
+    snakehead::shadow::root<38>(snk_roots_, item_1);
+    snakehead::str snk_u_2 = item_1.upper();
+    snakehead::shadow::root<39>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> snk_h_comp_94_35;
+    snakehead::shadow::root<40>(snk_roots_, snk_h_comp_94_35);
+    for (snakehead::str snk_h_v_p_94_35 : parts) {
+        snakehead::shadow::root<41>(snk_roots_, snk_h_v_p_94_35);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(94);
+        snk_h_comp_94_35.append(snk_h_v_p_94_35.strip());
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
-    for (str p_2 : parts) {  SNK_KEEP(p_2); SNK_GC_POLL(94);
-        comp_2.append(p_2);
+    snakehead::list<snakehead::str> snk_h_comp_94_71;
+    snakehead::shadow::root<42>(snk_roots_, snk_h_comp_94_71);
+    for (snakehead::str snk_h_v_p_94_71 : parts) {
+        snakehead::shadow::root<43>(snk_roots_, snk_h_v_p_94_71);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(94);
+        snk_h_comp_94_71.append(snk_h_v_p_94_71);
     }
-    str snk_u_3 = str("-").join(comp_2);  SNK_KEEP(snk_u_3); SNK_GC();
-    py::print(parts, snk_u_2, comp, snk_u_3);  SNK_CHECK_GC(94);
+    snakehead::str snk_u_3 = snakehead::str("-").join(snk_h_comp_94_71);
+    snakehead::shadow::root<44>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_comp_94_71);
+    snakehead::shadow::safe_point();
+    snakehead::print(parts, snk_u_2, snk_h_comp_94_35, snk_u_3);
+    snakehead::shadow::root<37>(snk_roots_, parts);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_comp_94_35);
+    snakehead::shadow::root<39>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<44>(snk_roots_, snk_u_3);
+    SNK_CHECK(94);
+    snakehead::shadow::safe_point();
     // L95: words: list[str] = re.split(r"\s+", "the quick fox")
-    ::snk::re::Pattern<str>* compile_2 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\s+"}, 0);  SNK_KEEP(compile_2); SNK_CHECK(95);
-    list<str> words = compile_2->_split_texts("the quick fox", 0);  SNK_KEEP(words); SNK_CHECK(95);
+    ::snk::re::Pattern<snakehead::str>* compile_2 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "\\s+"},
+                                                                                       0);
+    snakehead::shadow::root<45>(snk_roots_, compile_2);
+    SNK_CHECK(95);
+    snakehead::list<snakehead::str> words = compile_2->_split_texts("the quick fox", 0);
+    snakehead::shadow::root<46>(snk_roots_, words);
+    SNK_CHECK(95);
     // L96: print(sorted(words, key=len), shout(words[0]))
-    list<str> tmp_3 = py::sorted_by(words, lambda_closure_0{}, false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(96);
-    str item_2{};
-    SNK_REQUIRE(words.item(0, item_2), 96);  SNK_KEEP(item_2);
-    str shout_2 = std_re_types::shout(item_2);  SNK_KEEP(shout_2); SNK_CHECK(96);
-    py::print(tmp_3, shout_2);  SNK_CHECK_GC(96);
+    snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_0{}, false);
+    snakehead::shadow::root<47>(snk_roots_, tmp_3);
+    snakehead::shadow::root<46>(snk_roots_, words);
+    SNK_CHECK(96);
+    snakehead::shadow::safe_point();
+    snakehead::str item_2{};
+    SNK_REQUIRE(words.item(0, item_2), 96);
+    snakehead::shadow::root<48>(snk_roots_, item_2);
+    snakehead::str shout_2 = ::snk::std_re_types::shout(item_2);
+    snakehead::shadow::root<49>(snk_roots_, shout_2);
+    SNK_CHECK(96);
+    snakehead::print(tmp_3, shout_2);
+    snakehead::shadow::root<49>(snk_roots_, shout_2);
+    snakehead::shadow::root<47>(snk_roots_, tmp_3);
+    SNK_CHECK(96);
+    snakehead::shadow::safe_point();
     // L97: print("|".join(re.split(r"\s", "a b c")))
-    ::snk::re::Pattern<str>* compile_3 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\s"}, 0);  SNK_KEEP(compile_3); SNK_CHECK(97);
-    list<str> _split_texts_1 = compile_3->_split_texts("a b c", 0);
-            SNK_KEEP(_split_texts_1); SNK_CHECK(97);
-    py::print(str("|").join(_split_texts_1));  SNK_CHECK_GC(97);
+    ::snk::re::Pattern<snakehead::str>* compile_3 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "\\s"},
+                                                                                       0);
+    snakehead::shadow::root<50>(snk_roots_, compile_3);
+    SNK_CHECK(97);
+    snakehead::list<snakehead::str> _split_texts_1 = compile_3->_split_texts("a b c", 0);
+    snakehead::shadow::root<51>(snk_roots_, _split_texts_1);
+    SNK_CHECK(97);
+    snakehead::print(snakehead::str("|").join(_split_texts_1));
+    snakehead::shadow::root<51>(snk_roots_, _split_texts_1);
+    SNK_CHECK(97);
+    snakehead::shadow::safe_point();
     // L98: ws: list[str] = re.findall(r"\w+", "one two")
-    ::snk::re::Pattern<str>* compile_4 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\w+"}, 0);  SNK_KEEP(compile_4); SNK_CHECK(98);
-    list<str> ws = compile_4->_findall_texts("one two", 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(ws); SNK_CHECK(98);
+    ::snk::re::Pattern<snakehead::str>* compile_4 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "\\w+"},
+                                                                                       0);
+    snakehead::shadow::root<52>(snk_roots_, compile_4);
+    SNK_CHECK(98);
+    snakehead::list<snakehead::str> ws = compile_4->_findall_texts("one two", 0,
+                                                                   std::int64_t{4611686018427387903});
+    snakehead::shadow::root<53>(snk_roots_, ws);
+    SNK_CHECK(98);
     // L99: print(ws, len(ws[0]))
-    str item_3{};
-    SNK_REQUIRE(ws.item(0, item_3), 99);  SNK_KEEP(item_3);
-    py::print(ws, py::len(item_3));  SNK_CHECK_GC(99);
+    snakehead::str item_3{};
+    SNK_REQUIRE(ws.item(0, item_3), 99);
+    snakehead::shadow::root<54>(snk_roots_, item_3);
+    snakehead::print(ws, snakehead::len(item_3));
+    snakehead::shadow::root<53>(snk_roots_, ws);
+    SNK_CHECK(99);
+    snakehead::shadow::safe_point();
     // L100: ps: list[tuple[str, str]] = re.findall(r"(\w)-(\d)", "a-1 b-2")
-    ::snk::re::Pattern<str>* compile_5 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(\\w)-(\\d)"}, 0);  SNK_KEEP(compile_5); SNK_CHECK_GC(100);
-    list<tuple_of<str>> part_settled =
-            compile_5->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(part_settled); SNK_CHECK(100);
-    list<std::pair<str, str>> comp_3;  SNK_KEEP(comp_3);
-    for (tuple_of<str> elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(100);
-        tuple_of<str> part_settled2 = elt;  SNK_KEEP(part_settled2);
-        tuple_of<str> unpacked100_32 = part_settled2;  SNK_KEEP(unpacked100_32);
-        if (py::len(unpacked100_32) < 2) {
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("not enough values to unpack (expected 2, got ",
-                    py::len(unpacked100_32), ")"))), 100);
+    // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+    ::snk::re::Pattern<snakehead::str>* compile_5 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "(\\w)-(\\d)"},
+                                                                                       0);
+    snakehead::shadow::root<55>(snk_roots_, compile_5);
+    SNK_CHECK(100);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_part_settled_100_32 = compile_5->_findall_groups("a-1 b-2",
+                                                                                                                0,
+                                                                                                                std::int64_t{4611686018427387903});
+    snakehead::shadow::root<56>(snk_roots_, snk_h_part_settled_100_32);
+    SNK_CHECK(100);
+    // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+    snakehead::list<std::pair<snakehead::str, snakehead::str>> snk_h_comp_100_32;
+    snakehead::shadow::root<57>(snk_roots_, snk_h_comp_100_32);
+    for (snakehead::tuple_of<snakehead::str> snk_h_elt_100_32 : snk_h_part_settled_100_32) {
+        snakehead::shadow::root<58>(snk_roots_, snk_h_elt_100_32);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(100);
+        // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+        snakehead::tuple_of<snakehead::str> snk_h_part_settled2_100_32 = snk_h_elt_100_32;
+        snakehead::shadow::root<59>(snk_roots_, snk_h_part_settled2_100_32);
+        // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+        snakehead::tuple_of<snakehead::str> snk_h_unpacked100_32_100_32 = snk_h_part_settled2_100_32;
+        snakehead::shadow::root<60>(snk_roots_, snk_h_unpacked100_32_100_32);
+        if (snakehead::len(snk_h_unpacked100_32_100_32) < 2) {
+            // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked100_32_100_32), ")"))),
+                      100);
         }
-        if (py::len(unpacked100_32) > 2) {
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("too many values to unpack (expected 2, got ",
-                    py::len(unpacked100_32), ")"))), 100);
+        if (snakehead::len(snk_h_unpacked100_32_100_32) > 2) {
+            // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked100_32_100_32), ")"))),
+                      100);
         }
-                SNK_DROP(part_settled2);
-        str unpacked100_32_0 = unpacked100_32[0];
-        str unpacked100_32_1 = unpacked100_32[1];  SNK_DROP(unpacked100_32);
-        std::pair<str, str> part_settled_tuple =
-                std::pair<str, str>{unpacked100_32_0, unpacked100_32_1};
-        std::pair<str, str> part_settled2_result = part_settled_tuple;
-        comp_3.append(part_settled2_result);
+        snakehead::shadow::unroot<59>(snk_roots_);
+        snakehead::str snk_h_unpacked100_32_0_100_32 = snk_h_unpacked100_32_100_32[0];
+        snakehead::str snk_h_unpacked100_32_1_100_32 = snk_h_unpacked100_32_100_32[1];
+        snakehead::shadow::unroot<60>(snk_roots_);
+        std::pair<snakehead::str, snakehead::str> snk_h_part_settled_tuple_100_32 = std::pair<snakehead::str, snakehead::str>{snk_h_unpacked100_32_0_100_32,
+                                                                                                                              snk_h_unpacked100_32_1_100_32};
+        std::pair<snakehead::str, snakehead::str> snk_h_part_settled2_result_100_32 = snk_h_part_settled_tuple_100_32;
+        snk_h_comp_100_32.append(snk_h_part_settled2_result_100_32);
     }
-    list<std::pair<str, str>> part_settled_result = comp_3;  SNK_KEEP(part_settled_result);
-    list<std::pair<str, str>> ps = part_settled_result;  SNK_KEEP(ps);
+    snakehead::list<std::pair<snakehead::str, snakehead::str>> snk_h_part_settled_result_100_32 = snk_h_comp_100_32;
+    snakehead::shadow::root<61>(snk_roots_, snk_h_part_settled_result_100_32);
+    snakehead::list<std::pair<snakehead::str, snakehead::str>> ps = snk_h_part_settled_result_100_32;
+    snakehead::shadow::root<62>(snk_roots_, ps);
     // L101: print(ps, ps[0][1])
-    str item_4{};
-    SNK_REQUIRE(py::item_part<1>(ps, 0, item_4), 101);  SNK_KEEP(item_4);
-    py::print(ps, item_4);  SNK_CHECK_GC(101);
+    snakehead::str item_4{};
+    SNK_REQUIRE(snakehead::item_part<1>(ps, 0, item_4), 101);
+    snakehead::shadow::root<63>(snk_roots_, item_4);
+    snakehead::print(ps, item_4);
+    snakehead::shadow::root<63>(snk_roots_, item_4);
+    snakehead::shadow::root<62>(snk_roots_, ps);
+    SNK_CHECK(101);
+    snakehead::shadow::safe_point();
     // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
     //           print(k, v)
-    ::snk::re::Pattern<str>* compile_6 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(\\w)-(\\d)"}, 0);  SNK_KEEP(compile_6); SNK_CHECK_GC(102);
-    list<tuple_of<str>> _findall_groups_1 =
-            compile_6->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(_findall_groups_1); SNK_CHECK(102);
-    for (tuple_of<str> item102_8 : _findall_groups_1) {  SNK_KEEP(item102_8); SNK_GC_POLL(102);
-        tuple_of<str> unpacked102_8 = item102_8;  SNK_KEEP(unpacked102_8);
-        if (py::len(unpacked102_8) < 2) {
+    ::snk::re::Pattern<snakehead::str>* compile_6 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "(\\w)-(\\d)"},
+                                                                                       0);
+    snakehead::shadow::root<64>(snk_roots_, compile_6);
+    SNK_CHECK(102);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_1 = compile_6->_findall_groups("a-1 b-2",
+                                                                                                        0,
+                                                                                                        std::int64_t{4611686018427387903});
+    snakehead::shadow::root<65>(snk_roots_, _findall_groups_1);
+    SNK_CHECK(102);
+    for (snakehead::tuple_of<snakehead::str> snk_h_item102_8 : _findall_groups_1) {
+        snakehead::shadow::root<66>(snk_roots_, snk_h_item102_8);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(102);
+        snakehead::tuple_of<snakehead::str> snk_h_unpacked102_8 = snk_h_item102_8;
+        snakehead::shadow::root<67>(snk_roots_, snk_h_unpacked102_8);
+        if (snakehead::len(snk_h_unpacked102_8) < 2) {
             // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("not enough values to unpack (expected 2, got ",
-                    py::len(unpacked102_8), ")"))), 102);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked102_8), ")"))),
+                      102);
         }
-        if (py::len(unpacked102_8) > 2) {
+        if (snakehead::len(snk_h_unpacked102_8) > 2) {
             // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("too many values to unpack (expected 2, got ",
-                    py::len(unpacked102_8), ")"))), 102);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked102_8), ")"))),
+                      102);
         }
-        str k = unpacked102_8[0];
-        str v = unpacked102_8[1];  SNK_DROP(unpacked102_8);
-        py::print(k, v);  SNK_CHECK(103);
+        snakehead::str k = snk_h_unpacked102_8[0];
+        snakehead::str v = snk_h_unpacked102_8[1];
+        snakehead::shadow::unroot<67>(snk_roots_);
+        snakehead::print(k, v);
+        SNK_CHECK(103);
     }
     // L104: for w in re.findall("[a-z]+", "ab cd"):
     //           print(w.upper())
-    ::snk::re::Pattern<str>* compile_7 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "[a-z]+"}, 0);  SNK_KEEP(compile_7); SNK_CHECK(104);
-    list<str> _findall_texts_1 = compile_7->_findall_texts("ab cd", 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(_findall_texts_1); SNK_CHECK(104);
-    for (str w : _findall_texts_1) {  SNK_KEEP(w); SNK_GC_POLL(104);
-        py::print(w.upper());  SNK_CHECK(105);
+    ::snk::re::Pattern<snakehead::str>* compile_7 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "[a-z]+"},
+                                                                                       0);
+    snakehead::shadow::root<68>(snk_roots_, compile_7);
+    SNK_CHECK(104);
+    snakehead::list<snakehead::str> _findall_texts_1 = compile_7->_findall_texts("ab cd", 0,
+                                                                                 std::int64_t{4611686018427387903});
+    snakehead::shadow::root<69>(snk_roots_, _findall_texts_1);
+    SNK_CHECK(104);
+    for (snakehead::str w : _findall_texts_1) {
+        snakehead::shadow::root<70>(snk_roots_, w);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(104);
+        snakehead::print(w.upper());
+        SNK_CHECK(105);
     }
     // L106: print(PAIR.findall("a-1 b-2"), PAIR.split("x a-1 y"))
-    list<tuple_of<str>> _findall_groups_2 =
-            std_re_types::PAIR->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(_findall_groups_2); SNK_CHECK(106);
-    list<Optional<str>> split_1 = std_re_types::PAIR->split("x a-1 y", 0);
-            SNK_KEEP(split_1); SNK_CHECK(106);
-    py::print(_findall_groups_2, split_1);  SNK_CHECK_GC(106);
-    list<Any> anys = ::snk::re::findall<str>(
-            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a"}, "aa", 0);
-            SNK_KEEP(anys); SNK_CHECK(107);
+    snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_2 = ::snk::std_re_types::PAIR->_findall_groups("a-1 b-2",
+                                                                                                                        0,
+                                                                                                                        std::int64_t{4611686018427387903});
+    snakehead::shadow::root<71>(snk_roots_, _findall_groups_2);
+    SNK_CHECK(106);
+    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = ::snk::std_re_types::PAIR->split("x a-1 y",
+                                                                                                             0);
+    snakehead::shadow::root<72>(snk_roots_, split_1);
+    SNK_CHECK(106);
+    snakehead::print(_findall_groups_2, split_1);
+    snakehead::shadow::root<71>(snk_roots_, _findall_groups_2);
+    snakehead::shadow::root<72>(snk_roots_, split_1);
+    SNK_CHECK(106);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> anys = ::snk::re::findall<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                              snakehead::str>{std::in_place_index<1>, "a"},
+                                                                              "aa", 0);
+    snakehead::shadow::root<73>(snk_roots_, anys);
+    SNK_CHECK(107);
     // L108: print(len(anys), [a for a in anys if isinstance(a, str)])
-    Int snk_u_4 = py::len(anys);  SNK_KEEP(snk_u_4);
-    list<str> comp_4;  SNK_KEEP(comp_4);
-    for (Any a : anys) {  SNK_KEEP(a); SNK_GC_POLL(108);
-        if (py::any_is_str(a)) {
-            str tmp_4 = py::unbox_str(a, nullptr);  SNK_CHECK(108);
-            comp_4.append(tmp_4);
+    snakehead::Int snk_u_4 = snakehead::len(anys);
+    snakehead::shadow::root<74>(snk_roots_, snk_u_4);
+    snakehead::list<snakehead::str> snk_h_comp_108_21;
+    snakehead::shadow::root<75>(snk_roots_, snk_h_comp_108_21);
+    for (snakehead::Any snk_h_v_a_108_21 : anys) {
+        snakehead::shadow::root<76>(snk_roots_, snk_h_v_a_108_21);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(108);
+        if (snakehead::any_is_str(snk_h_v_a_108_21)) {
+            snakehead::shadow::root<76>(snk_roots_, snk_h_v_a_108_21);
+            // L108: [a for a in anys if isinstance(a, str)])
+            snakehead::str tmp_4 = snakehead::unbox_str(snk_h_v_a_108_21, nullptr);
+            snakehead::shadow::root<76>(snk_roots_, snk_h_v_a_108_21);
+            SNK_CHECK(108);
+            snk_h_comp_108_21.append(tmp_4);
+        } else {
+            snakehead::shadow::root<76>(snk_roots_, snk_h_v_a_108_21);
         }
     }
-    py::print(snk_u_4, comp_4);  SNK_CHECK_GC(108);
+    snakehead::print(snk_u_4, snk_h_comp_108_21);
+    snakehead::shadow::root<75>(snk_roots_, snk_h_comp_108_21);
+    snakehead::shadow::root<74>(snk_roots_, snk_u_4);
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
     // L109: print({k: int(v) for k, v in PAIR.findall("a-1 b-2")})
-    dict<str, Int> comp_5;  SNK_KEEP(comp_5);
-    list<tuple_of<str>> _findall_groups_3 =
-            std_re_types::PAIR->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(_findall_groups_3); SNK_CHECK(109);
-    for (tuple_of<str> item109_25 : _findall_groups_3) {  SNK_KEEP(item109_25); SNK_GC_POLL(109);
-        tuple_of<str> unpacked109_25 = item109_25;  SNK_KEEP(unpacked109_25);
-        if (py::len(unpacked109_25) < 2) {
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("not enough values to unpack (expected 2, got ",
-                    py::len(unpacked109_25), ")"))), 109);
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_109_10;
+    snakehead::shadow::root<77>(snk_roots_, snk_h_comp_109_10);
+    // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
+    snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_3 = ::snk::std_re_types::PAIR->_findall_groups("a-1 b-2",
+                                                                                                                        0,
+                                                                                                                        std::int64_t{4611686018427387903});
+    snakehead::shadow::root<78>(snk_roots_, _findall_groups_3);
+    SNK_CHECK(109);
+    for (snakehead::tuple_of<snakehead::str> snk_h_item109_25_109_10 : _findall_groups_3) {
+        snakehead::shadow::root<79>(snk_roots_, snk_h_item109_25_109_10);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(109);
+        snakehead::tuple_of<snakehead::str> snk_h_unpacked109_25_109_10 = snk_h_item109_25_109_10;
+        snakehead::shadow::root<80>(snk_roots_, snk_h_unpacked109_25_109_10);
+        if (snakehead::len(snk_h_unpacked109_25_109_10) < 2) {
+            // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked109_25_109_10), ")"))),
+                      109);
         }
-        if (py::len(unpacked109_25) > 2) {
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("too many values to unpack (expected 2, got ",
-                    py::len(unpacked109_25), ")"))), 109);
+        if (snakehead::len(snk_h_unpacked109_25_109_10) > 2) {
+            // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("too many values to unpack (expected 2, got ", snakehead::len(snk_h_unpacked109_25_109_10), ")"))),
+                      109);
         }
-        str k_2 = unpacked109_25[0];  SNK_KEEP(k_2);
-        str v_2 = unpacked109_25[1];  SNK_DROP(unpacked109_25);
-        Int tmp_5 = py::parse_int(v_2);  SNK_CHECK(109);
-        comp_5.set(k_2, tmp_5);  SNK_DROP(k_2);
+        snakehead::str snk_h_v_k_109_10 = snk_h_unpacked109_25_109_10[0];
+        snakehead::shadow::root<81>(snk_roots_, snk_h_v_k_109_10);
+        snakehead::str snk_h_v_v_109_10 = snk_h_unpacked109_25_109_10[1];
+        snakehead::shadow::unroot<80>(snk_roots_);
+        // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
+        snakehead::Int tmp_5 = snakehead::parse_int(snk_h_v_v_109_10);
+        SNK_CHECK(109);
+        snk_h_comp_109_10.set(snk_h_v_k_109_10, tmp_5);
+        snakehead::shadow::unroot<81>(snk_roots_);
     }
-            SNK_DROP(_findall_groups_1, _findall_groups_2, _findall_groups_3, _findall_texts_1);
-            SNK_DROP(_getitem_1, _getitem_2, _getitem_3, _split_texts_1, anys, compile_1);
-            SNK_DROP(compile_2, compile_3, compile_4, compile_5, compile_6, compile_7, escape_1);
-            SNK_DROP(first, g2, group_1, group_11, group_2, group_3, group_4, group_7);
-            SNK_DROP(group_8, group_9, groups_1, item_1, item_2, item_3, item_4, m);
-            SNK_DROP(notes_1, parse_1, parse_2, parse_3, parts, ps, shout_1, shout_2);
-            SNK_DROP(comp_3, comp_4, comp, comp_2, part_settled, part_settled_result, tested84_7);
-            SNK_DROP(tested86_7, snk_u, snk_u_2, snk_u_3, split_1, sub_1, sub_2, sub_3);
-            SNK_DROP(tmp_3, words, ws);
-    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(109);
+    snakehead::shadow::unroot<65>(snk_roots_);
+    snakehead::shadow::unroot<71>(snk_roots_);
+    snakehead::shadow::unroot<78>(snk_roots_);
+    snakehead::shadow::unroot<69>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<51>(snk_roots_);
+    snakehead::shadow::unroot<73>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::unroot<50>(snk_roots_);
+    snakehead::shadow::unroot<52>(snk_roots_);
+    snakehead::shadow::unroot<55>(snk_roots_);
+    snakehead::shadow::unroot<64>(snk_roots_);
+    snakehead::shadow::unroot<68>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<48>(snk_roots_);
+    snakehead::shadow::unroot<54>(snk_roots_);
+    snakehead::shadow::unroot<63>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<62>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::shadow::unroot<57>(snk_roots_);
+    snakehead::shadow::unroot<75>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<56>(snk_roots_);
+    snakehead::shadow::unroot<61>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
+    snakehead::shadow::unroot<72>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<47>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::print(snk_h_comp_109_10);
+    snakehead::shadow::root<77>(snk_roots_, snk_h_comp_109_10);
+    snakehead::shadow::unroot<77>(snk_roots_);
+    SNK_CHECK(109);
+    snakehead::shadow::safe_point();
     // L110: print(max(int(x) for x in re.findall(r"\d+", "3 10 2")))
-    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
-    bool seen_of_comp = false;
-    ::snk::re::Pattern<str>* compile_8 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\d+"}, 0);  SNK_KEEP(compile_8); SNK_DROP(d); SNK_CHECK(110);
-    list<str> _findall_texts_2 = compile_8->_findall_texts("3 10 2", 0,
-            std::int64_t{4611686018427387903});
-            SNK_KEEP(_findall_texts_2); SNK_DROP(compile_8); SNK_CHECK(110);
-    for (str x : _findall_texts_2) {  SNK_KEEP(x); SNK_GC_POLL(110);
-        Int item_of_comp = py::parse_int(x);  SNK_CHECK(110);
-        if (!seen_of_comp) {
-            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
-            seen_of_comp = true;
-        } else if (max_of_comp < item_of_comp) {
-            max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
+    snakehead::Int snk_h_max_of_comp_110_13 = 0;
+    snakehead::shadow::root<82>(snk_roots_, snk_h_max_of_comp_110_13);
+    bool snk_h_seen_of_comp_110_13 = false;
+    // L110: (int(x) for x in re.findall(r"\d+", "3 10 2")))
+    ::snk::re::Pattern<snakehead::str>* compile_8 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "\\d+"},
+                                                                                       0);
+    snakehead::shadow::root<83>(snk_roots_, compile_8);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(110);
+    snakehead::list<snakehead::str> _findall_texts_2 = compile_8->_findall_texts("3 10 2", 0,
+                                                                                 std::int64_t{4611686018427387903});
+    snakehead::shadow::root<84>(snk_roots_, _findall_texts_2);
+    snakehead::shadow::unroot<83>(snk_roots_);
+    SNK_CHECK(110);
+    for (snakehead::str snk_h_v_x_110_13 : _findall_texts_2) {
+        snakehead::shadow::root<85>(snk_roots_, snk_h_v_x_110_13);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(110);
+        snakehead::Int snk_h_item_of_comp_110_13 = snakehead::parse_int(snk_h_v_x_110_13);
+        snakehead::shadow::root<85>(snk_roots_, snk_h_v_x_110_13);
+        SNK_CHECK(110);
+        if (!snk_h_seen_of_comp_110_13) {
+            snakehead::shadow::root<82>(snk_roots_,
+                                        snk_h_max_of_comp_110_13 = snk_h_item_of_comp_110_13);
+            snk_h_seen_of_comp_110_13 = true;
+        } else if (snk_h_max_of_comp_110_13 < snk_h_item_of_comp_110_13) {
+            snakehead::shadow::root<82>(snk_roots_,
+                                        snk_h_max_of_comp_110_13 = snk_h_item_of_comp_110_13);
         }
     }
-            SNK_DROP(_findall_texts_2);
-    if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(110);
+    snakehead::shadow::unroot<84>(snk_roots_);
+    if (!snk_h_seen_of_comp_110_13) {
+        snakehead::shadow::root<82>(snk_roots_,
+                                    snk_h_max_of_comp_110_13 = snakehead::list_max(snakehead::list<snakehead::Int>()));
+        SNK_CHECK(110);
+        snakehead::shadow::safe_point();
     }
-    py::print(max_of_comp);  SNK_CHECK_GC(110);
+    snakehead::print(snk_h_max_of_comp_110_13);
+    snakehead::shadow::root<82>(snk_roots_, snk_h_max_of_comp_110_13);
+    SNK_CHECK(110);
+    snakehead::shadow::safe_point();
     // L111: print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
-    list<::snk::re::Match<str>*> comp_6;  SNK_KEEP(comp_6);
-    ::snk::re::Match<str>* elt_2 = nullptr;
-    Iterator<::snk::re::Match<str>*>* finditer_1 =
-            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\w"}, "cab", 0);  SNK_CHECK(111);
-    Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
-    SNK_TRY {
-        while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(111);
-            comp_6.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, elt_2); SNK_CHECK(111);
-    comp_6.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(111);
-    ::snk::re::Match<str>* item_5 = nullptr;
-    SNK_REQUIRE(comp_6.item(0, item_5), 111);  SNK_KEEP(item_5); SNK_DROP(comp_6);
-    py::print(item_5->_whole());  SNK_DROP(item_5); SNK_CHECK_GC(111);
+    snakehead::list<::snk::re::Match<snakehead::str>*> snk_h_comp_111_17;
+    snakehead::shadow::root<86>(snk_roots_, snk_h_comp_111_17);
+    ::snk::re::Match<snakehead::str>* snk_h_elt_111_17 = nullptr;
+    // L111: re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
+    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                                             snakehead::str>{std::in_place_index<1>, "\\w"},
+                                                                                                             "cab",
+                                                                                                             0);
+    SNK_CHECK(111);
+    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_1 = finditer_1;
+    snakehead::shadow::root<88>(snk_roots_, generator_1);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            while (generator_1->next(snk_h_elt_111_17)) {
+                snakehead::shadow::root<87>(snk_roots_, snk_h_elt_111_17);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(111);
+                snk_h_comp_111_17.append(snk_h_elt_111_17);
+            }
+            snakehead::shadow::root<87>(snk_roots_, snk_h_elt_111_17);
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(generator_1);
+            snakehead::shadow::root<88>(snk_roots_, generator_1);
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::shadow::unroot<88>(snk_roots_);
+    snakehead::shadow::unroot<87>(snk_roots_);
+    SNK_CHECK(111);
+    snk_h_comp_111_17.sort_by(lambda_closure_1{}, false);
+    SNK_CHECK(111);
+    snakehead::shadow::safe_point();
+    ::snk::re::Match<snakehead::str>* item_5 = nullptr;
+    SNK_REQUIRE(snk_h_comp_111_17.item(0, item_5), 111);
+    snakehead::shadow::root<89>(snk_roots_, item_5);
+    snakehead::shadow::unroot<86>(snk_roots_);
+    snakehead::print(item_5->_whole());
+    snakehead::shadow::unroot<89>(snk_roots_);
+    SNK_CHECK(111);
+    snakehead::shadow::safe_point();
 }
 
 // std_re_types.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::re::Pattern<str>*) compile_1, (::snk::re::Pattern<str>*) compile_2);
-
-    ::snk::re::snk_h_init();  SNK_GC();
-
+    static constexpr snakehead::Function fn_{"<module>", "std_re_types.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), ::snk::re::Pattern<snakehead::str>*,
+              ::snk::re::Pattern<snakehead::str>*);
+    ::snk::re::snk_h_init();
+    snakehead::shadow::safe_point();
     // L7: LINE = re.compile(r"(?P<key>\w+)\s*=\s*(?P<value>[^#]*?)\s*(?:#(?P<note>.*))?$")
-    ::snk::re::Pattern<str>* compile_1 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>,
-            "(?P<key>\\w+)\\s*=\\s*(?P<value>[^#]*?)\\s*(?:#(?P<note>.*))?$"}, 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(7);
-    std_re_types::LINE = py::stored_global<::snk::re::Pattern<str>*>(compile_1);  SNK_CHECK(7);
+    ::snk::re::Pattern<snakehead::str>* compile_1 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "(?P<key>\\w+)\\s*=\\s*(?P<value>[^#]*?)\\s*(?:#(?P<note>.*))?$"},
+                                                                                       0);
+    snakehead::shadow::root<0>(snk_roots_, compile_1);
+    SNK_CHECK(7);
+    snakehead::shadow::safe_point();
+    ::snk::std_re_types::LINE = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_1);
+    SNK_CHECK(7);
     // L8: PAIR = re.compile(r"(\w)-(\d)")
-    ::snk::re::Pattern<str>* compile_2 =
-            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(\\w)-(\\d)"}, 0);
-            SNK_KEEP(compile_2); SNK_DROP(compile_1); SNK_CHECK_GC(8);
-    std_re_types::PAIR = py::stored_global<::snk::re::Pattern<str>*>(compile_2);  SNK_CHECK(8);
+    ::snk::re::Pattern<snakehead::str>* compile_2 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
+                                                                                       snakehead::str>{std::in_place_index<1>, "(\\w)-(\\d)"},
+                                                                                       0);
+    snakehead::shadow::root<1>(snk_roots_, compile_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    ::snk::std_re_types::PAIR = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_2);
+    SNK_CHECK(8);
 }
 
-// The module's initialisation (std_re_types.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_re_types.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -704,15 +1247,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    std_re_types::snk_h_init();  SNK_CHECK(63);
-    std_re_types::main();  SNK_CHECK(115);
+    ::snk::std_re_types::snk_h_init();
+    SNK_CHECK(63);
+    ::snk::std_re_types::main();
+    SNK_CHECK(115);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void lambda_closure_0::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_re_types

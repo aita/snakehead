@@ -17,32 +17,28 @@ import EDOM_;
 
 namespace snk::macromod {
 
-namespace py = snakehead;
-
-constexpr const char* snk_file_ = "macromod.py";
-
 // macromod.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    py::stack<::snk::EDOM_::Err> err_obj;
-
-    py::print(::snk::EDOM_::code(), py::init(err_obj.make(), 4)->n);  SNK_CHECK(5);
+    static constexpr snakehead::Function fn_{"<module>", "macromod.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::stack<::snk::EDOM_::Err> err_obj;
+    snakehead::print(::snk::EDOM_::code(), snakehead::init(err_obj.make(), 4)->n);
+    SNK_CHECK(5);
 }
 
-// The module's initialisation (macromod.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (macromod.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -50,8 +46,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    macromod::snk_h_init();  SNK_CHECK(3);
+    ::snk::macromod::snk_h_init();
+    SNK_CHECK(3);
 }
 
 }  // namespace snk::macromod

@@ -6,14 +6,10 @@
 //
 // gc: a collection asked for, and the automatic ones held off.
 //
-// Snakehead frees every object by its collector, CPython most by their reference counts. So
-//         collect() has
-// no number of unreachable objects to give (the compiler refuses a use of its result), and after
-//         disable()
-// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler
-//         warns).
-// freeze() collects first, and get_freeze_count() counts the collector's objects, not CPython's.
-//         Not here: get_count, the thresholds, get_objects and the rest, which say how CPython's
+// Snakehead frees every object by its collector, CPython most by their reference counts. So collect() has
+// no number of unreachable objects to give (the compiler refuses a use of its result), and after disable()
+// all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler warns).
+// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how CPython's
 // own collector works.
 module;
 
@@ -25,66 +21,66 @@ import snakehead;
 
 namespace snk::gc {
 
-namespace py = snakehead;
-using py::Int, py::ValueError, py::str;
-
 // L19: def _collect() -> None:
 SNK_SMALL void _collect()
 {
     SNK_LIB_FRAME(void);
-
-    py::heap::collect();  SNK_CHECK(19);
+    snakehead::heap::collect();
+    SNK_CHECK(19);
 }
 
 // L23: def _hold(held: bool, /) -> None:
 SNK_SMALL void _hold(bool held)
 {
-    py::heap::hold(held);
+    snakehead::heap::hold(held);
 }
 
 // L27: def _held() -> bool:
 SNK_SMALL bool _held()
 {
-    return py::heap::held();
+    return snakehead::heap::held();
 }
 
 }  // namespace snk::gc
 
 namespace snk::gc {
 
-// L42: def enable() -> None:
+// L30: def enable() -> None:
 // Automatic collections go on.
 SNK_SMALL void enable()
 {
-    py::heap::hold(false);
+    snakehead::heap::hold(false);
 }
 
-// L47: def disable() -> None:
+// L35: def disable() -> None:
 // No automatic collection is made, in any thread of the program, until enable().
 SNK_SMALL void disable()
 {
-    py::heap::hold(true);
+    snakehead::heap::hold(true);
 }
 
-// L52: def isenabled() -> bool:
+// L40: def isenabled() -> bool:
 // Whether automatic collections are made.
 SNK_SMALL bool isenabled()
 {
-    return !py::heap::held();
+    return !snakehead::heap::held();
 }
 
-// L57: def collect(generation: int = 2) -> None:
+// L45: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.
-void collect(Int generation)
+void collect(snakehead::Int generation)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), generation);
-
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(generation));
+    snakehead::shadow::root<0>(snk_roots_, generation);
     if (generation < 0 || generation > 2) {
-        // L60: raise ValueError("invalid generation")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 60);
+        // L48: raise ValueError("invalid generation")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("invalid generation"))),
+                  48);
     }
-            SNK_DROP(generation);
-    py::heap::collect();  SNK_CHECK(61);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::heap::collect();
+    SNK_CHECK(49);
 }
 
 }  // namespace snk::gc

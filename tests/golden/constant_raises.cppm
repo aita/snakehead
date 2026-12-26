@@ -15,12 +15,6 @@ export module constant_raises;
 
 import snakehead;
 
-namespace snk::constant_raises {
-
-namespace py = snakehead;
-
-}  // namespace snk::constant_raises
-
 export namespace snk::constant_raises {
 
 // L6: def main() -> None:
@@ -29,8 +23,7 @@ void main();
 // constant_raises.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (constant_raises.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (constant_raises.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L38: main()

@@ -12,15 +12,15 @@ tests/warnings/may_diff.py:39:11: warning: may differ from CPython: math.sin and
   hint: compare the results with math.isclose(), not ==
 tests/warnings/may_diff.py:40:43: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]
   hint: use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first
-tests/warnings/may_diff.py:41:11: warning: may differ from CPython: hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7) [cpython-may-diff]
+tests/warnings/may_diff.py:41:11: warning: may differ from CPython: hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7) [cpython-may-diff]
   hint: test math.isnan(x) first
-tests/warnings/may_diff.py:41:22: warning: may differ from CPython: hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7) [cpython-may-diff]
+tests/warnings/may_diff.py:41:22: warning: may differ from CPython: hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7) [cpython-may-diff]
   hint: test math.isnan(x) first
-tests/warnings/may_diff.py:43:11: warning: may differ from CPython: comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
+tests/warnings/may_diff.py:43:11: warning: may differ from CPython: comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/may_diff.py:43:29: warning: may differ from CPython: `in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/may_diff.py:43:29: warning: may differ from CPython: `in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/may_diff.py:43:40: warning: may differ from CPython: comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
+tests/warnings/may_diff.py:43:40: warning: may differ from CPython: comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
-tests/warnings/may_diff.py:45:11: warning: may differ from CPython: `in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a) [cpython-may-diff]
+tests/warnings/may_diff.py:45:11: warning: may differ from CPython: `in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first

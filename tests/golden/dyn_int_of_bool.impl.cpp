@@ -5,7 +5,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dyn_int_of_bool;
@@ -14,109 +13,195 @@ import snakehead;
 
 namespace snk::dyn_int_of_bool {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
-
-constexpr const char* snk_file_ = "dyn_int_of_bool.py";
-
 // L3: def f(a):
-Any f(Any a)
+snakehead::Any f(snakehead::Any a)
 {
-    SNK_DEF("f", 3, Any);  SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
-
-    if (py::any_is_int(a)) {
+    static constexpr snakehead::Function fn_{"f", "dyn_int_of_bool.py", 3};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Any, snakehead::Int,
+              snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    if (snakehead::any_is_int(a)) {
+        snakehead::shadow::root<0>(snk_roots_, a);
         // L5: return [int(a), +a, round(a), a]
-        Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-        Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-        Int tmp_3 = py::dyn::whole_of(a);  SNK_CHECK(5);
-        Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-        Int tmp_5 = py::dyn::whole_of(a);  SNK_CHECK(5);
-        Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-        return py::box(list<Any>{tmp_2, tmp_4, tmp_6, a});
+        snakehead::Int tmp_1 = snakehead::dyn::whole_of(a);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        SNK_CHECK(5);
+        snakehead::shadow::safe_point();
+        snakehead::Any tmp_2 = snakehead::box(tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int tmp_3 = snakehead::dyn::whole_of(a);
+        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        SNK_CHECK(5);
+        snakehead::Any tmp_4 = snakehead::box(tmp_3);
+        snakehead::shadow::root<4>(snk_roots_, tmp_4);
+        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::safe_point();
+        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "round", {a});
+        snakehead::shadow::root<5>(snk_roots_, tmp_5);
+        SNK_CHECK(5);
+        snakehead::shadow::safe_point();
+        return snakehead::box(snakehead::list<snakehead::Any>{tmp_2, tmp_4, tmp_5, a});
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, a);
     }
-            SNK_DROP(a); SNK_GC();
-    return Any();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return snakehead::Any();
 }
 
 // L9: def g(a):
-SNK_SMALL str g(Any a)
+SNK_SMALL snakehead::str g(snakehead::Any a)
 {
-    SNK_DEF("g", 9, str);
-    SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (str) value_1);
-
-    if (py::any_is_int(a)) {
+    static constexpr snakehead::Function fn_{"g", "dyn_int_of_bool.py", 9};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    if (snakehead::any_is_int(a)) {
+        snakehead::shadow::root<0>(snk_roots_, a);
         // L11: a = int(a)
-        Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        a = py::box(tmp_1);  SNK_KEEP(a); SNK_GC();
+        snakehead::Int tmp_1 = snakehead::dyn::whole_of(a);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        SNK_CHECK(11);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<0>(snk_roots_, a = snakehead::box(tmp_1));
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::safe_point();
         // L12: return str(a) + f"{a}"
-        Int tmp_2 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        Int tmp_3 = py::int_text(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-        Int tmp_4 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        str value_1 = py::format(tmp_3, tmp_4);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+        snakehead::Int tmp_2 = snakehead::unbox_int(a, nullptr);
+        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        snakehead::shadow::root<0>(snk_roots_, a);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
+        snakehead::Int tmp_3 = snakehead::int_text(tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::root<2>(snk_roots_, tmp_2);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
+        snakehead::Int tmp_4 = snakehead::unbox_int(a, nullptr);
+        snakehead::shadow::root<4>(snk_roots_, tmp_4);
+        snakehead::shadow::root<0>(snk_roots_, a);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
+        snakehead::str value_1 = snakehead::format(tmp_3, tmp_4);
+        snakehead::shadow::root<5>(snk_roots_, value_1);
+        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::root<4>(snk_roots_, tmp_4);
+        SNK_CHECK(12);
+        snakehead::shadow::safe_point();
         return value_1;
+    } else {
+        snakehead::shadow::root<0>(snk_roots_, a);
     }
-            SNK_DROP(a); SNK_GC();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     return "no";
 }
 
 // dyn_int_of_bool.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_5, (Any) held16_6,
-            (str) g_1, (str) g_2, (str) g_3, (str) g_4);
-
+    static constexpr snakehead::Function fn_{"<module>", "dyn_int_of_bool.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-
-    Any held16 = dyn_int_of_bool::f(py::box(true));  SNK_KEEP(held16); SNK_CHECK_GC(16);
-
-    Any held16_2 = dyn_int_of_bool::f(py::box(false));  SNK_KEEP(held16_2); SNK_CHECK_GC(16);
-
-    Any held16_3 = dyn_int_of_bool::f(py::box(Int(3)));  SNK_KEEP(held16_3); SNK_CHECK_GC(16);
-
-    std::int64_t held16_4 = Int(true).value();
-
-    Any held16_5 = dyn_int_of_bool::f(
-            py::box(
-            (
-            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())));
-            SNK_KEEP(held16_5); SNK_CHECK_GC(16);
-
-    Any held16_6 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(held16_6); SNK_CHECK_GC(16);
-
-    py::print_in_turn(held16, held16_2, held16_3, held16_4, held16_5, held16_6);
-            SNK_DROP(held16_2, held16_3, held16_5, held16_6, held16); SNK_CHECK_GC(16);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
+              snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
+    snakehead::Any f_1 = ::snk::dyn_int_of_bool::f(snakehead::box(true));
+    snakehead::shadow::root<0>(snk_roots_, f_1);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::Any f_2 = ::snk::dyn_int_of_bool::f(snakehead::box(false));
+    snakehead::shadow::root<1>(snk_roots_, f_2);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::Any f_3 = ::snk::dyn_int_of_bool::f(snakehead::box(snakehead::Int(3)));
+    snakehead::shadow::root<2>(snk_roots_, f_3);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u = snakehead::Int(true);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::Any f_4 = ::snk::dyn_int_of_bool::f(snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                     4,
+                                                                                                                                     4,
+                                                                                                                                     {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())));
+    snakehead::shadow::root<4>(snk_roots_, f_4);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::Any f_5 = ::snk::dyn_int_of_bool::f(snakehead::box(snakehead::str("x")));
+    snakehead::shadow::root<5>(snk_roots_, f_5);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::print(f_1, f_2, f_3, snk_u, f_4, f_5);
+    snakehead::shadow::root<0>(snk_roots_, f_1);
+    snakehead::shadow::root<1>(snk_roots_, f_2);
+    snakehead::shadow::root<2>(snk_roots_, f_3);
+    snakehead::shadow::root<4>(snk_roots_, f_4);
+    snakehead::shadow::root<5>(snk_roots_, f_5);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
     // L17: print(g(True), g(False), g(7), g(2.0))
-    str g_1 = dyn_int_of_bool::g(py::box(true));  SNK_KEEP(g_1); SNK_CHECK_GC(17);
-    str g_2 = dyn_int_of_bool::g(py::box(false));  SNK_KEEP(g_2); SNK_CHECK_GC(17);
-    str g_3 = dyn_int_of_bool::g(py::box(Int(7)));  SNK_KEEP(g_3); SNK_CHECK_GC(17);
-    str g_4 = dyn_int_of_bool::g(py::box(2.0));  SNK_KEEP(g_4); SNK_CHECK_GC(17);
-    py::print(g_1, g_2, g_3, g_4);  SNK_DROP(g_1, g_2, g_3, g_4); SNK_CHECK_GC(17);
+    snakehead::str g_1 = ::snk::dyn_int_of_bool::g(snakehead::box(true));
+    snakehead::shadow::root<6>(snk_roots_, g_1);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    snakehead::str g_2 = ::snk::dyn_int_of_bool::g(snakehead::box(false));
+    snakehead::shadow::root<7>(snk_roots_, g_2);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    snakehead::str g_3 = ::snk::dyn_int_of_bool::g(snakehead::box(snakehead::Int(7)));
+    snakehead::shadow::root<8>(snk_roots_, g_3);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    snakehead::str g_4 = ::snk::dyn_int_of_bool::g(snakehead::box(2.0));
+    snakehead::shadow::root<9>(snk_roots_, g_4);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    snakehead::print(g_1, g_2, g_3, g_4);
+    snakehead::shadow::root<6>(snk_roots_, g_1);
+    snakehead::shadow::root<7>(snk_roots_, g_2);
+    snakehead::shadow::root<8>(snk_roots_, g_3);
+    snakehead::shadow::root<9>(snk_roots_, g_4);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
-// L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x")) print(g(True), g(False), g(7),
-//         g(2.0))
+// L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x")) print(g(True), g(False), g(7), g(2.0))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    dyn_int_of_bool::snk_h_init();  SNK_CHECK(16);
+    ::snk::dyn_int_of_bool::snk_h_init();
+    SNK_CHECK(16);
 }
 
 }  // namespace snk::dyn_int_of_bool

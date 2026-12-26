@@ -11,20 +11,13 @@ export module str_sized;
 
 import snakehead;
 
-namespace snk::str_sized {
-
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-}  // namespace snk::str_sized
-
 export namespace snk::str_sized {
 
 // L5: def show(xs: list[str]) -> None:
-SNK_SMALL void show(list<str> xs);
+SNK_SMALL void show(snakehead::list<snakehead::str> xs);
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
-void one(str s, str t, Int n, Int k);
+void one(snakehead::str s, snakehead::str t, snakehead::Int n, snakehead::Int k);
 
 // L28: def main() -> None:
 void main();
@@ -32,8 +25,7 @@ void main();
 // str_sized.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_sized.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (str_sized.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L43: main()

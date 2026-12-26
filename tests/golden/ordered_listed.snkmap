@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file ordered_listed.cppm ordered_listed.py
-27 9 class D:
-61 14 class V:
-85 31 class W(V):
-93 36 return sorted(xs)[len(xs) // 2]
-f 101 105 36 <lambda>
-110 35 def middle[T: Ordered](xs: list[T]) -> T:
-115 36 return sorted(xs)[len(xs) // 2]
-f 111 120 35 middle
-123 39 def of_list[T: (int, D, V)](xs: list[T]) -> T:
+18 9 class D:
+52 14 class V:
+76 31 class W(V):
+84 36 return sorted(xs)[len(xs) // 2]
+f 92 97 36 <lambda>
+102 35 def middle[T: Ordered](xs: list[T]) -> T:
+110 36 return sorted(xs)[len(xs) // 2]
+f 103 118 35 middle
+121 39 def of_list[T: (int, D, V)](xs: list[T]) -> T:
 128 40 return middle(xs)
-f 124 130 39 of_list
-133 43 def of_bound[T: V](xs: list[T]) -> T:
-138 44 return middle(xs)
-f 134 140 43 of_bound
+f 122 133 39 of_list
+136 43 def of_bound[T: V](xs: list[T]) -> T:
+143 44 return middle(xs)
+f 137 148 43 of_bound
 file ordered_listed.impl.cpp ordered_listed.py
-g 27
-g 33
-g 39
-g 45
-g 60
-g 75
-g 90
-105 15 def __init__(self, n: int) -> None:
-107 16 self.n = n
-111 18 def __lt__(self, other: "V") -> bool:
-113 19 return self.n < other.n
-117 21 def __le__(self, other: "V") -> bool:
-119 22 return self.n <= other.n
-123 24 def __gt__(self, other: "V") -> bool:
-125 25 return self.n > other.n
-129 27 def __ge__(self, other: "V") -> bool:
-131 28 return self.n >= other.n
-135 47 print(
-158 50 of_list([V(5), V(1), V(3)]).n,
-162 47 print(
-163 50 of_list([V(5), V(1), V(3)]).n,
-165 47 print(
-168 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-f 136 176 1 <module>
-180 47 print(
+g 24
+g 30
+g 36
+g 42
+g 57
+g 72
+g 87
+115 15 def __init__(self, n: int) -> None:
+117 16 self.n = n
+121 18 def __lt__(self, other: "V") -> bool:
+123 19 return self.n < other.n
+127 21 def __le__(self, other: "V") -> bool:
+129 22 return self.n <= other.n
+133 24 def __gt__(self, other: "V") -> bool:
+135 25 return self.n > other.n
+139 27 def __ge__(self, other: "V") -> bool:
+141 28 return self.n >= other.n
+169 47 print(
+197 50 of_list([V(5), V(1), V(3)]).n,
+201 47 print(
+202 50 of_list([V(5), V(1), V(3)]).n,
+203 47 print(
+211 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+f 170 225 1 <module>
+228 47 print(

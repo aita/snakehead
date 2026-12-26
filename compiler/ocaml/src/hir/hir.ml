@@ -1126,7 +1126,8 @@ let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (
 let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
 (* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, floats, strs and
-   bools, or Literals of them. A nan is the same as one of its bits (SPEC.md 4.3 row 8). *)
+   bools, or Literals of them. A float compares by value (SPEC.md 4.3 row 8: a nan equals
+   nothing, where CPython takes the same nan object as equal to itself). *)
 let nt_ordered c =
   is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TFloat | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
 
@@ -1509,41 +1510,32 @@ let rec own_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
 let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
-(* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
-let lambda_default = "_dyn_default_"
-
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
 let closure_qualnames (m : module_) : (func * string) list =
-  (* (a decorated function by its own name: Syntax.Decorate) *)
-  let written name (l : Syntax.Ast.loc) = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mod_name) name l.line) ~default:name in
-  let own (f : func) = if f.name = "lambda" then "<lambda>" else written f.name f.floc_ in
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
   let holds body (c : func) =
     List.exists (exists_stmt (fun s ->
         List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s))) body in
   let inner = List.map fst m.closures @ List.map fst m.method_closures in
   let outers =
     List.concat_map (function
-        | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
-        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
+        | IFunc f -> [ (f.body, fun () -> f.name) ]
+        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ me.mname)) k.methods
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
-    let around = lazy (List.find_opt (fun (g : func) -> g != c && holds g.body c) inner) in
     match List.assq_opt c !memo with
     | Some q -> q
-    (* (a lambda inside the one that holds its defaults: that one's name) *)
-    | None when (match Lazy.force around with Some { fsig = { params = p :: _; _ }; _ } -> String.starts_with ~prefix:lambda_default p.pname | _ -> false) ->
-        qual (Option.get (Lazy.force around))
     | None ->
         let parent =
-          match Lazy.force around with
+          match List.find_opt (fun (g : func) -> g != c && holds g.body c) inner with
           | Some g -> Some (qual g)
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
-              | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
+              | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone) *)
         let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;

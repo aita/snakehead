@@ -15,33 +15,26 @@ export module match_closures;
 
 import snakehead;
 
-namespace snk::match_closures {
-
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-}  // namespace snk::match_closures
-
 export namespace snk::match_closures {
 
 // L11: lambda:
 struct lambda_closure_0 {
-    py::Cell<Int>* n;
-    str operator()();
+    snakehead::Cell<snakehead::Int>* n;
+    snakehead::str operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: lambda:
 struct lambda_closure_1 {
-    py::Cell<str>* s;
-    str operator()();
+    snakehead::Cell<snakehead::str>* s;
+    snakehead::str operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L6: def describe_all(xs: list[int | str]) -> None:
-void describe_all(list<std::variant<Int, str>> xs);
+void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // L18: def main() -> None:
 SNK_SMALL void main();

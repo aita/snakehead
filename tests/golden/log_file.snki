@@ -10,4 +10,4 @@ def fails(d: str) -> None: may raise IndexError, KeyError, RecursionError, Keybo
 def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, KeyError, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, RecursionError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, KeyboardInterrupt, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface 4f29497b6692dcaf316d12e89b87a180
+cpp-interface 8809646c3c3195ef37a89ab3f89b8522

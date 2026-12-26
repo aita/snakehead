@@ -29,5 +29,5 @@ class U(T): heap
   def __lt__(o: U) -> bool: virtual; may raise TypeError, RecursionError; noalloc; overridden in dynoverride.V
   def __add__(n: int) -> int: virtual; may raise TypeError, RecursionError; may allocate; overridden in dynoverride.V
 def show(t: T) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
-def same(a: U, b: U) -> None: may raise RecursionError, KeyboardInterrupt, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes a, b
-cpp-interface 16bac7a3c7c7ae055d67ad750b904ffa
+def same(a: U, b: U) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes a, b
+cpp-interface 59a737ae421cc9113ba84ad391d2c8a0

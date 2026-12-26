@@ -4,15 +4,12 @@ inside brackets, numbers, strings with their escapes, and f-strings, whose repla
 same source, so that their locations are right. The source is bytes, as the OCaml reads it: a column is a byte's
 offset from the start of its line.
 
-A field's tokens stand in its f-string's token, with the expression they are where the parser asks for it: it is then
-parsed at once, so an error of the parser in a field comes before an error of the lexer after it."""
+A field's tokens stand in its f-string's token, where the OCaml's lexer has them parsed at once: an error of the
+parser in one comes there before an error of the lexer after it."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
-
-from syntax.pyast import Expr
 
 
 class LexError(Exception):
@@ -36,11 +33,10 @@ class Literal:
 
 @dataclass(slots=True)
 class FieldPart:
-    """A replacement field: its expression's tokens, the expression (None: nothing parses them), its conversion (the
-    character's code, -1: none) and its format spec's parts (None: no spec)."""
+    """A replacement field: its expression's tokens, its conversion (the character's code, -1: none) and its
+    format spec's parts (None: no spec)."""
 
     tokens: list[Token]
-    value: Expr | None
     conversion: int
     spec: list[Part] | None
 
@@ -247,18 +243,8 @@ class Lexer:
     """src[start:stop]; line and bol, the offset where the line begins, locate start. `expr_mode`: an expression of
     an f-string's field, where line breaks and indentation mean nothing."""
 
-    def __init__(
-        self,
-        src: bytes,
-        start: int,
-        stop: int,
-        line: int,
-        bol: int,
-        expr_mode: bool,
-        parse: Callable[[list[Token]], Expr] | None,
-    ) -> None:
+    def __init__(self, src: bytes, start: int, stop: int, line: int, bol: int, expr_mode: bool) -> None:
         self.src = src
-        self.parse = parse
         self.stop = stop
         self.expr_mode = expr_mode
         self.i = start
@@ -627,13 +613,9 @@ class Lexer:
         debug = end >= 0
         if end < 0:
             end = self.i
-        tokens: list[Token] = []
-        value: Expr | None = None
+        value: list[Token] = []
         if not self.scan_only:
-            tokens = tokenize_expr(self.src, start, end, first_line, first_bol, self.parse)
-            parse = self.parse
-            if parse is not None:
-                value = parse(tokens)
+            value = tokenize_expr(self.src, start, end, first_line, first_bol)
         conversion = -1
         if self.peek(0) == BANG:
             conversion = self.peek(1)
@@ -649,7 +631,7 @@ class Lexer:
         self.i += 1
         if debug and conversion == -1 and spec is None:
             conversion = 114  # r
-        return (shown, FieldPart(tokens, value, conversion, spec))
+        return (shown, FieldPart(value, conversion, spec))
 
     # -- operators, words, comments --
 
@@ -919,20 +901,22 @@ def check_utf8(src: bytes) -> None:
         raise LexError(n, 0, n, 0, f"Non-UTF-8 code starting with '\\x{src[bad]:02x}' on line {n}, {why}")
 
 
-def tokenize_with_trivia(src: bytes, parse: Callable[[list[Token]], Expr] | None = None) -> tuple[list[Token], list[Comment]]:
-    """A module's tokens, and its comments; `parse` makes an f-string's field's tokens an expression."""
+def tokenize_with_trivia(src: bytes) -> tuple[list[Token], list[Comment]]:
+    """A module's tokens, and its comments."""
     check_coding(src)
     check_utf8(src)
     start = 3 if src.startswith(b"\xef\xbb\xbf") else 0  # a byte order mark
-    lexer = Lexer(src, start, len(src), 1, start, False, parse)
+    lexer = Lexer(src, start, len(src), 1, start, False)
     lexer.scan()
     return (lexer.finish(), lexer.comments)
 
 
-def tokenize_expr(
-    src: bytes, start: int, stop: int, line: int, bol: int, parse: Callable[[list[Token]], Expr] | None
-) -> list[Token]:
+def tokenize(src: bytes) -> list[Token]:
+    return tokenize_with_trivia(src)[0]
+
+
+def tokenize_expr(src: bytes, start: int, stop: int, line: int, bol: int) -> list[Token]:
     """src[start:stop] read as an expression (an f-string's field); line and bol locate start."""
-    lexer = Lexer(src, start, stop, line, bol, True, parse)
+    lexer = Lexer(src, start, stop, line, bol, True)
     lexer.scan()
     return lexer.finish()

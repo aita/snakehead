@@ -185,12 +185,9 @@ void body()
         status = 2;
         return;
     }
-    // (--verify NAME IMAGE: whether a program would load the image as the module NAME; for the tests)
-    const bool verify = argc == 4 && std::strcmp(argv[1], "--verify") == 0;
-    const int at = verify ? 3 : 1;
-    const int f = open_argument(argv, at);
+    const int f = open_argument(argv, 1);
     if (f < 0) {
-        snakehead::write_line(Stream::err, std::string(argv[at]) + ": " + std::strerror(errno));
+        snakehead::write_line(Stream::err, std::string(argv[1]) + ": " + std::strerror(errno));
         status = 2;
         return;
     }
@@ -199,12 +196,6 @@ void body()
     snakehead::detail::close_file(f);
     buf.resize((bytes.size() + 3) / 4);
     std::memcpy(buf.data(), bytes.data(), bytes.size());
-    if (verify) {
-        const std::string why = snakehead::vm::verify(reinterpret_cast<const std::uint8_t*>(buf.data()), bytes.size(), argv[2]);
-        snakehead::write_line(Stream::out, why.empty() ? "ok" : why);
-        status = why.empty() ? 0 : 1;
-        return;
-    }
     snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc));
     snakehead::set_program_place(directory_of(snakehead::sys::argv[snakehead::Int(0)].view()).c_str());
     run_image("shvm", buf, bytes.size());

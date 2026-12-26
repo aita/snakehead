@@ -14,40 +14,32 @@ export module std_posixpath;
 
 import snakehead;
 
-namespace snk::std_posixpath {
-
-namespace py = snakehead;
-using py::list, py::str;
-
-}  // namespace snk::std_posixpath
-
 export namespace snk::std_posixpath {
 
-inline list<str> PATHS = list<str>::of_object(nullptr);
-inline str p{};
+inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::str p{};
 inline bool snk_h_set_p{};
-inline str q{};
+inline snakehead::str q{};
 inline bool snk_h_set_q{};
-inline list<str> paths = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> paths = snakehead::list<snakehead::str>::of_object(nullptr);
 inline bool snk_h_set_paths{};
-inline list<str> bad = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> bad = snakehead::list<snakehead::str>::of_object(nullptr);
 inline bool snk_h_set_bad{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, PATHS);
-    py::trace(tracer, p);
-    py::trace(tracer, q);
-    py::trace(tracer, paths);
-    py::trace(tracer, bad);
+    snakehead::trace(snk_h_tracer, PATHS);
+    snakehead::trace(snk_h_tracer, p);
+    snakehead::trace(snk_h_tracer, q);
+    snakehead::trace(snk_h_tracer, paths);
+    snakehead::trace(snk_h_tracer, bad);
 }
 
 // std_posixpath.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_posixpath.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_posixpath.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L2: import posixpath from posixpath import basename

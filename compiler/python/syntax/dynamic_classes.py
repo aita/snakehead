@@ -64,7 +64,6 @@ from syntax.pyast import (
     UnaryOp,
     While,
     With,
-    YieldFrom,
     name_expr,
 )
 
@@ -85,8 +84,6 @@ BUILT_INS = (
 ).split(" ")
 BIND_NAME = "_dyn_bind"
 BIND_KEYWORD = "<bind>"
-DELEGATE_NAME = "_dyn_delegate"
-FROM_NAME = "<yield from>"
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -98,20 +95,6 @@ def class_attr(cname: str, name: str) -> str:
     """The module variable of a class's attribute (class C: x = 1), which the VM finds by the object's class and its
     bases, so that a subclass's own value is read."""
     return made(CLASS_ATTR, [cname, name])
-
-
-def class_scope(x: Expr) -> list[Loc]:
-    """The places of the names that a value in a class body reads in the class's own scope: not those in a function, nor
-    in a comprehension but in what its first `for` goes over, which see the module's."""
-    match x.e:
-        case Name():
-            return [x.loc]
-        case Lambda(a, _):
-            return [l for d in a.defaults + [d for d in a.kw_defaults if d is not None] for l in class_scope(d)]
-        case ListComp(_, gs) | SetComp(_, gs) | GeneratorExp(_, gs) | DictComp(_, _, gs):
-            return class_scope(gs[0].iter) if len(gs) > 0 else []
-        case _:
-            return [l for y in children(x) for l in class_scope(y)]
 
 
 class At:
@@ -424,7 +407,6 @@ class EnumClass:
     def __init__(self, name: str, has_init: bool) -> None:
         self.name = name
         self.has_init = has_init
-        self.scope: list[Loc] = []
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -483,7 +465,7 @@ class EnumClass:
     def value(self, x: Expr) -> Expr:
         m = At(x.loc)
         match x.e:
-            case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
+            case Name(n) if n in self.seen:  # a member named in the body: its value
                 return m.attribute(m.name(class_attr(self.name, n)), "_value_")
             case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
                 return m.call(m.attribute(m.name(self.name), "_auto_"), [m.name(class_attr(self.name, MEMBERS))])
@@ -491,7 +473,6 @@ class EnumClass:
                 return x
 
     def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
-        self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
         if n in self.seen:
             what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"
@@ -532,7 +513,6 @@ class BuiltIns:
         add_all(self.bound, known)
         self.used = 0
         self.binds = False
-        self.delegates = False
 
     def params(self, a: Arguments) -> None:
         add_all(self.bound, [x.name for x in a.all_args()])
@@ -604,11 +584,6 @@ class BuiltIns:
             ):
                 self.binds = True
                 return Expr(Call(f, args, kws + [Keyword(BIND_KEYWORD, name_expr(BIND_NAME, x.loc), x.loc)]), x.loc)
-            # `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other
-            case YieldFrom(g):
-                self.delegates = True
-                given = Call(name_expr(FROM_NAME, g.loc), [g, name_expr(DELEGATE_NAME, g.loc)], [])
-                return Expr(YieldFrom(Expr(given, g.loc)), x.loc)
             case _:
                 return x
 
@@ -622,8 +597,6 @@ class BuiltIns:
             out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
-        if self.delegates:
-            out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
         return out
 
 

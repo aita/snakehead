@@ -18,181 +18,193 @@ import snakehead;
 
 namespace snk::creatures {
 
-namespace py = snakehead;
-using py::Int, py::str;
-
-constexpr const char* snk_file_ = "creatures.py";
-
 // L8: def __init__(self, name: str) -> None:
-SNK_SMALL void Animal::init_(str name)
+SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    this->name = py::stored<str>(this, name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def sound(self) -> str:
-str Animal::sound()
+snakehead::str Animal::sound()
 {
     return "...";
 }
 
-// L16: def __init__(self, name: str, tricks: int) -> None:
-SNK_SMALL void Dog::init_(str name, Int tricks)
+void Animal::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("__init__", 16, void);
+    snakehead::trace(t, this->name);
+}
 
+const snakehead::GcType Animal::gc_type{sizeof(Animal), &snakehead::trace_object<Animal>, nullptr,
+                                        false, 0, &Animal::descriptor};
+const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type,
+                                               "creatures",
+                                               snakehead::type_id("creatures", "Animal"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Animal>};
+
+// L16: def __init__(self, name: str, tricks: int) -> None:
+SNK_SMALL void Dog::init_(snakehead::str name, snakehead::Int tricks)
+{
+    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Animal::init_(name);
-    this->tricks = py::stored<Int>(this, tricks);
+    this->tricks = snakehead::stored<snakehead::Int>(this, tricks);
 }
 
 // L20: def sound(self) -> str:
-SNK_SMALL str Dog::sound()
+SNK_SMALL snakehead::str Dog::sound()
 {
     return "woof";
 }
 
-// L25: def __init__(self, name: str) -> None:
-SNK_SMALL void Puppy::init_(str name)
+void Dog::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("__init__", 25, void);
-
-    Dog::init_(name, 0);  SNK_CHECK(26);
-    this->age_weeks = 8;
+    Animal::trace_fields(t);
+    snakehead::trace(t, this->tricks);
 }
 
-// (the __init__ @dataclass generates)
-void Tag::init_(str label)
+const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>,
+                                     Animal::gc_type.finalize, false, 0, &Dog::descriptor};
+const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
+                                            "creatures", snakehead::type_id("creatures", "Dog"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Dog>, 1,
+                                            snakehead::ancestors<Animal>};
+
+// L25: def __init__(self, name: str) -> None:
+SNK_SMALL void Puppy::init_(snakehead::str name)
 {
-    this->label = py::stored<str>(this, label);
+    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    Dog::init_(name, 0);
+    SNK_CHECK(26);
+    age_weeks = 8;
+}
+
+void Puppy::trace_fields(snakehead::Tracer& t) const
+{
+    Dog::trace_fields(t);
+    snakehead::trace(t, this->age_weeks);
+}
+
+const snakehead::GcType Puppy::gc_type{sizeof(Puppy), &snakehead::trace_object<Puppy>,
+                                       Dog::gc_type.finalize, false, 0, &Puppy::descriptor};
+const snakehead::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
+                                              "creatures", snakehead::type_id("creatures", "Puppy"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Puppy>, 2,
+                                              snakehead::ancestors<Animal, Dog>};
+
+// (the __init__ @dataclass generates)
+void Tag::init_(snakehead::str label)
+{
+    this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
 // (the __repr__ @dataclass generates)
-str Tag::repr_() const
+snakehead::str Tag::repr_() const
 {
-    return py::format(py::type_qual_name(type), "(label=", py::repr(label), ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(label=", snakehead::repr(label),
+                             ")");
 }
 
 // (object.__str__: its __repr__)
-str Tag::str_()
+snakehead::str Tag::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Tag::eq_(const Tag* other) const
+bool Tag::eq_(const Tag* snk_h_other) const
 {
-    return this == other || type == other->type && label == other->label;
+    return this == snk_h_other || type == snk_h_other->type && label == snk_h_other->label;
 }
 
-// (the __init__ @dataclass generates)
-void Badge::init_(str label, Int level)
+void Tag::trace_fields(snakehead::Tracer& t) const
 {
-    this->label = py::stored<str>(this, label);
-    this->level = py::stored<Int>(this, level);
+    snakehead::trace(t, this->label);
+}
+
+const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>, nullptr, false, 0,
+                                     &Tag::descriptor};
+const snakehead::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_type, "creatures",
+                                            snakehead::type_id("creatures", "Tag"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Tag>};
+
+// (the __init__ @dataclass generates)
+void Badge::init_(snakehead::str label, snakehead::Int level)
+{
+    this->label = snakehead::stored<snakehead::str>(this, label);
+    this->level = snakehead::stored<snakehead::Int>(this, level);
 }
 
 // (the __repr__ @dataclass generates)
-str Badge::repr_() const
+snakehead::str Badge::repr_() const
 {
-    return py::format(py::type_qual_name(type), "(label=", py::repr(label), ", level=", level, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(label=", snakehead::repr(label),
+                             ", level=", level, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Badge::eq_(const Tag* other_) const
+bool Badge::eq_(const Tag* snk_h_other_) const
 {
-    const Badge* snk_h_other = static_cast<const Badge*>(other_);
+    const Badge* snk_h_other = static_cast<const Badge*>(snk_h_other_);
     return this == snk_h_other || type == snk_h_other->type &&
-            (label == snk_h_other->label && level == snk_h_other->level);
+           (label == snk_h_other->label && level == snk_h_other->level);
 }
+
+void Badge::trace_fields(snakehead::Tracer& t) const
+{
+    Tag::trace_fields(t);
+    snakehead::trace(t, this->level);
+}
+
+const snakehead::GcType Badge::gc_type{sizeof(Badge), &snakehead::trace_object<Badge>,
+                                       Tag::gc_type.finalize, false, 0, &Badge::descriptor};
+const snakehead::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, &Badge::gc_type,
+                                              "creatures", snakehead::type_id("creatures", "Badge"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Badge>, 1,
+                                              snakehead::ancestors<Tag>};
 
 // (the __repr__ @dataclass generates)
-str Spot::repr_() const
+snakehead::str Spot::repr_() const
 {
-    return py::format("Spot(x=", x, ", y=", y, ")");
+    return snakehead::format("Spot(x=", x, ", y=", y, ")");
 }
 
-// L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL Int tricks_of(Animal* a)
+void Spot::trace_fields(snakehead::Tracer& t) const
 {
-    if (py::is<Dog>(a)) {
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
+}
+const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr, "creatures",
+                                             snakehead::type_id("creatures", "Spot"),
+                                             snakehead::Kind::Value};
+
+// L46: def tricks_of(a: Animal) -> int:
+SNK_SMALL snakehead::Int tricks_of(Animal* a)
+{
+    if (snakehead::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;
     }
     return -1;
 }
 
 // L53: def kind(a: Animal) -> str:
-SNK_SMALL str kind(Animal* a)
+SNK_SMALL snakehead::str kind(Animal* a)
 {
-    SNK_DEF("kind", 53, str);  SNK_ROOTS(a);
-
-    return py::format(py::type_attr_module(py::type_of(a)), ".",
-            py::type_attr_name(py::type_of(a)));
+    static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    return snakehead::format(snakehead::type_attr_module(snakehead::type_of(a)), ".",
+                             snakehead::type_attr_name(snakehead::type_of(a)));
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Animal::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->name);
-}
-
-const py::GcType Animal::gc_type{sizeof(Animal), &py::trace_object<Animal>, nullptr, false, 0,
-        &Animal::descriptor};
-const py::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type, "creatures",
-        py::type_id("creatures", "Animal"), py::Kind::Class, 0, py::object_offset_of<Animal>};
-
-void Dog::trace_fields(py::Tracer& t) const
-{
-    Animal::trace_fields(t);
-    py::trace(t, this->tricks);
-}
-
-const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
-        0, &Dog::descriptor};
-const py::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
-        "creatures", py::type_id("creatures", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>,
-        1, py::ancestors<Animal>};
-
-void Puppy::trace_fields(py::Tracer& t) const
-{
-    Dog::trace_fields(t);
-    py::trace(t, this->age_weeks);
-}
-
-const py::GcType Puppy::gc_type{sizeof(Puppy), &py::trace_object<Puppy>, Dog::gc_type.finalize,
-        false, 0, &Puppy::descriptor};
-const py::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
-        "creatures", py::type_id("creatures", "Puppy"), py::Kind::Class, 0,
-        py::object_offset_of<Puppy>, 2, py::ancestors<Animal, Dog>};
-
-void Tag::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->label);
-}
-
-const py::GcType Tag::gc_type{sizeof(Tag), &py::trace_object<Tag>, nullptr, false, 0,
-        &Tag::descriptor};
-const py::Descriptor Tag::descriptor{"creatures.Tag", nullptr, &Tag::gc_type, "creatures",
-        py::type_id("creatures", "Tag"), py::Kind::Class, 0, py::object_offset_of<Tag>};
-
-void Badge::trace_fields(py::Tracer& t) const
-{
-    Tag::trace_fields(t);
-    py::trace(t, this->level);
-}
-
-const py::GcType Badge::gc_type{sizeof(Badge), &py::trace_object<Badge>, Tag::gc_type.finalize,
-        false, 0, &Badge::descriptor};
-const py::Descriptor Badge::descriptor{"creatures.Badge", &Tag::descriptor, &Badge::gc_type,
-        "creatures", py::type_id("creatures", "Badge"), py::Kind::Class, 0,
-        py::object_offset_of<Badge>, 1, py::ancestors<Tag>};
-
-void Spot::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->x);
-    py::trace(t, this->y);
-}
-
-const py::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr, "creatures",
-        py::type_id("creatures", "Spot"), py::Kind::Value};
 
 }  // namespace snk::creatures

@@ -16,119 +16,112 @@ export module creatures;
 
 import snakehead;
 
-namespace snk::creatures {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::creatures
-
 export namespace snk::creatures {
 
 // L7: class Animal:
-struct Animal : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Animal : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def sound(self) -> str:
-    virtual str sound();
+    virtual snakehead::str sound();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: class Dog(Animal):
 struct Dog : Animal {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int tricks{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int tricks{};
 
     // L16: def __init__(self, name: str, tricks: int) -> None:
-    SNK_SMALL void init_(str name, Int tricks);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int tricks);
 
     // L20: def sound(self) -> str:
-    SNK_SMALL str sound() override;
+    SNK_SMALL snakehead::str sound() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: class Puppy(Dog):
 struct Puppy : Dog {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int age_weeks{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int age_weeks{};
 
     // L25: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L30: @dataclass
 // L31: class Tag:
-struct Tag : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Tag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t KIND = 4;
-    str label{};
+    snakehead::str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(str label);
+    void init_(snakehead::str label);
 
     // (the __repr__ @dataclass generates)
-    virtual str repr_() const;
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Tag* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L36: @dataclass
 // L37: class Badge(Tag):
 struct Badge : Tag {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int level{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int level{};
 
     // (the __init__ @dataclass generates)
-    void init_(str label, Int level = 1);
+    void init_(snakehead::str label, snakehead::Int level = 1);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const override;
+    snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Tag* snk_h_other_) const override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L41: class Spot(NamedTuple):
 struct Spot {
-    static const py::Descriptor descriptor;
-    Int x;
-    Int y;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x;
+    snakehead::Int y;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::pair<Int, Int> as_tuple_(const Spot& o) { return {o.x, o.y}; }
-inline std::uint64_t hash_key(const Spot& o) { return py::hash_key(as_tuple_(o)); }
+inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Spot& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Spot& o) { return snakehead::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Spot& a,
-        const Spot& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
+                      const Spot& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL Int tricks_of(Animal* a);
+SNK_SMALL snakehead::Int tricks_of(Animal* a);
 
 // L53: def kind(a: Animal) -> str:
-SNK_SMALL str kind(Animal* a);
+SNK_SMALL snakehead::str kind(Animal* a);
 
 }  // namespace snk::creatures

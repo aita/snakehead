@@ -24,9 +24,9 @@ class Work: heap
   field queue: Queue[Callable[[], None]]
   field calls: list[Callable[[], None]]
   field key: Callable[[int], int]
-  def __init__() -> None: may raise ValueError, RecursionError, OverflowError, RuntimeError, IndexError, KeyError; may allocate
+  def __init__() -> None: may raise ValueError, RecursionError, RuntimeError, IndexError, KeyError; may allocate
 def work(w: Work) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError, queue.ShutDown, queue.Empty; may allocate
-def main() -> None: may raise RuntimeError, ValueError, RecursionError, OverflowError, IndexError, KeyError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
-def $init() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
-def $start() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
-cpp-interface 5b7806be6e8412fb77bfa5cfe32cd11b
+def main() -> None: may raise RuntimeError, ValueError, RecursionError, IndexError, KeyError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, OverflowError, KeyboardInterrupt, AssertionError, queue.ShutDown, queue.Full, TypeError, queue.Empty, threading.BrokenBarrierError, BaseException; may allocate
+cpp-interface 82a49ee8056c9851b2840d7b935279d3

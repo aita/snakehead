@@ -14,12 +14,6 @@ export module arcade;
 
 import snakehead;
 
-namespace snk::arcade {
-
-namespace py = snakehead;
-
-}  // namespace snk::arcade
-
 export namespace snk::arcade {
 
 constexpr std::int64_t SIZE = 4;

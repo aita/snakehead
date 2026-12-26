@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file exception_in_args.cppm exception_in_args.py
-25 1 class A(Exception):
-39 9 class B(Exception):
+17 1 class A(Exception):
+31 9 class B(Exception):
 file exception_in_args.impl.cpp exception_in_args.py
-23 2 def __str__(self) -> str:
-25 3 return "sA"
-29 5 def __repr__(self) -> str:
-31 6 return "<A>"
-35 13 e = A("x")
-43 14 b = B(e)
-46 15 print(str(b), repr(b), b)
-52 16 c = B(e, 1)
-55 17 print(str(c), repr(c))
-59 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
-f 36 70 1 <module>
-74 13 e = A("x")
+17 2 def __str__(self) -> str:
+19 3 return "sA"
+23 5 def __repr__(self) -> str:
+25 6 return "<A>"
+53 13 e = A("x")
+62 14 b = B(e)
+65 15 print(str(b), repr(b), b)
+86 16 c = B(e, 1)
+90 17 print(str(c), repr(c))
+106 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
+f 54 132 1 <module>
+135 13 e = A("x")

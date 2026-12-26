@@ -15,34 +15,26 @@ export module std_re_threads;
 import snakehead;
 import re;
 
-namespace snk::std_re_threads {
-
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-}  // namespace snk::std_re_threads
-
 export namespace snk::std_re_threads {
 
-inline ::snk::re::Pattern<str>* NUM{};
+inline ::snk::re::Pattern<snakehead::str>* NUM{};
 
 // L9: def work(n: int, out: list[str]) -> None:
-void work(Int n, list<str> out_);
+void work(snakehead::Int n, snakehead::list<snakehead::str> out_);
 
 // L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, NUM);
+    snakehead::trace(snk_h_tracer, NUM);
 }
 
 // std_re_threads.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_threads.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_re_threads.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L21: def main() -> None:

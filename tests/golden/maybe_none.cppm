@@ -20,24 +20,11 @@ import snakehead;
 
 namespace snk::maybe_none {
 
-namespace py = snakehead;
-using py::Generator, py::Int, py::Object, py::Optional, py::list, py::str;
-
-}  // namespace snk::maybe_none
-
-export namespace snk::maybe_none {
-
-inline constexpr const char* snk_file_ = "maybe_none.py";
-
-}  // namespace snk::maybe_none
-
-namespace snk::maybe_none {
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -61,84 +48,87 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::maybe_none {
 
-Optional<str> text(Int x);
+std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+
+}  // namespace snk::maybe_none
+
+export namespace snk::maybe_none {
 
 // L8: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L9: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L12: def shout(self) -> str:
-    SNK_SMALL str shout();
+    SNK_SMALL snakehead::str shout();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: class Holder:
-struct Holder : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Optional<str> value{};
+struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    std::variant<snakehead::str, std::monostate> value{};
 
     // L17: def __init__(self, value: str | Any) -> None:
-    SNK_SMALL void init_(Optional<str> value);
+    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> value);
 
     // L20: def show(self) -> str:
-    SNK_SMALL str show();
+    SNK_SMALL snakehead::str show();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: def names(k: int) -> Iterator[str | Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct names final : Generator<Optional<str>, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct names final : snakehead::Generator<std::variant<snakehead::str, std::monostate>, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int k;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
-    Optional<str> text_1;
+    snakehead::Int k;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
+    std::variant<snakehead::str, std::monostate> text_1;
 
-    explicit names(Int k);
+    explicit names(snakehead::Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Optional<str>& out);
+    bool snk_h_step(std::variant<snakehead::str, std::monostate>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Optional<str>& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::str, std::monostate>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Optional<str>& out) override;
+    bool next(std::variant<snakehead::str, std::monostate>& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: def text(x: int) -> str | Any:
-SNK_SMALL Optional<str> text(Int x);
+SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
 
 // L28: def number(x: int) -> int | Any:
-SNK_SMALL Optional<Int> number(Int x);
+SNK_SMALL std::variant<snakehead::Int, std::monostate> number(snakehead::Int x);
 
 // L32: def node(x: int) -> Node | Any:
-SNK_SMALL Node* node(Int x);
+SNK_SMALL Node* node(snakehead::Int x);
 
 // L36: def words(x: int) -> list[str] | Any:
-SNK_SMALL Optional<list<str>> words(Int x);
+SNK_SMALL std::variant<snakehead::list<snakehead::str>, std::monostate> words(snakehead::Int x);
 
 // L40: def length(s: str) -> int:
-SNK_SMALL Int length(str s);
+SNK_SMALL snakehead::Int length(snakehead::str s);
 
 // L44: def pick(x: int) -> str:
-SNK_SMALL str pick(Int x);
+SNK_SMALL snakehead::str pick(snakehead::Int x);
 
 // L53: def same[T](x: T) -> T:
 template <class T> T same(T x)
@@ -149,33 +139,44 @@ template <class T> T same(T x)
 // L57: def twice[S: (str, bytes)](a: S, b: S) -> S:
 template <class S> S twice(S a, S b)
 {
-    SNK_DEF("twice", 57, S);  SNK_ROOTS(a, b);
-
+    static constexpr snakehead::Function fn_{"twice", "maybe_none.py", 57};
+    SNK_FRAME(S);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 
 // L61: def shown[N: Node](n: N) -> str:
-template <class N> str shown(N n)
+template <class N> snakehead::str shown(N n)
 {
-    SNK_DEF("shown", 61, str);  SNK_ROOTS(n, (str) shout_1);
-
+    static constexpr snakehead::Function fn_{"shown", "maybe_none.py", 61};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L62: return n.shout()
-    str shout_1 = n->shout();  SNK_KEEP(shout_1); SNK_DROP(n); SNK_CHECK_GC(62);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::str shout_1 = n->shout();
+    snakehead::shadow::root<1>(snk_roots_, shout_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     return shout_1;
 }
 
 // L65: def generic(x: int) -> None:
-void generic(Int x);
+void generic(snakehead::Int x);
 
 // L75: def uses(x: int) -> None:
-void uses(Int x);
+void uses(snakehead::Int x);
 
 // L99: def errors(x: int) -> None:
-void errors(Int x);
+void errors(snakehead::Int x);
 
 // L181: def passed(x: int) -> None:
 // Snakehead's own text: CPython finds the None later, or never.
-void passed(Int x);
+void passed(snakehead::Int x);
 
 // L198: def main() -> None:
 void main();

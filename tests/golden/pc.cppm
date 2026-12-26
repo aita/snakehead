@@ -6,9 +6,3 @@
 export module pc;
 
 import snakehead;
-
-namespace snk::pc {
-
-namespace py = snakehead;
-
-}  // namespace snk::pc

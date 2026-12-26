@@ -14,49 +14,41 @@ export module del_module_top;
 
 import snakehead;
 
-namespace snk::del_module_top {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::bytearray, py::dict, py::list, py::str;
-
-}  // namespace snk::del_module_top
-
 export namespace snk::del_module_top {
 
 // L2: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    dict<str, Int> d{};
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::dict<snakehead::str, snakehead::Int> d{};
 
     // L3: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<Int> a = list<Int>::of_object(nullptr);
-inline list<Int> b = list<Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> a = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> b = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline C* c{};
-inline bytearray ba = bytearray::of_object(nullptr);
+inline snakehead::bytearray ba = snakehead::bytearray::of_object(nullptr);
 
 // L29: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, a);
-    py::trace(tracer, b);
-    py::trace(tracer, c);
-    py::trace(tracer, ba);
+    snakehead::trace(snk_h_tracer, a);
+    snakehead::trace(snk_h_tracer, b);
+    snakehead::trace(snk_h_tracer, c);
+    snakehead::trace(snk_h_tracer, ba);
 }
 
 // del_module_top.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (del_module_top.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (del_module_top.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L6: a:

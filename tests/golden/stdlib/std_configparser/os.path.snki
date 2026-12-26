@@ -2,4 +2,4 @@ snakehead-interface 1
 module os.path (../../stdlib/os/path.py)
 imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 5e01418a998400c693873cfbc0ab1896
+cpp-interface 500b3c879de28e30c45f4c752e1f4d0a

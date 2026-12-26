@@ -18,14 +18,11 @@ import snakehead;
 
 namespace snk::dict_get_union {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,19 +47,20 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dict_get_union {
 
 // L5: class P:
-struct P : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct P : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: def show(v: Value | None) -> str:
-SNK_SMALL str show(std::variant<P*, Int, list<Int>, str, std::monostate> v);
+SNK_SMALL snakehead::str show(std::variant<P*, snakehead::Int, snakehead::list<snakehead::Int>,
+                              snakehead::str, std::monostate> v);
 
 // L25: def main() -> None:
 void main();
@@ -70,8 +68,7 @@ void main();
 // dict_get_union.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_get_union.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (dict_get_union.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L47: main()

@@ -19,13 +19,6 @@ export module shift_constants;
 
 import snakehead;
 
-namespace snk::shift_constants {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::shift_constants
-
 export namespace snk::shift_constants {
 
 constexpr std::int64_t M = std::int64_t{4611686018427387903};
@@ -37,10 +30,10 @@ constexpr std::int64_t P = 1024;
 constexpr std::int64_t Q = 256;
 
 // L20: def hash32(x: int, n: int) -> int:
-SNK_SMALL Int hash32(Int x, Int n);
+SNK_SMALL snakehead::Int hash32(snakehead::Int x, snakehead::Int n);
 
 // L24: def masked(x: int) -> int:
-SNK_SMALL Int masked(Int x);
+SNK_SMALL snakehead::Int masked(snakehead::Int x);
 
 // L28: def main() -> None:
 void main();

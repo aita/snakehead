@@ -1,92 +1,95 @@
 snakehead-sourcemap 1
 file dynamic_dict_changed_in_loop.cppm dynamic_dict_changed_in_loop.py
-27 3 class K:
-50 23 def change() -> None:
+19 3 class K:
+42 23 def change() -> None:
 file dynamic_dict_changed_in_loop.impl.cpp dynamic_dict_changed_in_loop.py
-25 4 def __init__(self, x: int) -> None:
-27 5 self.x = x
-31 7 def __hash__(self) -> int:
-33 8 return self.x
-37 10 def __eq__(self, other: object) -> bool:
-39 11 return isinstance(other, K) and self.x == other.x
-43 13 def __repr__(self) -> str:
-49 14 return f"K{self.x}"
-f 44 51 13 __repr__
-53 23 def change() -> None:
-57 24 if act == 0:
-58 25 d[(9, "z")] = 0
-59 26 elif act == 1:
-60 27 d.pop((2, "b"), 0)
-61 28 elif act == 2:
-62 29 d.pop((1, "a"), 0)
-63 30 d[(seen + 10, "y")] = 5
-66 32 d[(1, "a")] += 1
-f 54 70 23 change
-73 17 def main() -> None:
-95 18 for act in range(4):
-99 19 for how in range(8):
-102 20 d = {(1, "a"): 1, (2, "b"): 2, (3, "c"): 3}
-105 21 seen = 0
-107 23 def change() -> None:
-109 34 try:
-111 35 if how == 0:
-112 36 for k in d:
-117 37 seen += 1
-118 38 change()
-121 36 for k in d:
-122 39 elif how == 1:
-123 40 for k in d.keys():
-128 41 seen += 1
-129 42 change()
-132 40 for k in d.keys():
-135 43 elif how == 2:
-136 44 for v in d.values():
-140 45 seen += v
-141 46 change()
-144 44 for v in d.values():
-145 47 elif how == 3:
-146 48 for k, v in d.items():
-154 49 seen += v
-155 50 change()
-158 48 for k, v in d.items():
-159 51 elif how == 4:
-160 52 for i, k in enumerate(d):
-172 53 seen += i
-173 54 change()
-176 52 for i, k in enumerate(d):
-177 55 elif how == 5:
-179 56 print([bool(d.pop(k, 0)) for k in d])
-189 57 elif how == 6:
-190 58 for k in d:
-195 59 seen += 1
-196 60 change()
-197 61 break
-200 58 for k in d:
-202 63 for k in d:
-207 64 for v in d.values():
-211 65 seen += v
-214 66 change()
-217 63 for k in d:
-221 67 print(act, how, seen, d)
-l 110 222
-224 69 print(act, how, seen, e, d)
-l 223 229
-235 70 o = {K(1): 1, K(2): 2}
-237 71 try:
-238 72 for q in o:
-239 73 o[K(q.x + 10)] = 1
-241 72 for q in o:
-l 238 242
-244 75 print(e, o)
-l 243 246
-247 76 f = {1.5: 1}
-248 77 try:
-249 78 for g in f.keys():
-252 79 f.clear()
-255 78 for g in f.keys():
-l 249 256
-258 81 print(e, f)
-l 257 260
-f 74 261 17 main
-264 84 main()
-f 265 269 1 <module>
+19 4 def __init__(self, x: int) -> None:
+21 5 self.x = x
+25 7 def __hash__(self) -> int:
+27 8 return self.x
+31 10 def __eq__(self, other: object) -> bool:
+33 11 return isinstance(other, K) and self.x == other.x
+37 13 def __repr__(self) -> str:
+46 14 return f"K{self.x}"
+f 38 51 13 __repr__
+65 23 def change() -> None:
+72 24 if act == 0:
+73 25 d[(9, "z")] = 0
+74 26 elif act == 1:
+75 27 d.pop((2, "b"), 0)
+77 28 elif act == 2:
+78 29 d.pop((1, "a"), 0)
+80 30 d[(seen + 10, "y")] = 5
+83 32 d[(1, "a")] += 1
+f 66 91 23 change
+101 17 def main() -> None:
+129 18 for act in range(4):
+136 19 for how in range(8):
+142 20 d = {(1, "a"): 1, (2, "b"): 2, (3, "c"): 3}
+146 21 seen = 0
+147 23 def change() -> None:
+149 34 try:
+154 35 if how == 0:
+155 36 for k in d:
+164 37 seen += 1
+165 38 change()
+169 36 for k in d:
+170 39 elif how == 1:
+171 40 for k in d.keys():
+180 41 seen += 1
+181 42 change()
+185 40 for k in d.keys():
+189 43 elif how == 2:
+190 44 for v in d.values():
+198 45 seen += v
+199 46 change()
+203 44 for v in d.values():
+204 47 elif how == 3:
+205 48 for k, v in d.items():
+220 49 seen += v
+221 50 change()
+225 48 for k, v in d.items():
+226 51 elif how == 4:
+227 52 for i, k in enumerate(d):
+244 53 seen += i
+245 54 change()
+249 52 for i, k in enumerate(d):
+250 55 elif how == 5:
+252 56 print([bool(d.pop(k, 0)) for k in d])
+273 57 elif how == 6:
+274 58 for k in d:
+283 59 seen += 1
+284 60 change()
+286 61 break
+289 58 for k in d:
+291 63 for k in d:
+300 64 for v in d.values():
+309 65 seen += v
+313 66 change()
+317 63 for k in d:
+321 67 print(act, how, seen, d)
+l 150 323
+327 69 print(act, how, seen, e, d)
+l 324 342
+344 34 try:
+351 70 o = {K(1): 1, K(2): 2}
+354 71 try:
+357 72 for q in o:
+361 73 o[K(q.x + 10)] = 1
+363 72 for q in o:
+l 355 364
+368 75 print(e, o)
+l 365 378
+380 71 try:
+381 76 f = {1.5: 1}
+384 77 try:
+387 78 for g in f.keys():
+394 79 f.clear()
+397 78 for g in f.keys():
+l 385 398
+402 81 print(e, f)
+l 399 412
+413 77 try:
+f 102 414 17 main
+417 84 main()
+f 418 425 1 <module>

@@ -189,7 +189,7 @@ const Descriptor* fault_class(FaultKind kind);
 
 // e.args = (text,), or () for an empty text: what a built-in exception made from a message has.
 void set_text_args(BaseException* e, const char* text, std::size_t size);
-// e.args = (text,), the very str
+// e.args = (text,), the very str, an empty one too
 void set_str_args(BaseException* e, const class str& text);
 
 namespace detail {

@@ -16,73 +16,77 @@ import snakehead;
 
 namespace snk::shapes_b {
 
-namespace py = snakehead;
-using py::Int, py::str;
-
-constexpr const char* snk_file_ = "shapes_b.py";
-
 // L10: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(snakehead::Int side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = snakehead::stored<snakehead::Int>(this, side);
 }
 
 // L13: def area(self) -> int:
-SNK_SMALL Int Square::area()
+SNK_SMALL snakehead::Int Square::area()
 {
-    return this->side * this->side;
+    return side * side;
 }
 
-// L17: def label(s: Shape) -> str:
-SNK_SMALL str label(::snk::shapes_a::Shape* s)
+void Square::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("label", 17, str);  SNK_ROOTS((str) value_1);
+    ::snk::shapes_a::Shape::trace_fields(t);
+    snakehead::trace(t, this->side);
+}
 
+const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
+                                        ::snk::shapes_a::Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"shapes_b.Square",
+                                               &::snk::shapes_a::Shape::descriptor,
+                                               &Square::gc_type, "shapes_b",
+                                               snakehead::type_id("shapes_b", "Square"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Square>, 1,
+                                               snakehead::ancestors<::snk::shapes_a::Shape>};
+
+// L17: def label(s: Shape) -> str:
+SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s)
+{
+    static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L18: return "shape #" + str(shapes_a.count)
-    str value_1 = py::format("shape #", ::snk::shapes_a::count);
-            SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("shape #", ::snk::shapes_a::count);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::shapes_a::snk_h_init();  SNK_CHECK_GC(3);
-
-    py::print("shapes_b: start");  SNK_GC();
-
-    py::print("shapes_b: end");  SNK_GC();
+    static constexpr snakehead::Function fn_{"<module>", "shapes_b.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::shapes_a::snk_h_init();
+    SNK_CHECK(3);
+    snakehead::shadow::safe_point();
+    snakehead::print("shapes_b: start");
+    snakehead::shadow::safe_point();
+    snakehead::print("shapes_b: end");
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (shapes_b.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (shapes_b.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Square::trace_fields(py::Tracer& t) const
-{
-    ::snk::shapes_a::Shape::trace_fields(t);
-    py::trace(t, this->side);
-}
-
-const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>,
-        ::snk::shapes_a::Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const py::Descriptor Square::descriptor{"shapes_b.Square", &::snk::shapes_a::Shape::descriptor,
-        &Square::gc_type, "shapes_b", py::type_id("shapes_b", "Square"), py::Kind::Class, 0,
-        py::object_offset_of<Square>, 1, py::ancestors<::snk::shapes_a::Shape>};
 
 }  // namespace snk::shapes_b

@@ -14,12 +14,6 @@ export module std_fnmatch;
 
 import snakehead;
 
-namespace snk::std_fnmatch {
-
-namespace py = snakehead;
-
-}  // namespace snk::std_fnmatch
-
 export namespace snk::std_fnmatch {
 
 // L7: def main() -> None:
@@ -28,8 +22,7 @@ void main();
 // std_fnmatch.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_fnmatch.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_fnmatch.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L7: def main() -> None:

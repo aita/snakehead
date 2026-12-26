@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool
-//         too.
+// assert_never() where the tests of a bool leave nothing: match, if and not, of a union with bool too.
 module;
 
 #include <variant>
@@ -15,47 +14,40 @@ export module exhausted_bools;
 
 import snakehead;
 
-namespace snk::exhausted_bools {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::str;
-
-}  // namespace snk::exhausted_bools
-
 export namespace snk::exhausted_bools {
 
 // L72: class Switch:
-struct Switch : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Switch : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     bool on{};
 
     // L73: def __init__(self, on: bool) -> None:
     SNK_SMALL void init_(bool on);
 
     // L76: def text(self) -> str:
-    SNK_SMALL str text();
+    SNK_SMALL snakehead::str text();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L7: def matched(b: bool) -> int:
-SNK_SMALL Int matched(bool b);
+SNK_SMALL snakehead::Int matched(bool b);
 
 // L17: def tested(b: bool) -> int:
-SNK_SMALL Int tested(bool b);
+SNK_SMALL snakehead::Int tested(bool b);
 
 // L26: def not_first(b: bool) -> str:
-SNK_SMALL str not_first(bool b);
+SNK_SMALL snakehead::str not_first(bool b);
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL Int none_first(Optional<bool> b);
+SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b);
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL Int none_last(Optional<bool> b);
+SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b);
 
 // L58: def among(b: bool | float | str) -> str:
-SNK_SMALL str among(std::variant<bool, double, str> b);
+SNK_SMALL snakehead::str among(std::variant<bool, double, snakehead::str> b);
 
 // L85: def main() -> None:
 void main();
@@ -63,8 +55,7 @@ void main();
 // exhausted_bools.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L91: main()

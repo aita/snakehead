@@ -471,66 +471,66 @@ f 199 207 28 pair
 253 46 try:
 255 47 print(d[n])
 l 254 258
-259 49 print("KeyError", e)
-l 259 260
-261 50 d[n] = 4
-262 51 del d[n]
-264 52 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-268 53 t: dict[tuple[float, int], str] = {(n, 1): "a"}
-270 54 t[n, 1] = "b"
-271 55 print(t, (n, 1) in t, (n, 2) in t)
-f 229 273 39 dicts
-276 58 def sets(n: float) -> None:
-280 59 s = {n, 1.0}
-281 60 s.add(n)
-282 61 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-284 62 s.remove(n)
-285 63 s.discard(n)
-286 64 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-288 65 try:
-289 66 s.remove(n)
-l 289 290
-291 68 print("KeyError", e)
-l 291 292
-f 277 293 58 sets
-296 71 def lists(n: float) -> None:
-311 72 xs = [1.0, n, 2.0, n]
-313 73 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
-317 74 xs.remove(n)
-318 75 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
-320 76 ts = [(n, 1), (2.0, 2)]
-324 77 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
-330 78 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-335 79 v: tuple[float, ...] = (n, 1.0)
-337 80 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-341 81 os: list[float | None] = [None, n]
-343 82 us: list[float | str] = ["a", n]
-345 83 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-353 84 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-356 85 print(n == n, n != n, Box(n) == Box(n))
-358 86 q = deque([n, 1.0])
-362 87 print(n in q, q.count(n), Counter([n, n, 1.0])[n])
-f 297 369 71 lists
-372 90 def main() -> None:
-381 91 n = float("nan")
-382 92 dicts(n)
-383 93 sets(n)
-384 94 lists(n)
-385 95 half(n)
-386 96 half(n)
-387 97 pair(n, 1)
-388 98 pair(n, 1)
-389 99 pair(n, 2)
-390 100 print(calls, half.cache_info(), pair.cache_info())
-392 101 o = Odd()
-394 102 print(o in deque([o]), o in deque([Odd()]), o in [o], o == o)
-404 103 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 373 407 90 main
-410 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
-414 19 calls: list[str] = []
-416 22 @lru_cache(maxsize=2)
-424 28 @cache
-f 411 431 1 <module>
-435 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
-454 90 def main() -> None:
-459 107 main()
+260 49 print("KeyError", e)
+l 259 263
+264 50 d[n] = 4
+265 51 del d[n]
+267 52 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
+271 53 t: dict[tuple[float, int], str] = {(n, 1): "a"}
+273 54 t[n, 1] = "b"
+274 55 print(t, (n, 1) in t, (n, 2) in t)
+f 229 276 39 dicts
+279 58 def sets(n: float) -> None:
+283 59 s = {n, 1.0}
+284 60 s.add(n)
+285 61 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
+287 62 s.remove(n)
+288 63 s.discard(n)
+289 64 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
+291 65 try:
+292 66 s.remove(n)
+l 292 293
+295 68 print("KeyError", e)
+l 294 298
+f 280 299 58 sets
+302 71 def lists(n: float) -> None:
+317 72 xs = [1.0, n, 2.0, n]
+319 73 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
+323 74 xs.remove(n)
+324 75 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
+326 76 ts = [(n, 1), (2.0, 2)]
+330 77 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
+336 78 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
+341 79 v: tuple[float, ...] = (n, 1.0)
+343 80 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+347 81 os: list[float | None] = [None, n]
+349 82 us: list[float | str] = ["a", n]
+351 83 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+359 84 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+362 85 print(n == n, n != n, Box(n) == Box(n))
+364 86 q = deque([n, 1.0])
+368 87 print(n in q, q.count(n), Counter([n, n, 1.0])[n])
+f 303 375 71 lists
+378 90 def main() -> None:
+387 91 n = float("nan")
+388 92 dicts(n)
+389 93 sets(n)
+390 94 lists(n)
+391 95 half(n)
+392 96 half(n)
+393 97 pair(n, 1)
+394 98 pair(n, 1)
+395 99 pair(n, 2)
+396 100 print(calls, half.cache_info(), pair.cache_info())
+398 101 o = Odd()
+400 102 print(o in deque([o]), o in deque([Odd()]), o in [o], o == o)
+410 103 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 379 413 90 main
+416 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
+420 19 calls: list[str] = []
+422 22 @lru_cache(maxsize=2)
+430 28 @cache
+f 417 437 1 <module>
+441 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
+460 90 def main() -> None:
+465 107 main()

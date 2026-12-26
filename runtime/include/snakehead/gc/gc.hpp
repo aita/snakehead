@@ -621,15 +621,6 @@ public:
 private:
     static void enter(Heap *h) noexcept
     {
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-        /* (one collector for them all: what a store and a safe point ask of the heap they are in goes along) */
-        const detail::State &from = detail::current->state;
-        h->state.marking = from.marking;
-        h->state.sweeping = from.sweeping;
-        h->state.partial = from.partial;
-        h->state.due_at = from.due_at;
-        h->state.to_step = from.to_step;
-#endif
         detail::current = h;
 #if !defined(SNAKEHEAD_GC_MINI)
         detail::set_step_due(true);  /* (this heap's may be: the next safe point asks it) */
@@ -1041,26 +1032,6 @@ inline void shade(const Object *o) noexcept
         detail::log_store(heap, o);
 }
 
-/* gc.freeze() (docs/design/freeze.md), in a program that calls it (SNAKEHEAD_GC_FREEZE, the mini collector alone): what is
- * frozen is neither traced nor freed, so an object that a store or a new block changes is remembered. `holder`: the object's
- * address or one inside it. */
-#if defined(SNAKEHEAD_GC_FREEZE) && !defined(SNAKEHEAD_GC_MINI)
-#undef SNAKEHEAD_GC_FREEZE
-#endif
-#if defined(SNAKEHEAD_GC_FREEZE)
-namespace detail {
-inline constinit bool any_frozen = false;
-void changed_slow(const void *holder) noexcept;
-}
-SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
-{
-    if (detail::any_frozen) [[unlikely]]
-        detail::changed_slow(holder);
-}
-#else
-SNAKEHEAD_GC_INLINE void changed(const void *) noexcept {}
-#endif
-
 /* Before an object traced in pieces (Type::trace_range) moves its elements
  * without the barrier: if a time box is partway through tracing it, the rest
  * of its trace is done now. Otherwise an element moved from the part not traced
@@ -1082,7 +1053,7 @@ inline void before_move(const Object *o) noexcept;
  * publish_at().) */
 inline void before_move_inside(const void *p) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_MINI_STEPS)
+#if defined(SNAKEHEAD_GC_MINI)
     (void)p;
 #else
     const Object *o = detail::current->state.partial;
@@ -1098,7 +1069,7 @@ inline void before_move_inside(const void *p) noexcept
  * instead, or a program that sorts one list over and over would have no mark end.) */
 inline std::size_t mark_goes_on_from(const void *p) noexcept
 {
-#if !defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_GC_MINI_STEPS)
+#if !defined(SNAKEHEAD_GC_MINI)
     const Object *o = detail::current->state.partial;
     if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
         return detail::partial_from(*detail::current);
@@ -1114,11 +1085,7 @@ inline void mark_again(const void *p) noexcept
 }
 inline void before_move(const Object *o) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (detail::current->state.partial == o) [[unlikely]]
-        detail::finish_partial(*detail::current);
-    return;
-#elif defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI)
     (void)o; /* the mini collector stops the world and traces whole objects */
     return;
 #endif
@@ -1176,8 +1143,8 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* -- the collector ----------------------------------------------------------- */
 
 /* A step of the collector's work, at an idle point (not_idle, and nothing
- * done, otherwise). It starts a mark once twice as much was allocated as is live (at
- * least 2 MiB) or the heap is over its limit, marks a part paced by what was allocated since the last step,
+ * done, otherwise). It starts a mark once as much was allocated as is live (at
+ * least 1 MiB), marks a part paced by what was allocated since the last step,
  * and when the mark is done (the roots and the rescanned objects traced again,
  * the finalizers of the unreached run) sweeps a few large objects or pages per
  * step until the heap is swept. Called between frames. */
@@ -1401,7 +1368,7 @@ struct Settings {
     std::uint32_t slice_objects = 256;   /* objects traced in a slice (at least 1) */
     std::uint32_t slice_marks = 1024;    /* references marked in a slice (at least 1) */
     std::uint32_t slice_pages = 4;       /* pages swept in a slice (at least 1; a page holds up to 4092 cells) */
-    double heap_limit = 4.0;             /* over the limit past this times what is live (at least 1) */
+    double heap_limit = 3.0;             /* over the limit past this times what is live (at least 1) */
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
@@ -1459,8 +1426,8 @@ struct BoxReport {
 
 /* Whether the heap is over the limit: what is live after the last collection
  * plus what was allocated since plus the spares (Stats::spare_bytes), over
- * heap_limit times what is live (at least 1 MiB). A mark starts at three times
- * what is live, unless SNAKEHEAD_GC_PACE says otherwise. */
+ * heap_limit times what is live (at least 1 MiB, the size at which a mark
+ * starts). */
 bool over_heap_limit() noexcept;
 
 /* The same measure as a ratio: what the heap holds over heap_limit times what is

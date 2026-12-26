@@ -4,15 +4,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A call that may stop the thread keeps the caller's references in its frame, whatever it is a call
-//         of
-// (Effects.func_steps, meth_steps, virtual_steps): a function, a method, one through a base class,
-//         a
-// property, super(), __getitem__, __bool__, __contains__, a with statement, Thread.join(). None of
-//         these
+// A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+// (Effects.func_steps, meth_steps, virtual_steps): a function, a method, one through a base class, a
+// property, super(), __getitem__, __bool__, __contains__, a with statement, Thread.join(). None of these
 // allocates, so only the stop is why. Each round a list is held by such a call alone while another
-// thread allocates, so that the shared heap's collector runs; then others take its memory if it was
-//         let go.
+// thread allocates, so that the shared heap's collector runs; then others take its memory if it was let go.
 module;
 
 #include <variant>
@@ -23,64 +19,57 @@ export module threads_roots;
 import snakehead;
 import threading;
 
-namespace snk::threads_roots {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list;
-
-}  // namespace snk::threads_roots
-
 export namespace snk::threads_roots {
 
 // L10: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
 
     // L11: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Node*> held{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<Node*> held{};
 
     // L16: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L38: class Base:
-struct Base : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Base : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L39: def wait(self) -> None:
     virtual void wait();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L43: class Waits(Base):
 struct Waits : Base {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     void wait() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: class Spins(Base):
 struct Spins : Base {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double sum{};
 
     SNK_SMALL void init_();
@@ -89,99 +78,98 @@ struct Spins : Base {
 
     bool done();
 
-    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int i);
+    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
 
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(Int i);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L83: class Above(Waits):
 struct Above : Waits {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L84: def wait(self) -> None:
     SNK_SMALL void wait() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* GATE{};
 inline ::snk::threading::RLock* AGAIN{};
-inline Int ROUNDS{};
+inline snakehead::Int ROUNDS{};
 inline Box* BOX{};
-inline list<Node*> EMPTY = list<Node*>::of_object(nullptr);
-inline list<Box*> SHARED = list<Box*>::of_object(nullptr);
+inline snakehead::list<Node*> EMPTY = snakehead::list<Node*>::of_object(nullptr);
+inline snakehead::list<Box*> SHARED = snakehead::list<Box*>::of_object(nullptr);
 
 // L27: def make(n: int, base: int) -> list[Node]:
-list<Node*> make(Int n, Int base);
+snakehead::list<Node*> make(snakehead::Int n, snakehead::Int base);
 
 // L31: def total(xs: list[Node]) -> int:
-Int total(list<Node*> xs);
+snakehead::Int total(snakehead::list<Node*> xs);
 
 // L88: def fill() -> None:
 SNK_SMALL void fill();
 
 // L92: def by_acquire() -> list[Node]:
 // (In each of these the list is in nothing but this function's local while the thread waits.)
-SNK_SMALL list<Node*> by_acquire();
+SNK_SMALL snakehead::list<Node*> by_acquire();
 
 // L101: def by_method(b: Base) -> list[Node]:
-SNK_SMALL list<Node*> by_method(Base* b);
+SNK_SMALL snakehead::list<Node*> by_method(Base* b);
 
 // L108: def by_property(s: Spins) -> list[Node]:
-SNK_SMALL list<Node*> by_property(Spins* s);
+SNK_SMALL snakehead::list<Node*> by_property(Spins* s);
 
 // L114: def by_index(s: Spins) -> list[Node]:
-list<Node*> by_index(Spins* s);
+snakehead::list<Node*> by_index(Spins* s);
 
 // L121: def by_truth(s: Spins) -> list[Node]:
-SNK_SMALL list<Node*> by_truth(Spins* s);
+SNK_SMALL snakehead::list<Node*> by_truth(Spins* s);
 
 // L127: def by_contains(s: Spins) -> list[Node]:
-list<Node*> by_contains(Spins* s);
+snakehead::list<Node*> by_contains(Spins* s);
 
 // L133: def by_join(t: Thread) -> list[Node]:
-SNK_SMALL list<Node*> by_join(::snk::threading::Thread* t);
+SNK_SMALL snakehead::list<Node*> by_join(::snk::threading::Thread* t);
 
 // L140: def by_with() -> list[Node]:
-list<Node*> by_with();
+snakehead::list<Node*> by_with();
 
 // L150: def churn(n: int) -> None:
 // Shared objects made and let go, so that cycles of the shared heap run.
-void churn(Int n);
+void churn(snakehead::Int n);
 
 // L162: def held_up(started: Event, n: int) -> None:
 // Holds the gate while it allocates: whoever asks for it waits through some cycles.
-void held_up(::snk::threading::Event* started, Int n);
+void held_up(::snk::threading::Event* started, snakehead::Int n);
 
 // L169: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, GATE);
-    py::trace(tracer, ROUNDS);
-    py::trace(tracer, SHARED);
+    snakehead::trace(snk_h_tracer, GATE);
+    snakehead::trace(snk_h_tracer, ROUNDS);
+    snakehead::trace(snk_h_tracer, SHARED);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, AGAIN);
-    py::trace(tracer, BOX);
-    py::trace(tracer, EMPTY);
+    snakehead::trace(snk_h_tracer, AGAIN);
+    snakehead::trace(snk_h_tracer, BOX);
+    snakehead::trace(snk_h_tracer, EMPTY);
 }
 
 // threads_roots.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_roots.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_roots.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L169: def main() -> None:

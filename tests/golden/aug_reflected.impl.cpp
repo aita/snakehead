@@ -16,79 +16,148 @@ import snakehead;
 
 namespace snk::aug_reflected {
 
-namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
-
-constexpr const char* snk_file_ = "aug_reflected.py";
-
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void More::init_(Int n)
+SNK_SMALL void More::init_(snakehead::Int n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L11: def __radd__(self, o: int) -> int:
-SNK_SMALL Int More::snk_u_ZuZuradd_Zu(Int o)
+SNK_SMALL snakehead::Int More::snk_u_ZuZuradd_Zu(snakehead::Int o)
 {
-    return o + this->n;
+    return o + n;
 }
 
 // L14: def __rmul__(self, o: str) -> str:
-SNK_SMALL str More::snk_u_ZuZurmul_Zu(str o)
+SNK_SMALL snakehead::str More::snk_u_ZuZurmul_Zu(snakehead::str o)
 {
-    SNK_DEF_LEAF("__rmul__", 14, str);
-
+    static constexpr snakehead::Function fn_{"__rmul__", "aug_reflected.py", 14};
+    SNK_FRAME(snakehead::str);
     // L15: return o * self.n
-    str value_1 = o * this->n;  SNK_CHECK(15);
+    snakehead::str value_1 = o * n;
+    SNK_CHECK(15);
     return value_1;
 }
 
-// L36: def __init__(self, n: int) -> None:
-SNK_SMALL void Plain::init_(Int n)
+void More::trace_fields(snakehead::Tracer& t) const
 {
-    this->n = py::stored<Int>(this, n);
+    snakehead::trace(t, this->n);
 }
+
+const snakehead::GcType More::gc_type{sizeof(More), &snakehead::trace_object<More>, nullptr, false,
+                                      0, &More::descriptor};
+const snakehead::Descriptor More::descriptor{"More", nullptr, &More::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "More"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<More>};
+
+void Tail::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->items);
+}
+
+const snakehead::GcType Tail::gc_type{sizeof(Tail), &snakehead::trace_object<Tail>, nullptr, false,
+                                      0, &Tail::descriptor};
+const snakehead::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Tail"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Tail>};
+
+void Many::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Many::gc_type{sizeof(Many), nullptr, nullptr, false, 0, &Many::descriptor};
+const snakehead::Descriptor Many::descriptor{"Many", nullptr, &Many::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Many"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Many>};
+
+// L36: def __init__(self, n: int) -> None:
+SNK_SMALL void Plain::init_(snakehead::Int n)
+{
+    this->n = snakehead::stored<snakehead::Int>(this, n);
+}
+
+void Plain::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
+                                       false, 0, &Plain::descriptor};
+const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Plain"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Plain>};
 
 // L41: def __radd__(self, o: Plain) -> Plain:
 SNK_SMALL Plain* Adds::snk_u_ZuZuradd_Zu(Plain* o)
 {
-    SNK_DEF("__radd__", 41, Plain*);
-
-    return py::init(py::make<Plain>(), o->n + 100);
+    static constexpr snakehead::Function fn_{"__radd__", "aug_reflected.py", 41};
+    SNK_FRAME(Plain*);
+    SNK_ENTER();
+    return snakehead::init(snakehead::make<Plain>(), o->n + 100);
 }
+
+void Adds::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Adds::gc_type{sizeof(Adds), nullptr, nullptr, false, 0, &Adds::descriptor};
+const snakehead::Descriptor Adds::descriptor{"Adds", nullptr, &Adds::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Adds"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Adds>};
 
 // L46: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    SNK_DEF("__init__", 46, void);
-
-    this->n = 1;
-    this->xs = py::stored<list<Int>>(this, list<Int>{1, 2});
-    this->p = py::init(py::make<Plain>(), 1);
+    static constexpr snakehead::Function fn_{"__init__", "aug_reflected.py", 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    n = 1;
+    xs = snakehead::stored<snakehead::list<snakehead::Int>>(this,
+                                                            snakehead::list<snakehead::Int>{1, 2});
+    p = snakehead::init(snakehead::make<Plain>(), 1);
 }
+
+void Holder::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->xs);
+    snakehead::trace(t, this->p);
+}
+
+const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
+                                        false, 0, &Holder::descriptor};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+                                               snakehead::type_id("__main__", "Holder"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Holder>};
 
 Tail_ZuZuiter_Zu::Tail_ZuZuiter_Zu(Tail* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Tail_ZuZuiter_Zu::snk_h_step(Int& out)
+bool Tail_ZuZuiter_Zu::snk_h_step(snakehead::Int& out)
 {
-    SNK_PART_OF("Tail___iter__", 26);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Tail___iter__", "aug_reflected.py",
+                                                              26};
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L27: yield -1
-        out = -1;  SNK_KEEP(out);
+        snakehead::shadow::root<1>(snk_roots_, out = -1);
         state = 1;
         return true;
     case 1:;
-        if (py::raised()) {
-            py::tb_here(&fn_, 27);  SNK_GC();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 27);
+            snakehead::shadow::safe_point();
             state = -1;
-            return py::raised_out(this);
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
@@ -96,51 +165,69 @@ bool Tail_ZuZuiter_Zu::snk_h_step(Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Tail_ZuZuiter_Zu::snk_h_next(Int& out)
+SNK_ALWAYS_INLINE bool Tail_ZuZuiter_Zu::snk_h_next(snakehead::Int& out)
 {
-    if (!py::resume()) {
-        if (state != py::running_state)
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
             state = -1;
         return false;
     }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Tail_ZuZuiter_Zu::next(Int& out)
+bool Tail_ZuZuiter_Zu::next(snakehead::Int& out)
 {
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
+    snakehead::unlink_running(running_);
     return yielded_;
 }
+
+void Tail_ZuZuiter_Zu::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+}
+
+const snakehead::GcType Tail_ZuZuiter_Zu::gc_type{sizeof(Tail_ZuZuiter_Zu),
+                                                  &snakehead::trace_object<Tail_ZuZuiter_Zu>,
+                                                  nullptr, true, 0, &Tail_ZuZuiter_Zu::descriptor};
+const snakehead::Descriptor Tail_ZuZuiter_Zu::descriptor{"Tail___iter__", nullptr,
+                                                         &Tail_ZuZuiter_Zu::gc_type, nullptr, 0,
+                                                         snakehead::Kind::Class, 0,
+                                                         snakehead::object_offset_of<Tail_ZuZuiter_Zu>};
 
 Many_ZuZuiter_Zu::Many_ZuZuiter_Zu(Many* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Many_ZuZuiter_Zu::snk_h_step(Int& out)
+bool Many_ZuZuiter_Zu::snk_h_step(snakehead::Int& out)
 {
-    SNK_PART_OF("Many___iter__", 31);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Many___iter__", "aug_reflected.py",
+                                                              31};
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L32: yield 8
-        out = 8;  SNK_KEEP(out);
+        snakehead::shadow::root<1>(snk_roots_, out = 8);
         state = 1;
         return true;
     case 1:;
-        if (py::raised()) {
-            py::tb_here(&fn_, 32);  SNK_GC();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
+            snakehead::shadow::safe_point();
             state = -1;
-            return py::raised_out(this);
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
@@ -148,192 +235,306 @@ bool Many_ZuZuiter_Zu::snk_h_step(Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Many_ZuZuiter_Zu::snk_h_next(Int& out)
+SNK_ALWAYS_INLINE bool Many_ZuZuiter_Zu::snk_h_next(snakehead::Int& out)
 {
-    if (!py::resume()) {
-        if (state != py::running_state)
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
             state = -1;
         return false;
     }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Many_ZuZuiter_Zu::next(Int& out)
+bool Many_ZuZuiter_Zu::next(snakehead::Int& out)
 {
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
+    snakehead::unlink_running(running_);
     return yielded_;
 }
 
-// L20: def __init__(self, items: list[int]) -> None:
-void Tail::init_(list<Int> items)
+void Many_ZuZuiter_Zu::trace_fields(snakehead::Tracer& t) const
 {
-    this->items = py::stored<list<Int>>(this, items);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->self);
+}
+
+const snakehead::GcType Many_ZuZuiter_Zu::gc_type{sizeof(Many_ZuZuiter_Zu),
+                                                  &snakehead::trace_object<Many_ZuZuiter_Zu>,
+                                                  nullptr, true, 0, &Many_ZuZuiter_Zu::descriptor};
+const snakehead::Descriptor Many_ZuZuiter_Zu::descriptor{"Many___iter__", nullptr,
+                                                         &Many_ZuZuiter_Zu::gc_type, nullptr, 0,
+                                                         snakehead::Kind::Class, 0,
+                                                         snakehead::object_offset_of<Many_ZuZuiter_Zu>};
+
+// L20: def __init__(self, items: list[int]) -> None:
+void Tail::init_(snakehead::list<snakehead::Int> items)
+{
+    this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
 // L23: def __radd__(self, o: list[int]) -> list[int]:
-list<Int> Tail::snk_u_ZuZuradd_Zu(list<Int> o)
+snakehead::list<snakehead::Int> Tail::snk_u_ZuZuradd_Zu(snakehead::list<snakehead::Int> o)
 {
-    SNK_DEF("__radd__", 23, list<Int>);
-
-    return o + this->items;
+    static constexpr snakehead::Function fn_{"__radd__", "aug_reflected.py", 23};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    return o + items;
 }
 
 // L26: def __iter__(self) -> Iterator[int]:
-Iterator<Int>* Tail::snk_u_ZuZuiter_Zu()
+snakehead::Iterator<snakehead::Int>* Tail::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 26, Iterator<Int>*);
-
-    return py::make<aug_reflected::Tail_ZuZuiter_Zu>(this);
+    static constexpr snakehead::Function fn_{"__iter__", "aug_reflected.py", 26};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
+    return snakehead::make<::snk::aug_reflected::Tail_ZuZuiter_Zu>(this);
 }
 
 // L31: def __iter__(self) -> Iterator[int]:
-Iterator<Int>* Many::snk_u_ZuZuiter_Zu()
+snakehead::Iterator<snakehead::Int>* Many::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 31, Iterator<Int>*);
-
-    return py::make<aug_reflected::Many_ZuZuiter_Zu>(this);
+    static constexpr snakehead::Function fn_{"__iter__", "aug_reflected.py", 31};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
+    return snakehead::make<::snk::aug_reflected::Many_ZuZuiter_Zu>(this);
 }
 
 // L52: def noisy(name: str, h: Holder) -> Holder:
-SNK_SMALL Holder* noisy(str name, Holder* h)
+SNK_SMALL Holder* noisy(snakehead::str name, Holder* h)
 {
-    SNK_DEF("noisy", 52, Holder*);
-
-    py::print(name);  SNK_CHECK(53);
+    static constexpr snakehead::Function fn_{"noisy", "aug_reflected.py", 52};
+    SNK_FRAME(Holder*);
+    SNK_ENTER();
+    snakehead::print(name);
+    SNK_CHECK(53);
     return h;
 }
 
 // L62: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 62, void);
-    SNK_ROOTS((py::stack<More>) more_obj, (py::stack<More>) more_obj_1,
-            (py::stack<More>) more_obj_2, (py::stack<Tail>) tail_obj, (py::stack<Tail>) tail_obj_1,
-            (py::stack<Plain>) plain_obj, (py::stack<Adds>) adds_obj, (py::stack<Adds>) adds_obj_1,
-            (py::stack<Tail>) tail_obj_2, (py::stack<Tail>) tail_obj_3, (str) s, (Holder*) h,
-            (Holder*) object67_4, (Int) aug_item67_4, (list<Int>) object68_4, (Int) aug_item68_4,
-            (list<Int>) kept, (list<Int>) aug_item70_4, (list<Int>) ys, (list<Int>) zs, (Plain*) p,
-            (Plain*) aug_item78_4, (dict<str, list<Int>>) grid, (list<Int>) aug_item81_4,
-            (list<Int>) comp, (Int) elt, (aug_reflected::Many_ZuZuiter_Zu*) Many_iter_1);
-
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-    py::stack<More> more_obj_1;  SNK_KEEP(more_obj_1);
-    py::stack<More> more_obj_2;  SNK_KEEP(more_obj_2);
-    py::stack<Tail> tail_obj;  SNK_KEEP(tail_obj);
-    py::stack<Tail> tail_obj_1;  SNK_KEEP(tail_obj_1);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Adds> adds_obj;  SNK_KEEP(adds_obj);
-    py::stack<Adds> adds_obj_1;  SNK_KEEP(adds_obj_1);
-    py::stack<Tail> tail_obj_2;  SNK_KEEP(tail_obj_2);
-    py::stack<Tail> tail_obj_3;  SNK_KEEP(tail_obj_3);
-    str s = "ab";  SNK_KEEP(s);
-    s = py::init(more_obj.make(), 3)->snk_u_ZuZurmul_Zu(s);  SNK_KEEP(s); SNK_CHECK_GC(64);
-    py::print(s);  SNK_DROP(s); SNK_CHECK_GC(65);
-    Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK_GC(66);
-    Holder* object67_4 = aug_reflected::noisy("h", h);  SNK_KEEP(object67_4); SNK_CHECK(67);
-    Int aug_item67_4 = object67_4->n;  SNK_KEEP(aug_item67_4);
-    aug_item67_4 = py::init(more_obj_1.make(), 5)->snk_u_ZuZuradd_Zu(aug_item67_4);
-            SNK_KEEP(aug_item67_4); SNK_GC();
-    object67_4->n = py::stored<Int>(object67_4, aug_item67_4);  SNK_DROP(object67_4);
+    static constexpr snakehead::Function fn_{"main", "aug_reflected.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<More>, snakehead::stack<More>,
+              snakehead::stack<More>, snakehead::stack<Tail>, snakehead::stack<Tail>,
+              snakehead::stack<Plain>, snakehead::stack<Adds>, snakehead::stack<Adds>,
+              snakehead::stack<Tail>, snakehead::stack<Tail>, snakehead::str, Holder*, Holder*,
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, Plain*, Plain*,
+              snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              ::snk::aug_reflected::Many_ZuZuiter_Zu*);
+    snakehead::stack<More> more_obj;
+    snakehead::shadow::root<0>(snk_roots_, more_obj);
+    snakehead::stack<More> more_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, more_obj_1);
+    snakehead::stack<More> more_obj_2;
+    snakehead::shadow::root<2>(snk_roots_, more_obj_2);
+    snakehead::stack<Tail> tail_obj;
+    snakehead::shadow::root<3>(snk_roots_, tail_obj);
+    snakehead::stack<Tail> tail_obj_1;
+    snakehead::shadow::root<4>(snk_roots_, tail_obj_1);
+    snakehead::stack<Plain> plain_obj;
+    snakehead::shadow::root<5>(snk_roots_, plain_obj);
+    snakehead::stack<Adds> adds_obj;
+    snakehead::shadow::root<6>(snk_roots_, adds_obj);
+    snakehead::stack<Adds> adds_obj_1;
+    snakehead::shadow::root<7>(snk_roots_, adds_obj_1);
+    snakehead::stack<Tail> tail_obj_2;
+    snakehead::shadow::root<8>(snk_roots_, tail_obj_2);
+    snakehead::stack<Tail> tail_obj_3;
+    snakehead::shadow::root<9>(snk_roots_, tail_obj_3);
+    snakehead::str s = "ab";
+    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::root<10>(snk_roots_,
+                                s = snakehead::init(more_obj.make(), 3)->snk_u_ZuZurmul_Zu(s));
+    SNK_CHECK(64);
+    snakehead::shadow::safe_point();
+    snakehead::print(s);
+    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(65);
+    snakehead::shadow::safe_point();
+    Holder* h = snakehead::init_rooted(snakehead::make<Holder>());
+    snakehead::shadow::root<11>(snk_roots_, h);
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    Holder* snk_h_object67_4 = ::snk::aug_reflected::noisy("h", h);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_object67_4);
+    SNK_CHECK(67);
+    snakehead::Int snk_h_aug_item67_4 = snk_h_object67_4->n;
+    snakehead::shadow::root<13>(snk_roots_, snk_h_aug_item67_4);
+    snakehead::shadow::root<13>(snk_roots_,
+                                snk_h_aug_item67_4 = snakehead::init(more_obj_1.make(), 5)->snk_u_ZuZuradd_Zu(snk_h_aug_item67_4));
+    snakehead::shadow::safe_point();
+    snk_h_object67_4->n = snakehead::stored<snakehead::Int>(snk_h_object67_4, snk_h_aug_item67_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
-    Holder* noisy_1 = aug_reflected::noisy("xs", h);  SNK_CHECK(68);
-    list<Int> object68_4 = noisy_1->xs;  SNK_KEEP(object68_4);
-    std::int64_t key68_22 = py::len(h->xs).value() - 1;
+    Holder* noisy_1 = ::snk::aug_reflected::noisy("xs", h);
+    SNK_CHECK(68);
+    snakehead::list<snakehead::Int> snk_h_object68_4 = noisy_1->xs;
+    snakehead::shadow::root<14>(snk_roots_, snk_h_object68_4);
+    std::int64_t snk_h_key68_22 = snakehead::len(h->xs).value() - 1;
     // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
-    Int item_1{};
-    SNK_REQUIRE(object68_4.item(key68_22, item_1), 68);
-    Int aug_item68_4 = item_1;  SNK_KEEP(aug_item68_4);
-    aug_item68_4 = py::init(more_obj_2.make(), 6)->snk_u_ZuZuradd_Zu(aug_item68_4);
-            SNK_KEEP(aug_item68_4); SNK_GC();
-    object68_4.set(key68_22, aug_item68_4);  SNK_DROP(object68_4);
-    list<Int> kept = h->xs;  SNK_KEEP(kept);
-    list<Int> aug_item70_4 = h->xs;  SNK_KEEP(aug_item70_4);
-    aug_item70_4 = py::init(tail_obj.make(), list<Int>{7})->snk_u_ZuZuradd_Zu(aug_item70_4);
-            SNK_KEEP(aug_item70_4); SNK_CHECK_GC(70);
-    h->xs = py::stored<list<Int>>(h, aug_item70_4);  SNK_DROP(aug_item70_4);
-    py::print(h->n, h->xs, kept);  SNK_DROP(kept); SNK_CHECK_GC(71);
-    list<Int> ys{1};  SNK_KEEP(ys);
-    list<Int> zs = ys;  SNK_KEEP(zs);
-    ys = py::init(tail_obj_1.make(), list<Int>{2, 3})->snk_u_ZuZuradd_Zu(ys);
-            SNK_KEEP(ys); SNK_CHECK_GC(74);
-    py::print(ys, zs);  SNK_DROP(zs); SNK_CHECK_GC(75);
-    Plain* p = py::init(plain_obj.make(), 1);  SNK_KEEP(p); SNK_GC();
-    p = adds_obj.make()->snk_u_ZuZuradd_Zu(p);  SNK_KEEP(p); SNK_CHECK_GC(77);
-    Plain* aug_item78_4 = h->p;  SNK_KEEP(aug_item78_4);
-    aug_item78_4 = adds_obj_1.make()->snk_u_ZuZuradd_Zu(aug_item78_4);
-            SNK_KEEP(aug_item78_4); SNK_CHECK_GC(78);
-    h->p = aug_item78_4;  SNK_DROP(aug_item78_4);
-    py::print(p->n, h->p->n);  SNK_DROP(h, p); SNK_CHECK_GC(79);
-    dict<str, list<Int>> grid = dict<str, list<Int>>{{"a", list<Int>{1}}, {"b", list<Int>{2}}};
-            SNK_KEEP(grid);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_h_object68_4.item(snk_h_key68_22, item_1), 68);
+    snakehead::Int snk_h_aug_item68_4 = item_1;
+    snakehead::shadow::root<15>(snk_roots_, snk_h_aug_item68_4);
+    snakehead::shadow::root<15>(snk_roots_,
+                                snk_h_aug_item68_4 = snakehead::init(more_obj_2.make(), 6)->snk_u_ZuZuradd_Zu(snk_h_aug_item68_4));
+    snakehead::shadow::safe_point();
+    snk_h_object68_4.set(snk_h_key68_22, snk_h_aug_item68_4);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::list<snakehead::Int> kept = h->xs;
+    snakehead::shadow::root<16>(snk_roots_, kept);
+    snakehead::list<snakehead::Int> snk_h_aug_item70_4 = h->xs;
+    snakehead::shadow::root<17>(snk_roots_, snk_h_aug_item70_4);
+    snakehead::shadow::root<17>(snk_roots_,
+                                snk_h_aug_item70_4 = snakehead::init(tail_obj.make(), snakehead::list<snakehead::Int>{7})->snk_u_ZuZuradd_Zu(snk_h_aug_item70_4));
+    SNK_CHECK(70);
+    snakehead::shadow::safe_point();
+    h->xs = snakehead::stored<snakehead::list<snakehead::Int>>(h, snk_h_aug_item70_4);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::print(h->n, h->xs, kept);
+    snakehead::shadow::root<16>(snk_roots_, kept);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(71);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> ys{1};
+    snakehead::shadow::root<18>(snk_roots_, ys);
+    snakehead::list<snakehead::Int> zs = ys;
+    snakehead::shadow::root<19>(snk_roots_, zs);
+    snakehead::shadow::root<18>(snk_roots_,
+                                ys = snakehead::init(tail_obj_1.make(), snakehead::list<snakehead::Int>{2, 3})->snk_u_ZuZuradd_Zu(ys));
+    SNK_CHECK(74);
+    snakehead::shadow::safe_point();
+    snakehead::print(ys, zs);
+    snakehead::shadow::root<18>(snk_roots_, ys);
+    snakehead::shadow::root<19>(snk_roots_, zs);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
+    Plain* p = snakehead::init(plain_obj.make(), 1);
+    snakehead::shadow::root<20>(snk_roots_, p);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<20>(snk_roots_, p = adds_obj.make()->snk_u_ZuZuradd_Zu(p));
+    SNK_CHECK(77);
+    snakehead::shadow::safe_point();
+    Plain* snk_h_aug_item78_4 = h->p;
+    snakehead::shadow::root<21>(snk_roots_, snk_h_aug_item78_4);
+    snakehead::shadow::root<21>(snk_roots_,
+                                snk_h_aug_item78_4 = adds_obj_1.make()->snk_u_ZuZuradd_Zu(snk_h_aug_item78_4));
+    SNK_CHECK(78);
+    snakehead::shadow::safe_point();
+    h->p = snk_h_aug_item78_4;
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::print(p->n, h->p->n);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> grid = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{1}},
+                                                                                                                                             {"b", snakehead::list<snakehead::Int>{2}}};
+    snakehead::shadow::root<22>(snk_roots_, grid);
     // L81: grid["a"] += Tail([9])
-    list<Int> item_2 = py::unfilled<list<Int>>();
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
     SNK_REQUIRE(grid.item("a", item_2), 81);
-    list<Int> aug_item81_4 = item_2;  SNK_KEEP(aug_item81_4);
-    aug_item81_4 = py::init(tail_obj_2.make(), list<Int>{9})->snk_u_ZuZuradd_Zu(aug_item81_4);
-            SNK_KEEP(aug_item81_4); SNK_CHECK_GC(81);
-    grid.set("a", aug_item81_4);  SNK_DROP(aug_item81_4);
-    py::print(grid);  SNK_DROP(grid); SNK_CHECK_GC(82);
-    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(83);
-        const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            ys = py::init(tail_obj_3.make(), list<Int>{i})->snk_u_ZuZuradd_Zu(ys);
-                    SNK_KEEP(ys); SNK_CHECK(84);
+    snakehead::list<snakehead::Int> snk_h_aug_item81_4 = item_2;
+    snakehead::shadow::root<23>(snk_roots_, snk_h_aug_item81_4);
+    snakehead::shadow::root<23>(snk_roots_,
+                                snk_h_aug_item81_4 = snakehead::init(tail_obj_2.make(), snakehead::list<snakehead::Int>{9})->snk_u_ZuZuradd_Zu(snk_h_aug_item81_4));
+    SNK_CHECK(81);
+    snakehead::shadow::safe_point();
+    grid.set("a", snk_h_aug_item81_4);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::print(grid);
+    snakehead::shadow::root<22>(snk_roots_, grid);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    for (std::int64_t i = 0; i < 2; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(83);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<18>(snk_roots_,
+                                        ys = snakehead::init(tail_obj_3.make(), snakehead::list<snakehead::Int>{i})->snk_u_ZuZuradd_Zu(ys));
+            SNK_CHECK(84);
         }
     }
-    ys += list<Int>{5};  SNK_KEEP(ys); SNK_GC();
+    snakehead::shadow::root<18>(snk_roots_, ys += snakehead::list<snakehead::Int>{5});
+    snakehead::shadow::safe_point();
     // L86: ys += list(Many())
-    list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
-    aug_reflected::Many_ZuZuiter_Zu* Many_iter_1 =
-            py::make<aug_reflected::Many_ZuZuiter_Zu>(py::make<Many>());  SNK_KEEP(Many_iter_1);
-    while (Many_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(86);
-        comp.append(elt);
+    snakehead::list<snakehead::Int> snk_h_comp_86_15;
+    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_86_15);
+    snakehead::Int snk_h_elt_86_15;
+    snakehead::shadow::root<25>(snk_roots_, snk_h_elt_86_15);
+    ::snk::aug_reflected::Many_ZuZuiter_Zu* Many_iter_1 = snakehead::make<::snk::aug_reflected::Many_ZuZuiter_Zu>(snakehead::make<Many>());
+    snakehead::shadow::root<26>(snk_roots_, Many_iter_1);
+    while (Many_iter_1->snk_h_next(snk_h_elt_86_15)) {
+        snakehead::shadow::root<25>(snk_roots_, snk_h_elt_86_15);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(86);
+        snk_h_comp_86_15.append(snk_h_elt_86_15);
     }
-            SNK_KEEP(elt); SNK_DROP(Many_iter_1); SNK_CHECK(86);
-    ys += comp;  SNK_KEEP(ys); SNK_DROP(comp); SNK_GC();
-    py::print(ys);  SNK_DROP(ys); SNK_CHECK_GC(87);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_elt_86_15);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(86);
+    snakehead::shadow::root<18>(snk_roots_, ys += snk_h_comp_86_15);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(ys);
+    snakehead::shadow::root<18>(snk_roots_, ys);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(87);
+    snakehead::shadow::safe_point();
 }
 
 // aug_reflected.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<More>) more_obj);
-
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-
-    aug_reflected::k = 1;
-    aug_reflected::k = py::stored_global<Int>(
-            py::init(more_obj.make(), 4)->snk_u_ZuZuradd_Zu(aug_reflected::k));  SNK_GC();
-    py::print(aug_reflected::k);  SNK_CHECK_GC(59);
-
-    aug_reflected::main();  SNK_CHECK(90);
+    static constexpr snakehead::Function fn_{"<module>", "aug_reflected.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<More>);
+    snakehead::stack<More> more_obj;
+    snakehead::shadow::root<0>(snk_roots_, more_obj);
+    ::snk::aug_reflected::k = 1;
+    ::snk::aug_reflected::k = snakehead::stored_global<snakehead::Int>(snakehead::init(more_obj.make(),
+                                                                                       4)->snk_u_ZuZuradd_Zu(::snk::aug_reflected::k));
+    snakehead::shadow::safe_point();
+    snakehead::print(::snk::aug_reflected::k);
+    SNK_CHECK(59);
+    snakehead::shadow::safe_point();
+    ::snk::aug_reflected::main();
+    SNK_CHECK(90);
 }
 
-// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (aug_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -341,68 +542,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    aug_reflected::snk_h_init();  SNK_CHECK(57);
+    ::snk::aug_reflected::snk_h_init();
+    SNK_CHECK(57);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void More::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-SNK_CLASS_TABLES(More, "More", "__main__");
-
-void Tail::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->items);
-}
-
-SNK_CLASS_TABLES(Tail, "Tail", "__main__");
-
-void Many::trace_fields(py::Tracer&) const {}
-
-const py::GcType Many::gc_type{sizeof(Many), nullptr, nullptr, false, 0, &Many::descriptor};
-const py::Descriptor Many::descriptor{"Many", nullptr, &Many::gc_type, "__main__",
-        py::type_id("__main__", "Many"), py::Kind::Class, 0, py::object_offset_of<Many>};
-
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
-
-void Adds::trace_fields(py::Tracer&) const {}
-
-const py::GcType Adds::gc_type{sizeof(Adds), nullptr, nullptr, false, 0, &Adds::descriptor};
-const py::Descriptor Adds::descriptor{"Adds", nullptr, &Adds::gc_type, "__main__",
-        py::type_id("__main__", "Adds"), py::Kind::Class, 0, py::object_offset_of<Adds>};
-
-void Holder::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-    py::trace(t, this->xs);
-    py::trace(t, this->p);
-}
-
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
-
-void Tail_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
-{
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->self);
-}
-
-SNK_GENERATOR_TABLES(Tail_ZuZuiter_Zu, "Tail___iter__");
-
-void Many_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
-{
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->self);
-}
-
-SNK_GENERATOR_TABLES(Many_ZuZuiter_Zu, "Many___iter__");
 
 }  // namespace snk::aug_reflected

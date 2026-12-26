@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file hunt_accepts.cppm hunt_accepts.py
-93 11 class Shape:
-104 16 class Square(Shape):
-115 21 class Circle(Shape):
-151 61 def get(i: int = i) -> int:
-158 63 fs.append(get)
-170 70 late.append(lambda: n * 10)
-177 80 g: Callable[[], int] = scaled
-189 81 h: Callable[[int], int] = add
+87 11 class Shape:
+98 16 class Square(Shape):
+109 21 class Circle(Shape):
+146 61 def get(i: int = i) -> int:
+153 63 fs.append(get)
+165 70 late.append(lambda: n * 10)
+172 80 g: Callable[[], int] = scaled
+180 81 h: Callable[[int], int] = add
 file hunt_accepts.impl.cpp hunt_accepts.py
-33 12 def area(self) -> float:
-35 13 return 0.0
-39 17 def area(self) -> float:
-41 18 return 4.0
-45 22 def area(self) -> float:
-47 23 return 3.0
-51 26 def scaled(k: int = 3) -> int:
-53 27 return k * 2
-57 30 def add(a: int, b: int = 10) -> int:
-59 31 return a + b
-63 38 def bump(x: int | None) -> int | None:
-65 39 if x is None:
-66 40 return None
-68 41 return x + 1
-72 49 def parse(s: str) -> int:
-79 50 try:
-81 51 v = int(s)
-l 80 83
-84 53 return -1
-l 84 86
-87 55 return v
-l 87 89
-90 50 try:
-f 73 93 49 parse
-95 61 def get(i: int = i) -> int:
-97 62 return i
-100 63 fs.append(get)
-f 101 107 63 <lambda>
-110 58 def makers() -> list[Callable[[], int]]:
-114 59 fs: list[Callable[[], int]] = []
-115 60 for i in range(3):
-118 61 def get(i: int = i) -> int:
-121 63 fs.append(get)
-126 64 return fs
-f 111 127 58 makers
-129 70 late.append(lambda: n * 10)
-f 130 137 70 <lambda>
-139 80 g: Callable[[], int] = scaled
-f 140 146 80 <lambda>
-148 81 h: Callable[[int], int] = add
-f 149 153 81 <lambda>
-156 68 late: list[Callable[[], int]] = []
-165 69 for n in range(3):
-168 70 late.append(lambda: n * 10)
-171 72 shapes = [Square(), Circle(), Square()]
-174 73 print([s.area() for s in shapes])
-183 74 maybe = [Square(), None, Circle()]
-185 75 print(len(maybe), maybe[1] is None)
-186 76 none_first = [None, Square()]
-188 77 print(len(none_first), none_first[0] is None)
-190 78 mixed = [1, 2.5, 3]
-191 79 print(sum(mixed, 0.0), mixed[1])
-193 80 g: Callable[[], int] = scaled
-197 81 h: Callable[[int], int] = add
-201 82 print(g(), h(1), [f() for f in makers()])
-212 83 print([f() for f in late])
-221 84 print(" ".join("abc"), "-".join("xyz"[1:]))
-223 85 c = len(sys.argv) > 5
-224 86 x = 1.5 if c else 2
-225 87 y = 2 if not c else 1.5
-226 88 print(x + 0.5, y + 0.5)
-227 89 bump(None)
-230 90 print(bump(3))
-234 91 print(parse("3"), parse("x"))
-237 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
-f 157 238 1 <module>
-242 68 late: list[Callable[[], int]] = []
+27 12 def area(self) -> float:
+29 13 return 0.0
+42 17 def area(self) -> float:
+44 18 return 4.0
+61 22 def area(self) -> float:
+63 23 return 3.0
+80 26 def scaled(k: int = 3) -> int:
+82 27 return k * 2
+86 30 def add(a: int, b: int = 10) -> int:
+88 31 return a + b
+92 38 def bump(x: int | None) -> int | None:
+95 39 if x is None:
+96 40 return None
+98 41 return x + 1
+103 49 def parse(s: str) -> int:
+115 50 try:
+119 51 v = int(s)
+l 116 125
+127 53 return -1
+l 126 129
+131 55 return v
+l 130 133
+135 50 try:
+f 104 141 49 parse
+143 61 def get(i: int = i) -> int:
+145 62 return i
+150 63 fs.append(get)
+f 151 162 63 <lambda>
+171 58 def makers() -> list[Callable[[], int]]:
+176 59 fs: list[Callable[[], int]] = []
+177 60 for i in range(3):
+183 61 def get(i: int = i) -> int:
+186 63 fs.append(get)
+193 64 return fs
+f 172 194 58 makers
+196 70 late.append(lambda: n * 10)
+f 197 204 70 <lambda>
+208 80 g: Callable[[], int] = scaled
+f 209 220 80 <lambda>
+227 81 h: Callable[[int], int] = add
+f 228 235 81 <lambda>
+243 68 late: list[Callable[[], int]] = []
+255 69 for n in range(3):
+259 70 late.append(lambda: n * 10)
+262 72 shapes = [Square(), Circle(), Square()]
+266 73 print([s.area() for s in shapes])
+283 74 maybe = [Square(), None, Circle()]
+286 75 print(len(maybe), maybe[1] is None)
+289 76 none_first = [None, Square()]
+291 77 print(len(none_first), none_first[0] is None)
+294 78 mixed = [1, 2.5, 3]
+297 79 print(sum(mixed, 0.0), mixed[1])
+301 80 g: Callable[[], int] = scaled
+305 81 h: Callable[[int], int] = add
+311 82 print(g(), h(1), [f() for f in makers()])
+341 83 print([f() for f in late])
+361 84 print(" ".join("abc"), "-".join("xyz"[1:]))
+365 85 c = len(sys.argv) > 5
+366 86 x = 1.5 if c else 2
+367 87 y = 2 if not c else 1.5
+368 88 print(x + 0.5, y + 0.5)
+370 89 bump(None)
+375 90 print(bump(3))
+385 91 print(parse("3"), parse("x"))
+394 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
+f 244 396 1 <module>
+399 68 late: list[Callable[[], int]] = []

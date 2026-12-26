@@ -17,46 +17,67 @@ import graphlib;
 
 namespace snk::std_graphlib {
 
-namespace py = snakehead;
-using py::Any, py::ValueError, py::dict, py::list, py::str, py::tuple_of;
-
-constexpr const char* snk_file_ = "std_graphlib.py";
-
 // L10: def order(graph: dict[str, Any]) -> list[str]:
-list<str> order(dict<str, Any> graph)
+snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead::Any> graph)
 {
-    SNK_DEF("order", 10, list<str>);
-    SNK_ROOTS(graph, (::snk::graphlib::TopologicalSorter*) ts, (list<str>) out_,
-            (tuple_of<Any>) ready, (list<str>) comp, (Any) n, (str) node);
-
-    ::snk::graphlib::TopologicalSorter* ts =
-            py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(), py::box(graph));
-            SNK_KEEP(ts); SNK_DROP(graph); SNK_CHECK_GC(11);
-    list<str> out_;  SNK_KEEP(out_);
-    ts->prepare();  SNK_CHECK(13);
+    static constexpr snakehead::Function fn_{"order", "std_graphlib.py", 10};
+    SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(graph), ::snk::graphlib::TopologicalSorter*,
+              snakehead::list<snakehead::str>, snakehead::tuple_of<snakehead::Any>,
+              snakehead::list<snakehead::str>, snakehead::Any, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, graph);
+    ::snk::graphlib::TopologicalSorter* ts = snakehead::init_rooted(snakehead::make<::snk::graphlib::TopologicalSorter>(),
+                                                                    snakehead::box(graph));
+    snakehead::shadow::root<1>(snk_roots_, ts);
+    snakehead::shadow::root<0>(snk_roots_, graph);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> out_;
+    snakehead::shadow::root<2>(snk_roots_, out_);
+    ts->prepare();
+    SNK_CHECK(13);
     // L14: while ts.is_active():
     //          ready = ts.get_ready()
     //          for node in sorted([narrow(str, n) for n in ready]):
     //              out.append(node)
     //          ts.done(*ready)
-    while (true) {  SNK_GC();
-        bool is_active_1 = ts->is_active();  SNK_CHECK(14);
+    while (true) {
+        snakehead::shadow::safe_point();
+        bool is_active_1 = ts->is_active();
+        SNK_CHECK(14);
         if (!is_active_1)
-            break;  SNK_POLL(14);
-        tuple_of<Any> ready = ts->get_ready();  SNK_KEEP(ready); SNK_CHECK(15);
+            break;
+        SNK_SAFEPOINT(14);
+        snakehead::tuple_of<snakehead::Any> ready = ts->get_ready();
+        snakehead::shadow::root<3>(snk_roots_, ready);
+        SNK_CHECK(15);
         // L16: for node in sorted([narrow(str, n) for n in ready]):
         //          out.append(node)
-        list<str> comp;  SNK_KEEP(comp);
-        for (Any n : ready) {  SNK_KEEP(n); SNK_GC_POLL(16);
-            str tmp_1 = py::narrow_any_str(n);  SNK_CHECK(16);
-            comp.append(tmp_1);
+        snakehead::list<snakehead::str> snk_h_comp_16_27;
+        snakehead::shadow::root<4>(snk_roots_, snk_h_comp_16_27);
+        for (snakehead::Any snk_h_v_n_16_27 : ready) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(16);
+            // L16: narrow(str, n) for n in ready]):
+            snakehead::str tmp_1 = snakehead::narrow_any_str(snk_h_v_n_16_27);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
+            SNK_CHECK(16);
+            snk_h_comp_16_27.append(tmp_1);
         }
-        comp.sort(false);
-        for (str node : comp) {  SNK_KEEP(node); SNK_GC_POLL(16);
+        snk_h_comp_16_27.sort(false);
+        for (snakehead::str node : snk_h_comp_16_27) {
+            snakehead::shadow::root<6>(snk_roots_, node);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(16);
             out_.append(node);
         }
-                SNK_DROP(comp);
-        ts->done(ready);  SNK_DROP(ready); SNK_CHECK(18);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        ts->done(ready);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        SNK_CHECK(18);
     }
     return out_;
 }
@@ -64,78 +85,137 @@ list<str> order(dict<str, Any> graph)
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);
-    SNK_ROOTS((list<str>) order_1, (str) snk_u, (Any) item_1, (str) tmp_1,
-            (::snk::graphlib::TopologicalSorter*) ts, (Any) n,
-            (::snk::graphlib::TopologicalSorter_static_order*) TopologicalSorter_static_order_1,
-            (str) tmp_3);
-
+    static constexpr snakehead::Function fn_{"main", "std_graphlib.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L23: print(order({"D": ["B", "C"], "C": ["A"], "B": ["A"]}))
-    list<str> order_1 = std_graphlib::order(
-            dict<str, Any>{{"D", py::box(list<Any>{py::box(str("B")), py::box(str("C"))})},
-            {"C", py::box(list<Any>{py::box(str("A"))})},
-            {"B", py::box(list<Any>{py::box(str("A"))})}});  SNK_KEEP(order_1); SNK_CHECK_GC(23);
-    py::print(order_1);  SNK_DROP(order_1); SNK_CHECK_GC(23);
-    SNK_TRY {
-        std_graphlib::order(dict<str, Any>{{"a", py::box(list<Any>{py::box(str("b"))})},
-                {"b", py::box(list<Any>{py::box(str("a"))})}});  SNK_CHECK_GC(25);
-    } SNK_EXCEPT(::snk::graphlib::CycleError, e) {
-        // L27: print(type(e).__name__, narrow(str, e.args[0]))
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        Any item_1{};
-        SNK_REQUIRE(py::exception_args(e).item(0, item_1), 27);  SNK_KEEP(item_1); SNK_GC();
-        str tmp_1 = py::narrow_any_str(item_1);
-                SNK_KEEP(tmp_1); SNK_DROP(item_1); SNK_CHECK_GC(27);
-        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(27);
-    } SNK_END_TRY
-    ::snk::graphlib::TopologicalSorter* ts =
-            py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(),
-            py::box(dict<str, Any>{{"x", py::box(list<Any>{py::box(str("y"))})}}));
-            SNK_KEEP(ts); SNK_CHECK_GC(28);
-    ts->add(py::box(str("z")), tuple_of<Any>{py::box(str("x"))});  SNK_CHECK_GC(29);
-    Any n;  SNK_KEEP(n);
-    ::snk::graphlib::TopologicalSorter_static_order* TopologicalSorter_static_order_1 =
-            py::make<::snk::graphlib::TopologicalSorter_static_order>(ts);
-            SNK_KEEP(TopologicalSorter_static_order_1);
-    SNK_TRY {
-        while (TopologicalSorter_static_order_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(30);
-            // L31: print(narrow(str, n))
-            str tmp_2 = py::narrow_any_str(n);  SNK_CHECK(31);
-            py::print(tmp_2);  SNK_CHECK(31);
-        }
-                SNK_KEEP(n); SNK_CHECK(30);
-    } SNK_FINALLY {
-        py::close_generator(TopologicalSorter_static_order_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(TopologicalSorter_static_order_1, n); SNK_PASS();
-    SNK_TRY {
-        ts->add(py::box(str("late")), tuple_of<Any>());  SNK_CHECK_GC(33);
-    } SNK_EXCEPT(ValueError, e) {
-        // L35: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(35);
-    } SNK_END_TRY
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::Any,
+              snakehead::str, ::snk::graphlib::TopologicalSorter*, snakehead::Any,
+              ::snk::graphlib::TopologicalSorter_static_order*, snakehead::str);
+    snakehead::list<snakehead::str> order_1 = ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
+                                                                         snakehead::Any>{{"D", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("B")), snakehead::box(snakehead::str("C"))})}, {"C", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}, {"B", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("A"))})}});
+    snakehead::shadow::root<0>(snk_roots_, order_1);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
+    snakehead::print(order_1);
+    snakehead::shadow::root<0>(snk_roots_, order_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            ::snk::std_graphlib::order(snakehead::dict<snakehead::str,
+                                       snakehead::Any>{{"a", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("b"))})}, {"b", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a"))})}});
+            SNK_CHECK(25);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<::snk::graphlib::CycleError>([&](::snk::graphlib::CycleError* e) {
+            SNK_FRAME(void);
+            // L27: print(type(e).__name__, narrow(str, e.args[0]))
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::Any item_1{};
+            SNK_REQUIRE(snakehead::exception_args(e).item(0, item_1), 27);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::narrow_any_str(item_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, item_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(27);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(27);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    ::snk::graphlib::TopologicalSorter* ts = snakehead::init_rooted(snakehead::make<::snk::graphlib::TopologicalSorter>(),
+                                                                    snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"x", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("y"))})}}));
+    snakehead::shadow::root<4>(snk_roots_, ts);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    ts->add(snakehead::box(snakehead::str("z")),
+            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("x"))});
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
+    snakehead::Any n;
+    snakehead::shadow::root<5>(snk_roots_, n);
+    ::snk::graphlib::TopologicalSorter_static_order* TopologicalSorter_static_order_1 = snakehead::make<::snk::graphlib::TopologicalSorter_static_order>(ts);
+    snakehead::shadow::root<6>(snk_roots_, TopologicalSorter_static_order_1);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            while (TopologicalSorter_static_order_1->snk_h_next(n)) {
+                snakehead::shadow::root<5>(snk_roots_, n);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(30);
+                // L31: print(narrow(str, n))
+                snakehead::str tmp_2 = snakehead::narrow_any_str(n);
+                snakehead::shadow::root<5>(snk_roots_, n);
+                SNK_CHECK(31);
+                snakehead::print(tmp_2);
+                SNK_CHECK(31);
+            }
+            snakehead::shadow::root<5>(snk_roots_, n);
+            SNK_CHECK(30);
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(TopologicalSorter_static_order_1);
+            snakehead::shadow::root<6>(snk_roots_, TopologicalSorter_static_order_1);
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_PASS
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            ts->add(snakehead::box(snakehead::str("late")), snakehead::tuple_of<snakehead::Any>());
+            SNK_CHECK(33);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
+            // L35: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
 // std_graphlib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::graphlib::snk_h_init();  SNK_GC();
+    static constexpr snakehead::Function fn_{"<module>", "std_graphlib.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::graphlib::snk_h_init();
 }
 
-// The module's initialisation (std_graphlib.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_graphlib.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -143,9 +223,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    std_graphlib::snk_h_init();  SNK_CHECK(22);
-    std_graphlib::main();  SNK_CHECK(39);
+    ::snk::std_graphlib::snk_h_init();
+    SNK_CHECK(22);
+    ::snk::std_graphlib::main();
+    SNK_CHECK(39);
 }
 
 }  // namespace snk::std_graphlib

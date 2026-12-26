@@ -141,8 +141,9 @@ let builtin_const k ty loc v =
   let name = match k with SysArgv -> "sys.argv" | HostValue q -> q in
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
-(* What a key function may give: values compared with < as CPython compares them. Of a tuple
-   holding a float a nan is the same as one of its bits (snakehead::detail::ordered, SPEC.md 4.3 row 8). A type parameter bound by snakehead.Ordered
+(* What a key function may give: values compared with < as CPython compares them. A tuple
+   holding a float compares by value (snakehead::detail::py_lt, SPEC.md 4.3 row 8: CPython takes
+   the same nan object as equal to itself first). A type parameter bound by snakehead.Ordered
    stands for one of those (or a fixed-width number). *)
 let key_comparable =
   let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in

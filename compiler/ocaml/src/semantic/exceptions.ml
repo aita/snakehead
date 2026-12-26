@@ -62,10 +62,6 @@ let attribute_error = find "AttributeError"
 let frozen_instance_error = builtin_class "FrozenInstanceError" (Some attribute_error)
 let runtime_error = find "RuntimeError"
 
-(* cffi's ffi.error, by the name of the runtime's class: `ffi.error` of a generated module reads it
-   (docs/hosts.md, "ffi.dlopen"). *)
-let ffi_error = builtin_class "FfiError" (Some exc)
-
 (* The classes the verified interpreter numbers (formal/theories/Syntax.v's builtin_bases):
    every one a module sees by name, then FrozenInstanceError. *)
 let numbered = classes @ [ ("FrozenInstanceError", frozen_instance_error) ]

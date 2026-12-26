@@ -17,24 +17,11 @@ import snakehead;
 
 namespace snk::bytes_unions {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::bytearray, py::bytes, py::str;
-
-}  // namespace snk::bytes_unions
-
-export namespace snk::bytes_unions {
-
-inline constexpr const char* snk_file_ = "bytes_unions.py";
-
-}  // namespace snk::bytes_unions
-
-namespace snk::bytes_unions {
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -46,7 +33,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -59,147 +46,175 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::bytes_unions {
 
 // L4: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    std::variant<bytes, str, std::monostate> v{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    std::variant<snakehead::bytes, snakehead::str, std::monostate> v{};
 
     // L5: def __init__(self, v: str | bytes | None) -> None:
-    SNK_SMALL void init_(std::variant<bytes, str, std::monostate> v);
+    SNK_SMALL void init_(std::variant<snakehead::bytes, snakehead::str, std::monostate> v);
 
     // L8: def size(self) -> int:
-    SNK_SMALL Int size();
+    SNK_SMALL snakehead::Int size();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L75: class Text[S: (str, bytes)]:
 template <class S>
-struct Text : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Text : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     S s{};
 
     // L76: def __init__(self, s: S) -> None:
     void init_(S s);
 
-    S cut(Int a, Int b);
+    S cut(snakehead::Int a, snakehead::Int b);
 
     // L82: def twice(self) -> "Text[S]":
     Text<S>* twice();
 
     bool starts(S p);
 
-    Int snk_u_ZuZulen_Zu();
+    snakehead::Int snk_u_ZuZulen_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L76: def __init__(self, s: S) -> None:
 template <class S> void Text<S>::init_(S s)
 {
-    this->s = py::stored<S>(this, s);
+    this->s = snakehead::stored<S>(this, s);
 }
 
 // L82: def twice(self) -> "Text[S]":
 template <class S> Text<S>* Text<S>::twice()
 {
-    SNK_DEF("twice", 82, Text<S>*);  SNK_ROOTS(this);
-
-    return py::init(py::make<Text<S>>(), this->s + this->s);
+    static constexpr snakehead::Function fn_{"twice", "bytes_unions.py", 82};
+    SNK_FRAME(Text<S>*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    return snakehead::init(snakehead::make<Text<S>>(), s + s);
 }
 
-template <class S> void Text<S>::trace_fields(py::Tracer& t) const
+template <class S> void Text<S>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->s);
+    snakehead::trace(t, this->s);
 }
 
-template <class S> const py::GcType Text<S>::gc_type{sizeof(Text<S>), &py::trace_object<Text<S>>,
-        nullptr, false, 0, &Text<S>::descriptor};
-template <class S> const py::Descriptor Text<S>::descriptor{"Text", nullptr, &Text<S>::gc_type,
-        "__main__", py::type_id("__main__", "Text"), py::Kind::Class, 0,
-        py::object_offset_of<Text<S>>};
+template <class S> const snakehead::GcType Text<S>::gc_type{sizeof(Text<S>),
+                                                            &snakehead::trace_object<Text<S>>,
+                                                            nullptr, false, 0,
+                                                            &Text<S>::descriptor};
+template <class S> const snakehead::Descriptor Text<S>::descriptor{"Text", nullptr,
+                                                                   &Text<S>::gc_type, "__main__",
+                                                                   snakehead::type_id("__main__", "Text"),
+                                                                   snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Text<S>>};
 // L79: def cut(self, a: int, b: int) -> S:
-template <> str Text<str>::cut(Int a, Int b);
+template <> snakehead::str Text<snakehead::str>::cut(snakehead::Int a, snakehead::Int b);
 // L79: def cut(self, a: int, b: int) -> S:
-template <> bytes Text<bytes>::cut(Int a, Int b);
+template <> snakehead::bytes Text<snakehead::bytes>::cut(snakehead::Int a, snakehead::Int b);
 // L85: def starts(self, p: S) -> bool:
-template <> bool Text<str>::starts(str p);
+template <> bool Text<snakehead::str>::starts(snakehead::str p);
 // L85: def starts(self, p: S) -> bool:
-template <> bool Text<bytes>::starts(bytes p);
+template <> bool Text<snakehead::bytes>::starts(snakehead::bytes p);
 // L88: def __len__(self) -> int:
-template <> Int Text<str>::snk_u_ZuZulen_Zu();
+template <> snakehead::Int Text<snakehead::str>::snk_u_ZuZulen_Zu();
 // L88: def __len__(self) -> int:
-template <> Int Text<bytes>::snk_u_ZuZulen_Zu();
+template <> snakehead::Int Text<snakehead::bytes>::snk_u_ZuZulen_Zu();
 
 // L16: def kind(x: int | str | bytes | bytearray | None) -> str:
-str kind(std::variant<bytearray, bytes, Int, str, std::monostate> x);
+snakehead::str kind(std::variant<snakehead::bytearray, snakehead::bytes, snakehead::Int,
+                    snakehead::str, std::monostate> x);
 
 // L29: def either(x: str | bytes) -> bool:
-SNK_SMALL bool either(std::variant<bytes, str> x);
+SNK_SMALL bool either(std::variant<snakehead::bytes, snakehead::str> x);
 
 // L33: def flip(x: str | bytes) -> str | bytes:
-SNK_SMALL std::variant<bytes, str> flip(std::variant<bytes, str> x);
+SNK_SMALL std::variant<snakehead::bytes, snakehead::str> flip(std::variant<snakehead::bytes,
+                                                              snakehead::str> x);
 
 // L39: def matched(x: int | bytes | bytearray | str) -> str:
-SNK_SMALL str matched(std::variant<bytearray, bytes, Int, str> x);
+SNK_SMALL snakehead::str matched(std::variant<snakehead::bytearray, snakehead::bytes,
+                                 snakehead::Int, snakehead::str> x);
 
 // L51: def default(x: bytes | None = None) -> int:
-SNK_SMALL Int default_(Optional<bytes> x = Optional<bytes>{py::nothing});
+SNK_SMALL snakehead::Int default_(std::variant<snakehead::bytes,
+                                  std::monostate> x = std::variant<snakehead::bytes,
+                                  std::monostate>{std::in_place_index<1>});
 
 // L55: def optional(n: int) -> bytes | None:
-SNK_SMALL Optional<bytes> optional(Int n);
+SNK_SMALL std::variant<snakehead::bytes, std::monostate> optional(snakehead::Int n);
 
 // L59: def join[T: (str, bytes)](a: T, b: T) -> T:
 template <class T> T join(T a, T b)
 {
-    SNK_DEF("join", 59, T);  SNK_ROOTS(a, b);
-
+    static constexpr snakehead::Function fn_{"join", "bytes_unions.py", 59};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 
-template <class T> T first(T a, Int n);
+template <class T> T first(T a, snakehead::Int n);
 
-template <> inline str first<str>(str a, Int n)
+template <> inline snakehead::str first<snakehead::str>(snakehead::str a, snakehead::Int n)
 {
-    SNK_DEF("first", 63, str);  SNK_ROOTS(a);
-
+    static constexpr snakehead::Function fn_{"first", "bytes_unions.py", 63};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     return a.slice(0, n);
 }
 
-template <> inline bytes first<bytes>(bytes a, Int n)
+template <> inline snakehead::bytes first<snakehead::bytes>(snakehead::bytes a, snakehead::Int n)
 {
-    SNK_DEF("first", 63, bytes);  SNK_ROOTS(a);
-
+    static constexpr snakehead::Function fn_{"first", "bytes_unions.py", 63};
+    SNK_FRAME(snakehead::bytes);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
     return a.slice(0, n);
 }
 
 template <class T> bool same(T a, T b);
 
-template <> inline bool same<str>(str a, str b)
+template <> inline bool same<snakehead::str>(snakehead::str a, snakehead::str b)
 {
     return a == b;
 }
 
-template <> inline bool same<bytes>(bytes a, bytes b)
+template <> inline bool same<snakehead::bytes>(snakehead::bytes a, snakehead::bytes b)
 {
     return a == b;
 }
 
-template <class T> str shown(T a);
+template <class T> snakehead::str shown(T a);
 
-template <> inline str shown<str>(str a)
+template <> inline snakehead::str shown<snakehead::str>(snakehead::str a)
 {
-    SNK_DEF("shown", 71, str);  SNK_ROOTS(a);
-
-    return py::format(py::repr(a), ":", py::len(a));
+    static constexpr snakehead::Function fn_{"shown", "bytes_unions.py", 71};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    return snakehead::format(snakehead::repr(a), ":", snakehead::len(a));
 }
 
-template <> inline str shown<bytes>(bytes a)
+template <> inline snakehead::str shown<snakehead::bytes>(snakehead::bytes a)
 {
-    SNK_DEF("shown", 71, str);  SNK_ROOTS(a);
-
-    return py::format(a, ":", py::len(a));
+    static constexpr snakehead::Function fn_{"shown", "bytes_unions.py", 71};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a));
+    snakehead::shadow::root<0>(snk_roots_, a);
+    return snakehead::format(a, ":", snakehead::len(a));
 }
 
 // L92: def main() -> None:
@@ -208,8 +223,7 @@ void main();
 // bytes_unions.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bytes_unions.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (bytes_unions.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L117: main()

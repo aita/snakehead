@@ -4361,18 +4361,18 @@ l 399 419
 421 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
 f 218 427 28 read
 430 53 def in_memory(a: bytearray) -> None:
-441 54 v = memoryview(a)
-446 55 b = io.BytesIO()
-449 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
-457 57 b.seek(1)
-459 58 print(b.readinto(v[4:]), a.hex())
-467 59 v.release()
-468 60 for k in range(2):
-471 61 try:
-473 62 print(b.write(v) if k == 0 else b.readinto(v))
-l 472 485
-487 64 print(type(e).__name__, e)
-l 486 490
+440 54 v = memoryview(a)
+445 55 b = io.BytesIO()
+448 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
+456 57 b.seek(1)
+458 58 print(b.readinto(v[4:]), a.hex())
+466 59 v.release()
+467 60 for k in range(2):
+470 61 try:
+472 62 print(b.write(v) if k == 0 else b.readinto(v))
+l 471 484
+486 64 print(type(e).__name__, e)
+l 485 490
 f 431 493 53 in_memory
 496 67 def others(a: bytearray) -> None:
 510 68 v = memoryview(a)

@@ -28,14 +28,11 @@ import snakehead;
 
 namespace snk::initorder {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::dict, py::fn, py::frozenset, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,7 +44,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,139 +57,138 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::initorder {
 
 // L29: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
-    SNK_SMALL str show();
+    SNK_SMALL snakehead::str show();
 
-    SNK_SMALL Int count();
+    SNK_SMALL snakehead::Int count();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L40: class Point:
-struct Point : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
+struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
 
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
     SNK_SMALL bool eq_(Point* other);
 
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Point* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Point* a, Point* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Point* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Point* a, Point* b) { return snakehead::py_eq(a, b); }
 
 // L75: class Later:
-struct Later : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Later : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-inline str name{};
-inline list<Int> count = list<Int>::of_object(nullptr);
-inline Int BASE{};
-inline Int NEXT{};
-inline fn<Int(Int)> PICK{};
-inline Int DOUBLE{};
-inline Int TRIPLE{};
-inline Optional<list<Int>> NOTHING = Optional<list<Int>>{std::monostate{}};
-inline frozenset<str> KINDS = frozenset<str>(nullptr);
-inline dict<str, fn<Int()>> HANDLERS = dict<str, fn<Int()>>::of_object(nullptr);
-inline list<fn<Int()>> CALLBACKS = list<fn<Int()>>::of_object(nullptr);
+inline snakehead::str name{};
+inline snakehead::list<snakehead::Int> count = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::Int BASE{};
+inline snakehead::Int NEXT{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> PICK{};
+inline snakehead::Int DOUBLE{};
+inline snakehead::Int TRIPLE{};
+inline std::variant<snakehead::list<snakehead::Int>, std::monostate> NOTHING = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline snakehead::frozenset<snakehead::str> KINDS = snakehead::frozenset<snakehead::str>(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>> HANDLERS = snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>::of_object(nullptr);
+inline snakehead::list<snakehead::fn<snakehead::Int()>> CALLBACKS = snakehead::list<snakehead::fn<snakehead::Int()>>::of_object(nullptr);
 inline Point* ONE{};
-inline dict<str, Point*> BY_NAME = dict<str, Point*>::of_object(nullptr);
-inline list<Point*> SORTED = list<Point*>::of_object(nullptr);
-inline list<Int> STATE = list<Int>::of_object(nullptr);
-inline list<Int> LATE = list<Int>::of_object(nullptr);
-inline list<Int> ORIGIN = list<Int>::of_object(nullptr);
-inline Int FROM_HANDLER{};
-inline Int FROM_CALLBACK{};
-inline Int NO_LATER{};
-inline Int LATE_COUNT{};
-inline Int AFTER{};
+inline snakehead::dict<snakehead::str, Point*> BY_NAME = snakehead::dict<snakehead::str, Point*>::of_object(nullptr);
+inline snakehead::list<Point*> SORTED = snakehead::list<Point*>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> STATE = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> LATE = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> ORIGIN = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::Int FROM_HANDLER{};
+inline snakehead::Int FROM_CALLBACK{};
+inline snakehead::Int NO_LATER{};
+inline snakehead::Int LATE_COUNT{};
+inline snakehead::Int AFTER{};
 
 // L51: def helper() -> int:
-SNK_SMALL Int helper();
+SNK_SMALL snakehead::Int helper();
 
 // L67: def no_later() -> int:
-SNK_SMALL Int no_later();
+SNK_SMALL snakehead::Int no_later();
 
 // L79: def load() -> int:
-SNK_SMALL Int load();
+SNK_SMALL snakehead::Int load();
 
 // L85: def late_count() -> int:
-SNK_SMALL Int late_count();
+SNK_SMALL snakehead::Int late_count();
 
 // L94: def log(what: str) -> int:
-SNK_SMALL Int log(str what);
+SNK_SMALL snakehead::Int log(snakehead::str what);
 
 // L99: def main() -> None:
 void main();
 
 // L22: lambda n:
 struct lambda_closure_0 {
-    Int operator()(Int n);
+    snakehead::Int operator()(snakehead::Int n);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L55: lambda:
 struct lambda_closure_1 {
-    Int operator()();
+    snakehead::Int operator()();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L59: lambda p:
 struct lambda_closure_2 {
-    Int operator()(Point* p);
+    snakehead::Int operator()(Point* p);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, name);
-    py::trace(tracer, count);
-    py::trace(tracer, BASE);
-    py::trace(tracer, NEXT);
-    py::trace(tracer, PICK);
-    py::trace(tracer, DOUBLE);
-    py::trace(tracer, TRIPLE);
-    py::trace(tracer, NOTHING);
-    py::trace(tracer, KINDS);
-    py::trace(tracer, HANDLERS);
-    py::trace(tracer, CALLBACKS);
-    py::trace(tracer, ONE);
-    py::trace(tracer, BY_NAME);
-    py::trace(tracer, SORTED);
-    py::trace(tracer, STATE);
-    py::trace(tracer, LATE);
-    py::trace(tracer, ORIGIN);
-    py::trace(tracer, FROM_HANDLER);
-    py::trace(tracer, FROM_CALLBACK);
-    py::trace(tracer, NO_LATER);
-    py::trace(tracer, LATE_COUNT);
-    py::trace(tracer, AFTER);
+    snakehead::trace(snk_h_tracer, name);
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, BASE);
+    snakehead::trace(snk_h_tracer, NEXT);
+    snakehead::trace(snk_h_tracer, PICK);
+    snakehead::trace(snk_h_tracer, DOUBLE);
+    snakehead::trace(snk_h_tracer, TRIPLE);
+    snakehead::trace(snk_h_tracer, NOTHING);
+    snakehead::trace(snk_h_tracer, KINDS);
+    snakehead::trace(snk_h_tracer, HANDLERS);
+    snakehead::trace(snk_h_tracer, CALLBACKS);
+    snakehead::trace(snk_h_tracer, ONE);
+    snakehead::trace(snk_h_tracer, BY_NAME);
+    snakehead::trace(snk_h_tracer, SORTED);
+    snakehead::trace(snk_h_tracer, STATE);
+    snakehead::trace(snk_h_tracer, LATE);
+    snakehead::trace(snk_h_tracer, ORIGIN);
+    snakehead::trace(snk_h_tracer, FROM_HANDLER);
+    snakehead::trace(snk_h_tracer, FROM_CALLBACK);
+    snakehead::trace(snk_h_tracer, NO_LATER);
+    snakehead::trace(snk_h_tracer, LATE_COUNT);
+    snakehead::trace(snk_h_tracer, AFTER);
 }
 
 // initorder.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (initorder.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L99: def main() -> None:

@@ -19,41 +19,39 @@ import pkg.slow;
 
 namespace snk::compat {
 
-namespace py = snakehead;
-
-constexpr const char* snk_file_ = "compat.py";
-
 // compat.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::fast::snk_h_init();  SNK_CHECK(4);
-    compat::HAVE_FAST = true;
+    static constexpr snakehead::Function fn_{"<module>", "compat.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::fast::snk_h_init();
+    SNK_CHECK(4);
+    ::snk::compat::HAVE_FAST = true;
     ::snk::pkg::snk_h_init();
-    ::snk::math::snk_h_init();  SNK_CHECK(21);
-
-    compat::LEVEL = 2;
-    py::print("level", compat::LEVEL);  SNK_CHECK(27);
+    ::snk::math::snk_h_init();
+    SNK_CHECK(21);
+    ::snk::compat::LEVEL = 2;
+    snakehead::print("level", ::snk::compat::LEVEL);
+    SNK_CHECK(27);
 }
 
-// The module's initialisation (compat.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (compat.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

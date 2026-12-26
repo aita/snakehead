@@ -21,19 +21,13 @@ export module unions;
 
 import snakehead;
 
-namespace snk::unions {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::str;
-
-}  // namespace snk::unions
-
 export namespace snk::unions {
 
 // L10: class Kind(Enum):
 enum class Kind { RED, BLUE };
-inline constexpr py::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Kind"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Kind"),
+                                                  snakehead::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -46,14 +40,14 @@ inline const char* enum_name_(Kind c)
     return names[static_cast<int>(c)];
 }
 
-inline Int enum_value_(Kind c)
+inline snakehead::Int enum_value_(Kind c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Kind(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Kind, Int value)
+inline int enum_index_(Kind, snakehead::Int value)
 {
     for (Kind c : enum_members_(Kind{}))
         if (enum_value_(c) == value)
@@ -63,15 +57,15 @@ inline int enum_index_(Kind, Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Kind, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Kind, snakehead::Int value, int)
 {
     static std::string message;
-    message = py::to_text(value) + " is not a valid Kind";
+    message = snakehead::to_text(value) + " is not a valid Kind";
     return message.c_str();
 }
 
 // Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Kind, const str& name)
+inline int enum_name_index_(Kind, const snakehead::str& name)
 {
     for (Kind c : enum_members_(Kind{}))
         if (name == enum_name_(c))
@@ -83,10 +77,10 @@ inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c)
 
 inline std::string repr_text(Kind c)
 {
-    return std::string("<Kind.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
+    return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Kind c) { return py::hash_key(Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 }  // namespace snk::unions
@@ -97,7 +91,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -109,7 +103,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -123,22 +117,22 @@ export namespace snk::unions {
 
 // L15: @dataclass
 // L16: class Point:
-struct Point : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
+struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, Int y);
+    void init_(snakehead::Int x, snakehead::Int y);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: class Circle:
-struct Circle : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Circle : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double r{};
 
     // L22: def __init__(self, r: float) -> None:
@@ -147,35 +141,35 @@ struct Circle : Object {
     // L25: def area(self) -> float:
     SNK_SMALL double area();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: class Slot:
-struct Slot : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    std::variant<double, Int, std::monostate> held{};
+struct Slot : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    std::variant<double, snakehead::Int, std::monostate> held{};
 
     // L57: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L60: def put(self, v: int | float) -> None:
-    SNK_SMALL void put(std::variant<double, Int> v);
+    SNK_SMALL void put(std::variant<double, snakehead::Int> v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: def describe(v: int | str | None) -> str:
-SNK_SMALL str describe(std::variant<Int, str, std::monostate> v);
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L37: def size(s: Point | Circle) -> float:
 SNK_SMALL double size(std::variant<Circle*, Point*> s);
 
 // L44: def parse(text: str) -> int | str:
-SNK_SMALL std::variant<Int, str> parse(str text);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text);
 
 // L50: def first_word(words: list[str]) -> str | None:
-SNK_SMALL Optional<str> first_word(list<str> words);
+SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words);
 
 // L64: def main() -> None:
 void main();

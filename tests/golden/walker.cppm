@@ -15,48 +15,41 @@ export module walker;
 
 import snakehead;
 
-namespace snk::walker {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object;
-
-}  // namespace snk::walker
-
 export namespace snk::walker {
 
 // L6: class Bad(Exception):
-struct Bad : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Bad : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L10: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L14: def visit(self, depth: int) -> int:
-    virtual Int visit(Int depth);
+    virtual snakehead::Int visit(snakehead::Int depth);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: def walk(node: Node, depth: int) -> int:
-Int walk(Node* node, Int depth);
+snakehead::Int walk(Node* node, snakehead::Int depth);
 
 // L24: def countdown(n: int) -> int:
-Int countdown(Int n);
+snakehead::Int countdown(snakehead::Int n);
 
 // L32: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n);
+SNK_SMALL snakehead::Int leaf(snakehead::Int n);
 
 // L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n);
+SNK_SMALL snakehead::Int twice(snakehead::Int n);
 
 }  // namespace snk::walker

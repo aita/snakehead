@@ -2,4 +2,4 @@ snakehead-interface 1
 module default_ (default.py)
 imports 
 def pick() -> str: noalloc
-cpp-interface ec44baa344b4f1bfda2413284e6e2cb9
+cpp-interface 375abf5f069693539c9a3a87b2c59226

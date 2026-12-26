@@ -33,7 +33,7 @@ let module_ ~dynamic (m : A.module_) : A.module_ =
   if not (numbers || has "NamedTuple" || has "TypedDict") then m
   else begin
     let identifier (e : A.expr) what = match e.desc with
-      | A.Constant (A.Str n) when n <> "" && Lexer.is_ident_start n.[0] && String.for_all Lexer.is_ident_char n && not (Lexer.is_keyword n) -> n
+      | A.Constant (A.Str n) when n <> "" && Lexer.is_ident_start n.[0] && String.for_all Lexer.is_ident_char n && not (List.mem_assoc n Lexer.keywords) -> n
       | A.Constant (A.Str n) -> error e.loc "%s: '%s' is no name, which is not supported yet" what n
       | _ -> error e.loc "%s are written as str literals" what in
     let named (call : A.expr) what n (given : A.expr) =

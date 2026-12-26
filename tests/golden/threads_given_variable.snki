@@ -5,4 +5,4 @@ def touch() -> None: may allocate
 def other() -> None: may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 471c9267cae9f425fd906572d4fd11aa
+cpp-interface 034e1f064d431b1973f0901d3c2bd94a

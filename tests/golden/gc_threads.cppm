@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they
-//         share.
+// gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share.
 module;
 
 #include <variant>
@@ -16,30 +15,23 @@ export module gc_threads;
 import snakehead;
 import threading;
 
-namespace snk::gc_threads {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list;
-
-}  // namespace snk::gc_threads
-
 export namespace snk::gc_threads {
 
 // L11: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<Node*> shared = list<Node*>::of_object(nullptr);
+inline snakehead::list<Node*> shared = snakehead::list<Node*>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
-inline list<bool> seen = list<bool>::of_object(nullptr);
+inline snakehead::list<bool> seen = snakehead::list<bool>::of_object(nullptr);
 
 // L21: def work() -> None:
 void work();
@@ -48,18 +40,17 @@ void work();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, shared);
-    py::trace(tracer, lock);
-    py::trace(tracer, seen);
+    snakehead::trace(snk_h_tracer, shared);
+    snakehead::trace(snk_h_tracer, lock);
+    snakehead::trace(snk_h_tracer, seen);
 }
 
 // gc_threads.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (gc_threads.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L33: def main() -> None:

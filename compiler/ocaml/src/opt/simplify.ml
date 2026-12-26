@@ -10,11 +10,6 @@
    runs. The same precondition. A comprehension's own block is left whole: its last statements may
    be all that declares the local it gives.
 
-   Lemma (a test of bytes that are there). The test the checker writes before a word of bytes is read or
-   written (Semantic.Struct_expand) compares ints with `<=`. Where their ranges show each comparison to
-   hold, the branch it guards runs always. The operands compute on locals, constants and lengths: they
-   have no effect and raise nothing.
-
    With threads: what is dropped never ran, and what is left reads what it read. *)
 
 open Hir
@@ -66,16 +61,6 @@ let body cx (b : stmt list) =
     | s :: rest -> s :: live rest
     | [] -> []
   and stmt (s : stmt) =
-    match s.s with
-    | If ({ e = And cs; _ }, a, b) when Semantic.Struct_expand.slow_path b && List.for_all holds cs ->
-      candidate cx ~at:s.sloc ~what:"a test of bytes that are there" ~keep:(plainly s) (fun () -> removable b; block a)
-    | _ -> plainly s
-  (* a comparison the ranges of its sides answer *)
-  and holds (c : expr) =
-    match c.e with
-    | Compare (Syntax.Ast.LtE, x, y) when x.ty = TInt && y.ty = TInt -> Semantic.Effects.always_le x y
-    | _ -> false
-  and plainly (s : stmt) =
     let s = map_stmt expr (fun b -> block b) s in
     match s.s with
     | If ({ e = Bool c; _ }, a, b) ->

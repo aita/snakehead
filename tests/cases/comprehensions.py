@@ -81,7 +81,6 @@ def main() -> None:
     b = Box(ws)
     print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-    print(list([gen(w) for w in [ws]][0]), sorted([gen(w) for w in [ws]][0]))
 
 
 if __name__ == "__main__":

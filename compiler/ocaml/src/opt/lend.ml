@@ -297,9 +297,8 @@ let owned (cx : Rewrite.ctx) (b : stmt list) =
     let once l = asked l && read_again l in
     let self (v : var) at = mk (Local v) v.vty at in
     (* what a loop's body changes at each turn, of the locals it does not assign: asked about before it *)
-    let every_turn (turn : var option) (b : stmt list) =
+    let every_turn (b : stmt list) =
       let assigned = Hashtbl.create 8 in
-      Option.iter (fun (v : var) -> Hashtbl.replace assigned v.vid ()) turn;   (* (the loop's own variable) *)
       List.iter (iter_stmt (fun s -> List.iter (fun (v : var) -> Hashtbl.replace assigned v.vid ()) (Rewrite.written s))) b;
       let rec of_block b = List.concat_map (fun (s : stmt) -> match s.s with
           | ExprStmt { e = Call (Builtin b, l :: _, _); _ } when changes b -> [ l ]
@@ -327,8 +326,7 @@ let owned (cx : Rewrite.ctx) (b : stmt list) =
         | AugLocal (v, _, _) when asked (self v s.sloc) -> let before = ask_once (self v s.sloc) in before @ plain ()
         | AugField (o, c, f, _, _) when once (mk (Field (o, c, f)) f.fty s.sloc) -> ask (mk (Field (o, c, f)) f.fty s.sloc) :: plain ()
         | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | While (_, b) ->
-          let turn = match s.s with ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> Some v | _ -> None in
-          let before = List.concat_map (fun l -> ask_once { l with loc = s.sloc }) (every_turn turn b) in
+          let before = List.concat_map (fun l -> ask_once { l with loc = s.sloc }) (every_turn b) in
           forget [ s ];
           before @ plain ()
         | _ -> plain () in
@@ -407,8 +405,7 @@ let handed comps spec (args : expr list) order =
     | _ -> []
 
 let handing (cx : Rewrite.ctx) (b : stmt list) =
-  (* (not in a module that is loaded: the check of its image has no word for how many hold a list) *)
-  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) || !Semantic.Front.loaded <> None then b
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
   else begin
     let call name loc args =
       let info = Semantic.Builtin_facts.(runtime ~allocates:nothing ~level:Ordered ~escape:ArgsPassed (CFunc name)) in

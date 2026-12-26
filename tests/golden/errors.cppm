@@ -14,72 +14,64 @@ export module errors;
 
 import snakehead;
 
-namespace snk::errors {
-
-namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::errors
-
 export namespace snk::errors {
 
 // L6: class Oops(Exception):
-struct Oops : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int code{};
+struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int code{};
 
     // L7: def __init__(self, code: int) -> None:
-    SNK_SMALL void init_(Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L12: class Worse(Oops):
 struct Worse : Oops {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: class Scope:
-struct Scope : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    Int depth{};
+struct Scope : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::Int depth{};
 
     // L17: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L21: def __enter__(self) -> "Scope":
     SNK_SMALL Scope* enter_();
 
-    // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-    //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(BaseException* exc);
+    // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L31: def check(n: int) -> int:
-Int check(Int n);
+snakehead::Int check(snakehead::Int n);
 
 // L39: def total(limit: int) -> int:
-Int total(Int limit);
+snakehead::Int total(snakehead::Int limit);
 
 // L58: def first_big(xs: list[int], bound: int) -> int:
-Int first_big(list<Int> xs, Int bound);
+snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int bound);
 
 // L66: def relay(n: int) -> int:
-Int relay(Int n);
+snakehead::Int relay(snakehead::Int n);
 
 // L74: def outer(n: int) -> int:
-Int outer(Int n);
+snakehead::Int outer(snakehead::Int n);
 
 // L83: def count_down(n: int) -> int:
-Int count_down(Int n);
+snakehead::Int count_down(snakehead::Int n);
 
 // L94: def main() -> None:
 void main();

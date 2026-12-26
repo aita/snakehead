@@ -59,7 +59,8 @@ the classes the call lets through. Int arithmetic raises nothing. What the raise
   p.name; if n is not None: len(n)`);
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
   the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
-- a loop over a list; `in` on a dict or set;
+- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
+  a `ValueError`);
 - what relations between values prove (docs/design/relations.md): an index inside its container
   (`xs[i]` under `for i in range(len(xs))`, after `if 0 <= i < len(xs):`, in a binary search), `//`,
   `/` and `%` by a value that is not 0, a shift by a count that is not negative, `xs.pop()` of a list
@@ -271,9 +272,8 @@ results, locals, fields and list elements may hold one, and calling it calls the
 - A function of a module's top, or a method, may have any default value too, evaluated once where
   the `def` or the `class` statement runs and shared by the calls (`def f(w: int = W)`,
   `def f(xs: list[int] = [])`): one that is no constant goes into a module variable of a hidden
-  name, assigned just before the statement (`Semantic.Def_defaults`). Of a parameter without a hint, one made
-  of the module's variables and operators (`def f(w=W)`): the variable's type is found, and so the parameter's.
-  Not yet: one of a parameter whose type names a type parameter, and a method's that reads a name of its
+  name, assigned just before the statement (`Semantic.Def_defaults`). Not yet: one of a parameter
+  without a hint, or whose type names a type parameter, and a method's that reads a name of its
   own class body.
 - A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
   result.
@@ -949,11 +949,9 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   on the written hints, does.
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
-  out, and the next run uses the returns that did not wait, or the part of one that did not: an arm of a
-  conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
-  gives None at once), a partial type settled by its first
-  use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
-  passed where another call gives the type, or to a function that calls itself, whose body does). While a partial type is unsettled, a statement
+  out, and the next run uses the returns that did not wait), a partial type settled by its first
+  use (`x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
+  passed where another call gives the type). While a partial type is unsettled, a statement
   that fails is left out (and its blocks still checked); the first such error is reported if
   the run ends without settling it.
 - **Hints.** Each function's distinct instances become its forms, tried in order where the final
@@ -1109,8 +1107,8 @@ when every field is a value, an immutable heap object otherwise. It adds a tuple
   `std::tuple`; `len(p)` is its number of fields.
 - `==` is the dataclass `eq_`; `<`, `<=`, `>`, `>=` are the methods `lt_`, `le_`, `gt_`,
   `ge_` (generated only where used): the first field that differs decides, as in tuple
-  comparison. For fields of ints, floats, strs and bools: a nan is the same as one of its bits (SPEC.md 4.3
-  row 8).
+  comparison. For fields of ints, floats, strs and bools: a float compares by value (SPEC.md 4.3
+  row 8; CPython takes the same nan object as equal to itself first).
 - It is a dict key and a set element when its fields are ints, strs, bools or Enums:
   `hash_key` and `key_equal` of its `as_tuple_`.
 - Its repr is the dataclass's, `Point(x=1, y=2)`, which is CPython's; `p._replace(y=3)` makes

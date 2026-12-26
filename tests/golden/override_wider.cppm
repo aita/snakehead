@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Overrides with another signature than the base's, as mypy takes them: a result of a subclass, or
-//         of
+// Overrides with another signature than the base's, as mypy takes them: a result of a subclass, or of
 // one member of the base's union, parameters of wider types, and more parameters with defaults.
 module;
 
@@ -21,14 +20,11 @@ import abc;
 
 namespace snk::override_wider {
 
-namespace py = snakehead;
-using py::Int, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,41 +50,45 @@ export namespace snk::override_wider {
 
 struct Square;
 
+}  // namespace snk::override_wider
+
+export namespace snk::override_wider {
+
 // L8: class Shape(ABC):
 struct Shape : ::snk::abc::ABC {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    virtual Shape* grown(Int k);
+    virtual Shape* grown(snakehead::Int k);
 
     virtual Shape* parent();
 
-    virtual Shape* operator+(Int k);
+    virtual Shape* operator+(snakehead::Int k);
 
-    virtual str label(str sep = "-");
+    virtual snakehead::str label(snakehead::str sep = "-");
 
-    virtual std::variant<Int, str, std::monostate> find(Int k);
+    virtual std::variant<snakehead::Int, snakehead::str, std::monostate> find(snakehead::Int k);
 
     virtual void note(Square* x);
 
-    virtual str snk_h_dflt_label(Int snk_h_mask, str sep);
+    virtual snakehead::str snk_h_dflt_label(snakehead::Int snk_h_mask, snakehead::str sep);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L33: def grown(self, k: int, twice: bool = False) -> "Square":
-    SNK_SMALL Shape* grown(Int k) override;
+    SNK_SMALL Shape* grown(snakehead::Int k) override;
 
     // L33: def grown(self, k: int, twice: bool = False) -> "Square":
-    virtual Square* snk_h_own_5_grown_Square(Int k, bool twice = false);
+    virtual Square* snk_h_own_5_grown_Square(snakehead::Int k, bool twice = false);
 
     // L37: def parent(self) -> "Square":
     SNK_SMALL Shape* parent() override;
@@ -97,22 +97,23 @@ struct Square : Shape {
     SNK_SMALL Square* snk_h_own_6_parent_Square();
 
     // L40: def __add__(self, k: int) -> "Square":
-    SNK_SMALL Shape* operator+(Int k) override;
+    SNK_SMALL Shape* operator+(snakehead::Int k) override;
 
     // L40: def __add__(self, k: int) -> "Square":
-    virtual Square* snk_h_own_7_ZuZuadd_ZuZuSquare(Int k);
+    virtual Square* snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k);
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    str label(str sep = "=") override;
+    snakehead::str label(snakehead::str sep = "=") override;
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    virtual str snk_h_own_5_label_Square(str sep = "=", str end = ".");
+    virtual snakehead::str snk_h_own_5_label_Square(snakehead::str sep = "=",
+                                                    snakehead::str end = ".");
 
     // L46: def find(self, k: int) -> int:
-    SNK_SMALL std::variant<Int, str, std::monostate> find(Int k) override;
+    SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> find(snakehead::Int k) override;
 
     // L46: def find(self, k: int) -> int:
-    virtual Int snk_h_own_4_find_Square(Int k);
+    virtual snakehead::Int snk_h_own_4_find_Square(snakehead::Int k);
 
     // L49: def note(self, x: Shape, loud: bool = False) -> None:
     SNK_SMALL void note(Square* x) override;
@@ -121,64 +122,70 @@ struct Square : Shape {
     SNK_SMALL void snk_h_own_4_note_Square(Shape* x, bool loud = false);
 
     // L52: def side(self) -> int:
-    SNK_SMALL Int side();
+    SNK_SMALL snakehead::Int side();
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    str snk_h_dflt_label(Int snk_h_mask, str sep) override;
+    snakehead::str snk_h_dflt_label(snakehead::Int snk_h_mask, snakehead::str sep) override;
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    virtual str snk_h_dflt_own_5_label_Square(Int snk_h_mask, str sep, str end);
+    virtual snakehead::str snk_h_dflt_own_5_label_Square(snakehead::Int snk_h_mask,
+                                                         snakehead::str sep, snakehead::str end);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: class Tile(Square):
 struct Tile : Square {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L57: def grown(self, k: int, twice: bool = False) -> "Square":
-    Square* snk_h_own_5_grown_Square(Int k, bool twice = false) override;
+    Square* snk_h_own_5_grown_Square(snakehead::Int k, bool twice = false) override;
 
     // L61: def find(self, k: int, more: int = 5) -> int:
-    SNK_SMALL Int snk_h_own_4_find_Square(Int k) override;
+    SNK_SMALL snakehead::Int snk_h_own_4_find_Square(snakehead::Int k) override;
 
     // L61: def find(self, k: int, more: int = 5) -> int:
-    SNK_SMALL Int snk_h_own_4_find_Tile(Int k, Int more = 5);
+    SNK_SMALL snakehead::Int snk_h_own_4_find_Tile(snakehead::Int k, snakehead::Int more = 5);
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str label(str sep = "~") override;
+    SNK_SMALL snakehead::str label(snakehead::str sep = "~") override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str snk_h_own_5_label_Square(str sep = "~", str end = "!") override;
+    SNK_SMALL snakehead::str snk_h_own_5_label_Square(snakehead::str sep = "~",
+                                                      snakehead::str end = "!") override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str snk_h_dflt_label(Int snk_h_mask, str sep) override;
+    SNK_SMALL snakehead::str snk_h_dflt_label(snakehead::Int snk_h_mask,
+                                              snakehead::str sep) override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str snk_h_dflt_own_5_label_Square(Int snk_h_mask, str sep, str end) override;
+    SNK_SMALL snakehead::str snk_h_dflt_own_5_label_Square(snakehead::Int snk_h_mask,
+                                                           snakehead::str sep,
+                                                           snakehead::str end) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L68: class Mosaic(Tile):
 struct Mosaic : Tile {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L69: def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
-    SNK_SMALL Square* snk_h_own_5_grown_Square(Int k, bool twice = false) override;
+    SNK_SMALL Square* snk_h_own_5_grown_Square(snakehead::Int k, bool twice = false) override;
 
     // L69: def grown(self, k: int, twice: bool = False, thrice: bool = False) -> "Mosaic":
-    SNK_SMALL Mosaic* snk_h_own_5_grown_Mosaic(Int k, bool twice = false, bool thrice = false);
+    SNK_SMALL Mosaic* snk_h_own_5_grown_Mosaic(snakehead::Int k, bool twice = false,
+                                               bool thrice = false);
 
     // L72: def __add__(self, k: int) -> "Mosaic":
-    SNK_SMALL Square* snk_h_own_7_ZuZuadd_ZuZuSquare(Int k) override;
+    SNK_SMALL Square* snk_h_own_7_ZuZuadd_ZuZuSquare(snakehead::Int k) override;
 
     // L72: def __add__(self, k: int) -> "Mosaic":
-    SNK_SMALL Mosaic* snk_h_own_7_ZuZuadd_ZuZuMosaic(Int k);
+    SNK_SMALL Mosaic* snk_h_own_7_ZuZuadd_ZuZuMosaic(snakehead::Int k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Square* s{};
@@ -192,17 +199,16 @@ void through_shape(Shape* s);
 void through_square(Square* s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, s);
-    py::trace(tracer, m);
+    snakehead::trace(snk_h_tracer, s);
+    snakehead::trace(snk_h_tracer, m);
 }
 
 // override_wider.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (override_wider.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (override_wider.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L5: from abc import ABC

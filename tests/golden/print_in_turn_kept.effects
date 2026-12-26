@@ -1,6 +1,0 @@
-R.__init__: noraise; noalloc
-R.__repr__: noraise; may allocate: line 7 allocates a list
-mk: noraise; may allocate: line 12 allocates a list
-main: noraise; may allocate: line 17 calls mk, which allocates a list (line 12)
-$init: noraise; may allocate: line 23 calls main, which calls mk, which allocates a list (line 12)
-$start: noraise; may allocate: line 23 calls $init, which calls main, which calls mk, which allocates a list (line 12)

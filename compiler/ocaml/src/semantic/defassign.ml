@@ -80,8 +80,6 @@ let maybe_unbound : (int * Syntax.Ast.loc, bool) Hashtbl.t = Hashtbl.create 8
    making the closures are checked (Passes.definite_assignment checks them until it stands);
    the closure's reads of them are in maybe_unbound too, and raise CPython's NameError. *)
 let maybe_free : (int, unit) Hashtbl.t = Hashtbl.create 8
-(* The module variables of dynamic code declared so, by id (note_unbound_globals) *)
-let unbound_first : (int, unit) Hashtbl.t = Hashtbl.create 8
 let is_unbound_value (e : expr) = match e.e with Call (Builtin { bk = Dyn "builtin:unbound"; _ }, [], _) -> true | _ -> false
 
 (* The locals the except clauses of a body unbind at their ends, with the clauses' lines, for the
@@ -139,9 +137,6 @@ let rec read (set : S.t) (e : expr) =
     if Types.mixed_now () && not (Types.hinted_var v) then
       Anys.fail !Syntax.Diag.file e.loc (v.vname ^ " may be unbound here");
     Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
-  (* (one of the module's, read in its top: declared "unbound" too, Dynamic.module_) *)
-  | Local v when !dynamic_fn && v.vglobal <> None && v.vglobal = !init_of && v.vty = TAny && Hashtbl.mem unbound_first v.vid && not (S.mem v.vid set) ->
-    Hashtbl.replace maybe_unbound (v.vid, e.loc) true
   | Local v when v.vglobal <> None && v.vglobal <> !init_of ->
     (match Hashtbl.find_opt unbound_globals v.vid with
      | Some (loc : Syntax.Ast.loc) when not !dynamic_fn ->
@@ -317,12 +312,7 @@ let note_free md (body : stmt list) =
   if Hashtbl.mem Types.dynamic_mods md then
     List.iter (fun ((v : var), _) -> if v.vglobal = None && v.vty = TAny then Hashtbl.replace maybe_free v.vid ()) (unbinds ~leaving:true body)
 
-(* A module's variables declared "unbound", by its initialisation *)
-let note_unbound_first (init : stmt list) =
-  List.iter (fun (s : stmt) -> match s.s with Assign (v, x) when v.vglobal <> None && is_unbound_value x -> Hashtbl.replace unbound_first v.vid () | _ -> ()) init
-
 let check_func (f : func) =
-  if f.name = Names.hidden "init" then note_unbound_first f.body;
   (* a closure's captures were assigned when it was made *)
   let assigned = List.fold_left (fun s (v : var) -> if Hashtbl.mem maybe_free v.vid then s else S.add v.vid s) (params f.fsig.params) f.captures in
   note_free f.fmod f.body;
