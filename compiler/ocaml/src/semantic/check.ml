@@ -15579,7 +15579,8 @@ let one_name (cls : cls) =
       match field_owner cls m.mname with
       | None -> ()
       (* (dynamic code asks as it runs which of the two an object has: stored_over) *)
-      | Some _ when not (is_user_property m) && Hashtbl.mem Types.dynamic_mods cls.cmod && own_value_over cls m.mname -> ()
+      (* (a field of a generic class has a type of its instance, which C++ keeps under the one name) *)
+      | Some o when o.tparams = [] && o.origin = None && not (is_user_property m) && Hashtbl.mem Types.dynamic_mods cls.cmod && own_value_over cls m.mname -> ()
       | Some o when o == cls ->
         Option.iter (fun (f : field) ->
             error (if f.floc.line > m.mloc.line then f.floc else m.mloc)

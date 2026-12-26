@@ -104,6 +104,20 @@ let why_not (ps : param list) (ret : ty) =
 let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   begin
     let shown n = purpose = Dynamic_code || not (Syntax.Ast_walk.is_private n) in
+    (* what the class has of a generic base, a template with no table of its own, in the base's type arguments *)
+    let c = if purpose <> Dynamic_code then c else
+        let rec up (k : cls) (acc : cls) = match k.base with
+          | Some b when b.origin <> None || b.targs <> [] || b.tparams <> [] ->
+            let g = generic_of b in
+            let ty = Semantic.Types.member_ty c in
+            let missing_m = List.filter (fun (m : meth) -> m.mname <> "__init__" && not (List.exists (fun (o : meth) -> Hir.shown_own o.mname = Hir.shown_own m.mname) acc.methods)) g.methods in
+            let missing_f = List.filter (fun (f : field) -> not (List.exists (fun (o : field) -> o.fname = f.fname) acc.fields)) g.fields in
+            up b { acc with
+                   methods = acc.methods @ List.map (fun (m : meth) ->
+                       { m with msig = { params = List.map (fun (p : param) -> { p with pty = ty p.pty }) m.msig.params; ret = ty m.msig.ret } }) missing_m;
+                   fields = acc.fields @ List.map (fun (f : field) -> { f with fty = ty f.fty }) missing_f }
+          | _ -> acc in
+        up c c in
     let c = if purpose = Dynamic_code then c else { c with fields = List.filter (fun (f : field) -> shown f.fname) c.fields } in
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
@@ -308,5 +322,5 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  if not (dynamic c || reached c) then []
+  if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
   else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])
