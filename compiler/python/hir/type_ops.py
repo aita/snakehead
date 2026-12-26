@@ -1226,6 +1226,25 @@ class Types:
             case _:
                 return self.unboxable(t) == ""
 
+    def table_part(self, t: Ty) -> bool:
+        match t:
+            case TList(u):
+                return self.dyn_tuple_item(t) or self.dyn_tuple_item(u) or self.table(u)
+            case _:
+                return self.dyn_tuple_item(t) or self.table(t)
+
+    def table(self, t: Ty) -> bool:
+        """A typed dict or set that dynamic code takes by reference: its keys and values are what it reads."""
+        match t:
+            case TDict(TStr(), TAny()):  # (dynamic code's own)
+                return False
+            case TDict(k, v):
+                return self.table_part(k) and self.table_part(v)
+            case TSet(u) | TFrozenSet(u):
+                return self.table_part(u)
+            case _:
+                return False
+
     def dyn_reads_as(self, t: Ty) -> bool:
         """Whether an Any of dynamic code is read as the type where one is expected, checked when it runs."""
         match t:
@@ -1245,6 +1264,10 @@ class Types:
                 return u == ANY
             case TTuple(ts):
                 return all(self.dyn_reads_as(u) for u in ts)  # a copy
+            case TDict(k, v) if self.table(t):
+                return self.dyn_reads_as(k) and self.dyn_reads_as(v)
+            case TSet(u) | TFrozenSet(u):
+                return self.table(t) and self.dyn_reads_as(u)
             case TUnion(ts):
                 return all(self.dyn_union_member(u) for u in ts)
             case _:
