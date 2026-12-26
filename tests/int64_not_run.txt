@@ -117,5 +117,4 @@ vm_dynamic_huge_ints: ints past 64 bits
 vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
 wrap_i64_big: ints past 64 bits
-threads_zstd: compression.zstd's own source has an int past 64 bits
 fstring_counter_and_call: ints past 64 bits
