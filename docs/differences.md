@@ -226,6 +226,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- `itertools.groupby()` compares a nan key by value, as `in` and `==` of lists do (SPEC.md 4.3 row 8a): of `[n, n]`, one nan twice,
+  it makes two groups, where CPython, which asks for the same object first, makes one.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
   run when the `AttributeError` is raised; CPython raises it first.
