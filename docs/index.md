@@ -63,6 +63,7 @@ stdlib-port
 releases
 release-notes
 cpython-survey
+typing-conformance
 spec-history
 Specification <https://github.com/aita/snakehead/blob/main/SPEC.md>
 The compiler's index <https://github.com/aita/snakehead/blob/main/COMPILER.md>

@@ -242,6 +242,8 @@ python tests/corpus_test.py --poison-freed          # the same with every freed 
 python tests/planted_test.py                        # --store-entry and --assert-ranges in one build: each finds a fault planted for it
 python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
                                                     # not a pass or fail (docs/cpython-survey.md)
+python tests/typing_suite.py [--update]             # the conformance tests of python/typing through check, held against
+                                                    # tests/typing_suite.status (docs/typing-conformance.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
