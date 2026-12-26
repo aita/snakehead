@@ -1286,7 +1286,8 @@ void Tracer::mark(const Object *o) noexcept
      * release() gave back (the caller's promise is that nobody reads it). in_class(), by the address. */
     if (pg->kind == detail::PageKind::small) [[likely]] {
         const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
-        if (a - reinterpret_cast<std::uintptr_t>(c.base) < std::size_t{pg->cell} * 64 && (c.cells & bit) != 0) [[unlikely]]
+        /* (of this page: 64 cells from the last word's first on go past its end, into the page behind) */
+        if ((c.cells & bit) != 0 && detail::page_of(c.base) == pg && a - reinterpret_cast<std::uintptr_t>(c.base) < std::size_t{pg->cell} * 64) [[unlikely]]
             return;
     }
     pg->mark[i >> 6] |= bit;

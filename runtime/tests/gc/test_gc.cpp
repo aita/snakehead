@@ -1207,6 +1207,39 @@ TEST(gc_pages_that_die_in_two_steps_are_vacant)
     }
 }
 
+/* The last word of a page's bitmap has bits past its last cell: the cells a class holds there are no reason to pass by an
+ * object at the start of the page behind it. (One was freed while in use, where the pages of a class lie side by side.) */
+TEST(gc_held_cells_at_a_page_end_hide_no_object_of_the_next)
+{
+    for (const std::size_t bytes : {std::size_t{48}, std::size_t{80}, std::size_t{112}, std::size_t{208}, std::size_t{400}}) {
+        snakehead::gc::Heap heap;
+        snakehead::gc::Heap::Scope here(heap);
+        static const Type plain{0, nullptr};
+        struct Kept : Root {
+            std::vector<snakehead::gc::Object *> all;
+        } kept;
+        kept.trace_root = [](const Root *r, Tracer &t) noexcept {
+            for (snakehead::gc::Object *o : static_cast<const Kept *>(r)->all)
+                t.mark(o);
+        };
+        CHECK(snakehead::gc::link_root(&kept) == Status::ok);
+        const std::size_t pages = 4 * snakehead::gc::page_size / bytes;
+        for (std::size_t n = 0; n < pages; ++n) {
+            void *cell = nullptr;
+            CHECK(snakehead::gc::allocate(bytes, &cell) == Status::ok);
+            const Type *type = &plain;
+            std::memcpy(cell, &type, sizeof type);
+            CHECK(snakehead::gc::adopt(cell, static_cast<snakehead::gc::Object *>(cell)) == Status::ok);
+            kept.all.push_back(static_cast<snakehead::gc::Object *>(cell));
+            if (n % 7 == 0 || n * bytes % snakehead::gc::page_size > snakehead::gc::page_size - 70 * bytes) {
+                full_collection();
+                CHECK_EQ(snakehead::gc::stats().live_objects, kept.all.size());
+            }
+        }
+        snakehead::gc::unlink_root(&kept);
+    }
+}
+
 /* A step without a time box doubles its budget as a sweep goes on, which is for the pages it looks at: of the pages with
  * nothing left it gives back a few, each a call of the system's. */
 TEST(gc_vacant_pages_go_back_a_few_a_step)
