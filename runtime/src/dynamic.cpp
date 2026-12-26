@@ -2744,6 +2744,17 @@ bool same_self(const Any& a, const Any& b)
     return a.kind() == Kind::Type ? a.type_value() == b.type_value() : a.object() != nullptr || b.object() != nullptr ? identity(a) == identity(b) : equal(a, b);
 }
 
+// CPython's frozenset_hash (builtins.hpp), of a set's elements as they are now
+std::int64_t elements_hash(const SetObj* s)
+{
+    const LockedRead hold(s);
+    std::uint64_t h = 0;
+    for (const SetSlot& e : s->table)
+        if (e.state == 1)
+            h = snk_hash_set_add(h, e.hash);
+    return detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(s->used)));
+}
+
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
@@ -2786,12 +2797,8 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value())));
         return true;
     }
-    if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
-        std::uint64_t h = 0;
-        for (const SetSlot& e : set_obj(a)->table)
-            if (e.state == 1)
-                h = snk_hash_set_add(h, e.hash);
-        *out = detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used)));
+    if (is_frozenset(a)) {
+        *out = elements_hash(set_obj(a));
         return true;
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -3246,9 +3253,15 @@ bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
     set_seek(s, key, h, false, [&](bool found, std::uint64_t, std::int64_t) { there = found; });
     return there;
 }
+// The hash by which `in`, discard() and remove() look: a set is no element, but is looked for as the frozenset of its
+// elements, as in CPython
+std::int64_t looked_hash(const Any& key)
+{
+    return is_set(key) && !is_frozenset(key) ? elements_hash(set_obj(key)) : py_hash(key, "set element");
+}
 bool set_has(SetObj* s, const Any& key)
 {
-    const std::int64_t h = py_hash(key, "set element");
+    const std::int64_t h = looked_hash(key);
     return !raised() && set_has_h(s, key, h);
 }
 
@@ -3343,7 +3356,7 @@ bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
 
 bool set_discard(SetObj* s, const Any& key)
 {
-    const std::int64_t h = py_hash(key, "set element");
+    const std::int64_t h = looked_hash(key);
     return !raised() && set_discard_h(s, key, h);
 }
 
