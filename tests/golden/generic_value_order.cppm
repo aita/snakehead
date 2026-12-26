@@ -84,7 +84,7 @@ struct P : Object {
 };
 
 // L46: def less[T: Ordered](x: T, y: T) -> bool:
-template <class T> bool less(T x, T y)
+template <class T> SNK_SMALL bool less(T x, T y)
 {
     SNK_DEF("less", 46, bool);
 
@@ -153,7 +153,7 @@ template <class T> T least(list<T> xs)
 }
 
 // L58: def holds[T](xs: list[T], x: T) -> bool:
-template <class T> bool holds(list<T> xs, T x)
+template <class T> SNK_SMALL bool holds(list<T> xs, T x)
 {
     SNK_DEF("holds", 58, bool);
 

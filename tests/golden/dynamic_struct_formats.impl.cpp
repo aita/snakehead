@@ -205,16 +205,12 @@ list<Int> each(bytes data)
             SNK_KEEP(part_struct_struct); SNK_DROP(part_struct_all); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct;
             SNK_KEEP(generator_1); SNK_DROP(part_struct_struct);
-    SNK_TRY {
-        while (generator_1->next(item31_22)) {  SNK_KEEP(item31_22); SNK_GC_POLL(31);
-            auto held = item31_22;  SNK_KEEP(held);
-            auto& [a, b] = held;
-            comp.append(a * b);
-        }
-                SNK_KEEP(item31_22);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(31);
+    while (generator_1->next(item31_22)) {  SNK_KEEP(item31_22); SNK_GC_POLL(31);
+        auto held = item31_22;  SNK_KEEP(held);
+        auto& [a, b] = held;
+        comp.append(a * b);
+    }
+            SNK_KEEP(item31_22); SNK_CHECK(31);
     return comp;
 }
 

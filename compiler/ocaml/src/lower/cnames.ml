@@ -126,6 +126,10 @@ let qualify md name =
    too (a method's member of the same name would hide the unqualified name). *)
 let module_var_cpp md name = if md = !cur_mod then "::" ^ namespace_of md ^ "::" ^ name else qualify md name
 
+(* A `T | None` of a type parameter T, whose representation the instance's T decides: made, tested and read by the runtime *)
+let open_optional (t : ty) = match base_ty t with TUnion [ (TVar _ as v); TNone ] -> Some v | _ -> None
+let is_union (t : ty) = match t with TUnion _ -> open_optional t = None | _ -> false
+
 (* a call of the module's helper for a union's text, qualified: argument-dependent lookup would
    also find the helper of the module that the union's classes come from *)
 let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_mod name), [ c ])
@@ -248,6 +252,7 @@ and cty ?(q = "") (t : ty) =
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
   | TMaybe t -> cty ~q (or_none t)
+  | TUnion [ (TVar _ as t); TNone ] -> "snakehead::Optional<" ^ cty ~q t ^ ">"   (* the runtime chooses what holds it *)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"

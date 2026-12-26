@@ -167,10 +167,10 @@ class Counter: heap
   def __and__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, RecursionError, IndexError, ValueError, KeyError, KeyboardInterrupt; may allocate
   def __pos__() -> Counter[K]: may raise RuntimeError, RecursionError, IndexError, ValueError, KeyError, KeyboardInterrupt; may allocate
   def __neg__() -> Counter[K]: may raise RuntimeError, RecursionError, IndexError, ValueError, KeyError, KeyboardInterrupt; may allocate
-  def _keep_positive() -> Counter[K]: may raise RuntimeError, RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
+  def _keep_positive() -> Counter[K]: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
-def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes self
-cpp-interface b58009e4d43988f04506726a2a1ef891
+def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
+cpp-interface 1983d716dedda35fa7c198ee2240c5bc

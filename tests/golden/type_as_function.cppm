@@ -86,22 +86,22 @@ struct Box : Object {
     fn<T(str)> make{};
 
     // L16: def __init__(self, make: Callable[[str], T]) -> None:
-    void init_(fn<T(str)> make);
+    SNK_SMALL void init_(fn<T(str)> make);
 
     // L19: def of(self, text: str) -> T:
-    T of(str text);
+    SNK_SMALL T of(str text);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def __init__(self, make: Callable[[str], T]) -> None:
-template <class T> void Box<T>::init_(fn<T(str)> make)
+template <class T> SNK_SMALL void Box<T>::init_(fn<T(str)> make)
 {
     this->make = py::stored<fn<T(str)>>(this, make);
 }
 
 // L19: def of(self, text: str) -> T:
-template <class T> T Box<T>::of(str text)
+template <class T> SNK_SMALL T Box<T>::of(str text)
 {
     SNK_DEF("of", 19, T);  SNK_ROOTS((T) result_1);
 
@@ -141,7 +141,7 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
 }
 
 // L27: def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
-template <class T> T best(str text, fn<T(str)> parse)
+template <class T> SNK_SMALL T best(str text, fn<T(str)> parse)
 {
     SNK_DEF("best", 27, T);  SNK_ROOTS((list<T>) read_all_1, (T) tmp_1);
 
@@ -167,7 +167,7 @@ template <class S, class T> list<T> convert(list<S> xs, fn<T(S)> f)
 }
 
 // L35: def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
-template <class S, class T> T first(fn<T(S)> f, list<S> xs)
+template <class S, class T> SNK_SMALL T first(fn<T(S)> f, list<S> xs)
 {
     SNK_DEF("first", 35, T);
 
@@ -179,7 +179,7 @@ template <class S, class T> T first(fn<T(S)> f, list<S> xs)
 }
 
 // L39: def make[T](f: Callable[[], T]) -> T:
-template <class T> T make(fn<T()> f)
+template <class T> SNK_SMALL T make(fn<T()> f)
 {
     SNK_DEF("make", 39, T);  SNK_ROOTS(f);
 
@@ -187,17 +187,17 @@ template <class T> T make(fn<T()> f)
 }
 
 // L43: def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
-template <class T> Optional<T> maybe(str text, fn<T(str)> f)
+template <class T> SNK_SMALL Optional<T> maybe(str text, fn<T(str)> f)
 {
     SNK_DEF("maybe", 43, Optional<T>);
 
     // L44: return None if f is None else f(text)
     Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(text, f, value_1, (T) result_1);
     if (f == none) {
-        value_1 = Optional<T>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = py::none_of<T>();  SNK_KEEP(value_1);
     } else {
         T result_1 = f(text);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
-        value_1 = Optional<T>{py::some, result_1};  SNK_KEEP(value_1);
+        value_1 = py::some_of<T>(result_1);  SNK_KEEP(value_1);
     }
     return value_1;
 }

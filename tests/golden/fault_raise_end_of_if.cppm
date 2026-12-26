@@ -47,7 +47,7 @@ struct Pair : Object {
     Int n{};
 
     // L16: def __init__(self, a: T, n: int) -> None:
-    void init_(T a, Int n);
+    SNK_SMALL void init_(T a, Int n);
 
     // L20: def first(self, limit: int) -> T:
     T first(Int limit);
@@ -56,7 +56,7 @@ struct Pair : Object {
 };
 
 // L16: def __init__(self, a: T, n: int) -> None:
-template <class T> void Pair<T>::init_(T a, Int n)
+template <class T> SNK_SMALL void Pair<T>::init_(T a, Int n)
 {
     this->a = py::stored<T>(this, a);
     this->n = py::stored<Int>(this, n);

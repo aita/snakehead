@@ -356,14 +356,10 @@ void main()
             SNK_KEEP(part_sized_iter); SNK_CHECK(100);
     py::len_result(part_sized->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized); SNK_CHECK_GC(100);
     Iterator<Int>* generator_1 = part_sized_iter;  SNK_KEEP(generator_1); SNK_DROP(part_sized_iter);
-    SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(100);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(100);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(100);
+        comp.append(elt);
+    }
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(100);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Bag* part_sized_2 = b;  SNK_KEEP(part_sized_2);
@@ -372,14 +368,10 @@ void main()
     py::len_result(part_sized_2->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized_2); SNK_CHECK_GC(100);
     Iterator<Int>* generator_2 = part_sized_iter_2;
             SNK_KEEP(generator_2); SNK_DROP(part_sized_iter_2);
-    SNK_TRY {
-        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(100);
-            comp_2.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(100);
+    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(100);
+        comp_2.append(elt_2);
+    }
+            SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(100);
     comp_2.sort(false);  SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_3;  SNK_KEEP(elt_3);
@@ -496,14 +488,10 @@ void main()
     py::len_result(part_sized_3->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized_3); SNK_CHECK_GC(107);
     Iterator<Int>* generator_6 = part_sized_iter_3;
             SNK_KEEP(generator_6); SNK_DROP(part_sized_iter_3);
-    SNK_TRY {
-        while (generator_6->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(107);
-            comp_8.append(elt_8);
-        }
-                SNK_KEEP(elt_8);
-    } SNK_FINALLY {
-        py::close_generator(generator_6);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(107);
+    while (generator_6->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(107);
+        comp_8.append(elt_8);
+    }
+            SNK_KEEP(elt_8); SNK_DROP(generator_6); SNK_CHECK(107);
     list<Int> comp_9;  SNK_KEEP(comp_9);
     Int elt_9;  SNK_KEEP(elt_9);
     Bag* part_sized_4 = d;  SNK_KEEP(part_sized_4);
@@ -512,14 +500,10 @@ void main()
     py::len_result(part_sized_4->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized_4); SNK_CHECK_GC(107);
     Iterator<Int>* generator_7 = part_sized_iter_4;
             SNK_KEEP(generator_7); SNK_DROP(part_sized_iter_4);
-    SNK_TRY {
-        while (generator_7->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(107);
-            comp_9.append(elt_9);
-        }
-                SNK_KEEP(elt_9);
-    } SNK_FINALLY {
-        py::close_generator(generator_7);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_7); SNK_CHECK(107);
+    while (generator_7->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(107);
+        comp_9.append(elt_9);
+    }
+            SNK_KEEP(elt_9); SNK_DROP(generator_7); SNK_CHECK(107);
     bool snk_u_1 = py::same_object(c, d);  SNK_DROP(d);
     list<Int> comp_10;  SNK_KEEP(comp_10);
     Int elt_10;  SNK_KEEP(elt_10);
@@ -530,14 +514,10 @@ void main()
     py::len_result(part_sized_5->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized_5); SNK_CHECK_GC(107);
     Iterator<Int>* generator_8 = part_sized_iter_5;
             SNK_KEEP(generator_8); SNK_DROP(part_sized_iter_5);
-    SNK_TRY {
-        while (generator_8->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(107);
-            comp_10.append(elt_10);
-        }
-                SNK_KEEP(elt_10);
-    } SNK_FINALLY {
-        py::close_generator(generator_8);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_8); SNK_CHECK(107);
+    while (generator_8->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(107);
+        comp_10.append(elt_10);
+    }
+            SNK_KEEP(elt_10); SNK_DROP(generator_8); SNK_CHECK(107);
     bool _lt_1 = b->snk_u_ZuZult_Zu(c);  SNK_CHECK(107);
     bool _lt_2 = c->snk_u_ZuZult_Zu(b);  SNK_CHECK(107);
     py::print(comp_8, comp_9, snk_u_1, comp_10, _lt_1, _lt_2);
@@ -556,14 +536,10 @@ void main()
     py::len_result(part_sized_6->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized_6); SNK_CHECK_GC(110);
     Iterator<Int>* generator_9 = part_sized_iter_6;
             SNK_KEEP(generator_9); SNK_DROP(part_sized_iter_6);
-    SNK_TRY {
-        while (generator_9->next(elt_11)) {  SNK_KEEP(elt_11); SNK_GC_POLL(110);
-            comp_11.append(elt_11);
-        }
-                SNK_KEEP(elt_11);
-    } SNK_FINALLY {
-        py::close_generator(generator_9);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_9); SNK_CHECK(110);
+    while (generator_9->next(elt_11)) {  SNK_KEEP(elt_11); SNK_GC_POLL(110);
+        comp_11.append(elt_11);
+    }
+            SNK_KEEP(elt_11); SNK_DROP(generator_9); SNK_CHECK(110);
     py::print(comp_11);  SNK_DROP(comp_11); SNK_CHECK_GC(110);
     // L111: print(maybe(None), maybe(Bag([])), maybe(b))
     str maybe_1 = special_methods::maybe(nullptr);  SNK_KEEP(maybe_1); SNK_CHECK(111);

@@ -136,13 +136,13 @@ struct Holder : Base {
     list<T> items{};
 
     // L79: def __init__(self, item: T, ready: bool) -> None:
-    void init_(T item, bool ready);
+    SNK_SMALL void init_(T item, bool ready);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L79: def __init__(self, item: T, ready: bool) -> None:
-template <class T> void Holder<T>::init_(T item, bool ready)
+template <class T> SNK_SMALL void Holder<T>::init_(T item, bool ready)
 {
     SNK_DEF("__init__", 79, void);
 

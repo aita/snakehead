@@ -209,7 +209,8 @@ struct Owner : Object {
 };
 
 // L52: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL Int size(
+        Seekable_f f)
 {
     SNK_DEF("size", 52, Int);
 
@@ -220,7 +221,7 @@ template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Se
 }
 
 // L59: def rewound[T: Seekable](f: T) -> T:
-template <class T> T rewound(T f)
+template <class T> SNK_SMALL T rewound(T f)
 {
     SNK_DEF("rewound", 59, T);
 
@@ -232,7 +233,7 @@ template <class T> T rewound(T f)
 void close_all(list<::snk::_snakehead_protocols::Closable*> xs);
 
 // L69: def finish(b: Both) -> None:
-template <Both_protocol Both_b> void finish(Both_b b)
+template <Both_protocol Both_b> SNK_SMALL void finish(Both_b b)
 {
     SNK_DEF("finish", 69, void);
 

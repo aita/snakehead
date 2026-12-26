@@ -8190,6 +8190,15 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 sent = sent_as(g, sent);
                 VM_RAISED();
             }
+            if ((mode == M_CLOSE || mode == M_FORTHROW) && g->fn->file.empty()) [[unlikely]] {
+                // yield from a built-in iterator (iter(), map(), zip()...: the compiler's own), which has no close() or throw(): it goes on
+                if (mode == M_CLOSE) {
+                    R[a].u = 0;
+                    break;
+                }
+                snakehead::raise(static_cast<BaseException*>(sent.p));
+                return {false, {}};
+            }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)
                 mode = M_FOR;   // (its outcome's)

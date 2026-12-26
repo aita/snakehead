@@ -232,7 +232,7 @@ inline P* p{};
 inline bool snk_h_set_Zudyncls_AZd_k{};
 inline bool snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu{};
 
-template <class T> Any f(T x);
+template <class T> SNK_SMALL Any f(T x);
 
 template <> inline Any f<P*>(P* x)
 {

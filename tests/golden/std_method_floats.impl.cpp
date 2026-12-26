@@ -115,14 +115,10 @@ void snk_h_top()
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
     Iterator<str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(generator_1); SNK_DROP(counter_1);
-    SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(21);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(21);
     comp.sort(false);  SNK_GC();
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);

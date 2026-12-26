@@ -77,58 +77,58 @@ struct defaultdict : Object {
             str _shown = "<function>");
 
     // L398: def _dict(self) -> dict[K, V]:
-    dict<K, V> _dict();
+    SNK_SMALL dict<K, V> _dict();
 
     // L401: def _as_dict(self) -> dict[K, V]:
-    dict<K, V> _as_dict();
+    SNK_SMALL dict<K, V> _as_dict();
 
     // L404: def __len__(self) -> int:
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L407: def __iter__(self) -> Iterator[K]:
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
     // L410: def __reversed__(self) -> Iterator[K]:
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
     // L413: def __contains__(self, key: K, /) -> bool:
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
     // L416: def __getitem__(self, key: K, /) -> V:
-    V snk_u_ZuZugetitem_Zu(K key);
+    SNK_SMALL V snk_u_ZuZugetitem_Zu(K key);
 
-    // L423: def __setitem__(self, key: K, value: V, /) -> None:
-    void snk_u_ZuZusetitem_Zu(K key, V value);
+    // L424: def __setitem__(self, key: K, value: V, /) -> None:
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(K key, V value);
 
-    // L426: def __delitem__(self, key: K, /) -> None:
-    void snk_u_ZuZudelitem_Zu(K key);
+    // L427: def __delitem__(self, key: K, /) -> None:
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(K key);
 
-    // L429: def __repr__(self) -> str:
+    // L430: def __repr__(self) -> str:
     str repr_();
 
-    // L439: def popitem(self) -> tuple[K, V]:
+    // L440: def popitem(self) -> tuple[K, V]:
     // Remove and return a (key, value) pair as a 2-tuple.
     //
     // Pairs are returned in LIFO (last-in, first-out) order.
     // Raises KeyError if the dict is empty.
-    std::pair<K, V> popitem();
+    SNK_SMALL std::pair<K, V> popitem();
 
-    // L447: def copy(self) -> "defaultdict[K, V]":
+    // L448: def copy(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
-    defaultdict<K, V>* copy();
+    SNK_SMALL defaultdict<K, V>* copy();
 
-    // L451: def __copy__(self) -> "defaultdict[K, V]":
+    // L452: def __copy__(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
-    defaultdict<K, V>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZucopy_Zu();
 
-    // L455: def __eq__(self, other: object) -> bool:
-    bool eq_(defaultdict<K, V>* other);
+    // L456: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(defaultdict<K, V>* other);
 
-    // L460: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
+    // L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
-    // L465: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
+    // L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -166,25 +166,25 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
 }
 
 // L398: def _dict(self) -> dict[K, V]:
-template <class K, class V> dict<K, V> defaultdict<K, V>::_dict()
+template <class K, class V> SNK_SMALL dict<K, V> defaultdict<K, V>::_dict()
 {
     return this->_d;
 }
 
 // L401: def _as_dict(self) -> dict[K, V]:
-template <class K, class V> dict<K, V> defaultdict<K, V>::_as_dict()
+template <class K, class V> SNK_SMALL dict<K, V> defaultdict<K, V>::_as_dict()
 {
     return this->_d;
 }
 
 // L404: def __len__(self) -> int:
-template <class K, class V> Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> SNK_SMALL Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
 {
     return py::len(this->_d);
 }
 
 // L407: def __iter__(self) -> Iterator[K]:
-template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> SNK_SMALL Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
@@ -192,7 +192,7 @@ template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 }
 
 // L410: def __reversed__(self) -> Iterator[K]:
-template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
+template <class K, class V> SNK_SMALL Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
@@ -200,45 +200,43 @@ template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Z
 }
 
 // L413: def __contains__(self, key: K, /) -> bool:
-template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
+template <class K, class V> SNK_SMALL bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     return this->_d.contains(key);
 }
 
 // L416: def __getitem__(self, key: K, /) -> V:
-template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
+template <class K, class V> SNK_SMALL V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
 
-    fn<V()> factory = this->default_factory;
-            SNK_ROOTS_IN(py::ctx(), this, key, factory, (dict<K, V>) snk_u);
+    fn<V()> factory = this->default_factory;  SNK_ROOTS_IN(py::ctx(), this, key, factory);
     if (this->_d.contains(key) || factory == none) {
         // L419: return self._d[key]
         V item_1 = py::unfilled<V>();
         SNK_REQUIRE(this->_d.item(key, item_1), 419);
         return item_1;
     }
-    // L421: return self._d.setdefault(key, factory())
-    dict<K, V> snk_u = this->_d;  SNK_KEEP(snk_u);
-    V snk_u_1 = factory();  SNK_DROP(factory);
-    return snk_u.setdefault(key, snk_u_1);
+    V value = factory();
+    this->_d.set(key, value);
+    return value;
 }
 
-// L423: def __setitem__(self, key: K, value: V, /) -> None:
-template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
+// L424: def __setitem__(self, key: K, value: V, /) -> None:
+template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     this->_d.set(key, value);
 }
 
-// L426: def __delitem__(self, key: K, /) -> None:
-template <class K, class V> void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
+// L427: def __delitem__(self, key: K, /) -> None:
+template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
 
-    this->_d.erase(key);  SNK_CHECK(427);
+    this->_d.erase(key);  SNK_CHECK(428);
 }
 
-// L429: def __repr__(self) -> str:
+// L430: def __repr__(self) -> str:
 template <class K, class V> str defaultdict<K, V>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -252,8 +250,8 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     }
     this->_in_repr = true;
     SNK_TRY {
-        // L435: return f"defaultdict({shown}, {self._d!r})"
-        str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");  SNK_CHECK(435);
+        // L436: return f"defaultdict({shown}, {self._d!r})"
+        str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");  SNK_CHECK(436);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         this->_in_repr = false;
@@ -261,63 +259,65 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     return result;
 }
 
-// L439: def popitem(self) -> tuple[K, V]:
+// L440: def popitem(self) -> tuple[K, V]:
 // Remove and return a (key, value) pair as a 2-tuple.
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
 // Raises KeyError if the dict is empty.
-template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
+template <class K, class V> SNK_SMALL std::pair<K, V> defaultdict<K, V>::popitem()
 {
     SNK_LIB_FRAME(std::pair<K, V>);
 
-    // L445: return self._d.popitem()
-    std::pair<K, V> tmp_1 = this->_d.popitem();  SNK_CHECK(445);
+    // L446: return self._d.popitem()
+    std::pair<K, V> tmp_1 = this->_d.popitem();  SNK_CHECK(446);
     return tmp_1;
 }
 
-// L447: def copy(self) -> "defaultdict[K, V]":
+// L448: def copy(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
+template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::copy()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L449: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+    // L450: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
     defaultdict<K, V>* defaultdict_1 =
             py::init_rooted(py::make<defaultdict<K, V>>(), this->default_factory, nullptr,
-            Optional<dict<K, V>>{py::some, this->_d}, this->_shown);  SNK_CHECK(449);
+            Optional<dict<K, V>>{py::some, this->_d}, this->_shown);  SNK_CHECK(450);
     return defaultdict_1;
 }
 
-// L451: def __copy__(self) -> "defaultdict[K, V]":
+// L452: def __copy__(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
+template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L453: return self.copy()
-    defaultdict<K, V>* copy_1 = copy();  SNK_CHECK(453);
+    // L454: return self.copy()
+    defaultdict<K, V>* copy_1 = copy();  SNK_CHECK(454);
     return copy_1;
 }
 
-// L455: def __eq__(self, other: object) -> bool:
-template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
+// L456: def __eq__(self, other: object) -> bool:
+template <class K, class V> SNK_SMALL bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
     return py::py_eq(this->_d, other->_d);
 }
 
-// L460: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
+// L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+template <class K,
+        class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
     SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
 
-    defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(461);
+    defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(462);
     d->_d.update(value);
     return d;
 }
 
-// L465: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
+// L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+template <class K,
+        class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
     SNK_ROOTS_IN(py::ctx(), this);
 

@@ -61,6 +61,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
 
+- A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
+  made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
+  through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
+  it is a dropped generator, as below. In dynamic code that is also so of one made by a class's `__iter__`, by `zip()`, `map()` and the
+  like, and by a generator expression.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython
@@ -223,6 +228,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
+- A field of the type `T | None` in a generic class, given a `T` and read back as one (`self.got = v; return self.got`), raises
+  `TypeError` where `T` is a class that may be None (`C | None`) and `v` is None: the compiled program cannot tell that None from a
+  field emptied meanwhile. CPython returns None. Keep the value in a local, and return that. With `int | None` and the like it is as in CPython.
 - A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
   tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
   function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a

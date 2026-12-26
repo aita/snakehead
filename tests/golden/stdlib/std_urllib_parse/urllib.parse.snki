@@ -61,4 +61,4 @@ def urlunparse(components: ParseResult | tuple[str, str, str, str, str, str]) ->
 def urljoin(base: str, url: str, allow_fragments: bool) -> str: may raise IndexError, ValueError; may allocate; escapes base, url
 def urldefrag(url: str) -> DefragResult: may raise IndexError, ValueError; may allocate; escapes url
 def $init() -> None: noalloc
-cpp-interface c324670043ac31e787aa0b26a61931e1
+cpp-interface fcbfcfde40bb44cc6f80c5082e11e231

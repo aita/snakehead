@@ -99,7 +99,7 @@ struct Bag : Plain {
     list<T> xs{};
 
     // L28: def __init__(self, xs: list[T]) -> None:
-    void init_(list<T> xs);
+    SNK_SMALL void init_(list<T> xs);
 
     // L31: def __repr__(self) -> str:
     str repr_() override;
@@ -108,7 +108,7 @@ struct Bag : Plain {
 };
 
 // L28: def __init__(self, xs: list[T]) -> None:
-template <class T> void Bag<T>::init_(list<T> xs)
+template <class T> SNK_SMALL void Bag<T>::init_(list<T> xs)
 {
     this->xs = py::stored<list<T>>(this, xs);
 }
@@ -174,10 +174,10 @@ struct Box : Top {
     str repr_() const override;
 
     // L49: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L53: def __repr__(self) -> str:
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -189,7 +189,7 @@ template <class T> str Box<T>::repr_() const
 }
 
 // L49: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     SNK_DEF("__init__", 49, void);
 
@@ -198,7 +198,7 @@ template <class T> void Box<T>::init_(T x)
 }
 
 // L53: def __repr__(self) -> str:
-template <class T> str Box<T>::repr_()
+template <class T> SNK_SMALL str Box<T>::repr_()
 {
     SNK_DEF("__repr__", 53, str);
 

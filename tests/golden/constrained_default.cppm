@@ -26,7 +26,7 @@ export namespace snk::constrained_default {
 
 inline constexpr const char* snk_file_ = "constrained_default.py";
 
-template <class T> list<T> scale(list<T> xs, Int k = 2);
+template <class T> SNK_SMALL list<T> scale(list<T> xs, Int k = 2);
 
 template <> inline list<Int> scale<Int>(list<Int> xs, Int k)
 {
@@ -53,7 +53,7 @@ template <> inline list<double> scale<double>(list<double> xs, Int k)
     return comp;
 }
 
-template <class T> T shift(T x, T by, Int scale = 1, str label = "s");
+template <class T> SNK_SMALL T shift(T x, T by, Int scale = 1, str label = "s");
 
 template <> inline Int shift<Int>(Int x, Int by, Int scale, str label)
 {

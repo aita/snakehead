@@ -37,16 +37,16 @@ struct Node : Object {
     py::member<Node<T>> next{};
 
     // L59: def __init__(self, x: T, next: "Node[T] | None") -> None:
-    void init_(T x, Node<T>* next);
+    SNK_SMALL void init_(T x, Node<T>* next);
 
     // L63: def count(self) -> int:
     Int count();
 
     // L68: def wrap(self) -> "Node[list[T]]":
-    Node<list<T>>* wrap();
+    SNK_SMALL Node<list<T>>* wrap();
 
     // L71: def of[U](self, y: U) -> "Node[tuple[T, U]]":
-    template <class U> Node<std::pair<T, U>>* of(U y)
+    template <class U> SNK_SMALL Node<std::pair<T, U>>* of(U y)
     {
         SNK_DEF("of", 71, Node<std::pair<T, U>>*);
 
@@ -57,7 +57,7 @@ struct Node : Object {
 };
 
 // L59: def __init__(self, x: T, next: "Node[T] | None") -> None:
-template <class T> void Node<T>::init_(T x, Node<T>* next)
+template <class T> SNK_SMALL void Node<T>::init_(T x, Node<T>* next)
 {
     this->x = py::stored<T>(this, x);
     this->next = next;
@@ -78,7 +78,7 @@ template <class T> Int Node<T>::count()
 }
 
 // L68: def wrap(self) -> "Node[list[T]]":
-template <class T> Node<list<T>>* Node<T>::wrap()
+template <class T> SNK_SMALL Node<list<T>>* Node<T>::wrap()
 {
     SNK_DEF("wrap", 68, Node<list<T>>*);
 

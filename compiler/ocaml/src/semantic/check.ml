@@ -7671,6 +7671,7 @@ and std_float fs target (x : expr) =
   | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
   | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
   | TIter _, TClass _ when Dunders.find x.ty "__iter__" <> None -> fst (iter_source fs x)
+  | TIter TAny, TAny when dynamic_now () -> dyn "iter" (TIter TAny) x.loc [ x ]   (* iter() of it, walked as the function walks *)
   | TIter t, TAny when dynamic_now () && dyn_reads_as (TList t) ->   (* any iterable of dynamic code: its values *)
     fst (iter_source fs (dyn_to x.loc ~target:(TList t) (dyn "builtin:list" TAny x.loc [ x ])))
   | TIter t, TTuple ts -> (
@@ -9750,45 +9751,6 @@ and std_counted_args loc (fn : func) (args : A.expr list) kws =
     (args, kws)
   | _ -> (args, kws)
 
-(* A call that binds a type parameter T to a union, an optional or an object ([names] bound to
-   [tys]) makes `T | None` one flat union, as Python's is, while the C++ template's `T | None`
-   is std::variant<T, std::monostate>. The call converts a generic function's parameter or
-   result that is `T | None` itself (snakehead::nest_union, snakehead::flat_union);
-   elsewhere it would not, and the C++ would not compile (a variant of a variant, or a pointer
-   where a variant is expected). So a `T | None` nested in another type (`tuple[T | None, int]`,
-   `list[T | None]`, `Callable[[T | None], int]`), and any of a generic method's, is rejected
-   there for such a T: a compile-time error where CPython runs the program. *)
-and none_of_flat_unions loc ~method_ name names tys (params : param list) fret =
-  let binds = List.combine names tys in
-  let flat v = match List.assoc_opt v binds with
-    | Some (TUnion _ | TOptional _) -> true
-    | Some b -> is_reference b
-    | None -> false in
-  let none_union = function
-    | TUnion [ TVar v; TNone ] | TUnion [ TNone; TVar v ] | TOptional (TVar v) | TMaybe (TVar v) when flat v -> Some v
-    | _ -> None in
-  let children = function
-    | TClass { origin = Some _; targs; _ } -> targs
-    | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TMaybe t | TIter t | TCoro t | TJob t | TType t -> [ t ]
-    | TGen (y, s, r) -> [ y; s; r ]
-    | TDict (a, b) -> [ a; b ]
-    | TTuple ts | TUnion ts -> ts
-    | TFunc (ps, r) -> ps @ [ r ]
-    | _ -> [] in
-  let rec inside t = List.find_map (fun c -> match none_union c with Some v -> Some v | None -> inside c) (children t) in
-  let found t =
-    match t with
-    | TUnion [ TVar _; TNone ] when not method_ -> inside t   (* converted at the call *)
-    | _ -> ( match none_union t with Some v -> Some v | None -> inside t) in
-  let positions = List.map (fun p -> ("parameter " ^ p.pname, p.pty)) params @ [ ("result", fret) ] in
-  List.iter (fun (what, t) ->
-      match found t with
-      | None -> ()
-      | Some v ->
-        error loc "this call of %s binds %s to %s, which its %s (%s) cannot take yet: with %s bound to a union, an optional or an object, `%s | None` works only as a generic function's%s own parameter or result, not nested in another type (a compile-time difference: CPython runs it)"
-          name v (ty_name (List.assoc v binds)) what (ty_name t) v v
-          (if method_ then " (not a method's)" else "")) positions
-
 (* The type arguments of a call of a generic function or method ([tps], its parameters and
    result): inferred from the arguments in source order, so that a lambda argument knows its
    parameter types from earlier arguments; then the arguments in parameter order (defaults
@@ -9904,8 +9866,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           else if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
-  (* a value of dynamic code for an Iterable parameter of a standard module: a list of its items *)
-  let any_items loc x = fst (iter_source fs (dyn_to loc ~target:(TList TAny) (dyn "builtin:list" TAny loc [ x ]))) in
+  (* a value of dynamic code for an Iterable parameter of a standard module: iter() of it, as CPython's function calls it. (Not a list
+     of its items: something else may hold the iterator, and go on where the function stopped; or it has no end.) *)
+  let any_items loc x = dyn "iter" (TIter TAny) loc [ x ] in
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
@@ -10026,7 +9989,6 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
            | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
-  none_of_flat_unions loc ~method_ name names tys params fret;
   Type_args.note tys;
   let slots = Array.make n None in
   let pack = ref [] in

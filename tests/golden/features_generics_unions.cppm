@@ -68,22 +68,22 @@ struct Box : Object {
     T item{};
 
     // L27: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L30: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     this->item = py::stored<T>(this, item);
 }
 
 // L30: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->item;
 }
@@ -100,7 +100,7 @@ template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<
         py::object_offset_of<Box<T>>};
 
 // L34: def first[T](xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 34, T);
 
@@ -111,13 +111,13 @@ template <class T> T first(list<T> xs)
 }
 
 // L38: def pair[T, U](a: T, b: U) -> tuple[T, U]:
-template <class T, class U> std::pair<T, U> pair(T a, U b)
+template <class T, class U> SNK_SMALL std::pair<T, U> pair(T a, U b)
 {
     return {a, b};
 }
 
 // L42: def double[T: (int, float)](x: T) -> T:
-template <class T> T double_(T x)
+template <class T> SNK_SMALL T double_(T x)
 {
     SNK_DEF("double", 42, T);
 
@@ -125,7 +125,7 @@ template <class T> T double_(T x)
 }
 
 // L46: def describe[T: Shape](s: T) -> str:
-template <class T> str describe(T s)
+template <class T> SNK_SMALL str describe(T s)
 {
     SNK_DEF("describe", 46, str);
 

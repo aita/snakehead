@@ -67,22 +67,22 @@ struct Holder : Object {
     T v{};
 
     // L62: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L65: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L62: def __init__(self, v: T) -> None:
-template <class T> void Holder<T>::init_(T v)
+template <class T> SNK_SMALL void Holder<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L65: def get(self) -> T:
-template <class T> T Holder<T>::get()
+template <class T> SNK_SMALL T Holder<T>::get()
 {
     return this->v;
 }
@@ -125,7 +125,7 @@ struct values final : Generator<Any, py::NoneType, py::NoneType> {
 str kind_of(Any v = Any());
 
 // L57: def keep[T](x: T) -> T:
-template <class T> T keep(T x)
+template <class T> SNK_SMALL T keep(T x)
 {
     return x;
 }

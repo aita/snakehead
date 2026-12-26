@@ -124,7 +124,7 @@ struct Random : Object {
     list<Int> _weighted(Int n, Optional<list<double>> weights, Optional<list<double>> cum_weights,
             Int k);
 
-    template <class T> T choice(list<T> seq);
+    template <class T> SNK_SMALL T choice(list<T> seq);
 
     template <class T> void shuffle(list<T> x);
 
@@ -365,7 +365,7 @@ SNK_SMALL list<Int> _snk_choices_of_range(Int start, Int stop, Int step,
 
 // L661: def choice[T](seq: list[T]) -> T:
 // Choose a random element from a non-empty sequence.
-template <class T> T choice(list<T> seq)
+template <class T> SNK_SMALL T choice(list<T> seq)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), seq);
 
