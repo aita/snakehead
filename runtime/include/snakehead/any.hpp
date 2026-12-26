@@ -690,6 +690,12 @@ Object* return_args(const R& r)
 inline bool has_set_value(const BaseException* e) { return e->os_error_ != nullptr && !is_instance(e, &OSError::descriptor); }
 // Sets it, or an OSError's own attribute `which` (os_error_attribute)
 void set_own_value(BaseException* e, int which, const Any& v);
+// The attributes that an exception's built-in class holds, set by the program: args (`which` -1, a tuple of Anys in v), or
+// one of those; __cause__ (which sets __suppress_context__ too), __context__ and __suppress_context__
+void exception_set_value(BaseException* e, const Int& which, const Any& v);
+void exception_set_cause(BaseException* e, BaseException* c);
+void exception_set_context(BaseException* e, BaseException* c);
+void exception_set_suppress_context(BaseException* e, bool v);
 
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).

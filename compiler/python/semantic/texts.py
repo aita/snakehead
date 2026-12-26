@@ -159,7 +159,7 @@ class Texts:
         match x.e:
             case Call(CCtor(c), args):
                 self.note_args(generic_of(c), args)
-            case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args")), args):
+            case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args" | "snakehead::exception_set_value")), args):
                 self.hold(args[1:])
             case Call(CBuiltin(Builtin("any_box")), [y]):
                 self.boxed.append(y)

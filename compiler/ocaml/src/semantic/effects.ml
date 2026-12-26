@@ -1151,7 +1151,8 @@ let note_held_texts (bodies : stmt list list) =
     | Call (Ctor (c, _), xs, _), _ when is_exc (generic_of c) -> List.iter arg xs
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
-    | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::set_exception_args" | "snakehead::exception_set_value"); _ }; _ }, _ :: xs, _), _ ->
+      List.iter arg xs
     (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
     | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
     | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true

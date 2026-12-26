@@ -4052,7 +4052,7 @@ l 1999 2003
 2058 19 import os
 file dynamic_path_open.cppm dynamic_path_open.py
 file dynamic_path_open.impl.cpp dynamic_path_open.py
-31 7 def go(p):
+29 7 def go(p):
 63 8 with p.open("w") as f:
 72 9 f.write("ab\nc")
 l 71 73
@@ -4089,12 +4089,12 @@ l 205 209
 214 21 p.open()
 l 214 215
 217 23 print(e.errno, e.strerror)
-l 216 221
-f 32 222 7 go
-225 3 import pathlib
-235 4 import tempfile
-239 26 with tempfile.TemporaryDirectory() as d:
-250 27 go(pathlib.Path(d) / "x.txt")
-l 245 260
-f 226 261 1 <module>
-265 3 import pathlib
+l 216 222
+f 30 223 7 go
+226 3 import pathlib
+236 4 import tempfile
+240 26 with tempfile.TemporaryDirectory() as d:
+251 27 go(pathlib.Path(d) / "x.txt")
+l 246 261
+f 227 262 1 <module>
+266 3 import pathlib

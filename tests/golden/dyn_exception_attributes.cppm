@@ -92,6 +92,55 @@ struct Read : StopIteration {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L60: class Named(ValueError):
+struct Named : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L62: def args(self):
+    SNK_SMALL Any args();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L67: class Held(ValueError):
+struct Held : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L68: def __init__(self, m):
+    SNK_SMALL void init_(Any m);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L73: class Partly(OSError):
+struct Partly : OSError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L74: def __init__(self, n):
+    void init_(Any n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L82: class Ended2(StopIteration):
+struct Ended2 : StopIteration {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any dyn_attrs_{};
+
+    // L83: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any snk_u_Zudyncls_CodedZd_code{};
 
 // L20: def mark(e, name, v):
@@ -100,24 +149,27 @@ SNK_SMALL Any mark(Any e, Any name, Any v);
 // L25: def main():
 void main();
 
-// L60: def show(e):
+// L89: def show(e):
 void show(Any e);
 
-// L84: lambda t:
+// L113: lambda t:
 struct lambda_closure_0 {
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L65: def of_the_base():
+// L94: def of_the_base():
 void of_the_base();
 
-// L89: def of_an_os_error():
+// L118: def of_an_os_error():
 void of_an_os_error();
 
-// L104: def of_an_end():
+// L133: def of_an_end():
 void of_an_end();
+
+// L161: def of_own_init():
+void of_own_init();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -209,5 +261,51 @@ inline const py::dyn::ClassTable snk_dyn_Read_{&Read::descriptor, nullptr, 0, nu
          return py::box(static_cast<const Object*>(py::make<Read>())); }, "Read", 0, nullptr, 0,
         &py::dyn::clone_object<Read>};
 inline const bool snk_dyn_Read_registered_ = py::dyn::register_class(&snk_dyn_Read_);
+
+// the names of class Named for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Named_attrs_[] = {
+    {"args", [](Object* o) -> Any { return static_cast<Named*>(o)->args(); },
+        &py::dyn::property_set},
+};
+inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Named_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Named>())); }, "Named", 0, nullptr, 0,
+        &py::dyn::clone_object<Named>};
+inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
+
+// the names of class Held for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Held_init_[] = {{"m", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Held_{&Held::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Held*>(o)->dyn_attrs_; }, snk_dyn_Held_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Held>(), a[0]))); },
+        "Held.__init__", 0, nullptr, 0, &py::dyn::clone_object<Held>};
+inline const bool snk_dyn_Held_registered_ = py::dyn::register_class(&snk_dyn_Held_);
+
+// the names of class Partly for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Partly_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Partly_{&Partly::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Partly*>(o)->dyn_attrs_; },
+        snk_dyn_Partly_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Partly>(), a[0]))); },
+        "Partly.__init__", 0, nullptr, 0, &py::dyn::clone_object<Partly>};
+inline const bool snk_dyn_Partly_registered_ = py::dyn::register_class(&snk_dyn_Partly_);
+
+// the names of class Ended2 for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Ended2_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Ended2*>(o)->n; }),
+};
+inline const py::dyn::Param snk_dyn_Ended2_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Ended2_{&Ended2::descriptor, snk_dyn_Ended2_fields_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Ended2*>(o)->dyn_attrs_;
+        }, snk_dyn_Ended2_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Ended2>(), a[0]))); },
+        "Ended2.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ended2>};
+inline const bool snk_dyn_Ended2_registered_ = py::dyn::register_class(&snk_dyn_Ended2_);
 
 }  // namespace snk::dyn_exception_attributes

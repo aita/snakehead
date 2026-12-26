@@ -179,7 +179,7 @@ let init_shape (c : cls) (body : A.stmt list) =
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
   (* (a property with a setter is no field: `self.x = v` calls a method on self) *)
-  let settable f = match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false in
+  let settable f = Builtins.held_by_exception c f || (match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false) in
   let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) when not (settable f) -> Some f | _ -> None in
   (* the targets a statement assigns, in order: those of `a = b = v` and the leaves of
      `self.x, (self.y, z) = v` too *)
@@ -216,7 +216,7 @@ let init_shape (c : cls) (body : A.stmt list) =
   (match super_at with Some k when k > !last -> last := k | _ -> ());
   let rec uses_self (e : A.expr) =
     match e.desc with
-    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
+    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f || Builtins.held_by_exception c f -> ()
     | A.Attribute (t, _) when type_self t -> ()   (* its class *)
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)

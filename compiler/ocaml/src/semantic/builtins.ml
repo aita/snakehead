@@ -205,6 +205,28 @@ let runtime_text loc ~formatted (t : ty) =
    TracebackType | None, its jumps' frames resolved at the first read). *)
 let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__"; "__traceback__" ]
 
+(* Whether an object of [c] has the attribute [f] in its built-in base's own place, which a store sets (no field of the class:
+   where a class of the program has a method, a property or a value of the name, the store is of another) *)
+let held_by_exception (c : cls) f =
+  subclass c Exceptions.base_exc
+  && (match f with
+      | "args" | "__cause__" | "__context__" | "__suppress_context__" | "__traceback__" -> true
+      | "code" -> subclass c (Exceptions.find "SystemExit")
+      | "value" -> subclass c Exceptions.stop_iteration
+      | "errno" | "strerror" | "filename" | "filename2" -> subclass c (Exceptions.find "OSError")
+      | _ -> false)
+  && find_method c f = None && const_owner c f = None
+
+(* The built-in class above [c] whose str() shows its own attribute [f], which is not held here: a field of the name would not
+   be in that text *)
+let shown_by_exception (c : cls) f =
+  let of_ names n = if List.mem f names && subclass c (Exceptions.find n) then Some n else None in
+  let unicode = [ "encoding"; "object"; "start"; "end"; "reason" ] in
+  if not (subclass c Exceptions.exc) || find_method c f <> None then None
+  else List.find_map Fun.id
+      [ of_ [ "msg" ] "ImportError"; of_ [ "msg"; "filename"; "lineno" ] "SyntaxError"; of_ unicode "UnicodeDecodeError";
+        of_ unicode "UnicodeEncodeError"; of_ unicode "UnicodeTranslateError" ]
+
 (* An exception class's (or None's), for str(e) and repr(e) *)
 let exc_class (t : ty) =
   match t with

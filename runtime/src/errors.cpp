@@ -940,6 +940,33 @@ void set_own_value(BaseException* e, int which, const Any& v)
     store(e->os_error_, stored(e, static_cast<Object*>(own.object())));
 }
 
+void exception_set_value(BaseException* e, const Int& which, const Any& v)
+{
+    link_argument_texts();
+    if (which.value() >= 0)
+        return set_own_value(e, static_cast<int>(which.value()), v);
+    // (a StopIteration's value and a SystemExit's code are of the args it was made with)
+    if (e->os_error_ == nullptr) {
+        const std::size_t n = args_size(e);
+        if (is_instance(e, &StopIteration::descriptor) || (n < 2 && is_instance(e, &SystemExit::descriptor)))
+            set_own_value(e, 0, exception_value(e));
+        else if (is_instance(e, &SystemExit::descriptor))
+            set_own_value(e, 0, Any::of_object(&tuple_type, e->args_));
+    }
+    e->key_text_ = nullptr;
+    store(e->args_, stored(e, static_cast<Object*>(v.object())));
+}
+
+void exception_set_cause(BaseException* e, BaseException* c)
+{
+    store(e->cause, stored(e, c));
+    e->suppress_context = true;
+}
+
+void exception_set_context(BaseException* e, BaseException* c) { store(e->context, stored(e, c)); }
+
+void exception_set_suppress_context(BaseException* e, bool v) { e->suppress_context = v; }
+
 namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow
 void os_error_holds(const char* name, const char* type, const Any& v)

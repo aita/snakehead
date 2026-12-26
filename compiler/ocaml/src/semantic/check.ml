@@ -2673,20 +2673,22 @@ and field_access fs loc (b : expr) attr =
   let b = settle (Attr attr) b in
   let given = b in
   let b = attribute_read (as_bound b) attr in
+  (* no field, property or value of the name in the program's classes, which would hide a built-in exception's *)
+  let bare c = ensure_fields fs.menv c ~reader:fs; find_field c attr = None && find_method c attr = None && const_owner c attr = None in
   match b.ty with
   | TClass _ when Cdata_check.is_cdata b.ty -> Cdata_check.attribute loc b attr
   | TArray _ when Array_check.attribute loc b attr <> None -> Option.get (Array_check.attribute loc b attr)
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
   | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
-                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+                  && bare c ->
     (* __cause__ and __context__ narrow as a field does (Narrow.narrow_key) *)
     narrowed_field fs (exception_attribute loc b attr)
   (* a class's own attribute (SPEC.md 4.2): SystemExit.code (typeshed's sys._ExitCode) and
      StopIteration.value (Any), from the args as CPython's __init__ sets them *)
   | TClass c when ((attr = "code" && subclass c (Exceptions.find "SystemExit"))
                    || (attr = "value" && subclass c (Exceptions.find "StopIteration")))
-                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+                  && bare c ->
     if attr = "code" && known_when_run loc "the type of a SystemExit's code" then dyn "getattr:code" TAny loc [ b ]   (* (of any type) *)
     else if attr = "code" then
       call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
@@ -2694,7 +2696,8 @@ and field_access fs loc (b : expr) attr =
   (* OSError's own, as typeshed types them (winerror is Windows') *)
   | TClass c when List.mem attr [ "errno"; "strerror"; "filename"; "filename2"; "winerror" ]
                   && subclass c (Exceptions.find "OSError")
-                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+                  && bare c ->
+    if Hashtbl.mem dynamic_mods !cur_mod then dyn ("getattr:" ^ attr) TAny loc [ b ] else   (* (what dynamic code set, of any type) *)
     let fails, ty = match attr with
       | "errno" -> (true, TUnion [ TInt; TNone ])
       | "strerror" -> (true, TUnion [ TStr; TNone ])
@@ -2705,7 +2708,7 @@ and field_access fs loc (b : expr) attr =
      typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
   | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
                   && (subclass c (Exceptions.find "UnicodeDecodeError") || subclass c (Exceptions.find "UnicodeEncodeError"))
-                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+                  && bare c ->
     let decode = subclass c (Exceptions.find "UnicodeDecodeError") in
     let name, ty = match attr with
       | "start" | "end" -> (attr, TInt)
@@ -11755,6 +11758,11 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
 (* A script class's new field may not hide a host class's property or method: the script would
    write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
 and no_host_shadow loc (c : cls) f =
+  if held_by_exception c f then
+    error loc "%s is an attribute that %s has from its built-in base, of the type it has there: assign it without an annotation" f c.cname;
+  Option.iter (fun b ->
+      error loc "%s.%s is an attribute of the built-in %s, which str() shows: a class below it cannot set it yet (give the field another name)" c.cname f b)
+    (shown_by_exception c f);
   match find_method c f with
   | Some m when is_host_property m && host_setter m <> None ->
     error loc "%s is a property of the host class %s: a field of a subclass cannot hide it (assign it without an annotation)" f m.mcls.cname
@@ -11785,6 +11793,9 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     let var = declare_var fs loc n ty in
     if written then note_var var;
     one (Assign (var, x))
+  | A.Attribute (b, f), Some v when (not written || (dynamic_now () && ty = TAny)) && is_self fs b && held_by_exception (Option.get fs.self_cls) f ->
+    (* (dynamic code's hint; the None before what sets it on some paths only, Dynamic.fields: nothing) *)
+    if v.desc = A.Constant A.None_ && v.loc = target.loc then [] else assign_field fs loc target f v
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
@@ -14547,7 +14558,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
                             && const_owner (Option.get fs.self_cls) f = None
-                            && not (settable_host_property (Option.get fs.self_cls) f) ->
+                            && not (settable_host_property (Option.get fs.self_cls) f || held_by_exception (Option.get fs.self_cls) f) ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
     let key = "field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f in
@@ -14736,6 +14747,30 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
        | t -> error x.loc "__traceback__ takes a traceback or None, not %s" (ty_name t));
       one (ExprStmt (call_rt (runtime ~allocates:nothing ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_traceback")) (TClass c) loc [ obj; x ]))
     | _ -> error loc "assign __traceback__ of a name here (e.__traceback__ = tb), or call with_traceback()")
+  | Call (Builtin _, [ ({ ty = TClass c; _ } as obj) ], _) when held_by_exception c f ->
+    (* what the exception's built-in base holds, in its place there (e.args = v, self.code = v): v, then obj *)
+    let set name ~stored (args : expr list) =
+      let n = List.length args in
+      one (ExprStmt (call_rt_ (runtime ~allocates:(if stored then Some "allocates what the exception holds" else nothing) ~level:Heap ~writes:true
+                                 ~escape:(ArgsStored "stored in the exception") (CFunc ("snakehead::exception_set_" ^ name))) TNone loc
+                      (obj :: args) (List.init n succ @ [ 0 ]))) in
+    let given t = expect_ty value.loc ~target:t (check_expr fs ~expected:t value) in
+    fs.narrowed <- drop_field f fs.narrowed;
+    let which = match f with "args" -> -1 | "strerror" -> 1 | "filename" -> 2 | "filename2" -> 3 | _ -> 0 in
+    (match f with
+     | "__cause__" | "__context__" -> set (if f = "__cause__" then "cause" else "context") ~stored:false [ given (TOptional (TClass Exceptions.base_exc)) ]
+     | "__suppress_context__" -> set "suppress_context" ~stored:false [ given TBool ]
+     | _ ->
+       let x = match f with
+         | "args" when not (dynamic_now ()) -> given (TTupleOf TAny)
+         | "code" when not (dynamic_now ()) -> given (TUnion [ TInt; TStr; TNone ])
+         | "errno" when not (dynamic_now ()) -> given (TUnion [ TInt; TNone ])
+         | "strerror" when not (dynamic_now ()) -> given (TUnion [ TStr; TNone ])
+         | _ -> as_bound (check_any fs value) in
+       (* (what str() of the exception may show: exception_arg) *)
+       shown_in_args x;
+       iter_expr (fun (y : expr) -> match y.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> shown_in_args y | _ -> ()) x;
+       set "value" ~stored:true [ mk (Int (Int64.of_int which)) TInt loc; to_any value.loc x ])
   | Call (Builtin { info = { bcall = CFunc "snakehead::traceback_next"; _ }; _ }, _, _) ->
     error loc "a traceback's tb_next cannot be assigned (it is read-only here, SPEC.md 4.2)"
   | _ when Cdata_check.is_place t -> Cdata_check.store (fun ?expected a -> check_expr fs ?expected a) loc t value   (* a C struct's member *)

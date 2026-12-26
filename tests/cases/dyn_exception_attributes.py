@@ -57,6 +57,35 @@ class Read(StopIteration):
         return "own"
 
 
+class Named(ValueError):
+    @property
+    def args(self):
+        return "own"
+
+
+# ... set by __init__, on every path or on some
+class Held(ValueError):
+    def __init__(self, m):
+        super().__init__(m)
+        self.args = ("held", m)
+
+
+class Partly(OSError):
+    def __init__(self, n):
+        super().__init__("partly")
+        self.errno = n
+        if n > 5:
+            self.strerror = [n]
+            self.filename = n
+
+
+class Ended2(StopIteration):
+    def __init__(self, n):
+        self.value = [n]
+        self.args = (1,)
+        self.n = n
+
+
 def show(e):
     print(type(e).__name__, str(e), e.args, vars(e))
 
@@ -129,7 +158,14 @@ def of_an_end():
     print(r.value, vars(r))
 
 
+def of_own_init():
+    for e in [Held("m"), Partly(2), Partly(7), Ended2(3), Named(4)]:
+        print(type(e).__name__, str(e), repr(e), e.args, vars(e))
+    print(Partly(2).errno, Partly(2).strerror, Partly(7).strerror, Ended2(3).value)
+
+
 main()
+of_own_init()
 of_the_base()
 of_an_os_error()
 of_an_end()

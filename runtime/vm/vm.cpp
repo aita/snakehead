@@ -2113,6 +2113,19 @@ snakehead::Any argument_over(Word w);   // (border.inc)
 #define argument_over(w) to_any(w)
 #endif
 
+// A tuple of Anys, as the shared runtime holds an exception's args
+Word any_of_element(Object* o, std::int64_t i);
+Word dyn_aslist(Word v, const char* no_items);
+snakehead::Any tuple_any_of(Word w)
+{
+    w = dyn_aslist(w, nullptr);
+    tuple_of<snakehead::Any> t;
+    const std::int64_t n = list_size(w.p);
+    for (std::int64_t i = 0; i < n; i++)
+        t.append(argument_over(any_of_element(w.p, i)));
+    return snakehead::box(t);
+}
+
 // BaseException.__init__(self, *args) and an exception made with its arguments: args (a[1..n),
 // Anys) become e's (a[0]) args, a tuple of Anys of the shared runtime; none, (). The tuple is
 // made before e is read from its register, which a compaction may have updated meanwhile.
@@ -3441,6 +3454,15 @@ constexpr NativeEntry native_table[] = {
     {"type.form", NV(x) *r = wp(snakehead::type_form(as_str(a[0]))); NE},
     {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
     {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
+    {"exc.set_value", NV(x)
+        const Int which = iv(a[1]);
+        const snakehead::Any v = which < Int(0) ? tuple_any_of(a[2]) : to_any(a[2]);
+        snakehead::exception_set_value(static_cast<BaseException*>(a[0].p), which, v);
+        *r = wp(nullptr);
+    NE},
+    {"exc.set_cause", NV(x) snakehead::exception_set_cause(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.set_context", NV(x) snakehead::exception_set_context(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.set_suppress", NV(x) snakehead::exception_set_suppress_context(static_cast<BaseException*>(a[0].p), a[1].i != 0); *r = wp(nullptr); NE},
     {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
     {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
     {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},

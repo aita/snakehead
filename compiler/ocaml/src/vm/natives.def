@@ -157,6 +157,10 @@ exc.report_str = snakehead::exception_report_str
 exc.repr = snakehead::exception_repr
 exc.repr_or_none = snakehead::exception_repr_or_none
 exc.reraise
+exc.set_cause = snakehead::exception_set_cause
+exc.set_context = snakehead::exception_set_context
+exc.set_suppress = snakehead::exception_set_suppress_context
+exc.set_value = snakehead::exception_set_value
 exc.setargs = snakehead::set_exception_args
 exc.str_or_none = snakehead::exception_str_or_none
 exc.suppress_context = snakehead::exception_suppress_context

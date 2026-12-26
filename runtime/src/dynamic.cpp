@@ -6694,20 +6694,12 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
     if (!own_of_exception(descriptor_of(o), name))
         return false;
     auto* const e = static_cast<BaseException*>(o);
-    if (name == "args") {
-        // (a StopIteration's value and a SystemExit's code are of the args it was made with)
-        for (const std::string_view held : {"value", "code"})
-            if (Any was; own_value_at(o, held) >= 0 && !has_set_value(e) && exception_attr(o, held, was))
-                set_own_value(e, 0, was);
-        const list<Any> copy = list_of(items).copy();
-        store(e->args_, stored(o, static_cast<Object*>(copy.object())));
-        return true;
-    }
+    if (name == "args")
+        return exception_set_value(e, Int(-1), tuple_any(list_of(items).copy())), true;
     if (name == "__suppress_context__") {
         if (v.kind() != Kind::Bool)
             return type_error("attribute value type must be bool"), true;
-        e->suppress_context = v.bool_value();
-        return true;
+        return exception_set_suppress_context(e, v.bool_value()), true;
     }
     if (name == "__traceback__") {
         if (!v.is_none())
@@ -6716,17 +6708,14 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
         return true;
     }
     if (const int at = own_value_at(o, name); at >= 0)
-        return set_own_value(e, at, v), true;
+        return exception_set_value(e, Int(at), v), true;
     const bool cause = name == "__cause__";
     if (!cause && name != "__context__")
         return type_error("setting '" + std::string(name) + "' of an exception of the class " + type_name(Any::of_object(descriptor_of(o), o)) + " after __init__ is not supported yet: a class above it has it"), true;
     if (!v.is_none() && (v.object() == nullptr || known(v) || !is_instance(v.object(), &BaseException::descriptor)))
         return type_error(std::string("exception ") + (cause ? "cause" : "context") + " must be None or derive from BaseException"), true;
     auto* const other = v.is_none() ? nullptr : static_cast<BaseException*>(v.object());
-    store(cause ? e->cause : e->context, stored(o, other));
-    if (cause)
-        e->suppress_context = true;
-    return true;
+    return cause ? exception_set_cause(e, other) : exception_set_context(e, other), true;
 }
 
 bool number_attr(const Any& x, std::string_view name, Any& out)
