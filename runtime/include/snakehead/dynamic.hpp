@@ -280,6 +280,7 @@ str as_str(const Any& a);
 // another type a TypeError ("expected int, got str")
 Int to_int(const Any& a);
 double to_float(const Any& a);
+void note_rounded(Int n, double x);   // n was given for a float: noted (snakehead test) where x is not it
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 bytes to_bytes(const Any& a);
@@ -682,17 +683,30 @@ bool item_from(const Any& x, list<T>& out)
     }
 }
 // `same`: whether each item is what it was in the old list (an int given for a float is not)
-void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
-// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
-void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s; item: the
+// bytes of one of typed's)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same, std::size_t item);
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
-bool is_lent(const Object* list);
+// The type that a list has while it is not lent: a program that holds a VM has lists of both, each with its own elements
+const GcType* plain_of_lent(const GcType* t);
+inline bool is_lent(const Object* list) { return list->type->id == snakehead::detail::lent_type; }
+inline bool is_lent(const Object* list, const GcType* plain) { return is_lent(list) && plain_of_lent(list->type) == plain; }
 // A typed list that was made of one of dynamic code (lend, Keep) has a header type of its own, by which dynamic code
 // knows it: a change of it would not reach the other. Typed code's own operations do not look.
 struct CopyType : GcType {
     std::string text;
     const GcType* plain;   // the type it would have
 };
+// `snakehead test` alone (watch_lists, which its runner calls): each list that typed code keeps a copy of is remembered with
+// that copy, so that a read of one whose copy has changed since is a noted refusal, and `is` finds the list behind the copy
+extern bool watching_lists;
+void watch_lists();
+void check_kept(const Object* list);                    // (before a read of a lent list)
+void check_copies();                                    // (after a test)
+const Object* list_behind(const Object* typed);         // the list that typed is the copy of, or typed itself
+void check_same_value(const Any& a, const Any& b);      // (`is` of two that are not one object)
+void check_kept_in(const Any* args, std::size_t n);     // (of every list that the operands hold)
 inline bool is_copy(const Object* list) { return list->type->id == snakehead::detail::copy_type; }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void refuse_copy(const Object* list);
 // `is` between a list of dynamic code and a typed one that may be the copy of it: CPython has one list there
@@ -773,7 +787,7 @@ struct Lending<list<T>> {
             for (std::int64_t i = 0; i < n; i++)
                 same = same && same_item(items[Int(i)], typed[Int(i)]);
         if (hand == 0)
-            lend(a, typed.object(), how, text.c_str(), same);
+            lend(a, typed.object(), how, text.c_str(), same, sizeof(typename snakehead::detail::ListSlot<T>::type));
         if (raised())
             return;
         const HandedItems inside{hand - 1};

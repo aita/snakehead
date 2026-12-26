@@ -554,22 +554,33 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
 
 - **The program** is named by its first file, because functions without hints get their types from their callers: what the main
   guard calls is part of the program, and is not run. A module that the tests alone import is added.
-- **The tests** are the functions `test_*` without parameters in the files `test_*.py` and `*_test.py` beside the program and in `tests/` there. Each file
-  runs in a process of its own. A module beside a test file that it imports is compiled with it. The exit status is 0 if every test passed, else 1.
+- **The tests** are those that pytest collects, in its order: the functions `test*` in the files `test_*.py` and `*_test.py` beside the program and in all
+  directories below, but for hidden ones, `build`, `dist`, `node_modules`, `venv` and a virtual environment. `__test__ = False` leaves a file, a class or a function out. A module
+  beside a test file that it imports is compiled with it. The exit status is 0 if there are tests and every one passed, else 1.
+- **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. `--each-file` gives each file
+  a process of its own, for tests that must not depend on another file. If a test ends the process, the run says which one and fails.
 - **An exception that is expected** is written with `try`, `except` and `else`, as above. `assert`'s message is a `str`.
 - **After a change of a test** no C++ is compiled: the next run starts in less than a second. A change of the program compiles its C++ again and links it with the
   VM, which takes most of a minute with `--release`; `--native --dev` is faster to build, and tests the dev build's C++. The first build compiles the VM too.
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
   the test caught the exception. The exit status is 1. These are refused:
   - what is no test yet: a function with parameters (there are no fixtures), a class of tests, `async def`, a generator, a file with `setup_module()`,
-    `setup_function()` or their like. `conftest.py` is not read, which a run that finds one says;
+    `setup_function()` or their like, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `pytest`, `unittest`, `json`, `os` or `re`;
   - a function or method with a type that dynamic code has no form for (`dict[str, int]`, `set[str]`), a generic function or class;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
+  - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a
+    list that typed code keeps in two places and changes in one. `is` and `id()` know the list and its copy as one;
+  - `is` between two tuples, and with `--native` between two objects of a frozen dataclass or a `NamedTuple` that the program holds by value: compare them with `==`;
+  - setting an attribute of a class, calling a static or class method on the class itself (`app.Shop.open()`; on an object it runs), and a property read from the class;
+  - an int that a float cannot hold exactly, given where a hint says `float`;
   - **replacing something of the program** (monkeypatching): its functions, classes, methods, an attribute that the class does not have, and with `--native`
     its variables too. The compiled code calls and reads them directly and would not see it. Let the program take what a test
     replaces as an argument, or set a variable by a function of its own.
+- **A number has the type that the program's hint says**, as in all typed code: this is the one way in which a test's verdict may be another than pytest's without the word `refused`.
+  With `def twice(x: float) -> float: return x * 2`, `app.twice(2) == 4` holds everywhere, but `repr(app.twice(2))` is `4.0` here and `4` in CPython, where the int stays an int. A
+  bool given for an `int` is `1` or `0` from then on. Compare numbers with `==`, not by their text or with `is`.
 - **Private names** (`shop._find`) are kept where a test file mentions them. The first mention of one compiles its module again.
 - **The build that is tested is not the one that is shipped.** With `--native` it has the same optimiser and options, and these differences:
   - every public function and class is kept, and each private one that a test mentions, where the shipped program leaves out what nothing calls;

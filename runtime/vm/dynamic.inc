@@ -1629,7 +1629,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return false;
     case T_FLOAT:
         if (k == A_FLOAT) { *out = wf(any_float(w)); return true; }
-        if (k == A_INT) { *out = wf(to_float(any_Int(w))); return true; }
+        if (k == A_INT) {
+            *out = wf(to_float(any_Int(w)));
+#if SNAKEHEAD_VM_LOADING
+            if (!im->loaded)
+                snakehead::dyn::note_rounded(any_Int(w), out->f);
+#endif
+            return true;
+        }
         if (k == A_BOOL) { *out = wf(w.u == anyw::true_ ? 1.0 : 0.0); return true; }
         if (Word x; k == A_OBJ && enum_prim(w, false, &x)) { *out = wf(to_float(any_Int(x))); return true; }
         return false;
@@ -1782,7 +1789,7 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
         if (hand == 0)
-            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
+            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
         if (raised())
             return;
         const snakehead::dyn::HandedItems inside{hand - 1};
@@ -2004,7 +2011,15 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::omitted)); break;   // (one computed when the def ran)
         case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
-            return throw_text<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
+            // (a dataclass field's default_factory: a function of the image makes its value, Vmgen.compile_dc_init)
+            if (const Func* const make = find_named(linker.funcs, std::string(f->name) + ".$make_" + std::string(p->name)); make != nullptr && make->rtype != 0) {
+                const Word made = call_function(make, nullptr, 0);
+                if (raised())
+                    return out;
+                out[i] = box_dynamic(made, make->image, make->rtype - 1);
+                break;
+            }
+            return throw_refused<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only"), out;
         }
     }
@@ -2697,6 +2712,25 @@ bool same_value(Word a, Word b)
     return is_tuple_object(a.p) ? tuple_size(a.p) == 0 && tuple_size(b.p) == 0 : a.p->type == &BytesObject::gc_type && bview(a).size == 0 && bview(b).size == 0;
 }
 
+#if SNAKEHEAD_VM_LOADING
+// `is` of two objects in `snakehead test`, where a list that typed code has a copy of is one with it (dynamic.hpp, watch_lists)
+bool same_watched(Word a, Word b)
+{
+#if SNAKEHEAD_VM_BORDER
+    if (foreign(a) && foreign(b))
+        return defer_truth(DOp::Is, {a, b});
+#endif
+    const auto list = [](Word w) -> const Object* {
+        return is_field_list(w) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(w.p)->of) : is_list_object(w.p) ? w.p : nullptr;
+    };
+    if (const Object* const x = list(a); x != nullptr)
+        return x == list(b);
+    if (is_tuple_object(a.p) && is_tuple_object(b.p) && tuple_size(a.p) == tuple_size(b.p) && tuple_size(a.p) != 0)
+        snakehead::loading::note_refused("`is` between two tuples, which typed code holds by value, so that they may be one object in CPython (compare them with ==)");
+    return false;
+}
+#endif
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
@@ -2705,10 +2739,15 @@ bool dyn_compare(DOp op, Word a, Word b)
         if (any_kind(other) == A_OBJ && other.p != nullptr && is_any_list(other.p))
             snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
     }
-    if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u || same_typebox(a, b) || same_value(a, b)
-                || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
-            == (op == DOp::Is);
+    if (op == DOp::Is || op == DOp::IsNot) {
+        const bool same = a.u == b.u || same_typebox(a, b) || same_value(a, b)
+                          || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of);
+#if SNAKEHEAD_VM_LOADING
+        if (!same && snakehead::dyn::watching_lists && any_kind(a) == A_OBJ && any_kind(b) == A_OBJ && a.p != nullptr && b.p != nullptr) [[unlikely]]
+            return same_watched(a, b) == (op == DOp::Is);
+#endif
+        return same == (op == DOp::Is);
+    }
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_set(a))   // s == s looks its elements up, as set_richcompare
         return set_issubset(a.p, b) == (op == DOp::Eq);
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_dict_a(a))
@@ -2875,6 +2914,7 @@ bool dyn_contains(Word c, Word x)
 // An Enum of dynamic code (stdlib/_enum.py) as a value: its __members__, the dict of its members by
 // name, which the class's iteration, len(), `in`, C[name] and C(value) read
 bool type_getattr(Word v, std::string_view name, Word* out);
+Word default_word(const Func::Param& p, const Image* im);
 bool try_getattr(Word v, std::string_view name, Word* out);
 bool enum_members(Word v, Word* out)
 {
@@ -3437,6 +3477,21 @@ Word field_names(const VClass* c)
         shade_word(fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]])));
     return wp(t);
 }
+// What the class of a dataclass itself has of a field: its default, which its __init__ gives by
+bool class_default(const VClass* c, std::string_view name, Word* out)
+{
+    if (field_of(c, name) < 0 || c->slots)   // (with __slots__ a class has a descriptor there)
+        return false;
+    const Func* const init = find_named(linker.funcs, c->link + ".__init__");
+    if (init == nullptr)
+        return false;
+    for (const Func::Param& p : init->params)
+        if (p.name == name && p.dflt != 0 && p.dflt != 7) {
+            *out = default_word(p, init->image);
+            return true;
+        }
+    return false;
+}
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
@@ -3454,6 +3509,18 @@ bool type_getattr(Word v, std::string_view name, Word* out)
                 *out = *slot;
                 return true;
             }
+            if (const Func* f = class_value(c, name)) {   // a typed class's (its getter does not look at the object)
+                Word self = wp(nullptr);
+                const Word r = call_function(f, &self, 1);
+                *out = raised() || f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
+                return true;
+            }
+            if (class_default(c, name, out))
+                return true;
+#if SNAKEHEAD_VM_LOADING
+            if (is_property(c, name))
+                snakehead::loading::note_refused("the property object '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_name(d).view()) + "'");
+#endif
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
@@ -5453,6 +5520,8 @@ bool dyn_step(DynIter* it, Word* out)
         }
         if (it->index >= list_size(it->src.p)) {
             it->index = -1;
+            if (snakehead::dyn::is_lent(it->src.p))
+                snakehead::dyn::check_kept(it->src.p);
             return false;
         }
         *out = any_of_element(it->src.p, it->index);
@@ -6586,7 +6655,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (!only({}) || !arity(1, 1))
             return Word();
         if (any_kind(x[0]) == A_OBJ && !is_typebox(x[0]))
-            return box_int(snakehead::id_number(is_field_list(x[0]) ? static_cast<FieldListW*>(x[0].p)->of : x[0].p).value());
+            return box_int(snakehead::id_number(is_field_list(x[0]) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(x[0].p)->of) : x[0].p).value());
         // a value that is no object: a number of its own, by its hash and its type
         std::int64_t h = 0;
         const char* bad = nullptr;

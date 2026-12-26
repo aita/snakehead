@@ -447,7 +447,10 @@ snakehead::Any over(Word w);
 inline Word to_w(const snakehead::Any& a) { return back(a); }
 template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
-inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
+inline bool is_shared_list(const Object* o)
+{
+    return o->type == &ListObject<snakehead::Any>::gc_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+}
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
 struct Holding {
@@ -615,7 +618,14 @@ struct FieldListW final : ListObject<Word> {
     }
 };
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
-inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || snakehead::dyn::is_lent(o); }
+inline bool is_lent_list(const Object* o)
+{
+    if (!snakehead::dyn::is_lent(o, &ListObject<Word>::gc_type))
+        return false;
+    snakehead::dyn::check_kept(o);   // (every operation on it asks here first)
+    return true;
+}
+inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || is_lent_list(o); }
 using snakehead::dyn::Given;
 const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
 const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
@@ -4718,7 +4728,8 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o) || snakehead::dyn::is_copy(o);
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || is_lent_list(o)
+        || snakehead::dyn::is_copy(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 
@@ -9447,6 +9458,8 @@ void note_hint(std::string_view type, std::string_view got)
 }
 str refused()
 {
+    snakehead::dyn::watch_lists();   // (the runner of `snakehead test` asks, before the first test too)
+    snakehead::dyn::check_copies();
     const str why{std::string_view{first_refused()}};
     first_refused().clear();
     return why;

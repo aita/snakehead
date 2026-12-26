@@ -864,7 +864,7 @@ Word own_container(Word w)
         return wp(set_of(list_of_foreign(w)));
     return w;
 }
-bool foreign_list(Word w) { return foreign(w) && dview_kind(w.p) < 0 && (w.p->type == &ListObject<Any>::gc_type || snakehead::dyn::instance_of(to_any(w), snakehead::dyn::builtin_type("list"))); }
+bool foreign_list(Word w) { return foreign(w) && dview_kind(w.p) < 0 && (is_shared_list(w.p) || snakehead::dyn::instance_of(to_any(w), snakehead::dyn::builtin_type("list"))); }
 
 // An operation on an object of the program's: the runtime's
 constexpr std::size_t max_operands = 16;
@@ -892,6 +892,8 @@ Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
         a[i] = over(x[i]);
     if (raised())
         return Word();
+    if (snakehead::dyn::watching_lists && op != DOp::Is && op != DOp::SetAttr) [[unlikely]]
+        snakehead::dyn::check_kept_in(a, n);
     const Left left;
     const Any r = eval_of(op, name, a, n);
     return raised() ? Word() : back(r);

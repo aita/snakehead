@@ -254,7 +254,7 @@ struct ValueBox final : Object {
     }
 };
 template <class T>
-const GcType ValueBox<T>::gc_type = heap_type<ValueBox<T>>();
+const GcType ValueBox<T>::gc_type = detail::with_id(heap_type<ValueBox<T>>(), detail::value_type);
 template <class T>
 T* boxed_value(Object* o) { return &static_cast<ValueBox<T>*>(o)->value; }
 template <BoxedValue T>

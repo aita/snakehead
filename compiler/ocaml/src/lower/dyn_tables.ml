@@ -161,7 +161,22 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
         Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
           (box_text k.kty read)) c.classvars in
-    let attrs = props @ constants @ attrs in
+    (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), and what the class itself has of a
+       dataclass's defaults, for the modules that the program loads: an object finds its field first *)
+    let loaded = if purpose <> Dynamic_code || not !Dyn_conv.callables then [] else
+        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf "%s(%s)" (cty t) x)) with
+          | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
+          | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
+                      (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
+        List.map (fun (n, _) ->
+            let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
+            match getter with
+            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
+            | _ -> entry n TNone None) c.moved
+        @ List.filter_map (fun (f : field) -> match f.fdefault with
+            | Some v when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+            | _ -> None) c.dfields in
+    let attrs = props @ constants @ loaded @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
                                                && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)

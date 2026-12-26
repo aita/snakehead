@@ -20,6 +20,8 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -1385,6 +1387,8 @@ struct SeqIter final : DynIterator {
             }
         if (!source.is_none())
             check_size();
+        else if (from.type() == &ListObject<Any>::descriptor && is_lent(from.object()))
+            check_kept(from.object());
         if (raised())
             return false;
         const std::int64_t i = load(index);
@@ -1654,7 +1658,7 @@ FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 // (of a typed field's list, the list it was read from)
 const Object* identity(const Any& v)
 {
-    return is_func(v) ? func_obj(v)->closure(func_obj(v)) : is_field_list(v) ? static_cast<FieldList*>(v.object())->of
+    return is_func(v) ? func_obj(v)->closure(func_obj(v)) : is_field_list(v) ? list_behind(static_cast<FieldList*>(v.object())->of)
            : is_sdict(v) ? sdict_of(v).object() : v.object();
 }
 Any view_dict(const Any& a) { return static_cast<ViewObj<0>*>(a.object())->dict; }
@@ -2413,6 +2417,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
+#if defined(SNAKEHEAD_VM_LOADING)
+        if (find_member(v.type_value(), name).attr != nullptr)
+            snakehead::loading::note_refused("the property object '" + std::string(name) + "' of the class '" + std::string(type_attr_name(v.type_value()).view()) + "'");
+#endif
         if (find_member(v.type_value(), name).method != nullptr) {   // C.m: a function of an object of C
             out = native_bound_of(v, name);
             return true;
@@ -6888,6 +6896,7 @@ struct LentType : GcType {
     const std::string* text;   // (of lent_text)
     std::atomic<const Object*> typed;
     Given how;
+    const GcType* plain;   // the type of the list while it is not lent
     LentType* next = nullptr;   // the next free one
 };
 snakehead::os::mutex lent_guard;
@@ -6908,13 +6917,13 @@ LentType* new_lent(const GcType& plain, std::string_view text, const Object* typ
     const std::lock_guard<snakehead::os::mutex> hold(lent_guard);
     const std::string* const t = lent_text(text);
     for (LentType** at = &free_lent; *at != nullptr; at = &(*at)->next)
-        if ((*at)->trace == plain.trace && (*at)->text == t && (*at)->how == how) {   // (the words another thread may read stay)
+        if ((*at)->plain == &plain && (*at)->text == t && (*at)->how == how) {   // (the words another thread may read stay)
             LentType* const again = *at;
             *at = again->next;
             again->typed = typed;
             return again;
         }
-    auto* const made = new LentType{plain, t, typed, how};
+    auto* const made = new LentType{plain, t, typed, how, &plain};
     made->id = detail::lent_type;
     return made;
 }
@@ -6951,7 +6960,7 @@ const LentType* kept_type(const GcType& plain, std::string_view text)
     {
         const std::lock_guard<snakehead::os::mutex> hold(lent_guard);
         for (const LentType* t : types)
-            if (*t->text == text && t->trace == plain.trace)
+            if (*t->text == text && t->plain == &plain)
                 return t;
     }
     const LentType* const made = new_lent(plain, text, nullptr, Given::Keep);
@@ -6960,7 +6969,7 @@ const LentType* kept_type(const GcType& plain, std::string_view text)
     return made;
 }
 }  // namespace
-bool is_lent(const Object* list) { return lent(list) != nullptr; }
+const GcType* plain_of_lent(const GcType* t) { return static_cast<const LentType*>(t)->plain; }
 namespace {
 struct Handed {
     const Object* list;
@@ -7017,9 +7026,11 @@ Any handed_over(Any r)
 }
 void check_same_list(const Object* list, const Object* typed)
 {
+    if (watching_lists)   // (the answer is list_behind's)
+        return;
     const LentType* const t = lent(list);
     if (t != nullptr && t->how == Given::Keep && is_copy(typed) && static_cast<const CopyType*>(static_cast<const GcType*>(typed->type))->text == *t->text)
-        type_error("`is` of a list of dynamic code and one that typed code made of such a list, " + *t->text
+        refusal("`is` of a list of dynamic code and one that typed code made of such a list, " + *t->text
                    + ": they may be one list in CPython (give the variable that hint, or compare with ==)");
 }
 void refuse_copy(const Object* list)
@@ -7028,6 +7039,148 @@ void refuse_copy(const Object* list)
                              + ", of one of dynamic code, which a change would not reach";
     refusal(what + " (give the variable that hint, or give typed code list(...) of it)");
 }
+bool watching_lists = false;
+#if defined(SNAKEHEAD_VM_LOADING)
+namespace {
+struct Kept {
+    Object* list;
+    Object* typed;
+    std::size_t item;
+    std::string was;   // the bytes of typed's items when it was made (of a long one, its ends)
+    std::size_t size;
+    bool told = false;   // (check_copies noted it)
+};
+constexpr std::size_t most_compared = 4096;
+struct Pairs {
+    std::vector<Kept> all;
+    std::unordered_multimap<const Object*, std::size_t> of_list;
+    std::unordered_map<const Object*, std::size_t> of_typed;
+};
+Pairs& kept_pairs()
+{
+    static Pairs p;
+    static const bool rooted = (snakehead::add_root_tracer([](Tracer& t, void* data) noexcept {
+        for (const Kept& k : static_cast<Pairs*>(data)->all) {
+            t.edge(k.list);
+            t.edge(k.typed);
+        }
+    }, &p), true);
+    (void)rooted;
+    return p;
+}
+std::string bytes_of(const Object* typed, std::size_t item, std::size_t* size)
+{
+    // (every list's items are one kind of vector: its first, and how many)
+    const auto& items = static_cast<const ListObject<Any>*>(typed)->items;
+    *size = items.size();
+    const auto* const at = reinterpret_cast<const char*>(items.begin());
+    const std::size_t n = *size * item;
+    if (n <= most_compared)
+        return std::string(at, n);
+    return std::string(at, most_compared / 2) + std::string(at + n - most_compared / 2, most_compared / 2);
+}
+bool changed(const Kept& k)
+{
+    std::size_t size = 0;
+    const std::string now = bytes_of(k.typed, k.item, &size);
+    return size != k.size || now != k.was;
+}
+void keep_pair(Object* list, const Object* typed, std::size_t item)
+{
+    if (!watching_lists)
+        return;
+    Kept k{list, const_cast<Object*>(typed), item, {}, 0};
+    k.was = bytes_of(typed, item, &k.size);
+    Pairs& p = kept_pairs();
+    p.of_list.emplace(list, p.all.size());
+    p.of_typed.emplace(typed, p.all.size());
+    p.all.push_back(std::move(k));
+}
+}  // namespace
+void watch_lists() { watching_lists = true; }
+void check_kept(const Object* list)
+{
+    if (!watching_lists)
+        return;
+    const Pairs& p = kept_pairs();
+    const auto [from, to] = p.of_list.equal_range(list);
+    for (auto i = from; i != to; ++i)
+        if (changed(p.all[i->second]))
+            return snakehead::loading::note_refused("typed code changed a copy of this list, " + *lent(list)->text
+                                                    + ", so what the list holds here is old (read it from the typed code, or give that list(...) of it)");
+}
+// (after each test) A list that typed code has two copies of, one of them changed: what holds the other sees nothing of it
+void check_copies()
+{
+    if (!watching_lists)
+        return;
+    Pairs& p = kept_pairs();
+    for (Kept& k : p.all)
+        if (!k.told && p.of_list.count(k.list) > 1 && changed(k)) {
+            k.told = true;
+            snakehead::loading::note_refused("typed code keeps this list, " + *lent(k.list)->text
+                                             + ", in two places and changed it in one, which has a copy of its own (give the second what the first has, or list(...) of it)");
+        }
+}
+const Object* list_behind(const Object* typed)
+{
+    if (watching_lists)
+        if (const auto i = kept_pairs().of_typed.find(typed); i != kept_pairs().of_typed.end())
+            return kept_pairs().all[i->second].list;
+    return typed;
+}
+void check_kept_in(const Any* args, std::size_t n)
+{
+    if (!watching_lists || kept_pairs().all.empty())
+        return;
+    // (the lists that are kept are looked at first: few operands hold one that is old)
+    std::unordered_set<const Object*> old;
+    for (const Kept& k : kept_pairs().all)
+        if (changed(k))
+            old.insert(k.list);
+    if (old.empty())
+        return;
+    std::unordered_set<const Object*> seen;
+    std::vector<Any> todo(args, args + n);
+    while (!todo.empty()) {
+        const Any a = todo.back();
+        todo.pop_back();
+        if (a.object() == nullptr || !seen.insert(a.object()).second)
+            continue;
+        if (old.contains(a.object()))
+            return check_kept(a.object());
+        if ((is_list(a) && !is_field_list(a)) || is_plain_tuple(a))
+            for (const Any& x : list_of(a))
+                todo.push_back(x);
+        else if (is_adict(a))
+            for (auto [k, v] : adict_of(a).items())
+                todo.push_back(v);
+        else if (is_sdict(a))
+            for (auto [k, v] : sdict_of(a).items())
+                todo.push_back(v);
+    }
+}
+#else
+namespace {
+void keep_pair(Object*, const Object*, std::size_t) {}
+}  // namespace
+void watch_lists() {}
+void check_kept(const Object*) {}
+void check_copies() {}
+const Object* list_behind(const Object* typed) { return typed; }
+void check_kept_in(const Any*, std::size_t) {}
+#endif
+// `is` of two values that are held as copies, a tuple's or a frozen dataclass's, which may be of one object in CPython: noted
+void check_same_value([[maybe_unused]] const Any& a, [[maybe_unused]] const Any& b)
+{
+#if defined(SNAKEHEAD_VM_LOADING)
+    if (a.object() == nullptr || b.object() == nullptr || a.type() != b.type())
+        return;
+    const bool value = a.object()->type->id == detail::value_type;
+    if (value || (is_plain_tuple(a) && list_of(a).size() == list_of(b).size()))
+        snakehead::loading::note_refused("`is` between two values '" + std::string(type_name(a)) + "', which typed code holds by value, so that they may be one object in CPython (compare them with ==)");
+#endif
+}
 bool check_change(const Object* list)
 {
     const LentType* const t = lent(list);
@@ -7035,11 +7188,12 @@ bool check_change(const Object* list)
         refuse_lent(t);
     return t == nullptr;
 }
-void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same, std::size_t item)
 {
     if (how == Given::Read)
         return;
     const LentType* const now = lent(list);
+    const GcType& plain = now != nullptr ? *now->plain : *list->type;
     if (now != nullptr && now->how == Given::Back)
         return refusal(std::string("a list that typed code changes is given to it twice, as ") + type + " (give one of them list(...) of it)");
     if (how == Given::Refuse || (how == Given::Back && (now != nullptr || !same)))
@@ -7047,11 +7201,12 @@ void lend_list(Object* list, const Object* typed, Given how, const char* type, b
     // (one that threads share too: a change by another thread meanwhile is an error as this one's is)
     if (how == Given::Keep) {
         if (now == nullptr || now->how != Given::Keep)
-            snakehead::gc::replace_type(list->type, kept_type(*list->type, type));
+            snakehead::gc::replace_type(list->type, kept_type(plain, type));
         if (auto* const copy = const_cast<Object*>(typed); !is_copy(copy))
             snakehead::gc::replace_type(copy->type, copy_type_of(copy, type));
+        keep_pair(list, typed, item);
     } else if (now == nullptr)
-        snakehead::gc::replace_type(list->type, new_lent(*list->type, type, typed, how));
+        snakehead::gc::replace_type(list->type, new_lent(plain, type, typed, how));
 }
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed)
 {
@@ -7066,14 +7221,14 @@ bool take_back(Object* list, const Object* typed, const GcType* plain, bool* cha
     free_lent = free;
     return true;
 }
-void lend(const Any& a, const Object* typed, Given how, const char* type, bool same)
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item)
 {
     if (is_field_list(a)) {   // (one of another type; the same: Lending)
         if (how != Given::Read && how != Given::Hold)
             type_error(std::string("a ") + field_list(a)->text + " given where typed code keeps or changes a " + type);
         return;
     }
-    lend_list(a.object(), typed, how, type, same);
+    lend_list(a.object(), typed, how, type, same, item);
 }
 void give_back(const Any& a, const Any& typed)
 {
@@ -7084,7 +7239,7 @@ void give_back(const Any& a, const Any& typed)
 }
 list<Any> items_given(const Any& a) { return list_of(a); }
 bool item_from(const Any& x, Int& out) { return is_intlike(x) && (out = int_val(x), true); }
-bool item_from(const Any& x, double& out) { return is_num(x) && (out = float_of(x), true); }
+bool item_from(const Any& x, double& out) { return is_num(x) && (out = to_float(x), true); }
 bool item_from(const Any& x, bool& out) { return x.kind() == Kind::Bool && (out = x.bool_value(), true); }
 bool item_from(const Any& x, str& out) { return x.kind() == Kind::Str && (out = str_of(x), true); }
 bool item_from(const Any& x, bytes& out) { return is_bytes(x) && (out = to_bytes(x), true); }
@@ -7189,6 +7344,11 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         const bool same = (is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1])
                            : x[0].type() == x[1].type() && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1]) : same_value()))
                           || (empty(x[0]) && empty(x[1]));
+        if (!same && watching_lists) [[unlikely]] {
+            if (is_list(x[0]) && is_list(x[1]))
+                return Any::of_bool((identity(x[0]) == identity(x[1])) == (op == Op::Is));
+            check_same_value(x[0], x[1]);
+        }
         if (!same && is_list(x[0]) && is_list(x[1]) && is_field_list(x[0]) != is_field_list(x[1])) [[unlikely]]
             is_field_list(x[0]) ? check_same_list(x[1].object(), field_list(x[0])->of) : check_same_list(x[0].object(), field_list(x[1])->of);
         return Any::of_bool(same == (op == Op::Is));
@@ -8211,13 +8371,29 @@ Int to_int(const Any& a)
         return expected(a, "int"), Int(0);
     return int_val(a);
 }
+void note_rounded([[maybe_unused]] Int n, [[maybe_unused]] double x)
+{
+#if defined(SNAKEHEAD_VM_LOADING)
+    if (n.is_small() && std::abs(n.value()) <= std::int64_t{1} << 53) [[likely]]
+        return;
+    if (raised() || equal(Any::of_int(n), Any::of_float(x)))
+        return;
+    std::string was, now;
+    repr_into(was, Any::of_int(n));
+    repr_into(now, Any::of_float(x));
+    snakehead::loading::note_refused("the int " + was + " given for a float, which cannot hold it: typed code gets " + now);
+#endif
+}
 double to_float(const Any& a)
 {
     if (Any x; !is_num(a) && enum_prim(a, false, x))
         return float_of(x);
     if (!is_num(a))
         return expected(a, "float"), 0.0;
-    return float_of(a);
+    const double x = float_of(a);
+    if (a.kind() != Kind::Float)
+        note_rounded(int_val(a), x);
+    return x;
 }
 bool to_bool(const Any& a)
 {
@@ -8294,7 +8470,7 @@ list<Int> to_list_int(const Any& a)
 }
 list<double> to_list_float(const Any& a)
 {
-    return list_copy<double>(a, "list[float]", [](const Any& x, bool& ok) { ok = is_num(x); return ok ? float_of(x) : 0.0; });
+    return list_copy<double>(a, "list[float]", [](const Any& x, bool& ok) { ok = is_num(x); return ok ? to_float(x) : 0.0; });
 }
 list<bool> to_list_bool(const Any& a)
 {
