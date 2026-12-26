@@ -12804,7 +12804,7 @@ and object_attribute _fs loc (o : cls) f =
     error loc "%s is assigned on the class %s elsewhere: giving an object one of its own too is not supported yet" f o.cname;
   if k.ckind <> CKPlain || k.dataclass || k.value || (!Class_consts.open_ended && not (Stdmods.is_std_module k.cmod)) then
     error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f;
-  Class_consts.make_instance_attribute k.cmod k.cname f
+  Class_consts.make_instance_attribute ~standard:(Stdmods.in_std_module ()) k.cmod k.cname f
 
 (* What the name [n] of a class is: `cls` in a class method of a class that none derives from is that class *)
 and only_class fs loc n =

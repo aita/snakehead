@@ -65,20 +65,31 @@ exception Load_again
    one program. *)
 let declared : Hir.field list ref = ref []
 
-(* [standard]: whether the program is taken again with more Anys and a module is a standard one, whose text is the same: what
-   was found of it stays, or each such round would load the program as often again to find it *)
-let reset ~again ~standard =
+(* the same of the standard library's own text, and what that makes so: classes are told by their bare names here, and a class
+   of the program may have the name of one of its *)
+let own_targets : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let own_aliases : (string, string) Hashtbl.t = Hashtbl.create 8
+let own_objects : (string, unit) Hashtbl.t = Hashtbl.create 8
+let own : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* [first]: not where the program is taken again with more Anys: what the standard library's own text makes so stays then, or
+   each such round would load the program as often again to find it *)
+let reset ~again ~first =
   declared := [];
   if not again then begin
-    let keep (md, _, _) v = if standard md then Some v else None in
+    if first then Hashtbl.reset own;
+    let keep k v = if Hashtbl.mem own k then Some v else None in
     Hashtbl.filter_map_inplace keep assigned; Hashtbl.filter_map_inplace keep Hir.instance_attributes
   end;
   Hashtbl.reset class_only; Hashtbl.reset object_targets;
-  Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
+  Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := [];
+  Hashtbl.reset own_targets; Hashtbl.reset own_aliases; Hashtbl.reset own_objects
 
-let note_assignments (m : A.module_) =
+let note_assignments ~standard (m : A.module_) =
+  let note k = Hashtbl.replace targets k (); if standard then Hashtbl.replace own_targets k () in
   let rec target (t : A.expr) = match t.desc with
-    | A.Attribute ({ desc = A.Name n | A.Attribute (_, n); _ }, x) -> Hashtbl.replace targets (n, x) (); Hashtbl.replace object_targets x ()
+    | A.Attribute ({ desc = A.Name n | A.Attribute (_, n); _ }, x) -> 
+      note (n, x); Hashtbl.replace object_targets x (); if standard then Hashtbl.replace own_objects x ()
     | A.Tuple xs | A.List xs -> List.iter target xs
     | A.Starred x -> target x
     | _ -> () in
@@ -88,7 +99,8 @@ let note_assignments (m : A.module_) =
      | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
      | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
      | A.ImportFrom (_, names, _) ->
-       List.iter (fun (a : A.alias) -> Option.iter (fun n -> Hashtbl.add aliases n a.aname) a.asname) names
+       List.iter (fun (a : A.alias) -> Option.iter (fun n ->
+           Hashtbl.add aliases n a.aname; if standard then Hashtbl.add own_aliases n a.aname) a.asname) names
      | A.FunctionDef f -> List.iter stmt f.body
      | A.ClassDef c -> List.iter stmt c.cbody; List.iter (class_method c) c.cbody
      | _ -> ());
@@ -99,7 +111,7 @@ let note_assignments (m : A.module_) =
     | A.FunctionDef { decorators; fargs = { posonlyargs = []; args = first :: _; _ }; body; _ }
       when List.exists (fun (d : A.expr) -> d.desc = A.Name "classmethod") decorators ->
       let rec own (t : A.expr) = match t.desc with
-        | A.Attribute ({ desc = A.Name n; _ }, x) when n = first.name -> Hashtbl.replace targets (c.cname, x) ()
+        | A.Attribute ({ desc = A.Name n; _ }, x) when n = first.name -> note (c.cname, x)
         | A.Tuple xs | A.List xs -> List.iter own xs
         | A.Starred x -> own x
         | _ -> () in
@@ -116,18 +128,21 @@ let note_assignments (m : A.module_) =
 
 (* Whether an assignment was found of an attribute not held as a variable yet *)
 let found_assigned () =
-  let more = List.filter (fun ((_, c, x) as k) ->
-      not (Hashtbl.mem assigned k)
-      && (Hashtbl.mem targets (c, x) || Hashtbl.fold (fun n a acc -> acc || (a = c && Hashtbl.mem targets (n, x))) aliases false)) !changeable in
-  List.iter (fun k -> Hashtbl.replace assigned k ()) more;
+  let met targets aliases (_, c, x) =
+    Hashtbl.mem targets (c, x) || Hashtbl.fold (fun n a acc -> acc || (a = c && Hashtbl.mem targets (n, x))) aliases false in
+  let more = List.filter (fun k -> not (Hashtbl.mem assigned k) && met targets aliases k) !changeable in
+  List.iter (fun k -> Hashtbl.replace assigned k (); if met own_targets own_aliases k then Hashtbl.replace own k ()) more;
   more <> []
 
 (* The attribute [x] of class [c] is given to an object: it, and the other attributes of [c] that
    some object is given one of, are fields too when the program is loaded again *)
-let make_instance_attribute md c x =
+let make_instance_attribute ~standard md c x =
   let mine = List.filter_map (fun (m, k, y) -> if m = md && k = c && Hashtbl.mem object_targets y then Some y else None) !changeable in
   List.iter (fun y ->
-      if not (Hashtbl.mem class_only (md, c, y) || Hashtbl.mem assigned (md, c, y)) then Hashtbl.replace Hir.instance_attributes (md, c, y) ()) (x :: mine);
+      if not (Hashtbl.mem class_only (md, c, y) || Hashtbl.mem assigned (md, c, y)) then begin
+        Hashtbl.replace Hir.instance_attributes (md, c, y) ();
+        if standard && (y = x || Hashtbl.mem own_objects y) then Hashtbl.replace own (md, c, y) ()
+      end) (x :: mine);
   raise Load_again
 
 (* The class and the constant a hidden name holds. Lifetime: the process. *)
@@ -407,7 +422,7 @@ let unpacked (m : A.module_) =
    classes whose bodies are read otherwise (an Enum's members, a NamedTuple's, a TypedDict's and a
    Protocol's names). *)
 let module_ ~const_shape ~md (m : A.module_) : A.module_ =
-  note_assignments m;
+  note_assignments ~standard:(Stdmods.in_dir !Syntax.Diag.file) m;
   let m = unpacked m in
   let taken = Hashtbl.create 8 in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, c) | _ -> None) m.body in

@@ -572,10 +572,12 @@ let analyse_once ~trial (p : program) =
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
-  let warned = !Syntax.Diag.warnings in
-  (match Effects.claims_and_rules p with
-   | () -> if !Syntax.Diag.warnings != warned && not !Relations.standard then raise Unproven
-   | exception Syntax.Diag.Error _ when not !Relations.standard -> raise Unproven);
+  let judged rule =
+    let warned = !Syntax.Diag.warnings in
+    match rule p with
+    | () -> if !Syntax.Diag.warnings != warned && not !Relations.standard then raise Unproven
+    | exception Syntax.Diag.Error _ when not !Relations.standard -> raise Unproven in
+  judged Effects.claims_and_rules;
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
   Thread_vars.find_alone p;
@@ -584,7 +586,7 @@ let analyse_once ~trial (p : program) =
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
-  Restrictions.program p;
+  judged Restrictions.program;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
   end
