@@ -1280,6 +1280,7 @@ class Unifier:
                 | (TFrozenSet(a), TFrozenSet(b))
                 | (TOptional(a), TOptional(b))
                 | (TIter(a), TIter(b))
+                | (TIter(a), TGen(b))
                 | (TJob(a), TJob(b))
                 | (TType(a), TType(b))
             ):
