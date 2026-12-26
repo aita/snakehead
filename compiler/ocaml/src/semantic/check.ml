@@ -3466,7 +3466,8 @@ and check_compare_ fs loc (a : A.expr) ops cs =
 (* x in c, x not in c *)
 and check_in fs loc op (a : A.expr) (c : A.expr) =
   match c.desc with
-  | A.Tuple (_ :: _ as elts) when not (dynamic_now ()) || (match a.desc with A.Name _ | A.Attribute _ -> true | _ -> false) -> in_tuple fs loc op a elts
+  | A.Tuple (_ :: _ as elts) when (not (dynamic_now ()) || (match a.desc with A.Name _ | A.Attribute _ -> true | _ -> false)) && not (List.exists (same_before_equal fs) elts) ->
+    in_tuple fs loc op a elts
   | _ when (match a.desc with A.Constant (A.Str _) -> true | _ -> false)
            && (match (check_expr fs c).ty with TClass k -> is_typeddict k | _ -> false) ->
     (* "k" in d of a TypedDict: always true for a required key *)
@@ -3639,6 +3640,19 @@ and check_in_ fs loc op (a : A.expr) (c : A.expr) (x : expr) (c' : expr) =
 
 (* x of `x := e`, for what reads its operand again; any other operand itself *)
 and walrus_name (e : A.expr) = match e.desc with A.NamedExpr (t, _) -> t | _ -> e
+
+(* Whether a field in a tuple `x in (o.f, 1)` may be the same as x and not equal to it: a nan, or an object of a class with an
+   __eq__ of its own. CPython asks for the same object first, as in every container *)
+and same_before_equal fs (e : A.expr) =
+  let rec may t = match t with
+    | TFloat | TFixed F32 | TAny -> true
+    | TOptional t | TMaybe t -> may t
+    | TUnion ts -> List.exists may ts
+    | t -> own_eq t in
+  match e.desc with
+  | A.Attribute _ -> may (check_expr fs e).ty
+  | A.Constant _ | A.UnaryOp (_, { desc = A.Constant _; _ }) -> false
+  | _ -> dynamic_now ()
 
 (* `x in (a, b)` of constants: `x == a or x == b`, which narrows a Literal (`not in`: `x != a
    and x != b`); x read again for each, so it must be a name or a field path from one
