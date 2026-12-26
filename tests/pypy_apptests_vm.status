@@ -311,7 +311,7 @@ test_compare_cells rejected
 test_deeply_nested_scope_locals rejected
 test_del_cell_contents part
 test_empty_cell_contents rejected
-test_lambda_in_genexpr rejected
+test_lambda_in_genexpr differs
 test_leaking_class_locals part
 test_nested_scope same
 test_nested_scope2 same
@@ -1133,7 +1133,7 @@ test_rebind_method rejected
 test_rich_comparison part
 test_sane_len rejected
 test_sequence_radd_overrides part
-test_sequence_rmul_overrides rejected
+test_sequence_rmul_overrides differs
 test_sequence_rmul_overrides_oldstyle part
 test_setslice part
 test_special_methods rejected
