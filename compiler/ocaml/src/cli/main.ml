@@ -658,6 +658,16 @@ let () =
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
   end;
+  (* vm --run keeps the image it compiles (Vm_cache): what is read from here on is what it was made of *)
+  let cache =
+    if cmd = "vm" && o.vm_run && not o.from_hir && o.vm_uses = None then begin
+      (* (the program's own arguments are no part of what is compiled) *)
+      let rec words = function [] | "--" :: _ -> [] | w :: rest -> w :: words rest in
+      let cache = Vm_cache.at (words rest) in
+      if cache <> None then Vm_cache.watch ();
+      cache
+    end
+    else None in
   try
     (* a program read from its HIR: its source's name stands for FILE from here on *)
     let program, file =
@@ -777,7 +787,7 @@ let () =
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
       if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
-      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
+      Vm_cmd.vm ?program ?cache ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
         | Some p -> p

@@ -214,8 +214,8 @@ let cpythons_modules =
 let find_in dirs pyname =
   List.find_map (fun base ->
       let init = base ^ "/__init__.py" in
-      if Sys.file_exists init then Some (init, true)
-      else if Sys.file_exists (base ^ ".py") then Some (base ^ ".py", false)
+      if Syntax.Inputs.exists init then Some (init, true)
+      else if Syntax.Inputs.exists (base ^ ".py") then Some (base ^ ".py", false)
       else None) (candidates_in dirs pyname)
 
 (* A module that the compiler writes for the program, its name and its path for [given]: what a program that loads
@@ -238,7 +238,7 @@ let find_file st pyname =
 
 (* A directory of modules without __init__.py: a namespace package, which defines nothing. *)
 let is_namespace st pyname =
-  List.exists (fun base -> Sys.file_exists base && Sys.is_directory base) (candidates st pyname)
+  List.exists Syntax.Inputs.is_directory (candidates st pyname)
 
 (* A module Snakehead provides itself. "sys" always: it is unshadowable (CPython has it built in,
    in sys.modules from startup), so a sibling sys.py is ignored; "snakehead" always: the support
@@ -3014,11 +3014,11 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
 (* The first module of [source]: a .py file, or a package directory with __main__.py (run as
    `python -m package` from its parent). *)
 let root_of source =
-  if Sys.file_exists source && Sys.is_directory source then begin
+  if Syntax.Inputs.is_directory source then begin
     let rec strip d = if String.length d > 1 && (d.[String.length d - 1] = '/' || d.[String.length d - 1] = '\\') then strip (String.sub d 0 (String.length d - 1)) else d in
     let dir = strip source in
     let main = Filename.concat dir "__main__.py" in
-    if not (Sys.file_exists main) then failwith (source ^ " is a directory without __main__.py");
+    if not (Syntax.Inputs.exists main) then failwith (source ^ " is a directory without __main__.py");
     let pkg = Filename.basename dir in
     (main, Filename.dirname dir, pkg ^ ".__main__", Some pkg, identifier pkg, pkg ^ "/__main__.py")
   end else
@@ -3028,11 +3028,11 @@ let root_of source =
 (* The names of Snakehead's standard modules: those it knows itself and those of stdlib/. *)
 let std_module_names () =
   let files = match Lazy.force Stdmods.dir with
-    | Some d when Sys.file_exists d && Sys.is_directory d ->
+    | Some d when Syntax.Inputs.is_directory d ->
       List.filter_map (fun f ->
           if Filename.check_suffix f ".py" then Some (Filename.chop_suffix f ".py")
-          else if Sys.file_exists (Filename.concat (Filename.concat d f) "__init__.py") then Some f
-          else None) (Array.to_list (Sys.readdir d))
+          else if Syntax.Inputs.exists (Filename.concat (Filename.concat d f) "__init__.py") then Some f
+          else None) (Syntax.Inputs.readdir d)
     | _ -> [] in
   List.filter (fun n -> n <> "snakehead") builtin_modules @ files
 

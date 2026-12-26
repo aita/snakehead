@@ -238,7 +238,29 @@ let vm_module ~(project : Semantic.Project.t) ~out file =
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out)
 
-let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
+(* Runs [image], written to [out], on the shvm that [exe] is *)
+let run_image exe ~(project : Semantic.Project.t) ~out ~args =
+  (* (the host's driver runs the image linked into it: no image argument) *)
+  let argv = if project.main <> None then exe :: args else exe :: out :: args in
+  let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in
+  match Unix.waitpid [] pid with
+  | _, Unix.WEXITED n -> exit n
+  | _ -> exit 1
+
+let image_name ~out file = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc"
+
+(* [cache]: where the image of this command is kept (Vm_cache), for a run of a program compiled from its source *)
+let vm ?program ?cache ~project ?runtime ~libs ~out ~uses ~run ~args file =
+  match Option.bind cache Vm_cache.find with
+  | Some kept ->
+    let out = image_name ~out file in
+    Out_channel.with_open_bin out (fun oc -> output_string oc kept.image);
+    List.iter prerr_endline kept.printed;
+    flush stderr;
+    Driver.Native.given := Some kept.natives;
+    run_image (shvm ?runtime ~project ~libs ~loading:kept.loads ()) ~project ~out ~args
+  | None ->
+  if cache <> None then Vm_cache.listen ();
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | _ when project.Semantic.Project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) ->
@@ -246,7 +268,7 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   | _ when program <> None && Vmgen.loads_modules () ->
     failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
   | image, glue ->
-    let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
+    let out = image_name ~out file in
     Out_channel.with_open_bin out (fun oc -> output_string oc image);
     Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) uses;
     (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
@@ -269,15 +291,15 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
     end
     else begin
       let exe = match glue with
-        | None -> shvm ?runtime ~project ~libs ~loading:(Vmgen.loads_modules ()) ()
+        | None ->
+          (* (a program under a host is built with its glue each time: nothing of it is kept) *)
+          if project.main = None then
+            Option.iter (fun c ->
+                Vm_cache.store c ~loads:(Vmgen.loads_modules ()) ~natives:(List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ())) image) cache;
+          shvm ?runtime ~project ~libs ~loading:(Vmgen.loads_modules ()) ()
         | Some ((_, modules), program) ->
           shvm_with_host ?runtime ?entry ~loading:(Vmgen.loads_modules ()) ~libs ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
-      (* (the host's driver runs the image linked into it: no image argument) *)
-      let argv = if project.main <> None then exe :: args else exe :: out :: args in
-      let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in
-      match Unix.waitpid [] pid with
-      | _, Unix.WEXITED n -> exit n
-      | _ -> exit 1
+      run_image exe ~project ~out ~args
     end
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)

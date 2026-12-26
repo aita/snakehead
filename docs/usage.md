@@ -47,7 +47,8 @@ result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
 ## The register VM and the REPL
 
 `snakehead vm FILE` compiles FILE to an image for a small virtual machine, `FILE.shbc` (`-o PATH` names
-another); `--run` runs it. It starts quickly and needs no C++ build of your program. It is made for
+another); `--run` runs it, and keeps the image: a program that has not changed is not compiled again
+([The image cache](build.md#the-image-cache)). It starts quickly and needs no C++ build of your program. It is made for
 microcontrollers first and covers less of the language than the compiler: what it lacks is an error that
 says `not supported by the VM yet` or names why. It has no `threading`, no C libraries and no C++ hosts.
 

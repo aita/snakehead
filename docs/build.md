@@ -793,6 +793,27 @@ runs, and `Driver.Timings` reports them at the end of the build:
   median build with `--timings` was within the run-to-run noise of the median without it
   (-0.6 to -7.6 %, both edits, wide and chain).
 
+## The image cache
+
+`snakehead vm --run FILE` keeps the image it compiles, as CPython keeps `.pyc` files, and the next run takes it while
+a compile would make the same one. It is in the shared cache (`SNAKEHEAD_CACHE_DIR`, or the user's cache directory;
+none with `SNAKEHEAD_NO_CACHE`), one file a command, under `vm/`, and pruned within the limits of the cache's other
+directories.
+
+- **The command** picks the entry: the compiler's path, the current directory, the file as it was named, the options
+  (not the program's arguments, after `--`) and the `SNAKEHEAD*` environment variables.
+- **The entry holds** every file the compile read (the program's modules, the standard modules, `snakehead.build`, the
+  record of hints) and the compiler's own executable, each by size, time and contents; every name it looked for, there
+  or not (so a module added later, which shadows another, is seen); and the warnings it printed, which a run that takes
+  the image prints again.
+- **A file is unchanged** where its size and time are. Where only the time differs, its contents decide, and the entry
+  takes the new time.
+- An entry that is damaged is a miss. It is written beside and renamed, so that two runs at once are safe.
+
+Not kept: a program under a host (`build(main=...)`, host functions), `--from-hir`, `--uses`, `vm FILE` without
+`--run`, `snakehead test` (its runner is written for the run) and the REPL's imports (compiled into the session).
+`tests/vm_cache_test.py`.
+
 ## The register VM's options
 
 The register VM (docs/design/microcontroller.md) is built with options that choose between RAM

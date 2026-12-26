@@ -195,6 +195,7 @@ JOBS = [
         py("tests/stubgen_test.py"),
         py("tests/log_env_test.py"),
         py("tests/vm_test.py"),
+        py("tests/vm_cache_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
         py("tests/border_test.py"), py("tests/border_test.py", "--stress"),

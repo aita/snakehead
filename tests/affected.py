@@ -181,6 +181,7 @@ SUITES = [
     suite("int_size", 200, r"compiler/ocaml/src/syntax/int_mode\.ml", r"runtime/include/snakehead/int\.hpp", r"tests/int_size/"),
     # the register VM
     suite("vm", 280, VM, r"compiler/ocaml/(src/vm/|src/cli/(vm_cmd|repl)\.ml)", r"compiler/ocaml/src/syntax/twins\.ml", r"stdlib/_dyn_", r"tests/vm/(repl|hosts)"),
+    suite("vm_cache", 10, r"compiler/ocaml/src/(cli/(vm_cache|vm_cmd|main)|syntax/(inputs|parse|diag)|semantic/(front|project|stdmods)|driver/(build|native))\.ml"),
     suite("repl_tty", 20, r"compiler/ocaml/(src/term/|src/cli/(repl|complete)\.ml)", r"runtime/vm/shvm_main"),
     suite("vm_jit", 120, r"runtime/vm/(jit/|vm\.cpp|opcodes)"),
     suite("mcu_build", 200, r"runtime/mcu/", r"runtime/(src/gc/mini|vm/)", needs="arm-none-eabi-g++"),

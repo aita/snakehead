@@ -874,7 +874,7 @@ module Record = struct
     String.length k > String.length p && String.sub k 0 (String.length p) = p
 
   let read path : t =
-    if not (Sys.file_exists path) then []
+    if not (Syntax.Inputs.exists path) then []
     else
       List.filter_map (fun l ->
           match String.index_opt l '\t' with
@@ -977,7 +977,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       | _ -> List.iter (List.iter bases) (W.blocks s) in
     List.iter (fun (u : unit_in) -> List.iter bases u.ast.body) units;
     List.iter (fun (sp : Project.stubspec) ->
-        if Sys.file_exists sp.output then
+        if Syntax.Inputs.exists sp.output then
           List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace stub_classes c.cname c | _ -> ())
             (Syntax.Parse.module_ (Syntax.Parse.read_file sp.output)).body) stubs;
     let fns = functions units in

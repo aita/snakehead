@@ -138,7 +138,13 @@ let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" 
 let mode_name = function Auto -> "auto" | System -> "system" | Static -> "static" | Source -> "source"
 
 (* The libraries of the program just loaded: those of the standard modules it has (Hir.mod_files). *)
+(* The libraries of a program that was not compiled in this process, whose image was kept (the CLI's Vm_cache) *)
+let given : string list option ref = ref None
+
 let needed () =
+  match !given with
+  | Some names -> List.filter (fun l -> List.mem l.name names) libraries
+  | None ->
   let std = Hashtbl.fold (fun m file acc ->
       if Semantic.Stdmods.in_dir file then Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m :: acc else acc) Hir.mod_files [] in
   List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules) libraries

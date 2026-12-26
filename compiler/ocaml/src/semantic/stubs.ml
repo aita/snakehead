@@ -82,7 +82,7 @@ let annotated_cpp (ann : A.expr) =
 
 let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) (spec : Project.stubspec) =
   let file = spec.output in
-  if not (Sys.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
+  if not (Syntax.Inputs.exists file) then failwith (file ^ " does not exist: run snakehead stubgen");
   let m = Syntax.Parse.module_ (Syntax.Parse.read_file file) in
   let globals = Hashtbl.create 16 in
   let senv = { globals } in

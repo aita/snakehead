@@ -114,12 +114,19 @@ let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
 let quiet = ref false
 let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
 
+(* A line of a warning, as the user sees it: on standard error. [shown]: what else wants each (a cache of what a
+   compile made prints them again, the CLI's Vm_cache). *)
+let shown : (string -> unit) ref = ref ignore
+let show text =
+  !shown text;
+  prerr_endline text
+
 (* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
 let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
 let remark ~file (loc : Ast.loc) text =
   if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
     Hashtbl.replace remarked (file, loc) ();
-    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+    show (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
   end
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
@@ -224,7 +231,7 @@ let print_warning w =
   let text = format_warning ~severity:"warning" w in
   match !printed with
   | Some seen when Hashtbl.mem seen text -> ()
-  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; show text
 
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
 let flush_warnings ?(judged = []) ~default () =

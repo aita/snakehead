@@ -17,7 +17,7 @@ let dir : string option Lazy.t =
      | _ ->
        let rec up d =
          let cand = Filename.concat d "stdlib" in
-         if Sys.file_exists (Filename.concat cand "heapq.py") then Some cand
+         if Syntax.Inputs.exists (Filename.concat cand "heapq.py") then Some cand
          else
            let parent = Filename.dirname d in
            if parent = d then None else up parent in
@@ -46,7 +46,7 @@ let has m =
   List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
   || List.exists (fun d ->
       let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
-      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+      Syntax.Inputs.exists (f ^ ".py") || Syntax.Inputs.exists (Filename.concat f "__init__.py")) (search_dirs ())
 
 (* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
    why that is not known: the table is Linux's, with Windows' own for the modules whose names are the
