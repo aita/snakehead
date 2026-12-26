@@ -70,7 +70,7 @@ f 507 511 31 _genexpr_31_27
 513 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 f 514 518 49 _genexpr_49_50
 521 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-549 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-570 66 bound(values())
-f 522 573 1 <module>
-577 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+551 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+577 66 bound(values())
+f 522 580 1 <module>
+584 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

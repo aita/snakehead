@@ -20,38 +20,27 @@ file dynamic_method_keys.impl.cpp dynamic_method_keys.py
 78 17 c.m != c.n,
 81 18 c.m == d.m,
 84 19 {c.m: 1}.get(c.m),
-90 20 c.m in [c.n, c.m],
-96 21 len({c.m, c.n, c.m}),
-104 15 print(
-105 16 c.m == c.m,
-106 17 c.m != c.n,
-107 18 c.m == d.m,
-108 19 {c.m: 1}.get(c.m),
-109 20 c.m in [c.n, c.m],
-110 21 len({c.m, c.n, c.m}),
-f 45 111 14 of_class
-114 33 def of_values(xs, ys, o, n):
-147 35 xs.append == xs.append,
-150 36 xs.append == ys.append,
-153 37 {xs.append: 1}.get(xs.append),
-158 38 {o.m: 2}.get(o.m),
-164 34 print(
-165 35 xs.append == xs.append,
-166 36 xs.append == ys.append,
-167 37 {xs.append: 1}.get(xs.append),
-168 38 {o.m: 2}.get(o.m),
-174 41 n.bit_length == n.bit_length,
-177 42 (6).bit_length == n.bit_length,
-181 43 len({xs.append, ys.append, xs.append, xs.pop}),
-190 40 print(
-191 41 n.bit_length == n.bit_length,
-192 42 (6).bit_length == n.bit_length,
-193 43 len({xs.append, ys.append, xs.append, xs.pop}),
-f 115 194 33 of_values
-197 30 of_class(A, B)
-215 47 of_values([], [], A(), 5)
-220 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-227 48 print(
-248 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-f 198 249 1 <module>
-253 30 of_class(A, B)
+89 20 c.m in [c.n, c.m],
+95 21 len({c.m, c.n, c.m}),
+103 15 print(
+f 45 105 14 of_class
+108 33 def of_values(xs, ys, o, n):
+141 35 xs.append == xs.append,
+144 36 xs.append == ys.append,
+147 37 {xs.append: 1}.get(xs.append),
+152 38 {o.m: 2}.get(o.m),
+157 34 print(
+163 41 n.bit_length == n.bit_length,
+166 42 (6).bit_length == n.bit_length,
+170 43 len({xs.append, ys.append, xs.append, xs.pop}),
+179 40 print(
+180 41 n.bit_length == n.bit_length,
+181 42 (6).bit_length == n.bit_length,
+182 43 len({xs.append, ys.append, xs.append, xs.pop}),
+f 109 183 33 of_values
+186 30 of_class(A, B)
+204 47 of_values([], [], A(), 5)
+209 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+237 48 print(
+f 187 238 1 <module>
+242 30 of_class(A, B)

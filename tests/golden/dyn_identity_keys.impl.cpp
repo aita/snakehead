@@ -751,6 +751,7 @@ SNK_CLASS_TABLES(Frozen, "Frozen", "__main__");
 void Data::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Data, "Data", "__main__");

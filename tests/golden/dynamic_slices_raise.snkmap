@@ -26,40 +26,40 @@ f 27 32 12 __iter__
 56 27 return self.n
 f 48 57 23 __next__
 73 7 yield 9
-83 8 raise ValueError("mid")
-c 63 90 6 g
-117 30 def tries(f, a, v):
-121 31 try:
-122 32 f(a, v)
-l 122 123
-125 34 print(type(e).__name__, e, a)
-l 124 128
-f 118 129 30 tries
-132 37 def s1(a, v):
-136 38 a[1:3] = v
-f 133 138 37 s1
-141 41 def s2(a, v):
-145 42 a[::2] = v
-f 142 147 41 s2
-150 45 def s3(a, v):
-155 46 a.extend(v)
-f 151 156 45 s3
-159 49 def s4(a, v):
-163 50 a += v
-f 160 164 49 s4
-167 0 
-180 53 for f in (s1, s2, s3, s4):
-g 186
-187 53 for f in (s1, s2, s3, s4):
-g 194
-195 53 for f in (s1, s2, s3, s4):
-g 202
-203 53 for f in (s1, s2, s3, s4):
-g 210
-211 53 for f in (s1, s2, s3, s4):
-225 54 for v in (g, Bad, Bad2):
-g 229
-230 54 for v in (g, Bad, Bad2):
-241 55 tries(f, [1, 2, 3, 4], v())
-f 168 251 1 <module>
-255 0 
+84 8 raise ValueError("mid")
+c 63 91 6 g
+118 30 def tries(f, a, v):
+122 31 try:
+123 32 f(a, v)
+l 123 124
+126 34 print(type(e).__name__, e, a)
+l 125 129
+f 119 130 30 tries
+133 37 def s1(a, v):
+137 38 a[1:3] = v
+f 134 139 37 s1
+142 41 def s2(a, v):
+146 42 a[::2] = v
+f 143 148 41 s2
+151 45 def s3(a, v):
+156 46 a.extend(v)
+f 152 157 45 s3
+160 49 def s4(a, v):
+164 50 a += v
+f 161 165 49 s4
+168 0 
+181 53 for f in (s1, s2, s3, s4):
+g 187
+188 53 for f in (s1, s2, s3, s4):
+g 195
+196 53 for f in (s1, s2, s3, s4):
+g 203
+204 53 for f in (s1, s2, s3, s4):
+g 211
+212 53 for f in (s1, s2, s3, s4):
+226 54 for v in (g, Bad, Bad2):
+g 235
+236 54 for v in (g, Bad, Bad2):
+247 55 tries(f, [1, 2, 3, 4], v())
+f 169 257 1 <module>
+261 0 

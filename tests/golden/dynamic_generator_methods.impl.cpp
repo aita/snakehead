@@ -14,6 +14,7 @@ module;
 module dynamic_generator_methods;
 
 import snakehead;
+import _dyn_builtins;
 
 namespace snk::dynamic_generator_methods {
 
@@ -72,8 +73,8 @@ bool loop::snk_h_step(Int& out)
                 py::generator_handle(this, e, hprev_1);
                 // L10: print("in", e.args)
                 tmp_1 = py::dyn::getattr(site_args_1, py::box(e));  SNK_LEAVE_CHECK(10);
-                snk_h_held10_24_7 = tmp_1;
-                py::print_in_turn("in", snk_h_held10_24_7);  SNK_LEAVE_CHECK(10);
+                snk_h_held10_24_1 = tmp_1;
+                py::print_in_turn("in", snk_h_held10_24_1);  SNK_LEAVE_CHECK(10);
                 // L11: yield 2
                 out = 2;  SNK_KEEP(out);
                 state = 2;
@@ -145,6 +146,7 @@ bool cleanup::body_1(Any& out)
             tstate_1 = 0;
             return false;
         }
+        sent = py::none_value<decltype(sent)>();
     }
     tstate_1 = 0;
     return false;
@@ -233,6 +235,8 @@ bool outer::body_1(Any& out)
         // L25: yield from cleanup("inner")
         inner_1 = py::make<dynamic_generator_methods::cleanup>(py::box(str("inner")));
     case 1:;
+        inner_1->sent = sent;
+        sent = py::none_value<decltype(sent)>();
         if (py::delegate(inner_1, out)) {
             tstate_1 = 1;
             return true;
@@ -783,15 +787,14 @@ void main()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_close_2{"close"};
     static constinit const py::dyn::Site site_close_3{"close"};
-    static constinit const py::dyn::Site site_close_4{"close"};
     static constinit const py::dyn::Site site_throw_5{"throw"};
-    static constinit const py::dyn::Site site_close_5{"close"};
+    static constinit const py::dyn::Site site_close_4{"close"};
     static constinit const py::dyn::Site site_throw_6{"throw"};
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_throw_7{"throw"};
     static constinit const py::dyn::Site site_throw_8{"throw"};
     static constinit const py::dyn::Site site_throw_9{"throw"};
-    static constinit const py::dyn::Site site_close_6{"close"};
+    static constinit const py::dyn::Site site_close_5{"close"};
     Any c = py::dyn::unbound();  SNK_CHECK(55);
     Any o = py::dyn::unbound();  SNK_CHECK(55);
     Any k = py::dyn::unbound();  SNK_CHECK(55);
@@ -854,7 +857,7 @@ void main()
         py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(60);
     } SNK_END_TRY
     c =
-            py::dyn::from_iterator(py::make<dynamic_generator_methods::cleanup>(
+            py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>(
             py::box(str("closed"))));  SNK_KEEP(c); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {c});  SNK_CHECK_GC(62);
     py::dyn::callmethod(site_close_1, c, {});  SNK_CHECK(63);
@@ -862,14 +865,13 @@ void main()
     // L65: print(list(c))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
     py::print(tmp_1);  SNK_CHECK_GC(65);
-    py::dyn::callmethod(site_close_3,
-            py::dyn::from_iterator(py::make<dynamic_generator_methods::cleanup>(
-            py::box(str("not started")))), {});  SNK_CHECK_GC(66);
-    o = py::dyn::from_iterator(py::make<dynamic_generator_methods::outer>());
+    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>(py::box(str("not started"))));
+            SNK_CHECK_GC(66);
+    o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {o});  SNK_CHECK_GC(68);
-    py::dyn::callmethod(site_close_4, o, {});  SNK_CHECK(69);
-    o = py::dyn::from_iterator(py::make<dynamic_generator_methods::outer>());
+    py::dyn::callmethod(site_close_3, o, {});  SNK_CHECK(69);
+    o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {o});  SNK_CHECK_GC(71);
     SNK_TRY {
@@ -886,7 +888,7 @@ void main()
     Iterator<Int>* a = py::make<dynamic_generator_methods::answers>();  SNK_KEEP(a);
     py::next_or_stop(a);  SNK_CHECK_GC(77);
     SNK_TRY {
-        py::dyn::callmethod(site_close_5, py::dyn::from_iterator(a), {});  SNK_CHECK_GC(79);
+        py::dyn::callmethod(site_close_4, py::dyn::from_iterator(a), {});  SNK_CHECK_GC(79);
     } SNK_EXCEPT(RuntimeError, e) {
         // L81: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
@@ -954,8 +956,8 @@ void main()
     // L106: expr = (x * 2 for x in [1, 2, 3])
     fn<Iterator<Any>*(Any)> _genexpr_106_11 = _genexpr_106_11_closure_0{};
             SNK_KEEP(_genexpr_106_11);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
+    Any tmp_7 = py::dyn::iterator_of(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
     Iterator<Any>* result_1 = _genexpr_106_11(tmp_7);  SNK_KEEP(result_1); SNK_CHECK_GC(106);
     Any genexpr_106_11 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_106_11); SNK_GC();
@@ -963,7 +965,7 @@ void main()
     // L107: print(next(expr))
     Any tmp_8 = py::dyn::run(py::dyn::Op(42), "", {expr});  SNK_KEEP(tmp_8); SNK_CHECK_GC(107);
     py::print(tmp_8);  SNK_CHECK_GC(107);
-    py::dyn::callmethod(site_close_6, expr, {});  SNK_CHECK(108);
+    py::dyn::callmethod(site_close_5, expr, {});  SNK_CHECK(108);
     // L109: print(list(expr))
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {expr});
             SNK_KEEP(tmp_9); SNK_DROP(_genexpr_106_11, a, c, expr, g, genexpr_106_11, h, k);
@@ -980,7 +982,7 @@ void loop::trace_fields(py::Tracer& t) const
     Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->e);
     py::trace(t, this->e_1);
-    py::trace(t, this->snk_h_held10_24_7);
+    py::trace(t, this->snk_h_held10_24_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -991,7 +993,7 @@ SNK_GENERATOR_TABLES(loop, "loop");
 
 void cleanup::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->name);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -1006,7 +1008,7 @@ const py::Descriptor cleanup::descriptor{"cleanup", nullptr, &cleanup::gc_type, 
 
 void outer::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->inner_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

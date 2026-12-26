@@ -76,23 +76,23 @@ f 339 448 53 groups
 529 77 print(p, q, end=" ")
 533 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
 543 79 it = iter([10, 20])
-548 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
-563 81 n = 0
-566 82 if n:
-568 83 late = 1
-570 84 try:
-572 85 print(late)
-l 571 574
-575 87 print("UnboundLocalError:", e)
-l 575 576
-577 88 words = "to be or not".split()
-580 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
-l 585 596
-l 597 603
-f 452 624 71 walks
-627 92 pairs()
-632 93 tables()
-633 94 groups()
-634 95 walks()
-f 628 635 1 <module>
-639 92 pairs()
+547 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
+562 81 n = 0
+565 82 if n:
+567 83 late = 1
+569 84 try:
+571 85 print(late)
+l 570 573
+574 87 print("UnboundLocalError:", e)
+l 574 575
+576 88 words = "to be or not".split()
+579 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
+l 584 595
+l 596 602
+f 452 623 71 walks
+626 92 pairs()
+631 93 tables()
+632 94 groups()
+633 95 walks()
+f 627 634 1 <module>
+638 92 pairs()
