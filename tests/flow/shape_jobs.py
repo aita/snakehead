@@ -2,9 +2,9 @@
 # Jobs in a list, each with a state above it and a step below it: a scheduler runs the first that is not waiting,
 # and a step gives the job to run next. No hints.
 #
-# Also the program of a known fault of the inference of dynamic code, which is not this test's to check: with
-# `# snakehead: dynamic` as its first line, `snakehead check --show-inferred` leaves 7 of its 73 names an Any; with
-# the one right hint `def run_job(self) -> 'Job | None':` added, 24 of 72. A right hint must never leave more.
+# Also a program that showed a fault: with `# snakehead: dynamic` as its first line and the one right hint
+# `def run_job(self) -> 'Job | None':`, 24 of its 72 names were left an Any, where 6 of 73 are without the hint:
+# the hint in quotes was not read, and the result was anything. shape_quoted_hints holds that.
 
 
 class State:

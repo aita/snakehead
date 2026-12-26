@@ -538,7 +538,17 @@ let rec annotation (u : unit_in) (e : A.expr option) =
     | A.Name "bool" -> Prims (one Bool) | A.Name "bytes" -> Prims (one Bytes)
     | A.Constant A.None_ -> Prims (one None_)
     | A.Name ("Any" | "object" | "Callable" | "Self") | A.Subscript ({ desc = A.Name ("Callable" | "type"); _ }, _) -> As_given
-    | A.Name n | A.Subscript ({ desc = A.Name n; _ }, _) | A.Constant (A.Str n) ->
+    | A.Constant (A.Str text) ->   (* (a hint in quotes says what it says without them) *)
+      (match W.parse_string_annotation e.loc text with
+       | { desc = A.Constant (A.Str _); _ } -> Unknown
+       | x -> annotation u (Some x)
+       | exception _ -> Unknown)
+    | A.Subscript ({ desc = A.Name "Optional"; _ }, x) when (match global u "Optional" 0 with Builtin _ -> true | Place _ -> false) ->
+      (match annotation u (Some x) with
+       | Prims p -> Prims (join p (one None_))
+       | As_given -> As_given
+       | Unknown -> Unknown)
+    | A.Name n | A.Subscript ({ desc = A.Name n; _ }, _) ->
       (match global u n 0 with Place (Glob (m, x)) when Hashtbl.mem (s ()).class_names (m, x) -> As_given | _ -> Unknown)
     | A.BinOp (a, A.BitOr, b) -> (match annotation u (Some a), annotation u (Some b) with
         | Prims x, Prims y -> Prims (join x y)

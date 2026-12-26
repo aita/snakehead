@@ -76,7 +76,7 @@ Where the solver stops following, it must take everything as possible:
 | a standard module | not followed: its classes are such classes, its functions give what their hints say where that is a built-in type, else anything, and what they are given leaves |
 | a generator, a coroutine | its result is anything, what it yields and returns leaves |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
-| a written hint | `Any`, `object`, a class of the program, `Callable`: the place holds what comes. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). Any other: anything |
+| a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). Any other: anything |
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
 
 An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
