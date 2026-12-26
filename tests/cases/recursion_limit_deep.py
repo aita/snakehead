@@ -1,6 +1,6 @@
 """Recursions deeper than 1000 after sys.setrecursionlimit(): a function, a match over a tree, the
-==, hash and repr of a dataclass nested through its field, a generator. (WebAssembly and the
-register VM hold no more than their default.)"""
+==, hash and repr of a dataclass nested through its field, a generator. (WebAssembly
+holds no more than its default.)"""
 
 import sys
 from collections.abc import Iterator

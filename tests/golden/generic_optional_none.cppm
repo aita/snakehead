@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::generic_optional_none {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::none;
+using py::Generator, py::Int, py::Object, py::Optional, py::list, py::none, py::str;
 
 }  // namespace snk::generic_optional_none
 
@@ -60,81 +60,93 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::generic_optional_none {
 
-// L27: class Cell[T]:
+// L6: class C:
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+
+    // L7: def __init__(self, n: int) -> None:
+    SNK_SMALL void init_(Int n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L33: class Cell[T]:
 template <class T>
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<T> v{};
 
-    // L28: def __init__(self) -> None:
+    // L34: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L31: def put(self, x: T) -> bool:
+    // L37: def put(self, x: T) -> bool:
     SNK_SMALL bool put(T x);
 
-    // L35: def get(self) -> T:
+    // L41: def get(self) -> T:
     SNK_SMALL T get();
 
-    // L39: def swap(self, x: T) -> T | None:
+    // L45: def swap(self, x: T) -> T | None:
     SNK_SMALL Optional<T> swap(T x);
 
-    // L43: def get_or(self, d: T) -> T:
+    // L49: def get_or(self, d: T) -> T:
     SNK_SMALL T get_or(T d);
 
-    // L46: def walrus(self) -> int:
+    // L52: def walrus(self) -> int:
     Int walrus();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L28: def __init__(self) -> None:
+// L34: def __init__(self) -> None:
 template <class T> SNK_SMALL void Cell<T>::init_()
 {
     this->v = py::stored<Optional<T>>(this, py::none_of<T>());
 }
 
-// L31: def put(self, x: T) -> bool:
+// L37: def put(self, x: T) -> bool:
 template <class T> SNK_SMALL bool Cell<T>::put(T x)
 {
     this->v = py::stored<Optional<T>>(this, py::some_of<T>(x));
     return this->v == none;
 }
 
-// L35: def get(self) -> T:
+// L41: def get(self) -> T:
 template <class T> SNK_SMALL T Cell<T>::get()
 {
-    SNK_DEF("get", 35, T);
+    SNK_DEF("get", 41, T);
 
     if (!(this->v != none)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(36);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(42);
     }
-    // L37: return self.v
-    SNK_REQUIRE(py::holds_value(this->v, "field 'v' of 'Cell'", "T"), 37);
+    // L43: return self.v
+    SNK_REQUIRE(py::holds_value<T>(this->v, "field 'v' of 'Cell'", "T"), 43);
     return py::value_of<T>(this->v);
 }
 
-// L39: def swap(self, x: T) -> T | None:
+// L45: def swap(self, x: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Cell<T>::swap(T x)
 {
-    SNK_DEF("swap", 39, Optional<T>);
+    SNK_DEF("swap", 45, Optional<T>);
 
     std::pair<Optional<T>, T> held = std::pair<Optional<T>, T>{this->v, x};
-    auto& [unpacked40, unpacked40_2] = held;
-    Optional<T> old = unpacked40;
-    this->v = py::stored<Optional<T>>(this, py::some_of<T>(unpacked40_2));
+    auto& [unpacked46, unpacked46_2] = held;
+    Optional<T> old = unpacked46;
+    this->v = py::stored<Optional<T>>(this, py::some_of<T>(unpacked46_2));
     return old;
 }
 
-// L43: def get_or(self, d: T) -> T:
+// L49: def get_or(self, d: T) -> T:
 template <class T> SNK_SMALL T Cell<T>::get_or(T d)
 {
-    SNK_DEF_LEAF("get_or", 43, T);
+    SNK_DEF_LEAF("get_or", 49, T);
 
-    // L44: return self.v if self.v is not None else d
+    // L50: return self.v if self.v is not None else d
     T value_1 = py::unset<T>();
     if (this->v != none) {
-        SNK_REQUIRE(py::holds_value(this->v, "field 'v' of 'Cell'", "T"), 44);
+        SNK_REQUIRE(py::holds_value<T>(this->v, "field 'v' of 'Cell'", "T"), 50);
         value_1 = py::value_of<T>(this->v);
     } else {
         value_1 = d;
@@ -142,13 +154,13 @@ template <class T> SNK_SMALL T Cell<T>::get_or(T d)
     return value_1;
 }
 
-// L46: def walrus(self) -> int:
+// L52: def walrus(self) -> int:
 template <class T> Int Cell<T>::walrus()
 {
-    SNK_DEF("walrus", 46, Int);
+    SNK_DEF("walrus", 52, Int);
 
     Optional<T> y = py::unset<Optional<T>>();
-    // L47: if (y := self.v) is not None:
+    // L53: if (y := self.v) is not None:
     //          z: T = y
     //          return 1
     y = this->v;
@@ -170,14 +182,248 @@ template <class T> const py::Descriptor Cell<T>::descriptor{"Cell", nullptr, &Ce
         "__main__", py::type_id("__main__", "Cell"), py::Kind::Class, 0,
         py::object_offset_of<Cell<T>>};
 
-// L5: def f[T](x: T) -> bool:
+// L82: class Lazy[T]:
+template <class T>
+struct Lazy : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    T v{};
+    Optional<T> got{};
+
+    // L83: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(T v);
+
+    // L87: def get(self) -> T:
+    SNK_SMALL T get();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L83: def __init__(self, v: T) -> None:
+template <class T> SNK_SMALL void Lazy<T>::init_(T v)
+{
+    this->v = py::stored<T>(this, v);
+    this->got = py::stored<Optional<T>>(this, py::none_of<T>());
+}
+
+// L87: def get(self) -> T:
+template <class T> SNK_SMALL T Lazy<T>::get()
+{
+    SNK_DEF_LEAF("get", 87, T);
+
+    this->got = py::stored<Optional<T>>(this, py::some_of<T>(this->v));
+    // L89: return self.got
+    SNK_REQUIRE(py::holds_value<T>(this->got, "field 'got' of 'Lazy'", "T"), 89);
+    return py::value_of<T>(this->got);
+}
+
+template <class T> void Lazy<T>::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+    py::trace(t, this->got);
+}
+
+template <class T> const py::GcType Lazy<T>::gc_type{sizeof(Lazy<T>), &py::trace_object<Lazy<T>>,
+        nullptr, false, 0, &Lazy<T>::descriptor};
+template <class T> const py::Descriptor Lazy<T>::descriptor{"Lazy", nullptr, &Lazy<T>::gc_type,
+        "__main__", py::type_id("__main__", "Lazy"), py::Kind::Class, 0,
+        py::object_offset_of<Lazy<T>>};
+
+// L70: def inner[T](y: T) -> Iterator[T]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class T>
+struct inner final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    T y = snakehead::unset<T>();
+
+    explicit inner(T y);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(T& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class T> inner<T>::inner(T y) : y(y) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool inner<T>::snk_h_step(T& out)
+{
+    SNK_PART_OF("inner", 70);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L71: yield y
+        out = y;  SNK_KEEP(out);
+        state = 1;
+        return true;
+    case 1:;
+        if (py::raised()) {
+            py::tb_here(&fn_, 71);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool inner<T>::snk_h_next(T& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool inner<T>::next(T& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+template <class T> void inner<T>::trace_fields(py::Tracer& t) const
+{
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->y);
+}
+
+template <class T> const py::GcType inner<T>::gc_type{sizeof(inner<T>), &py::trace_object<inner<T>>,
+        nullptr, true, 0, &inner<T>::descriptor};
+template <class T> const py::Descriptor inner<T>::descriptor{"inner", nullptr, &inner<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<inner<T>>};
+
+// L74: def outer[T](y: T) -> Iterator[T | None]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class T>
+struct outer final : Generator<Optional<T>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    using py::Generator<py::Optional<T>, py::NoneType, py::NoneType>::state;
+    using py::Generator<py::Optional<T>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<py::Optional<T>, py::NoneType, py::NoneType>::returned;
+    T y = snakehead::unset<T>();
+    generic_optional_none::inner<T>* inner_1 = nullptr;
+
+    explicit outer(T y);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Optional<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Optional<T>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Optional<T>& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class T> outer<T>::outer(T y) : y(y) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool outer<T>::snk_h_step(Optional<T>& out)
+{
+    SNK_PART_OF("outer", 74);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L75: yield from inner(y)
+        inner_1 = py::make<generic_optional_none::inner<T>>(y);
+    case 1:;
+        if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+            state = 1;
+            return true;
+        }
+                SNK_KEEP(out); SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 75);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool outer<T>::snk_h_next(Optional<T>& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool outer<T>::next(Optional<T>& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+template <class T> void outer<T>::trace_fields(py::Tracer& t) const
+{
+    Generator<Optional<T>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->y);
+    py::trace(t, this->inner_1);
+}
+
+template <class T> const py::GcType outer<T>::gc_type{sizeof(outer<T>), &py::trace_object<outer<T>>,
+        nullptr, true, 0, &outer<T>::descriptor};
+template <class T> const py::Descriptor outer<T>::descriptor{"outer", nullptr, &outer<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<outer<T>>};
+
+// L11: def f[T](x: T) -> bool:
 template <class T> SNK_SMALL bool f(T x)
 {
     Optional<T> o = py::some_of<T>(x);
     return o == none;
 }
 
-// L10: def g[T](x: T) -> bool:
+// L16: def g[T](x: T) -> bool:
 template <class T> SNK_SMALL bool g(T x)
 {
     Optional<T> o = py::none_of<T>();
@@ -188,13 +434,13 @@ template <class T> SNK_SMALL bool g(T x)
     return false;
 }
 
-// L18: def h[T](xs: list[T]) -> int:
+// L24: def h[T](xs: list[T]) -> int:
 template <class T> Int h(list<T> xs)
 {
-    SNK_DEF("h", 18, Int);
+    SNK_DEF("h", 24, Int);
 
     std::int64_t n = 0;
-    for (T x : xs) {  SNK_POLL(20);
+    for (T x : xs) {  SNK_POLL(26);
         Optional<T> o = py::some_of<T>(x);
         if (o != none) {
             n += 1;
@@ -203,7 +449,38 @@ template <class T> Int h(list<T> xs)
     return py::small(n);
 }
 
-// L53: def main() -> None:
+// L59: def told(a: int | None) -> str:
+SNK_SMALL str told(Optional<Int> a);
+
+// L63: def through_local[T](y: T) -> T:
+template <class T> SNK_SMALL T through_local(T y)
+{
+    Optional<T> x = py::none_of<T>();
+    x = py::some_of<T>(y);
+    return py::value_of<T>(x);
+}
+
+// L78: def handed_on[T](y: T) -> str:
+template <class T> str handed_on(T y)
+{
+    SNK_DEF("handed_on", 78, str);
+
+    // L79: return str([a is None for a in outer(y)])
+    list<bool> comp;
+    Optional<T> a = py::unset<Optional<T>>();
+    generic_optional_none::outer<T>* outer_1 = py::make<generic_optional_none::outer<T>>(y);
+            SNK_ROOTS(comp, a, outer_1);
+    while (outer_1->snk_h_next(a)) {  SNK_KEEP(a); SNK_GC_POLL(79);
+        comp.append(a == none);
+    }
+            SNK_DROP(outer_1, a); SNK_CHECK_GC(79);
+    return str(repr_text(comp));
+}
+
+// L92: def read_back(n: int | None, c: C | None) -> None:
+void read_back(Optional<Int> n, C* c);
+
+// L96: def main() -> None:
 void main();
 
 // generic_optional_none.py's top, which the initialisation runs.
@@ -213,7 +490,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L69: main()
+// L114: main()
 void snk_h_start();
 
 }  // namespace snk::generic_optional_none

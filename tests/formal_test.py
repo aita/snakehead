@@ -225,8 +225,9 @@ UNTYPED = {
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
-            ("recursion_defaults.py", "through"),   # (None, the one value acc has; the compiler has Any)
-            ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+            ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
+            ("dynamic_class_lambdas.py", "g"),
+            ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),

@@ -1,0 +1,2 @@
+dynamic_warned.py:2:1: warning: no type found: setting is an Any: on line 4, expected int, got str [untyped]
+  hint: write its type, `setting: T`, or Any for T where any value is meant

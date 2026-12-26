@@ -228,7 +228,7 @@ inline const py::dyn::Field snk_dyn_I_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_I_init_[] = {{"a", 0, true}};
 inline const py::dyn::DataField snk_dyn_I_data_[] = {
-    {"a", 7},
+    {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, snk_dyn_I_fields_, 1,
         snk_dyn_I_methods_, 2, snk_dyn_I_attrs_, 1, nullptr, snk_dyn_I_init_, 1,

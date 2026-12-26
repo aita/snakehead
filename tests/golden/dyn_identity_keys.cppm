@@ -289,8 +289,8 @@ inline const py::dyn::Field snk_dyn_Pair_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
 inline const py::dyn::DataField snk_dyn_Pair_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
         snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
@@ -317,8 +317,8 @@ inline const py::dyn::Field snk_dyn_Loose_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Loose_init_[] = {{"a", 0, false}, {"b", 0, false}};
 inline const py::dyn::DataField snk_dyn_Loose_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Loose_{&Loose::descriptor, snk_dyn_Loose_fields_, 2,
         snk_dyn_Loose_methods_, 1, snk_dyn_Loose_attrs_, 1, nullptr, snk_dyn_Loose_init_, 2,
@@ -333,13 +333,13 @@ inline const py::dyn::Field snk_dyn_Frozen_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Frozen_init_[] = {{"a", 0, false}};
 inline const py::dyn::DataField snk_dyn_Frozen_data_[] = {
-    {"a", 7},
+    {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_, 1,
         nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Frozen>(), a[0]))); },
-        "Frozen.__init__", 39, snk_dyn_Frozen_data_, 1, &py::dyn::clone_object<Frozen>};
+        "Frozen.__init__", 167, snk_dyn_Frozen_data_, 1, &py::dyn::clone_object<Frozen>};
 inline const bool snk_dyn_Frozen_registered_ = py::dyn::register_class(&snk_dyn_Frozen_);
 
 // the names of class Data for dynamic code (snakehead::dyn::ClassTable)
@@ -348,14 +348,14 @@ inline const py::dyn::Field snk_dyn_Data_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Data_init_[] = {{"a", 0, false}};
 inline const py::dyn::DataField snk_dyn_Data_data_[] = {
-    {"a", 7},
+    {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Data_{&Data::descriptor, snk_dyn_Data_fields_, 1, nullptr,
         0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Data*>(o)->dyn_attrs_; },
         snk_dyn_Data_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Data>(), a[0]))); },
-        "Data.__init__", 3, snk_dyn_Data_data_, 1, &py::dyn::clone_object<Data>};
+        "Data.__init__", 131, snk_dyn_Data_data_, 1, &py::dyn::clone_object<Data>};
 inline const bool snk_dyn_Data_registered_ = py::dyn::register_class(&snk_dyn_Data_);
 
 // the names of class Color for dynamic code (snakehead::dyn::ClassTable)

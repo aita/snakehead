@@ -1,3 +1,4 @@
+C.__init__: noraise; noalloc
 f: noraise; noalloc
 g: noraise; noalloc
 h: noraise; noalloc
@@ -7,6 +8,14 @@ Cell.get: may raise AssertionError, TypeError; noalloc
 Cell.swap: noraise; noalloc
 Cell.get_or: may raise TypeError; noalloc
 Cell.walrus: noraise; noalloc
-main: may raise AssertionError, TypeError; may allocate: line 55 allocates a list
-$init: may raise AssertionError, TypeError; may allocate: line 69 calls main, which allocates a list (line 55)
-$start: may raise AssertionError, TypeError; may allocate: line 69 calls $init, which calls main, which allocates a list (line 55)
+told: noraise; may allocate: line 60 allocates a str
+through_local: noraise; noalloc
+inner: noraise; may allocate: line 70 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 74 is a generator, whose call allocates its frame
+handed_on: noraise; may allocate: line 79 allocates a list
+Lazy.__init__: noraise; noalloc
+Lazy.get: may raise TypeError; noalloc
+read_back: may raise TypeError; may allocate: line 93 calls told, which allocates a str (line 60)
+main: may raise AssertionError, TypeError; may allocate: line 98 allocates a list
+$init: may raise AssertionError, TypeError; may allocate: line 114 calls main, which allocates a list (line 98)
+$start: may raise AssertionError, TypeError; may allocate: line 114 calls $init, which calls main, which allocates a list (line 98)

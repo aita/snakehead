@@ -415,18 +415,18 @@ inline const py::dyn::Param snk_dyn_Record_init_[] =
         {"values", 0, false}, {"file", 0, false}, {"line", 0, false}, {"func", 0, false},
         {"thread", 0, false}, {"span", 0, false}, {"trace_id", 0, false}, {"span_id", 0, false}};
 inline const py::dyn::DataField snk_dyn_Record_data_[] = {
-    {"time_ns", 7},
-    {"level", 7},
-    {"logger", 7},
-    {"msg", 7},
-    {"values", 7},
-    {"file", 7},
-    {"line", 7},
-    {"func", 7},
-    {"thread", 7},
-    {"span", 7},
-    {"trace_id", 7},
-    {"span_id", 7},
+    {"time_ns", 15},
+    {"level", 15},
+    {"logger", 15},
+    {"msg", 15},
+    {"values", 15},
+    {"file", 15},
+    {"line", 15},
+    {"func", 15},
+    {"thread", 15},
+    {"span", 15},
+    {"trace_id", 15},
+    {"span_id", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 12,
         snk_dyn_Record_methods_, 3, nullptr, 0, nullptr, snk_dyn_Record_init_, 12,
@@ -439,7 +439,7 @@ inline const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Re
         const auto a11_ = py::dyn::to_str(a[11]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init(py::make<Record>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
-        a11_))); }, "Record.__init__", 39, snk_dyn_Record_data_, 12,
+        a11_))); }, "Record.__init__", 167, snk_dyn_Record_data_, 12,
         &py::dyn::clone_object<Record>};
 inline const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
 

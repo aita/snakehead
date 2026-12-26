@@ -159,8 +159,8 @@ inline const py::dyn::Field snk_dyn_Vec_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, false}};
 inline const py::dyn::DataField snk_dyn_Vec_data_[] = {
-    {"x", 7},
-    {"y", 7},
+    {"x", 15},
+    {"y", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2, nullptr, 0,
         snk_dyn_Vec_attrs_, 1, nullptr, snk_dyn_Vec_init_, 2,
@@ -178,7 +178,7 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, false}};
 inline const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"w", 7},
+    {"w", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
@@ -186,7 +186,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_))); },
-        "Box.__init__", 3, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
+        "Box.__init__", 131, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::nan_containers_dynamic

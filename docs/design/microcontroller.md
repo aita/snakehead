@@ -277,7 +277,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file is fixed too, at 65,536 slots (`SNAKEHEAD_VM_REGISTERS`).
+- **On a desktop:** the file is fixed too, at 524,288 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 
@@ -1175,7 +1175,7 @@ sets; calls of function values and methods with keyword arguments and defaults (
 (an object of a class of dynamic code keeps them in one more field, a dict once one is set);
 dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
-**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib.md,
+**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib-port.md,
 "The dynamic tier") needed these, which both engines have now:
 
 - **Spread arguments.** A parameter has two more kinds, 3 (`*args`, a tuple) and 4 (`**kwargs`, a

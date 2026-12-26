@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-45 46 inf: Final = float("inf")
-53 47 nan: Final = float("nan")
-59 46 inf: Final = float("inf")
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
 file dyn_module_attribute.cppm dyn_module_attribute.py
 file dyn_module_attribute.impl.cpp dyn_module_attribute.py
 25 7 def f(k):

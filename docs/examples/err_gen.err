@@ -1,0 +1,1 @@
+err_gen.py:1:9: error: a generator expression is supported only as the argument of sum, min, max, any, all, sorted, list, set or str.join yet

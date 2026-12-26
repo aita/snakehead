@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file math.cppm ../../../stdlib/math.py
 file math.impl.cpp ../../../stdlib/math.py
-46 54 def sqrt(x: float, /) -> float:
-58 46 inf: Final = float("inf")
-66 47 nan: Final = float("nan")
-72 46 inf: Final = float("inf")
+48 54 def sqrt(x: float, /) -> float:
+60 46 inf: Final = float("inf")
+68 47 nan: Final = float("nan")
+74 46 inf: Final = float("inf")
 file measures.cppm ../shared/measures.py
 30 14 class Box:
 file measures.impl.cpp ../shared/measures.py

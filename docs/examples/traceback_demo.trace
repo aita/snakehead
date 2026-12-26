@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "traceback_demo.py", line 11, in <module>
+    main()
+  File "traceback_demo.py", line 8, in main
+    print(price(prices, "coffee"))
+  File "traceback_demo.py", line 2, in price
+    return prices[name]
+KeyError: 'coffee'

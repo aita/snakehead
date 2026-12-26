@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from hir.hir import Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
+from hir.hir import Assign, Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
+from syntax.made import CLASS_ATTR, parts_of
 
 
 LAMBDA_DEFAULT = "_dyn_default_"  # what the parameters of a lambda that holds another's defaults are named by (Hir.lambda_default)
@@ -25,6 +26,23 @@ def in_expr(x: Expr, out: list[int]) -> None:
         case _:
             for y in children(x):
                 in_expr(y, out)
+
+
+def attribute_classes(body: list[Stmt], out: dict[int, str]) -> None:
+    """The closures in the values of dynamic code's class attributes, by their classes."""
+    for s in body:
+        match s.s:
+            case Assign(v):
+                parts = parts_of(CLASS_ATTR, v.name)
+                if len(parts) == 2:
+                    made: list[int] = []
+                    find_closures([s], made)
+                    for i in made:
+                        if i not in out:
+                            out[i] = parts[0]
+            case _:
+                for b in sub_blocks(s):
+                    attribute_classes(b, out)
 
 
 def qualnames(m: Module, out: dict[int, str]) -> None:
@@ -49,6 +67,9 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
     for f, outer in zip(m.closures, m.closure_outers):
         if f.index not in outers:
             outers[f.index] = outer.name
+    classes: dict[int, str] = {}
+    if m.init is not None:
+        attribute_classes(m.init.body, classes)
     holders = {f.index: True for f in inner if len(f.params) > 0 and f.params[0].name.startswith(LAMBDA_DEFAULT)}
     owns = {f.index: "<lambda>" if f.name == "lambda" else f.name for f in inner}
     for f in inner:
@@ -62,4 +83,6 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 parts.append(owns[at])
         if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
             parts.append(outers[at])
-        out[f.index] = ".<locals>.".join(reversed(parts))
+        # (or a class attribute's of dynamic code by its class)
+        of_class = classes[at] + "." if (at not in outers or outers[at] == "$init") and at in classes else ""
+        out[f.index] = of_class + ".<locals>.".join(reversed(parts))

@@ -459,8 +459,8 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
 inline const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"v", 7},
-    {"w", 7},
+    {"v", 15},
+    {"w", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
@@ -473,7 +473,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 3, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
+        "Box.__init__", 131, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_int_or_float

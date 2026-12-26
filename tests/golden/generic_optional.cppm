@@ -420,7 +420,7 @@ template <class T> SNK_SMALL T Node<T>::either()
 
     if (this->other != none) {
         // L89: return self.other
-        SNK_REQUIRE(py::holds_value(this->other, "field 'other' of 'Node'", "T"), 89);
+        SNK_REQUIRE(py::holds_value<T>(this->other, "field 'other' of 'Node'", "T"), 89);
         return py::value_of<T>(this->other);
     }
     return this->value;

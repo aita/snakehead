@@ -4,7 +4,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 **Status: built in part** (checked 2026-12-25). Not built: S4, S5, S7, and of S6b the cache on disk and
 inference by component. Of S6a, a function does not keep its key: the call graph compares unformatted ones (`Callgraph.key`). What is built is described in [build.md](../build.md) and in
-[usage.md](../usage.md), "Build profiles"; where this note differs, they are right.
+[build.md](../build.md#build-profiles); where this note differs, they are right.
 
 The goal
 is **a snakehead build that is faster than Rust's** on the same

@@ -45,9 +45,8 @@ $ snakehead run primes.py --release
 - **Hints where you want them.** Types are inferred for code without hints, and
   `snakehead annotate` writes them into the source. A module marked `# snakehead: dynamic` may use values
   of any type, as in CPython.
-- **No silent differences.** What Snakehead does not support is an error that says so when the
-  program is compiled. The few places where results differ from CPython's are
-  [listed](docs/differences.md).
+- **Differences are listed.** What Snakehead does not support is an error when the program is
+  compiled. Where results differ from CPython's, [the differences](docs/differences.md) say how.
 - **C and C++.** Call C libraries from Python, or embed compiled Python in a C++ program
   ([hosts](docs/hosts.md)).
 - **Readable output.** `snakehead cpp` writes the C++, made to be read and debugged.
@@ -60,7 +59,7 @@ compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
 ```
 git clone https://github.com/aita/snakehead
 cd snakehead
-opam install . --deps-only
+opam install ./snakehead.opam --deps-only
 dune build
 dune exec snakehead -- run path/to/program.py
 ```
@@ -69,11 +68,12 @@ dune exec snakehead -- run path/to/program.py
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md)
-- [Commands and options](docs/usage.md)
-- [Differences from CPython](docs/differences.md)
-- [Standard library](docs/stdlib.md)
-- [C libraries and C++ hosts](docs/hosts.md)
+- [Getting started](docs/getting-started.md) and the [tutorial](docs/tutorial.md)
+- [Programs without type hints](docs/no-hints.md)
+- [Commands](docs/usage.md), [options](docs/options.md) and [packaging](docs/packaging.md)
+- [Is my library supported?](docs/libraries.md)
+- [Common errors](docs/errors.md) and [differences from CPython](docs/differences.md)
+- [C libraries](docs/ffi.md) and [C++ hosts](docs/hosts.md)
 - [All pages](docs/index.md), and the [specification](SPEC.md)
 
 ## License

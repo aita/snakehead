@@ -1,0 +1,4 @@
+Box.__init__: noraise; may allocate: line 5 allocates a list
+Box.n: noraise; may allocate: line 10 allocates a list
+$init: may raise MemoryError, OverflowError; may allocate: line 16 allocates a Box object (it escapes: stored in a module variable at line 16)
+$start: may raise MemoryError, OverflowError; may allocate: line 16 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 16) (line 16)

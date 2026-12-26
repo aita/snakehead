@@ -731,7 +731,7 @@ template <class T> SNK_SMALL str CompletedProcess<T>::repr_()
     str shown = value_1;  SNK_KEEP(shown);
     if (this->_stdout != none) {
         // L198: shown += f", stdout={self._stdout!r}"
-        SNK_REQUIRE(py::holds_value(this->_stdout, "field '_stdout' of 'CompletedProcess'", "T"),
+        SNK_REQUIRE(py::holds_value<T>(this->_stdout, "field '_stdout' of 'CompletedProcess'", "T"),
                 198);
         str tmp_1 = py::repr_of(py::value_of<T>(this->_stdout));  SNK_KEEP(tmp_1); SNK_CHECK(198);
         shown = py::own::append(shown, shown_room, py::format(", stdout=", tmp_1));
@@ -739,7 +739,7 @@ template <class T> SNK_SMALL str CompletedProcess<T>::repr_()
     }
     if (this->_stderr != none) {
         // L200: shown += f", stderr={self._stderr!r}"
-        SNK_REQUIRE(py::holds_value(this->_stderr, "field '_stderr' of 'CompletedProcess'", "T"),
+        SNK_REQUIRE(py::holds_value<T>(this->_stderr, "field '_stderr' of 'CompletedProcess'", "T"),
                 200);
         str tmp_2 = py::repr_of(py::value_of<T>(this->_stderr));  SNK_KEEP(tmp_2); SNK_CHECK(200);
         shown = py::own::append(shown, shown_room, py::format(", stderr=", tmp_2));
