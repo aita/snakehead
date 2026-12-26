@@ -2023,6 +2023,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
   | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TMaybe p, TMaybe t | TIter p, TIter t | TJob p, TJob t | TType p, TType t) -> unify p t
+  | TIter p, TGen (t, _, _) -> unify p t   (* a generator is an iterator *)
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts
