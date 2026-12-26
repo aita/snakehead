@@ -20,6 +20,8 @@ compiled alone, and the program is a compiled one that holds the VM.
 - **A refusal is recorded where it is raised** (`snakehead::loading::note_refused`), and the runner asks for it after each test (`importlib._refused`). A test that catches the
   exception, or asks `hasattr()`, would else pass or fail for a reason that CPython does not have. What notes one: a name or a value that cannot cross, an operation that dynamic code
   does not have yet, a list that typed code would change in a copy, a value of another type than a hint says, an int that a float cannot hold, and setting what is in a fixed place.
+  An attribute that is missing is noted where CPython's object, class, function or module has one of the name (`note_absent`), and so is an exception of the modules of
+  dynamic code (`stdlib/_dyn_*.py`) whose text says that Snakehead does not have something.
   A class with `__slots__` refuses a new attribute under CPython too, and is reported as refused all the same.
 - **A list that typed code keeps a copy of** (`dynamic.hpp`, `watch_lists`). While tests run, the runtime remembers each such pair of lists and what the copy held. A read of
   the test's list by an operation of dynamic code looks whether the copy has changed since, and notes a refusal if it has; `is` and `id()` take the copy for the list it is of. Other

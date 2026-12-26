@@ -1264,8 +1264,30 @@ std::string builtin_names(std::string_view type)
     return names;
 }
 
+void note_absent([[maybe_unused]] const Any& v, [[maybe_unused]] std::string_view name)
+{
+#if defined(SNAKEHEAD_VM_LOADING)
+    static constexpr std::string_view every =
+        " __dict__ __doc__ __module__ __weakref__ __setattr__ __getattribute__ __delattr__ __dir__ __init__ __new__ __init_subclass__ __subclasshook__ __format__ "
+        "__sizeof__ __reduce__ __reduce_ex__ __getstate__ __repr__ __str__ __hash__ __eq__ __ne__ __lt__ __le__ __gt__ __ge__ __class__ __static_attributes__ "
+        "__firstlineno__ __annotations__ ";
+    static constexpr std::string_view others =   // (of a class, a function, a method or a module)
+        " __mro__ __bases__ __base__ __basicsize__ __dictoffset__ __flags__ __itemsize__ __text_signature__ __weakrefoffset__ __type_params__ __call__ "
+        "__instancecheck__ __subclasscheck__ __subclasses__ __prepare__ __or__ __ror__ mro __abstractmethods__ __match_args__ __dataclass_fields__ __dataclass_params__ "
+        "__replace__ __annotate__ __builtins__ __closure__ __code__ __defaults__ __get__ __globals__ __kwdefaults__ __self__ __func__ __name__ __qualname__ __file__ "
+        "__loader__ __package__ __spec__ __cached__ __path__ ";
+    if (!watching_lists || raised())
+        return;
+    const char* const module = v.kind() == Kind::Class && v.object() != nullptr ? v.type()->module : nullptr;
+    const bool object = module != nullptr && std::string_view(module) != "builtins" && type_name(v) != std::string_view("module");
+    const std::string word = " " + std::string(name) + " ";
+    if (every.find(word) != std::string_view::npos || (!object && others.find(word) != std::string_view::npos))
+        snakehead::loading::note_refused("the attribute '" + std::string(name) + "' of " + (v.kind() == Kind::Type ? "a class" : "a '" + std::string(type_name(v)) + "'"));
+#endif
+}
 void attribute_error(const Any& a, std::string_view name)
 {
+    note_absent(a, name);
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
         return refusal("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] {
@@ -2586,6 +2608,14 @@ void no_new_attribute(std::string_view type, std::string_view name)
 }
 
 // Whether v is an exception of CPython's own classes that has no attribute of this name for certain (exception_attr said no)
+// (CPython's object takes the attribute, but where its class has __slots__)
+void note_fixed([[maybe_unused]] const Any& v, [[maybe_unused]] std::string_view name)
+{
+#if defined(SNAKEHEAD_VM_LOADING)
+    if (!raised())
+        snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + type_name(v) + "', which keeps its attributes in fixed places");
+#endif
+}
 bool lacks_attribute(const Any& v, std::string_view name)
 {
     return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && (name == "__notes__" || !name.starts_with("__"));
@@ -5836,6 +5866,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
         if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
+        note_absent(x[0], attr);
         if (is("hasattr"))
             return Any::of_bool(false);
         if (npos == 3)
@@ -5855,6 +5886,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (!has_table(x[0]))
             return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
+        note_fixed(x[0], str_of(x[1]).view());
         return attribute_error(x[0], str_of(x[1]).view()), Any();
     }
     if (is("callable"))
@@ -5993,6 +6025,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return list_any(names);
     }
     if (is("vars")) {   // a loop's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
+        if (x[0].kind() == Kind::Type || is_func(x[0]))
+            return refusal("vars() of a '" + std::string(type_name(x[0])) + "' is not supported by Snakehead yet"), Any();
         if (!has_table(x[0]) || x[0].type() == &PlainObject::descriptor)
             return type_error("vars() argument must have __dict__ attribute"), Any();
         const Any out = box_adict(ADict());
@@ -7816,7 +7850,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (object_getattr(x[0], name, r))
             return r;
         if (x[0].kind() == Kind::Type)
-            return raise_built(FaultKind::AttributeError, [&] {
+            return note_absent(x[0], name), raise_built(FaultKind::AttributeError, [&] {
                 return "type object '" + std::string(type_attr_name(x[0].type_value()).view()) + "' has no attribute '" + std::string(name) + "'";
             }), Any();
         if (is_range(x[0]) && (name == "start" || name == "stop" || name == "step")) {
@@ -7837,10 +7871,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return raise_built(FaultKind::AttributeError, [&] {
                 return "'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
             }), Any();
-#if defined(SNAKEHEAD_VM_LOADING)
-        if (has_table(x[0]) && !raised())   // (CPython's object takes it, but where its class has __slots__)
-            snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + type_name(x[0]) + "', which keeps its attributes in fixed places");
-#endif
+        if (has_table(x[0]))
+            note_fixed(x[0], name);
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
             return attribute_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
