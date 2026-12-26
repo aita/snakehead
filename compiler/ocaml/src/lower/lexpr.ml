@@ -255,8 +255,9 @@ let rec machine_constant (c : C.expr) =
 let unconst (c, k) = match (if k = KInt then machine_constant c else None) with Some c -> (c, KRaw) | None -> (c, k)
 
 let past_small (e : expr) =
-  if not !Syntax.Int_mode.bigint || e.ty <> TInt || not (Semantic.Types.const_exact e) then None
-  else match Semantic.Types.const_value e with
+  if not !Syntax.Int_mode.bigint || e.ty <> TInt then None
+  (* (its exact value, also where one on the way to it passes 64 bits: 2**63 - 1) *)
+  else match Option.bind (Semantic.Types.const_big e) Syntax.Bigint.to_int64 with
     | Some v when Int64.compare v 0x3FFFFFFFFFFFFFFFL > 0 || Int64.compare v (-0x4000000000000000L) < 0 -> Some v
     | _ -> None
 

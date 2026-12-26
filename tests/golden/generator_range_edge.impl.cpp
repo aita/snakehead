@@ -31,7 +31,7 @@ bool cut::body_1(Int& out)
 
     switch (tstate_1) {
     case 0:
-        i_from_1 = Int(std::int64_t{9223372036854775805});
+        i_from_1 = py::int_constant<std::int64_t{9223372036854775805}>();
         i_to_1 = n;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         for (; i_range_1.next(i); ) {
@@ -144,7 +144,7 @@ bool inside::snk_h_step(Int& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        i_from_1 = Int(std::int64_t{9223372036854775805});
+        i_from_1 = py::int_constant<std::int64_t{9223372036854775805}>();
         i_to_1 = n;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
@@ -194,7 +194,8 @@ void main()
     list<Int> comp;
     Int elt;
     generator_range_edge::cut* cut_1 =
-            py::make<generator_range_edge::cut>(std::int64_t{9223372036854775807});
+            py::make<generator_range_edge::cut>(
+            py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_ROOTS(comp, elt, cut_1, (list<Int>) comp_2, (Int) elt_2,
                     (generator_range_edge::cut*) cut_2, (Int) x,
                     (generator_range_edge::inside*) inside_1,

@@ -434,8 +434,8 @@ void snk_h_top()
     display_tables::WIDE = py::stored_global<list<Int>>(
             list<Int>{0, 1, -1, 2147483647, std::int64_t{2147483648}, -std::int64_t{2147483648},
             py::int_constant<std::int64_t{4611686018427387904}>(),
-            std::int64_t{9223372036854775807}, (-std::int64_t{9223372036854775807} - 1)});
-            SNK_GC();
+            py::int_constant<std::int64_t{9223372036854775807}>(),
+            py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()});
     display_tables::BIG = py::stored_global<list<Int>>(
             list<Int>{1, 2, 3, 4, 5, 6, 7, 8,
             (

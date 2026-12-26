@@ -38,12 +38,12 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
             -7, {5u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())));
             SNK_CHECK_GC(4);
-    py::print(py::int_bit_count((-std::int64_t{9223372036854775807} - 1)),
+    py::print(py::int_bit_count(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
             py::int_bit_count(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())),
-            py::int_bit_count(std::int64_t{9223372036854775807}),
+            py::int_bit_count(py::int_constant<std::int64_t{9223372036854775807}>()),
             py::int_bit_count(py::int_constant<std::int64_t{4611686018427387904}>()));
             SNK_CHECK_GC(5);
     for (std::int64_t i = -3; i < 4; i++) {  SNK_GC();

@@ -29,7 +29,7 @@ void main()
 
     SNK_TRY {
         // L6: print("a\tb".expandtabs(2**63 - 1))
-        str tmp_1 = str("a\tb").expandtabs(std::int64_t{9223372036854775807});
+        str tmp_1 = str("a\tb").expandtabs(py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(6);
     } SNK_EXCEPT(OverflowError, e) {

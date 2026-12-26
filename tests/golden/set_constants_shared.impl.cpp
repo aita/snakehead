@@ -190,9 +190,10 @@ void snk_h_top()
             py::set_constant<Int>({py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), 8,
             16}), py::set_constant<Int>({std::int64_t{-2305843009213693952}, 8, 16}),
             py::set_constant<Int>({std::int64_t{-2305843009213693952}, 8, 16}));  SNK_CHECK_GC(61);
-    py::print(py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}),
-            py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}),
-            py::set_constant<Int>({std::int64_t{9223372036854775807}, 8, 16}));  SNK_CHECK_GC(67);
+    py::print(py::set_constant<Int>({py::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}),
+            py::set_constant<Int>({py::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}),
+            py::set_constant<Int>({py::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}));
+            SNK_CHECK_GC(67);
     // L72: print(
     //          {2**60 + 1.0, 8.0, 16.0},
     //          {16.0, 8.0, 1152921504606846976.0},

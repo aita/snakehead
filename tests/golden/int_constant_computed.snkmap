@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file int_constant_computed.cppm int_constant_computed.py
+25 7 class Held:
+file int_constant_computed.impl.cpp int_constant_computed.py
+24 8 def __init__(self) -> None:
+28 9 self.n = 0
+29 10 self.xs = [0, 0]
+f 25 30 8 __init__
+33 12 def turn(self) -> None:
+37 13 self.n = 2**63 - 1
+38 14 self.xs[0] = 2**64 - 2**63 - 5
+39 15 self.xs[1] = 1 - 2**63
+f 34 40 12 turn
+43 18 def main() -> None:
+48 19 h = Held()
+49 20 local = 0
+50 21 for _ in range(1000):
+53 22 h.turn()
+54 23 local = 2**62 + 2**61
+57 24 print(h.n, h.xs, local, TOP, LOW, TOP + 1, h.n == TOP, 2**63 - 2)
+f 44 60 18 main
+63 3 TOP = 2**63 - 1
+69 4 LOW = -(2**63)
+72 27 main()
+f 64 73 1 <module>
+77 3 TOP = 2**63 - 1

@@ -388,8 +388,8 @@ f 580 596 85 by_steps
 693 102 put(bytearray(b"\xee" * 40), i, v)
 699 103 rebound()
 702 104 print(by_steps(2**62), by_steps(2**63 - 1), by_steps(-(2**63) + 9), by_steps(len(data) - 3))
-f 600 713 89 main
-716 4 import struct
-722 107 main()
-f 717 723 1 <module>
-727 4 import struct
+f 600 715 89 main
+718 4 import struct
+724 107 main()
+f 719 725 1 <module>
+729 4 import struct

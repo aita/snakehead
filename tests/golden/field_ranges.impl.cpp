@@ -26,9 +26,10 @@ constexpr const char* snk_file_ = "field_ranges.py";
 SNK_SMALL void Edges::init_()
 {
     this->top = py::stored<Int>(this, py::int_constant<std::int64_t{9223372036854775807}>());
-    this->low = py::stored<Int>(this, (-std::int64_t{9223372036854775807} - 1));
+    this->low = py::stored<Int>(this, py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
     this->past = py::stored<Int>(this, py::int_constant<std::int64_t{9223372036854775807}>());
-    this->below = py::stored<Int>(this, (-std::int64_t{9223372036854775807} - 1));
+    this->below = py::stored<Int>(this,
+            py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
     this->small = std::int64_t{4611686018427387903};
     this->least = -std::int64_t{4611686018427387904};
     this->next = py::stored<Int>(this, std::int64_t{4611686018427387903});
@@ -59,7 +60,7 @@ SNK_SMALL Int Edges::flip()
 // L33: def __init__(self) -> None:
 SNK_SMALL void Turned::init_()
 {
-    this->v = py::stored<Int>(this, (-std::int64_t{9223372036854775807} - 1));
+    this->v = py::stored<Int>(this, py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
     this->w = 0;
 }
 
