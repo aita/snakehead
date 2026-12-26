@@ -18,80 +18,136 @@ import snakehead;
 
 namespace snk::enum_flag_order {
 
-namespace py = snakehead;
-using py::Int, py::Optional, py::str;
-
-constexpr const char* snk_file_ = "enum_flag_order.py";
-
 // L35: def down() -> None:
 void down()
 {
-    SNK_DEF("down", 35, void);
-
+    static constexpr snakehead::Function fn_{"down", "enum_flag_order.py", 35};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Down v = Down::X | Down::R;
-            SNK_ROOTS(v, (Down) snk_u, (str) snk_u_1, (Down) snk_u_2, (Down) snk_u_3,
-                    (Down) snk_u_4, (Down) snk_u_5, (Down) m, (py::shadow::ErasedWide) held,
-                    (Down) m_item_1, (py::shadow::ErasedWide) held_2, (Down) m_item_2);
-    py::print(v, str(repr_text(v)), enum_flag_order::union_text_(enum_name_or_none_(v)),
-            py::format(v), enum_value_(v));  SNK_CHECK_GC(37);
-    // L38: print(Down(7), repr(Down(7)), Down(3), Down(5), Down(6), Down.RW, Down(0), repr(Down.R &
-    //         Down.W))
-    std::int64_t member_1 = enum_index_(Down{}, 7);  SNK_GC();
+    SNK_ROOTS(depth_.context(), Down, Down, snakehead::str, Down, Down, Down, Down, Down,
+              snakehead::shadow::ErasedWide, Down, snakehead::shadow::ErasedWide, Down);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::print(v, snakehead::str(repr_text(v)),
+                     ::snk::enum_flag_order::union_text_(enum_name_or_none_(v)),
+                     snakehead::format(v), enum_value_(v));
+    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
+    // L38: print(Down(7), repr(Down(7)), Down(3), Down(5), Down(6), Down.RW, Down(0), repr(Down.R & Down.W))
+    std::int64_t member_1 = enum_index_(Down{}, 7);
+    snakehead::shadow::safe_point();
     if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 7, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 7, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    Down snk_u = static_cast<Down>(member_1);  SNK_KEEP(snk_u);
-    std::int64_t member_2 = enum_index_(Down{}, 7);  SNK_GC();
+    Down snk_u = static_cast<Down>(member_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    std::int64_t member_2 = enum_index_(Down{}, 7);
+    snakehead::shadow::safe_point();
     if (member_2 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 7, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 7, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    str snk_u_1 = str(repr_text(static_cast<Down>(member_2)));  SNK_KEEP(snk_u_1); SNK_GC();
-    std::int64_t member_3 = enum_index_(Down{}, 3);  SNK_GC();
+    snakehead::str snk_u_1 = snakehead::str(repr_text(static_cast<Down>(member_2)));
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    std::int64_t member_3 = enum_index_(Down{}, 3);
+    snakehead::shadow::safe_point();
     if (member_3 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 3, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 3, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    Down snk_u_2 = static_cast<Down>(member_3);  SNK_KEEP(snk_u_2);
-    std::int64_t member_4 = enum_index_(Down{}, 5);  SNK_GC();
+    Down snk_u_2 = static_cast<Down>(member_3);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    std::int64_t member_4 = enum_index_(Down{}, 5);
+    snakehead::shadow::safe_point();
     if (member_4 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 5, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 5, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    Down snk_u_3 = static_cast<Down>(member_4);  SNK_KEEP(snk_u_3);
-    std::int64_t member_5 = enum_index_(Down{}, 6);  SNK_GC();
+    Down snk_u_3 = static_cast<Down>(member_4);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    std::int64_t member_5 = enum_index_(Down{}, 6);
+    snakehead::shadow::safe_point();
     if (member_5 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 6, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 6, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    Down snk_u_4 = static_cast<Down>(member_5);  SNK_KEEP(snk_u_4);
-    Down snk_u_5 = Down::RW;  SNK_KEEP(snk_u_5);
-    std::int64_t member_6 = enum_index_(Down{}, 0);  SNK_GC();
+    Down snk_u_4 = static_cast<Down>(member_5);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+    Down snk_u_5 = Down::RW;
+    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+    std::int64_t member_6 = enum_index_(Down{}, 0);
+    snakehead::shadow::safe_point();
     if (member_6 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 0, 38));  SNK_CHECK_GC(38);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 0, 38));
+        SNK_CHECK(38);
+        snakehead::shadow::safe_point();
     }
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, static_cast<Down>(member_6),
-            str(repr_text(Down::R & Down::W)));
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5); SNK_GC();
-    py::print(enum_invert_(Down::R), str(repr_text(enum_invert_(Down::X))), Down::RW ^ Down::R,
-            Down::RW | Down::X, 3, enum_contains_(v, Down::R), enum_contains_(v, Down::W));
-            SNK_DROP(v); SNK_GC();
-    Down m = py::unset<Down>();  SNK_KEEP(m);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5,
+                     static_cast<Down>(member_6), snakehead::str(repr_text(Down::R & Down::W)));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(enum_invert_(Down::R), snakehead::str(repr_text(enum_invert_(Down::X))),
+                     Down::RW ^ Down::R, Down::RW | Down::X, 3, enum_contains_(v, Down::R),
+                     enum_contains_(v, Down::W));
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    Down m = snakehead::unset<Down>();
+    snakehead::shadow::root<7>(snk_roots_, m);
     // L40: for m in Down(7):
     //          print(m, m.name, m.value)
-    std::int64_t member_7 = enum_index_(Down{}, 7);  SNK_GC();
+    std::int64_t member_7 = enum_index_(Down{}, 7);
+    snakehead::shadow::safe_point();
     if (member_7 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Down{}, 7, 40));  SNK_CHECK_GC(40);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Down{}, 7, 40));
+        SNK_CHECK(40);
+        snakehead::shadow::safe_point();
     }
     {
-        auto&& held = enum_value_members_(static_cast<Down>(member_7));  SNK_KEEP(held); SNK_GC();
-        for (Down m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
-            m = m_item_1;  SNK_KEEP(m); SNK_POLL(40);
-            py::print(m, enum_flag_order::union_text_(enum_name_or_none_(m)), enum_value_(m));
-                    SNK_CHECK(41);
+        auto&& snk_held_1 = enum_value_members_(static_cast<Down>(member_7));
+        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (Down m_item_1 : snk_held_1) {
+            snakehead::shadow::root<9>(snk_roots_, m_item_1);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<7>(snk_roots_, m = m_item_1);
+            SNK_SAFEPOINT(40);
+            snakehead::print(m, ::snk::enum_flag_order::union_text_(enum_name_or_none_(m)),
+                             enum_value_(m));
+            snakehead::shadow::root<7>(snk_roots_, m);
+            SNK_CHECK(41);
         }
     }
     {
-        auto&& held_2 = enum_members_(Down{});  SNK_KEEP(held_2); SNK_GC();
-        for (Down m_item_2 : held_2) {  SNK_KEEP(m_item_2); SNK_GC();
-            m = m_item_2;  SNK_KEEP(m); SNK_POLL(42);
-            py::print(m);
+        auto&& snk_held_2 = enum_members_(Down{});
+        snakehead::shadow::root<10>(snk_roots_, snk_held_2);
+        snakehead::shadow::safe_point();
+        for (Down m_item_2 : snk_held_2) {
+            snakehead::shadow::root<11>(snk_roots_, m_item_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<7>(snk_roots_, m = m_item_2);
+            SNK_SAFEPOINT(42);
+            snakehead::print(m);
+            snakehead::shadow::root<7>(snk_roots_, m);
         }
     }
 }
@@ -99,37 +155,68 @@ void down()
 // L46: def mixed() -> None:
 void mixed()
 {
-    SNK_DEF("mixed", 46, void);
-    SNK_ROOTS((Mixed) v, (str) snk_u, (Optional<str>) snk_u_1, (Mixed) snk_u_2,
-            (py::shadow::ErasedWide) held, (Mixed) m);
-
+    static constexpr snakehead::Function fn_{"mixed", "enum_flag_order.py", 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L47: v = Mixed(15)
-    std::int64_t member_1 = enum_index_(Mixed{}, 15);  SNK_GC();
+    SNK_ROOTS(depth_.context(), Mixed, snakehead::str, std::variant<snakehead::str, std::monostate>,
+              Mixed, snakehead::shadow::ErasedWide, Mixed);
+    std::int64_t member_1 = enum_index_(Mixed{}, 15);
+    snakehead::shadow::safe_point();
     if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mixed{}, 15, 47));
-                SNK_CHECK_GC(47);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mixed{}, 15, 47));
+        SNK_CHECK(47);
+        snakehead::shadow::safe_point();
     }
-    Mixed v = static_cast<Mixed>(member_1);  SNK_KEEP(v); SNK_CHECK(47);
+    Mixed v = static_cast<Mixed>(member_1);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    SNK_CHECK(47);
     // L48: print(v, repr(v), v.name, Mixed(3), Mixed(12), Mixed.AA, ~Mixed.D, len(Mixed))
-    str snk_u = str(repr_text(v));  SNK_KEEP(snk_u); SNK_GC();
-    Optional<str> snk_u_1 = enum_name_or_none_(v);  SNK_KEEP(snk_u_1); SNK_GC();
-    std::int64_t member_2 = enum_index_(Mixed{}, 3);  SNK_GC();
+    snakehead::str snk_u = snakehead::str(repr_text(v));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
+    std::variant<snakehead::str, std::monostate> snk_u_1 = enum_name_or_none_(v);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
+    std::int64_t member_2 = enum_index_(Mixed{}, 3);
+    snakehead::shadow::safe_point();
     if (member_2 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mixed{}, 3, 48));  SNK_CHECK_GC(48);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mixed{}, 3, 48));
+        SNK_CHECK(48);
+        snakehead::shadow::safe_point();
     }
-    Mixed snk_u_2 = static_cast<Mixed>(member_2);  SNK_KEEP(snk_u_2);
-    std::int64_t member_3 = enum_index_(Mixed{}, 12);  SNK_GC();
+    Mixed snk_u_2 = static_cast<Mixed>(member_2);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    std::int64_t member_3 = enum_index_(Mixed{}, 12);
+    snakehead::shadow::safe_point();
     if (member_3 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mixed{}, 12, 48));
-                SNK_CHECK_GC(48);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Mixed{}, 12, 48));
+        SNK_CHECK(48);
+        snakehead::shadow::safe_point();
     }
-    py::print(v, snk_u, enum_flag_order::union_text_(snk_u_1), snk_u_2,
-            static_cast<Mixed>(member_3), Mixed::A, enum_invert_(Mixed::D), 4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(48);
+    snakehead::print(v, snk_u, ::snk::enum_flag_order::union_text_(snk_u_1), snk_u_2,
+                     static_cast<Mixed>(member_3), Mixed::A, enum_invert_(Mixed::D), 4);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(48);
+    snakehead::shadow::safe_point();
     {
-        auto&& held = enum_value_members_(v);  SNK_KEEP(held); SNK_GC();
-        for (Mixed m : held) {  SNK_KEEP(m); SNK_GC_POLL(49);
-            py::print(m);
+        auto&& snk_held_3 = enum_value_members_(v);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<0>(snk_roots_, v);
+        snakehead::shadow::safe_point();
+        for (Mixed m : snk_held_3) {
+            snakehead::shadow::root<5>(snk_roots_, m);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(49);
+            snakehead::print(m);
+            snakehead::shadow::root<5>(snk_roots_, m);
         }
     }
 }
@@ -137,27 +224,49 @@ void mixed()
 // L53: def up() -> None:
 void up()
 {
-    SNK_DEF("up", 53, void);
-
-    Up v = Up::C | Up::A;  SNK_ROOTS(v, (str) snk_u, (py::shadow::ErasedWide) held, (Up) m);
+    static constexpr snakehead::Function fn_{"up", "enum_flag_order.py", 53};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    Up v = Up::C | Up::A;
     // L55: print(v, repr(v), Up(7), ~Up.B, len(Up))
-    str snk_u = str(repr_text(v));  SNK_KEEP(snk_u); SNK_GC();
-    std::int64_t member_1 = enum_index_(Up{}, 7);  SNK_GC();
+    SNK_ROOTS(depth_.context(), Up, snakehead::str, snakehead::shadow::ErasedWide, Up);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::str snk_u = snakehead::str(repr_text(v));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
+    std::int64_t member_1 = enum_index_(Up{}, 7);
+    snakehead::shadow::safe_point();
     if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Up{}, 7, 55));  SNK_CHECK_GC(55);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Up{}, 7, 55));
+        SNK_CHECK(55);
+        snakehead::shadow::safe_point();
     }
-    py::print(v, snk_u, static_cast<Up>(member_1), enum_invert_(Up::B), 3);
-            SNK_DROP(snk_u, v); SNK_GC();
+    snakehead::print(v, snk_u, static_cast<Up>(member_1), enum_invert_(Up::B), 3);
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L56: for m in Up(7):
     //          print(m)
-    std::int64_t member_2 = enum_index_(Up{}, 7);  SNK_GC();
+    std::int64_t member_2 = enum_index_(Up{}, 7);
+    snakehead::shadow::safe_point();
     if (member_2 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Up{}, 7, 56));  SNK_CHECK_GC(56);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Up{}, 7, 56));
+        SNK_CHECK(56);
+        snakehead::shadow::safe_point();
     }
     {
-        auto&& held = enum_value_members_(static_cast<Up>(member_2));  SNK_KEEP(held); SNK_GC();
-        for (Up m : held) {  SNK_KEEP(m); SNK_GC_POLL(56);
-            py::print(m);
+        auto&& snk_held_4 = enum_value_members_(static_cast<Up>(member_2));
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
+        snakehead::shadow::safe_point();
+        for (Up m : snk_held_4) {
+            snakehead::shadow::root<3>(snk_roots_, m);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(56);
+            snakehead::print(m);
+            snakehead::shadow::root<3>(snk_roots_, m);
         }
     }
 }
@@ -165,61 +274,117 @@ void up()
 // L60: def bits() -> None:
 void bits()
 {
-    SNK_DEF("bits", 60, void);
-
+    static constexpr snakehead::Function fn_{"bits", "enum_flag_order.py", 60};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Bits v = Bits::MID | Bits::HIGH;
-            SNK_ROOTS(v, (Int) value_1, (str) snk_u, (Int) value_2, (str) snk_u_1, (str) snk_u_2,
-                    (str) snk_u_3, (Bits) tmp_1, (str) snk_u_4, (Int) value_3,
-                    (py::shadow::ErasedWide) held, (Bits) m);
-    py::print(str(repr_text(v)), enum_value_(v),
-            enum_flag_order::union_text_(enum_name_or_none_(v)));  SNK_DROP(v); SNK_CHECK_GC(62);
-    // L63: print(repr(Bits(1 | 16 | 8)), repr(Bits(64 | 4 | 16)), repr(Bits(8)), repr(~Bits.LOW),
-    //         repr(Bits.LOW | 2), Bits(21))
-    Int value_1 = 1 | 16 | 8;  SNK_KEEP(value_1);
-    std::int64_t member_1 = enum_index_(Bits{}, value_1);  SNK_GC();
+    SNK_ROOTS(depth_.context(), Bits, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::str, Bits, snakehead::str, snakehead::Int,
+              snakehead::shadow::ErasedWide, Bits);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::print(snakehead::str(repr_text(v)), enum_value_(v),
+                     ::snk::enum_flag_order::union_text_(enum_name_or_none_(v)));
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
+    // L63: print(repr(Bits(1 | 16 | 8)), repr(Bits(64 | 4 | 16)), repr(Bits(8)), repr(~Bits.LOW), repr(Bits.LOW | 2), Bits(21))
+    snakehead::Int value_1 = 1 | 16 | 8;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    std::int64_t member_1 = enum_index_(Bits{}, value_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::safe_point();
     if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, value_1, 63));
-                SNK_CHECK_GC(63);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, value_1, 63));
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(63);
+        snakehead::shadow::safe_point();
     }
-    str snk_u = str(repr_text(static_cast<Bits>(member_1)));  SNK_KEEP(snk_u); SNK_GC();
-    Int value_2 = 64 | 4 | 16;  SNK_KEEP(value_2);
-    std::int64_t member_2 = enum_index_(Bits{}, value_2);  SNK_GC();
+    snakehead::str snk_u = snakehead::str(repr_text(static_cast<Bits>(member_1)));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::Int value_2 = 64 | 4 | 16;
+    snakehead::shadow::root<3>(snk_roots_, value_2);
+    std::int64_t member_2 = enum_index_(Bits{}, value_2);
+    snakehead::shadow::root<3>(snk_roots_, value_2);
+    snakehead::shadow::safe_point();
     if (member_2 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, value_2, 63));
-                SNK_CHECK_GC(63);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, value_2, 63));
+        snakehead::shadow::root<3>(snk_roots_, value_2);
+        SNK_CHECK(63);
+        snakehead::shadow::safe_point();
     }
-    str snk_u_1 = str(repr_text(static_cast<Bits>(member_2)));  SNK_KEEP(snk_u_1); SNK_GC();
-    std::int64_t member_3 = enum_index_(Bits{}, 8);  SNK_GC();
+    snakehead::str snk_u_1 = snakehead::str(repr_text(static_cast<Bits>(member_2)));
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    std::int64_t member_3 = enum_index_(Bits{}, 8);
+    snakehead::shadow::safe_point();
     if (member_3 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, 8, 63));  SNK_CHECK_GC(63);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 8, 63));
+        SNK_CHECK(63);
+        snakehead::shadow::safe_point();
     }
-    str snk_u_2 = str(repr_text(static_cast<Bits>(member_3)));  SNK_KEEP(snk_u_2); SNK_GC();
-    str snk_u_3 = str(repr_text(enum_invert_(Bits::LOW)));  SNK_KEEP(snk_u_3); SNK_GC();
-    Bits tmp_1 = Bits::LOW;  SNK_KEEP(tmp_1);
-    std::int64_t member_4 = enum_index_(Bits{}, 2);  SNK_GC();
+    snakehead::str snk_u_2 = snakehead::str(repr_text(static_cast<Bits>(member_3)));
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_u_3 = snakehead::str(repr_text(enum_invert_(Bits::LOW)));
+    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
+    Bits tmp_1 = Bits::LOW;
+    snakehead::shadow::root<7>(snk_roots_, tmp_1);
+    std::int64_t member_4 = enum_index_(Bits{}, 2);
+    snakehead::shadow::safe_point();
     if (member_4 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, 2, 63));  SNK_CHECK_GC(63);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 2, 63));
+        SNK_CHECK(63);
+        snakehead::shadow::safe_point();
     }
-    str snk_u_4 = str(repr_text(tmp_1 | static_cast<Bits>(member_4)));
-            SNK_KEEP(snk_u_4); SNK_DROP(tmp_1); SNK_GC();
-    std::int64_t member_5 = enum_index_(Bits{}, 21);  SNK_GC();
+    snakehead::str snk_u_4 = snakehead::str(repr_text(tmp_1 | static_cast<Bits>(member_4)));
+    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::safe_point();
+    std::int64_t member_5 = enum_index_(Bits{}, 21);
+    snakehead::shadow::safe_point();
     if (member_5 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, 21, 63));  SNK_CHECK_GC(63);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 21, 63));
+        SNK_CHECK(63);
+        snakehead::shadow::safe_point();
     }
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, static_cast<Bits>(member_5));
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4); SNK_GC();
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, static_cast<Bits>(member_5));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L64: for m in Bits(1 | 4 | 16 | 32):
     //          print(repr(m))
-    Int value_3 = 1 | 4 | 16 | 32;  SNK_KEEP(value_3);
-    std::int64_t member_6 = enum_index_(Bits{}, value_3);  SNK_GC();
+    snakehead::Int value_3 = 1 | 4 | 16 | 32;
+    snakehead::shadow::root<9>(snk_roots_, value_3);
+    std::int64_t member_6 = enum_index_(Bits{}, value_3);
+    snakehead::shadow::root<9>(snk_roots_, value_3);
+    snakehead::shadow::safe_point();
     if (member_6 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(Bits{}, value_3, 64));
-                SNK_CHECK_GC(64);
+        snakehead::raise_kind(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, value_3, 64));
+        snakehead::shadow::root<9>(snk_roots_, value_3);
+        SNK_CHECK(64);
+        snakehead::shadow::safe_point();
     }
     {
-        auto&& held = enum_value_members_(static_cast<Bits>(member_6));  SNK_KEEP(held); SNK_GC();
-        for (Bits m : held) {  SNK_KEEP(m); SNK_GC_POLL(64);
-            py::print(str(repr_text(m)));
+        auto&& snk_held_5 = enum_value_members_(static_cast<Bits>(member_6));
+        snakehead::shadow::root<10>(snk_roots_, snk_held_5);
+        snakehead::shadow::safe_point();
+        for (Bits m : snk_held_5) {
+            snakehead::shadow::root<11>(snk_roots_, m);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(64);
+            snakehead::print(snakehead::str(repr_text(m)));
+            snakehead::shadow::root<11>(snk_roots_, m);
         }
     }
 }
@@ -227,34 +392,42 @@ void bits()
 // L68: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 68, void);
-
-    enum_flag_order::down();  SNK_CHECK_GC(69);
-    enum_flag_order::mixed();  SNK_CHECK(70);
-    enum_flag_order::up();  SNK_CHECK(71);
-    enum_flag_order::bits();  SNK_CHECK(72);
+    static constexpr snakehead::Function fn_{"main", "enum_flag_order.py", 68};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::enum_flag_order::down();
+    SNK_CHECK(69);
+    snakehead::shadow::safe_point();
+    ::snk::enum_flag_order::mixed();
+    SNK_CHECK(70);
+    ::snk::enum_flag_order::up();
+    SNK_CHECK(71);
+    ::snk::enum_flag_order::bits();
+    SNK_CHECK(72);
 }
 
 // enum_flag_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    enum_flag_order::main();  SNK_CHECK_GC(75);
+    static constexpr snakehead::Function fn_{"<module>", "enum_flag_order.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::enum_flag_order::main();
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (enum_flag_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (enum_flag_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -262,8 +435,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    enum_flag_order::snk_h_init();  SNK_CHECK(75);
+    ::snk::enum_flag_order::snk_h_init();
+    SNK_CHECK(75);
 }
 
 }  // namespace snk::enum_flag_order
