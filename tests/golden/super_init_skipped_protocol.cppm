@@ -34,6 +34,8 @@ struct Named : snakehead::Object {
     snakehead::SetBit name_set_bit_() const { return name_set_; }
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Named.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -57,6 +59,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -100,6 +104,8 @@ struct Labelled : snakehead::Object {
     snakehead::SetBit size_set_bit_() const { return size_set_; }
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Labelled.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -134,6 +140,8 @@ struct Labelled_of final : Labelled {
     explicit Labelled_of(T obj);
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

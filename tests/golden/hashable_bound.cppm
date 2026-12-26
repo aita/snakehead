@@ -20,6 +20,8 @@ export namespace snk::hashable_bound {
 struct Key : snakehead::Object {
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Key, stored as a Key (type erasure): its functions call the object's
@@ -32,6 +34,8 @@ struct Key_of final : Key {
     explicit Key_of(T obj);
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -60,6 +64,8 @@ concept Key_protocol = true;
 struct Ranked : snakehead::Object {
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Ranked, stored as a Ranked (type erasure): its functions call the object's
@@ -72,6 +78,8 @@ struct Ranked_of final : Ranked {
     explicit Ranked_of(T obj);
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -105,6 +113,8 @@ struct Named : snakehead::Object {
     explicit Named(snakehead::str& name);
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -117,6 +127,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

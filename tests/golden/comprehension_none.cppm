@@ -38,6 +38,8 @@ struct Sized : snakehead::Object {
     virtual snakehead::Int size() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Sized, stored as a Sized (type erasure): its functions call the object's
@@ -52,6 +54,8 @@ struct Sized_of final : Sized {
     snakehead::Int size() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

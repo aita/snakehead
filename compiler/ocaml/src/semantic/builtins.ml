@@ -352,6 +352,8 @@ let eq_comparable t =
     | TLiteral (b, _) -> ok b
     | TMaybe t -> ok (or_none t)
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
+    | TClass p when is_protocol p ->   (* that of the object it was made from *)
+      List.for_all (fun (c : cls) -> c.cbuiltin || c.tparams <> [] || conform_error c p <> None || once c (fun () -> ok (TClass c))) !Type_args.classes
     | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
       once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
@@ -396,6 +398,7 @@ let rec mark_compared (t : ty) =
   | TList t | TTupleOf t | TOptional t | TMaybe t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
+  | TClass p when is_protocol p -> Type_args.compared := true
   | _ -> ()
 
 (* Values of type [t] are compared by ==: [fail] reports a type that cannot be compared as CPython

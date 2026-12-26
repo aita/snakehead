@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 86 129 class Record:
-180 173 class _BuiltIn:
-195 207 class _Planned:
-210 226 class _Streamed:
-233 238 class _Std:
-252 289 class _Tee:
-268 342 class _State:
-287 469 class Logger:
+184 173 class _BuiltIn:
+199 207 class _Planned:
+214 226 class _Streamed:
+237 238 class _Std:
+256 289 class _Tee:
+272 342 class _State:
+291 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 51 145 def with_values(self) -> Record:
 57 147 return self._with_values({})

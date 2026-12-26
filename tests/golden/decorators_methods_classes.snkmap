@@ -22,11 +22,11 @@ f 144 150 25 wrapper
 165 12 return f(*args, **kwargs)
 f 160 166 30 wrapper
 184 45 class P2:
-271 78 class Base:
-288 87 class Kid(Base):
-299 92 class Grand(Kid):
-319 36 def inner(a: "P2", b: "P2") -> int:
-339 48 @swap
+275 78 class Base:
+292 87 class Kid(Base):
+303 92 class Grand(Kid):
+323 36 def inner(a: "P2", b: "P2") -> int:
+343 48 @swap
 file decorators_methods_classes.impl.cpp decorators_methods_classes.py
 29 48 @swap
 31 50 return o.x - self.x

@@ -1,0 +1,89 @@
+snakehead-sourcemap 1
+file protocol_values_equal.cppm protocol_values_equal.py
+73 11 class K:
+84 16 class V:
+108 30 class Low(V):
+119 38 class AnyOther:
+133 46 class Raising:
+206 58 class Tag:
+222 67 class Box:
+238 72 def below(xs: list[S], x: Named) -> bool:
+247 73 return x in xs
+f 239 254 72 below
+257 76 def search(xs: list[S], x: S) -> None:
+266 77 try:
+270 78 print(x in xs, xs.count(x), xs.index(x))
+l 267 289
+293 80 print(e)
+l 290 302
+303 77 try:
+f 258 304 76 search
+file protocol_values_equal.impl.cpp protocol_values_equal.py
+19 12 def get(self) -> int:
+21 13 return 1
+33 17 def __init__(self, n: int) -> None:
+35 18 self.n = n
+39 20 def get(self) -> int:
+41 21 return self.n
+45 23 def __eq__(self, other: object) -> bool:
+47 24 return isinstance(other, V) and self.n == other.n
+51 26 def __hash__(self) -> int:
+53 27 return self.n
+69 31 def __eq__(self, other: object) -> bool:
+74 34 print("low")
+75 35 return self.n == other.n
+f 70 76 31 __eq__
+92 39 def get(self) -> int:
+94 40 return 9
+98 42 def __eq__(self, other: Any) -> bool:
+103 43 return isinstance(other, (K, AnyOther))
+f 99 104 42 __eq__
+117 47 def get(self) -> int:
+119 48 return 4
+123 50 def __eq__(self, other: object) -> bool:
+129 51 raise ValueError("no comparing")
+f 124 131 50 __eq__
+146 59 def __init__(self, name: str) -> None:
+148 60 self.name = name
+152 62 def get(self) -> int:
+154 63 return len(self.name)
+g 177
+196 83 def main() -> None:
+220 84 k = K()
+222 85 other = K()
+224 86 seen: list[S] = [k, other, k]
+228 87 print(seen.count(k), k in seen, K() in seen, seen.index(other))
+251 88 seen.remove(other)
+257 89 print(len(seen))
+261 90 vs: list[S] = [V(1), V(2), k]
+266 91 print(vs.count(V(2)), V(1) in vs, V(3) in vs, vs.index(V(2)))
+293 92 vs2: list[S] = [V(1), V(2), k]
+298 93 print(vs == vs2, seen == [k, k], vs != vs2)
+318 94 ks: S = k
+319 95 v1: S = V(1)
+320 96 v2: S = V(1)
+321 97 t = (ks, v1)
+322 98 t2 = (ks, v2)
+324 99 print(t == t2)
+329 100 d: dict[str, S] = {"a": k, "b": V(3)}
+332 101 d2: dict[str, S] = {"a": k, "b": V(3)}
+336 102 print(d == d2)
+342 103 print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2), 1))
+358 104 tt: tuple[S, ...] = (k, V(1))
+362 105 print(k in tt, V(1) in tt, V(2) in tt, tt.count(k))
+386 107 ones: list[S] = [V(1), Low(1), AnyOther()]
+390 108 search(ones, V(1))
+392 109 search(ones, Low(1))
+394 110 search(ones, k)
+397 111 search([Raising()], Raising())
+400 113 tag = Tag("a")
+402 114 named: list[Named] = [tag, Tag("a")]
+405 115 plain: list[S] = [n for n in named]
+419 116 print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
+439 117 some: list[S | None] = [None, k, V(2)]
+442 118 same: list[S | None] = [None, k, V(2)]
+445 119 other_order: list[S | None] = [k, None, V(2)]
+450 120 print(None in some, some == same, some == other_order)
+f 197 469 83 main
+472 123 main()
+f 473 480 1 <module>

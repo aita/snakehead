@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file protocol_defaults.cppm protocol_defaults.py
-81 11 class A:
-99 19 class C(A):
-117 24 def run(p: Pr) -> int:
-123 25 return p.go(1, 2) + p.named(b=3, a=1) + p.named(1, c=4)
-f 118 130 24 run
-133 28 def bound[T: Pr](p: T) -> int:
-139 29 return p.go(1, 5)
-f 134 142 28 bound
+85 11 class A:
+103 19 class C(A):
+121 24 def run(p: Pr) -> int:
+127 25 return p.go(1, 2) + p.named(b=3, a=1) + p.named(1, c=4)
+f 122 134 24 run
+137 28 def bound[T: Pr](p: T) -> int:
+143 29 return p.go(1, 5)
+f 138 146 28 bound
 file protocol_defaults.impl.cpp protocol_defaults.py
 21 12 def go(self, x: int, y: int = 5) -> int:
 23 13 return x - y

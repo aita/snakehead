@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file hashable_bound.cppm hashable_bound.py
-146 23 class V:
-179 47 class Strict:
-193 53 class P:
-218 92 class Memo[K: Hashable, V]:
-234 93 def __init__(self) -> None:
-241 94 self.known: dict[K, V] = {}
-f 235 243 93 __init__
-246 96 def put(self, k: K, v: V) -> V:
-251 97 self.known[k] = v
-253 98 return v
-f 247 254 96 put
-277 58 def unique[T: Hashable](xs: list[T]) -> list[T]:
-282 59 seen: set[T] = set()
-283 60 out: list[T] = []
-288 61 for x in xs:
-295 62 if x not in seen:
-299 63 seen.add(x)
-302 64 out.append(x)
-306 65 return out
-f 278 307 58 unique
-310 69 return {x: i for i, x in enumerate(sorted(xs))}
-f 318 323 69 <lambda>
-328 68 def ranks[T: Key](xs: list[T]) -> dict[T, int]:
-333 69 return {x: i for i, x in enumerate(sorted(xs))}
-f 329 356 68 ranks
-359 73 return max(ranks(xs))
-f 367 372 73 <lambda>
-377 72 def top[T: Ranked](xs: list[T]) -> T:
-384 73 return max(ranks(xs))
-f 378 400 72 top
-403 76 def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
-413 77 out = [0] * n
-420 78 for x in xs:
-425 79 out[hash(x) % n] += 1
-435 80 return out
-f 404 436 76 buckets
-439 83 def same_hash[T](x: T, y: T) -> bool:
-445 84 return hash(x) == hash(y)
-f 440 450 83 same_hash
-453 87 def names[T: Named](xs: list[T]) -> list[str]:
-458 88 known = {x: x.name for x in xs}
-475 89 return list(known.values())
-f 454 481 87 names
+158 23 class V:
+191 47 class Strict:
+205 53 class P:
+230 92 class Memo[K: Hashable, V]:
+246 93 def __init__(self) -> None:
+253 94 self.known: dict[K, V] = {}
+f 247 255 93 __init__
+258 96 def put(self, k: K, v: V) -> V:
+263 97 self.known[k] = v
+265 98 return v
+f 259 266 96 put
+289 58 def unique[T: Hashable](xs: list[T]) -> list[T]:
+294 59 seen: set[T] = set()
+295 60 out: list[T] = []
+300 61 for x in xs:
+307 62 if x not in seen:
+311 63 seen.add(x)
+314 64 out.append(x)
+318 65 return out
+f 290 319 58 unique
+322 69 return {x: i for i, x in enumerate(sorted(xs))}
+f 330 335 69 <lambda>
+340 68 def ranks[T: Key](xs: list[T]) -> dict[T, int]:
+345 69 return {x: i for i, x in enumerate(sorted(xs))}
+f 341 368 68 ranks
+371 73 return max(ranks(xs))
+f 379 384 73 <lambda>
+389 72 def top[T: Ranked](xs: list[T]) -> T:
+396 73 return max(ranks(xs))
+f 390 412 72 top
+415 76 def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
+425 77 out = [0] * n
+432 78 for x in xs:
+437 79 out[hash(x) % n] += 1
+447 80 return out
+f 416 448 76 buckets
+451 83 def same_hash[T](x: T, y: T) -> bool:
+457 84 return hash(x) == hash(y)
+f 452 462 83 same_hash
+465 87 def names[T: Named](xs: list[T]) -> list[str]:
+470 88 known = {x: x.name for x in xs}
+487 89 return list(known.values())
+f 466 493 87 names
 file hashable_bound.impl.cpp hashable_bound.py
 23 24 def __init__(self, n: int) -> None:
 28 25 self.n = n

@@ -22,6 +22,8 @@ struct HasArea : snakehead::Object {
     virtual snakehead::Int area() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to HasArea, stored as a HasArea (type erasure): its functions call the object's
@@ -36,6 +38,8 @@ struct HasArea_of final : HasArea {
     snakehead::Int area() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,6 +81,8 @@ struct Named : snakehead::Object {
     virtual snakehead::Int area() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -91,6 +97,8 @@ struct Named_of final : Named {
     snakehead::Int area() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

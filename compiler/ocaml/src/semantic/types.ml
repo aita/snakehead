@@ -303,6 +303,7 @@ let members_apart ts =
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
 let rec compared_by_eq = function
+  | TClass p when is_protocol p -> true   (* the object it was made from, which may have one *)
   | TClass k -> k.dataclass || has_gen_eq k || find_method k "__eq__" <> None
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
@@ -315,6 +316,7 @@ let rec compared_by_eq = function
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
    error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
+  | TClass p when is_protocol p -> true
   | TClass k -> find_method k "__eq__" <> None
   | TVar n -> param_may_be_object n
   | TTuple ts | TUnion ts -> List.exists own_eq ts

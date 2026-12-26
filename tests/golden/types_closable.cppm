@@ -69,6 +69,8 @@ struct Both : snakehead::Object {
     virtual void close() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Both, stored as a Both (type erasure): its functions call the object's
@@ -87,6 +89,8 @@ struct Both_of final : Both {
     void close() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -133,6 +137,8 @@ struct Greeter : snakehead::Object {
     virtual snakehead::str greet(snakehead::str name, snakehead::Int times) = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Greeter, stored as a Greeter (type erasure): its functions call the object's
@@ -147,6 +153,8 @@ struct Greeter_of final : Greeter {
     snakehead::str greet(snakehead::str name, snakehead::Int times) override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

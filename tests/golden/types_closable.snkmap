@@ -1307,23 +1307,23 @@ file _snakehead_protocols.impl.cpp ../../stdlib/_snakehead_protocols.py
 file types_closable.cppm types_closable.py
 23 9 class Door:
 39 19 class Tape:
-181 42 class Loud:
-192 47 class Owner:
-204 52 def size(f: Seekable) -> int:
-209 53 here = f.tell()
-211 54 end = f.seek(0, 2)
-213 55 f.seek(here)
-215 56 return end
-f 205 216 52 size
-219 59 def rewound[T: Seekable](f: T) -> T:
-224 60 f.seek(0)
-226 61 return f
-f 220 227 59 rewound
-233 69 def finish(b: Both) -> None:
-238 70 b.seek(5)
-240 71 b.seek(2, 1)
-242 72 b.close()
-f 234 244 69 finish
+189 42 class Loud:
+200 47 class Owner:
+212 52 def size(f: Seekable) -> int:
+217 53 here = f.tell()
+219 54 end = f.seek(0, 2)
+221 55 f.seek(here)
+223 56 return end
+f 213 224 52 size
+227 59 def rewound[T: Seekable](f: T) -> T:
+232 60 f.seek(0)
+234 61 return f
+f 228 235 59 rewound
+241 69 def finish(b: Both) -> None:
+246 70 b.seek(5)
+248 71 b.seek(2, 1)
+250 72 b.close()
+f 242 252 69 finish
 file types_closable.impl.cpp types_closable.py
 24 10 def __init__(self, name: str) -> None:
 26 11 self.name = name

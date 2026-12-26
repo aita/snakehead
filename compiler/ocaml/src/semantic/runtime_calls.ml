@@ -20,13 +20,16 @@ let classes_in (t : ty) =
       let g = generic_of c in
       if not (List.memq g !seen) then begin
         seen := g :: !seen;
+        if is_protocol g then given ();   (* the objects its values are made from: type arguments of the wrapper (Types.erase) *)
         List.iter (fun (f : field) -> go f.fty) (generated_fields g)
       end
     | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
-    | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)
-    | _ -> () in
+    | TVar _ -> given ()
+    | _ -> ()
+  and given () =   (* any class the program gives a type parameter *)
+    List.iter (fun (c : cls) -> if not (List.memq (generic_of c) !seen) then go (TClass c)) !Type_args.classes in
   go t;
   List.rev !seen
 
