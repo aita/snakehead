@@ -26,7 +26,7 @@ def float_equal(module: plugin.Module, report: plugin.Report) -> None:
             report(e, "compare floats with math.isclose()")
 ```
 
-A check's report is one of the compiler's: a warning, an error under `--strict`, silenced by `# snakehead: ignore[game.float-equal]`.
+A check's report is one of the compiler's: a warning, or an error if the plugin says so, silenced by `# snakehead: ignore[game.float-equal]`.
 
 ## 2. Rules for rewrites
 
@@ -43,7 +43,7 @@ Code that only adds methods to a class needs none of this: that is `comptime`, t
 
 ## 3. How a plugin runs
 
-- **Named by the project file or the command line only** (`[plugins] checks = ["tools/rules.py"]`). A comment in a source may say which of them
+- **Named by the project file or the command line only** (`checks=["tools/rules.py"]` in `snakehead.build`). A comment in a source may say which of them
   applies to it; it cannot bring one in. A plugin is a program that runs when compiling, with the rights of the user; it is not in a sandbox,
   as a build script is not. Compiling a file someone sent must not run anything.
 - **A process beside the compiler**, which is asked in JSON: today's compiler is written in OCaml, the plugin in Python. It runs on Snakehead's VM
