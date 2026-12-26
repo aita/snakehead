@@ -21,7 +21,8 @@ be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any 
 - A line that begins with `# snakehead:`, in the place `dynamic` has today: among the first ten lines, before the
   first statement (a docstring may stand above it). There may be several lines.
 - Then words with commas between them: the command line's long options without the dashes, `name` or `name=value`:
-  `no-bigint`, `int=64`, `cpython-diff-warnings=error`. There is no second set of names. An option whose value itself has commas has a line
+  `no-bigint`, `int=64`, `cpython-diff-warnings=error`. There is no second set of names. With the dashes it is an error that shows the word without them, as there is one
+  spelling (proposed). An option whose value itself has commas has a line
   to itself.
 - **An unknown word is an error**, with the nearest one that exists, and so is a value the option does not take. So are two
   words that contradict each other.
