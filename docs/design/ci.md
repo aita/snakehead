@@ -11,7 +11,7 @@ full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the 
 | | when | what | machine (*est.*) | waiting (*est.*) |
 |---|---|---|---|---|
 | **push** | a push to `0.3`, `0.4` without `[skip ci]` | below | up to 142 (measured) | 12 to 15 (measured) |
-| **night** | `0.4` has moved | on its tip: the 257 minutes that fail often or are cheap, and a third of the other 550 | 440 | 45, of nobody |
+| **night** | `0.4` has moved | on its tip: about 300 minutes that fail often or are cheap, and a third of the other 500; what has passed for the same inputs is carried | 480 at most, 631 measured before (below) | 45, of nobody |
 | **week** | Sunday's night; before a `0.N.0` | everything, nothing carried over | 866 | 60 |
 | **release** | asked for, on the commit to be tagged | what has not passed for the same inputs | 20 if only the version changed, 310 if the runtime did not, else 866 | 11, 40, 60 |
 
@@ -26,8 +26,20 @@ full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the 
 The compiler's job must shrink from 3-7 minutes to 2: most of it is opam and the system's packages it asks for, so the whole switch is kept. (`dune test`
 takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 
-**night** has `front-end-slow`, `selfhost`, `corpus-msvc-modules`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, `threads-*`,
-`corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved.
+**night** has `front-end-slow`, `selfhost`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, its module form, `threads-*`,
+`corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved, but for the three of the week.
+
+**What a night costs.** The first one (`night-1`, 2026-12-26) took 631 minutes and 62 of waiting, and `front-end-slow` was stopped at its limit of 60. Of these
+40 were `relations_test` on Windows, which had no way to stop a random program that runs away. Since then:
+
+- a night carries results as a push does (the week's run carries nothing, and finds what a carried result hid);
+- `corpus-msvc-modules` (64) runs in one turn of three, not each night: what it found that night the others found too, but for one program,
+  and each push has a part of it;
+- `--assert-wrapping`, `--no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
+- `front-end-slow` is divided between two machines.
+
+That makes 460 to 480 a turn (*est.*) where the runtime moved, and less where it did not. Still long: `large_frames` in MSVC's release build, 20 minutes for one
+program, whose large frames are what it tests.
 
 **What a push costs, measured** (2026-12-26, on 0.4):
 
@@ -77,7 +89,8 @@ a program that no other corpus job found. `--store-entry` did in 5 runs, `--stre
 - `--poison-freed` was `corpus-clang` run again: the dev profile's debug checks fill freed cells already, and the runtime's preprocessed text is the same
   byte for byte. It goes. `--assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).
   `tests/planted_test.py` plants a fault of each kind in a copy of the runtime, and each is found with all the checks on.
-- The three with `--stress` stay apart, as they collect or publish at different places. The others stay as they are, in the nights' turns.
+- The three with `--stress` stay apart, as they collect or publish at different places. `--assert-wrapping`, `--no-opt` and `--one-thread` run in the week's set
+  and for a release.
 
 ## The slowest jobs
 
