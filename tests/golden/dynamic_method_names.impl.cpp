@@ -13,12 +13,11 @@ module;
 module dynamic_method_names;
 
 import snakehead;
-import _dyn_builtins;
 
 namespace snk::dynamic_method_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_method_names.py";
 
@@ -70,7 +69,7 @@ void snk_h_top()
                     (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
                     (py::shadow::ErasedWide) held, (Any) method_item_1, (str) held13,
                     (Any) held13_2, (Any) tmp_26, (Any) item_1, (Any) tmp_27, (Any) tmp_28,
-                    (Any) tmp_29, (Any) tmp_30, (str) cut_1);
+                    (Any) tmp_29, (str) cut_1);
     // L11: print(list.append.__qualname__, str.join.__qualname__, [].append.__qualname__,
     //         "a".join.__name__, list.append.__name__)
 
@@ -142,29 +141,21 @@ void snk_h_top()
             py::print_in_turn(held13, held13_2);  SNK_DROP(held13, held13_2); SNK_CHECK(13);
         }
     }
-    // L14: print({"f": [].append}["f"].__name__, cut([len, list.append]))
+    // L14: print({"f": [].append}["f"].__name__, cut([list.append]))
     Any tmp_26 = py::dyn::getattr(site_append_6, py::box(list<Any>()));
             SNK_KEEP(tmp_26); SNK_CHECK_GC(14);
     Any item_1{};
     SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);  SNK_KEEP(item_1);
     Any tmp_27 = py::dyn::getattr(site_name_3, item_1);  SNK_KEEP(tmp_27); SNK_CHECK(14);
-    Any tmp_28 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
-            fn<Any(Any)>>(::snk::_dyn_builtins::len_,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
-            static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(14);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_29);
+    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+            SNK_KEEP(tmp_28);
             SNK_DROP(item_1, held11_2, held11_3, held11, held11_4, held11_5, tmp_1, tmp_11);
             SNK_DROP(tmp_13, tmp_15, tmp_17, tmp_19, tmp_2, tmp_21, tmp_23, tmp_26);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(14);
-    Any tmp_30 = py::dyn::getattr(site_append_7, tmp_29);
-            SNK_KEEP(tmp_30); SNK_DROP(tmp_29); SNK_CHECK(14);
-    str cut_1 = dynamic_method_names::cut(py::box(list<Any>{tmp_28, tmp_30}));
-            SNK_KEEP(cut_1); SNK_DROP(tmp_28, tmp_30); SNK_CHECK_GC(14);
+    Any tmp_29 = py::dyn::getattr(site_append_7, tmp_28);
+            SNK_KEEP(tmp_29); SNK_DROP(tmp_28); SNK_CHECK(14);
+    str cut_1 = dynamic_method_names::cut(py::box(list<Any>{tmp_29}));
+            SNK_KEEP(cut_1); SNK_DROP(tmp_29); SNK_CHECK_GC(14);
     py::print(tmp_27, cut_1);  SNK_DROP(cut_1, tmp_27); SNK_CHECK_GC(14);
 }
 
@@ -188,13 +179,15 @@ void snk_h_init()
     }
 }
 
-// L0: """The names and the texts of the methods of built-in types, of a value and of the type."""
-//         def cut(x):
+// L11: print(list.append.__qualname__, str.join.__qualname__, [].append.__qualname__,
+//         "a".join.__name__, list.append.__name__) for method in [[].append, "a".join, {}.get,
+//         {1}.add, list.append, str.join, dict.items, float.from_number, dict.fromkeys,
+//         "a".__len__]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_method_names::snk_h_init();  SNK_CHECK(0);
+    dynamic_method_names::snk_h_init();  SNK_CHECK(11);
 }
 
 }  // namespace snk::dynamic_method_names

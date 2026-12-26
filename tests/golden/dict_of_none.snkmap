@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file dict_of_none.cppm dict_of_none.py
+file dict_of_none.impl.cpp dict_of_none.py
+23 1 def first(d: dict[str, None]) -> None:
+31 2 print(len(d), "a" in d)
+33 3 for k, v in d.items():
+40 4 print(k, v)
+43 5 e = d.copy()
+44 6 e["z"] = None
+45 7 print(len(e), sorted(e), len(e | d))
+47 8 e.update(d)
+48 9 e.setdefault("q", None)
+49 10 e.pop("q")
+51 11 print(len(e), e.popitem()[0])
+55 12 for v in e.values():
+59 13 print(v)
+f 24 62 1 first
+65 16 def main() -> None:
+69 17 first({"a": None, "b": None})
+70 18 first({})
+71 19 k: dict[int, None] = {}
+72 20 k[3] = None
+73 21 print(len(k), list(k))
+f 66 74 16 main
+77 24 main()
+f 78 82 1 <module>

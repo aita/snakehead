@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file dynamic_throw_value.cppm dynamic_throw_value.py
+28 5 def g():
+file dynamic_throw_value.impl.cpp dynamic_throw_value.py
+35 7 yield 1
+c 29 47 5 g
+62 6 try:
+72 9 yield e.args
+c 51 93 5 g
+128 12 def says(*args):
+137 13 x = g()
+138 14 next(x)
+139 15 try:
+141 16 print(x.throw(*args))
+l 140 150
+152 18 print(type(e).__name__ + ":", e)
+l 151 154
+f 129 155 12 says
+158 21 says(NameError("Error"), "error")
+169 22 says(ValueError("a"), None)
+173 23 says(ValueError("a"), None, None)
+177 24 says(ValueError("a"))
+179 25 says(NameError("b"))
+181 26 says()
+182 27 says(1, 2, 3, 4)
+f 159 184 1 <module>
+188 21 says(NameError("Error"), "error")
