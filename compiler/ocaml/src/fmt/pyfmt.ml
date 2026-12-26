@@ -1195,8 +1195,10 @@ and stmt ~depth ~limit ~doc (s : stmt) : D.t * int =
     simple (D.concat [ target c t; D.space; D.text ops; D.space; value_tuple ~parent:P_assign c v ])
   | AnnAssign (t, a, Some v, _) when a.loc = type_statement ->
     simple (D.concat [ D.text "type"; D.space; target c t; D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ])
-  | AnnAssign (t, a, v, _) ->
-    simple (D.concat [ target c t; D.text ":"; D.space; stmt_value c a;
+  | AnnAssign (t, a, v, is_simple) ->
+    (* (the parentheses of `(x): int` mean something: it declares no local x) *)
+    let name = match t.desc with Name _ when not is_simple -> D.concat [ D.text "("; target c t; D.text ")" ] | _ -> target c t in
+    simple (D.concat [ name; D.text ":"; D.space; stmt_value c a;
                        (match v with Some v -> D.concat [ D.space; D.text "="; D.space; value_tuple ~parent:P_assign c v ] | None -> D.Nil) ])
   | If _ | While _ | For _ | Try _ | With _ | FunctionDef _ | ClassDef _ | Match _ ->
     (compound ~depth ~limit s, send)
