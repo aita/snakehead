@@ -8,6 +8,7 @@
 // count in, comprehensions given to their consumers over shared lists, texts of shared fields.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -33,7 +34,7 @@ struct Counter : Object {
     py::member<::snk::threading::Lock> lock{};
     dict<str, Int> seen{};
     dict<std::pair<Int, str>, double> weights{};
-    Int step{};
+    std::int64_t step{};
     str name{};
 
     SNK_SMALL void init_();

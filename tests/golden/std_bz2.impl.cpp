@@ -50,7 +50,8 @@ str tried(bytes data)
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj,
+    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj,
             (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj,
             (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_1,
             (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_2,
@@ -70,6 +71,7 @@ void main()
             (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_2, (Int) item_1,
             (bytes) tmp_3, (str) print_arg1_2);
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
     py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
     py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_1;  SNK_KEEP(bz2decompressor_obj_1);
@@ -77,8 +79,8 @@ void main()
     py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_1;  SNK_KEEP(bz2compressor_obj_1);
     py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_3;  SNK_KEEP(bz2decompressor_obj_3);
     py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_2;  SNK_KEEP(bz2compressor_obj_2);
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 11});  SNK_KEEP(rng); SNK_CHECK_GC(15);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 11});
+            SNK_KEEP(rng); SNK_CHECK_GC(15);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L17: noise = bytes([rng.randrange(256) for _ in range(30000)])
@@ -90,7 +92,6 @@ void main()
             comp.append(randrange_1);
         }
     }
-            SNK_DROP(rng);
     bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise); SNK_DROP(comp); SNK_CHECK_GC(17);
     bytes packed;  SNK_KEEP(packed);
     ::snk::_bz2::BZ2Compressor* c;

@@ -2160,6 +2160,7 @@ Word ose_attribute(Word* a, int which)
 // __context__); what was handled before is the result, given back to handling_leave at the end
 Word handling_enter(Word e);
 // a Protocol's value's method and field by name (CALLM, attr.get, attr.set)
+bool read_property(const Word* a, Word* r);
 const Func* method_by_name(Object* o, const std::uint32_t* at, Word name);
 int field_by_name(Object* o, Word name);
 void handling_leave(Word prev);
@@ -3356,9 +3357,9 @@ constexpr NativeEntry native_table[] = {
     {"reflect.get_optional", NV(x) reflect_native(9, a, r); NE},
     {"reflect.get_list", NV(x) reflect_native(10, a, r); NE},
     {"reflect.get_dict", NV(x) reflect_native(10, a, r); NE},
-    // a Protocol's attribute of an object of any class that conforms: its field by name
+    // a Protocol's attribute of an object of any class that conforms: its field by name, or its property (whose getter runs)
     {"attr.get", NV(x)
-        const int i = field_by_name(a[0].p, a[1]);
+        const int i = read_property(a, r) ? -1 : field_by_name(a[0].p, a[1]);
         if (i >= 0 && !read_field(a[0].p, static_cast<std::uint32_t>(i), r))
             snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].data());
         NE},
@@ -6702,6 +6703,18 @@ const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
     return f;
 }
 
+// the property a[1] of a[0], whose getter runs, into *r; false where it is a field
+bool is_property(const VClass* c, std::string_view name);
+bool read_property(const Word* a, Word* r)
+{
+    const std::string_view name = as_str(a[1]).view();
+    if (a[0].p == nullptr || !is_property(class_of(a[0].p), name))
+        return false;
+    Word self = a[0];
+    *r = call_function(find_method(class_of(a[0].p), name), &self, 1);
+    return true;
+}
+
 // a Protocol's attribute of o by name (attr.get, attr.set): its field's index, or -1 (raised)
 int field_by_name(Object* o, Word name)
 {
@@ -6880,6 +6893,9 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
+        // (not a private one of a standard module's that CPython's class has not)
+        if (c->fields[i].starts_with('<') || c->fields[i].starts_with("_snk_"))
+            return;
         const Word v = raised() ? Word() : box_field(fields_of(o)[i], c->image, c->field_types[i]);
         if (!raised())
             dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);

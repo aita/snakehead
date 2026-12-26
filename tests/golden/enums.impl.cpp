@@ -226,7 +226,7 @@ void main()
     py::print(snk_u_2, snk_u_3, snk_u_4, static_cast<Color>(member_4));
             SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(137);
     py::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
-            enum_value_(Level::LOW).value() ^ -1, py::abs_int(enum_value_(Level::LOW)),
+            enum_value_(Level::LOW).value() ^ -1, py::abs64(enum_value_(Level::LOW).value()),
             -enum_value_(Level::MID).value() * 2);  SNK_CHECK_GC(138);
     // L139: print(State(len(sys.argv) + 2))
     Int value_2 = py::len(py::sys::argv).value() + 2;  SNK_KEEP(value_2);

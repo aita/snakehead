@@ -1,0 +1,13 @@
+snakehead-interface 1
+module field_ranges_threads (field_ranges_threads.py)
+imports threading
+class Shared: heap
+  field lock: Lock
+  field clamped: int
+  field masked: int
+  field fixed: int
+  def __init__() -> None: may raise RecursionError; may allocate
+  def run(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError; may allocate
+cpp-interface c275ceffab5998e8131052a273a973cf

@@ -34,11 +34,11 @@ Int Later::run()
 {
     SNK_DEF("run", 24, Int);
 
-    Int n;
+    std::int64_t n;
     // L25: return self.n + (n := self.n + 1) + n
-    Int tmp_1 = this->n;
+    std::int64_t tmp_1 = this->n;
     n = this->n + 1;
-    return py::own::add<1>(tmp_1 + n, n);
+    return py::own::add<1>(py::small(tmp_1) + n, py::small(n));
 }
 
 // L8: @noraise

@@ -59,7 +59,7 @@ struct Dog : Animal {
 struct Puppy : Dog {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int age_weeks{};
+    std::int64_t age_weeks{};
 
     // L25: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

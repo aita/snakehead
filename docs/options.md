@@ -33,7 +33,7 @@ options.py: ok
 |---|---|
 | `dynamic`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
 | `int=`, `no-bigint`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
-| `gc=`, `kind=`, `libs=`, `static-cxx`, `modules` | the main file only |
+| `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `hash-seed=` | the main file only |
 
 The build profile (`release`, `dev`, `size=`) cannot be written in a file, because one program is built both
 ways, and neither can paths or tools (`cc`, `-o`). A file that tries says so:
@@ -64,6 +64,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 | `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
 | `static_cxx=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
+| `hash_seed=0` | `--hash-seed 0` |
 | `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 
 `warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in
@@ -135,3 +136,16 @@ It does not look for unused variables or unreachable code: use a linter for thos
   Faster, and no longer Python's `int`. The register VM does not have it.
 - `--threads=racy` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
+
+## The seed of the hashes
+
+The order of a set of strs, and `hash()` of a str or a bytes, change from run to run, as CPython's do: each
+process draws a secret, so that nobody who sends a program its keys can choose thousands with one hash. A dict
+keeps the order of insertion. For runs that are the same:
+
+- `SNAKEHEAD_HASH_SEED=N` in the environment, 0 to 4294967295, gives what CPython gives under
+  `PYTHONHASHSEED=N`. `random`, an empty value or none draws a secret. Another value ends the program at its first
+  such hash, with CPython's message. The register VM reads it too.
+- `--hash-seed N` makes the seed a constant of a program compiled to C++, which then does not read the
+  variable: for a replay or a lockstep simulation. Anyone who has the program can then prepare such keys.
+- A build for a microcontroller or WebAssembly has the seed 0, unless the option says another.

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file init_raises_midway.cppm init_raises_midway.py
 0 74 main()
-33 9 class Refused(Exception):
-45 15 class Part:
-62 31 class Strict(Part):
+34 9 class Refused(Exception):
+46 15 class Part:
+63 31 class Strict(Part):
 file init_raises_midway.impl.cpp init_raises_midway.py
 0 74 main()
 32 10 def __init__(self, why: str) -> None:

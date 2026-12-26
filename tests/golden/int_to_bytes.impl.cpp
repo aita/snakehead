@@ -54,7 +54,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
-                }()), (-std::int64_t{9223372036854775807} - 1),
+                }()), py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
@@ -66,7 +66,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<4> k{
                 &py::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(14);
             {
                 auto&& held_2 = list<Int>{0, 1, 2, 8, 9, 16};  SNK_KEEP(held_2);
@@ -79,7 +79,7 @@ void main()
             }
         }
     }
-    int_to_bytes::show(5, -1, "big", false);  SNK_CHECK(36);
+    int_to_bytes::show(5, -1, "big", false);  SNK_CHECK_GC(36);
     int_to_bytes::show(5,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -104,15 +104,15 @@ void main()
             py::line_arg(tmp_1),
             py::line_arg(tmp_2),
             py::line_arg(tmp_3),
-            py::line_arg(tmp_4));  SNK_GC();
+            py::line_arg(tmp_4));  SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_GC();
     // L45: print(
     //          len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
     //      )
     bytes tmp_5 = py::int_to_bytes(7, 1000, "little", false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
     Int snk_u = py::len(
-            py::line_arg(tmp_5));  SNK_KEEP(snk_u);
+            py::line_arg(tmp_5));  SNK_KEEP(snk_u); SNK_DROP(tmp_5);
     bytes tmp_6 = py::int_to_bytes(-7, 20, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    py::print(snk_u, tmp_6.hex());  SNK_CHECK_GC(46);
+    py::print(snk_u, tmp_6.hex());  SNK_DROP(tmp_6); SNK_CHECK_GC(46);
 }
 
 }  // namespace snk::int_to_bytes

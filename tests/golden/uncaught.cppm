@@ -8,6 +8,7 @@
 // user exception, re-raised by a bare raise through a finally: reported at its first raise.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module uncaught;
@@ -28,7 +29,7 @@ struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int sides{};
+    std::int64_t sides{};
 
     // L6: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

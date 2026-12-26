@@ -28,7 +28,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.setrecursionlimit(20_000)  # ast.unparse and NodeTransformer recurse through long chains of operators
@@ -146,6 +148,7 @@ def run{g}(k):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="programs at once (default: the processors)")
     args = ap.parse_args()
     snakehead = str(args.snakehead.resolve())
     failed = 0
@@ -155,22 +158,24 @@ def main() -> int:
 
     def same(what: str, cmd: list[str], cwd_a: Path, cwd_b: Path | None = None) -> bool:
         nonlocal failed, total, inferred, reused
-        total += 1
         a, n = run(cmd, cwd_a, restart=False)
         b, _ = run(cmd, cwd_b or cwd_a, restart=True)
-        reused += n
-        if a.startswith("exit 0"):
-            inferred += 1
-        if a != b:
-            print(f"FAIL {what}: reuse and restarts differ\n--- reuse\n{a}\n--- restarts\n{b}")
-            failed += 1
-            return False
-        return True
+        with lock:
+            total += 1
+            reused += n
+            if a.startswith("exit 0"):
+                inferred += 1
+            if a != b:
+                print(f"FAIL {what}: reuse and restarts differ\n--- reuse\n{a}\n--- restarts\n{b}")
+                failed += 1
+        return a == b
 
-    with tempfile.TemporaryDirectory() as tmp:
+    lock = threading.Lock()
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(args.j) as pool:
         t = Path(tmp)
         # the programs of tests/infer, then annotate and the record
-        for p in sorted((ROOT / "tests" / "infer").glob("*.py")):
+        def written(p: Path) -> None:
+            nonlocal failed
             same(p.name, [snakehead, "check", "--no-ast-compare", "--show-inferred", str(p)], ROOT)
             da, db = t / "a" / p.stem, t / "b" / p.stem
             for d in (da, db):
@@ -180,21 +185,27 @@ def main() -> int:
                 for f in (p.name, "snakehead.hints"):
                     fa, fb = da / f, db / f
                     if (fa.read_bytes() if fa.exists() else None) != (fb.read_bytes() if fb.exists() else None):
-                        print(f"FAIL annotate {p.name}: {f} differs between reuse and restarts")
-                        failed += 1
+                        with lock:
+                            print(f"FAIL annotate {p.name}: {f} differs between reuse and restarts")
+                            failed += 1
                 same(f"{p.name} with its record", [snakehead, "check", "--no-ast-compare", "--show-inferred", p.name], da, db)
+        list(pool.map(written, sorted((ROOT / "tests" / "infer").glob("*.py"))))
+
         # corpus programs and tests/cases without their hints
         stripped = t / "stripped"
         stripped.mkdir()
         programs = sorted((ROOT / "tests" / "corpus").glob("*.py")) + sorted((ROOT / "tests" / "cases").glob("*.py"))
-        for p in programs:
+
+        def unhinted(p: Path) -> None:
             try:
                 src = strip_hints(p.read_text(encoding="utf-8"))
             except SyntaxError:
-                continue
+                return
             q = stripped / f"{p.parent.name}_{p.name}"
             q.write_text(src, encoding="utf-8")
             same(f"{p.relative_to(ROOT).as_posix()} without hints", [snakehead, "check", "--no-ast-compare", "--show-inferred", q.name], stripped)
+        list(pool.map(unhinted, programs))
+
         # generated programs
         for groups in (1, 3, 8):
             q = t / f"generated{groups}.py"

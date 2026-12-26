@@ -220,7 +220,7 @@ void main()
     py::print(last_index_1, countdown_1, LIMIT * 2);  SNK_CHECK_GC(60);
     std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {  SNK_GC();
-        py::print(py::abs_int(i), py::abs_int(k * i), py::abs_int(-LIMIT));  SNK_CHECK(63);
+        py::print(py::abs64(i), py::abs64(k * i), py::abs64(-LIMIT));  SNK_CHECK(63);
     }
 }
 

@@ -33,24 +33,24 @@ __all__ = [
 
 class _ZstdDecoder(Decoder):
     def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
-        self._zstd_dict: Any = zstd_dict
-        self._options: dict[int, int] | None = options
-        self._stream: ZstdDecompressor = ZstdDecompressor(zstd_dict, options)
+        self._snk_zstd_dict: Any = zstd_dict
+        self._snk_options: dict[int, int] | None = options
+        self._snk_stream: ZstdDecompressor = ZstdDecompressor(zstd_dict, options)
 
     def decompress(self, data: bytes, max_length: int) -> bytes:
-        return self._stream.decompress(data, max_length)
+        return self._snk_stream.decompress(data, max_length)
 
     def ended(self) -> bool:
-        return self._stream.eof
+        return self._snk_stream.eof
 
     def needs_input(self) -> bool:
-        return self._stream.needs_input
+        return self._snk_stream.needs_input
 
     def unused_data(self) -> bytes:
-        return self._stream.unused_data
+        return self._snk_stream.unused_data
 
     def another(self) -> Decoder:
-        return _ZstdDecoder(self._zstd_dict, self._options)
+        return _ZstdDecoder(self._snk_zstd_dict, self._snk_options)
 
 
 class ZstdFile(CompressedFile):
@@ -99,30 +99,31 @@ class ZstdFile(CompressedFile):
         self._compressor: ZstdCompressor | None = compressor
         if compressor is None:
             try:
-                self._reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
+                self._snk_reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
             except (ValueError, ZstdError, TypeError, OverflowError):
-                self._abandon()
+                self._snk_abandon()
                 raise
         else:
-            self._finish_when_dropped()
+            self._snk_finish_when_dropped()
 
     def __enter__(self) -> "ZstdFile":
-        self._check_closed()
+        if self.closed:
+            raise ValueError("I/O operation on closed file.")
         return self
 
-    def _packed(self, data: bytes) -> bytes:
+    def _snk_packed(self, data: bytes) -> bytes:
         return b"" if self._compressor is None else self._compressor.compress(data)
 
-    def _rest(self) -> bytes:
+    def _snk_rest(self) -> bytes:
         c = self._compressor
         return b"" if c is None or c.last_mode == 2 else c.flush(2)
 
     @property
     def mode(self) -> str:
-        return "wb" if self._reader is None and not self._closed else "rb"
+        return "wb" if self._snk_reader is None and not self.closed else "rb"
 
     def seek(self, offset: int, whence: int = 0) -> int:
-        return self._reading().seek(offset, whence)
+        return self._snk_reading().seek(offset, whence)
 
     def flush(self, mode: int = 1) -> None:
         """Flush remaining data to the underlying stream.

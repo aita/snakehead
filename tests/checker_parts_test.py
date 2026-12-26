@@ -128,15 +128,29 @@ def main() -> int:
         print(f"{len(asked)} questions, {len(big)} of {len(programs)} programs, {len(small)} with ints of 32 bits")
         ok &= len(big) > 0 and len(small) > 0
         # (ints of 64 bits: asked of the programs as they are with ints of any size, too)
-        for tag, written, asking in (("big", big, "questions"), ("64", big, "questions"), ("32", small, "questions.32")):
-            for side, cmd in sides.items():
-                jobs = out / f"{side}.{tag}.list"
-                jobs.write_text("".join(f"{p} {p}.{side}.{tag}\n" for p in written), encoding="utf-8")
-                for what in ([str(out / asking), str(out / f"{asking}.{side}.{tag}")], ["--hir", str(jobs)]):
-                    r = subprocess.run([*cmd, "--int", tag, *what], capture_output=True, text=True, env=env)
-                    if r.returncode != 0:
-                        print(f"FAIL {side} {tag}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
-                        return 1
+        sizes = (("big", big, "questions"), ("64", big, "questions"), ("32", small, "questions.32"))
+
+        def answer(job: tuple[str, str, list[str]]) -> str:
+            side, tag, what = job
+            r = subprocess.run([*sides[side], "--int", tag, *what], capture_output=True, text=True, env=env)
+            return "" if r.returncode == 0 else f"FAIL {side} {tag}: {r.stdout[-1000:]}{r.stderr[-3000:]}"
+
+        # (all of them first: none reads what another writes, and one of the port's takes a minute. Its programs in two halves)
+        asked_of: list[tuple[str, str, list[str]]] = []
+        for tag, written, asking in sizes:
+            for side in sides:
+                asked_of.append((side, tag, [str(out / asking), str(out / f"{asking}.{side}.{tag}")]))
+                for half in range(2):
+                    jobs = out / f"{side}.{tag}.{half}.list"
+                    jobs.write_text("".join(f"{p} {p}.{side}.{tag}\n" for p in written[half::2]), encoding="utf-8")
+                    asked_of.append((side, tag, ["--hir", str(jobs)]))
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            wrong_runs = [e for e in pool.map(answer, asked_of) if e]
+        if wrong_runs:
+            print("\n".join(wrong_runs))
+            return 1
+        for tag, written, asking in sizes:
+            for side in sides:
                 if side == "ocaml":
                     if tag == "big":
                         found = [re.search(r"runs as a job \(submit\(\) at line \d+\), (\w+ \w+ \w+)", line) for p in written for line in Path(f"{p}.ocaml.big").read_text(encoding="utf-8").splitlines()]

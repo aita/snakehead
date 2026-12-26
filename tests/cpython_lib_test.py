@@ -2120,6 +2120,7 @@ def main() -> int:
     ap.add_argument("--lib", type=Path, help="CPython's Lib directory (default: fetched)")
     ap.add_argument("--cpp", action="store_true", help="build the tests through the C++ path too")
     ap.add_argument("-k", default="", help="only the tests whose Class.test holds this text")
+    ap.add_argument("--listed", action="store_true", help="try the tests listed as not run too, nearly half of all, and fail where one passes now (the CI does)")
     ap.add_argument("-v", action="store_true", help="name each test")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
@@ -2136,12 +2137,17 @@ def main() -> int:
             subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out)], check=True, stdout=subprocess.DEVNULL)
             shvm = str(out / "shvm")
         jobs: list[tuple[Case, Path, str]] = []
+        untried = 0
         for name in suite.files:
             path = lib_file(args.lib, name)
             source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
             # (what is too slow is not tried either: the others not run are, as one that passes now is told)
             cases = [c for c in cases_of(tree) if args.k in c.name and c.cls not in suite.bases and suite.not_run.get(c.name) != SLOW]
+            if not args.listed:
+                untried += len(cases)
+                cases = [c for c in cases if not any(k in suite.not_run for k in (c.name, f"{c.cls}.*", f"*.{c.test}"))]
+                untried -= len(cases)
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)
@@ -2150,15 +2156,16 @@ def main() -> int:
                 (d / "t.py").write_text(program(source, tree, suite, module, [c]), encoding="utf-8")
                 jobs.append((c, d, name))
 
-        if not jobs and not args.k:   # (a change of the text that cut too much)
+        if not jobs and not args.k and not untried:   # (a change of the text that cut too much)
             failures += 1
             print(f"FAIL {module}: no tests found")
 
         def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
             c, d, _ = job
-            py = outcome(*run([sys.executable, "../t.py"], fresh(d / "run")), c.name)
             made = run([exe, "vm", "t.py"], d)
-            return py, outcome(*(run([shvm, "../t.shbc"], fresh(d / "run")) if made[0] == 0 else made), c.name)
+            vm = outcome(*(run([shvm, "../t.shbc"], fresh(d / "run")) if made[0] == 0 else made), c.name)
+            # (CPython's own is for the message of one that fails)
+            return "ok" if vm == "ok" else outcome(*run([sys.executable, "../t.py"], fresh(d / "run")), c.name), vm
 
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
             results = list(pool.map(one, jobs))
@@ -2180,7 +2187,7 @@ def main() -> int:
             else:
                 failures += 1
                 print(f"FAIL {module} {c.name}: {vm}" + ("" if py == "ok" else f"  [CPython: {py}]"))
-        text = f"{module}: {len(passed)} of {len(jobs)} tests pass on the VM, {listed} not run for a reason listed"
+        text = f"{module}: {len(passed)} of {len(jobs)} tests pass on the VM, {listed + untried} not run for a reason listed" + (" (not tried: --listed)" if untried else "")
         if args.cpp and suite.cpp:
             built = 0
             groups: dict[tuple[str, str], list[Case]] = {}
