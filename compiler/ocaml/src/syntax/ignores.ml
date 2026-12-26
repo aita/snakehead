@@ -7,11 +7,6 @@ let marker = "# snakehead: ignore["
 (* What another tool reads at a comment's start may stand before it: `# type: ignore[x]  # snakehead: ignore[TAG]` *)
 let others = [ "# type: ignore"; "# noqa"; "# pyright: ignore"; "# pragma:" ]
 
-let contains text part =
-  let n = String.length part in
-  let rec at i = i + n <= String.length text && (String.sub text i n = part || at (i + 1)) in
-  at 0
-
 (* Where in a comment its own text for this compiler starts: the start of the comment, unless another tool's is there.
    One that only speaks of the marker (`# write # snakehead: ignore[TAG]`) has none. *)
 let start_of text =
@@ -24,19 +19,25 @@ let start_of text =
 (* A comment that looks like the marker and names no tag, so that it does nothing: what to say of it *)
 let malformed text =
   let from = start_of text in
-  let squeezed = String.concat "" (String.split_on_char ' ' (String.sub text from (String.length text - from))) in
-  let head = "#snakehead:ignore" in
+  let text = String.sub text from (String.length text - from) and from = 0 in
+  let head = "ignore" in
   let n = String.length head in
-  if not (String.starts_with ~prefix:head squeezed) then None
-  else
-    let rest = String.sub squeezed n (String.length squeezed - n) in
+  match Options.speaks text with
+  | Some (_, said) when String.starts_with ~prefix:head said ->
+    let rest = String.concat "" (String.split_on_char ' ' (String.sub said n (String.length said - n))) in
     let tags = match String.index_opt rest ']' with Some i when rest.[0] = '[' -> String.sub rest 1 (i - 1) | _ -> "" in
     let named = List.filter (( <> ) "") (String.split_on_char ',' tags) in
     if named <> [] then
-      if String.starts_with ~prefix:marker (String.sub text from (String.length text - from)) then None
+      if String.starts_with ~prefix:marker (String.sub text from (String.length text - from)) then
+        (* ignore[untyped], no-bigint *)
+        (match String.index_opt rest ']' with
+         | Some i when i + 1 < String.length rest && rest.[i + 1] = ',' ->
+           Some "what follows ignore[...] does nothing: the options of the file stand in a comment of their own, at its top"
+         | _ -> None)
       else Some (Printf.sprintf "it is not written as the compiler reads it, so it does nothing: write # snakehead: ignore[%s]" (String.concat ", " named))
     else if rest = "" || rest.[0] = '[' || rest.[0] = '#' then Some "it names no tag, so it does nothing: write # snakehead: ignore[TAG]"
     else None
+  | _ -> None
 
 (* The tags a comment names, each with where it starts in the comment *)
 let tags_of text =
@@ -74,7 +75,7 @@ let rec within line (body : Ast.stmt list) =
 let note ~file ~own src =
   if not own then Hashtbl.remove Diag.own file
   else if not (Hashtbl.mem Diag.own file) then Hashtbl.replace Diag.own file { Diag.modes = []; pedantic = None };
-  let found = if not (contains src "snakehead") then [] else
+  let found = if Options.mentions src = [] then [] else
       let tree, _, comments = Parse.module_with_trivia src in
       List.concat_map (fun (c : Lexer.comment) ->
           let loc = Lexer.loc_of c.cs c.ce in

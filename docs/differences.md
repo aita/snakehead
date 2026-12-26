@@ -486,7 +486,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
   the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
   a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
-  error with both lines; give one of the two another name.
+  error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
+  read-only property too, where CPython has the field. A private method that only Snakehead's own standard library has is no such name.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in

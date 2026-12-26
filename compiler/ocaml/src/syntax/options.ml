@@ -148,7 +148,12 @@ let of_words (words : (Ast.loc * string) list) : word list =
         error loc "an option has no dashes in this comment: write %s" (bare w)
       end;
       if String.starts_with ~prefix:"ignore[" name then error loc "`# snakehead: %s` is about its own line: write it as a comment of its own" name;
+      let first, more_text = match String.index_opt w ' ' with Some i -> (String.sub w 0 i, String.trim (String.sub w i (String.length w - i))) | None -> (w, "") in
       match find name with
+      | None when String.contains w '#' -> error loc "a note cannot follow the options on their line: write it in a comment of its own"
+      | None when more_text <> "" && value = None && (match find first with Some { values = One _ | Several _ | Text _; _ } -> true | _ -> false) ->
+        error loc "an option's value stands after a =: write %s=%s" first more_text
+      | None when more_text <> "" && find first <> None -> error loc "%s takes no value here, and options are parted by commas" first
       | None ->
         let near = List.sort compare (List.map (fun o -> (distance name o.name, o.name)) (List.filter (fun o -> o.scope <> Machine && o.scope <> Profile) table)) in
         error loc "there is no option %s%s" name (match near with (d, n) :: _ when d <= max 1 (String.length name / 3) -> ": did you mean " ^ n ^ "?" | _ -> "")
@@ -164,6 +169,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
           | _ -> ([], rest) in
         let known = if name = "threads" then [ "racy"; "atomic" ] else choices o in
         (match o.values, value with
+         | _, Some v when String.contains v '#' -> error loc "a note cannot follow the options on their line: write it in a comment of its own"
          | (Flag | Flag_or _), Some _ -> error loc "%s takes no value here" name
          | (One _ | Several _ | Text _), None -> error loc "%s takes a value: %s" name (either (List.map (fun v -> name ^ "=" ^ v) known))
          | (One _ | Several _), Some v ->
@@ -194,48 +200,92 @@ let words_of ~line ~col text =
       let acc = if !a = !b then acc else ({ Ast.line; col = col + !a; end_line = line; end_col = col + !b }, String.sub text !a (!b - !a)) :: acc in
       if stop = n then List.rev acc else go (stop + 1) acc in
     match go m [] with
-    | (_, w) :: _ when String.starts_with ~prefix:"ignore" w -> None   (* (Ignores') *)
+    | (_, w) :: _ when w = "ignore" || String.starts_with ~prefix:"ignore[" w -> None   (* (Ignores') *)
     | words -> Some words
 
-let contains text part =
-  let n = String.length part in
-  let rec at i = i + n <= String.length text && (String.sub text i n = part || at (i + 1)) in
-  at 0
+(* The blanks at [i] of a text, one byte or a no-break space's two: how many bytes; 0: none *)
+let blank text i =
+  if i < String.length text && (text.[i] = ' ' || text.[i] = '\t') then 1
+  else if i + 1 < String.length text && text.[i] = '\xc2' && text.[i + 1] = '\xa0' then 2 else 0
+
+(* What a comment says after its #s, if that is the marker's word, whatever is around it: `# snakehead: x`,
+   `##snakehead : x`, `# snakehead x`; with whether a colon follows *)
+let speaks text =
+  let rec skip i = if i < String.length text && text.[i] = '#' then skip (i + 1) else match blank text i with 0 -> i | n -> skip (i + n) in
+  let rec blanks i = match blank text i with 0 -> i | n -> blanks (i + n) in
+  let i = skip 0 and word = "snakehead" in
+  let n = String.length word in
+  if i + n > String.length text || String.sub text i n <> word then None
+  else
+    let j = blanks (i + n) in
+    let colon = j < String.length text && text.[j] = ':' in
+    if not colon && j = i + n && j < String.length text then None   (* (snakehead.build, snakehead's) *)
+    else let k = blanks (if colon then j + 1 else j) in Some (colon, String.sub text k (String.length text - k))
+
+(* The places of a source where a # has that word after it: in a comment, or a str that looks like one *)
+let mentions src =
+  let word = "snakehead" in
+  let n = String.length word in
+  let rec before i =   (* whether blanks and then a # stand before i *)
+    i > 0 && match src.[i - 1] with
+    | '#' -> true
+    | ' ' | '\t' -> before (i - 1)
+    | '\xa0' when i > 1 && src.[i - 2] = '\xc2' -> before (i - 2)
+    | _ -> false in
+  let rec go i acc = match String.index_from_opt src i 's' with
+    | None -> List.rev acc
+    | Some i when i + n <= String.length src && String.sub src i n = word -> go (i + n) (if before i then i :: acc else acc)
+    | Some i -> go (i + 1) acc in
+  go 0 []
 
 let too_late = Printf.sprintf "this comes too late to count: the options stand among the first %d lines, before the first statement" lines_read
 let not_alone = "this does not count: a comment with options stands on a line of its own"
 let other_form = Printf.sprintf "this is not written as the compiler reads it, so it does nothing: write `%s OPTION`" marker
+let no_option = Printf.sprintf "this names no option, so it does nothing: write `%s OPTION`" marker
 
 (* The comments of the marker that count, and what to say of those that look like one and do not *)
 let comments src =
-  let rec first n from =
-    if n = 0 then from else match String.index_from_opt src from '\n' with Some i -> first (n - 1) (i + 1) | None -> String.length src in
-  let head = String.split_on_char '\n' (String.sub src 0 (first lines_read 0)) in
   let plain = marker ^ " dynamic" in
-  let marked = List.filter (fun l -> contains l "snakehead:") head in
-  if marked = [] && not (contains src "snakehead:") then ([], [])
-  else if marked <> [] && List.for_all (fun l -> String.trim l = plain) marked && not (contains (String.sub src (first lines_read 0) (String.length src - first lines_read 0)) "snakehead:") then
-    (* (what most have: no need to read the file for it) *)
-    (List.concat (List.mapi (fun i l ->
-         if String.trim l <> plain then []
-         else match words_of ~line:(i + 1) ~col:(String.index l '#') (String.trim l) with Some ws -> [ ws ] | None -> []) head), [])
-  else
-    let tree, _, comments = Parse.module_with_trivia src in
-    let statement = match tree.body with
-      | { s = Ast.Expr { desc = Ast.Constant (Ast.Str _); _ }; _ } :: rest -> List.nth_opt rest 0
-      | body -> List.nth_opt body 0 in
-    let last = match statement with Some s -> min lines_read (s.sloc.line - 1) | None -> lines_read in
-    let lines = Array.of_list (String.split_on_char '\n' src) in
-    let found = List.filter_map (fun (c : Lexer.comment) ->
-        let loc = Lexer.loc_of c.cs c.ce in
-        let alone = String.trim (String.sub lines.(loc.line - 1) 0 (min loc.col (String.length lines.(loc.line - 1)))) = "" in
-        match words_of ~line:loc.line ~col:loc.col c.ctext with
-        | Some ws -> Some (if not alone then Error (loc, not_alone) else if loc.line > last then Error (loc, too_late) else Ok ws)
-        | None ->
-          (* #snakehead: x (and not the marker of ignore, which Ignores reads; "# Snakehead: ..." is prose) *)
-          let bare = String.concat "" (String.split_on_char ' ' c.ctext) in
-          if String.starts_with ~prefix:"#snakehead:" bare && not (String.starts_with ~prefix:"#snakehead:ignore" bare) then Some (Error (loc, other_form)) else None) comments in
-    (List.filter_map Result.to_option found, List.filter_map (function Error e -> Some e | Ok _ -> None) found)
+  (* the comments and blank lines before anything else: what a file with the marker alone has there *)
+  let rec top line from acc =
+    if line > lines_read || from >= String.length src then (from, acc)
+    else
+      let stop = match String.index_from_opt src from '\n' with Some i -> i | None -> String.length src in
+      let text = String.sub src from (stop - from) in
+      let bare = String.trim text in
+      if bare <> "" && bare.[0] <> '#' then (from, acc)
+      else top (line + 1) (stop + 1) (if bare = plain then (line, String.index text '#') :: acc else acc) in
+  match mentions src with
+  | [] -> ([], [])
+  | places ->
+    let stop, marked = top 1 0 [] in
+    if List.length places = List.length marked && List.for_all (fun i -> i < stop) places then
+      (* (what most have: no need to read the file for it) *)
+      (List.rev_map (fun (line, col) -> Option.get (words_of ~line ~col plain)) marked, [])
+    else
+      let tree, _, comments = Parse.module_with_trivia src in
+      let statement = match tree.body with
+        | { s = Ast.Expr { desc = Ast.Constant (Ast.Str _); _ }; _ } :: rest -> List.nth_opt rest 0
+        | body -> List.nth_opt body 0 in
+      let last = match statement with Some s -> min lines_read (s.sloc.line - 1) | None -> lines_read in
+      let lines = Array.of_list (String.split_on_char '\n' src) in
+      let found = List.filter_map (fun (c : Lexer.comment) ->
+          let loc = Lexer.loc_of c.cs c.ce in
+          let alone = String.trim (String.sub lines.(loc.line - 1) 0 (min loc.col (String.length lines.(loc.line - 1)))) = "" in
+          let first_word s = List.hd (String.split_on_char ' ' (List.hd (String.split_on_char ',' s))) in
+          match words_of ~line:loc.line ~col:loc.col c.ctext, speaks c.ctext with
+          | Some [], _ -> Some (Error (loc, no_option))
+          | Some ws, _ -> Some (if not alone then Error (loc, not_alone) else if loc.line > last then Error (loc, too_late) else Ok ws)
+          (* (ignore's are Ignores') *)
+          | None, Some (_, rest) when String.starts_with ~prefix:"ignore" rest && (match find (first_word rest) with None -> true | Some _ -> false) -> None
+          | None, Some (true, _) -> Some (Error (loc, other_form))
+          (* `# snakehead dynamic`, but not a sentence about the command *)
+          | None, Some (false, rest) ->
+            (match find (List.hd (String.split_on_char '=' (first_word rest))) with
+             | Some o when o.scope <> Machine && o.scope <> Profile -> Some (Error (loc, other_form))
+             | _ -> None)
+          | None, None -> None) comments in
+      (List.filter_map Result.to_option found, List.filter_map (function Error e -> Some e | Ok _ -> None) found)
 
 (* The options that a file's top has *)
 let in_source src = of_words (List.concat (fst (comments src)))
@@ -297,4 +347,5 @@ let note ~file ~own ~main src =
         let word = shown w.option.name w.value in
         Diag.error w.loc "this module is written for %s, and the program is compiled with %s: write `%s %s` in its main file too, or give --%s"
           word (compiled_with w.option) marker word word) words;
-  Hashtbl.replace modules file words
+  (* (of a module that is not the program's own, what it says of the warnings does not count) *)
+  Hashtbl.replace modules file (List.filter (fun w -> own || subject w.option = "dynamic") words)

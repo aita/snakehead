@@ -65,7 +65,7 @@ SAME_CPP = [
     ("dynamic", ["--dynamic"]),
 ]
 
-# A file's text, options, and what the answer says (an error, or where the options are from)
+# A file's text, options, and what the answer says (an error, or where the options are from; "\0": from its start)
 SAID = [
     ("# snakehead: no-bigit\n", [], "1:14: error: there is no option no-bigit: did you mean no-bigint?"),
     ("# snakehead: something\n", [], "1:14: error: there is no option something\n"),
@@ -90,6 +90,22 @@ SAID = [
     ("x = 1  # snakehead: no-bigint\n", [], "1:8: warning: this does not count: a comment with options stands on a line of its own"),
     ("#snakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
     ("# Snakehead: a sentence\n", ["--show-options"], "program.py: ok"),
+    ("#\tsnakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("#\u00a0snakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("## snakehead : no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# snakehead no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# snakehead check says more\n", ["--show-options"], "program.py: ok"),
+    ("# snakehead:\n", [], "1:1: warning: this names no option"),
+    ("# snakehead: ignored\n", [], "there is no option ignored"),
+    ("# snakehead: ignore[untyped], no-bigint\n", [], "1:1: warning: what follows ignore[...] does nothing"),
+    ("# snakehead: gc mini\n", [], "an option's value stands after a =: write gc=mini"),
+    ("# snakehead: no-bigint  # why\n", [], "a note cannot follow the options on their line"),
+    # the comment alone counts, not what looks like it: a file that has only the plain marker is not parsed for it
+    ('x = """\n# snakehead: dynamic\n"""\n', ["--show-options"], "\0program.py: ok"),
+    ('"""\n# snakehead: dynamic\n"""\n', ["--show-options"], "\0program.py: ok"),
+    ("import sys\n# snakehead: dynamic\n", [], "2:1: warning: this comes too late to count"),
+    ("def f() -> int:\n    # snakehead: dynamic\n    return 1\nf()\n", [], "2:5: warning: this comes too late to count"),
+    ("# snakehead: no-pedantic\n", ["--show-options", "PROJECT", "build(pedantic=True)"], "no-pedantic                  program.py:1, for that module"),
     # ignore[...] is another comment
     ("# snakehead: ignore[cpython-diff]\n", [], "ok"),
     # the command line, then the comment, then the project file
@@ -161,7 +177,7 @@ def said(snakehead: Path, tmp: Path, job: tuple[int, str, list[str], str]) -> st
         options = options[:at] + options[at + 2:]
     r = run(snakehead, "check", "--no-ast-compare", "program.py", *options, cwd=d)
     answer = r.stderr + r.stdout
-    return None if want in answer else f"{text!r} {options}: expected {want!r}, got (exit {r.returncode})\n{answer}"
+    return None if want in "\0" + answer else f"{text!r} {options}: expected {want!r}, got (exit {r.returncode})\n{answer}"
 
 
 def imported(snakehead: Path, tmp: Path, job: tuple[int, str, list[str], str, str]) -> str | None:
@@ -237,6 +253,16 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, "check", "--no-ast-compare", file, cwd=d)
         if want not in r.stderr:
             wrong.append(f"{file}: expected {want!r}, got (exit {r.returncode})\n{r.stdout}{r.stderr}")
+    # annotate reads the main file's options too, of each file it is given
+    (d / "whole.py").write_text("# snakehead: no-bigint\nimport wraps\nprint(wraps.x)\n", encoding="utf-8")
+    (d / "wraps.py").write_text("# snakehead: no-bigint\nx = 2\n", encoding="utf-8")
+    (d / "racy.py").write_text("# snakehead: threads=racy\nimport shares\nprint(shares.x)\n", encoding="utf-8")
+    (d / "shares.py").write_text("# snakehead: threads=racy\nx = 2\n", encoding="utf-8")
+    (d / "neither.py").write_text("import wraps\nprint(wraps.x)\n", encoding="utf-8")
+    for given, code in ((["whole.py", "racy.py"], 0), (["whole.py", "neither.py"], 1)):
+        r = run(snakehead, "annotate", "--check", *given, cwd=d)
+        if r.returncode != code:
+            wrong.append(f"annotate --check {given}: exit {r.returncode}, not {code}\n{r.stdout}{r.stderr}")
     text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  kind=native, bytecode\nprint(1)\n'
     (d / "fmt.py").write_text(text, encoding="utf-8")
     run(snakehead, "fmt", "fmt.py", cwd=d)

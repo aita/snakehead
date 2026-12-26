@@ -450,8 +450,8 @@ let add_warnings ~reported (p : program) =
         List.iter (fun (f : func) -> if f.fmod = m.mod_name then body f.body) (program_funcs p);
         Option.iter (fun (f : func) -> body f.body) m.main;
         List.iter (function
-            (* (the methods that the compiler writes for a dataclass or a NamedTuple are at its class's place) *)
-            | IClass c -> List.iter (fun (x : meth) -> if x.mloc <> c.cloc then body x.mbody) c.methods
+            (* (the methods that the compiler writes for a dataclass or a NamedTuple are at its class's first line) *)
+            | IClass c -> List.iter (fun (x : meth) -> if (A.written x.mloc).line > (A.written c.cloc).line then body x.mbody) c.methods
             | IEnum e -> List.iter (fun ((_, f) : string * func) -> body f.body) e.emethods
             | _ -> ()) m.items;
         List.iter (fun (at, l) -> if not (reported display l) then (snd (Hashtbl.find seen at)) ()) (List.rev !order)

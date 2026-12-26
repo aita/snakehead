@@ -347,7 +347,7 @@ print(1)  # snakehead: ignore  #! error names no tag
 print(2)  # snakehead: ignore[]  #! error names no tag
 print(3)  # snakehead:ignore[cpython-diff]  #! error write # snakehead: ignore[cpython-diff]
 print(4)  # noqa  # snakehead: ignore  #! error names no tag
-print(5)  # snakehead: ignored cases of it
+print(5)  # snakehead: ignored cases of it  #! error this does not count
 === s1_sub none raw
 class P:
     def run(self) -> int:
@@ -421,3 +421,9 @@ def f(x: Any) -> None:
     print(x + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)  #! unchecked-any before arithmetic
     print(x.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a)  #! unchecked-any attribute a
 f(1)
+=== namedtuple_printed
+from typing import NamedTuple
+class N(NamedTuple):
+    a: Any
+    b: int
+print(N(1, 2))

@@ -24,7 +24,9 @@ be compiled.
 - Then words with commas between them: the command line's long options without the dashes, `name` or `name=value`:
   `no-bigint`, `int=64`, `cpython-diff-warnings=error`. There is no second set of names. With the dashes it is an error that shows the word without them, as there is one
   spelling (proposed). A list goes on
-  over the commas: `kind=native, bytecode, gc=mini` gives two kinds.
+  over the commas: `kind=native, bytecode, gc=mini` gives two kinds. (`build` makes several; `snakehead run` takes one, so for a file that
+  names two it needs `--kind`.)
+- A value stands after a `=`, and nothing else on the line: a note goes into a comment of its own.
 - **An unknown word is an error**, with the nearest one that exists, and so is a value the option does not take. So are two
   words that contradict each other.
 - `# snakehead: ignore[tag]` stays what it is: about its line, anywhere in the file.

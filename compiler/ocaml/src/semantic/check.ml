@@ -15300,7 +15300,8 @@ let one_name (cls : cls) =
   if not (List.exists (fun t -> Hashtbl.mem t cls.cmod) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ]) then
     List.iter (fun (f : field) ->
         match Option.bind cls.base (fun b -> plain_method b f.fname) with
-        | Some m when not m.mcls.cbuiltin && m.mcls.chost = None && not (is_user_property m && property_setter m <> None) ->
+        (* (a private method of our standard library is none of CPython's: its own code calls it, whatever the object has) *)
+        | Some m when not m.mcls.cbuiltin && m.mcls.chost = None && not (W.is_private m.mname && Stdmods.is_std_module m.mcls.cmod) && not (is_user_property m && property_setter m <> None) ->
           let what = if is_user_property m then "property" else "method" in
           error f.floc "the field %s of %s has the name of a %s of its base class %s%s: not supported yet, give one of them another name" f.fname cls.cname what m.mcls.cname
             (if m.mcls.cmod = cls.cmod then Printf.sprintf " (line %d)" m.mloc.line else "")

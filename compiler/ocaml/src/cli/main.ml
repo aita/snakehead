@@ -389,14 +389,22 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   let said about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
   let add xs = of_program := !of_program @ List.filter (fun (g, _, _) -> g.name = "dynamic" || not (said (subject g))) xs in
   add (List.map (fun w -> (w.option, w.value, Printf.sprintf "%s:%d" file w.loc.line)) o.from_comment);
-  add (List.map (fun (g, v) -> (g, v, Option.value (Option.map Filename.basename project.pfile) ~default:"")) project.given);
+  let own_words = Hashtbl.fold (fun _ ws all -> ws @ all) modules [] in
+  add (List.map (fun (g, v) ->
+      let from = Option.value (Option.map Filename.basename project.pfile) ~default:"" in
+      (* (a module may say otherwise, for itself) *)
+      (g, v, if g.name <> "dynamic" && List.exists (fun w -> subject w.option = subject g) own_words then from ^ ", for the other modules" else from)) project.given);
+  let of_all about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
   let of_modules = List.concat_map (fun (m : Hir.module_) ->
       let display = Option.value (Hashtbl.find_opt Hir.mod_files m.mod_name) ~default:m.file in
+      let standard = match Hashtbl.find_opt Semantic.Log_calls.places m.mod_name with Some (_, _, path) -> Semantic.Stdmods.in_dir path | None -> true in
+      if standard then [] else
       List.filter_map (fun w ->
           let about = subject w.option in
           if w.option.scope <> Of_module || (about <> "dynamic" && List.exists (fun (g, _) -> subject g = about) o.given) then None
           else Some (w.option, w.value, Printf.sprintf "%s:%d, for that module" display w.loc.line)) (Option.value (Hashtbl.find_opt modules display) ~default:[])) p.modules in
-  List.iter (fun (g, v, from) -> if g.scope <> Machine && not (is_default g v) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
+  let of_modules = List.filter (fun (g, v, _) -> not (is_default g v) || of_all (subject g)) of_modules in
+  List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
     (!of_program @ of_modules)
 
 (* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
@@ -455,7 +463,13 @@ let () =
     if files = [] then (prerr_string usage; exit 2);
     try
 
-      let changed = Driver.Annotate.run ?project ?dynamic ~check ~diff files in
+      (* what the program is compiled as (check's): the main file's comment, then the project file *)
+      let prepare (project : Semantic.Project.t) file =
+        let o = parse_opts [] in
+        Syntax.Threads.racy := false; Semantic.Relations.host_threads := project.host_threads;
+        take_comment o ~uses:(fun about -> about = "host-threads") file;
+        Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big) in
+      let changed = Driver.Annotate.run ?project ?dynamic ~prepare ~check ~diff files in
       if (check || diff) && changed > 0 then
         prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
       exit (if (check || diff) && changed > 0 then 1 else 0)
