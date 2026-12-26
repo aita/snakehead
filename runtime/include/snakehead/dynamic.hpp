@@ -1064,6 +1064,7 @@ struct Method {
     const Param* params;
     std::uint16_t nparams;
     Any (*call)(Object* self, const Any* args);
+    bool class_level = false;   // a static or class method: on an object, whose class it is for
 };
 
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
@@ -1072,7 +1073,7 @@ struct DataField {
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
-                                 data_tuple_bit = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: a NamedTuple, a frozen dataclass)
+                                 data_tuple_bit = 16, data_frozen = 32, no_dict = 64 };   // (order: over the fields of eq; the last three: a NamedTuple, a frozen dataclass, any class whose objects have slots alone)
 
 struct ClassTable {
     const Descriptor* type;
@@ -1097,6 +1098,8 @@ struct ClassTable {
     std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
+    // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
+    bool asks = false;
 };
 template <class T>
 Any clone_object(const Object* o)
@@ -1180,6 +1183,29 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
 
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+bool is_callable(const Any& a);
+template <class R, class... A>
+struct AnyCallable {
+    using How = R (*)(const Any& f, A... a);
+    Any f;
+    How how;
+    R operator()(A... a) const { return how(f, a...); }
+    void trace_fields(Tracer& t) const { trace(t, f); }
+};
+// An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
+// calls it as dynamic code does (how: the arguments boxed, the result converted)
+template <class R, class... A>
+fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, A...>::How how)
+{
+    if (a.type() == &FnBox<R(A...)>::descriptor)
+        return static_cast<const FnBox<R(A...)>*>(a.object())->f;
+    if (!is_callable(a))
+        return expected(a, want), fn<R(A...)>();
+    return fn<R(A...)>(AnyCallable<R, A...>{a, how});
+}
+#endif
+
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
 struct FuncSlot {
@@ -1217,6 +1243,9 @@ Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signat
 struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
+    // g.throw(e) and g.close() of a generator
+    virtual Any throw_in(BaseException*) { return Any(); }
+    virtual void close() {}
 };
 
 template <class T>
@@ -1226,11 +1255,14 @@ struct GenAdapter final : DynIterator {
     using Send = Any (*)(Iterator<T>*, const Any&);
     Iterator<T>* it;
     Send sends;
+    bool full;   // a Generator<Any, Any, Any>
     bool ended = false, told = false;   // (its StopIteration has what it returned once)
-    explicit GenAdapter(Iterator<T>* i, Send s = nullptr) : it(stored_new(this, i)), sends(s) {}
+    explicit GenAdapter(Iterator<T>* i, Send s = nullptr, bool f = false) : it(stored_new(this, i)), sends(s), full(f) {}
     bool next(Any& out) override
     {
         T v{};
+        if (it->state == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
+            ended = true;
         if (!it->next(v)) {
             told = ended;
             ended = true;
@@ -1244,11 +1276,40 @@ struct GenAdapter final : DynIterator {
     }
     bool send(const Any& v, Any& out) override
     {
-        if (sends == nullptr)
-            return false;
+        if (sends == nullptr) {   // (one whose yields' values nothing reads: what is sent goes nowhere)
+            if (it->takes_sent())
+                return false;
+            if (it->state == 0 && !v.is_none()) {
+                raise_text<TypeError>("can't send non-None value to a just-started generator");
+                return false;
+            }
+            const T x = next_or_stop(it);
+            ended = ended || it->state == -1;
+            if constexpr (std::is_same_v<T, Any>)
+                out = x;
+            else if (!raised())
+                out = boxed(x);
+            return true;
+        }
         out = sends(it, v);
         ended = ended || it->state == -1;
         return true;
+    }
+    Any throw_in(BaseException* e) override
+    {
+        const T v = throw_into(it, e);
+        ended = ended || it->state == -1;
+        if (raised())
+            return Any();
+        if constexpr (std::is_same_v<T, Any>)
+            return v;
+        else
+            return boxed(v);
+    }
+    void close() override
+    {
+        close_by_hand(it);
+        ended = ended || it->state == -1;
     }
     Object* stop_args() override { return told ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
@@ -1277,9 +1338,20 @@ Any from_generator(Generator<Any, Any, R>* g)
         return Any();
     GenAdapter<Any>* a = make<GenAdapter<Any>>(static_cast<Iterator<Any>*>(g), [](Iterator<Any>* it, const Any& v) {
         return snakehead::send(static_cast<Generator<Any, Any, R>*>(it), v);
-    });
+    }, std::is_same_v<R, Any>);
     return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
+
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
+// ... and one of those back, for `yield from` (builtin:delegates says of what); null and a TypeError for another value
+inline bool delegates(const Any& it) { return it.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(it.object()))->full; }
+SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
+{
+    if (!delegates(a)) [[unlikely]]
+        return no_generator(a), nullptr;
+    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
+}
+Any iterator_of(const Any& v);   // iter(v)
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //
@@ -1343,18 +1415,41 @@ SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
 Any mul_other(Any a, Any b);
 SNAKEHEAD_INLINE Any mul(Any a, Any b)
 {
+    if (two_small(a, b)) [[likely]]
+        return Any::of_int(a.int_value() * b.int_value());
     if (two_floats(a, b))
         return Any::of_float(a.float_value() * b.float_value());
     return mul_other(a, b);
 }
-Any truediv(Any a, Any b);
+Any truediv_other(Any a, Any b);
+SNAKEHEAD_INLINE Any truediv(Any a, Any b)
+{
+    if (two_floats(a, b) && b.float_value() != 0.0) [[likely]]
+        return Any::of_float(a.float_value() / b.float_value());
+    return truediv_other(a, b);
+}
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
-Any bit_and(Any a, Any b);
-Any bit_or(Any a, Any b);
-Any bit_xor(Any a, Any b);
+SNAKEHEAD_INLINE Any bit_and(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() & b.int_value()) : arith(Op::And, a, b);
+}
+SNAKEHEAD_INLINE Any bit_or(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() | b.int_value()) : arith(Op::Or, a, b);
+}
+SNAKEHEAD_INLINE Any bit_xor(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() ^ b.int_value()) : arith(Op::Xor, a, b);
+}
 Any lshift(Any a, Any b);
-Any rshift(Any a, Any b);
+SNAKEHEAD_INLINE Any rshift(Any a, Any b)
+{
+    if (two_small(a, b))
+        if (const std::int64_t n = b.int_value().value(); n >= 0 && n < 63) [[likely]]
+            return Any::of_int(Int(a.int_value().value() >> n));
+    return arith(Op::RShift, a, b);
+}
 
 #if SNAKEHEAD_BIGINT
 #define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
@@ -1426,11 +1521,16 @@ constexpr std::uint32_t name_hash(std::string_view s)
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
     const Descriptor* type;
-    const Descriptor* slots;    // the type again where `what` is Slot, else no value's: one test for both
+    const Descriptor* reads;    // the type again where the name is an Any at `offset`, else no value's: one test for both
+    const Descriptor* writes;   // ... and one that may be set (`what` is Slot)
+    const Descriptor* calls;    // ... a `plain` method that no attribute of the object can hide
     std::uint32_t hash;
-    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple
-    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed } what;
+    // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple (at `offset` where it is an Any)
+    // Asked: one that is looked up each time (a field that an object may not have yet)
+    enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed, Asked } what;
     bool plain;                 // a method that takes its arguments as they come
+    bool generated;             // a method that @dataclass generated
+    bool asks;                  // an object may have attributes that border::hooks know
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
@@ -1440,8 +1540,48 @@ struct Answer {
     Any (*call)(Object* self, const Any* args);
     const char* name;
     Answer* next;
+    bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
+
+// Where the compiler knows which few classes have a name (lower/known_classes.ml): whether o is an object of C itself, or of C or a
+// class below it; `plainly`: one without attributes of its own, which would go before a method; and that object
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly(const Any& o)
+{
+    return o.type() == &C::descriptor;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a(const Any& o)
+{
+    for (const Descriptor* d = o.type(); d != nullptr; d = d->base)
+        if (d == &C::descriptor)
+            return true;
+    return false;
+}
+template <class C>
+SNAKEHEAD_INLINE C* as_a(const Any& o)
+{
+    return static_cast<C*>(o.object_unchecked());
+}
+template <class C>
+SNAKEHEAD_INLINE bool plainly(const Any& o)
+{
+    if constexpr (requires(const C& c) { c.dyn_attrs_; })
+        return as_a<C>(o)->dyn_attrs_.is_none();
+    else
+        return true;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly_plainly(const Any& o)
+{
+    return is_exactly<C>(o) && plainly<C>(o);
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a_plainly(const Any& o)
+{
+    return is_a<C>(o) && plainly<C>(o);
+}
 
 // A place of the program that names an attribute, with the answer of the class it saw last.
 struct Site {
@@ -1456,7 +1596,7 @@ Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
 {
     const Answer* const a = s.last.load(std::memory_order_acquire);
-    if (o.type() == a->slots) [[likely]]
+    if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
@@ -1465,7 +1605,7 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 {
 #if !defined(SNAKEHEAD_THREADS)
     const Answer* const a = s.last.load(std::memory_order_acquire);
-    if (o.type() == a->slots) [[likely]] {
+    if (o.type() == a->writes) [[likely]] {
         Object* const p = o.object_unchecked();
         *reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset) = stored<Any>(p, v);
         return;
@@ -1474,7 +1614,14 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
     setattr_of(s, o, v);
 }
 // o.name(args...), all of them by position
-Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
+Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
+SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->calls && args.size() == a->nparams) [[likely]]
+        return a->call(o.object_unchecked(), args.begin());
+    return callmethod_of(s, o, args);
+}
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
@@ -1581,6 +1728,9 @@ bool number_attr(const Any& x, std::string_view name, Any& out);
 // An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
 // to five of them, as CPython's OSError reads them; None otherwise
 bool exception_attr(Object* e, std::string_view name, Any& out);
+// e.args = v (`items`: v's values, a list or a tuple of Anys, asked for that name alone), and __cause__, __context__ and
+// __suppress_context__; false for another name
+bool set_exception_attr(Object* e, std::string_view name, const Any& v, const Any& items);
 struct NumberResult {
     Any value, second;
     bool pair = false;
@@ -1590,11 +1740,15 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
+bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
+// type(a) is int
+inline bool is_just_int(const Any& a) { return a.type() == &int_type; }
 // isinstance(a, int) and isinstance(a, str) in dynamic code, where such a member is one
 inline bool is_int(const Any& a)
 {
@@ -1641,7 +1795,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_item_assignment(const Any& a);
 // object with the method), where CPython hands it a slice object, which dynamic code does not have
 enum class SliceUse { Get, Set, Del };
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
-SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a, const char* text = nullptr);   // (text: another one, the type's name after one that ends in a space)
+inline constexpr const char* no_spread = "Value after * must be an iterable, not ";
+inline constexpr const char* no_spread_args = "argument after * must be an iterable, not ";
+inline constexpr const char* no_slice_items = "must assign iterable to extended slice";
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_container(const Any& a);
 
 }  // namespace snakehead::dyn

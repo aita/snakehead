@@ -17,8 +17,13 @@ import snakehead;
 
 namespace snk::tally {
 
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::str;
+
+constexpr const char* snk_file_ = "tally.py";
+
 // L7: def _square(i: int) -> int:
-SNK_SMALL snakehead::Int _square(snakehead::Int i)
+SNK_SMALL Int _square(Int i)
 {
     return i * i;
 }
@@ -30,95 +35,47 @@ namespace snk::tally {
 // L11: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "tally.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::str);
-    for (std::int64_t i = 0; i < 10; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(12);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 10, 1);
-        for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
-            snakehead::host_call(counter::add,
-                                 snakehead::host_int(::snk::tally::_square(snakehead::small(i))));
-            SNK_CHECK(13);
+    SNK_DEF("main", 11, void);  SNK_ROOTS((str) label_1, (Int) print_arg2, (str) print_text1);
+
+    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(12);
+        const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            py::host_call(counter::add, py::host_int(tally::_square(py::small(i))));  SNK_CHECK(13);
         }
     }
     // L14: print("total", total(), total() * total())
-    std::int64_t total_1 = snakehead::host_call(counter::total);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    std::int64_t total_2 = snakehead::host_call(counter::total);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    std::int64_t total_3 = snakehead::host_call(counter::total);
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
-    snakehead::print("total", total_1, snakehead::Int(total_2) * snakehead::Int(total_3));
-    SNK_CHECK(14);
-    snakehead::shadow::safe_point();
+    std::int64_t total_1 = py::host_call(counter::total);  SNK_CHECK_GC(14);
+    std::int64_t total_2 = py::host_call(counter::total);  SNK_CHECK_GC(14);
+    std::int64_t total_3 = py::host_call(counter::total);  SNK_CHECK_GC(14);
+    py::print("total", total_1, Int(total_2) * Int(total_3));  SNK_CHECK_GC(14);
     // L15: print(label("tally"))
-    snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, "tally"));
-    snakehead::shadow::root<0>(snk_roots_, label_1);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::print(label_1);
-    snakehead::shadow::root<0>(snk_roots_, label_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    str label_1 = str(py::host_call(counter::label, "tally"));  SNK_KEEP(label_1); SNK_CHECK_GC(15);
+    py::print(label_1);  SNK_DROP(label_1); SNK_CHECK_GC(15);
+    float half = py::host_call(counter::scale, static_cast<float>(0.5));  SNK_CHECK_GC(16);
     // L17: print(half, scale(f32(0.1)), half * 2.0)
-    float scale_1 = snakehead::host_call(counter::scale, static_cast<float>(0.1));
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::print(static_cast<double>(half), static_cast<double>(scale_1),
-                     static_cast<double>(half) * 2.0);
-    snakehead::shadow::safe_point();
+    float scale_1 = py::host_call(counter::scale, static_cast<float>(0.1));  SNK_CHECK_GC(17);
+    py::print(static_cast<double>(half), static_cast<double>(scale_1),
+            static_cast<double>(half) * 2.0);  SNK_GC();
     // L18: print(share(5))
-    std::int64_t share_1 = snakehead::host_call(counter::share, 5);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::print(share_1);
-    SNK_CHECK(18);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::host_call(counter::add,
-                                 snakehead::host_int(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())));
-            SNK_CHECK(20);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
-            SNK_FRAME(void);
-            // L22: print("OverflowError:", e, total())
-            snakehead::Int snk_h_print_arg2_22_8 = snakehead::host_call(counter::total);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_22_8);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-            snakehead::str snk_h_print_text1_22_8 = snakehead::exception_str(e);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_22_8);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-            snakehead::print("OverflowError:", snk_h_print_text1_22_8, snk_h_print_arg2_22_8);
-            snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_22_8);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_22_8);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(22);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    std::int64_t share_1 = py::host_call(counter::share, 5);  SNK_CHECK_GC(18);
+    py::print(share_1);  SNK_CHECK_GC(18);
+    SNK_TRY {
+        py::host_call(counter::add,
+                py::host_int(
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())));  SNK_CHECK_GC(20);
+    } SNK_EXCEPT(OverflowError, e) {
+        // L22: print("OverflowError:", e, total())
+        Int print_arg2 = py::host_call(counter::total);  SNK_KEEP(print_arg2); SNK_CHECK_GC(22);
+        py::print_with(" ", " ", "OverflowError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(22);
+        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(22);
+    } SNK_END_TRY
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-    std::int64_t share_2 = snakehead::host_call(counter::share, 0);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    snakehead::print(share_2);
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
+    std::int64_t share_2 = py::host_call(counter::share, 0);  SNK_CHECK_GC(23);
+    py::print(share_2);  SNK_CHECK_GC(23);
 }
 
 }  // namespace snk::tally

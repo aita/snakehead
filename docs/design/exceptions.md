@@ -60,7 +60,7 @@ compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case ra
 out of the compiler: the flag that an operation can fail (one of its raise set's classes, or a
 conversion to int past 64 bits) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
 `@cpp(faults=...)` is `@cpp(raises=...)`, and the compiler's comments and the C++ comments it
-writes say "error"; the runtime keeps `FaultKind` as the numbers of its own classes. Every test is a macro of question 7 on a line of its own: `SNK_CHECK(line)`
+writes say "error"; the runtime keeps `FaultKind` as the numbers of its own classes. Every test is a macro of question 7 (on a line of its own until 0.4, since then behind its statement: [readable-cpp.md](readable-cpp.md)): `SNK_CHECK(line)`
 after a call or an operation the flag reports, `SNK_RAISE(object, line)` for `raise X`, `SNK_PASS`
 after a guard and after a bare `raise`; a user function, method, closure and module top with a
 test has `static constexpr snakehead::Function fn_{name, file, def line}` (`"<module>"`,
@@ -287,7 +287,7 @@ is narrowed), and OSError's `[Errno n]` text.
   bytearray, an array or a dict, read by an index or a key that is not proven to be there, is read into
   a temporary by `item(i, out)`, tested at once (`snakehead::Int item{}; SNK_REQUIRE(xs.item(i, item),
   13);`), and stored by `put(i, value)`, tested too; `d[k] += x` in one lookup by `update()`. An index
-  past 64 bits, a byte out of range and a nan as a key leave their errors the same way. `s[i]` compared
+  past 64 bits and a byte out of range leave their errors the same way. `s[i]` compared
   with a character reads its code point (`code(i, out)`), and an index proven in range keeps
   `unchecked`, with no test. The temporary of a container is declared by `snakehead::unfilled<T>()`, no
   object, as `T{}` would make one. `xs[i][0]` of a list of tuples reads the one value
@@ -1135,7 +1135,7 @@ which came first): indexing and slicing with their stores; dict and set lookups,
 `popitem`, `remove`; `/`, `//`, `%`, `divmod`, `**`, shifts; the conversions `int()`,
 `float()`, `chr()`, `ord()` and a store into a fixed-width type; a field read through a set
 bit; a read of a narrowed field, `Any` or union member, and an overload's result (4.3, rows 10
-to 12: `TypeError`, `AttributeError`); a nan as a key or hashed (row 7); the count of an
+to 12: `TypeError`, `AttributeError`); the count of an
 unpacking; the step of a loop over a dict or set that changed (after the loop statement,
 question 1); `next()`, `send()`, `throw()`, `close()`; `assert`; the entry of every user
 function (the depth); the size checks of 4.3 (`OverflowError`, `MemoryError`). The interrupt
@@ -1152,30 +1152,28 @@ audited line by line for a moved one. C1 does that audit.
 
 ## 7. The spelling of a test
 
-**[Decided; built]** (the macros, in the return form, with the prefix `SNK_` and a
-test on a line of its own). The section was added after the reviews
+**[Decided; built]** (the macros, in the return form, with the prefix `SNK_`; a test stood on a line of its own until 0.4, and now stands
+behind its statement, with the words of [readable-cpp.md](readable-cpp.md)). The section was added after the reviews
 above, which did not see it. It changes no choice of questions 1 to 6: the same operations, the
 same tests, in the same order. It changes how a test is written in the generated C++.
 
 **What it answers.** "The forms" (question 1) writes each test as four lines, so
 `x = xs[i] // d` becomes ten lines of C++, eight of them the two tests. Every statement that can
 raise grows the same way, and the generated code is meant to be read (SPEC.md 1). Here a test
-is **one line, a macro**, and the function says once what a failed test returns:
+is **one word, a macro**, and the function says once what a failed test returns:
 
 ```cpp
 // L11: def area(xs: list[int], i: int, d: int) -> int:
 snakehead::Int area(const snakehead::list<snakehead::Int>& xs, snakehead::Int i, snakehead::Int d)
 {
-    static constexpr snakehead::Function fn_{"area", "shapes.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();                                        // the depth (question 4)
-    // x = xs[i] // d
+    SNK_DEF("area", 11, snakehead::Int);                // the frame and the depth (question 4)
+
+    // L13: x = xs[i] // d
     const snakehead::Int* t1 = xs.at(i);
     SNK_REQUIRE(t1 != nullptr, 13);                     // IndexError is pending
     snakehead::Int x;
     SNK_REQUIRE(snakehead::floordiv(*t1, d, x), 13);    // ZeroDivisionError is pending
-    snakehead::Int y = scale(x);
-    SNK_CHECK(14);
+    snakehead::Int y = scale(x);  SNK_CHECK(14);
     return y;
 }
 ```
@@ -1185,12 +1183,13 @@ writes nothing else for a test in a function with a frame, the test at a functio
 
 | Macro | Where the lowering writes it | Expands to |
 |---|---|---|
+| `SNK_DEF(name, line, T)` | the head of a function: the three below in one; `SNK_DEF_RECURSIVE` with `SNK_ENTER_POLL()`, `SNK_DEF_LEAF` without a depth, `SNK_LIB_DEF(T)` in `stdlib/` | `static constexpr snakehead::Function fn_{name, snk_file_, line}`, `SNK_FRAME(T)`, `SNK_ENTER()` |
 | `SNK_FRAME(T)` | once, at the top of a user function's body, or of a guard's lambda in one, that has a test, after its `fn_`; `T` is its return type (`void` for a lambda) | `using snk_ret_ = T; [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = &fn_;` |
 | `SNK_LIB_FRAME(T)` | the same, in a module of `stdlib/` and in runtime code, which have no `fn_` | the same with `snk_fn_ = nullptr` (also `[[maybe_unused]]`) |
 | `SNK_ENTER()` | right under `SNK_FRAME`, in a function that counts its depth (question 4); not in a lambda, not in the copy of (d) that does not count | `if (!snakehead::enter()) [[unlikely]] return snk_ret_(); snakehead::activation depth_` |
-| `SNK_CHECK(line)` | after a call, and after an operation whose failure only the flag shows (the flag form) | `if (snakehead::raised()) [[unlikely]] { SNK_HERE_(line); return snk_ret_(); }` |
+| `SNK_CHECK(line)` | after a call, and after an operation whose failure only the flag shows (the flag form); `SNK_CHECK_GC(line)`: then a safe point | `if (snakehead::raised()) [[unlikely]] { SNK_HERE_(line); return snk_ret_(); }`, as one statement |
 | `SNK_REQUIRE(ok, line)` | after an operation whose own result says it failed (the fused form): a null place, a false status | the same with `!(ok)` as the condition |
-| `SNK_PASS` | where question 3 adds no entry: after a guard for an exception already pending inside it, after a bare `raise` | `if (snakehead::raised()) [[unlikely]] return snk_ret_();` |
+| `SNK_PASS()` | where question 3 adds no entry: after a guard for an exception already pending inside it, after a bare `raise` | `if (snakehead::raised()) [[unlikely]] return snk_ret_();` |
 | `SNK_RAISE(object, line)` | a `raise X` and a `raise X from Y`, after the object is made | `snakehead::raise(object); SNK_HERE_(line); return snk_ret_();` |
 
 The exit of a failed test is `return snk_ret_();`, with `snk_ret_` the alias of the frame
@@ -1293,7 +1292,7 @@ the header and of two lines per function, not of the tests.
   safe point (its loops are).
 - **How a loop polls:**
   - A loop over a range with no `break` leaving it, outside a generator's machine, is
-    **strip-mined** (`lfor_range`): an outer loop with `SNK_SAFEPOINT(line)` takes the next
+    **strip-mined** (`lfor_range`): an outer loop with `SNK_POLL(line)` takes the next
     block of at most `snakehead::poll_block_steps` (4096) steps, and an inner loop without a
     test runs it, which the C++ compiler unrolls, vectorises or folds as it would the loop
     without one. The block's end comes from `snakehead::range_block_end(i, stop, step)`
@@ -1304,8 +1303,8 @@ the header and of two lines per function, not of the tests.
     under 0.03% of the cheapest body, every unroll and vector width fits a block, and the time
     between two safe points stays 4096 bodies.
   - Every other loop (`while`, a loop over a list, a dict, a generator, a range with a `break`)
-    tests at the top of its body (`SNK_SAFEPOINT(line)`; in a generator's machine, which has no
-    frame, `if (!SNK_POLL())` and the generator's exit), so that `continue` needs nothing.
+    tests at the top of its body (`SNK_POLL(line)`; in a generator's machine, which has no
+    frame, `SNK_LEAVE_POLL()`, which leaves as the generator does), so that `continue` needs nothing.
   - A **leaf range** does not poll: constant bounds of at most 4096 steps, and a body that runs
     no loop and calls none of the program's functions or methods nor a function value
     (`Effects.leaf_body`). Its whole run is at most 4096 bodies of bounded time. A built-in that
@@ -1360,7 +1359,7 @@ the header and of two lines per function, not of the tests.
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
-  (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
+  (the depth alone) and `SNK_POLLED()` into `true`, in a build directory of its own
   (`<toolchain>-<profile>-shipping`). The runtime's library is the same in both (of its
   headers, `re.hpp` reads the macro too: a match's safe point).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",

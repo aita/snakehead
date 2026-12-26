@@ -15,86 +15,57 @@ import bisect;
 
 namespace snk::dyn_bisect_hi {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::list;
+
+constexpr const char* snk_file_ = "dyn_bisect_hi.py";
+
 // L7: def main():
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "dyn_bisect_hi.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{1, 2, 2, 2, 3, 5, 8};
-    // L9: print(bisect.bisect_left(xs, 2, 0, -1), bisect.bisect_right(xs, 2, 0, -1), bisect.bisect(xs, 9, hi=-1))
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<snakehead::Int>(xs, 2, 0,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<0>, -1});
-    snakehead::shadow::root<1>(snk_roots_, bisect_left_1);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
-    snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 2, 0,
-                                                                                std::variant<snakehead::Int,
-                                                                                std::monostate>{std::in_place_index<0>, -1});
-    snakehead::shadow::root<2>(snk_roots_, bisect_right_1);
-    SNK_CHECK(9);
-    snakehead::Int bisect_1 = ::snk::bisect::bisect<snakehead::Int>(xs, 9, 0,
-                                                                    std::variant<snakehead::Int,
-                                                                    std::monostate>{std::in_place_index<0>, -1});
-    SNK_CHECK(9);
-    snakehead::print(bisect_left_1, bisect_right_1, bisect_1);
-    snakehead::shadow::root<1>(snk_roots_, bisect_left_1);
-    snakehead::shadow::root<2>(snk_roots_, bisect_right_1);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 7, void);
+
+    list<Int> xs{1, 2, 2, 2, 3, 5, 8};
+            SNK_ROOTS(xs, (Int) bisect_left_1, (Int) bisect_right_1, (Int) bisect_left_2);
+    // L9: print(bisect.bisect_left(xs, 2, 0, -1), bisect.bisect_right(xs, 2, 0, -1),
+    //         bisect.bisect(xs, 9, hi=-1))
+    Int bisect_left_1 = ::snk::bisect::bisect_left<Int>(xs, 2, 0, Optional<Int>{py::some, -1});
+            SNK_KEEP(bisect_left_1); SNK_CHECK_GC(9);
+    Int bisect_right_1 = ::snk::bisect::bisect_right<Int>(xs, 2, 0, Optional<Int>{py::some, -1});
+            SNK_KEEP(bisect_right_1); SNK_CHECK(9);
+    Int bisect_1 = ::snk::bisect::bisect<Int>(xs, 9, 0, Optional<Int>{py::some, -1});  SNK_CHECK(9);
+    py::print(bisect_left_1, bisect_right_1, bisect_1);  SNK_CHECK_GC(9);
     // L10: print(bisect.bisect_left(xs, 2, 2, -2), bisect.bisect_right(xs, 2, 5, 2))
-    snakehead::Int bisect_left_2 = ::snk::bisect::bisect_left<snakehead::Int>(xs, 2, 2,
-                                                                              std::variant<snakehead::Int,
-                                                                              std::monostate>{std::in_place_index<0>, -2});
-    snakehead::shadow::root<3>(snk_roots_, bisect_left_2);
-    SNK_CHECK(10);
-    snakehead::Int bisect_right_2 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 2, 5,
-                                                                                std::variant<snakehead::Int,
-                                                                                std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(10);
-    snakehead::print(bisect_left_2, bisect_right_2);
-    snakehead::shadow::root<3>(snk_roots_, bisect_left_2);
-    SNK_CHECK(10);
-    snakehead::shadow::safe_point();
-    ::snk::bisect::insort_left<snakehead::Int>(xs, 4, 0, std::variant<snakehead::Int,
-                                               std::monostate>{std::in_place_index<0>, -1});
-    SNK_CHECK(11);
-    ::snk::bisect::insort<snakehead::Int>(xs, 0, 0, std::variant<snakehead::Int,
-                                          std::monostate>{std::in_place_index<0>, -1});
-    SNK_CHECK(12);
-    snakehead::print(xs);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
+    Int bisect_left_2 = ::snk::bisect::bisect_left<Int>(xs, 2, 2, Optional<Int>{py::some, -2});
+            SNK_KEEP(bisect_left_2); SNK_CHECK(10);
+    Int bisect_right_2 = ::snk::bisect::bisect_right<Int>(xs, 2, 5, Optional<Int>{py::some, 2});
+            SNK_CHECK(10);
+    py::print(bisect_left_2, bisect_right_2);  SNK_CHECK_GC(10);
+    ::snk::bisect::insort_left<Int>(xs, 4, 0, Optional<Int>{py::some, -1});  SNK_CHECK(11);
+    ::snk::bisect::insort<Int>(xs, 0, 0, Optional<Int>{py::some, -1});  SNK_CHECK(12);
+    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(13);
 }
 
 // dyn_bisect_hi.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "dyn_bisect_hi.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::dyn_bisect_hi::main();
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    dyn_bisect_hi::main();  SNK_CHECK_GC(16);
 }
 
-// The module's initialisation (dyn_bisect_hi.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_bisect_hi.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -102,8 +73,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::dyn_bisect_hi::snk_h_init();
-    SNK_CHECK(4);
+
+    dyn_bisect_hi::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::dyn_bisect_hi

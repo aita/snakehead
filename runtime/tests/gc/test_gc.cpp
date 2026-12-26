@@ -1079,18 +1079,32 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
 {
     snakehead::gc::Heap heap;
     snakehead::gc::Heap::Scope here(heap);
-    Holder keep;
-    for (int i = 0; i < 40000; ++i)
+    static const Type plain{0, nullptr};
+    Holder keep, held;
+    /* (as much stays live as is dropped: no more vacant pages than that are kept) */
+    constexpr std::uint64_t live = 80000;
+    for (std::uint64_t i = 0; i < live; ++i) {
+        Node *n = make<Node>();
+        n->left = held.node;
+        held.node = n;
+    }
+    for (std::uint64_t i = 0; i < live; ++i)
         make<Node>();
     full_collection();
-    CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+    CHECK_EQ(snakehead::gc::stats().live_objects, live);
     const auto pages = snakehead::gc::stats().pages;
     CHECK(pages > 20);
     /* a mark made due by objects of another size, and its end: a sweep with every page to come */
-    for (int i = 0; i < 1200; ++i)
-        make<Big>();
-    while (!snakehead::gc::sweeping())
-        CHECK(snakehead::gc::collect_step() == Status::ok);
+    for (int i = 0; i < 200000 && !snakehead::gc::sweeping(); ++i) {
+        void *cell = nullptr;  /* (over small_max: it takes no vacant page) */
+        CHECK(snakehead::gc::allocate(3000, &cell) == Status::ok);
+        const Type *type = &plain;
+        std::memcpy(cell, &type, sizeof type);
+        CHECK(snakehead::gc::adopt(cell, static_cast<Object *>(cell)) == Status::ok);
+        if (i % 100 == 99)
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+    }
+    CHECK(snakehead::gc::sweeping());
     constexpr std::uint64_t links = 20000;
     for (std::uint64_t i = 0; i < links; ++i) {
         Node *n = make<Node>();
@@ -1111,8 +1125,37 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
     }
     CHECK_EQ(at, 0u);
     keep.node = nullptr;
+    held.node = nullptr;
     full_collection();
     CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+}
+
+/* The pages of lists of one size, all dropped, serve the next size, and those past what is live go back: a program whose
+ * phases each have a size of their own does not keep the pages of every phase. */
+TEST(gc_vacant_pages_serve_another_size)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    static const Type plain{0, nullptr};
+    std::size_t most = 0;
+    for (std::size_t bytes = 272; bytes <= snakehead::gc::small_max; bytes += 16) {
+        for (std::size_t made = 0; made < std::size_t{8} << 20; made += bytes) {
+            void *cell = nullptr;
+            CHECK(snakehead::gc::allocate(bytes, &cell) == Status::ok);
+            bool zero = true;
+            for (std::size_t i = 0; i < bytes; ++i)
+                zero = zero && static_cast<unsigned char *>(cell)[i] == 0;
+            CHECK(zero);
+            std::memset(static_cast<char *>(cell) + sizeof(Object), 0xff, bytes - sizeof(Object));
+            const Type *type = &plain;
+            std::memcpy(cell, &type, sizeof type);
+            CHECK(snakehead::gc::adopt(cell, static_cast<snakehead::gc::Object *>(cell)) == Status::ok);
+        }
+        full_collection();
+        CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+        most = std::max(most, static_cast<std::size_t>(snakehead::gc::stats().pages));
+    }
+    CHECK(most * snakehead::gc::page_size <= std::size_t{12} << 20);
 }
 
 /* Runs of pages of many lengths go back to the range and are taken again: each object's memory is

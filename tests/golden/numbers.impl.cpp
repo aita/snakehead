@@ -18,43 +18,43 @@ import snakehead;
 
 namespace snk::numbers {
 
+namespace py = snakehead;
+using py::Int;
+
+constexpr const char* snk_file_ = "numbers.py";
+
 // L9: def ratio(a: int, b: int) -> float:
-SNK_SMALL double ratio(snakehead::Int a, snakehead::Int b)
+SNK_SMALL double ratio(Int a, Int b)
 {
-    static constexpr snakehead::Function fn_{"ratio", "numbers.py", 9};
-    SNK_FRAME(double);
+    SNK_DEF_LEAF("ratio", 9, double);
+
     // L10: return a / b
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 10);
+    SNK_REQUIRE(py::truediv(a, b, truediv_1), 10);
     return truediv_1;
 }
 
 // L13: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "numbers.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("main", 13, void);
+
     std::int64_t big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
-    double ratio_1 = ::snk::numbers::ratio(snakehead::small(big), 3);
-    SNK_CHECK(15);
-    double ratio_2 = ::snk::numbers::ratio(std::int64_t{18014398509481983},
-                                           std::int64_t{9007199254740991});
-    SNK_CHECK(15);
-    double ratio_3 = ::snk::numbers::ratio(1, 3);
-    SNK_CHECK(15);
-    snakehead::print(ratio_1, ratio_2, ratio_3);
-    snakehead::print(snakehead::Int(big) == 9007199254740992.0,
-                     snakehead::Int(big) > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
+    double ratio_1 = numbers::ratio(py::small(big), 3);  SNK_CHECK(15);
+    double ratio_2 = numbers::ratio(std::int64_t{18014398509481983},
+            std::int64_t{9007199254740991});  SNK_CHECK(15);
+    double ratio_3 = numbers::ratio(1, 3);  SNK_CHECK(15);
+    py::print(ratio_1, ratio_2, ratio_3);
+    py::print(Int(big) == 9007199254740992.0, Int(big) > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
     double x = 1.0;
-    snakehead::print(x / 4.0, x * HALF, x / HALF);
+    py::print(x / 4.0, x * HALF, x / HALF);
     double zero = 0.0;
-    snakehead::print("before");
+    py::print("before");
     // L21: print(x / zero)
     double div_1{};
-    SNK_REQUIRE(snakehead::div(x, zero, div_1), 21);
-    snakehead::print(div_1);
+    SNK_REQUIRE(py::div(x, zero, div_1), 21);
+    py::print(div_1);
 }
 
 }  // namespace snk::numbers

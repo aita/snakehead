@@ -1,0 +1,59 @@
+snakehead-interface 1
+module struct_ (../../stdlib/struct.py)
+imports 
+class error(Exception): heap
+def _snapshot(buffer: bytearray) -> bytearray: may allocate
+def _read_uint(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
+def _read_int(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
+def _read_bool(buffer: bytes, at: int) -> bool: noalloc
+def _read_float(buffer: bytes, at: int, size: int, little: bool) -> float: noalloc
+def _read_bytes(buffer: bytes, at: int, n: int) -> bytes: may allocate
+def _read_pascal(buffer: bytes, at: int, n: int) -> bytes: may allocate
+def _write_int(out: bytearray, at: int, size: int, little: bool, value: int) -> None: noalloc
+def _write_float(out: bytearray, at: int, size: int, little: bool, value: float) -> None: may raise Exception; noalloc
+def _write_bytes(out: bytearray, at: int, n: int, value: bytes) -> None: noalloc
+def _write_pascal(out: bytearray, at: int, n: int, value: bytes) -> None: noalloc
+def _native_long() -> int: may allocate
+def _native_pointer() -> int: may allocate
+def _number(value: Any, kind: int) -> Any: may raise Exception; may allocate; escapes value
+def _int(value: int, code: str, size: int, signed: bool) -> int: may raise ValueError, struct.error, IndexError; may allocate; escapes value
+def _limits(size: int, signed: bool) -> str: may raise IndexError; may allocate
+def _char(value: bytes) -> bytes: may raise struct.error; noalloc; escapes value
+def _count(function: str, expected: int, got: int) -> None: may raise ValueError, struct.error; noalloc
+def _exact(length: int, size: int) -> int: may raise ValueError, struct.error; noalloc
+def _name(value: Any) -> str: may raise Exception, TypeError, AttributeError; may allocate; escapes value
+def _index(offset: Any) -> int: may raise Exception, TypeError, AttributeError; may allocate; escapes offset
+def _start(length: int, offset: int, size: int) -> int: may raise ValueError, struct.error; may allocate; escapes length, offset
+def _into_start(length: int, offset: int, size: int) -> int: may raise ValueError, struct.error; may allocate; escapes length, offset
+def _multiple(length: int, size: int) -> int: may raise struct.error, ZeroDivisionError, ValueError; may allocate
+const _MAX: int = 9223372036854775807
+def _item_size(code: str, native: bool) -> int: may allocate
+def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]: may raise TypeError, struct.error, ZeroDivisionError; may allocate
+def _text(format: bytes | str) -> str: may raise UnicodeEncodeError, struct.error; may allocate; escapes format
+def _items(format: str, buffer: bytes, start: int) -> list[Any]: may raise TypeError, struct.error, ZeroDivisionError; may allocate
+def _as_int(value: Any) -> int: may raise TypeError, AttributeError, Exception, struct.error; may allocate; escapes value
+def _as_float(value: Any) -> float: may raise TypeError, AttributeError, struct.error; may allocate; escapes value
+def _as_bytes(value: Any, code: str) -> bytes: may raise TypeError, AttributeError, struct.error; may allocate; escapes value
+def _truth(value: Any) -> bool: may raise TypeError, AttributeError, Exception, struct.error; may allocate; escapes value
+def _unchanged(out: bytearray, length: int) -> None: may raise BufferError; noalloc
+def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None: may raise TypeError, struct.error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate
+def _expected(format: str) -> int: may raise TypeError, struct.error, ZeroDivisionError; may allocate
+def _held(buffer: bytearray | bytes) -> bytes: may allocate; escapes buffer
+def unpack(format: bytes | str, buffer: bytearray | bytes) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError; may allocate; escapes format, buffer
+def unpack_from(format: bytes | str, buffer: bytearray | bytes, offset: Any) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError; may allocate; escapes format, buffer, offset
+def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]: generator; may raise TypeError, struct.error, ZeroDivisionError; may allocate; escapes format, buffer, records, size
+def iter_unpack(format: bytes | str, buffer: bytearray | bytes) -> Iterator[tuple[Any, ...]]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError; may allocate; escapes format, buffer
+def pack(format: bytes | str, values: tuple[Any, ...]) -> bytes: may raise UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError; may allocate; escapes format
+def pack_into(format: bytes | str, buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes format, offset
+class Struct: heap
+  field format: str
+  field size: int
+  def __init__(format: bytes | str) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError; may allocate; escapes format
+  def __repr__() -> str: may allocate
+  def unpack(buffer: bytearray | bytes) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError; may allocate; escapes buffer
+  def unpack_from(buffer: bytearray | bytes, offset: Any) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError; may allocate; escapes buffer, offset
+  def iter_unpack(buffer: bytearray | bytes) -> Iterator[tuple[Any, ...]]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError; may allocate; escapes buffer
+  def pack(values: tuple[Any, ...]) -> bytes: may raise UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError; may allocate
+  def pack_into(buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes offset
+def $init() -> None: noalloc
+cpp-interface a24d53146ea0c598c83d89a623c6060e

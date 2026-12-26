@@ -14,80 +14,50 @@ import snakehead;
 
 namespace snk::init_self_link {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "init_self_link.py";
+
 // L6: def __init__(self, value: int) -> None:
-SNK_SMALL void Link::init_(snakehead::Int value)
+SNK_SMALL void Link::init_(Int value)
 {
-    next = this;
-    prev = this;
-    this->value = snakehead::stored<snakehead::Int>(this, value);
+    this->next = this;
+    this->prev = this;
+    this->value = py::stored<Int>(this, value);
 }
 
 // L11: def add(self, value: int) -> "Link":
-SNK_SMALL Link* Link::add(snakehead::Int value)
+SNK_SMALL Link* Link::add(Int value)
 {
-    static constexpr snakehead::Function fn_{"add", "init_self_link.py", 11};
-    SNK_FRAME(Link*);
-    SNK_ENTER();
-    Link* new_ = snakehead::init(snakehead::make<Link>(), value);
-    new_->next = next;
+    SNK_DEF("add", 11, Link*);
+
+    Link* new_ = py::init(py::make<Link>(), value);
+    new_->next = this->next;
     new_->prev = this;
-    next->prev = new_;
-    next = new_;
+    this->next->prev = new_;
+    this->next = new_;
     return new_;
 }
 
-void Link::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->next);
-    snakehead::trace(t, this->prev);
-    snakehead::trace(t, this->value);
-}
-
-const snakehead::GcType Link::gc_type{sizeof(Link), &snakehead::trace_object<Link>, nullptr, false,
-                                      0, &Link::descriptor};
-const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Link"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Link>};
-
 // L21: def __init__(self, name: str) -> None:
-SNK_SMALL void Named::init_(snakehead::str name)
+SNK_SMALL void Named::init_(str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "init_self_link.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 21, void);
+
     Link::init_(0);
-    snakehead::set_field(this, &Named::owner, &Named::fields_set_, 0) = this;
-    snakehead::set_field(this, &Named::name, &Named::fields_set_,
-                         1) = snakehead::stored<snakehead::str>(this, name);
+    py::set_field(this, &Named::owner, &Named::fields_set_, 0) = this;
+    py::set_field(this, &Named::name, &Named::fields_set_, 1) = py::stored<str>(this, name);
 }
-
-void Named::trace_fields(snakehead::Tracer& t) const
-{
-    Link::trace_fields(t);
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-                                       Link::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &Link::descriptor, &Named::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>, 1,
-                                              snakehead::ancestors<Link>};
 
 // L27: def values(ring: Link) -> list[int]:
-snakehead::list<snakehead::Int> values(Link* ring)
+list<Int> values(Link* ring)
 {
-    static constexpr snakehead::Function fn_{"values", "init_self_link.py", 27};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> out_;
+    SNK_DEF("values", 27, list<Int>);
+
+    list<Int> out_;
     Link* at = ring->next;
-    while (!snakehead::same_object(at, ring)) {
-        snakehead::shadow::safe_point_with(ring, out_, at);
-        SNK_SAFEPOINT(30);
+    while (!py::same_object(at, ring)) {  SNK_GC_WITH(ring, out_, at); SNK_POLL(30);
         out_.append(at->value);
         at = at->next;
     }
@@ -97,104 +67,71 @@ snakehead::list<snakehead::Int> values(Link* ring)
 // init_self_link.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "init_self_link.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::init_self_link::ring = snakehead::stored_global<Link*>(snakehead::init(snakehead::make<Link>(),
-                                                                                  0));
+    SNK_DEF("<module>", 1, void);
+
+    init_self_link::ring = py::stored_global<Link*>(py::init(py::make<Link>(), 0));
+            SNK_ROOTS((list<Int>) values_1, (Link*) self_1, (Int) i_1, (Int) i_2, (str) snk_u_1,
+                    (list<Int>) values_3);
     // L37: print(values(ring), ring.next is ring)
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, Link*, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::list<snakehead::Int>);
-    snakehead::list<snakehead::Int> values_1 = ::snk::init_self_link::values(::snk::init_self_link::ring);
-    snakehead::shadow::root<0>(snk_roots_, values_1);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    snakehead::print(values_1,
-                     snakehead::same_object(::snk::init_self_link::ring->next, ::snk::init_self_link::ring));
-    snakehead::shadow::root<0>(snk_roots_, values_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
-    for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(38);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 5, 1);
-        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
-            snakehead::shadow::safe_point();
-            ::snk::init_self_link::i = i_i_1;
-            ::snk::init_self_link::snk_h_set_i = true;
+    list<Int> values_1 = init_self_link::values(init_self_link::ring);
+            SNK_KEEP(values_1); SNK_CHECK_GC(37);
+    py::print(values_1, py::same_object(init_self_link::ring->next, init_self_link::ring));
+            SNK_DROP(values_1); SNK_CHECK_GC(37);
+    for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {  SNK_GC_POLL(38);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 5, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+            init_self_link::i = i_i_1;
+            init_self_link::snk_h_set_i = true;
             // L39: ring.prev.add(i * i)
-            Link* self_1 = ::snk::init_self_link::ring->prev;
-            snakehead::shadow::root<1>(snk_roots_, self_1);
-            snakehead::Int i_1 = ::snk::init_self_link::i;
-            snakehead::shadow::root<2>(snk_roots_, i_1);
-            snakehead::Int i_2 = ::snk::init_self_link::i;
-            snakehead::shadow::root<3>(snk_roots_, i_2);
-            self_1->add(i_1 * i_2);
-            snakehead::shadow::unroot<1>(snk_roots_);
-            SNK_CHECK(39);
+            Link* self_1 = init_self_link::ring->prev;  SNK_KEEP(self_1);
+            Int i_1 = init_self_link::i;  SNK_KEEP(i_1);
+            Int i_2 = init_self_link::i;  SNK_KEEP(i_2);
+            self_1->add(i_1 * i_2);  SNK_DROP(self_1); SNK_CHECK(39);
         }
     }
     // L40: print(values(ring), ring.prev.value, ring.prev.prev.value)
-    snakehead::list<snakehead::Int> values_2 = ::snk::init_self_link::values(::snk::init_self_link::ring);
-    SNK_CHECK(40);
-    snakehead::print(values_2, ::snk::init_self_link::ring->prev->value,
-                     ::snk::init_self_link::ring->prev->prev->value);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
+    list<Int> values_2 = init_self_link::values(init_self_link::ring);  SNK_CHECK(40);
+    py::print(values_2, init_self_link::ring->prev->value, init_self_link::ring->prev->prev->value);
+            SNK_CHECK_GC(40);
+
     // L42: named = Named("n")
-    Named* named_1 = snakehead::init(snakehead::make<Named>(), "n");
-    SNK_CHECK(42);
-    ::snk::init_self_link::named = snakehead::stored_global<Named*>(named_1);
-    SNK_CHECK(42);
-    ::snk::init_self_link::named->add(7);
-    SNK_CHECK(43);
+    Named* named_1 = py::init(py::make<Named>(), "n");  SNK_CHECK(42);
+    init_self_link::named = py::stored_global<Named*>(named_1);  SNK_CHECK(42);
+    init_self_link::named->add(7);  SNK_CHECK(43);
     // L44: print(named.owner is named, named.name, values(named), values(named.owner))
-    SNK_REQUIRE(snakehead::field_set_ok(::snk::init_self_link::named, &Named::fields_set_, 0, "owner"),
-                44);
-    bool snk_u = snakehead::same_object(snakehead::get_field(::snk::init_self_link::named, &Named::owner, &Named::fields_set_, 0, "owner"),
-                                        ::snk::init_self_link::named);
-    SNK_REQUIRE(snakehead::field_set_ok(::snk::init_self_link::named, &Named::fields_set_, 1, "name"),
-                44);
-    snakehead::str snk_u_1 = snakehead::get_field(::snk::init_self_link::named, &Named::name,
-                                                  &Named::fields_set_, 1, "name");
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::list<snakehead::Int> values_3 = ::snk::init_self_link::values(::snk::init_self_link::named);
-    snakehead::shadow::root<5>(snk_roots_, values_3);
-    SNK_CHECK(44);
-    SNK_REQUIRE(snakehead::field_set_ok(::snk::init_self_link::named, &Named::fields_set_, 0, "owner"),
-                44);
-    snakehead::list<snakehead::Int> values_4 = ::snk::init_self_link::values(snakehead::get_field(::snk::init_self_link::named,
-                                                                                                  &Named::owner,
-                                                                                                  &Named::fields_set_,
-                                                                                                  0,
-                                                                                                  "owner"));
-    SNK_CHECK(44);
-    snakehead::print(snk_u, snk_u_1, values_3, values_4);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<5>(snk_roots_, values_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::field_set_ok(init_self_link::named, &Named::fields_set_, 0, "owner"), 44);
+    bool snk_u =
+            py::same_object(py::get_field(init_self_link::named, &Named::owner, &Named::fields_set_,
+            0, "owner"), init_self_link::named);
+    SNK_REQUIRE(py::field_set_ok(init_self_link::named, &Named::fields_set_, 1, "name"), 44);
+    str snk_u_1 = py::get_field(init_self_link::named, &Named::name, &Named::fields_set_, 1,
+            "name");  SNK_KEEP(snk_u_1);
+    list<Int> values_3 = init_self_link::values(init_self_link::named);
+            SNK_KEEP(values_3); SNK_CHECK(44);
+    SNK_REQUIRE(py::field_set_ok(init_self_link::named, &Named::fields_set_, 0, "owner"), 44);
+    list<Int> values_4 = init_self_link::values(
+            py::get_field(init_self_link::named, &Named::owner, &Named::fields_set_, 0, "owner"));
+            SNK_CHECK(44);
+    py::print(snk_u, snk_u_1, values_3, values_4);  SNK_DROP(snk_u_1, values_3); SNK_CHECK_GC(44);
 }
 
-// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -202,8 +139,32 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::init_self_link::snk_h_init();
-    SNK_CHECK(36);
+
+    init_self_link::snk_h_init();  SNK_CHECK(36);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Link::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->next);
+    py::trace(t, this->prev);
+    py::trace(t, this->value);
+}
+
+SNK_CLASS_TABLES(Link, "Link", "__main__");
+
+void Named::trace_fields(py::Tracer& t) const
+{
+    Link::trace_fields(t);
+    py::trace(t, this->owner);
+    py::trace(t, this->name);
+}
+
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Link::gc_type.finalize,
+        false, 0, &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", &Link::descriptor, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
+        py::ancestors<Link>};
 
 }  // namespace snk::init_self_link

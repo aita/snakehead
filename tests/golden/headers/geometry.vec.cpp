@@ -12,23 +12,14 @@ namespace snk::geometry::vec {
 // L14: def __add__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
-    return {x + o.x, y + o.y};
+    return {this->x + o.x, this->y + o.y};
 }
 
 // L17: def scaled(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::scaled(double k) const
 {
-    return {x * k, y * k};
+    return {this->x * k, this->y * k};
 }
-
-void Vec::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-}
-const snakehead::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
-                                            snakehead::type_id("geometry.vec", "Vec"),
-                                            snakehead::Kind::Value};
 
 // L21: def dot(a: Vec, b: Vec) -> float:
 SNK_SMALL double dot(const Vec& a, const Vec& b)
@@ -39,7 +30,18 @@ SNK_SMALL double dot(const Vec& a, const Vec& b)
 // L25: def is_zero(v: Vec) -> bool:
 SNK_SMALL bool is_zero(const Vec& v)
 {
-    return snakehead::abs(v.x) < EPSILON_ && snakehead::abs(v.y) < EPSILON_;
+    return py::abs(v.x) < EPSILON_ && py::abs(v.y) < EPSILON_;
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Vec::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+}
+
+const py::Descriptor Vec::descriptor{"geometry.vec.Vec", nullptr, nullptr, "geometry.vec",
+        py::type_id("geometry.vec", "Vec"), py::Kind::Value};
 
 }  // namespace snk::geometry::vec

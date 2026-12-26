@@ -16,10 +16,17 @@ export module int_eager_jobs;
 
 import snakehead;
 
+namespace snk::int_eager_jobs {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::int_eager_jobs
+
 export namespace snk::int_eager_jobs {
 
 // L7: def total(k: int, n: int) -> int:
-snakehead::Int total(snakehead::Int k, snakehead::Int n);
+Int total(Int k, Int n);
 
 // L16: def main() -> None:
 void main();

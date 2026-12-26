@@ -16,32 +16,39 @@ export module threads_dynamic;
 
 import snakehead;
 
+namespace snk::threads_dynamic {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_dynamic
+
 export namespace snk::threads_dynamic {
 
 // L7: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any value{};
-    snakehead::list<snakehead::Any> items{};
-    snakehead::dict<snakehead::str, snakehead::Any> table{};
-    snakehead::str name{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any value{};
+    list<Any> items{};
+    dict<str, Any> table{};
+    str name{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def whole(v: Any) -> bool:
 // What one of the writers stored, not a mixture of two.
-bool whole(snakehead::Any v);
+bool whole(Any v);
 
 // L27: def write(b: Box, who: int) -> None:
-void write(Box* b, snakehead::Int who);
+void write(Box* b, Int who);
 
 // L36: def read(b: Box, bad: list[str]) -> None:
-void read(Box* b, snakehead::list<snakehead::str> bad);
+void read(Box* b, list<str> bad);
 
 // L49: def main() -> None:
 void main();
@@ -49,7 +56,8 @@ void main();
 // threads_dynamic.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_dynamic.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_dynamic.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L49: def main() -> None:

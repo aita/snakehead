@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+FULL_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
@@ -103,7 +103,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
     "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
-    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test")]
+    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
     # the front end and the generated C++: no program is run
@@ -116,18 +116,21 @@ JOBS = [
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
+        py("compiler/polypact/generate.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/marker_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
+        py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
         py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
@@ -158,6 +161,7 @@ JOBS = [
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
+        py("tests/border_test.py"), py("tests/border_test.py", "--stress"),
     ]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
     Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
@@ -167,6 +171,16 @@ JOBS = [
     Job("re", FAST, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
         py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
+    ]),
+    # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
+    Job("loading", FAST, LLVM, [
+        py("tests/loading_test.py", "--fuzz", "20000"),
+        py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
+        py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
+        # the same with programs compiled to C++, which hold the VM
+        py("tests/loading_test.py", "--compiled", "--fuzz", "2000", "--corpus", "2", SNAKEHEAD_VM_JIT="1"),
+        py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
+        py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -194,9 +208,13 @@ JOBS = [
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
     corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
-    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
-    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
-    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
+    # (the VM's JIT: every function compiled at its first call, and in the other job none)
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
+                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
+    # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
+    Job("vm-corpus-mini", FULL, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
+    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),

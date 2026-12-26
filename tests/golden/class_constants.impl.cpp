@@ -22,225 +22,109 @@ import snakehead;
 
 namespace snk::class_constants {
 
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->seen);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
-
-void Triangle::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const snakehead::GcType Triangle::gc_type{sizeof(Triangle), &snakehead::trace_object<Triangle>,
-                                          Shape::gc_type.finalize, false, 0, &Triangle::descriptor};
-const snakehead::Descriptor Triangle::descriptor{"Triangle", &Shape::descriptor, &Triangle::gc_type,
-                                                 "__main__",
-                                                 snakehead::type_id("__main__", "Triangle"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<Triangle>, 1,
-                                                 snakehead::ancestors<Shape>};
-
-void Right::trace_fields(snakehead::Tracer& t) const
-{
-    Triangle::trace_fields(t);
-}
-
-const snakehead::GcType Right::gc_type{sizeof(Right), &snakehead::trace_object<Right>,
-                                       Triangle::gc_type.finalize, false, 0, &Right::descriptor};
-const snakehead::Descriptor Right::descriptor{"Right", &Triangle::descriptor, &Right::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Right"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Right>, 2,
-                                              snakehead::ancestors<Shape, Triangle>};
-
-void Plain::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>,
-                                       Shape::gc_type.finalize, false, 0, &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", &Shape::descriptor, &Plain::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Plain"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Plain>, 1,
-                                              snakehead::ancestors<Shape>};
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::dict, py::list, py::str,
+        py::tuple_of;
 
 // (the __init__ @dataclass generates)
-void Item::init_(snakehead::str kind, snakehead::Int n)
+void Item::init_(str kind, Int n)
 {
-    this->kind = snakehead::stored<snakehead::str>(this, kind);
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->kind = py::stored<str>(this, kind);
+    this->n = py::stored<Int>(this, n);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Item::repr_() const
+str Item::repr_() const
 {
-    return snakehead::format("Item(kind=", snakehead::repr(kind), ", n=", n, ")");
+    return py::format("Item(kind=", py::repr(kind), ", n=", n, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Item::str_()
+str Item::str_()
 {
     return repr_();
 }
 
-void Item::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
-                                      0, &Item::descriptor};
-const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Item"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Item>};
-
 // L102: class AppError(Exception):
-snakehead::Int AppError::snk_h_get2_code()
+Int AppError::snk_h_get2_code()
 {
     return AppError::code;
 }
 
 // L102: class AppError(Exception):
-snakehead::str AppError::snk_h_get2_text()
+str AppError::snk_h_get2_text()
 {
     return "app";
 }
 
-void AppError::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType AppError::gc_type{sizeof(AppError), &snakehead::trace_object<AppError>,
-                                          nullptr, false, 0, &AppError::descriptor};
-const snakehead::Descriptor AppError::descriptor{"AppError", &snakehead::Exception::descriptor,
-                                                 &AppError::gc_type, "__main__",
-                                                 snakehead::type_id("__main__", "AppError"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<AppError>, 2,
-                                                 snakehead::ancestors<snakehead::BaseException,
-                                                 snakehead::Exception>};
-
 // L107: class NotFound(AppError):
-SNK_SMALL snakehead::Int NotFound::snk_h_get2_code()
+SNK_SMALL Int NotFound::snk_h_get2_code()
 {
     return NotFound::code;
 }
 
 // L107: class NotFound(AppError):
-SNK_SMALL snakehead::str NotFound::snk_h_get2_text()
+SNK_SMALL str NotFound::snk_h_get2_text()
 {
     return "not found";
 }
 
-void NotFound::trace_fields(snakehead::Tracer& t) const
-{
-    AppError::trace_fields(t);
-}
-
-const snakehead::GcType NotFound::gc_type{sizeof(NotFound), &snakehead::trace_object<NotFound>,
-                                          AppError::gc_type.finalize, false, 0,
-                                          &NotFound::descriptor};
-const snakehead::Descriptor NotFound::descriptor{"NotFound", &AppError::descriptor,
-                                                 &NotFound::gc_type, "__main__",
-                                                 snakehead::type_id("__main__", "NotFound"),
-                                                 snakehead::Kind::Class, 0,
-                                                 snakehead::object_offset_of<NotFound>, 3,
-                                                 snakehead::ancestors<snakehead::BaseException,
-                                                 snakehead::Exception, AppError>};
-
 // L40: def __init__(self) -> None:
 void Shape::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "class_constants.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 40, void);
+
     // L41: self.count = self.sides * 2
-    snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
-    count = snakehead::stored<snakehead::Int>(this, snk_h_get0_sides_1 * 2);
+    Int get0_sides_1 = snk_h_get0_sides();
+    this->count = py::stored<Int>(this, get0_sides_1 * 2);
     // L42: self.seen = len(self.names)
-    snakehead::list<snakehead::str> snk_h_get0_names_1 = snk_h_get0_names();
-    seen = snakehead::stored<snakehead::Int>(this, snakehead::len(snk_h_get0_names_1));
+    list<str> get0_names_1 = snk_h_get0_names();
+    this->seen = py::stored<Int>(this, py::len(get0_names_1));
 }
 
 // L44: def describe(self) -> str:
-snakehead::str Shape::describe()
+str Shape::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "class_constants.py", 44};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L45: return f"{self.names[0]} {self.sides} {self.area_unit} {self.default_color.name} {self.note}"
-    snakehead::list<snakehead::str> snk_h_get0_names_1 = snk_h_get0_names();
-    snakehead::str item_1{};
-    SNK_REQUIRE(snk_h_get0_names_1.item(0, item_1), 45);
-    snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str,
-              Color, snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
-    snakehead::Int tmp_1 = snakehead::int_text(snk_h_get0_sides_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_get0_area_unit_1 = snk_h_get0_area_unit();
-    snakehead::shadow::root<3>(snk_roots_, snk_h_get0_area_unit_1);
-    Color snk_h_get0_default_color_1 = snk_h_get0_default_color();
-    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_default_color_1);
-    snakehead::str tmp_2 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_get0_default_color_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::safe_point();
-    std::variant<snakehead::str, std::monostate> snk_h_get0_note_1 = snk_h_get0_note();
-    snakehead::shadow::root<6>(snk_roots_, snk_h_get0_note_1);
-    snakehead::str value_1 = snakehead::format(item_1, " ", tmp_1, " ", snk_h_get0_area_unit_1, " ",
-                                               tmp_2, " ",
-                                               ::snk::class_constants::union_text_(snk_h_get0_note_1));
-    snakehead::shadow::root<7>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, item_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_get0_area_unit_1);
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+    SNK_DEF("describe", 44, str);
+
+    // L45: return f"{self.names[0]} {self.sides} {self.area_unit} {self.default_color.name}
+    //         {self.note}"
+    list<str> get0_names_1 = snk_h_get0_names();
+    str item_1{};
+    SNK_REQUIRE(get0_names_1.item(0, item_1), 45);
+    Int get0_sides_1 = snk_h_get0_sides();
+            SNK_ROOTS(this, item_1, (Int) tmp_1, (str) get0_area_unit_1,
+                    (Color) get0_default_color_1, (str) tmp_2, (Optional<str>) get0_note_1,
+                    (str) value_1);
+    Int tmp_1 = py::int_text(get0_sides_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    str get0_area_unit_1 = snk_h_get0_area_unit();  SNK_KEEP(get0_area_unit_1);
+    Color get0_default_color_1 = snk_h_get0_default_color();  SNK_KEEP(get0_default_color_1);
+    str tmp_2 = str(enum_name_(get0_default_color_1));
+            SNK_KEEP(tmp_2); SNK_DROP(get0_default_color_1); SNK_GC();
+    Optional<str> get0_note_1 = snk_h_get0_note();  SNK_KEEP(get0_note_1);
+    str value_1 = py::format(item_1, " ", tmp_1, " ", get0_area_unit_1, " ", tmp_2, " ",
+            class_constants::union_text_(get0_note_1));
+            SNK_KEEP(value_1); SNK_DROP(item_1, get0_area_unit_1, get0_note_1, tmp_2);
+            SNK_CHECK_GC(45);
     return value_1;
 }
 
 // L48: def info(cls) -> str:
-snakehead::str Shape::info()
+str Shape::info()
 {
-    static constexpr snakehead::Function fn_{"info", "class_constants.py", 48};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("info", 48, str);
+
     // L49: return cls.names[-1] + str(cls.sides) + cls.LABEL
-    snakehead::list<snakehead::str> snk_h_get0_names_1 = snk_h_get0_names();
-    snakehead::str item_1{};
-    SNK_REQUIRE(snk_h_get0_names_1.item(-1, item_1), 49);
-    snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format(item_1, snk_h_get0_sides_1, "sh");
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
+    list<str> get0_names_1 = snk_h_get0_names();
+    str item_1{};
+    SNK_REQUIRE(get0_names_1.item(-1, item_1), 49);
+    Int get0_sides_1 = snk_h_get0_sides();  SNK_ROOTS((str) value_1);
+    str value_1 = py::format(item_1, get0_sides_1, "sh");  SNK_KEEP(value_1); SNK_CHECK_GC(49);
     return value_1;
 }
 
 // L52: def static() -> int:
-snakehead::Int Shape::static_()
+Int Shape::static_()
 {
     return Shape::sides + Shape::MASK;
 }
@@ -252,7 +136,7 @@ double Shape::snk_h_get0_SCALE()
 }
 
 // L23: class Shape:
-snakehead::str Shape::snk_h_get0_area_unit()
+str Shape::snk_h_get0_area_unit()
 {
     return "cm2";
 }
@@ -264,27 +148,27 @@ Color Shape::snk_h_get0_default_color()
 }
 
 // L23: class Shape:
-snakehead::list<snakehead::str> Shape::snk_h_get0_names()
+list<str> Shape::snk_h_get0_names()
 {
-    return ::snk::class_constants::snk_h_class_ShapeZd_names;
+    return class_constants::snk_h_class_ShapeZd_names;
 }
 
 // L23: class Shape:
-std::variant<snakehead::str, std::monostate> Shape::snk_h_get0_note()
+Optional<str> Shape::snk_h_get0_note()
 {
-    return ::snk::class_constants::snk_h_class_ShapeZd_note;
+    return class_constants::snk_h_class_ShapeZd_note;
 }
 
 // L23: class Shape:
-snakehead::Int Shape::snk_h_get0_sides()
+Int Shape::snk_h_get0_sides()
 {
     return Shape::sides;
 }
 
 // L23: class Shape:
-snakehead::dict<snakehead::str, double> Shape::snk_h_get0_weights()
+dict<str, double> Shape::snk_h_get0_weights()
 {
-    return ::snk::class_constants::snk_h_class_ShapeZd_weights;
+    return class_constants::snk_h_class_ShapeZd_weights;
 }
 
 // L59: class Triangle(Shape):
@@ -294,92 +178,77 @@ Color Triangle::snk_h_get0_default_color()
 }
 
 // L59: class Triangle(Shape):
-snakehead::list<snakehead::str> Triangle::snk_h_get0_names()
+list<str> Triangle::snk_h_get0_names()
 {
-    return ::snk::class_constants::snk_h_class_TriangleZd_names;
+    return class_constants::snk_h_class_TriangleZd_names;
 }
 
 // L59: class Triangle(Shape):
-std::variant<snakehead::str, std::monostate> Triangle::snk_h_get0_note()
+Optional<str> Triangle::snk_h_get0_note()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "three"};
+    return Optional<str>{py::some, "three"};
 }
 
 // L59: class Triangle(Shape):
-snakehead::Int Triangle::snk_h_get0_sides()
+Int Triangle::snk_h_get0_sides()
 {
     return Triangle::sides;
 }
 
 // L59: class Triangle(Shape):
-snakehead::str Triangle::snk_h_get1_note()
+str Triangle::snk_h_get1_note()
 {
     return "three";
 }
 
 // L66: class Right(Triangle):
-snakehead::str Right::snk_h_get0_area_unit()
+str Right::snk_h_get0_area_unit()
 {
     return "mm2";
 }
 
 // L66: class Right(Triangle):
-snakehead::list<snakehead::str> Right::snk_h_get0_names()
+list<str> Right::snk_h_get0_names()
 {
-    return ::snk::class_constants::snk_h_class_RightZd_names;
+    return class_constants::snk_h_class_RightZd_names;
 }
 
 // L84: def ok(self) -> bool:
 bool Item::ok()
 {
-    static constexpr snakehead::Function fn_{"ok", "class_constants.py", 84};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    return ::snk::class_constants::snk_h_class_ItemZd_KINDS.contains(kind) && n < Item::TOP;
+    SNK_DEF("ok", 84, bool);
+
+    return class_constants::snk_h_class_ItemZd_KINDS.contains(this->kind) && this->n < Item::TOP;
 }
 
 // L76: class Item:
-snakehead::list<snakehead::str> Item::snk_h_get0_names()
+list<str> Item::snk_h_get0_names()
 {
-    return ::snk::class_constants::snk_h_class_ItemZd_names;
+    return class_constants::snk_h_class_ItemZd_names;
 }
 
 // L15: def noisy(what: str) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> noisy(snakehead::str what)
+SNK_SMALL list<Int> noisy(str what)
 {
-    static constexpr snakehead::Function fn_{"noisy", "class_constants.py", 15};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what));
-    snakehead::shadow::root<0>(snk_roots_, what);
-    snakehead::print("evaluated", what);
-    snakehead::shadow::root<0>(snk_roots_, what);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    return snakehead::list<snakehead::Int>{snakehead::len(what)};
+    SNK_DEF("noisy", 15, list<Int>);  SNK_ROOTS(what);
+
+    py::print("evaluated", what);  SNK_CHECK_GC(16);
+    return list<Int>{py::len(what)};
 }
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(snakehead::Int n)
+SNK_SMALL Shape* make(Int n)
 {
-    static constexpr snakehead::Function fn_{"make", "class_constants.py", 112};
-    SNK_FRAME(Shape*);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::print("make", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    SNK_CHECK(113);
-    snakehead::shadow::safe_point();
+    SNK_DEF("make", 112, Shape*);  SNK_ROOTS(n);
+
+    py::print("make", n);  SNK_CHECK_GC(113);
     // L114: return Right() if n else Plain()
     Shape* value_1;
     if (n != 0) {
-        Right* right_1 = snakehead::init(snakehead::make<Right>());
-        SNK_CHECK(114);
+        Right* right_1 = py::init(py::make<Right>());  SNK_CHECK(114);
         value_1 = static_cast<Shape*>(right_1);
     } else {
-        Plain* plain_1 = snakehead::init(snakehead::make<Plain>());
-        SNK_CHECK(114);
+        Plain* plain_1 = py::init(py::make<Plain>());  SNK_CHECK(114);
         value_1 = static_cast<Shape*>(plain_1);
     }
     return value_1;
@@ -388,308 +257,184 @@ SNK_SMALL Shape* make(snakehead::Int n)
 // L117: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "class_constants.py", 117};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Triangle>, snakehead::stack<Plain>,
-              snakehead::stack<Triangle>, snakehead::stack<Item>, snakehead::stack<Item>,
-              snakehead::stack<Stack<snakehead::Int>>, snakehead::list<Shape*>, Shape*,
-              snakehead::str, snakehead::Int, snakehead::Int, Triangle*, snakehead::str, Plain*,
-              snakehead::list<snakehead::str>, Triangle*, snakehead::list<snakehead::str>,
-              snakehead::Int, Shape*, Item*, Stack<snakehead::Int>*, snakehead::list<bool>,
-              snakehead::list<AppError*>, AppError*, snakehead::str, snakehead::Int,
-              snakehead::str);
-    snakehead::stack<Triangle> triangle_obj;
-    snakehead::shadow::root<0>(snk_roots_, triangle_obj);
-    snakehead::stack<Plain> plain_obj;
-    snakehead::shadow::root<1>(snk_roots_, plain_obj);
-    snakehead::stack<Triangle> triangle_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, triangle_obj_1);
-    snakehead::stack<Item> item_obj;
-    snakehead::shadow::root<3>(snk_roots_, item_obj);
-    snakehead::stack<Item> item_obj_1;
-    snakehead::shadow::root<4>(snk_roots_, item_obj_1);
-    snakehead::stack<Stack<snakehead::Int>> stack_obj;
-    snakehead::shadow::root<5>(snk_roots_, stack_obj);
-    snakehead::print(Shape::sides, "cm2", ::snk::class_constants::snk_h_class_ShapeZd_names,
-                     Shape::SCALE, Shape::MASK, "sh",
-                     ::snk::class_constants::snk_h_class_ShapeZd_made);
-    SNK_CHECK(118);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::class_constants::snk_h_class_ShapeZd_weights,
-                     ::snk::class_constants::union_text_(::snk::class_constants::snk_h_class_ShapeZd_note),
-                     ::snk::class_constants::snk_h_class_ShapeZd_pair, Shape::big,
-                     Shape::double_sides, ::snk::class_constants::snk_h_class_ShapeZd_all_names,
-                     ::snk::class_constants::snk_h_class_ShapeZd_squares);
-    SNK_CHECK(119);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 117, void);
+    SNK_ROOTS((py::stack<Triangle>) triangle_obj, (py::stack<Plain>) plain_obj,
+            (py::stack<Triangle>) triangle_obj_1, (py::stack<Item>) item_obj,
+            (py::stack<Item>) item_obj_1, (py::stack<Stack<Int>>) stack_obj, (list<Shape*>) shapes,
+            (Shape*) s, (str) describe_1, (Int) snk_u, (Int) snk_u_1, (Triangle*) triangle_2,
+            (str) snk_u_2, (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
+            (list<str>) get0_names_3, (Int) get0_sides_2, (Shape*) make_3, (Item*) i,
+            (Stack<Int>*) st, (list<bool>) comp, (list<AppError*>) errors, (AppError*) e,
+            (Int) print_arg2_2, (str) print_arg3);
+
+    py::stack<Triangle> triangle_obj;  SNK_KEEP(triangle_obj);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Triangle> triangle_obj_1;  SNK_KEEP(triangle_obj_1);
+    py::stack<Item> item_obj;  SNK_KEEP(item_obj);
+    py::stack<Item> item_obj_1;  SNK_KEEP(item_obj_1);
+    py::stack<Stack<Int>> stack_obj;  SNK_KEEP(stack_obj);
+    py::print(Shape::sides, "cm2", class_constants::snk_h_class_ShapeZd_names, Shape::SCALE,
+            Shape::MASK, "sh", class_constants::snk_h_class_ShapeZd_made);  SNK_CHECK_GC(118);
+    py::print(class_constants::snk_h_class_ShapeZd_weights,
+            class_constants::union_text_(class_constants::snk_h_class_ShapeZd_note),
+            class_constants::snk_h_class_ShapeZd_pair, Shape::big, Shape::double_sides,
+            class_constants::snk_h_class_ShapeZd_all_names,
+            class_constants::snk_h_class_ShapeZd_squares);  SNK_CHECK_GC(119);
     // L120: shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
-    Shape* shape_1 = snakehead::init(snakehead::make<Shape>());
-    SNK_CHECK(120);
-    Triangle* triangle_1 = snakehead::init(snakehead::make<Triangle>());
-    SNK_CHECK(120);
-    Right* right_1 = snakehead::init(snakehead::make<Right>());
-    SNK_CHECK(120);
-    Plain* plain_1 = snakehead::init(snakehead::make<Plain>());
-    SNK_CHECK(120);
-    snakehead::list<Shape*> shapes{shape_1, triangle_1, right_1, plain_1};
-    snakehead::shadow::root<6>(snk_roots_, shapes);
-    for (Shape* s : shapes) {
-        snakehead::shadow::root<7>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(121);
+    Shape* shape_1 = py::init(py::make<Shape>());  SNK_CHECK(120);
+    Triangle* triangle_1 = py::init(py::make<Triangle>());  SNK_CHECK(120);
+    Right* right_1 = py::init(py::make<Right>());  SNK_CHECK(120);
+    Plain* plain_1 = py::init(py::make<Plain>());  SNK_CHECK(120);
+    list<Shape*> shapes{shape_1, triangle_1, right_1, plain_1};  SNK_KEEP(shapes);
+    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(121);
         // L122: print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
-        snakehead::str describe_1 = s->describe();
-        snakehead::shadow::root<8>(snk_roots_, describe_1);
-        SNK_CHECK(122);
-        snakehead::Int snk_u = s->count;
-        snakehead::shadow::root<9>(snk_roots_, snk_u);
-        snakehead::Int snk_u_1 = s->seen;
-        snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-        snakehead::str info_1 = s->info();
-        SNK_CHECK(122);
-        snakehead::list<snakehead::str> snk_h_get0_names_1 = s->snk_h_get0_names();
-        snakehead::Int snk_h_get0_sides_1 = s->snk_h_get0_sides();
-        snakehead::print(describe_1, snk_u, snk_u_1, info_1, snk_h_get0_names_1,
-                         snk_h_get0_sides_1);
-        snakehead::shadow::root<8>(snk_roots_, describe_1);
-        snakehead::shadow::root<9>(snk_roots_, snk_u);
-        snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-        snakehead::shadow::unroot<8>(snk_roots_);
-        SNK_CHECK(122);
+        str describe_1 = s->describe();  SNK_KEEP(describe_1); SNK_CHECK(122);
+        Int snk_u = s->count;  SNK_KEEP(snk_u);
+        Int snk_u_1 = s->seen;  SNK_KEEP(snk_u_1);
+        str info_1 = s->info();  SNK_CHECK(122);
+        list<str> get0_names_1 = s->snk_h_get0_names();
+        Int get0_sides_1 = s->snk_h_get0_sides();
+        py::print(describe_1, snk_u, snk_u_1, info_1, get0_names_1, get0_sides_1);
+                SNK_DROP(describe_1); SNK_CHECK(122);
     }
-    snakehead::shadow::unroot<6>(snk_roots_);
-    // L123: print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
-    Triangle* triangle_2 = snakehead::init(triangle_obj.make());
-    snakehead::shadow::root<11>(snk_roots_, triangle_2);
-    SNK_CHECK(123);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_u_2 = triangle_2->snk_h_get1_note();
-    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::print(Triangle::sides, ::snk::class_constants::snk_h_class_RightZd_names,
-                     Triangle::sides, "mm2", snk_u_2, Shape::static_());
-    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(123);
-    snakehead::shadow::safe_point();
-    ::snk::class_constants::snk_h_class_ShapeZd_names.append("more");
+            SNK_DROP(shapes);
+    // L123: print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note,
+    //         Shape.static())
+    Triangle* triangle_2 = py::init(triangle_obj.make());  SNK_KEEP(triangle_2); SNK_CHECK_GC(123);
+    str snk_u_2 = triangle_2->snk_h_get1_note();  SNK_KEEP(snk_u_2); SNK_DROP(triangle_2);
+    py::print(Triangle::sides, class_constants::snk_h_class_RightZd_names, Triangle::sides, "mm2",
+            snk_u_2, Shape::static_());  SNK_DROP(snk_u_2); SNK_CHECK_GC(123);
+    class_constants::snk_h_class_ShapeZd_names.append("more");
     // L125: print(Plain.names, len(Plain().names), Triangle.names)
-    Plain* plain_2 = snakehead::init(plain_obj.make());
-    snakehead::shadow::root<13>(snk_roots_, plain_2);
-    SNK_CHECK(125);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_h_get0_names_2 = plain_2->snk_h_get0_names();
-    snakehead::shadow::root<14>(snk_roots_, snk_h_get0_names_2);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::print(::snk::class_constants::snk_h_class_ShapeZd_names,
-                     snakehead::len(snk_h_get0_names_2),
-                     ::snk::class_constants::snk_h_class_TriangleZd_names);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(125);
-    snakehead::shadow::safe_point();
+    Plain* plain_2 = py::init(plain_obj.make());  SNK_KEEP(plain_2); SNK_CHECK_GC(125);
+    list<str> get0_names_2 = plain_2->snk_h_get0_names();
+            SNK_KEEP(get0_names_2); SNK_DROP(plain_2);
+    py::print(class_constants::snk_h_class_ShapeZd_names, py::len(get0_names_2),
+            class_constants::snk_h_class_TriangleZd_names);
+            SNK_DROP(get0_names_2); SNK_CHECK_GC(125);
     // L126: Triangle().weights["b"] = 2.0
-    Triangle* triangle_3 = snakehead::init(triangle_obj_1.make());
-    snakehead::shadow::root<15>(snk_roots_, triangle_3);
-    SNK_CHECK(126);
-    snakehead::shadow::safe_point();
-    triangle_3->snk_h_get0_weights().set("b", 2.0);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::print(::snk::class_constants::snk_h_class_ShapeZd_weights);
-    SNK_CHECK(127);
-    snakehead::shadow::safe_point();
+    Triangle* triangle_3 = py::init(triangle_obj_1.make());
+            SNK_KEEP(triangle_3); SNK_CHECK_GC(126);
+    triangle_3->snk_h_get0_weights().set("b", 2.0);  SNK_DROP(triangle_3);
+    py::print(class_constants::snk_h_class_ShapeZd_weights);  SNK_CHECK_GC(127);
     // L128: print(make(1).names, make(0).sides, make(1).SCALE)
-    Shape* make_1 = ::snk::class_constants::make(1);
-    SNK_CHECK(128);
-    snakehead::list<snakehead::str> snk_h_get0_names_3 = make_1->snk_h_get0_names();
-    snakehead::shadow::root<16>(snk_roots_, snk_h_get0_names_3);
-    Shape* make_2 = ::snk::class_constants::make(0);
-    SNK_CHECK(128);
-    snakehead::Int snk_h_get0_sides_2 = make_2->snk_h_get0_sides();
-    snakehead::shadow::root<17>(snk_roots_, snk_h_get0_sides_2);
-    Shape* make_3 = ::snk::class_constants::make(1);
-    snakehead::shadow::root<18>(snk_roots_, make_3);
-    SNK_CHECK(128);
-    snakehead::print(snk_h_get0_names_3, snk_h_get0_sides_2, make_3->snk_h_get0_SCALE());
-    snakehead::shadow::root<16>(snk_roots_, snk_h_get0_names_3);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_get0_sides_2);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    SNK_CHECK(128);
-    snakehead::shadow::safe_point();
-    Item* i = snakehead::init_rooted(item_obj.make(), "a", 1);
-    snakehead::shadow::root<19>(snk_roots_, i);
-    snakehead::shadow::safe_point();
+    Shape* make_1 = class_constants::make(1);  SNK_CHECK(128);
+    list<str> get0_names_3 = make_1->snk_h_get0_names();  SNK_KEEP(get0_names_3);
+    Shape* make_2 = class_constants::make(0);  SNK_CHECK(128);
+    Int get0_sides_2 = make_2->snk_h_get0_sides();  SNK_KEEP(get0_sides_2);
+    Shape* make_3 = class_constants::make(1);  SNK_KEEP(make_3); SNK_CHECK(128);
+    py::print(get0_names_3, get0_sides_2, make_3->snk_h_get0_SCALE());
+            SNK_DROP(make_3, get0_names_3); SNK_CHECK_GC(128);
+    Item* i = py::init_rooted(item_obj.make(), "a", 1);  SNK_KEEP(i); SNK_GC();
     // L130: print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
-    bool snk_h_print_arg1_130_4 = i->ok();
-    SNK_CHECK(130);
-    bool snk_h_print_arg2_130_4 = snakehead::init_rooted(item_obj_1.make(), "c", 2)->ok();
-    SNK_CHECK(130);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_h_print_arg4_130_4 = i->snk_h_get0_names();
-    snakehead::tuple_of<snakehead::str> snk_h_print_arg5_130_4 = ::snk::class_constants::snk_h_class_ItemZd_KINDS;
-    snakehead::str snk_h_print_text0_130_4 = i->str_();
-    snakehead::shadow::unroot<19>(snk_roots_);
-    SNK_CHECK(130);
-    snakehead::print(snk_h_print_text0_130_4, snk_h_print_arg1_130_4, snk_h_print_arg2_130_4,
-                     Item::rate, snk_h_print_arg4_130_4, snk_h_print_arg5_130_4);
-    SNK_CHECK(130);
-    snakehead::shadow::safe_point();
-    Stack<snakehead::Int>* st = snakehead::init_rooted(stack_obj.make());
-    snakehead::shadow::root<20>(snk_roots_, st);
-    SNK_CHECK(131);
-    snakehead::shadow::safe_point();
+    bool print_arg1 = i->ok();  SNK_CHECK(130);
+    bool print_arg2 = py::init_rooted(item_obj_1.make(), "c", 2)->ok();  SNK_CHECK_GC(130);
+    list<str> print_arg4 = i->snk_h_get0_names();
+    tuple_of<str> print_arg5 = class_constants::snk_h_class_ItemZd_KINDS;
+    str print_text0 = i->str_();  SNK_DROP(i); SNK_CHECK(130);
+    py::print(print_text0, print_arg1, print_arg2, Item::rate, print_arg4, print_arg5);
+            SNK_CHECK_GC(130);
+    Stack<Int>* st = py::init_rooted(stack_obj.make());  SNK_KEEP(st); SNK_CHECK_GC(131);
     // L132: print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-    snakehead::list<bool> snk_h_comp_132_10;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_132_10);
-    for (std::int64_t snk_h_v_k_132_10 = 0; snk_h_v_k_132_10 < 5; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(132);
-        const std::int64_t snk_h_v_k_132_10_end_1 = snakehead::range_block_end(snk_h_v_k_132_10, 5,
-                                                                               1);
-        for (; snk_h_v_k_132_10 < snk_h_v_k_132_10_end_1; snk_h_v_k_132_10++) {
-            snakehead::shadow::safe_point();
-            // L132: [st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-            bool push_1 = st->push(snakehead::small(snk_h_v_k_132_10));
-            snk_h_comp_132_10.append(push_1);
+    list<bool> comp;  SNK_KEEP(comp);
+    for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(132);
+        const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            bool push_1 = st->push(py::small(k));
+            comp.append(push_1);
         }
     }
-    snakehead::print(snk_h_comp_132_10, st->items, snk_h_class_StackZd_LIMIT, "stack");
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_132_10);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    SNK_CHECK(132);
-    snakehead::shadow::safe_point();
-    snakehead::list<AppError*> errors{snakehead::exception_with<AppError>(snakehead::box(snakehead::str("x"))),
-                                      snakehead::exception_with<NotFound>(snakehead::box(snakehead::str("y")))};
-    snakehead::shadow::root<22>(snk_roots_, errors);
-    snakehead::shadow::safe_point();
-    for (AppError* e : errors) {
-        snakehead::shadow::root<23>(snk_roots_, e);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(134);
+    py::print(comp, st->items, snk_h_class_StackZd_LIMIT, "stack");
+            SNK_DROP(comp, st); SNK_CHECK_GC(132);
+    list<AppError*> errors{py::exception_with<AppError>(py::box(str("x"))),
+            py::exception_with<NotFound>(py::box(str("y")))};  SNK_KEEP(errors); SNK_GC();
+    for (AppError* e : errors) {  SNK_KEEP(e); SNK_GC_POLL(134);
         // L135: print(type(e).__name__, e, e.code, e.text)
-        snakehead::str snk_h_print_arg0_135_8 = snakehead::type_attr_name(snakehead::type_of(e));
-        snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg0_135_8);
-        snakehead::Int snk_h_print_arg2_135_8 = e->snk_h_get2_code();
-        snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg2_135_8);
-        snakehead::str snk_h_print_arg3_135_8 = e->snk_h_get2_text();
-        snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg3_135_8);
-        snakehead::str snk_h_print_text1_135_8 = snakehead::exception_str(e);
-        snakehead::shadow::root<23>(snk_roots_, e);
-        SNK_CHECK(135);
-        snakehead::print(snk_h_print_arg0_135_8, snk_h_print_text1_135_8, snk_h_print_arg2_135_8,
-                         snk_h_print_arg3_135_8);
-        snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg0_135_8);
-        snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg2_135_8);
-        snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg3_135_8);
-        snakehead::shadow::unroot<24>(snk_roots_);
-        snakehead::shadow::unroot<26>(snk_roots_);
-        SNK_CHECK(135);
+        str print_arg0 = py::type_attr_name(py::type_of(e));
+        Int print_arg2_2 = e->snk_h_get2_code();  SNK_KEEP(print_arg2_2);
+        str print_arg3 = e->snk_h_get2_text();  SNK_KEEP(print_arg3);
+        py::print_with(" ", " ", print_arg0);  SNK_CHECK(135);
+        str print_text1 = py::exception_str(e);  SNK_CHECK(135);
+        py::print(print_text1, print_arg2_2, print_arg3);  SNK_DROP(print_arg3); SNK_CHECK(135);
     }
 }
 
 // class_constants.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "class_constants.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Right>, snakehead::list<snakehead::Int>, Right*,
-              snakehead::str, snakehead::list<snakehead::Int>, Shape*, Triangle*,
-              snakehead::shadow::ErasedWide, Shape*);
-    snakehead::stack<Right> right_obj;
-    snakehead::shadow::root<0>(snk_roots_, right_obj);
-    snakehead::print("before");
-    snakehead::shadow::safe_point();
-    ::snk::class_constants::snk_h_class_ShapeZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"shape"});
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<Right>) right_obj, (list<Int>) comp, (Right*) right_1, (str) describe_1,
+            (list<Int>) comp_2, (Shape*) shape_1, (Triangle*) triangle_1,
+            (py::shadow::ErasedWide) held, (Shape*) t);
+
+    py::stack<Right> right_obj;  SNK_KEEP(right_obj);
+
+    py::print("before");  SNK_GC();
+    class_constants::snk_h_class_ShapeZd_names = py::stored_global<list<str>>(list<str>{"shape"});
     // L30: made = noisy("Shape")
-    snakehead::list<snakehead::Int> noisy_1 = ::snk::class_constants::noisy("Shape");
-    SNK_CHECK(30);
-    ::snk::class_constants::snk_h_class_ShapeZd_made = snakehead::stored_global<snakehead::list<snakehead::Int>>(noisy_1);
-    SNK_CHECK(30);
-    ::snk::class_constants::snk_h_class_ShapeZd_weights = snakehead::stored_global<snakehead::dict<snakehead::str, double>>(snakehead::dict<snakehead::str,
-                                                                                                                            double>{{"a", 1.0}});
-    ::snk::class_constants::snk_h_class_ShapeZd_note = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str,
-                                                                                                                              std::monostate>{std::in_place_index<1>});
-    ::snk::class_constants::snk_h_class_ShapeZd_pair = snakehead::stored_global<std::pair<snakehead::Int, snakehead::str>>(std::pair<snakehead::Int,
-                                                                                                                           snakehead::str>{1, "x"});
-    ::snk::class_constants::snk_h_class_ShapeZd_all_names = snakehead::stored_global<snakehead::list<snakehead::str>>(::snk::class_constants::snk_h_class_ShapeZd_names + snakehead::list<snakehead::str>{"cm2"});
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> snk_h_comp_38_14;
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_38_14);
-    for (std::int64_t snk_h_v_i_38_14 = 0; snk_h_v_i_38_14 < 4; snk_h_v_i_38_14++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_38_14.append(snakehead::small(snk_h_v_i_38_14 * snk_h_v_i_38_14));
+    list<Int> noisy_1 = class_constants::noisy("Shape");  SNK_CHECK(30);
+    class_constants::snk_h_class_ShapeZd_made = py::stored_global<list<Int>>(noisy_1);
+            SNK_CHECK(30);
+    class_constants::snk_h_class_ShapeZd_weights =
+            py::stored_global<dict<str, double>>(dict<str, double>{{"a", 1.0}});
+    class_constants::snk_h_class_ShapeZd_note =
+            py::stored_global<Optional<str>>(Optional<str>{py::nothing});
+    class_constants::snk_h_class_ShapeZd_pair =
+            py::stored_global<std::pair<Int, str>>(std::pair<Int, str>{1, "x"});
+    class_constants::snk_h_class_ShapeZd_all_names =
+            py::stored_global<list<str>>(class_constants::snk_h_class_ShapeZd_names +
+            list<str>{"cm2"});  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
+        comp.append(py::small(i * i));
     }
-    ::snk::class_constants::snk_h_class_ShapeZd_squares = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_38_14);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::print("after");
-    snakehead::shadow::safe_point();
-    ::snk::class_constants::snk_h_class_TriangleZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"triangle",
-                                                                                                                                                     "tri"});
-    ::snk::class_constants::snk_h_class_RightZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(::snk::class_constants::snk_h_class_TriangleZd_names + snakehead::list<snakehead::str>{"right"});
-    snakehead::shadow::safe_point();
-    ::snk::class_constants::snk_h_class_ItemZd_KINDS = snakehead::stored_global<snakehead::tuple_of<snakehead::str>>(snakehead::tuple_of<snakehead::str>{"a",
-                                                                                                                                                         "b"});
-    ::snk::class_constants::snk_h_class_ItemZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"item"});
-    ::snk::class_constants::main();
-    SNK_CHECK(138);
+    class_constants::snk_h_class_ShapeZd_squares = py::stored_global<list<Int>>(comp);
+            SNK_DROP(comp);
+
+    py::print("after");  SNK_GC();
+    class_constants::snk_h_class_TriangleZd_names =
+            py::stored_global<list<str>>(list<str>{"triangle", "tri"});
+    class_constants::snk_h_class_RightZd_names =
+            py::stored_global<list<str>>(class_constants::snk_h_class_TriangleZd_names +
+            list<str>{"right"});  SNK_GC();
+    class_constants::snk_h_class_ItemZd_KINDS =
+            py::stored_global<tuple_of<str>>(tuple_of<str>{"a", "b"});
+    class_constants::snk_h_class_ItemZd_names = py::stored_global<list<str>>(list<str>{"item"});
+
+    class_constants::main();  SNK_CHECK(138);
     // L139: print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-    Right* right_1 = snakehead::init(right_obj.make());
-    snakehead::shadow::root<2>(snk_roots_, right_1);
-    SNK_CHECK(139);
-    snakehead::shadow::safe_point();
-    snakehead::str describe_1 = right_1->describe();
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(139);
-    snakehead::list<snakehead::Int> snk_h_comp_139_26;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_139_26);
-    // L139: [t.sides for t in [Shape(), Triangle()]])
-    Shape* shape_1 = snakehead::init(snakehead::make<Shape>());
-    snakehead::shadow::root<5>(snk_roots_, shape_1);
-    SNK_CHECK(139);
-    Triangle* triangle_1 = snakehead::init(snakehead::make<Triangle>());
-    snakehead::shadow::root<6>(snk_roots_, triangle_1);
-    SNK_CHECK(139);
+    Right* right_1 = py::init(right_obj.make());  SNK_KEEP(right_1); SNK_CHECK_GC(139);
+    str describe_1 = right_1->describe();  SNK_KEEP(describe_1); SNK_DROP(right_1); SNK_CHECK(139);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    Shape* shape_1 = py::init(py::make<Shape>());  SNK_KEEP(shape_1); SNK_CHECK(139);
+    Triangle* triangle_1 = py::init(py::make<Triangle>());  SNK_KEEP(triangle_1); SNK_CHECK(139);
     {
-        auto&& snk_held_1 = snakehead::list<Shape*>{shape_1, triangle_1};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_1);
-        for (Shape* snk_h_v_t_139_26 : snk_held_1) {
-            snakehead::shadow::root<8>(snk_roots_, snk_h_v_t_139_26);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(139);
-            // L139: [t.sides for t in [Shape(), Triangle()]])
-            snakehead::Int snk_h_get0_sides_1 = snk_h_v_t_139_26->snk_h_get0_sides();
-            snk_h_comp_139_26.append(snk_h_get0_sides_1);
+        auto&& held = list<Shape*>{shape_1, triangle_1};  SNK_KEEP(held);
+        for (Shape* t : held) {  SNK_KEEP(t); SNK_GC_POLL(139);
+            Int get0_sides_1 = t->snk_h_get0_sides();
+            comp_2.append(get0_sides_1);
         }
     }
-    snakehead::print(describe_1, snk_h_comp_139_26);
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_139_26);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(139);
-    snakehead::shadow::safe_point();
+    py::print(describe_1, comp_2);  SNK_DROP(describe_1, comp_2); SNK_CHECK_GC(139);
 }
 
-// The module's initialisation (class_constants.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (class_constants.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -697,8 +442,78 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::class_constants::snk_h_init();
-    SNK_CHECK(20);
+
+    class_constants::snk_h_init();  SNK_CHECK(20);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->count);
+    py::trace(t, this->seen);
+}
+
+SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+
+void Triangle::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const py::GcType Triangle::gc_type{sizeof(Triangle), &py::trace_object<Triangle>,
+        Shape::gc_type.finalize, false, 0, &Triangle::descriptor};
+const py::Descriptor Triangle::descriptor{"Triangle", &Shape::descriptor, &Triangle::gc_type,
+        "__main__", py::type_id("__main__", "Triangle"), py::Kind::Class, 0,
+        py::object_offset_of<Triangle>, 1, py::ancestors<Shape>};
+
+void Right::trace_fields(py::Tracer& t) const
+{
+    Triangle::trace_fields(t);
+}
+
+const py::GcType Right::gc_type{sizeof(Right), &py::trace_object<Right>, Triangle::gc_type.finalize,
+        false, 0, &Right::descriptor};
+const py::Descriptor Right::descriptor{"Right", &Triangle::descriptor, &Right::gc_type, "__main__",
+        py::type_id("__main__", "Right"), py::Kind::Class, 0, py::object_offset_of<Right>, 2,
+        py::ancestors<Shape, Triangle>};
+
+void Plain::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, Shape::gc_type.finalize,
+        false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", &Shape::descriptor, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>, 1,
+        py::ancestors<Shape>};
+
+void Item::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->kind);
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Item, "Item", "__main__");
+
+void AppError::trace_fields(py::Tracer&) const {}
+
+const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
+        &AppError::descriptor};
+const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
+        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
+
+void NotFound::trace_fields(py::Tracer& t) const
+{
+    AppError::trace_fields(t);
+}
+
+const py::GcType NotFound::gc_type{sizeof(NotFound), &py::trace_object<NotFound>,
+        AppError::gc_type.finalize, false, 0, &NotFound::descriptor};
+const py::Descriptor NotFound::descriptor{"NotFound", &AppError::descriptor, &NotFound::gc_type,
+        "__main__", py::type_id("__main__", "NotFound"), py::Kind::Class, 0,
+        py::object_offset_of<NotFound>, 3, py::ancestors<BaseException, Exception, AppError>};
 
 }  // namespace snk::class_constants

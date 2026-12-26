@@ -16,58 +16,42 @@ import abc;
 
 namespace snk::std_abc {
 
+namespace py = snakehead;
+using py::NotImplementedError, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "std_abc.py";
+
 // L10: def area(self) -> float:
 double Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "std_abc.py", 10};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("area", 10, double);
+
     // L10: def area(self) -> float: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 10);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 10);
 }
 
 // L13: def name(self) -> str:
 // The shape's name.
-snakehead::str Shape::name()
+str Shape::name()
 {
-    static constexpr snakehead::Function fn_{"name", "std_abc.py", 13};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("name", 13, str);
+
     // L13: def name(self) -> str:
     //          """The shape's name."""
     //          raise NotImplementedError
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 13);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
 }
 
 // L17: def describe(self) -> str:
-SNK_SMALL snakehead::str Shape::describe()
+SNK_SMALL str Shape::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "std_abc.py", 17};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("describe", 17, str);
+
     // L18: return f"{self.name()} of area {self.area():.2f}"
-    snakehead::str name_1 = name();
-    SNK_CHECK(18);
-    double area_1 = area();
-    SNK_CHECK(18);
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, name_1);
-    return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
+    str name_1 = name();  SNK_CHECK(18);
+    double area_1 = area();  SNK_CHECK(18);  SNK_ROOTS(name_1);
+    return py::format(name_1, " of area ", py::fixed(area_1, 2));
 }
-
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::abc::ABC::trace_fields(t);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor,
-                                              &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>, 1,
-                                              snakehead::ancestors<::snk::abc::ABC>};
 
 // L22: def __init__(self, side: float) -> None:
 SNK_SMALL void Square::init_(double side)
@@ -78,28 +62,14 @@ SNK_SMALL void Square::init_(double side)
 // L25: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L28: def name(self) -> str:
-SNK_SMALL snakehead::str Square::name()
+SNK_SMALL str Square::name()
 {
     return "square";
 }
-
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->side);
-}
-
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
-                                        &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 2,
-                                               snakehead::ancestors<::snk::abc::ABC, Shape>};
 
 // (the __init__ @dataclass generates)
 void Circle::init_(double r)
@@ -110,101 +80,105 @@ void Circle::init_(double r)
 // L36: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.14159 * r * r;
+    return 3.14159 * this->r * this->r;
 }
 
 // L39: def name(self) -> str:
-SNK_SMALL snakehead::str Circle::name()
+SNK_SMALL str Circle::name()
 {
     return "circle";
 }
 
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->r);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
-                                        &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>, 2,
-                                               snakehead::ancestors<::snk::abc::ABC, Shape>};
-
 // L45: def label(self) -> str:
-snakehead::str Named::label()
+str Named::label()
 {
-    static constexpr snakehead::Function fn_{"label", "std_abc.py", 45};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("label", 45, str);
+
     // L45: def label(self) -> str: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 45);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 45);
 }
-
-void Named::trace_fields(snakehead::Tracer& t) const
-{
-    ::snk::abc::ABC::trace_fields(t);
-}
-
-const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, ::snk::abc::ABC::gc_type.finalize,
-                                       false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descriptor,
-                                              &Named::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Named"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Named>, 1,
-                                              snakehead::ancestors<::snk::abc::ABC>};
 
 // L49: def label(self) -> str:
-SNK_SMALL snakehead::str Tag::label()
+SNK_SMALL str Tag::label()
 {
     return "tag";
 }
 
-void Tag::trace_fields(snakehead::Tracer& t) const
+// L53: def main() -> None:
+void main()
+{
+    SNK_DEF("main", 53, void);
+    SNK_ROOTS((py::stack<Tag>) tag_obj, (list<Shape*>) shapes, (Shape*) s);
+
+    py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
+    list<Shape*> shapes{py::init(py::make<Square>(), 2.0),
+            py::init_rooted(py::make<Circle>(), 1.0)};  SNK_KEEP(shapes); SNK_GC();
+    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(55);
+        // L56: print(s.describe())
+        str describe_1 = s->describe();  SNK_CHECK(56);
+        py::print(describe_1);  SNK_CHECK(56);
+    }
+    py::print(tag_obj.make()->label());  SNK_CHECK_GC(57);
+    py::print(shapes.unchecked(0) != none);  SNK_DROP(shapes); SNK_GC();
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    ::snk::abc::ABC::trace_fields(t);
+}
+
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
+        &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor, &Shape::gc_type,
+        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, 0,
+        py::object_offset_of<Shape>, 1, py::ancestors<::snk::abc::ABC>};
+
+void Square::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->side);
+}
+
+const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+        &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 2,
+        py::ancestors<::snk::abc::ABC, Shape>};
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->r);
+}
+
+const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+        &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 2,
+        py::ancestors<::snk::abc::ABC, Shape>};
+
+void Named::trace_fields(py::Tracer& t) const
+{
+    ::snk::abc::ABC::trace_fields(t);
+}
+
+const py::GcType Named::gc_type{sizeof(Named), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
+        &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descriptor, &Named::gc_type,
+        "__main__", py::type_id("__main__", "Named"), py::Kind::Class, 0,
+        py::object_offset_of<Named>, 1, py::ancestors<::snk::abc::ABC>};
+
+void Tag::trace_fields(py::Tracer& t) const
 {
     Named::trace_fields(t);
 }
 
-const snakehead::GcType Tag::gc_type{sizeof(Tag), nullptr, Named::gc_type.finalize, false, 0,
-                                     &Tag::descriptor};
-const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Tag"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Tag>, 2,
-                                            snakehead::ancestors<::snk::abc::ABC, Named>};
-
-// L53: def main() -> None:
-void main()
-{
-    static constexpr snakehead::Function fn_{"main", "std_abc.py", 53};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tag>, snakehead::list<Shape*>, Shape*);
-    snakehead::stack<Tag> tag_obj;
-    snakehead::shadow::root<0>(snk_roots_, tag_obj);
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
-                                   snakehead::init_rooted(snakehead::make<Circle>(), 1.0)};
-    snakehead::shadow::root<1>(snk_roots_, shapes);
-    snakehead::shadow::safe_point();
-    for (Shape* s : shapes) {
-        snakehead::shadow::root<2>(snk_roots_, s);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(55);
-        // L56: print(s.describe())
-        snakehead::str describe_1 = s->describe();
-        SNK_CHECK(56);
-        snakehead::print(describe_1);
-        SNK_CHECK(56);
-    }
-    snakehead::print(tag_obj.make()->label());
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::print(shapes.unchecked(0) != nullptr);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-}
+const py::GcType Tag::gc_type{sizeof(Tag), nullptr, Named::gc_type.finalize, false, 0,
+        &Tag::descriptor};
+const py::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_type, "__main__",
+        py::type_id("__main__", "Tag"), py::Kind::Class, 0, py::object_offset_of<Tag>, 2,
+        py::ancestors<::snk::abc::ABC, Named>};
 
 }  // namespace snk::std_abc

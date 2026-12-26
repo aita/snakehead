@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file optional_scalar_repr.cppm optional_scalar_repr.py
 0 46 run()
-55 9 class A:
-83 17 class Span:
+59 9 class A:
+84 17 class Span:
 file optional_scalar_repr.impl.cpp optional_scalar_repr.py
 0 46 run()
-g 37
-g 56
-g 84
-g 90
-109 22 def pair(t: tuple[int, int] = (1, 2)) -> int:
-114 23 return t[0] * 10 + t[1]
-f 110 115 22 pair
-118 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
-128 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
-f 120 138 26 label
-141 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
-149 31 return str(t)
-f 142 156 30 nested
-159 34 def run() -> None:
-167 35 print(A())
-184 36 print(A(2.5, 3, "it's", True))
-201 37 print(A(n=-7, s="a\nb"))
-218 38 print(repr(A(b=False)), str(A(score=1e20)))
-249 39 print(Span(), Span((2, 3)), Span(name="x"))
-277 40 print(pair(), pair((3, 4)))
-287 41 print(label(), label(("y", 1, 2.0), "-"))
-302 42 print(nested(), nested(((0, 0), False)))
-f 160 316 34 run
+g 41
+g 59
+g 72
+g 78
+84 22 def pair(t: tuple[int, int] = (1, 2)) -> int:
+88 23 return t[0] * 10 + t[1]
+f 85 89 22 pair
+92 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
+97 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
+f 93 100 26 label
+103 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
+108 31 return str(t)
+f 104 110 30 nested
+113 34 def run() -> None:
+121 35 print(A())
+126 36 print(A(2.5, 3, "it's", True))
+131 37 print(A(n=-7, s="a\nb"))
+136 38 print(repr(A(b=False)), str(A(score=1e20)))
+146 39 print(Span(), Span((2, 3)), Span(name="x"))
+159 40 print(pair(), pair((3, 4)))
+163 41 print(label(), label(("y", 1, 2.0), "-"))
+169 42 print(nested(), nested(((0, 0), False)))
+f 114 175 34 run

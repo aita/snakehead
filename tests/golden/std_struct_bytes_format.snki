@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_struct_bytes_format (std_struct_bytes_format.py)
 imports struct_
-def main() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, MemoryError, struct.error, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
-cpp-interface 13b28aca9269bc478ffe32b9480bbcc8
+def main() -> None: may raise ValueError, MemoryError, struct.error, IndexError, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, RecursionError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, RecursionError; may allocate
+cpp-interface 9f085aa54cad78cd3434909aed6c7809

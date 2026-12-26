@@ -55,7 +55,7 @@ Cell *make_cell() noexcept
 /* A large object (over small_max bytes: a medium cell of its own). */
 struct Wide : Object {
     static const Type info;
-    unsigned char bytes[1000] = {};
+    unsigned char bytes[2000] = {};
 };
 
 const Type Wide::info{sizeof(Wide), nullptr};

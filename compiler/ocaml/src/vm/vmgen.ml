@@ -139,7 +139,18 @@ let dyn2_ops =
     "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "contains"; "notcontains"; "is"; "isnot"; "getitem"; "setattr";
     "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
-let funcref name = intern !img.funcrefs name (fun () -> name)
+(* The names of what a loaded module has of its own that is no part of the module: the standard modules' code
+   in its image, the generated iterators. Each gets the module's name before it, so that nothing of it is taken
+   for the program's ([compile_loaded]); a program's names are as they are. *)
+let private_link : (string -> string) ref = ref Fun.id
+
+(* Whether the image is a loaded module's, which is verified (runtime/vm/verify.cpp): its code then says what an
+   instruction alone does not. [typed]: the type of the new list or dict in register r, in a NOP after it;
+   [set]: that a variable or a field of an object holds one, as it does once the module's code has set it. *)
+let verified = ref false
+let emitted : (string, unit) Hashtbl.t = Hashtbl.create 64   (* the functions such an image has *)
+
+let funcref name = let name = !private_link name in intern !img.funcrefs name (fun () -> name)
 
 (* A generic function's or method's instance for these type arguments: its link, the instance
    compiled before the image is written (set below, where functions are compiled) *)
@@ -322,7 +333,8 @@ let base_of (c : cls) : cls option =
 let classref (c : cls) =
   let c = inst c in
   if is_host_exception c then ignore (host_native (Host_glue.Exc c));
-  intern !img.classrefs (class_link c) (fun () -> class_link c)
+  let link = if c.cbuiltin || is_host_exception c then class_link c else !private_link (class_link c) in
+  intern !img.classrefs link (fun () -> link)
 
 (* the link of method m called on an object of class recv: of a generic class's method, its
    instance's in recv's chain *)
@@ -713,7 +725,8 @@ let global_index loc (v : var) =
      unsupported loc "%s of the module %s in the VM" v.vname m
    | _ -> ());
   let ty = type_index loc v.vty in
-  intern !img.globals (global_link v) (fun () -> (global_link v, ty))
+  let link = !private_link (global_link v) in
+  intern !img.globals link (fun () -> (link, ty))
 
 (* -- classes --------------------------------------------------------------------------- *)
 
@@ -788,6 +801,7 @@ type fc = {
   vars : (int, int) Hashtbl.t;
   mutable top : int;
   mutable maxreg : int;
+  mutable nparams : int;   (* its parameters and captures, the first registers *)
   mutable fresh : int;  (* a register that holds nothing yet: the next [into] may use it (chain_operand); -1: none *)
   mutable lines : (int * int) list;  (* reversed *)
   mutable line : int;
@@ -802,7 +816,7 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; fresh = -1; lines = []; line = 0;
+let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
@@ -832,8 +846,10 @@ let add_handler fc ~start ~stop holes ~cls ~target ~reg =
 
 let reg_check loc r = if r > 255 then unsupported loc "a function that needs more than 256 registers"
 
-let abc fc o a b c = word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
-let abx fc o a bx = word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+(* (a call without arguments at the top of the registers gives its result there: a register of the function's
+   too, as the collector may run where the call returns) *)
+let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
+let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
 
 (* a jump to patch: its position *)
 let jump fc o a =
@@ -1005,6 +1021,38 @@ and field_cls loc (c : cls) (o : expr) =
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
     | TOptional (TClass k) when not (is_protocol k) -> (k, { o with ty = TOptional (TClass k) })
     | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
+
+let typed fc loc d (t : ty) = if !verified then abx fc "NOP" d (type_index loc t)
+let set fc d (t : ty) =
+  if !verified && (match base_ty t with TBytes | TByteArray -> true | _ -> false) then begin
+    abc fc "UNBOX" d d 0;
+    word fc (type_index A.no_loc t);
+    word fc 0
+  end
+  (* (an Any may well be None) *)
+  else if !verified && kind_of t = KR && (match base_ty t with TOptional _ | TAny -> false | _ -> true) then begin
+    abc fc "NOTNONE" d 3 0;
+    word fc (const_index (KStr "it is used before the module has set it"))
+  end
+
+(* the type of the cell of a variable that a closure shares and changes: a 1-tuple, empty at first *)
+let cell_ty (v : var) = TTuple [ if !verified && kind_of v.vty = KR then (match base_ty v.vty with TOptional _ -> v.vty | _ -> TOptional v.vty) else v.vty ]
+
+(* whether the call of a function's value is one of a function that its own code says (verify.cpp's V_FN) *)
+let known_function fc (e : expr) =
+  match e.e with
+  | Closure _ | FuncRef _ | GenericRef _ -> true
+  | Local _ when not !verified -> false   (* (of a program that loads modules: a variable may hold one of a module's) *)
+  | Local v -> v.vglobal = None && not v.boxed && (match Hashtbl.find_opt fc.vars v.vid with Some r -> r >= fc.nparams | None -> false)
+  | _ -> false
+
+(* Whether what the generator [e] yields is an Any for the code here, in an image that is verified: the generator itself says what it
+   yields then (RESUME's mode 6), as where [e] comes from may not be known there (a parameter, iter() of one) *)
+let yields_any (e : expr) =
+  !verified && (match e.e with Call (Func _, _, _) -> false | _ -> true) && (match base_ty e.ty with TIter y | TGen (y, _, _) -> base_ty y = TAny | _ -> false)
+
+(* whether a value of the type becomes an Any and an Any one, in a call that dynamic code could make *)
+let passes (t : ty) = t = TNone || (Semantic.Types.unboxable t = None && match base_ty t with TFunc _ | TGen _ | TIter _ | TSet _ | TFrozenSet _ -> false | _ -> true)
 
 (* a read of field [name] of [o]: checked (GETFC) where it may not be set *)
 let getf_op loc (o : expr) name =
@@ -1192,9 +1240,9 @@ and into fc (x : expr) d =
      abx fc "LOADK" d (const_index (KBytes s))   (* made once, as the image is loaded *)
    | None_ -> abc fc "LOADNIL" d 0 0
    | Local v when unbound_check x v <> None -> into fc (Option.get (unbound_check x v)) d
-   | Local v when v.vglobal = None && v.boxed -> abc fc "GETF" d (reg_of loc fc v) 0   (* its cell *)
+   | Local v when v.vglobal = None && v.boxed -> (abc fc "GETF" d (reg_of loc fc v) 0; set fc d v.vty)   (* its cell *)
    | Local v when v.vglobal = None -> let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
-   | Local v -> abx fc "GETG" d (global_index loc v)
+   | Local v -> abx fc "GETG" d (global_index loc v); set fc d v.vty
    | Const { kruntime = Some SysArgv; _ } -> abx fc "CALLN" d 0; word fc (native "sys.argv")
    | Const { kruntime = Some (HostValue n); kty; _ } ->
      (* a host's module variable (made by its runner, say): read through the glue at each use *)
@@ -1228,12 +1276,33 @@ and into fc (x : expr) d =
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
      else (abc fc "BIND" d r 0; word fc (funcref (link_on o m)))
+   | CallValue (c, args, order) when (!verified || (!Semantic.Front.loads && List.for_all passes (x.ty :: List.map (fun (a : expr) -> a.ty) args))) && not (known_function fc c) ->
+     (* (what signature the value has is not known where the image is verified, nor where it may be a loaded module's:
+        called as dynamic code calls it) *)
+     let base = temps loc fc (1 + List.length args) in
+     into fc c base;
+     let arr = Array.of_list args in
+     List.iter (fun i -> into fc arr.(i) (base + 1 + i); box_reg fc loc arr.(i).ty (base + 1 + i) (base + 1 + i)) (full_order (Array.length arr) order);
+     abc fc "DYN" d base (1 + List.length args);
+     word fc (List.assoc "call" dyn_ops);
+     (match base_ty x.ty with
+      | TAny -> ()
+      | TNone -> abc fc "LOADNIL" d 0 0
+      | _ -> abc fc "DYNTO" d d 0; word fc (type_index loc x.ty))
    | CallValue (c, args, order) ->
      let base = temps loc fc (1 + List.length args) in
      into fc c base;
      let arr = Array.of_list args in
      let order = full_order (Array.length arr) order in
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
+     if !Semantic.Front.loads && not (known_function fc c) then begin
+       let saved = fc.top in
+       let t = temp loc fc in
+       abc fc "MOV" t base 0;
+       abx fc "CALLN" t 1;
+       word fc (native "fn.typed");
+       fc.top <- saved
+     end;
      abc fc "CALLF" base (List.length args) 0;
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) when host_field_owner c f <> None ->
@@ -1246,7 +1315,7 @@ and into fc (x : expr) d =
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) ->
      (match field_cls_opt loc c o with
-      | Some c, o -> let r = expr fc o in abc fc (getf_op loc o f.fname) d r (field_index loc c f.fname)
+      | Some c, o -> let r = expr fc o in abc fc (getf_op loc o f.fname) d r (field_index loc c f.fname); set fc d x.ty
       | None, o -> attr_native fc loc "attr.get" [ o; { e = Str f.fname; ty = TStr; loc } ] [ 0; 1 ] d)
    | HasField (a, f, opt) when Hir.has_field_static a f ->
      if opt then into fc { x with e = IsNone (a, false) } d else abc fc "LOADB" d 1 0
@@ -1390,6 +1459,7 @@ and into fc (x : expr) d =
      let l = temp loc fc in
      abc fc "NEWLIST" l l 0;
      word fc (storage_kind elt);
+     typed fc loc l x.ty;
      List.iter (fun (p : expr) ->
          let saved = fc.top in
          let r = expr fc p in
@@ -1400,7 +1470,8 @@ and into fc (x : expr) d =
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
      abc fc "NEWLIST" d base (List.length xs);
-     word fc (storage_kind (elt_of loc x.ty))
+     word fc (storage_kind (elt_of loc x.ty));
+     typed fc loc d x.ty
    | TupleLit xs ->
      let base = temps loc fc (List.length xs) in
      List.iteri (fun i e -> into fc e (base + i)) xs;
@@ -1412,6 +1483,7 @@ and into fc (x : expr) d =
      let l = temp loc fc in
      abc fc "NEWLIST" l l 0;
      word fc (storage_kind elt);
+     typed fc loc l x.ty;
      List.iter (fun ((p : expr), spread) ->
          let saved = fc.top in
          if not spread then (let r = expr fc p in abc fc (list_op "LAPPEND" elt) l r 0)
@@ -1454,6 +1526,8 @@ and into fc (x : expr) d =
      word fc (native "type.generic");
      if base <> d then abc fc "MOV" d base 0
    | InstanceOf (a, c) -> let r = expr fc a in abc fc "ISINST" d r 0; word fc (classref c)
+   (* (a print() or a log call with statements before it: its local, of any type, is no value of it) *)
+   | Comp (ss, v) when x.ty = TNone && v.vty <> TNone -> stmts fc ss; abc fc "LOADNIL" d 0 0
    | Comp (ss, v) -> stmts fc ss; let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Call (callee, args, order) ->
      (* a call on a later line of its statement (a continuation line): on its own line while it
@@ -1622,12 +1696,12 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
      | TDict _ -> abc fc "DIN" d rx rc
      | TStr -> abc fc "SIN" d rx rc
      | TTuple ts when List.for_all (fun t -> Hir.equal_ty (base_ty t) (base_ty a.ty)) ts ->
-       (* in a fixed tuple: == with each item in turn, the first equal one ending it *)
+       (* in a fixed tuple: == with each item in turn (itself first: EQT's bit), the first equal one ending it *)
        let t = temp loc fc in
        let ends = List.mapi (fun i _ ->
            abc fc "TGET" t rc i;
-           abc fc "EQT" t rx t;
-           word fc (type_index loc a.ty);
+           abc fc "EQT" t t rx;
+           word fc (type_index loc a.ty lor (1 lsl 30));
            let jf = jump fc "JF" t in
            abc fc "LOADB" d 1 0;
            let j = jump fc "JMP" 0 in
@@ -2168,7 +2242,8 @@ and flag_members fc loc (e : enum_) d =
   let base = temps loc fc (max n 1) in
   List.iteri (fun i k -> abx fc "LOADK" (base + i) (const_index (KInt k))) vs;
   abc fc "NEWLIST" d base n;
-  word fc 1
+  word fc 1;
+  typed fc loc d (TList TInt)
 
 (* Before an operation that raises KeyError where dict rd (of type [ty]) lacks the key rk: an enum's
    member or a bool is an int in the dict, so the error is raised here, where the key's type is
@@ -2458,6 +2533,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
+  (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
+  | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+    dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
+  | AnyIs (TLiteral (TInt, [])) ->
+    let is t = Semantic.Builtin_facts.call (AnyIs t) TBool loc [ arg 0 ] in
+    into fc (mk (And [ is TInt; mk (Not (is TBool)) TBool loc ]) TBool loc) d
   | AnyIs t ->
     let c, w = any_what t in
     let r = expr fc (arg 0) in
@@ -2588,7 +2669,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        15 items in a table sized for them (B: 2 or 4 more for one of 16 or 32 slots); more, in groups
        of 17, each after the first a dict of its own merged in *)
     let items = List.length args / 2 in
-    let made t n = abc fc "NEWDICT" t (key_kind + if n < 6 || n > 15 then 0 else if n < 11 then 2 else 4) value_kind in
+    let made t n = abc fc "NEWDICT" t (key_kind + if n < 6 || n > 15 then 0 else if n < 11 then 2 else 4) value_kind; typed fc loc t ty in
     let rec go t left = function
       | k :: v :: rest when left > 0 ->
         let saved = fc.top in
@@ -2843,7 +2924,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc n when String.starts_with ~prefix:"snakehead::unicode_error_" n -> native_call ("ue." ^ String.sub n 25 (String.length n - 25))
     | CFunc n when String.starts_with ~prefix:"snakehead::os_error_" n -> native_call ("ose." ^ String.sub n 20 (String.length n - 20))
     (* the operations of cdata that stdlib/ uses with its own C functions *)
-    | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n -> native_call "sys:$gc_file"
+    | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n ->
+      (* (the wrapper's name: the function's and a _) *)
+      let k = String.length ("snakehead::ffi::Destructor{&" ^ system_wrapper) in
+      native_call ("sys:$gc_" ^ String.sub n k (String.index_from n k '}' - 1 - k))
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
     (* (the VM runs one thread) *)
     | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
@@ -2998,7 +3082,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         let fs = (generic_of c).fields in
         let n = List.length fs in
         let base = temps loc fc (max n 1) in
-        List.iteri (fun i (f : field) -> abc fc "GETF" (base + i) ro (field_index loc c f.fname)) fs;
+        List.iteri (fun i (f : field) -> abc fc "GETF" (base + i) ro (field_index loc c f.fname); set fc (base + i) f.fty) fs;
         abc fc "NEWTUP" d base n;
         word fc (tuple_type loc ty)
       | t -> unsupported loc "as_tuple_ of a %s in the VM" (ty_name t))
@@ -3022,13 +3106,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let sent = temp loc fc in
     let resume mode = abc fc "RESUME" base g sent; word fc mode in
     (match o with
+     | "next" when yields_any (arg 0) -> abc fc "MOV" base g 0; abc fc "DYN" base base 1; word fc (List.assoc "next" dyn_ops)
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
        (* the default is evaluated first, as any argument *)
        let dflt = temp loc fc in
        into fc (arg 1) dflt;
        abc fc "LOADNIL" sent 0 0;
-       resume 1;
+       resume (if yields_any (arg 0) then 6 else 1);
        let j = jump fc "JF" (base + 1) in
        abc fc "MOV" base dflt 0;
        let over = jump fc "JMP" 0 in
@@ -3492,9 +3577,14 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let holes = if owned then enter_region fc (Close g) else ref [] in
      let top = here fc in
+     (* (what a generator that comes from elsewhere yields is not known where the image is verified: read as an Any) *)
+     let unknown = yields_any e || !verified && (match e.e with Local _ -> not (known_function fc e) | Field _ | Index _ -> true | _ -> false) in
      abc fc "RESUME" t g sent;
-     word fc 1;
+     word fc (if unknown then 6 else 1);
      let jt = jump fc "JT" (t + 1) in
+     (match base_ty e.ty with
+      | (TIter y | TGen (y, _, _)) when unknown && base_ty y <> TAny -> abc fc "DYNTO" t t 0; word fc (type_index loc y)
+      | _ -> ());
      (match v.vglobal with None -> abc fc "MOV" (reg_of loc fc v) t 0 | Some _ -> abx fc "SETG" t (global_index loc v));
      loop_body fc body ~cont:(fun () -> ()) ~top;
      patch fc jt (here fc);
@@ -3558,7 +3648,7 @@ and stmt fc (s : stmt) =
        (* (a global's or a captured variable's: the value sent into a temporary, then stored) *)
        let direct = x.vglobal = None && not x.boxed in
        let into_reg = if direct then reg_of loc fc x else temp loc fc in
-       abc fc "YIELD" r into_reg 1;
+       abc fc "YIELD" r into_reg (if x.vty = TAny then 2 else 1);
        (* a send type that cannot hold None: next() or a for loop resuming it is a TypeError *)
        let holds_none = match base_ty x.vty with
          | TNone | TOptional _ | TAny -> true
@@ -3581,18 +3671,20 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     let sends = match base_ty e.ty with TGen (_, TAny, _) -> 2 | _ -> 1 in
+     word fc (1 lor 0x80 lor (if sends = 2 then 0x100 else 0));   (* what was sent to this generator, None or not, sent on *)
      let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in
      (* into the union this generator yields, each value of a generator of one of its members *)
      let inner = match base_ty e.ty with TIter y | TGen (y, _, _) -> y | _ -> TAny in
+     (* (2: what is sent is an Any, passed on as it is; the inner one converts it where its own is not: RESUME's bit 8) *)
      (if union_ok fc.yields && not (union_ok inner) then begin
         let b = temp loc fc in
         box_reg fc loc inner t b;
-        abc fc "YIELD" b sent 1
+        abc fc "YIELD" b sent sends
       end
-      else abc fc "YIELD" t sent 1);
+      else abc fc "YIELD" t sent sends);
      let yend = here fc in
      jump_to fc "LOOP" 0 top;
      (* closed while it waits here (close(), or dropped): the generator it delegates to is
@@ -3874,13 +3966,20 @@ let source_line file line =
       a in
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
-let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?ret fc =
+let rec emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?ret fc =
+  (* (a comprehension's function may be compiled with each copy of the code around it: the first is linked) *)
+  if not (!verified && Hashtbl.mem emitted link) then begin
+    if !verified then Hashtbl.replace emitted link ();
+    write_func ~link ~shown ?qual ~file ~defloc ~nparams ~ptys ~params ~lents ?ret fc
+  end
+
+and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~lents ?ret fc =
   let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
      strings; image version 20) *)
   let zstr b s = str b s; Buffer.add_char b '\000' in
-  zstr b link;
+  zstr b (!private_link link);
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
@@ -3949,7 +4048,7 @@ let rec has_yield (ss : stmt list) =
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
-let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_self = false) ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
+let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_self = false) ?captured_self ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
   cur_self := (match self_ty with Some (TClass c) -> Some c | _ -> None);
   let fc = new_fc ~echo in
   fc.yields <- (match ret with TIter t | TGen (t, _, _) -> t | _ -> TNone);
@@ -3965,6 +4064,7 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
   (* a closure's captures, then self if it reads it: copied there by the call *)
   List.iter (fun (v : var) -> Hashtbl.replace fc.vars v.vid (temp A.no_loc fc)) captures;
   if captures_self then fc.self_reg <- temp A.no_loc fc;
+  fc.nparams <- fc.top;
   let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
   List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
   (* the registers given so far are the variables' for the whole call (a temporary is above
@@ -3972,7 +4072,7 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
      changes), or the 0 the call clears it to *)
   (* (a parameter a closure shares and changes holds the argument until its cell is made, below:
      left untyped) *)
-  let var_ty (v : var) = if v.boxed then TTuple [ v.vty ] else v.vty in
+  let var_ty (v : var) = if v.boxed then cell_ty v else v.vty in
   let pvars = List.map (fun (p : param) -> p.pvar) params in
   let vars = List.fold_left (fun acc (v : var) -> if List.memq v acc then acc else v :: acc) [] (pvars @ captures @ own) in
   fc.rtypes <- Hashtbl.fold (fun vid r acc -> if vid >= 0 then r :: acc else acc) fc.vars []
@@ -3982,16 +4082,17 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
                    | [ v ] when v.boxed && List.memq v pvars -> None
                    | [ v ] -> Some (r, var_ty v)
                    | _ -> None);
+  (match captured_self with Some (Some c) when !verified -> fc.rtypes <- (fc.self_reg, TClass c) :: fc.rtypes | _ -> ());
   (match (self, self_ty) with true, Some t -> fc.rtypes <- (0, t) :: fc.rtypes | _ -> ());
   (* the variables a closure shares and that change live in cells (1-tuples), made here *)
   List.iter (fun (p : param) ->
-      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (tuple_type A.no_loc (TTuple [ p.pvar.vty ])))) params;
+      if p.pvar.boxed then (let r = Hashtbl.find fc.vars p.pvar.vid in abc fc "NEWTUP" r r 1; word fc (tuple_type A.no_loc (cell_ty p.pvar)))) params;
   List.iter (fun (v : var) ->
       if v.boxed && not (List.exists (fun (p : param) -> p.pvar == v) params) then begin
         let r = reg_of A.no_loc fc v in
         abc fc "LOADNIL" r 0 0;
         abc fc "NEWTUP" r r 1;
-        word fc (tuple_type A.no_loc (TTuple [ v.vty ]))
+        word fc (tuple_type A.no_loc (cell_ty v))
       end) own;
   stmts fc body;
   abc fc "RET0" 0 0 0;
@@ -4047,7 +4148,7 @@ let compile_func file (f : func) =
   if f.extern <> None || f.fast.type_params <> [] then ()   (* a generic one: its instances *)
   else begin
     let body = if f.name = "$init" then init_once f else f.body in
-    let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params body in
+    let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~captured_self:f.captures_self ~ret:f.fsig.ret ~self:false ~params:f.fsig.params body in
     emit_func ~link:(fn_link f) ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents f) f.fsig.params) ~ret:f.fsig.ret fc
   end
@@ -4118,7 +4219,7 @@ let () =
           with_subst loc f.fast.type_params tys (fun () ->
               cur_file := file;
               here_mod := g.fmod; in_init := false;
-              let fc, n = compile_body ~coro:g.fast.is_async ~captures:g.captures ~captures_self:(g.captures_self <> None) ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
+              let fc, n = compile_body ~coro:g.fast.is_async ~captures:g.captures ~captures_self:(g.captures_self <> None) ~captured_self:g.captures_self ~ret:g.fsig.ret ~self:false ~params:g.fsig.params g.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.fsig.params) ~params:g.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents g) g.fsig.params) ~ret:g.fsig.ret fc))
         pending_instances
@@ -4166,7 +4267,7 @@ let () =
           Fun.protect ~finally:(fun () -> tsubst := saved) (fun () ->
               cur_file := file;
               here_mod := f.fmod; in_init := false;
-              let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
+              let fc, n = compile_body ~coro:f.fast.is_async ~captures:f.captures ~captures_self:(f.captures_self <> None) ~captured_self:f.captures_self ~ret:f.fsig.ret ~self:false ~params:f.fsig.params f.body in
               emit_func ~link ~shown:(shown_name f) ?qual:(List.assq_opt f !qualnames) ~file ~defloc:f.floc_ ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) f.fsig.params) ~params:f.fsig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.func_lents f) f.fsig.params) ~ret:f.fsig.ret fc))
         pending_instances
@@ -4339,7 +4440,7 @@ let () =
     if not (Hashtbl.mem requested_instances link) then begin
       Hashtbl.replace requested_instances link ();
       let fc = iter_generator loc op tys owned y in
-      emit_func ~link ~shown:op ~file:"" ~defloc:A.no_loc ~nparams:(List.length tys) ~ret:(TIter y) fc
+      emit_func ~link ~shown:op ~file:"" ~defloc:A.no_loc ~nparams:(List.length tys) ~ptys:(if !verified then tys else []) ~ret:(TIter y) fc
     end;
     link
 
@@ -4393,7 +4494,8 @@ let compile_dc_init file (c : cls) =
 let rec carries_attrs (c : cls) =
   let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
-  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && Semantic.Decl.has_dict c
+      && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
 
 (* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
    and its type; or 1, a value struct's classref, its type and its fields' values in order *)
@@ -4453,12 +4555,12 @@ let emit_class (c : cls) =
     | Some m when m.mhost = None && not (is_default_text m) && m.mast.type_params = [] -> Some m
     | _ -> None in
   let b = Buffer.create 128 in
-  str b (class_link c);
+  str b (!private_link (class_link c));
   str b (written_name g.cname);
   str b (match Hir.class_module c with Some p -> p | None -> "__main__");
   str b (written_name (exc_type_name c));
   let base_link = match base_of c with Some bc -> class_link bc | None -> "" in
-  str b base_link;
+  str b (match base_of c with Some bc when not (bc.cbuiltin || bc.chost <> None) -> !private_link base_link | _ -> base_link);
   let fields = class_fields c in
   u32 b (List.length fields);
   (* (each name with a NUL after it: read where the image is; image version 20) *)
@@ -4514,7 +4616,7 @@ let emit_class (c : cls) =
             (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt, decl)) gx.fields) in
   let facts = field_facts c in
   let facts_needed = !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
-  let rec slots (k : cls) = (generic_of k).dslots || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
+  let rec slots (k : cls) = (generic_of k).dslots || (Semantic.Decl.declared_slots k <> None && not (Semantic.Decl.has_dict k)) || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in
@@ -4560,12 +4662,12 @@ let emit_class (c : cls) =
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
-     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property *)
+     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method *)
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
       let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
-                                    else Some (m.mname, if is_user_property m then 5 else 1)) g.methods
+                                    else Some (m.mname, if is_user_property m then 5 else if is_class_level m then 6 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
                 @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, _) -> (n, 2)) g.moved in
       let own = List.map (fun (n, k) ->
@@ -4607,20 +4709,69 @@ let emit_class (c : cls) =
   List.iter (fun (i, k) -> u32 b i; u32 b k) defaults;
   let names = vtable_names c in
   u32 b (List.length names);
-  List.iter (fun n -> match plain_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
-  str b (match find_method c "__repr__" with Some m -> mlink c m | None -> "");
-  str b (match find_method c "__str__" with Some m -> mlink c m | None -> "");
+  List.iter (fun n -> match plain_method c n with Some m -> str b (!private_link (mlink c m)) | None -> str b "") names;
+  str b (match find_method c "__repr__" with Some m -> !private_link (mlink c m) | None -> "");
+  str b (match find_method c "__str__" with Some m -> !private_link (mlink c m) | None -> "");
   !img.classes <- (class_link c, base_link, b) :: !img.classes;
   !img.nclasses <- !img.nclasses + 1
 
 (* -- the image ------------------------------------------------------------------------- *)
 
-let write_image ~entry =
+(* What tells the images of one compiler and VM from another's of the same version: a hash (FNV-1a) of the
+   instructions' names in order (runtime/vm/loading.inc has the same) *)
+let instructions_hash () =
+  Array.fold_left (fun h name -> String.fold_left (fun h c -> ((h lxor Char.code c) * 16777619) land 0xffffffff) h (name ^ " ")) 2166136261 ops
+
+(* Whether the program or the module written imports modules while it runs *)
+let loads_modules () = List.exists (String.starts_with ~prefix:"import.") (items !img.natives)
+
+(* The end of a loaded module's image, and of a program's that loads some: each module's names and what they stand
+   for (Front.exports), for importlib.import_module. A name: its kind (0 a variable, of the table of globals; 1 a function
+   and 2 a class, by their references; 3 a module, its name a constant; 4 a constant, its type where the others have their line; 5 something of the
+   program's that only its own code can use), its place, and the line that binds it. Interned before the image is written. *)
+let exports_table ~name (p : program) =
+  let b = Buffer.create 256 in
+  let shown = !Semantic.Front.exports in
+  u32 b (instructions_hash ());
+  str b name;
+  u32 b (List.length shown);
+  List.iter (fun (e : Semantic.Front.export) ->
+      str b e.of_module;
+      let items_of cname = match List.find_opt (fun (m : module_) -> m.mod_name = cname) p.modules with Some m -> m.items | None -> [] in
+      let start = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) (items_of e.in_cpp) in
+      u32 b (match start with Some f when e.shown -> 1 + funcref (fn_link f) | _ -> 0);
+      Buffer.add_uint8 b (if e.shown then 1 else 0);
+      let word (kind, at, ty) = Buffer.add_uint8 b kind; u32 b at; u32 b ty in
+      u32 b (List.length e.binds);
+      List.iter (fun (n, target, line) ->
+          str b n;
+          word (match target with
+              | Semantic.Front.Module m -> (3, const_index (KStr m), line)
+              | Defined (cname, x) ->
+                let link = !private_link (device_module cname ^ "." ^ device_name cname x) in
+                match Hashtbl.find_opt !img.globals.idx link with
+                | Some g -> (0, g, line)
+                | None ->
+                  let found = List.find_map (function
+                      | IFunc f when f.name = x && f.fast.type_params = [] && f.extern = None -> Some (1, funcref (fn_link f), line)
+                      | IClass c when c.cname = x && c.chost = None && not (is_generic_cls c) -> Some (2, classref c, line)
+                      | IConst { kname; kvalue; kty; _ } when kname = x -> (
+                        let ty () = type_index A.no_loc kty in
+                        match kvalue.e with
+                        | Int n -> Some (4, const_index (KInt n), ty ())
+                        | Float (f, _) -> Some (4, const_index (KFloat f), ty ())
+                        | Str s -> Some (4, const_index (KStr s), ty ())
+                        | _ -> None)
+                      | _ -> None) (items_of cname) in
+                  Option.value found ~default:(5, 0, 0))) e.binds) shown;
+  b
+
+let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 32;
-  u16 b 0;
+  u16 b 33;
+  u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);
   List.iter (function
@@ -4680,6 +4831,7 @@ let write_image ~entry =
   let srcs = List.sort Stdlib.compare (Hashtbl.fold (fun (f, l) t acc -> (f, l, t) :: acc) src_lines []) in
   u32 b (List.length srcs);
   List.iter (fun (f, l, t) -> str b f; u32 b l; str b t) srcs;
+  Option.iter (Buffer.add_buffer b) exports;
   Buffer.contents b
 
 (* the file each generic class is in (its instances' methods are compiled from it) *)
@@ -4758,7 +4910,7 @@ let register_closures (p : program) =
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.closures;
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
 
-let compile (p : program) : string =
+let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> string option) (p : program) : string =
   img := new_img ();
   reflect_records := false;
   host_calls := [];
@@ -4777,7 +4929,7 @@ let compile (p : program) : string =
   List.iter (fun (m : module_) -> Hashtbl.replace file_paths (file_of m) m.source) p.modules;
   Hashtbl.reset module_files;
   List.iter (fun (m : module_) -> Hashtbl.replace module_files m.mod_name (file_of m)) p.modules;
-  let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) p.modules in
+  let classes = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c when c.chost = None -> Some (m, c) | _ -> None) m.items) (List.filter (fun m -> not (leave_out m)) p.modules) in
   refuse_host_bases (List.map snd classes);
   class_files := List.map (fun (m, c) -> (c, file_of m)) classes;
   let classes = List.filter (fun (_, c) -> not (is_generic_def c)) classes in
@@ -4789,17 +4941,31 @@ let compile (p : program) : string =
       List.iter (function IFunc f -> compile_func (file_of m) f | _ -> ()) m.items;
       (* (a closure in a generic function: an instance with each of its instances) *)
       List.iter (fun ((f : func), (outer : func)) -> if outer.fast.type_params = [] then compile_func (file_of m) f) m.closures;
-      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.method_closures) p.modules;
+      List.iter (fun ((f : func), _) -> compile_func (file_of m) f) m.method_closures) (List.filter (fun m -> not (leave_out m)) p.modules);
   List.iter emit_class (ordered_classes (List.map snd classes));
   compile_instances ();
   (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
+  (* (of a loaded module: Compile_loaded) *)
+  match entry_of () with Some name -> write_image ~exports:(exports_table ~name p) ~entry:"" () | None ->
   (* the first module's start, or with no initialisation the function its main guard calls *)
   let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
   let entry = match p.root.main with
     | Some f when not has_start -> fn_link f
     | _ -> p.root.mod_name ^ ".$start" in
-  write_image ~entry
+  write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~entry ()
+
+let compile p = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p
+
+(* The image of the module or the package [name] alone, for a program to load while it runs. [p]'s first module is
+   one the compiler made, which only imports it: it is not in the image. *)
+let compile_loaded ~name (p : program) : string =
+  let own = name ^ "." and apart = name ^ ":" in
+  private_link := (fun l -> if String.starts_with ~prefix:own l || String.starts_with ~prefix:apart l then l else apart ^ l);
+  verified := true;
+  Hashtbl.reset emitted;
+  Fun.protect ~finally:(fun () -> private_link := Fun.id; verified := false) (fun () ->
+      compile_program ~leave_out:(fun m -> m == p.root) ~entry:(fun () -> Some name) p)
 
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue

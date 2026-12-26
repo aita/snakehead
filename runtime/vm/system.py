@@ -72,10 +72,6 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
         *r = to_word(static_cast<const Object*>(o)); }},
     {"sys:$fill", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {   // (into a bytearray, from C's memory)
         ffi::memmove(bytearray::of_object(pointer_from_word<ByteArrayObject*>(a[0])), pointer_from_word<ffi::CData*>(a[1]), int_of_word(a[2])); *r = 0; }},
-    {"sys:$gc_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
-            snk_vm_file_free(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(
-            pointer_from_word<ffi::CData*>(a[0]))); }},
     {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
     {"sys:$platform", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(sys_platform()); }},
     {"sys:$program_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
@@ -87,6 +83,12 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
     {nullptr, nullptr},
 };
 """
+
+# ffi.gc(x, lib.NAME_free)
+GC = """    {"sys:$gc_%s", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
+        *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
+            snk_vm_%s(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(
+            pointer_from_word<ffi::CData*>(a[0]))); }},"""
 
 
 def read(build_file: pathlib.Path) -> tuple[str, str]:
@@ -130,6 +132,8 @@ def write(where: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
         else:
             result = f"*r = to_word(Int(static_cast<std::int64_t>({done})));"
         entries.append(f'    {{"sys:{name}", []([[maybe_unused]] std::uint64_t* a, std::uint32_t, std::uint64_t* r) {{ {checked}{result} }}}},')
+        if name.endswith("_free"):
+            entries.append(GC % (name, name))
     unit, natives = where / "system_unit.c", where / "system_natives.cpp"
     for path, text in ((unit, "/* written by runtime/vm/system.py from stdlib/snakehead_system_build.py: do not edit */\n"
                               "#define _GNU_SOURCE 1\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n"

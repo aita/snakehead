@@ -16,48 +16,57 @@ export module log_inject;
 
 import snakehead;
 
+namespace snk::log_inject {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::log_inject
+
 export namespace snk::log_inject {
 
 void short_texts();
-snakehead::str ascii_only(snakehead::str s);
+str ascii_only(str s);
 
 // L6: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L10: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> BAD = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> BAD = list<str>::of_object(nullptr);
 
 // L18: def main() -> None:
 void main();
 
 // L41: def short_texts() -> None:
-// A character that JSON escapes, and one that it keeps, at each place of a text of each length up to 18 bytes.
+// A character that JSON escapes, and one that it keeps, at each place of a text of each length up
+//         to 18 bytes.
 void short_texts();
 
 // L57: def ascii_only(s: str) -> str:
-snakehead::str ascii_only(snakehead::str s);
+str ascii_only(str s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BAD);
+    py::trace(tracer, BAD);
 }
 
 // log_inject.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_inject.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_inject.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L18: def main() -> None:

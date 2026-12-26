@@ -1,45 +1,44 @@
 snakehead-sourcemap 1
 file sort_modified_empty.cppm sort_modified_empty.py
 file sort_modified_empty.impl.cpp sort_modified_empty.py
-22 10 def add_pop(v: int) -> int:
-27 11 xs.append(v)
-30 12 xs.pop()
-32 13 return v
-f 23 33 10 add_pop
-36 16 def add_clear(v: int) -> int:
-43 17 xs.insert(0, v)
-46 18 xs.clear()
-48 19 return v
-f 37 49 16 add_clear
-52 22 def add_keep(v: int) -> int:
-54 23 if v == 1:
-55 24 xs.append(9)
-57 25 return -v
-61 28 def clear_only(v: int) -> int:
-66 29 xs.clear()
-67 30 return v
-f 62 68 28 clear_only
-71 33 def reads(v: int) -> int:
-76 34 return v + len(xs) + sum(xs)
-f 72 78 33 reads
-81 37 def sort_inside(v: int) -> int:
-88 38 xs.sort()
-90 39 return v
-f 82 91 37 sort_inside
-94 42 def main() -> None:
-101 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
-113 44 xs[:] = [3, 1, 2]
-116 45 try:
-119 46 xs.sort(key=key)
-122 47 print("sorted", xs)
-l 117 124
-128 49 print("ValueError:", e, xs)
-l 125 132
-133 45 try:
-136 50 xs[:] = [3, 1, 2]
-140 51 xs.sort(key=add_pop, reverse=True)
-f 95 143 42 main
-146 7 xs: list[int] = [3, 1, 2]
-154 54 main()
-f 147 157 1 <module>
-160 7 xs: list[int] = [3, 1, 2]
+28 10 def add_pop(v: int) -> int:
+32 11 xs.append(v)
+33 12 xs.pop()
+34 13 return v
+f 29 35 10 add_pop
+38 16 def add_clear(v: int) -> int:
+42 17 xs.insert(0, v)
+43 18 xs.clear()
+44 19 return v
+f 39 45 16 add_clear
+48 22 def add_keep(v: int) -> int:
+50 23 if v == 1:
+51 24 xs.append(9)
+53 25 return -v
+57 28 def clear_only(v: int) -> int:
+61 29 xs.clear()
+62 30 return v
+f 58 63 28 clear_only
+66 33 def reads(v: int) -> int:
+70 34 return v + len(xs) + sum(xs)
+f 67 72 33 reads
+75 37 def sort_inside(v: int) -> int:
+79 38 xs.sort()
+80 39 return v
+f 76 81 37 sort_inside
+84 42 def main() -> None:
+88 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
+94 44 xs[:] = [3, 1, 2]
+95 45 try:
+96 46 xs.sort(key=key)
+97 47 print("sorted", xs)
+l 96 98
+100 49 print("ValueError:", e, xs)
+l 99 103
+106 50 xs[:] = [3, 1, 2]
+107 51 xs.sort(key=add_pop, reverse=True)
+f 85 108 42 main
+111 7 xs: list[int] = [3, 1, 2]
+117 54 main()
+f 112 118 1 <module>
+122 7 xs: list[int] = [3, 1, 2]

@@ -188,11 +188,17 @@ struct HoldGenerator {
 void seed(Int seed_value)
 {
     // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
-    Int a = seed_value < Int(0) ? -seed_value : seed_value;
     std::vector<std::uint32_t> key;
 #if SNAKEHEAD_INT_BITS == 32
-    key.push_back(static_cast<std::uint32_t>(a.value()));
+    key.push_back(seed_value.value() < 0 ? 0U - static_cast<std::uint32_t>(seed_value.value()) : static_cast<std::uint32_t>(seed_value.value()));
+#elif !SNAKEHEAD_BIGINT   // (that of the smallest int is no int of 64 bits)
+    std::uint64_t a = seed_value.value() < 0 ? 0U - static_cast<std::uint64_t>(seed_value.value()) : static_cast<std::uint64_t>(seed_value.value());
+    do {
+        key.push_back(static_cast<std::uint32_t>(a));
+        a >>= 32;
+    } while (a != 0);
 #else
+    Int a = seed_value < Int(0) ? -seed_value : seed_value;
     do {
         key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
         a = rshift(a, Int(32));
@@ -372,6 +378,63 @@ bool sleep_seconds(double seconds)
 }
 
 }  // namespace snakehead::time
+
+namespace snakehead::views {
+
+bool put_into(const bytearray& data, structs::At at, const bytes& from)
+{
+    const ByteView b(from);
+    const LockedWrite hold(data.object());
+    auto& items = data.object()->items;
+    if (at.value() < 0 || static_cast<std::uint64_t>(at.value()) + b.size > items.size())
+        return false;
+    if (b.size != 0)
+        std::memcpy(items.begin() + at.value(), b.data, b.size);
+    return true;
+}
+
+bool wait_for_readers()
+{
+#if defined(SNAKEHEAD_THREADS)
+    return threading::wait_for_readers();
+#else
+    return true;
+#endif
+}
+
+bool fill_from(const bytearray& data, structs::At where, structs::At at, const bytearray& from, structs::At n)
+{
+    const auto count = static_cast<std::uint64_t>(n.value());
+    const auto& source = from.object()->items;
+    if (n.value() < 0 || at.value() < 0 || count > source.size())
+        return false;
+    if (where.value() == at_address) {
+        if (count != 0)
+            std::memcpy(address(at.value()), source.begin(), count);
+        return true;
+    }
+    const LockedWrite hold(data.object());
+    auto& items = data.object()->items;
+    if (static_cast<std::uint64_t>(at.value()) + count > items.size())
+        return false;
+    if (count != 0)
+        std::memcpy(items.begin() + at.value(), source.begin(), count);
+    return true;
+}
+
+bool last_use(const bytearray& live)
+{
+    std::uint8_t& one = *live.object()->items.begin();
+#if defined(SNAKEHEAD_THREADS)
+    return detail::word_ref(one).exchange(std::uint8_t{0}, std::memory_order_acq_rel) != 0;
+#else
+    const bool first = one != 0;
+    one = 0;
+    return first;
+#endif
+}
+
+}  // namespace snakehead::views
 
 namespace snakehead::sys {
 

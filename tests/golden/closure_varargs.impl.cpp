@@ -16,121 +16,65 @@ import snakehead;
 
 namespace snk::closure_varargs {
 
-snakehead::str f_closure_0::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
-                                       snakehead::Int k, snakehead::str m)
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "closure_varargs.py";
+
+str f_closure_0::operator()(Int a, tuple_of<Int> rest, Int k, str m)
 {
-    static constexpr snakehead::Function fn_{"f", "closure_varargs.py", 8};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("f", 8, str);  SNK_ROOTS(rest, k, m, (Int) tmp_1, (str) value_1);
+
     // L9: return f"{a} {sum(rest)} {k} {m}"
-    SNK_ROOTS(depth_.context(), decltype(rest), decltype(k), decltype(m), snakehead::Int,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, rest);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, m);
-    snakehead::Int tmp_1 = snakehead::int_text(a);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
-    snakehead::str value_1 = snakehead::format(tmp_1, " ", snakehead::list_sum(rest), " ", k, " ",
-                                               m);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, rest);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, m);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
+    Int tmp_1 = py::int_text(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    str value_1 = py::format(tmp_1, " ", py::list_sum(rest), " ", k, " ", m);
+            SNK_KEEP(value_1); SNK_DROP(k, m, rest); SNK_CHECK_GC(9);
     return value_1;
 }
 
-void f_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 // L5: def outer(base: int) -> None:
-void outer(snakehead::Int base)
+void outer(Int base)
 {
-    static constexpr snakehead::Function fn_{"outer", "closure_varargs.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Int scale = base * 2;
-    snakehead::Int f_k_default = scale;
-    scale = snakehead::Int();
-    snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
-                                 snakehead::Int, snakehead::str)> f = f_closure_0{};
+    SNK_DEF("outer", 5, void);
+
+    Int scale = base * 2;
+
+    Int f_k_default = scale;
+    scale = Int();
+
+    fn<str(Int, tuple_of<Int>, Int, str)> f = f_closure_0{};
+            SNK_ROOTS(scale, f_k_default, f, (str) result_1, (str) result_2, (str) result_3,
+                    (list<Int>) xs, (str) result_4);
     // L11: print(f(1))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int,
-              snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>, snakehead::Int, snakehead::str)>,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::Int>,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, scale);
-    snakehead::shadow::root<1>(snk_roots_, f_k_default);
-    snakehead::shadow::root<2>(snk_roots_, f);
-    snakehead::str result_1 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
-                                f_k_default, "x");
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::root<1>(snk_roots_, f_k_default);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_1);
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(11);
-    snakehead::shadow::safe_point();
+
+    str result_1 = f(Int(1), tuple_of<Int>(), f_k_default, "x");
+            SNK_KEEP(result_1); SNK_CHECK_GC(11);
+    py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(11);
     // L12: print(f(1, 2, 3, k=5))
-    snakehead::str result_2 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
-                                snakehead::Int(5), "x");
-    snakehead::shadow::root<4>(snk_roots_, result_2);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_2);
-    snakehead::shadow::root<4>(snk_roots_, result_2);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(12);
-    snakehead::shadow::safe_point();
+    str result_2 = f(Int(1), tuple_of<Int>{2, 3}, Int(5), "x");
+            SNK_KEEP(result_2); SNK_CHECK_GC(12);
+    py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(12);
     // L13: print(f(1, m="y"))
-    snakehead::str result_3 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
-                                f_k_default, "y");
-    snakehead::shadow::root<5>(snk_roots_, result_3);
-    snakehead::shadow::root<1>(snk_roots_, f_k_default);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_3);
-    snakehead::shadow::root<5>(snk_roots_, result_3);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(13);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{4, 5};
-    snakehead::shadow::root<6>(snk_roots_, xs);
+    str result_3 = f(Int(1), tuple_of<Int>(), f_k_default, "y");
+            SNK_KEEP(result_3); SNK_CHECK_GC(13);
+    py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(13);
+    list<Int> xs{4, 5};  SNK_KEEP(xs);
     // L15: print(f(0, *xs))
-    snakehead::str result_4 = f(snakehead::Int(0),
-                                snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)),
-                                f_k_default, "x");
-    snakehead::shadow::root<7>(snk_roots_, result_4);
-    snakehead::shadow::root<6>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, f_k_default);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_4);
-    snakehead::shadow::root<7>(snk_roots_, result_4);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
+    str result_4 = f(Int(0), tuple_of<Int>::of(py::spread(xs)), f_k_default, "x");
+            SNK_KEEP(result_4); SNK_DROP(f, xs); SNK_CHECK_GC(15);
+    py::print(result_4);  SNK_DROP(result_4); SNK_CHECK_GC(15);
 }
 
 // L18: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "closure_varargs.py", 18};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::closure_varargs::outer(10);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 18, void);
+
+    closure_varargs::outer(10);  SNK_CHECK_GC(19);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void f_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::closure_varargs

@@ -1,0 +1,8 @@
+E.__init__: noraise; may allocate: line 9 allocates the exception's args
+f: noraise; may allocate: line 13 makes the text it prints, which allocates
+g: noraise; may allocate: line 21 allocates a str
+h: noraise; may allocate: line 33 allocates a str
+k: noraise; may allocate: line 40 allocates a str
+m: noraise; may allocate: line 47 allocates a str
+$init: may raise NameError; may allocate: line 24 allocates a E object (an exception)
+$start: may raise NameError; may allocate: line 24 calls $init, which allocates a E object (an exception) (line 24)

@@ -1,26 +1,24 @@
 snakehead-sourcemap 1
 file dynamic_except_as_module.cppm dynamic_except_as_module.py
 file dynamic_except_as_module.impl.cpp dynamic_except_as_module.py
-17 5 def rd():
-22 6 return s
-f 18 25 5 rd
-28 0 
-37 2 s = 5
-40 9 try:
-44 10 raise ValueError("v")
-l 41 46
-49 11 except ValueError as s:
-56 12 print(repr(s), repr(rd()))
-l 50 76
-78 11 except ValueError as s:
-l 77 79
-l 47 81
-82 9 try:
-83 13 try:
-87 14 print(rd())
-l 84 92
-96 16 print(x)
-l 93 105
-106 13 try:
-f 29 107 1 <module>
-110 0 
+23 5 def rd():
+28 6 return s
+f 24 31 5 rd
+34 0 
+40 2 s = 5
+43 9 try:
+45 10 raise ValueError("v")
+l 44 46
+47 11 except ValueError as s:
+51 12 print(repr(s), repr(rd()))
+l 48 56
+57 11 except ValueError as s:
+l 57 58
+l 47 59
+60 13 try:
+62 14 print(rd())
+l 61 64
+66 16 print(x)
+l 65 68
+f 35 69 1 <module>
+73 0 

@@ -18,204 +18,97 @@ import snakehead;
 
 namespace snk::two_phase {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "two_phase.py";
+
 // L9: def __init__(self, size: int) -> None:
-SNK_SMALL void BadSize::init_(snakehead::Int size)
+SNK_SMALL void BadSize::init_(Int size)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::set_exception_args(this);
-    this->size = snakehead::stored<snakehead::Int>(this, size);
-}
+    SNK_DEF("__init__", 9, void);
 
-void BadSize::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->size);
+    py::set_exception_args(this);
+    this->size = py::stored<Int>(this, size);
 }
-
-const snakehead::GcType BadSize::gc_type{sizeof(BadSize), &snakehead::trace_object<BadSize>,
-                                         nullptr, false, 0, &BadSize::descriptor};
-const snakehead::Descriptor BadSize::descriptor{"BadSize", &snakehead::Exception::descriptor,
-                                                &BadSize::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "BadSize"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<BadSize>, 2,
-                                                snakehead::ancestors<snakehead::BaseException,
-                                                snakehead::Exception>};
 
 // L15: def __init__(self, w: int, h: int) -> None:
-void Grid::init_(snakehead::Int w, snakehead::Int h)
+void Grid::init_(Int w, Int h)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 15, void);
+
     if (w <= 0 || h <= 0) {
         // L17: raise BadSize(w * h)
-        BadSize* badsize_1 = snakehead::init(snakehead::make<BadSize>(), w * h);
-        SNK_CHECK(17);
+        BadSize* badsize_1 = py::init(py::make<BadSize>(), w * h);  SNK_CHECK(17);
         SNK_RAISE(badsize_1, 17);
     }
-    this->w = snakehead::stored<snakehead::Int>(this, w);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->w = py::stored<Int>(this, w);
+    this->h = py::stored<Int>(this, h);
     // L20: self.cells = [0] * (w * h)
-    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} * (w * h);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point_with(this, value_1);
-    cells = snakehead::stored<snakehead::list<snakehead::Int>>(this, value_1);
+    list<Int> value_1 = list<Int>{0} * (w * h);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
+    this->cells = py::stored<list<Int>>(this, value_1);
 }
 
 // L22: def area(self) -> int:
-SNK_SMALL snakehead::Int Grid::area()
+SNK_SMALL Int Grid::area()
 {
-    return w * h;
+    return this->w * this->h;
 }
-
-void Grid::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->cells);
-}
-
-const snakehead::GcType Grid::gc_type{sizeof(Grid), &snakehead::trace_object<Grid>, nullptr, false,
-                                      0, &Grid::descriptor};
-const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Grid"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Grid>};
 
 // L27: def __init__(self, label: str, side: int) -> None:
-SNK_SMALL void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
+SNK_SMALL void LabelledGrid::init_(str label, Int side)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(label), decltype(side), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, label);
-    snakehead::shadow::root<2>(snk_roots_, side);
-    this->label = snakehead::stored<snakehead::str>(this, label.upper());
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
-    Grid::init_(side, side);
-    snakehead::shadow::root<2>(snk_roots_, side);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
+    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, label, side, (str) value_1);
+
+    this->label = py::stored<str>(this, label.upper());  SNK_DROP(label); SNK_GC();
+    Grid::init_(side, side);  SNK_DROP(side); SNK_CHECK_GC(29);
     // L30: self.title = self.label + " " + str(self.w * self.h)
-    snakehead::str value_1 = snakehead::format(this->label, " ", w * h);
-    snakehead::shadow::root<3>(snk_roots_, value_1);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    title = snakehead::stored<snakehead::str>(this, value_1);
+    str value_1 = py::format(this->label, " ", this->w * this->h);
+            SNK_KEEP(value_1); SNK_CHECK_GC(30);
+    this->title = py::stored<str>(this, value_1);
 }
-
-void LabelledGrid::trace_fields(snakehead::Tracer& t) const
-{
-    Grid::trace_fields(t);
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->title);
-}
-
-const snakehead::GcType LabelledGrid::gc_type{sizeof(LabelledGrid),
-                                              &snakehead::trace_object<LabelledGrid>,
-                                              Grid::gc_type.finalize, false, 0,
-                                              &LabelledGrid::descriptor};
-const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::descriptor,
-                                                     &LabelledGrid::gc_type, "__main__",
-                                                     snakehead::type_id("__main__", "LabelledGrid"),
-                                                     snakehead::Kind::Class, 0,
-                                                     snakehead::object_offset_of<LabelledGrid>, 1,
-                                                     snakehead::ancestors<Grid>};
 
 // L34: def __init__(self, name: str, sides: int) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name, snakehead::Int sides)
+SNK_SMALL void Shape::init_(str name, Int sides)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = snakehead::stored<snakehead::Int>(this, sides);
+    this->name = py::stored<str>(this, name);
+    this->sides = py::stored<Int>(this, sides);
 }
-
-void Shape::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->sides);
-}
-
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shape"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shape>};
 
 // L40: def __init__(self, size: float) -> None:
 SNK_SMALL void Square::init_(double size)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->size = size;
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Shape::init_(snakehead::format("square of ", this->size), 4);
-    snakehead::shadow::safe_point();
-}
+    SNK_DEF("__init__", 40, void);
 
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->size);
+    this->size = size;  SNK_ROOTS(this);
+    Shape::init_(py::format("square of ", this->size), 4);  SNK_GC();
 }
-
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-                                               "__main__", snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<Shape>};
 
 // L46: def __init__(self, sides: int) -> None:
-SNK_SMALL void Polygon::init_(snakehead::Int sides)
+SNK_SMALL void Polygon::init_(Int sides)
 {
-    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    extra = snakehead::stored<snakehead::Int>(this, sides * 2);
-    Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
-}
+    SNK_DEF("__init__", 46, void);
 
-void Polygon::trace_fields(snakehead::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    snakehead::trace(t, this->extra);
+    this->extra = py::stored<Int>(this, sides * 2);
+    Shape::init_("polygon", py::floordiv(this->extra, Int(2)));
 }
-
-const snakehead::GcType Polygon::gc_type{sizeof(Polygon), &snakehead::trace_object<Polygon>,
-                                         Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
-const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-                                                "__main__",
-                                                snakehead::type_id("__main__", "Polygon"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Polygon>, 1,
-                                                snakehead::ancestors<Shape>};
 
 // (the __init__ @dataclass generates)
-void Range::init_(snakehead::Int lo, snakehead::Int hi)
+void Range::init_(Int lo, Int hi)
 {
-    this->lo = snakehead::stored<snakehead::Int>(this, lo);
-    this->hi = snakehead::stored<snakehead::Int>(this, hi);
+    this->lo = py::stored<Int>(this, lo);
+    this->hi = py::stored<Int>(this, hi);
     post_init_();
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Range::repr_() const
+str Range::repr_() const
 {
-    return snakehead::format("Range(lo=", lo, ", hi=", hi, ")");
+    return py::format("Range(lo=", lo, ", hi=", hi, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Range::str_()
+str Range::str_()
 {
     return repr_();
 }
@@ -223,187 +116,162 @@ snakehead::str Range::str_()
 // L56: def __post_init__(self) -> None:
 void Range::post_init_()
 {
-    static constexpr snakehead::Function fn_{"__post_init__", "two_phase.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    if (lo > hi) {
+    SNK_DEF("__post_init__", 56, void);
+
+    if (this->lo > this->hi) {
         // L58: raise BadSize(self.lo - self.hi)
-        BadSize* badsize_1 = snakehead::init(snakehead::make<BadSize>(), lo - hi);
-        SNK_CHECK(58);
+        BadSize* badsize_1 = py::init(py::make<BadSize>(), this->lo - this->hi);  SNK_CHECK(58);
         SNK_RAISE(badsize_1, 58);
     }
 }
 
-void Range::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->lo);
-    snakehead::trace(t, this->hi);
-}
-
-const snakehead::GcType Range::gc_type{sizeof(Range), &snakehead::trace_object<Range>, nullptr,
-                                       false, 0, &Range::descriptor};
-const snakehead::Descriptor Range::descriptor{"Range", nullptr, &Range::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Range"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Range>};
-
 // L61: def make_grid(n: int) -> int:
-SNK_SMALL snakehead::Int make_grid(snakehead::Int n)
+SNK_SMALL Int make_grid(Int n)
 {
-    static constexpr snakehead::Function fn_{"make_grid", "two_phase.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Grid>, Grid*);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::stack<Grid> grid_obj;
-    snakehead::shadow::root<1>(snk_roots_, grid_obj);
-    Grid* g = snakehead::init_rooted(grid_obj.make(), n, n);
-    snakehead::shadow::root<2>(snk_roots_, g);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
+    SNK_DEF("make_grid", 61, Int);  SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (Grid*) g);
+
+    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
+    Grid* g = py::init_rooted(grid_obj.make(), n, n);  SNK_KEEP(g); SNK_DROP(n); SNK_CHECK_GC(62);
     return g->area();
 }
 
 // L66: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "two_phase.py", 66};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Grid>, snakehead::stack<LabelledGrid>,
-              snakehead::stack<LabelledGrid>, snakehead::stack<Square>, snakehead::stack<Polygon>,
-              snakehead::stack<Range>, snakehead::stack<Range>, snakehead::stack<Grid>, Grid*,
-              snakehead::Int, LabelledGrid*, Square*, Polygon*, Range*, Range*, Grid*);
-    snakehead::stack<Grid> grid_obj;
-    snakehead::shadow::root<0>(snk_roots_, grid_obj);
-    snakehead::stack<LabelledGrid> labelledgrid_obj;
-    snakehead::shadow::root<1>(snk_roots_, labelledgrid_obj);
-    snakehead::stack<LabelledGrid> labelledgrid_obj_1;
-    snakehead::shadow::root<2>(snk_roots_, labelledgrid_obj_1);
-    snakehead::stack<Square> square_obj;
-    snakehead::shadow::root<3>(snk_roots_, square_obj);
-    snakehead::stack<Polygon> polygon_obj;
-    snakehead::shadow::root<4>(snk_roots_, polygon_obj);
-    snakehead::stack<Range> range_obj;
-    snakehead::shadow::root<5>(snk_roots_, range_obj);
-    snakehead::stack<Range> range_obj_1;
-    snakehead::shadow::root<6>(snk_roots_, range_obj_1);
-    snakehead::stack<Grid> grid_obj_1;
-    snakehead::shadow::root<7>(snk_roots_, grid_obj_1);
+    SNK_DEF("main", 66, void);
+    SNK_ROOTS((py::stack<Grid>) grid_obj, (py::stack<LabelledGrid>) labelledgrid_obj,
+            (py::stack<LabelledGrid>) labelledgrid_obj_1, (py::stack<Square>) square_obj,
+            (py::stack<Polygon>) polygon_obj, (py::stack<Range>) range_obj,
+            (py::stack<Range>) range_obj_1, (py::stack<Grid>) grid_obj_1, (Grid*) grid_1,
+            (Int) snk_u, (LabelledGrid*) lg, (Square*) sq, (Polygon*) p, (Range*) r,
+            (Range*) range_1, (Grid*) grid_2);
+
+    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
+    py::stack<LabelledGrid> labelledgrid_obj;  SNK_KEEP(labelledgrid_obj);
+    py::stack<LabelledGrid> labelledgrid_obj_1;  SNK_KEEP(labelledgrid_obj_1);
+    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Polygon> polygon_obj;  SNK_KEEP(polygon_obj);
+    py::stack<Range> range_obj;  SNK_KEEP(range_obj);
+    py::stack<Range> range_obj_1;  SNK_KEEP(range_obj_1);
+    py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
     // L67: print(Grid(2, 3).area(), make_grid(4))
-    Grid* grid_1 = snakehead::init_rooted(grid_obj.make(), 2, 3);
-    snakehead::shadow::root<8>(snk_roots_, grid_1);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u = grid_1->area();
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::Int make_grid_1 = ::snk::two_phase::make_grid(4);
-    SNK_CHECK(67);
-    snakehead::print(snk_u, make_grid_1);
-    snakehead::shadow::root<9>(snk_roots_, snk_u);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L69: print(make_grid(0))
-            snakehead::Int make_grid_2 = ::snk::two_phase::make_grid(0);
-            SNK_CHECK(69);
-            snakehead::print(make_grid_2);
-            SNK_CHECK(69);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<BadSize>([&](BadSize* e) {
-            SNK_FRAME(void);
-            snakehead::print("bad size", e->size);
-            SNK_CHECK(71);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    LabelledGrid* lg = snakehead::init_rooted(labelledgrid_obj.make(), "map", 3);
-    snakehead::shadow::root<10>(snk_roots_, lg);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
-    snakehead::print(lg->label, lg->title, lg->area(), snakehead::len(lg->cells));
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(73);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::init_rooted(labelledgrid_obj_1.make(), "none", -1);
-            SNK_CHECK(75);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<BadSize>([&](BadSize* e) {
-            SNK_FRAME(void);
-            snakehead::print("bad labelled size", e->size);
-            SNK_CHECK(77);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    Square* sq = snakehead::init_rooted(square_obj.make(), 2.5);
-    snakehead::shadow::root<11>(snk_roots_, sq);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-    snakehead::print(sq->name, sq->sides, sq->size);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(79);
-    snakehead::shadow::safe_point();
-    Polygon* p = snakehead::init(polygon_obj.make(), 6);
-    snakehead::shadow::root<12>(snk_roots_, p);
-    SNK_CHECK(80);
-    snakehead::shadow::safe_point();
-    snakehead::print(p->name, p->sides, p->extra);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(81);
-    snakehead::shadow::safe_point();
-    Range* r = snakehead::init_rooted(range_obj.make(), 1, 5);
-    snakehead::shadow::root<13>(snk_roots_, r);
-    SNK_CHECK(82);
-    snakehead::shadow::safe_point();
+    Grid* grid_1 = py::init_rooted(grid_obj.make(), 2, 3);  SNK_KEEP(grid_1); SNK_CHECK_GC(67);
+    Int snk_u = grid_1->area();  SNK_KEEP(snk_u); SNK_DROP(grid_1);
+    Int make_grid_1 = two_phase::make_grid(4);  SNK_CHECK(67);
+    py::print(snk_u, make_grid_1);  SNK_CHECK_GC(67);
+    SNK_TRY {
+        // L69: print(make_grid(0))
+        Int make_grid_2 = two_phase::make_grid(0);  SNK_CHECK(69);
+        py::print(make_grid_2);  SNK_CHECK_GC(69);
+    } SNK_EXCEPT(BadSize, e) {
+        py::print("bad size", e->size);  SNK_CHECK_GC(71);
+    } SNK_END_TRY
+    LabelledGrid* lg = py::init_rooted(labelledgrid_obj.make(), "map", 3);
+            SNK_KEEP(lg); SNK_CHECK_GC(72);
+    py::print(lg->label, lg->title, lg->area(), py::len(lg->cells));
+            SNK_DROP(lg); SNK_CHECK_GC(73);
+    SNK_TRY {
+        py::init_rooted(labelledgrid_obj_1.make(), "none", -1);  SNK_CHECK_GC(75);
+    } SNK_EXCEPT(BadSize, e) {
+        py::print("bad labelled size", e->size);  SNK_CHECK_GC(77);
+    } SNK_END_TRY
+    Square* sq = py::init_rooted(square_obj.make(), 2.5);  SNK_KEEP(sq); SNK_CHECK_GC(78);
+    py::print(sq->name, sq->sides, sq->size);  SNK_DROP(sq); SNK_CHECK_GC(79);
+    Polygon* p = py::init(polygon_obj.make(), 6);  SNK_KEEP(p); SNK_CHECK_GC(80);
+    py::print(p->name, p->sides, p->extra);  SNK_DROP(p); SNK_CHECK_GC(81);
+    Range* r = py::init_rooted(range_obj.make(), 1, 5);  SNK_KEEP(r); SNK_CHECK_GC(82);
     // L83: print(r)
-    snakehead::str _str_1 = r->str_();
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(83);
-    snakehead::print(_str_1);
-    SNK_CHECK(83);
-    snakehead::shadow::safe_point();
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L85: print(Range(9, 2))
-            Range* range_1 = snakehead::init_rooted(range_obj_1.make(), 9, 2);
-            snakehead::shadow::root<14>(snk_roots_, range_1);
-            SNK_CHECK(85);
-            snakehead::shadow::safe_point();
-            snakehead::str _str_2 = range_1->str_();
-            snakehead::shadow::unroot<14>(snk_roots_);
-            SNK_CHECK(85);
-            snakehead::print(_str_2);
-            SNK_CHECK(85);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except<BadSize>([&](BadSize* e) {
-            SNK_FRAME(void);
-            snakehead::print("bad range", e->size);
-            SNK_CHECK(87);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    str _str_1 = r->str_();  SNK_DROP(r); SNK_CHECK(83);
+    py::print(_str_1);  SNK_CHECK_GC(83);
+    SNK_TRY {
+        // L85: print(Range(9, 2))
+        Range* range_1 = py::init_rooted(range_obj_1.make(), 9, 2);
+                SNK_KEEP(range_1); SNK_CHECK_GC(85);
+        str _str_2 = range_1->str_();  SNK_DROP(range_1); SNK_CHECK(85);
+        py::print(_str_2);  SNK_CHECK_GC(85);
+    } SNK_EXCEPT(BadSize, e) {
+        py::print("bad range", e->size);  SNK_CHECK_GC(87);
+    } SNK_END_TRY
     // L88: print(Grid(2, 2).cells[4])
-    Grid* grid_2 = snakehead::init_rooted(grid_obj_1.make(), 2, 2);
-    snakehead::shadow::root<15>(snk_roots_, grid_2);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
-    snakehead::Int item_1{};
-    SNK_REQUIRE(grid_2->cells.item(4, item_1), 88);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::print(item_1);
-    SNK_CHECK(88);
-    snakehead::shadow::safe_point();
+    Grid* grid_2 = py::init_rooted(grid_obj_1.make(), 2, 2);  SNK_KEEP(grid_2); SNK_CHECK_GC(88);
+    Int item_1{};
+    SNK_REQUIRE(grid_2->cells.item(4, item_1), 88);  SNK_DROP(grid_2);
+    py::print(item_1);  SNK_CHECK_GC(88);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void BadSize::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->size);
+}
+
+const py::GcType BadSize::gc_type{sizeof(BadSize), &py::trace_object<BadSize>, nullptr, false, 0,
+        &BadSize::descriptor};
+const py::Descriptor BadSize::descriptor{"BadSize", &Exception::descriptor, &BadSize::gc_type,
+        "__main__", py::type_id("__main__", "BadSize"), py::Kind::Class, 0,
+        py::object_offset_of<BadSize>, 2, py::ancestors<BaseException, Exception>};
+
+void Grid::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->w);
+    py::trace(t, this->h);
+    py::trace(t, this->cells);
+}
+
+SNK_CLASS_TABLES(Grid, "Grid", "__main__");
+
+void LabelledGrid::trace_fields(py::Tracer& t) const
+{
+    Grid::trace_fields(t);
+    py::trace(t, this->label);
+    py::trace(t, this->title);
+}
+
+const py::GcType LabelledGrid::gc_type{sizeof(LabelledGrid), &py::trace_object<LabelledGrid>,
+        Grid::gc_type.finalize, false, 0, &LabelledGrid::descriptor};
+const py::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::descriptor,
+        &LabelledGrid::gc_type, "__main__", py::type_id("__main__", "LabelledGrid"),
+        py::Kind::Class, 0, py::object_offset_of<LabelledGrid>, 1, py::ancestors<Grid>};
+
+void Shape::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->sides);
+}
+
+SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+
+void Square::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->size);
+}
+
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
+
+void Polygon::trace_fields(py::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    py::trace(t, this->extra);
+}
+
+const py::GcType Polygon::gc_type{sizeof(Polygon), &py::trace_object<Polygon>,
+        Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
+const py::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
+        "__main__", py::type_id("__main__", "Polygon"), py::Kind::Class, 0,
+        py::object_offset_of<Polygon>, 1, py::ancestors<Shape>};
+
+void Range::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->lo);
+    py::trace(t, this->hi);
+}
+
+SNK_CLASS_TABLES(Range, "Range", "__main__");
 
 }  // namespace snk::two_phase

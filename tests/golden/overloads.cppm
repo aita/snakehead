@@ -22,11 +22,14 @@ import snakehead;
 
 namespace snk::overloads {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,38 +55,34 @@ export namespace snk::overloads {
 
 // L10: @dataclass
 // L11: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str label{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str label{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label);
+    void init_(str label);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def double(x: int | str) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int,
-                                                               snakehead::str> x);
+SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x);
 
 // L29: def find(name: str, missing_ok: bool = False) -> Box | None:
-SNK_SMALL Box* find(snakehead::str name, bool missing_ok = false);
+SNK_SMALL Box* find(str name, bool missing_ok = false);
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
-SNK_SMALL std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
-                                                     snakehead::Int by = 3);
+SNK_SMALL std::variant<double, Int> scale(std::variant<double, Int> x, Int by = 3);
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
-SNK_SMALL std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehead::Int,
-                                                                     snakehead::str> text,
-                                                                     bool as_int = true);
+SNK_SMALL std::variant<double, Int, str> parse(std::variant<Int, str> text, bool as_int = true);
 
 // L57: def main() -> None:
 void main();

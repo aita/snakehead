@@ -15,26 +15,33 @@ export module parts;
 
 import snakehead;
 
+namespace snk::parts {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::parts
+
 export namespace snk::parts {
 
 // L5: class Part:
-struct Part : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str label{};
+struct Part : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str label{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def describe(self) -> str:
-    virtual snakehead::str describe();
+    virtual str describe();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def show(p: Part) -> str:
-SNK_SMALL snakehead::str show(Part* p);
+SNK_SMALL str show(Part* p);
 
 }  // namespace snk::parts

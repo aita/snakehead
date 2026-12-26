@@ -9,4 +9,4 @@ def run() -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueE
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, AssertionError, RecursionError, MemoryError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, AssertionError, RecursionError, MemoryError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, AssertionError, RecursionError, MemoryError; may allocate
-cpp-interface 6093094fa7d0d20e33a36417181b9d6e
+cpp-interface 38a32d6f0f34eee2c15191d12600ea8d

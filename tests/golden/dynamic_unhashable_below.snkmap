@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file dynamic_unhashable_below.cppm dynamic_unhashable_below.py
-23 5 class H:
-41 8 class H0:
-55 10 class E(H):
-67 12 class F(H): pass
-75 13 class G(E):
-88 15 class K(E): pass
-97 17 class D1(H0):
-110 20 class D2:
-123 23 class D5:
-140 26 class D6(D5): pass
-149 28 class D7(D5):
-162 31 class D8(H0):
-g 200
-g 201
-202 31 class D8(H0):
-g 209
-210 31 class D8(H0):
-g 217
-218 31 class D8(H0):
-g 230
-231 31 class D8(H0):
+32 5 class H:
+50 8 class H0:
+64 10 class E(H):
+77 12 class F(H): pass
+85 13 class G(E):
+98 15 class K(E): pass
+107 17 class D1(H0):
+120 20 class D2:
+133 23 class D5:
+151 26 class D6(D5): pass
+160 28 class D7(D5):
+173 31 class D8(H0):
+g 213
+214 31 class D8(H0):
+g 216
+217 31 class D8(H0):
+g 231
+232 31 class D8(H0):
+g 245
+246 31 class D8(H0):
 g 268
 269 31 class D8(H0):
+g 324
+325 31 class D8(H0):
 file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
-23 6 def __init__(self, a): self.a = a
-29 7 def __hash__(self): return 1
-48 9 def __hash__(self): return 1
-66 11 def __eq__(self, o): return True
-96 14 def __hash__(self): return 5
-170 25 def __hash__(self): return 9
-242 33 def f(h):
-256 34 try: hash(h)
-l 257 262
-266 35 except TypeError as e: r = str(e)
-l 263 272
-274 36 else: r = "hashed"
-l 273 275
-276 34 try: hash(h)
-277 37 try: return r, len({h}), {h: 1}[h]
-l 278 313
-316 38 except TypeError as e: return r, "no key"
-l 314 321
-324 37 try: return r, len({h}), {h: 1}[h]
-f 243 329 33 f
-332 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-f 333 393 1 <module>
+30 6 def __init__(self, a): self.a = a
+36 7 def __hash__(self): return 1
+42 9 def __hash__(self): return 1
+48 11 def __eq__(self, o): return True
+54 14 def __hash__(self): return 5
+78 25 def __hash__(self): return 9
+97 33 def f(h):
+106 34 try: hash(h)
+l 107 108
+110 35 except TypeError as e: r = str(e)
+l 109 112
+113 36 else: r = "hashed"
+l 113 114
+115 37 try: return r, len({h}), {h: 1}[h]
+l 116 128
+130 38 except TypeError as e: return r, "no key"
+l 129 133
+134 37 try: return r, len({h}), {h: 1}[h]
+f 98 137 33 f
+140 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+f 141 174 1 <module>

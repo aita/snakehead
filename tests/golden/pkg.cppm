@@ -11,20 +11,28 @@ export module pkg;
 
 import snakehead;
 
+namespace snk::pkg {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::pkg
+
 export namespace snk::pkg {
 
-inline snakehead::str SPEED{};
+inline str SPEED{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SPEED);
+    py::trace(tracer, SPEED);
 }
 
 // pkg/__init__.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::pkg

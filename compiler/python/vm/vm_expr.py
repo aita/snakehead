@@ -1388,13 +1388,13 @@ def contains(g: Gen, code: Code, line: int, a: Expr, b: Expr, d: int) -> None:
         case TStr():
             code.abc(SIN, d, rx, rc)
         case TTuple(ts) if all(base_ty(u) == base_ty(a.ty) for u in ts):
-            # in a fixed tuple: == with each item in turn, the first equal one ending it
+            # in a fixed tuple: == with each item in turn (itself first: EQT's bit), the first equal one ending it
             one = code.temp(line)
             ends: list[int] = []
             for i in range(len(ts)):
                 code.abc(TGET, one, rc, i)
-                code.abc(EQT, one, rx, one)
-                code.word(type_index(g, a.ty, line))
+                code.abc(EQT, one, one, rx)
+                code.word(type_index(g, a.ty, line) | 1 << 30)
                 jf = code.jump(JF, one)
                 code.abc(LOADB, d, 1, 0)
                 ends.append(code.jump(JMP, 0))

@@ -13,8 +13,13 @@ import snakehead;
 
 namespace snk::or_nested {
 
+namespace py = snakehead;
+using py::str;
+
+constexpr const char* snk_file_ = "or_nested.py";
+
 // L2: def pick(s: str) -> str:
-SNK_SMALL snakehead::str pick(snakehead::str s)
+SNK_SMALL str pick(str s)
 {
     return s;
 }
@@ -22,34 +27,73 @@ SNK_SMALL snakehead::str pick(snakehead::str s)
 // L6: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "or_nested.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::print(::snk::or_nested::pick(snakehead::len("x39") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x37") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x35") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x33") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x31") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x29") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x27") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x25") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x23") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x21") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x19") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x17") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x15") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x13") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x11") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x9") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x7") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x5") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x3") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? "" : ::snk::or_nested::pick(snakehead::len("x1") != 0 ? ::snk::or_nested::pick(snakehead::len("") != 0 ? snakehead::str("") : snakehead::str("z")) : "x1")) : "x3")) : "x5")) : "x7")) : "x9")) : "x11")) : "x13")) : "x15")) : "x17")) : "x19")) : "x21")) : "x23")) : "x25")) : "x27")) : "x29")) : "x31")) : "x33")) : "x35")) : "x37")) : "x39"));
-    SNK_CHECK(7);
+    SNK_DEF("main", 6, void);
+
+    py::print(or_nested::pick(py::len("x39") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x37") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x35") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x33") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x31") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x29") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x27") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x25") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x23") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x21") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x19") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x17") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x15") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x13") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x11") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x9") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x7") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x5") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x3") != 0
+            ? or_nested::pick(py::len("") != 0 ? ""
+            : or_nested::pick(py::len("x1") != 0
+            ? or_nested::pick(py::len("") != 0 ? str("") : str("z")) : "x1")) : "x3")) : "x5"))
+            : "x7")) : "x9")) : "x11")) : "x13")) : "x15")) : "x17")) : "x19")) : "x21")) : "x23"))
+            : "x25")) : "x27")) : "x29")) : "x31")) : "x33")) : "x35")) : "x37")) : "x39"));
+            SNK_CHECK(7);
 }
 
 // or_nested.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "or_nested.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::or_nested::main();
-    SNK_CHECK(12);
+    SNK_DEF("<module>", 1, void);
+
+    or_nested::main();  SNK_CHECK(12);
 }
 
-// The module's initialisation (or_nested.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (or_nested.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -57,8 +101,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::or_nested::snk_h_init();
-    SNK_CHECK(12);
+
+    or_nested::snk_h_init();  SNK_CHECK(12);
 }
 
 }  // namespace snk::or_nested

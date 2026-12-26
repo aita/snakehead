@@ -12,120 +12,129 @@ export module int_text_limit;
 
 import snakehead;
 
+namespace snk::int_text_limit {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::int_text_limit
+
 export namespace snk::int_text_limit {
 
 // L8: @dataclass
 // L9: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::list<snakehead::Int> xs{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    list<Int> xs{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n, snakehead::list<snakehead::Int> xs);
+    void init_(Int n, list<Int> xs);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class W:
-struct W : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct W : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int BIG{};
-inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int k{};
+inline Int BIG{};
+inline list<str> log = list<str>::of_object(nullptr);
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L50: def gen(n: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Int n;
-    snakehead::str tmp_1;
+    void close_dropped() override { py::close_generator(this); }
+    Int n;
+    str tmp_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    explicit gen(snakehead::Int n);
+    explicit gen(Int n);
 
     // L51: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out);
+    bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def note(s: str) -> str:
-SNK_SMALL snakehead::str note(snakehead::str s);
+SNK_SMALL str note(str s);
 
 // L27: def direct(n: int) -> str:
-snakehead::str direct(snakehead::Int n);
+str direct(Int n);
 
 // L37: def through(n: int) -> str:
-snakehead::str through(snakehead::Int n);
+str through(Int n);
 
 // L42: def order(n: int) -> None:
-SNK_SMALL void order(snakehead::Int n);
+SNK_SMALL void order(Int n);
 
 // L46: def joined(xs: list[int]) -> str:
-snakehead::str joined(snakehead::list<snakehead::Int> xs);
+str joined(list<Int> xs);
 
 // L90: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str x);
+    Int operator()(str x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L59: def run(k: int, n: int) -> None:
-void run(snakehead::Int k, snakehead::Int n);
+void run(Int k, Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BIG);
-    snakehead::trace(snk_h_tracer, log);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, BIG);
+    py::trace(tracer, log);
+    py::trace(tracer, k);
 }
 
 // int_text_limit.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_limit.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (int_text_limit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: BIG = 10**5000 log:

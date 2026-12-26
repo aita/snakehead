@@ -223,14 +223,14 @@ let rec escapes (body : stmt list) ~in_loop =
 let uses_tests = ref false
 
 (* A loop's safe point (SPEC.md 4.6), the first statement of its body, where Effects.polls says
-   it polls: SNK_SAFEPOINT at the loop's line in a function with a frame, elsewhere (a
-   generator's body) a test of SNK_POLL() that leaves as an exception does. *)
+   it polls: SNK_POLL at the loop's line in a function with a frame, elsewhere (a
+   generator's body) a test of SNK_POLLED() that leaves as an exception does. *)
 let polled fx sx (s : stmt) (body : C.stmt list) =
   if not (Semantic.Effects.polls s) then body
   else begin
     uses_tests := true;
     let sp = if fx.framed then C.s (C.Test (C.TSafepoint s.sloc.line))
-      else when_ (C.Un ("!", C.Call (C.Id "SNK_POLL", []))) (exit_stmt fx sx) in
+      else when_ (C.Un ("!", C.Call (C.Id "SNK_POLLED", []))) (exit_stmt fx sx) in
     { sp with C.src = Some s.id } :: body
   end
 

@@ -1,92 +1,90 @@
 snakehead-sourcemap 1
 file counts.cppm counts.py
 file counts.impl.cpp counts.py
-17 1 COUNTS: list[int] = [0]
-23 2 print("counts", len(COUNTS))
-f 18 25 1 <module>
-28 1 COUNTS: list[int] = [0]
+22 1 COUNTS: list[int] = [0]
+27 2 print("counts", len(COUNTS))
+f 23 28 1 <module>
+32 1 COUNTS: list[int] = [0]
 file guarded.cppm guarded.py
-17 4 class Oops(Exception):
-29 10 class Box:
+24 4 class Oops(Exception):
+36 10 class Box:
 file guarded.impl.cpp guarded.py
-17 5 def __init__(self, why: str) -> None:
-22 6 super().__init__()
-23 7 self.why = why
-f 18 24 5 __init__
-42 11 def __init__(self, tag: str) -> None:
-44 12 self.tag = tag
-48 14 def __enter__(self) -> "Box":
-53 15 print("enter", self.tag)
-55 16 return self
-f 49 56 14 __enter__
-59 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-64 20 print("exit", self.tag)
-f 60 67 18 __exit__
-82 23 with Box("b") as OPENED:
-95 24 print("inside", OPENED.tag)
-98 25 TAG = OPENED.tag
-l 91 99
-101 23 with Box("b") as OPENED:
-102 26 try:
-106 27 raise Oops("bad")
-l 103 109
-112 29 print("caught", err.why)
-l 110 115
-116 26 try:
-117 30 LAST = OPENED.tag + "!"
-f 83 119 1 <module>
-122 23 with Box("b") as OPENED:
+22 5 def __init__(self, why: str) -> None:
+26 6 super().__init__()
+27 7 self.why = why
+f 23 28 5 __init__
+31 11 def __init__(self, tag: str) -> None:
+33 12 self.tag = tag
+37 14 def __enter__(self) -> "Box":
+41 15 print("enter", self.tag)
+42 16 return self
+f 38 43 14 __enter__
+47 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+51 20 print("exit", self.tag)
+f 48 53 18 __exit__
+56 23 with Box("b") as OPENED:
+66 24 print("inside", OPENED.tag)
+67 25 TAG = OPENED.tag
+l 63 68
+70 23 with Box("b") as OPENED:
+71 26 try:
+73 27 raise Oops("bad")
+l 72 75
+76 29 print("caught", err.why)
+l 76 77
+78 30 LAST = OPENED.tag + "!"
+f 57 79 1 <module>
+83 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
-19 2 print("stage")
-26 3 OPENED_AT: list[str] = ["stage"]
-f 20 27 1 <module>
-30 2 print("stage")
+24 2 print("stage")
+29 3 OPENED_AT: list[str] = ["stage"]
+f 25 30 1 <module>
+34 2 print("stage")
 file stage.lights.cppm stage/lights.py
 file stage.lights.impl.cpp stage/lights.py
-18 1 import stage
-26 3 stage.OPENED_AT.append("lights")
-27 4 BRIGHT = len(stage.OPENED_AT)
-f 19 28 1 <module>
-31 1 import stage
+23 1 import stage
+29 3 stage.OPENED_AT.append("lights")
+30 4 BRIGHT = len(stage.OPENED_AT)
+f 24 31 1 <module>
+35 1 import stage
 file toplevel.cppm toplevel.py
 file toplevel.impl.cpp toplevel.py
-27 36 def main() -> None:
-33 37 print(TOTAL, NAMES, A, B, C, D, WORDS, k, MODE, VAL, i, w)
-45 38 print(counts.COUNTS, COUNTS)
-48 39 print(guarded.LAST, guarded.TAG)
-51 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
-f 28 54 36 main
-57 4 import counts
-66 5 import guarded
-68 6 import stage.lights
-72 9 print("top starts")
-74 10 TOTAL = 0
-75 11 for i in range(4):
-79 12 TOTAL += i
-84 13 NAMES: list[str] = []
-86 14 for w in ["a", "bb", "ccc"]:
-96 15 NAMES.append(w)
-101 16 A, B = 1, "two"
-105 17 C = D = [0]
-108 18 WORDS = "x"
-109 19 WORDS += "yz"
-111 20 k = 0
-112 21 while k < 3:
-114 22 k += 1
-118 23 if TOTAL > 3:
-119 24 MODE = "big"
-121 26 MODE = "small"
-123 27 try:
-127 28 VAL = int("12")
-l 124 133
-135 30 print("finally")
-l 134 137
-138 27 try:
-139 31 COUNTS.append(TOTAL)
-140 32 C.append(1)
-141 33 assert TOTAL == 6
-146 44 print("guard")
-148 45 main()
-f 58 150 1 <module>
-153 4 import counts
+32 36 def main() -> None:
+37 37 print(TOTAL, NAMES, A, B, C, D, WORDS, k, MODE, VAL, i, w)
+44 38 print(counts.COUNTS, COUNTS)
+45 39 print(guarded.LAST, guarded.TAG)
+46 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
+f 33 47 36 main
+50 4 import counts
+56 5 import guarded
+57 6 import stage.lights
+60 9 print("top starts")
+61 10 TOTAL = 0
+62 11 for i in range(4):
+66 12 TOTAL += i
+70 13 NAMES: list[str] = []
+71 14 for w in ["a", "bb", "ccc"]:
+77 15 NAMES.append(w)
+82 16 A, B = 1, "two"
+85 17 C = D = [0]
+88 18 WORDS = "x"
+89 19 WORDS += "yz"
+91 20 k = 0
+92 21 while k < 3:
+93 22 k += 1
+96 23 if TOTAL > 3:
+97 24 MODE = "big"
+99 26 MODE = "small"
+101 27 try:
+103 28 VAL = int("12")
+l 102 105
+106 30 print("finally")
+l 106 107
+108 31 COUNTS.append(TOTAL)
+109 32 C.append(1)
+110 33 assert TOTAL == 6
+113 44 print("guard")
+114 45 main()
+f 51 115 1 <module>
+119 4 import counts

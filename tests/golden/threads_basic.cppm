@@ -13,30 +13,38 @@ export module threads_basic;
 import snakehead;
 import threading;
 
+namespace snk::threads_basic {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::threads_basic
+
 export namespace snk::threads_basic {
 
-inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int total{};
+inline list<Int> items = list<Int>::of_object(nullptr);
+inline Int total{};
 inline ::snk::threading::Lock* lock{};
 
 // L8: def add(n: int, step: int) -> int:
-snakehead::Int add(snakehead::Int n, snakehead::Int step);
+Int add(Int n, Int step);
 
 // L17: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, items);
-    snakehead::trace(snk_h_tracer, total);
-    snakehead::trace(snk_h_tracer, lock);
+    py::trace(tracer, items);
+    py::trace(tracer, total);
+    py::trace(tracer, lock);
 }
 
 // threads_basic.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_basic.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_basic.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L17: def main() -> None:

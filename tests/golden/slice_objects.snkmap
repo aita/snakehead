@@ -1,146 +1,144 @@
 snakehead-sourcemap 1
 file snakehead_slice.cppm ../../stdlib/snakehead_slice.py
-52 9 class slice:
+58 9 class slice:
 file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
-g 25
-31 12 def __init__(self, a: int | None, *rest: int | None) -> None:
-35 13 if len(rest) > 2:
-37 14 raise TypeError(f"slice expected at most 3 arguments, got {len(rest) + 1}")
-40 15 self._start: int | None = a if rest else None
-43 16 self._stop: int | None = rest[0] if rest else a
-45 17 self._step: int | None = rest[1] if len(rest) == 2 else None
-51 21 def start(self) -> int | Any:
-53 22 return self._start
-57 25 def stop(self) -> int | Any:
-59 26 return self._stop
-63 29 def step(self) -> int | Any:
-65 30 return self._step
-69 32 def __repr__(self) -> str:
-76 33 return f"slice({self._start}, {self._stop}, {self._step})"
-85 35 def __eq__(self, other: object) -> bool:
-87 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
-91 40 def indices(self, length: int, /) -> tuple[int, int, int]:
-95 42 step = 1 if self._step is None else self._step
-104 43 if length < 0:
-106 44 raise ValueError("length should not be negative")
-109 45 if step == 0:
-111 46 raise ValueError("slice step cannot be zero")
-114 47 lower = -1 if step < 0 else 0
-115 48 upper = length - 1 if step < 0 else length
-116 49 start = self._start
-118 50 if start is None:
-119 51 first = upper if step < 0 else lower
-120 52 elif start < 0:
-121 53 first = max(start + length, lower)
-123 55 first = min(start, upper)
-125 56 stop = self._stop
-127 57 if stop is None:
-128 58 last = lower if step < 0 else upper
-129 59 elif stop < 0:
-130 60 last = max(stop + length, lower)
-132 62 last = min(stop, upper)
-134 63 return first, last, step
-139 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
-142 67 first, last, step = self.indices(length)
-144 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
+g 32
+38 12 def __init__(self, a: int | None, *rest: int | None) -> None:
+42 13 if len(rest) > 2:
+44 14 raise TypeError(f"slice expected at most 3 arguments, got {len(rest) + 1}")
+48 15 self._start: int | None = a if rest else None
+50 16 self._stop: int | None = rest[0] if rest else a
+51 17 self._step: int | None = rest[1] if len(rest) == 2 else None
+56 21 def start(self) -> int | Any:
+58 22 return self._start
+62 25 def stop(self) -> int | Any:
+64 26 return self._stop
+68 29 def step(self) -> int | Any:
+70 30 return self._step
+74 32 def __repr__(self) -> str:
+80 33 return f"slice({self._start}, {self._stop}, {self._step})"
+87 35 def __eq__(self, other: object) -> bool:
+89 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
+94 40 def indices(self, length: int, /) -> tuple[int, int, int]:
+99 42 step = 1 if self._step is None else self._step
+108 43 if length < 0:
+110 44 raise ValueError("length should not be negative")
+113 45 if step == 0:
+115 46 raise ValueError("slice step cannot be zero")
+117 47 lower = -1 if step < 0 else 0
+118 48 upper = length - 1 if step < 0 else length
+119 49 start = self._start
+121 50 if start is None:
+122 51 first = upper if step < 0 else lower
+123 52 elif start < 0:
+124 53 first = max(start + length, lower)
+126 55 first = min(start, upper)
+128 56 stop = self._stop
+130 57 if stop is None:
+131 58 last = lower if step < 0 else upper
+132 59 elif stop < 0:
+133 60 last = max(stop + length, lower)
+135 62 last = min(stop, upper)
+137 63 return first, last, step
+142 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
+146 67 first, last, step = self.indices(length)
+147 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file slice_objects.cppm slice_objects.py
-53 5 class Row:
-76 26 class Text:
+57 5 class Row:
+79 26 class Text:
 file slice_objects.impl.cpp slice_objects.py
-26 6 def __init__(self, d: list[int]) -> None:
-28 7 self.d = d
-32 9 def __getitem__(self, k: int | slice) -> int | list[int]:
-45 10 if isinstance(k, slice):
-47 11 print("slice", k, k.start, k.step is None)
-71 12 return self.d[k]
-94 13 return self.d[k]
-f 34 102 9 __getitem__
-105 15 def __setitem__(self, k: int | slice, v: int) -> None:
-117 16 if isinstance(k, slice):
-118 17 for i in range(*k.indices(len(self.d))):
-179 18 self.d[i] = v
-185 17 for i in range(*k.indices(len(self.d))):
-193 18 self.d[i] = v
-198 20 self.d[k] = v
-f 107 202 15 __setitem__
-205 22 def __delitem__(self, k: slice) -> None:
-210 23 del self.d[k]
-f 206 218 22 __delitem__
-233 27 def __init__(self, s: str) -> None:
-235 28 self.s = s
-239 34 def __getitem__(self, k: int | slice) -> "str | Text":
-250 35 if isinstance(k, int):
-252 36 return self.s[k]
-260 37 return Text(self.s[k])
-f 241 282 34 __getitem__
-297 40 def show(s: slice) -> None:
-302 41 start, stop, step = s.indices(5)
-307 42 print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in range(*s.indices(6))])
-f 298 424 40 show
-427 45 def noisy(n: int) -> int:
-432 46 print("noisy", n)
-434 47 return n
-f 428 435 45 noisy
-438 50 def every() -> None:
-443 51 bounds: list[int | None] = [None, -7, -5, -2, -1, 0, 1, 3, 5, 9]
-463 52 steps: list[int | None] = [None, 1, 2, -1, -2, -9]
-475 53 xs = [0, 1, 2, 3, 4]
-476 54 total = 0
-499 55 for a in bounds:
-503 56 for b in bounds:
-507 57 for c in steps:
-511 58 k = slice(a, b, c)
-518 59 got = xs[k]
-534 60 assert got == [xs[i] for i in range(*k.indices(5))]
-631 61 assert "01234"[k] == "".join([str(x) for x in got])
-667 62 assert bytes(xs)[k] == bytes(got)
-694 63 assert tuple(xs)[k] == tuple(got)
-719 64 total = (total * 31 + sum(got) * 7 + len(got)) % 1000003
-723 65 ys = xs[:]
-726 66 del ys[k]
-739 67 total = (total * 31 + sum(ys)) % 1000003
-742 68 if c is None or c == 1:
-744 69 ys = xs[:]
-746 70 ys[k] = [7, 8, 9]
-776 71 total = (total * 31 + sum(ys) + ys[0]) % 1000003
-793 72 print(total)
-f 439 795 50 every
-798 75 def main() -> None:
-832 76 r = Row([1, 2, 3, 4, 5])
-836 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
-912 78 r[1:3] = 9
-923 79 r[0] = 8
-926 80 print(r.d)
-930 81 del r[::2]
-938 82 print(r.d)
-942 83 t = Text("hello")
-946 84 print(t[1], t[1:3].s, t[::-1][0])
-1008 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
-1061 86 show(s)
-1065 87 every()
-1067 88 ba = bytearray(b"abcdef")
-1070 89 k = slice(1, 3)
-1077 90 ba[k] = b"XYZ"
-1111 91 print(ba, ba[k])
-1133 92 xs = [1, 2, 3, 4]
-1135 93 xs[slice(None, None, 2)] = [10, 30]
-1172 94 print(xs)
-1182 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
-1203 96 try:
-1207 97 print(xs[bad])
-1222 98 xs[bad] = [1, 2, 3]
-l 1204 1251
-1255 100 print("ValueError", e)
-l 1252 1259
-1260 96 try:
-1264 101 try:
-1268 102 print(slice(1).indices(-1))
-l 1265 1282
-1286 104 print("ValueError", e)
-l 1283 1295
-1296 101 try:
-f 799 1297 75 main
-1300 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
-1305 107 main()
-f 1301 1308 1 <module>
-1311 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+34 6 def __init__(self, d: list[int]) -> None:
+36 7 self.d = d
+40 9 def __getitem__(self, k: int | slice) -> int | list[int]:
+49 10 if isinstance(k, slice):
+51 11 print("slice", k, k.start, k.step is None)
+61 12 return self.d[k]
+73 13 return self.d[k]
+f 42 77 9 __getitem__
+80 15 def __setitem__(self, k: int | slice, v: int) -> None:
+88 16 if isinstance(k, slice):
+89 17 for i in range(*k.indices(len(self.d))):
+128 18 self.d[i] = v
+137 17 for i in range(*k.indices(len(self.d))):
+138 18 self.d[i] = v
+143 20 self.d[k] = v
+f 81 145 15 __setitem__
+148 22 def __delitem__(self, k: slice) -> None:
+152 23 del self.d[k]
+f 149 158 22 __delitem__
+161 27 def __init__(self, s: str) -> None:
+163 28 self.s = s
+167 34 def __getitem__(self, k: int | slice) -> "str | Text":
+174 35 if isinstance(k, int):
+176 36 return self.s[k]
+181 37 return Text(self.s[k])
+f 169 192 34 __getitem__
+195 40 def show(s: slice) -> None:
+199 41 start, stop, step = s.indices(5)
+205 42 print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in range(*s.indices(6))])
+f 196 277 40 show
+280 45 def noisy(n: int) -> int:
+284 46 print("noisy", n)
+285 47 return n
+f 281 286 45 noisy
+289 50 def every() -> None:
+293 51 bounds: list[int | None] = [None, -7, -5, -2, -1, 0, 1, 3, 5, 9]
+297 52 steps: list[int | None] = [None, 1, 2, -1, -2, -9]
+300 53 xs = [0, 1, 2, 3, 4]
+301 54 total = 0
+319 55 for a in bounds:
+320 56 for b in bounds:
+321 57 for c in steps:
+322 58 k = slice(a, b, c)
+326 59 got = xs[k]
+337 60 assert got == [xs[i] for i in range(*k.indices(5))]
+400 61 assert "01234"[k] == "".join([str(x) for x in got])
+419 62 assert bytes(xs)[k] == bytes(got)
+435 63 assert tuple(xs)[k] == tuple(got)
+449 64 total = (total * 31 + sum(got) * 7 + len(got)) % 1000003
+453 65 ys = xs[:]
+455 66 del ys[k]
+463 67 total = (total * 31 + sum(ys)) % 1000003
+465 68 if c is None or c == 1:
+466 69 ys = xs[:]
+468 70 ys[k] = [7, 8, 9]
+484 71 total = (total * 31 + sum(ys) + ys[0]) % 1000003
+494 72 print(total)
+f 290 495 50 every
+498 75 def main() -> None:
+527 76 r = Row([1, 2, 3, 4, 5])
+529 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
+575 78 r[1:3] = 9
+581 79 r[0] = 8
+583 80 print(r.d)
+585 81 del r[::2]
+590 82 print(r.d)
+591 83 t = Text("hello")
+593 84 print(t[1], t[1:3].s, t[::-1][0])
+626 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
+651 86 show(s)
+654 87 every()
+655 88 ba = bytearray(b"abcdef")
+656 89 k = slice(1, 3)
+659 90 ba[k] = b"XYZ"
+673 91 print(ba, ba[k])
+683 92 xs = [1, 2, 3, 4]
+684 93 xs[slice(None, None, 2)] = [10, 30]
+701 94 print(xs)
+708 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
+719 96 try:
+721 97 print(xs[bad])
+731 98 xs[bad] = [1, 2, 3]
+l 720 746
+747 100 print("ValueError", e)
+l 747 748
+752 101 try:
+754 102 print(slice(1).indices(-1))
+l 753 760
+761 104 print("ValueError", e)
+l 761 762
+f 499 763 75 main
+766 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+770 107 main()
+f 767 771 1 <module>
+775 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""

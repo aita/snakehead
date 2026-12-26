@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file super_init_skipped_vars.cppm super_init_skipped_vars.py
 0 58 main()
-33 8 class Base:
-65 14 class Lazy(Base):
-96 21 class Patch(Base):
-127 28 class Top(Lazy):
+38 8 class Base:
+79 14 class Lazy(Base):
+109 21 class Patch(Base):
+139 28 class Top(Lazy):
 file super_init_skipped_vars.impl.cpp super_init_skipped_vars.py
 0 58 main()
-26 9 def __init__(self, n: int) -> None:
-28 10 self.n = n
-30 11 self.label = "b"
-50 15 def __init__(self, ready: bool) -> None:
-55 16 self.ready = ready
-56 17 if ready:
-57 18 super().__init__(4)
-f 51 59 15 __init__
-76 22 def __init__(self, k: int) -> None:
-78 23 self.k = k
-80 24 if k == 1:
-81 25 self.n = 8
-100 29 def __init__(self) -> None:
-105 30 super().__init__(False)
-107 31 self.top = True
-f 101 108 29 __init__
-125 34 def show(o: Base) -> None:
-130 35 names: list[str] = []
-138 36 for k, v in vars(o).items():
-152 37 names.append(k)
-155 38 print(type(o).__name__, names)
-f 126 161 34 show
-164 41 def main() -> None:
-169 42 a = Lazy(True)
-171 43 b = Lazy(False)
-175 44 show(a)
-178 45 show(b)
-180 46 setattr(b, "n", 9)
-181 47 show(b)
-184 48 c = Lazy(False)
-186 49 c.label = "direct"
-188 50 show(c)
-190 51 show(Patch(1))
-192 52 show(Patch(0))
-195 53 show(Top())
-199 54 show(Base(2))
-f 165 201 41 main
+33 9 def __init__(self, n: int) -> None:
+35 10 self.n = n
+37 11 self.label = "b"
+42 15 def __init__(self, ready: bool) -> None:
+46 16 self.ready = ready
+47 17 if ready:
+48 18 super().__init__(4)
+f 43 50 15 __init__
+53 22 def __init__(self, k: int) -> None:
+55 23 self.k = k
+56 24 if k == 1:
+57 25 self.n = 8
+62 29 def __init__(self) -> None:
+66 30 super().__init__(False)
+67 31 self.top = True
+f 63 68 29 __init__
+71 34 def show(o: Base) -> None:
+75 35 names: list[str] = []
+80 36 for k, v in vars(o).items():
+85 37 names.append(k)
+88 38 print(type(o).__name__, names)
+f 72 89 34 show
+92 41 def main() -> None:
+96 42 a = Lazy(True)
+97 43 b = Lazy(False)
+98 44 show(a)
+99 45 show(b)
+100 46 setattr(b, "n", 9)
+101 47 show(b)
+102 48 c = Lazy(False)
+103 49 c.label = "direct"
+105 50 show(c)
+106 51 show(Patch(1))
+107 52 show(Patch(0))
+109 53 show(Top())
+111 54 show(Base(2))
+f 93 112 41 main

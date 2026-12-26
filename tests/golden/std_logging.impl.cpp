@@ -15,359 +15,203 @@ import logging;
 
 namespace snk::std_logging {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::Object, py::Optional, py::dict, py::list, py::str,
+        py::tuple_of;
+
+constexpr const char* snk_file_ = "std_logging.py";
+
 // L6: def write(self, s: str) -> int:
-SNK_SMALL snakehead::Int Out::write(snakehead::str s)
+SNK_SMALL Int Out::write(str s)
 {
-    static constexpr snakehead::Function fn_{"write", "std_logging.py", 6};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::print_with(" ", "", "out:", s);
-    SNK_CHECK(7);
-    return snakehead::len(s);
+    SNK_DEF("write", 6, Int);
+
+    py::print_with(" ", "", "out:", s);  SNK_CHECK(7);
+    return py::len(s);
 }
 
 // L10: def flush(self) -> None:
 SNK_SMALL void Out::flush() {}
 
-void Out::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
-const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Out"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Out>};
-
 // L15: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(snakehead::Int x)
+SNK_SMALL void Point::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L18: def __str__(self) -> str:
-SNK_SMALL snakehead::str Point::str_()
+SNK_SMALL str Point::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "std_logging.py", 18};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__str__", 18, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L19: return f"Point({self.x})"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format("Point(", x, ")");
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format("Point(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(19);
     return value_1;
 }
 
-void Point::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-}
-
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-                                       false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Point"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Point>};
-static const bool Point_str_registered_ = snakehead::register_object_str(&Point::descriptor,
-                                                                         [](snakehead::Object* o) -> snakehead::str { return static_cast<Point*>(o)->str_(); });
-
 // L28: def use(n: int, name: str) -> None:
-void use(snakehead::Int n, snakehead::str name)
+void use(Int n, str name)
 {
-    static constexpr snakehead::Function fn_{"use", "std_logging.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    ::snk::std_logging::log->debug(snakehead::box(snakehead::str("not shown %s")),
-                                   snakehead::tuple_of<snakehead::Any>{snakehead::box(n)},
-                                   snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<0>(snk_roots_, n);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->info(snakehead::box(snakehead::str("n=%s name=%r pi=%.3f")),
-                                  snakehead::tuple_of<snakehead::Any>{snakehead::box(n), snakehead::box(name), snakehead::box(3.14159)},
-                                  snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->warning(snakehead::box(snakehead::str("point %s and %d%%")),
-                                     snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::init(snakehead::make<Point>(), n)), snakehead::box(snakehead::Int(50))},
-                                     snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->error(snakehead::box(snakehead::str("%(a)s-%(b)s")),
-                                   snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"a", snakehead::box(n)}, {"b", snakehead::box(name)}})},
-                                   snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->critical(snakehead::box(snakehead::str("no args 100%")),
-                                      snakehead::tuple_of<snakehead::Any>(),
-                                      snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->log(25, snakehead::box(snakehead::str("custom level %s")),
-                                 snakehead::tuple_of<snakehead::Any>{snakehead::Any()},
-                                 snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(34);
-    snakehead::shadow::safe_point();
-    ::snk::logging::info(snakehead::box(snakehead::str("from the module %s")),
-                         snakehead::tuple_of<snakehead::Any>{snakehead::box(true)},
-                         snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
+    SNK_DEF("use", 28, void);  SNK_ROOTS(n, name);
+
+    std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(n)},
+            dict<str, Any>());  SNK_CHECK_GC(29);
+    std_logging::log->info(py::box(str("n=%s name=%r pi=%.3f")),
+            tuple_of<Any>{py::box(n), py::box(name), py::box(3.14159)}, dict<str, Any>());
+            SNK_CHECK_GC(30);
+    std_logging::log->warning(py::box(str("point %s and %d%%")),
+            tuple_of<Any>{py::box(py::init(py::make<Point>(), n)), py::box(Int(50))},
+            dict<str, Any>());  SNK_CHECK_GC(31);
+    std_logging::log->error(py::box(str("%(a)s-%(b)s")),
+            tuple_of<Any>{py::box(dict<str, Any>{{"a", py::box(n)}, {"b", py::box(name)}})},
+            dict<str, Any>());  SNK_DROP(n, name); SNK_CHECK_GC(32);
+    std_logging::log->critical(py::box(str("no args 100%")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(33);
+    std_logging::log->log(25, py::box(str("custom level %s")), tuple_of<Any>{Any()},
+            dict<str, Any>());  SNK_CHECK_GC(34);
+    ::snk::logging::info(py::box(str("from the module %s")), tuple_of<Any>{py::box(true)},
+            dict<str, Any>());  SNK_CHECK_GC(35);
 }
 
 // L71: def through(one: logging.Logger) -> None:
 SNK_SMALL void through(::snk::logging::Logger* one)
 {
-    static constexpr snakehead::Function fn_{"through", "std_logging.py", 71};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(one));
-    snakehead::shadow::root<0>(snk_roots_, one);
-    one->critical(snakehead::box(snakehead::str("through a parameter %d")),
-                  snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(7))},
-                  snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(72);
-    snakehead::shadow::safe_point();
+    SNK_DEF("through", 71, void);  SNK_ROOTS(one);
+
+    one->critical(py::box(str("through a parameter %d")), tuple_of<Any>{py::box(Int(7))},
+            dict<str, Any>());  SNK_DROP(one); SNK_CHECK_GC(72);
 }
 
 // std_logging.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_logging.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::logging::Logger*, ::snk::logging::Logger*,
-              ::snk::logging::Logger*, snakehead::Int, ::snk::logging::StreamHandler*,
-              ::snk::logging::Formatter*, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, snakehead::Any);
-    ::snk::logging::snk_h_init();
-    SNK_CHECK(2);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::logging::Logger*) getLogger_1, (::snk::logging::Logger*) getLogger_2,
+            (::snk::logging::Logger*) getLogger_3, (Int) getEffectiveLevel_1,
+            (::snk::logging::StreamHandler*) streamhandler_1,
+            (::snk::logging::Formatter*) formatter_1, (py::shadow::ErasedWide) held,
+            (Int) level_item_1, (Int) level_1, (Any) named_1);
+
+    ::snk::logging::snk_h_init();  SNK_CHECK_GC(2);
+
     // L22: log = logging.getLogger("app.db.pool")
-    ::snk::logging::Logger* getLogger_1 = ::snk::logging::getLogger(std::variant<snakehead::str,
-                                                                    std::monostate>{std::in_place_index<0>, "app.db.pool"});
-    snakehead::shadow::root<0>(snk_roots_, getLogger_1);
-    SNK_CHECK(22);
-    ::snk::std_logging::log = snakehead::stored_global<::snk::logging::Logger*>(getLogger_1);
-    SNK_CHECK(22);
-    ::snk::std_logging::log->warning(snakehead::box(snakehead::str("before any handler %s")),
-                                     snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1))},
-                                     snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(23);
-    snakehead::shadow::safe_point();
-    ::snk::logging::basicConfig(snakehead::dict<snakehead::str,
-                                snakehead::Any>{{"stream", snakehead::box(snakehead::make<Out>())}, {"format", snakehead::box(snakehead::str("%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%"))}, {"level", snakehead::box(snakehead::str("INFO"))}});
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    ::snk::logging::basicConfig(snakehead::dict<snakehead::str,
-                                snakehead::Any>{{"format", snakehead::box(snakehead::str("ignored"))}});
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::use(3, "x");
-    SNK_CHECK(38);
+    ::snk::logging::Logger* getLogger_1 =
+            ::snk::logging::getLogger(Optional<str>{py::some, "app.db.pool"});
+            SNK_KEEP(getLogger_1); SNK_CHECK(22);
+    std_logging::log = py::stored_global<::snk::logging::Logger*>(getLogger_1);  SNK_CHECK(22);
+    std_logging::log->warning(py::box(str("before any handler %s")), tuple_of<Any>{py::box(Int(1))},
+            dict<str, Any>());  SNK_CHECK_GC(23);
+    ::snk::logging::basicConfig(dict<str, Any>{{"stream", py::box(py::make<Out>())},
+            {"format", py::box(str("%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%"))},
+            {"level", py::box(str("INFO"))}});  SNK_CHECK_GC(24);
+    ::snk::logging::basicConfig(dict<str, Any>{{"format", py::box(str("ignored"))}});
+            SNK_CHECK_GC(25);
+
+    std_logging::use(3, "x");  SNK_CHECK(38);
     // L39: db = logging.getLogger("app.db")
-    ::snk::logging::Logger* getLogger_2 = ::snk::logging::getLogger(std::variant<snakehead::str,
-                                                                    std::monostate>{std::in_place_index<0>, "app.db"});
-    snakehead::shadow::root<1>(snk_roots_, getLogger_2);
-    SNK_CHECK(39);
-    ::snk::std_logging::db = snakehead::stored_global<::snk::logging::Logger*>(getLogger_2);
-    SNK_CHECK(39);
+    ::snk::logging::Logger* getLogger_2 =
+            ::snk::logging::getLogger(Optional<str>{py::some, "app.db"});
+            SNK_KEEP(getLogger_2); SNK_CHECK(39);
+    std_logging::db = py::stored_global<::snk::logging::Logger*>(getLogger_2);  SNK_CHECK(39);
     // L40: app = logging.getLogger("app")
-    ::snk::logging::Logger* getLogger_3 = ::snk::logging::getLogger(std::variant<snakehead::str,
-                                                                    std::monostate>{std::in_place_index<0>, "app"});
-    snakehead::shadow::root<2>(snk_roots_, getLogger_3);
-    SNK_CHECK(40);
-    ::snk::std_logging::app = snakehead::stored_global<::snk::logging::Logger*>(getLogger_3);
-    SNK_CHECK(40);
+    ::snk::logging::Logger* getLogger_3 = ::snk::logging::getLogger(Optional<str>{py::some, "app"});
+            SNK_KEEP(getLogger_3); SNK_CHECK(40);
+    std_logging::app = py::stored_global<::snk::logging::Logger*>(getLogger_3);  SNK_CHECK(40);
     // L41: print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
-    snakehead::Int getEffectiveLevel_1 = ::snk::std_logging::log->getEffectiveLevel();
-    snakehead::shadow::root<3>(snk_roots_, getEffectiveLevel_1);
-    SNK_CHECK(41);
-    bool isEnabledFor_1 = ::snk::std_logging::log->isEnabledFor(::snk::logging::DEBUG);
-    SNK_CHECK(41);
-    bool hasHandlers_1 = ::snk::std_logging::log->hasHandlers();
-    SNK_CHECK(41);
-    snakehead::print(getEffectiveLevel_1, isEnabledFor_1, hasHandlers_1);
-    snakehead::shadow::root<3>(snk_roots_, getEffectiveLevel_1);
-    SNK_CHECK(41);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::db->setLevel(snakehead::box(::snk::logging::ERROR_));
-    SNK_CHECK(42);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->warning(snakehead::box(snakehead::str("hidden by the parent's level")),
-                                     snakehead::tuple_of<snakehead::Any>(),
-                                     snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(43);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->error(snakehead::box(snakehead::str("shown")),
-                                   snakehead::tuple_of<snakehead::Any>(),
-                                   snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
+    Int getEffectiveLevel_1 = std_logging::log->getEffectiveLevel();
+            SNK_KEEP(getEffectiveLevel_1); SNK_CHECK(41);
+    bool isEnabledFor_1 = std_logging::log->isEnabledFor(::snk::logging::DEBUG);  SNK_CHECK(41);
+    bool hasHandlers_1 = std_logging::log->hasHandlers();  SNK_CHECK(41);
+    py::print(getEffectiveLevel_1, isEnabledFor_1, hasHandlers_1);  SNK_CHECK_GC(41);
+    std_logging::db->setLevel(py::box(::snk::logging::ERROR_));  SNK_CHECK_GC(42);
+    std_logging::log->warning(py::box(str("hidden by the parent's level")), tuple_of<Any>(),
+            dict<str, Any>());  SNK_CHECK_GC(43);
+    std_logging::log->error(py::box(str("shown")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(44);
     // L45: own = logging.StreamHandler(Out())
-    ::snk::logging::StreamHandler* streamhandler_1 = snakehead::init_rooted(snakehead::make<::snk::logging::StreamHandler>(),
-                                                                            snakehead::box(snakehead::make<Out>()));
-    snakehead::shadow::root<4>(snk_roots_, streamhandler_1);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::own = snakehead::stored_global<::snk::logging::StreamHandler*>(streamhandler_1);
-    SNK_CHECK(45);
+    ::snk::logging::StreamHandler* streamhandler_1 =
+            py::init_rooted(py::make<::snk::logging::StreamHandler>(), py::box(py::make<Out>()));
+            SNK_KEEP(streamhandler_1); SNK_CHECK_GC(45);
+    std_logging::own = py::stored_global<::snk::logging::StreamHandler*>(streamhandler_1);
+            SNK_CHECK(45);
     // L46: own.setFormatter(logging.Formatter("own %(message)s"))
-    ::snk::logging::Formatter* formatter_1 = snakehead::init_rooted(snakehead::make<::snk::logging::Formatter>(),
-                                                                    std::variant<snakehead::str,
-                                                                    std::monostate>{std::in_place_index<0>, "own %(message)s"},
-                                                                    std::variant<snakehead::str,
-                                                                    std::monostate>{std::in_place_index<1>},
-                                                                    "%");
-    snakehead::shadow::root<5>(snk_roots_, formatter_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(46);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::own->setFormatter(snakehead::box(formatter_1));
-    snakehead::shadow::root<5>(snk_roots_, formatter_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::own->setLevel(snakehead::box(snakehead::str("CRITICAL")));
-    SNK_CHECK(47);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::app->addHandler(snakehead::box(::snk::std_logging::own));
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->error(snakehead::box(snakehead::str("root alone")),
-                                   snakehead::tuple_of<snakehead::Any>(),
-                                   snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->critical(snakehead::box(snakehead::str("both")),
-                                      snakehead::tuple_of<snakehead::Any>(),
-                                      snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(50);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::app->propagate = snakehead::stored<snakehead::Any>(::snk::std_logging::app,
-                                                                           snakehead::box(false));
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->critical(snakehead::box(snakehead::str("own alone")),
-                                      snakehead::tuple_of<snakehead::Any>(),
-                                      snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::app->removeHandler(snakehead::box(::snk::std_logging::own));
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    ::snk::logging::addLevelName(35, "NOTICE");
-    SNK_CHECK(54);
-    ::snk::std_logging::db->setLevel(snakehead::box(snakehead::Int(0)));
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::app->propagate = snakehead::stored<snakehead::Any>(::snk::std_logging::app,
-                                                                           snakehead::box(true));
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->log(35, snakehead::box(snakehead::str("a level of its own")),
-                                 snakehead::tuple_of<snakehead::Any>(),
-                                 snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
+    ::snk::logging::Formatter* formatter_1 =
+            py::init_rooted(py::make<::snk::logging::Formatter>(),
+            Optional<str>{py::some, "own %(message)s"}, Optional<str>{py::nothing}, "%");
+            SNK_KEEP(formatter_1); SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1);
+            SNK_CHECK_GC(46);
+    std_logging::own->setFormatter(py::box(formatter_1));  SNK_DROP(formatter_1); SNK_GC();
+    std_logging::own->setLevel(py::box(str("CRITICAL")));  SNK_CHECK_GC(47);
+    std_logging::app->addHandler(py::box(std_logging::own));  SNK_CHECK_GC(48);
+    std_logging::log->error(py::box(str("root alone")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(49);
+    std_logging::log->critical(py::box(str("both")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(50);
+    std_logging::app->propagate = py::stored<Any>(std_logging::app, py::box(false));  SNK_GC();
+    std_logging::log->critical(py::box(str("own alone")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(52);
+    std_logging::app->removeHandler(py::box(std_logging::own));  SNK_CHECK_GC(53);
+    ::snk::logging::addLevelName(35, "NOTICE");  SNK_CHECK(54);
+    std_logging::db->setLevel(py::box(Int(0)));  SNK_CHECK_GC(55);
+    std_logging::app->propagate = py::stored<Any>(std_logging::app, py::box(true));  SNK_GC();
+    std_logging::log->log(35, py::box(str("a level of its own")), tuple_of<Any>(),
+            dict<str, Any>());  SNK_CHECK_GC(57);
     {
-        auto&& snk_held_37 = snakehead::list<snakehead::Int>{35, 7};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_37);
-        for (snakehead::Int level_item_1 : snk_held_37) {
-            snakehead::shadow::root<7>(snk_roots_, level_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_logging::level = level_item_1;
-            SNK_SAFEPOINT(58);
-            ::snk::std_logging::snk_h_set_level = true;
+        auto&& held = list<Int>{35, 7};  SNK_KEEP(held);
+        for (Int level_item_1 : held) {  SNK_KEEP(level_item_1); SNK_GC();
+            std_logging::level = level_item_1;  SNK_POLL(58);
+            std_logging::snk_h_set_level = true;
             // L59: named = logging.getLevelName(level)
-            snakehead::Int level_1 = ::snk::std_logging::level;
-            snakehead::shadow::root<8>(snk_roots_, level_1);
-            snakehead::Any getLevelName_1 = ::snk::logging::getLevelName(snakehead::box(level_1));
-            snakehead::shadow::root<8>(snk_roots_, level_1);
-            SNK_CHECK(59);
-            ::snk::std_logging::named = snakehead::stored_global<snakehead::Any>(getLevelName_1);
-            SNK_CHECK(59);
-            ::snk::std_logging::snk_h_set_named = true;
+            Int level_1 = std_logging::level;  SNK_KEEP(level_1);
+            Any getLevelName_1 = ::snk::logging::getLevelName(py::box(level_1));  SNK_CHECK(59);
+            std_logging::named = py::stored_global<Any>(getLevelName_1);  SNK_CHECK(59);
+            std_logging::snk_h_set_named = true;
             // L60: if isinstance(named, str):
             //          print(named)
-            snakehead::Any named_1 = ::snk::std_logging::named;
-            snakehead::shadow::root<9>(snk_roots_, named_1);
-            if (snakehead::any_is_str(named_1)) {
-                snakehead::shadow::root<9>(snk_roots_, named_1);
+            Any named_1 = std_logging::named;  SNK_KEEP(named_1);
+            if (py::any_is_str(named_1)) {
                 // L61: print(named)
-                snakehead::Any named_2 = ::snk::std_logging::named;
-                snakehead::str tmp_1 = snakehead::unbox_str(named_2, nullptr);
-                SNK_CHECK(61);
-                snakehead::print(tmp_1);
-                SNK_CHECK(61);
-            } else {
-                snakehead::shadow::root<9>(snk_roots_, named_1);
+                Any named_2 = std_logging::named;
+                str tmp_1 = py::unbox_str(named_2, nullptr);  SNK_CHECK(61);
+                py::print(tmp_1);  SNK_CHECK(61);
             }
-            snakehead::shadow::unroot<9>(snk_roots_);
+                    SNK_DROP(named_1);
         }
     }
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            // L63: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
-                      63);
-        },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            SNK_FRAME(void);
-            ::snk::std_logging::log->error(snakehead::box(snakehead::str("caught")),
-                                           snakehead::tuple_of<snakehead::Any>(),
-                                           snakehead::dict<snakehead::str,
-                                           snakehead::Any>{{"exc_info", snakehead::box(false)}});
-            SNK_CHECK(65);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    ::snk::logging::disable(::snk::logging::ERROR_);
-    SNK_CHECK(66);
-    ::snk::std_logging::log->error(snakehead::box(snakehead::str("disabled")),
-                                   snakehead::tuple_of<snakehead::Any>(),
-                                   snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::log->critical(snakehead::box(snakehead::str("still")),
-                                      snakehead::tuple_of<snakehead::Any>(),
-                                      snakehead::dict<snakehead::str, snakehead::Any>());
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    ::snk::std_logging::through(::snk::std_logging::log);
-    SNK_CHECK(75);
+    SNK_TRY {
+        // L63: raise KeyError("k")
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 63);
+    } SNK_EXCEPT(KeyError) {
+        std_logging::log->error(py::box(str("caught")), tuple_of<Any>(),
+                dict<str, Any>{{"exc_info", py::box(false)}});  SNK_CHECK_GC(65);
+    } SNK_END_TRY
+    ::snk::logging::disable(::snk::logging::ERROR_);  SNK_CHECK(66);
+    std_logging::log->error(py::box(str("disabled")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(67);
+    std_logging::log->critical(py::box(str("still")), tuple_of<Any>(), dict<str, Any>());
+            SNK_CHECK_GC(68);
+
+    std_logging::through(std_logging::log);  SNK_CHECK(75);
 }
 
-// The module's initialisation (std_logging.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_logging.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -375,8 +219,26 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_logging::snk_h_init();
-    SNK_CHECK(2);
+
+    std_logging::snk_h_init();  SNK_CHECK(2);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Out::trace_fields(py::Tracer&) const {}
+
+const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
+const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
+        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
+
+void Point::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(Point, "Point", "__main__");
+static const bool Point_str_registered_ =
+        py::register_object_str(&Point::descriptor,
+        [](Object* o) -> str { return static_cast<Point*>(o)->str_(); });
 
 }  // namespace snk::std_logging

@@ -4,4 +4,4 @@ imports struct_ time zlib
 class BadGzipFile(OSError): heap
 def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime
 def $init() -> None: may allocate
-cpp-interface a60daad683b887040b62abc1bfe0021d
+cpp-interface cd1243b71bdf2dff209a7f649a751ae3

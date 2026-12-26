@@ -24,8 +24,9 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 
-bool compile(const Func* f);
 bool ready(const Func* f);
+bool on = true;   // (until it is not wanted, or cannot run)
+inline bool counted(const Func* f);
 
 namespace {
 
@@ -59,6 +60,8 @@ struct FnCode {
         std::int16_t t = -1, f = -1; // the registers its code expects in t and f
     };
     std::vector<Entry> entries;   // by pc
+    std::uint32_t at = 0, size = 0;   // its place in the cache
+    std::vector<std::unique_ptr<Cell>> cells;
 };
 
 namespace {
@@ -66,19 +69,22 @@ namespace {
 // -- the code cache ------------------------------------------------------------------------------
 
 // One region near the VM's own code, so that a stencil reaches the VM's variables and functions
-// by 32-bit displacements. Reserved whole, never both writable and executable: a compile makes
-// the pages it writes writable (no compiled code runs then) and executable again.
+// by 32-bit displacements. Reserved whole; its pages are readable and executable once they hold code,
+// and never writable: code is written in pages apart, which then take the place of the cache's in one step
+// (put()). So a thread may run code of the cache, of the same page even, while another adds to it.
 struct Cache {
     unsigned char* base = nullptr;
-    std::size_t size = 0, used = 0;
+    std::size_t size = 0, top = 0;   // (nothing was ever put from top on)
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> holes;   // the freed ranges below it: place and size, in order
     // what it did, for SNAKEHEAD_VM_JIT=stats
-    std::uint64_t functions = 0, instructions = 0, helpers = 0, exits_static = 0, hot = 0, nanoseconds = 0;
+    std::uint64_t functions = 0, instructions = 0, helpers = 0, exits_static = 0, hot = 0, nanoseconds = 0, freed = 0;
     std::uint64_t entered = 0, left_at[256] = {};
     bool stats = false;
 } cache;
+std::mutex cache_lock;   // whoever compiles or frees holds it
 
 constexpr std::size_t cache_size = std::size_t{32} << 20;
-std::uint32_t threshold = 0;   // the calls and loop rounds before a function is compiled; 0: not started, ~0: never
+std::uint32_t threshold = 1000;  // the calls and loop rounds before a function is compiled
 
 std::size_t page() { return static_cast<std::size_t>(sysconf(_SC_PAGESIZE)); }
 
@@ -104,23 +110,70 @@ bool reserve()
     return false;
 }
 
-// bytes into the cache, at its end
-bool install(const std::vector<unsigned char>& bytes)
+// `n` bytes at `at`, the pages around them with what they held: false where the system refuses (the cache
+// is as it was then)
+bool put(std::size_t at, const unsigned char* bytes, std::size_t n)
 {
     const std::size_t ps = page();
-    const std::size_t from = cache.used & ~(ps - 1), to = (cache.used + bytes.size() + ps - 1) & ~(ps - 1);
-    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_WRITE) != 0)
+    const std::size_t from = at & ~(ps - 1), to = (at + n + ps - 1) & ~(ps - 1);
+    void* const p = mmap(nullptr, to - from, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED)
         return false;
-    std::memcpy(cache.base + cache.used, bytes.data(), bytes.size());
-    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_EXEC) != 0) {
-        // a system that refuses executable memory refuses the first install, start()'s: the VM
-        // interprets then. Later, only code already in these pages could not run any more.
-        if (cache.functions != 0 && cache.used != from)
-            vm_fatal("the JIT could not make its code executable again");
+    auto* const apart = static_cast<unsigned char*>(p);
+    const std::size_t used = (cache.top + ps - 1) & ~(ps - 1);   // (pages from there on hold nothing, and cannot be read)
+    if (from < used)
+        std::memcpy(apart, cache.base + from, std::min(used, to) - from);
+    std::memcpy(apart + (at - from), bytes, n);
+    // (a thread that runs into a page just then waits for the system's lock on the address space, and
+    // finds the new page)
+    if (mprotect(apart, to - from, PROT_READ | PROT_EXEC) != 0
+        || mremap(apart, to - from, to - from, MREMAP_MAYMOVE | MREMAP_FIXED, cache.base + from) == MAP_FAILED) {
+        munmap(apart, to - from);
         return false;
     }
-    cache.used += bytes.size();
+    cache.top = std::max(cache.top, at + n);
     return true;
+}
+
+// Room for n bytes: a freed range, or the end; the cache's size where there is none
+std::size_t room(std::size_t n)
+{
+    for (auto& [at, size] : cache.holes)
+        if (size >= n)
+            return at;
+    const std::size_t at = (cache.top + 15) & ~std::size_t{15};
+    return at + n <= cache.size ? at : cache.size;
+}
+// ... taken, once the code is there
+void taken(std::size_t at, std::size_t n)
+{
+    for (std::size_t i = 0; i < cache.holes.size(); i++)
+        if (auto& [from, size] = cache.holes[i]; from == at) {
+            const auto whole = static_cast<std::uint32_t>((n + 15) & ~std::size_t{15});
+            if (size <= whole) {
+                cache.holes.erase(cache.holes.begin() + static_cast<std::ptrdiff_t>(i));
+            } else {
+                from += whole;
+                size -= whole;
+            }
+            return;
+        }
+}
+void give_back(std::uint32_t at, std::uint32_t n)
+{
+    n = (n + 15) & ~15u;
+    auto next = std::lower_bound(cache.holes.begin(), cache.holes.end(), std::pair{at, 0u});
+    if (next != cache.holes.end() && at + n == next->first) {
+        next->first = at;
+        next->second += n;
+    } else {
+        next = cache.holes.insert(next, {at, n});
+    }
+    if (next != cache.holes.begin())
+        if (const auto before = next - 1; before->first + before->second == next->first) {
+            before->second += next->second;
+            cache.holes.erase(next);
+        }
 }
 
 // Where the fields of an object of register r's class start, or 0 where it is not known: a script
@@ -249,48 +302,99 @@ JH(h_dynto)
     return 0;
 }
 
-// a for loop of dynamic code over a list, a range, enumerate's or zip's iterator (a generator's
-// resumption is the interpreter's)
-JH(h_resume)
+// The instructions of texts, new containers and tests whose time is the runtime's: each as the
+// interpreter's case. In a helper so that a loop of them does not leave compiled code at each.
+JH(h_more)
 {
-    Object* const o = R[opB(ins)].p;
-    const auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
-    if (o->type != &dyniter_class.gctype || mode == M_DROP || mode == M_CLOSE || static_cast<DynIter*>(o)->kind == DI_GEN)
-        return 2;
-    const std::uint32_t a = opA(ins);
-    Word x;
-    if (dyn_step(static_cast<DynIter*>(o), &x)) {
-        R[a] = x;
-        R[a + 1] = wi(0);
-    } else {
-        if (raised())
-            return 1;
-        R[a].u = 0;
-        R[a + 1] = wi(1);
+    const std::uint32_t a = opA(ins), b = opB(ins), c = opC(ins);
+    Word v;
+    v.u = 0;
+    switch (static_cast<Op>(ins & 0xff)) {
+    case LTS: v = wi(as_str(R[b]) < as_str(R[c])); break;
+    case LES: v = wi(as_str(R[b]) <= as_str(R[c])); break;
+    case GTS: v = wi(as_str(R[c]) < as_str(R[b])); break;
+    case GES: v = wi(as_str(R[c]) <= as_str(R[b])); break;
+    case STRMUL: v = of_str(as_str(R[b]) * iv(R[c])); break;
+    case SLICE: v = of_str(as_str(R[b]).slice(iv(R[c]), iv(R[c + 1]))); break;
+    case SIN: v = wi(as_str(R[c]).contains(as_str(R[b]))); break;
+    case JOIN: {
+        std::string s;
+        for (std::uint32_t i = 0; i < c; i++)
+            s += as_str(R[b + i]).view();
+        v = of_str(str(std::string_view(s)));
+        break;
     }
+    case TOSTR: case REPR: {
+        const bool shown = (ins & 0xff) == TOSTR;
+        if (shown && im->types[ip[1]].tag == T_STR) {
+            v = R[b];
+            break;
+        }
+        const std::string text = text_of(R[b], im, ip[1], shown);
+        if (raised()) {
+            if (shown && b == a)
+                print_before(R, a, ip + 2);
+            return 1;
+        }
+        v = of_str(str(std::string_view(text)));
+        break;
+    }
+    case FIXED: v = of_str(str(std::string_view(fixed(R[b].f, static_cast<int>(c))))); break;
+    case NEWLIST: {
+        Object* l = new_list(ip[1]);
+        if (l->type == &ListObject<Word>::gc_type && c != 0) {
+            auto& items = static_cast<ListObject<Word>*>(l)->items;
+            items.reserve(c);
+            items.insert(items.end(), R + b, R + b + c);
+        } else {
+            for (std::uint32_t i = 0; i < c; i++)
+                list_append(l, R[b + i]);
+        }
+        v = wp(l);
+        break;
+    }
+    case LSLICE:
+        v = wp(visit_own_list(R[b].p, [&](auto l) -> Object* { return l.slice(iv(R[c]), iv(R[c + 1])).object(); }));
+        break;
+    case NEWDICT:
+        v = wp((b & 1) != 0 ? new_dict_of<str>(static_cast<int>(c) - 1, b >> 1) : new_dict_of<Int>(static_cast<int>(c) - 1, b >> 1));
+        break;
+    case DLEN: {
+        Object* d = R[b].p;
+        v = wi(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).size().value()
+               : is_a_dict(d) ? static_cast<VDictA*>(d)->table.used
+                              : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
+        break;
+    }
+    case TRUTH: v = wi(truth(R[b], im, ip[1])); break;
+    case ANYIS: v = wi(any_isinstance(R[b], im, (c & 1) != 0, ip[1]) ? 1 : 0); break;
+    case FUNC: {
+        const Func* f = im->funcrefs[ip[1]];
+        if (c == 0 && b == 1) {
+            v = wp(function_value(f));
+            break;
+        }
+        FnObj* o = new_fn(f, nullptr, c);
+        for (std::uint32_t i = 0; i < c; i++)
+            o->caps()[i] = R[b + i];
+        v = wp(o);
+        break;
+    }
+    default: vm_fatal("the JIT met an instruction its helper does not have");
+    }
+    if (raised())
+        return 1;
+    R[a] = v;
     return 0;
 }
 
-// an attribute's cell: the class's field of type Any at its place (else nothing is kept), as dyn_attr_fast has it:
-// not a store into an object that takes none, nor a union that holds a typed dict
-void fill_attr(Cell* cell, Word o, std::string_view name, bool stores)
-{
-    const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr || c->set_slot >= 0 || (stores && (c->frozen || c->namedtuple)))
-        return;
-    const int i = field_of(c, name);
-    if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size())
-        return;
-    if (const TypeDesc& d = c->image->types[c->field_types[static_cast<std::size_t>(i)]]; d.tag != T_ANY || !d.items.empty())
-        return;
-    cell->cls = &c->gctype;
-    cell->ofs = c->field_offset + static_cast<std::uint64_t>(i) * sizeof(Word);
-}
 std::uint32_t dyn_word(const Image* im, const std::uint32_t* ip)
 {
     return (ip[0] & 0xff) == QDYN ? im->qslots[ip[1]]->w : ip[1];
 }
-// DYN and DYN2 of an attribute
+// DYN and DYN2 of an attribute, by the interpreter's own function and with its cache of the instruction. What
+// that says may be read or written with no more than the class compared (FieldEntry::at) goes into the
+// stencil's cell; there is no other condition here, so that the two cannot differ.
 JH(h_attr)
 {
     const std::uint32_t w = dyn_word(im, ip);
@@ -298,9 +402,20 @@ JH(h_attr)
     const bool two = (ip[0] & 0xff) == DYN2;
     Word pair[2] = {R[opB(ins)], R[two ? opC(ins) : opB(ins) + 1]};
     const std::string_view name = const_name(im, w >> 8);
-    fill_attr(cell, pair[0], name, op == DOp::SetAttr);
-    if (script_class(pair[0]) != nullptr && dyn_attr_fast(op, pair, name, nullptr, &R[opA(ins)]))
-        return raised() ? 1 : 0;
+    if (const VClass* const c = script_class(pair[0]); c != nullptr) {
+        FieldEntry own;
+        FieldEntry* e = (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
+        if (e == nullptr)
+            e = &own;
+        if (dyn_attr_fast(op, pair, name, e, &R[opA(ins)])) {
+            if (raised())
+                return 1;
+            const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
+            if (e->c == c && e->at >= 0 && e->at % 8 == 0 && e->at / 8 <= 0xffff && (cls >> 48) == 0)
+                __atomic_store_n(&cell->place, cls | static_cast<std::uint64_t>(e->at / 8) << 48, __ATOMIC_RELEASE);
+            return 0;
+        }
+    }
     const Word v = dyn_exec(op, name, pair, two ? 2 : opC(ins));
     if (raised())
         return 1;
@@ -308,7 +423,19 @@ JH(h_attr)
     return 0;
 }
 
-std::vector<Cell*> call_cells;   // the method calls', as long as the code (hides)
+constexpr Target no_target{};
+// The target for a class's objects and a function: made once, kept as long as the VM
+std::mutex targets_lock;
+std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> targets;
+const Target* target_of(const VClass* c, const Func* f)
+{
+    const std::lock_guard<std::mutex> held(targets_lock);
+    if (snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
+        return &no_target;
+    const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
+    return &targets.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
+}
+
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* cell)
 {
     const Image* const im = frames[nframes - 1].fn->image;
@@ -322,11 +449,9 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     const Func* f = dyn_direct(DOp::CallMethod, R + opB(ins), opC(ins), im, dyn_word(im, ip), nullptr, &skip, &fn_value, &flags);
     if (f == nullptr || flags != D_DIRECT)
         return 0;
-    cell->cls = &c->gctype;
-    cell->callee = f;
-    cell->end = f->nregs * static_cast<std::uint32_t>(sizeof(Word));
-    cell->args = f->nparams * static_cast<std::uint32_t>(sizeof(Word));
-    return 1;
+    const Target* const to = target_of(c, f);
+    __atomic_store_n(&cell->target, to, __ATOMIC_RELEASE);
+    return to != &no_target ? 1 : 0;
 }
 // PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
 // arguments at base, what the stencil goes on to as its answer
@@ -341,7 +466,7 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
             base[f->nparams + i] = o->caps()[i];
     if (mode == M_NEXT)   // (RET's stencil does not box: such a frame returns by the interpreter)
         frames[nframes - 1].jret = cont;
-    return ready(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 1;
+    return counted(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 1;
 }
 JH(h_callf)
 {
@@ -380,7 +505,225 @@ JH(h_dyncall)
         x[0] = wp(o->self_);
     return pushed(f, base, opA(ins), ip + 2, (flags & D_BOX) != 0 ? M_BOXRET : M_NEXT, o, cell);
 }
+// ARITH's: what the interpreter's cases do
+std::uint64_t h_arith(Word* R, Frame* fr)
+{
+    const std::uint32_t ins = *fr->ip;
+    const Int b = iv(R[opB(ins)]), c = iv(R[opC(ins)]);
+    Word v;
+    switch (static_cast<Op>(ins & 0xff)) {
+    case ADDI: v = wI(b + c); break;
+    case SUBI: v = wI(b - c); break;
+    case MULI: v = wI(b * c); break;
+    case FDIVI: v = wI(floordiv(b, c)); break;
+    case MODI: v = wI(b % c); break;
+    case BAND: v = wI(b & c); break;
+    case BOR: v = wI(b | c); break;
+    case BXOR: v = wI(b ^ c); break;
+    case SHL: v = wI(lshift(b, c)); break;
+    case SHR: v = wI(rshift(b, c)); break;
+    case EQI: v = wi(b == c); break;
+    case NEI: v = wi(b != c); break;
+    case LTI: v = wi(b < c); break;
+    case LEI: v = wi(b <= c); break;
+    case GTI: v = wi(b > c); break;
+    case GEI: v = wi(b >= c); break;
+    default: vm_fatal("the JIT met an operation that is not an int's");
+    }
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+// COMPARE_JUMP's: whether the comparison holds
+std::uint64_t h_holds(Word* R, std::uint32_t ins)
+{
+    const Int a = iv(R[opA(ins)]), b = iv(R[opB(ins)]);
+    switch (static_cast<Op>(ins & 0xff)) {
+    case JFEQI: return a == b;
+    case JFNEI: return a != b;
+    case JFLTI: return a < b;
+    case JFLEI: return a <= b;
+    case JFGTI: return a > b;
+    default: return a >= b;   // (JFGEI)
+    }
+}
+
+// RESUME's (stencils.cpp): a for loop of dynamic code over a list, a range, enumerate's or zip's
+// iterator; a suspended or a new generator whose function has compiled code; and one that ended, which a
+// loop asks again or lets go of. All the rest (one that runs already, is closed or thrown into) is the
+// interpreter's.
+std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
+{
+    Object* o = R[opB(ins)].p;
+    auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
+    const std::uint32_t a = opA(ins);
+    if (mode == M_DROP) {
+        if (o->type == &dyniter_class.gctype && static_cast<DynIter*>(o)->kind == DI_GEN)
+            o = static_cast<DynIter*>(o)->src.p;
+        if (o->type != &dyniter_class.gctype && static_cast<GenObj*>(o)->state != G_FINISHED)
+            return 0;
+        R[a].u = 0;
+        return reinterpret_cast<std::uint64_t>(on);
+    }
+    if (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND)
+        return 0;
+    if (o->type == &dyniter_class.gctype) {
+        if (static_cast<DynIter*>(o)->kind != DI_GEN) {
+            Word x;
+            if (dyn_step(static_cast<DynIter*>(o), &x)) {
+                R[a] = x;
+                R[a + 1] = wi(0);
+            } else {
+                if (raised())
+                    return 2;
+                R[a].u = 0;
+                R[a + 1] = wi(1);
+            }
+            return reinterpret_cast<std::uint64_t>(on);
+        }
+        o = static_cast<DynIter*>(o)->src.p;
+        mode = M_FORANY;
+    }
+    auto* const g = static_cast<GenObj*>(o);
+    const Func* const f = g->fn;
+    const Word sent = R[opC(ins)];
+    if ((ip[1] & 0x100) != 0 && sent.u != 0 && converts_sent(g))
+        return 0;
+    if (g->state == G_FINISHED && (mode == M_FOR || mode == M_FORANY)) {
+        R[a].u = 0;
+        R[a + 1] = wi(1);
+        return reinterpret_cast<std::uint64_t>(on);
+    }
+    if ((g->state != G_SUSPENDED && (g->state != G_CREATED || (mode == M_SEND && sent.u != 0))) || !counted(f))
+        return 0;
+    const FnCode::Entry e = f->jit->entries[g->pc];
+    Frame* const fr = &frames[nframes - 1];
+    Word* const base = R + fr->fn->nregs;
+    if (e.at == 0 || e.t >= 0 || e.f >= 0 || too_deep(f) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS)
+        return 0;
+    copy_words(base, g->regs(), g->nregs);
+    if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
+        base[g->send_reg] = sent;
+    g->resumed_none = (ip[1] & 0x80) != 0 ? fr->gen == nullptr || fr->gen->resumed_none : mode != M_SEND;
+    if (base + g->nregs > regs_used)
+        regs_used = base + g->nregs;
+    g->state = G_RUNNING;
+    gen_resumed(g);
+    fr->ip = ip + 2;
+    frames[nframes++] = Frame{f, f->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g, on};
+    return reinterpret_cast<std::uint64_t>(cache.base + e.at);
+}
+std::uint64_t left = 0;   // (h_suspend's)
+// SUSPEND's: YIELD, GEN and a generator's end in a loop as the interpreter's, back to compiled code
+std::uint64_t h_suspend(Word* R, Frame* fr)
+{
+    const ResumeMode mode = fr->mode;
+    if (fr->jret == nullptr || (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND))
+        return 0;
+    const std::uint32_t ins = *fr->ip;
+    const auto pc = static_cast<std::uint32_t>(fr->ip + 1 - fr->fn->code);
+    if ((ins & 0xff) == GEN) {
+        GenObj* const g = new_gen(fr->fn);
+        copy_words(g->regs(), R, fr->fn->nregs);
+        g->pc = pc;
+        nframes--;
+        frames[nframes - 1].base[fr->ret] = wp(g);
+        return reinterpret_cast<std::uint64_t>(fr->jret);
+    }
+    GenObj* const g = fr->gen;
+    if (g == nullptr)
+        return 0;
+    if ((ins & 0xff) != YIELD) {   // (every 64th return is the interpreter's: a collection's step)
+        if ((mode != M_FOR && mode != M_FORANY) || ((return_count + 1) & 63) == 0)
+            return 0;
+        return_count++;
+        const Word result = (ins & 0xff) == RET ? R[opA(ins)] : wraw(0);
+        gen_left(g);
+        finish_gen(g);
+        nframes--;
+        Word* const r = frames[nframes - 1].base + fr->ret;
+        r[0] = result;
+        r[1] = wi(1);
+        return reinterpret_cast<std::uint64_t>(fr->jret);
+    }
+    Word v = R[opA(ins)];
+    copy_words(g->regs(), R, g->nregs);
+    g->pc = pc;
+    g->state = G_SUSPENDED;
+    g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
+    gen_left(g);
+    nframes--;
+    Frame& to = frames[nframes - 1];
+    if (mode == M_FORANY && g->fn->ytype != 0) {
+        v = box_dynamic(v, g->fn->image, g->fn->ytype - 1);
+        if (raised()) [[unlikely]] {
+            to.ip -= 2;   // the RESUME
+            left = raised_bit | static_cast<std::uint64_t>(to.ip - to.fn->code);
+            return 1;
+        }
+    }
+    Word* const r = to.base + fr->ret;
+    r[0] = v;
+    if (mode == M_FOR || mode == M_FORANY)
+        r[1] = wi(0);
+    return reinterpret_cast<std::uint64_t>(fr->jret);
+}
 std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
+
+#if defined(SNAKEHEAD_GC_MINI)
+#define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
+#else
+#define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
+// The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
+// the instruction (an index out of range, a list with no room)
+template <class T>
+std::uint64_t store_at(Word* R, std::uint32_t ins)
+{
+    const Int at = iv(R[opB(ins)]);
+    auto l = list_at<T>(R[opA(ins)].p);
+    if (!at.is_small() || at.value() >= l.size().value() || at.value() < -l.size().value())
+        return 1;
+    l.set(at, from_w<T>(R[opC(ins)]));
+    return 0;
+}
+template <class T>
+std::uint64_t store_append(Word* R, std::uint32_t ins)
+{
+    list_at<T>(R[opA(ins)].p).append(from_w<T>(R[opB(ins)]));
+    return 0;
+}
+std::uint64_t h_store(Word* R, std::uint32_t ins)
+{
+    switch (static_cast<Op>(ins & 0xff)) {
+    case SETF: shade_word(fields_of(R[opA(ins)].p)[opB(ins)] = R[opC(ins)]); return 0;
+    case LSETI: return store_at<Int>(R, ins);
+    case LSETR: return store_at<Object*>(R, ins);
+    case LSET: return store_at<Word>(R, ins);   // (one of Words: the stencil looked)
+    case LAPPENDI: return store_append<Int>(R, ins);
+    case LAPPENDR: return store_append<Object*>(R, ins);
+    case LAPPEND: return store_append<Word>(R, ins);
+    default: return 1;
+    }
+}
+std::uint64_t h_store_item(Word* R, std::uint32_t ins)
+{
+    if (!dyn_setitem_fast(&R[opB(ins)]))
+        return 1;
+    R[opA(ins)].u = 0;
+    return 0;
+}
+std::uint64_t h_store_append(Word* R, std::uint32_t ins)
+{
+    const Word* const x = &R[opB(ins)];
+    list_at<Word>(x[0].p).append(x[1]);   // (one of Words: the stencil looked)
+    R[opA(ins)].u = 0;
+    return 0;
+}
+#if defined(SNAKEHEAD_GC_STRESS)
+std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its safe point)
+#endif
+#endif
 
 // -- one function's compile ---------------------------------------------------------------------------
 
@@ -403,6 +746,7 @@ struct Compiler {
     std::vector<int> first;                // by pc: its first piece
     std::vector<FnCode::Entry> entries;
     Cached now;
+    bool generator = false;                // it has a GEN
     std::array<bool, 256> known{};         // the registers that hold a constant in this block,
     std::array<std::uint64_t, 256> value{};   // and its word
 
@@ -467,7 +811,12 @@ struct Compiler {
     }
     void wrote_t(std::uint32_t a) { now.set_t(a); known[a] = false; }
     void wrote_f(std::uint32_t a) { now.set_f(a); known[a] = false; }
-    Cell* new_cell() { return new Cell{}; }
+    std::vector<std::unique_ptr<Cell>> cells;
+    Cell* new_cell()
+    {
+        cells.push_back(std::make_unique<Cell>(Cell{0, &no_target}));
+        return cells.back().get();
+    }
 
     // whether the next use of register r in this block is as a float
     bool float_next(std::uint32_t pc, std::uint32_t r) const
@@ -598,6 +947,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         if (two)
             return false;
         emit(ST_DSETITEM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE_ITEM);
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -616,13 +966,14 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         const std::string_view name = const_name(im, w >> 8);
         if (name == "append" && opC(ins) == 2) {
             emit(ST_DAPPEND, pc);   // (a class's own append: the type test leaves)
+            SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE_APPEND);
             wrote_t(a);
             return true;
         }
         if (name.find('/') != std::string_view::npos)
             return false;
         Piece& p = emit(ST_DCALL, pc);
-        p.v[H_CELL] = reinterpret_cast<std::uint64_t>(call_cells.emplace_back(new_cell()));
+        p.v[H_CELL] = reinterpret_cast<std::uint64_t>(new_cell());
         p.v[H_N] = a;
         p.v[H_IPN] = reinterpret_cast<std::uint64_t>(fn->code + pc + 2);
         p.slow = ST_FILL;
@@ -651,13 +1002,13 @@ void Compiler::instruction(std::uint32_t pc)
     const std::uint32_t w = next > pc + 1 ? fn->code[pc + 1] : 0;
     const auto off = static_cast<std::uint32_t>(static_cast<std::int32_t>(pc + 1) + opsBx(ins));
     const auto word_off = static_cast<std::uint32_t>(static_cast<std::int32_t>(next) + static_cast<std::int32_t>(w));
-#define IB(OP_, B, C) case OP_: { static constexpr StencilId t[] = T6(OP_); binary(pc, t, B, C); wrote_t(a); break; }
+#define IB(OP_, B, C) case OP_: { static constexpr StencilId t[] = T6(OP_); binary(pc, t, B, C).slow = ST_ARITH; wrote_t(a); break; }
 // (a constant first: the operands of a commutative operation swapped)
 #define IC(OP_) case OP_: { static constexpr StencilId t[] = T6(OP_); const bool s = const_int(b) && !const_int(c); \
-                            binary(pc, t, s ? c : b, s ? b : c); wrote_t(a); break; }
+                            binary(pc, t, s ? c : b, s ? b : c).slow = ST_ARITH; wrote_t(a); break; }
 #define FB(OP_) case OP_: { static constexpr StencilId t[] = T4(OP_); fbinary(pc, t, b, c); wrote_f(a); break; }
 #define FC(OP_) case OP_: { static constexpr StencilId t[] = T4(OP_); fbinary(pc, t, b, c); wrote_t(a); break; }
-#define IJ(OP_) case OP_: { static constexpr StencilId t[] = T6(OP_); binary(pc, t, a, b).target = word_off; break; }
+#define IJ(OP_) case OP_: { static constexpr StencilId t[] = T6(OP_); Piece& p = binary(pc, t, a, b); p.target = word_off; p.slow = ST_COMPARE_JUMP; break; }
 #define FJ(OP_) case OP_: { static constexpr StencilId t[] = T4(OP_); fbinary(pc, t, a, b).target = word_off; break; }
 #define UI(OP_) case OP_: emit(now.in_t(b) ? ST_##OP_##_T : ST_##OP_##_M, pc); wrote_t(a); break;
 #define UF(OP_) case OP_: emit(now.in_f(b) ? ST_##OP_##_F : ST_##OP_##_M, pc);
@@ -726,7 +1077,7 @@ void Compiler::instruction(std::uint32_t pc)
             p.v[H_P] = mask;
         } else {
             static constexpr StencilId t[] = T6(MODI);
-            binary(pc, t, b, c);
+            binary(pc, t, b, c).slow = ST_ARITH;
         }
         wrote_t(a);
         break;
@@ -774,8 +1125,23 @@ void Compiler::instruction(std::uint32_t pc)
     }
     case CALLF: pushes(pc, &h_callf, a); break;
     case CALLM: pushes(pc, &h_callm, a); break;
-    case RET: emit(now.in_t(a) ? ST_RET_T : ST_RET_M, pc); break;
-    case RET0: emit(ST_RET_0, pc); break;
+    case RET: case RET0:
+        if (generator) {
+            emit(ST_SUSPEND, pc);
+            now = Cached{};
+            known.fill(false);
+            break;
+        }
+        if (op == RET0) {
+            emit(ST_RET_0, pc);
+            break;
+        }
+        emit(now.in_t(a) ? ST_RET_T : ST_RET_M, pc); break;
+    case GEN: case YIELD:
+        emit(ST_SUSPEND, pc);
+        now = Cached{};
+        known.fill(false);
+        break;
     case CALLN: {
         static const Image::Native sqrt_native = native_named("math.sqrt");
         if (im->natives[w] == sqrt_native) {
@@ -786,7 +1152,13 @@ void Compiler::instruction(std::uint32_t pc)
         }
         break;
     }
-    case RESUME: helper(pc, &h_resume, a); break;
+    case RESUME:
+        emit(ST_RESUME, pc);
+        now = Cached{};
+        forget_from(a);
+        now.set_t(a);
+        cache.helpers++;
+        break;
     case NEW:
         if (im->classrefs[opBx(ins)].vc == nullptr) {
             leave(pc);
@@ -810,24 +1182,33 @@ void Compiler::instruction(std::uint32_t pc)
             emit(now.in_f(c) ? ST_SETFK_F : now.in_t(c) ? ST_SETFK_T : ST_SETFK_M, pc).v[H_OFS] = at + reg(b);
         else
             emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
-    case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
+#if SNAKEHEAD_VM_BORDER
+    case LGET: { static constexpr StencilId t[] = T6(LGETW); binary(pc, t, b, c); wrote_t(a); break; }
+#else
+    case LGET:
+#endif
+    case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }
     case LSET: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSETW_TF : ST_LSETW_MF) : i ? ST_LSETW_TM : now.in_t(c) ? ST_LSETW_MT : ST_LSETW_MM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     }
     case LSETI: case LSETR: case LSETF: {
         const bool i = now.in_t(b);
         emit(now.in_f(c) ? (i ? ST_LSET_TF : ST_LSET_MF) : i ? ST_LSET_TM : now.in_t(c) ? ST_LSET_MT : ST_LSET_MM, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     }
     case LSETB: emit(now.in_t(b) ? ST_LSETB_TM : now.in_t(c) ? ST_LSETB_MT : ST_LSETB_MM, pc); break;
-    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); break;
+    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE); break;
     case LAPPENDI: case LAPPENDR: case LAPPENDF:
         emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc);
+        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
     case LAPPENDB: emit(ST_LAPPENDB_M, pc); break;
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
@@ -842,6 +1223,10 @@ void Compiler::instruction(std::uint32_t pc)
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;
     case NEWTUP: helper(pc, &h_newtup, a); break;
+    case LTS: case LES: case GTS: case GES: case STRMUL: case SLICE: case SIN: case JOIN: case TOSTR: case REPR:
+    case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case ANYIS: case FUNC:
+        helper(pc, &h_more, a);
+        break;
     case ISINST: helper(pc, &h_isinst, a); break;
     case BOX:
         switch (im->types[w].tag) {
@@ -884,16 +1269,17 @@ bool Compiler::run(FnCode* out)
         const std::uint32_t ins = fn->code[pc];
         const auto op = static_cast<Op>(ins & 0xff);
         const std::uint32_t next = pc + 1 + words_after(op);
-        std::int64_t to = -1;
+        std::int64_t to = INT64_MAX;   // (none)
         if (op == JMP || op == JT || op == JF || op == LOOP)
             to = std::int64_t{pc} + 1 + opsBx(ins);
         else if ((op >= JFEQI && op <= FORGT))
             to = std::int64_t{next} + static_cast<std::int32_t>(fn->code[pc + 1]);
-        if (to >= 0) {
-            if (to >= fn->ncode)
+        if (to != INT64_MAX) {
+            if (to < 0 || to >= fn->ncode)
                 return false;
             leader[static_cast<std::size_t>(to)] = 1;
         }
+        generator |= op == GEN;
         last = pc;
         pc = next;
     }
@@ -933,11 +1319,11 @@ bool Compiler::run(FnCode* out)
             at += stencils[p.slow].hot + 5u + stencils[p.slow].cold;   // (5: its jump on)
         }
     }
-    const std::size_t start = (cache.used + 15) & ~std::size_t{15};
+    const std::size_t start = room(at);
     if (start + at > cache.size)
         return false;
-    std::vector<unsigned char> code(start - cache.used + at, 0xcc);
-    unsigned char* const bytes = code.data() + (start - cache.used);
+    std::vector<unsigned char> code(at, 0xcc);
+    unsigned char* const bytes = code.data();
     const std::uint64_t home = reinterpret_cast<std::uint64_t>(cache.base) + start;
     bool ok = true;
 
@@ -964,6 +1350,22 @@ bool Compiler::run(FnCode* out)
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
             case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
+            case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
+            case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
+            case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
+            case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;
+            case H_left: v = reinterpret_cast<std::uint64_t>(&left); break;
+#if !defined(SNAKEHEAD_GC_MINI)   // (the VM's thread has the first heap, which is near)
+            case H_marking: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
+#if defined(SNAKEHEAD_GC_STRESS)
+            case H_to_step: v = reinterpret_cast<std::uint64_t>(&always_due); break;
+#else
+            case H_to_step: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.to_step); break;
+#endif
+            case H_store: v = reinterpret_cast<std::uint64_t>(&h_store); break;
+            case H_store_item: v = reinterpret_cast<std::uint64_t>(&h_store_item); break;
+            case H_store_append: v = reinterpret_cast<std::uint64_t>(&h_store_append); break;
+#endif
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
             default: v = p.v[h.sym];
             }
@@ -995,8 +1397,12 @@ bool Compiler::run(FnCode* out)
             std::memcpy(bytes + jump + 1, &rel, 4);
         }
     }
-    if (!ok || !install(code))
+    if (!ok || !put(start, bytes, at))
         return false;
+    taken(start, at);
+    out->at = static_cast<std::uint32_t>(start);
+    out->size = at;
+    out->cells = std::move(cells);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
@@ -1011,8 +1417,9 @@ void print_stats()
     const auto n = [](std::uint64_t v) { return std::to_string(v); };
     const std::uint64_t us = cache.nanoseconds / 1000;
     const std::string part = n(us % 1000);
-    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.used) + " bytes of code (" + n(cache.hot)
-                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter");
+    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.top) + " bytes of code (" + n(cache.hot)
+                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter"
+                          + (cache.freed != 0 ? "; " + n(cache.freed) + " freed" : ""));
     std::string left = "jit: entered " + n(cache.entered) + " times; left at:";
     static const char* const names[] = {
 #define OP(name) #name,
@@ -1037,32 +1444,19 @@ bool layout_ok()
            && p->capacity == o->items.capacity() && o->items.capacity() != o->items.size();
 }
 
-// SNAKEHEAD_VM_JIT: off (or 0, no, false); or a number (the calls and loop rounds before a function is compiled),
-// "stats" or both ("stats,1")
-void start()
+bool asked = false;   // SNAKEHEAD_VM_JIT is set: that the JIT cannot run is worth a line then
+
+// The code cache, before the first function is compiled; false: this system gives no memory for code
+bool make_cache()
 {
-    threshold = 100;
-    const char* v = std::getenv("SNAKEHEAD_VM_JIT");
-    if (v != nullptr) {
-        if (const std::string_view no = v; no == "off" || no == "0" || no == "no" || no == "false") {
-            threshold = ~0u;
-            return;
-        }
-        if (std::strncmp(v, "stats", 5) == 0) {
-            cache.stats = true;
-            v += v[5] == ',' ? 6 : 5;
-        }
-        if (*v != '\0')
-            threshold = static_cast<std::uint32_t>(std::max(1, std::atoi(v)));
-    }
-    const std::vector<unsigned char> constants(std::begin(stencil_rodata), std::end(stencil_rodata));
-    if (!layout_ok() || !reserve() || !install(constants)) {
-        snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
-        threshold = ~0u;
-        return;
+    if (!layout_ok() || !reserve() || !put(0, stencil_rodata, sizeof stencil_rodata)) {
+        if (asked)
+            snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
+        return false;
     }
     if (cache.stats)
         std::atexit(print_stats);
+    return true;
 }
 
 }  // namespace
@@ -1070,42 +1464,174 @@ void start()
 // Compiles f; false: it stays interpreted (and is not tried again)
 SNAKEHEAD_COLD bool compile(const Func* f)
 {
-    if (threshold == 0)
-        start();
-    if (f->hot < threshold || threshold == ~0u)
+    const std::lock_guard<std::mutex> held(cache_lock);
+    if (f->jit != nullptr)   // (another thread did)
+        return true;
+    if (cache.base == nullptr && !make_cache()) {
+        on = false;
         return false;
+    }
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
     auto code = std::make_unique<FnCode>();
     const bool ok = Compiler(f).run(code.get());
     clock_gettime(CLOCK_MONOTONIC, &t1);
     cache.nanoseconds += static_cast<std::uint64_t>((t1.tv_sec - t0.tv_sec) * 1000000000ll + (t1.tv_nsec - t0.tv_nsec));
-    if (!ok) {
-        f->hot = 0;
-        f->jit_never = true;
+    if (!ok)
         return false;
-    }
     cache.functions++;
-    f->jit = code.release();
-    f->jit_code = f->jit->entries[0].at != 0 ? cache.base + f->jit->entries[0].at : nullptr;
+    // (its code and its entries before what leads to them)
+    const unsigned char* const first = code->entries[0].at != 0 ? cache.base + code->entries[0].at : nullptr;
+    __atomic_store_n(&f->jit, code.release(), __ATOMIC_RELEASE);
+    __atomic_store_n(&f->jit_code, first, __ATOMIC_RELEASE);
     return true;
 }
 
-void hides(const VClass* c)
+// -- code let go of ---------------------------------------------------------------------------------
+
+// Code no function has any more, while a frame may still return into it
+std::vector<std::pair<const Func*, FnCode*>> retired;
+
+// Gives back what no frame runs. A frame's return address in compiled code is its caller's, and code that
+// is on the C stack has called a helper: either way the function it is of has a frame.
+void free_retired()
 {
-    for (Cell* const cell : call_cells)
-        if (cell->cls == &c->gctype)
-            cell->cls = nullptr;
+    std::erase_if(retired, [](const auto& r) {
+        for (int i = 0; i < nframes; i++)
+            if (frames[i].fn == r.first)
+                return false;
+        give_back(r.second->at, r.second->size);
+        cache.freed++;
+        delete r.second;
+        return true;
+    });
 }
 
-// Counted where a function is entered or goes round a loop: whether it has compiled code
-inline bool ready(const Func* f)
+// f's code is not to be entered any more: its function was defined anew, or one it calls. It counts from
+// the start again, for the code made of what it calls now.
+void hides(const VClass* c)
 {
-    if (f->jit != nullptr)
-        return true;
-    if (f->jit_never || ++f->hot < threshold)
+    const std::lock_guard<std::mutex> held(targets_lock);
+    for (auto& [of, t] : targets)
+        if (std::get<0>(of) == c)
+            __atomic_store_n(&t.cls, nullptr, __ATOMIC_RELEASE);
+}
+
+void forget(const Func* f)
+{
+    f->countdown = 1;
+    f->met = false;
+    if (f->jit == nullptr)
+        return;
+    retired.emplace_back(f, const_cast<FnCode*>(f->jit));
+    f->jit_code = nullptr;   // (a call of f in code that stays leaves for the interpreter)
+    f->jit = nullptr;
+}
+// The name that a REPL's definition of a function had before (`f$3`: f$2, `C$2.m`: C.m); empty for another
+std::string name_before(std::string_view name)
+{
+    for (std::size_t at = name.find('$'); at != std::string_view::npos; at = name.find('$', at + 1)) {
+        std::size_t end = at + 1;
+        std::uint32_t n = 0;
+        for (; end < name.size() && end < at + 9 && name[end] >= '0' && name[end] <= '9'; end++)
+            n = n * 10 + static_cast<std::uint32_t>(name[end] - '0');
+        if (n >= 2 && (end == name.size() || name[end] == '.'))
+            return std::string(name.substr(0, at)) + (n == 2 ? std::string() : "$" + std::to_string(n - 1)) + std::string(name.substr(end));
+    }
+    return {};
+}
+// When `now` is loaded after other images (a REPL's chunk): the code of the chunk before it, which has run,
+// and of the functions that it defines anew under a name of their own. What calls one of these still
+// (a value made of it) finds it interpreted, and compiled again once it is hot.
+void loaded_after(const Image* before, const Image* now)
+{
+    bool any = false;
+    const auto drop = [&](const Func* f) {
+        if (f == nullptr || f->jit == nullptr)
+            return;
+        for (int i = 0; i < nframes; i++)
+            if (frames[i].fn == f)
+                return;
+        forget(f);
+        any = true;
+    };
+    drop(before->entry);
+    for (const Func* f : now->funcs)
+        if (const std::string name = name_before(f->name); !name.empty())
+            drop(find_named(linker.funcs, name));
+    if (any) {
+        const std::lock_guard<std::mutex> held(cache_lock);
+        free_retired();
+    }
+}
+// After an image whose functions are defined anew (relink)
+void forgotten()
+{
+    const std::lock_guard<std::mutex> held(cache_lock);
+    const auto reset = [](const FnCode* code) {
+        for (const auto& cell : code->cells)
+            __atomic_store_n(&cell->target, &no_target, __ATOMIC_RELEASE);
+    };
+    for (const Image* i : linker.images)
+        for (const Func* f : i->funcs)
+            if (f->jit != nullptr)
+                reset(f->jit);
+    for (const auto& [f, code] : retired)   // (a frame may run it still)
+        reset(code);
+    free_retired();
+    if (cache.stats)
+        snakehead::write_line(snakehead::Stream::err, "jit: " + std::to_string(cache.freed) + " functions' code freed, " + std::to_string(retired.size())
+                              + " to free, the cache used up to " + std::to_string(cache.top));
+}
+
+// Where a function is entered or goes round a loop, its countdown at 1: whether it has compiled
+// code. A countdown is 1 at first (a function not met yet), then what is left of the
+// threshold; it stays at 1 for one with code, and is as long as it goes for one that stays interpreted, so that it costs the interpreter one subtraction.
+[[gnu::noinline]] bool ready(const Func* f)
+{
+    if (!on) {
+        f->countdown = ~0u;
         return false;
-    return compile(f);
+    }
+    if (!f->met) {
+        f->met = true;
+        if (threshold > 1) {
+            f->countdown = threshold - 1;
+            return false;
+        }
+    }
+    const bool ok = compile(f);
+    f->countdown = ok ? 1 : ~0u;
+    return ok;
+}
+// (the same, asked by a helper)
+inline bool counted(const Func* f)
+{
+    if (f->countdown != 1) {
+        f->countdown--;
+        return false;
+    }
+    return f->jit != nullptr || ready(f);
+}
+
+// When an image is loaded. SNAKEHEAD_VM_JIT: off (or 0, no, false); or a number (the calls and loop rounds before a
+// function is compiled), "stats" or both ("stats,1")
+void start()
+{
+    const char* v = std::getenv("SNAKEHEAD_VM_JIT");
+    if (v == nullptr || asked)
+        return;
+    asked = true;
+    if (const std::string_view no = v; no == "off" || no == "0" || no == "no" || no == "false") {
+        on = false;
+        return;
+    }
+    if (std::strncmp(v, "stats", 5) == 0) {
+        cache.stats = true;
+        v += v[5] == ',' ? 6 : 5;
+    }
+    if (*v != '\0')
+        threshold = static_cast<std::uint32_t>(std::max(1, std::atoi(v)));
 }
 
 // Runs compiled code from an instruction's entry: what it answers (abi.hpp) once it leaves. The

@@ -1,67 +1,88 @@
 snakehead-sourcemap 1
 file dynamic_int_or_float.cppm dynamic_int_or_float.py
-51 10 class Box:
-101 59 for f in [show, show_none, show_str, show_default, back, result]:
+65 10 class Box:
+116 51 def one(v):
+120 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+154 53 b = Box(v)
+157 54 print(b, b.v, isinstance(b.v, int))
+162 55 b.w = v
+166 56 print(b, b.w, isinstance(back(v), int))
+172 57 local: int | float = v
+175 58 print(local, pair((v, "a")), rest(v, 1, v))
+188 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 194
+195 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 206
+207 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 218
+219 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 231
+232 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 250
+251 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 260
+261 59 for f in [show, show_none, show_str, show_default, back, result]:
+271 60 print(f(v), end=" ")
+276 61 print()
+f 117 277 51 one
+279 51 def one(v):
+283 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+317 53 b = Box(v)
+320 54 print(b, b.v, isinstance(b.v, int))
+325 55 b.w = v
+329 56 print(b, b.w, isinstance(back(v), int))
+335 57 local: int | float = v
+338 58 print(local, pair((v, "a")), rest(v, 1, v))
+351 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 357
+358 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 369
+370 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 381
+382 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 394
+395 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 413
+414 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 423
+424 59 for f in [show, show_none, show_str, show_default, back, result]:
+434 60 print(f(v), end=" ")
+439 61 print()
+f 280 440 51 one
 file dynamic_int_or_float.impl.cpp dynamic_int_or_float.py
-g 29
-g 41
-60 15 def show(x: int | float) -> str:
-68 16 return repr(x)
-f 61 74 15 show
-77 19 def show_none(x: int | float | None) -> str:
-85 20 return repr(x)
-f 78 91 19 show_none
-94 23 def show_str(x: str | float | int) -> str:
-102 24 return repr(x)
-f 95 108 23 show_str
-111 27 def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
-121 28 return repr((x, y))
-f 113 131 27 show_default
-134 31 def back(x: int | float) -> int | float:
-136 32 return x
-140 35 def result(x) -> int | float:
-148 36 return x
-f 141 162 35 result
-165 39 def pair(x: tuple[int | float, str]) -> str:
-173 40 return repr(x)
-f 166 180 39 pair
-183 43 def rest(*xs: int | float) -> str:
-191 44 return repr(xs)
-f 184 198 43 rest
-201 47 def float_or_str(x: float | str) -> str:
-208 48 return repr(x)
-f 202 209 47 float_or_str
-211 59 for f in [show, show_none, show_str, show_default, back, result]:
-f 212 224 59 <lambda>
-232 51 def one(v):
-237 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
-359 53 b = Box(v)
-375 54 print(b, b.v, isinstance(b.v, int))
-388 55 b.w = v
-401 56 print(b, b.w, isinstance(back(v), int))
-426 57 local: int | float = v
-438 58 print(local, pair((v, "a")), rest(v, 1, v))
-487 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 488
-489 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 494
-495 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 500
-501 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 507
-508 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 512
-513 59 for f in [show, show_none, show_str, show_default, back, result]:
-g 517
-518 59 for f in [show, show_none, show_str, show_default, back, result]:
-571 60 print(f(v), end=" ")
-579 61 print()
-f 233 581 51 one
-584 66 one(2**53 + 1)
-593 67 one(-(2**53) - 1)
-596 68 one(3)
-599 69 one(2.5)
-602 70 one(2**70)
-609 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
-f 585 643 1 <module>
-646 66 one(2**53 + 1)
+g 33
+g 45
+51 15 def show(x: int | float) -> str:
+56 16 return repr(x)
+f 52 59 15 show
+62 19 def show_none(x: int | float | None) -> str:
+67 20 return repr(x)
+f 63 70 19 show_none
+73 23 def show_str(x: str | float | int) -> str:
+78 24 return repr(x)
+f 74 81 23 show_str
+84 27 def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
+89 28 return repr((x, y))
+f 85 96 27 show_default
+99 31 def back(x: int | float) -> int | float:
+101 32 return x
+105 35 def result(x) -> int | float:
+111 36 return x
+f 106 118 35 result
+121 39 def pair(x: tuple[int | float, str]) -> str:
+126 40 return repr(x)
+f 122 128 39 pair
+131 43 def rest(*xs: int | float) -> str:
+136 44 return repr(xs)
+f 132 138 43 rest
+141 47 def float_or_str(x: float | str) -> str:
+145 48 return repr(x)
+f 142 146 47 float_or_str
+149 66 one(2**53 + 1)
+155 67 one(-(2**53) - 1)
+156 68 one(3)
+157 69 one(2.5)
+158 70 one(2**70)
+163 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+f 150 180 1 <module>
+184 66 one(2**53 + 1)

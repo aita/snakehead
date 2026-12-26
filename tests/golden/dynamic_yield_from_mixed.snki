@@ -1,0 +1,15 @@
+snakehead-interface 1
+module dynamic_yield_from_mixed (dynamic_yield_from_mixed.py)
+imports _dyn_builtins
+def gen() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class W: heap
+  field g: Any
+  field mix: Any
+  def __init__(g: Any) -> None: may raise RecursionError; noalloc; escapes g
+  def __iter__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+  def run() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+def W___iter__(self: W) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes self
+def W_run(self: W) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes self
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
+cpp-interface 0f73868e6fc00a6bc85c2434bd0b3657

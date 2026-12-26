@@ -30,37 +30,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+from generated_cpp import code_lines
+
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "infer"
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
-
-
-def code_lines(d: Path) -> list[str]:
-    out = []
-    for f in sorted(d.iterdir()):
-        if f.suffix in (".cppm", ".cpp", ".hpp"):
-            out.append(f"== {f.name}")
-            for ln in f.read_text(encoding="utf-8").splitlines():
-                s = ln.strip()
-                if s and not s.startswith("//"):
-                    line = re.sub(r"_\d+_\d+\b", "_L_C", re.sub(r"\s*//.*$", "", ln))
-                    # the Python line numbers move when a hint line (or the future import)
-                    # is inserted; the lowering comparison ignores them (golden/corpus check them)
-                    line = re.sub(r'(\bFunction fn_\{"[^"]*", "[^"]*", )\d+', r"\1L", line)
-                    line = re.sub(r"\b(SNK_(?:SAFEPOINT|CHECK))\(\d+\)", r"\1(L)", line)
-                    line = re.sub(r"\b(SNK_REQUIRE\(.*, )\d+\);", r"\1L);", line)
-                    # location arguments of the runtime's helpers: a Python line
-                    for marker in ("snakehead::tb_here(", "snakehead::run_main("):
-                        if marker in line:
-                            at = line.rfind(", ")
-                            close = line.find(")", at + 2)
-                            if at >= 0 and close > 0 and line[at + 2:close].isdigit():
-                                line = line[:at] + ", L" + line[close:]
-                    out.append(line)
-    return out
 
 
 def mypy(file: Path) -> tuple[bool, str]:

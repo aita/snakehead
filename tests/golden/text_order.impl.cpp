@@ -17,102 +17,65 @@ import snakehead;
 
 namespace snk::text_order {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "text_order.py";
+
 // (object.__str__: its __repr__)
-snakehead::str Shown::str_()
+str Shown::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Shown::format_(snakehead::str)
+str Shown::format_(str)
 {
     return str_();
 }
 
-void Shown::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
-const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Shown"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Shown>};
-
 // (the __init__ @dataclass generates)
-void Pair::init_(Shown* a, snakehead::Int b)
+void Pair::init_(Shown* a, Int b)
 {
     this->a = a;
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->b = py::stored<Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Pair::repr_() const
+str Pair::repr_() const
 {
-    const auto snk_h_text_a = a->repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Pair(a=", snk_h_text_a, ", b=", b, ")");
+    const auto text_a = a->repr_();
+    if (py::raised())
+        return str();
+    return py::format("Pair(a=", text_a, ", b=", b, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Pair::str_()
+str Pair::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Pair::format_(snakehead::str)
+str Pair::format_(str)
 {
     return str_();
 }
-
-void Pair::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType Pair::gc_type{sizeof(Pair), &snakehead::trace_object<Pair>, nullptr, false,
-                                      0, &Pair::descriptor};
-const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Pair"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Pair>};
 
 // L30: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "text_order.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    s = snakehead::init(snakehead::make<Shown>(), 1);
-    o = snakehead::init(snakehead::make<Shown>(), 50);
-    u = snakehead::stored<std::variant<Shown*, snakehead::Int>>(this, std::variant<Shown*,
-                                                                snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Shown>(), 60)});
-    n = 0;
-}
+    SNK_DEF("__init__", 30, void);
 
-void Holder::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->o);
-    snakehead::trace(t, this->u);
-    snakehead::trace(t, this->n);
+    this->s = py::init(py::make<Shown>(), 1);
+    this->o = py::init(py::make<Shown>(), 50);
+    this->u = py::stored<std::variant<Shown*, Int>>(this,
+            std::variant<Shown*, Int>{std::in_place_index<0>, py::init(py::make<Shown>(), 60)});
+    this->n = 0;
 }
-
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
-const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Holder"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Holder>};
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Swap::format_(snakehead::str)
+str Swap::format_(str)
 {
     return str_();
 }
@@ -124,541 +87,302 @@ SNK_SMALL void Swap::init_(Holder* h)
 }
 
 // L41: def __str__(self) -> str:
-SNK_SMALL snakehead::str Swap::str_()
+SNK_SMALL str Swap::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "text_order.py", 41};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    h->s = snakehead::init(snakehead::make<Shown>(), h->s->x + 10);
-    h->o = nullptr;
-    h->u = snakehead::stored<std::variant<Shown*, snakehead::Int>>(h, std::variant<Shown*,
-                                                                   snakehead::Int>{std::in_place_index<1>, 4});
-    h->n += 1;
+    SNK_DEF("__str__", 41, str);
+
+    py::Unrooted unrooted_;
+    this->h->s = py::init(py::make<Shown>(), this->h->s->x + 10);
+    this->h->o = nullptr;
+    this->h->u = py::stored<std::variant<Shown*, Int>>(this->h,
+            std::variant<Shown*, Int>{std::in_place_index<1>, 4});
+    this->h->n += 1;
     return "swap";
 }
 
-void Swap::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->h);
-}
-
-const snakehead::GcType Swap::gc_type{sizeof(Swap), &snakehead::trace_object<Swap>, nullptr, false,
-                                      0, &Swap::descriptor};
-const snakehead::Descriptor Swap::descriptor{"Swap", nullptr, &Swap::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Swap"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Swap>};
-
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Pop::format_(snakehead::str)
+str Pop::format_(str)
 {
     return str_();
 }
 
-void Pop::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
-const snakehead::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
-                                            snakehead::type_id("__main__", "Pop"),
-                                            snakehead::Kind::Class, 0,
-                                            snakehead::object_offset_of<Pop>};
-
 // L8: def __init__(self, x: int) -> None:
-void Shown::init_(snakehead::Int x)
+void Shown::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    n = 0;
+    this->x = py::stored<Int>(this, x);
+    this->n = 0;
 }
 
 // L12: def __repr__(self) -> str:
-snakehead::str Shown::repr_()
+str Shown::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "text_order.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
-    ::snk::text_order::shown = snakehead::stored_global<Shown*>(snakehead::init(snakehead::make<Shown>(),
-                                                                                x + 1));
-    ::snk::text_order::count += 1;
-    ::snk::text_order::count = snakehead::stored_global<snakehead::Int>(::snk::text_order::count);
-    n += 1;
+    SNK_DEF("__repr__", 12, str);
+
+    py::Unrooted unrooted_;
+    text_order::shown = py::stored_global<Shown*>(py::init(py::make<Shown>(), this->x + 1));
+    text_order::count += 1;
+    text_order::count = py::stored_global<Int>(text_order::count);
+    this->n += 1;  SNK_ROOTS(this, (str) value_1);
     // L17: return f"S{self.x}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::str value_1 = snakehead::format("S", x);
-    snakehead::shadow::root<1>(snk_roots_, value_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format("S", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
     return value_1;
 }
 
 // L19: def text(self) -> str:
-snakehead::str Shown::text()
+str Shown::text()
 {
-    static constexpr snakehead::Function fn_{"text", "text_order.py", 19};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_DEF("text", 19, str);
+
     // L20: return f"{self} {self.n} {self.n + 1} {self}"
-    snakehead::str _format_1 = format_("");
-    SNK_CHECK(20);
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, _format_1);
-    snakehead::Int tmp_1 = snakehead::int_text(n);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_2 = snakehead::int_text(n + 1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_2 = format_("");
-    SNK_CHECK(20);
-    snakehead::str value_1 = snakehead::format(_format_1, " ", tmp_1, " ", tmp_2, " ", _format_2);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, _format_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    str _format_1 = format_("");  SNK_CHECK(20);
+            SNK_ROOTS(this, _format_1, (Int) tmp_1, (Int) tmp_2, (str) value_1);
+    Int tmp_1 = py::int_text(this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Int tmp_2 = py::int_text(this->n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    str _format_2 = format_("");  SNK_CHECK(20);
+    str value_1 = py::format(_format_1, " ", tmp_1, " ", tmp_2, " ", _format_2);
+            SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(20);
     return value_1;
 }
 
 // L72: def __str__(self) -> str:
-snakehead::str Pop::str_()
+str Pop::str_()
 {
-    snakehead::Unrooted unrooted_;
-    ::snk::text_order::xs.append(snakehead::small(snakehead::len(::snk::text_order::xs).value() + 1));
+    py::Unrooted unrooted_;
+    text_order::xs.append(py::small(py::len(text_order::xs).value() + 1));
     return "pop";
 }
 
 // text_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "text_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Pair>, snakehead::stack<Pair>, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, Shown*, Shown*, snakehead::str, Holder*, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::str, Holder*, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
-    snakehead::stack<Pair> pair_obj;
-    snakehead::shadow::root<0>(snk_roots_, pair_obj);
-    snakehead::stack<Pair> pair_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, pair_obj_1);
-    ::snk::text_order::shown = snakehead::stored_global<Shown*>(snakehead::init(snakehead::make<Shown>(),
-                                                                                1));
-    ::snk::text_order::count = 0;
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
+            (str) _format_2, (str) value_1, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
+            (str) _str_3, (str) _str_4, (str) tmp_3, (str) formatted, (str) value_2,
+            (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text1,
+            (Holder*) holder_1, (str) _format_7, (str) _format_8, (Int) tmp_4, (Int) tmp_5,
+            (str) value_4, (str) value_5, (str) _format_9, (Int) tmp_6, (str) value_6,
+            (Holder*) holder_2, (str) value_7, (str) tmp_7, (str) _format_12, (str) value_8,
+            (str) value_9, (str) value_10, (str) tmp_8, (str) _format_13, (str) value_11,
+            (str) value_12, (str) _format_14, (Int) tmp_9, (str) _format_15, (str) value_13,
+            (str) value_14, (str) _format_18, (Int) tmp_10, (Int) tmp_11, (str) tmp_12,
+            (str) _format_19, (str) tmp_13, (str) value_15);
+
+    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
+
+    text_order::shown = py::stored_global<Shown*>(py::init(py::make<Shown>(), 1));
+    text_order::count = 0;
     // L51: print(f"{shown} {shown}")
-    snakehead::str _format_1 = ::snk::text_order::shown->format_("");
-    snakehead::shadow::root<2>(snk_roots_, _format_1);
-    SNK_CHECK(51);
-    snakehead::str _format_2 = ::snk::text_order::shown->format_("");
-    snakehead::shadow::root<3>(snk_roots_, _format_2);
-    SNK_CHECK(51);
-    snakehead::print(snakehead::format(_format_1, " ", _format_2));
-    snakehead::shadow::root<2>(snk_roots_, _format_1);
-    snakehead::shadow::root<3>(snk_roots_, _format_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+    str _format_1 = text_order::shown->format_("");  SNK_KEEP(_format_1); SNK_CHECK(51);
+    str _format_2 = text_order::shown->format_("");  SNK_KEEP(_format_2); SNK_CHECK(51);
+    py::print(py::format(_format_1, " ", _format_2));
+            SNK_DROP(_format_1, _format_2); SNK_CHECK_GC(51);
     // L52: print(f"{shown} {count} {count + 1} {count!r}")
-    snakehead::str _format_3 = ::snk::text_order::shown->format_("");
-    SNK_CHECK(52);
-    snakehead::str value_1 = snakehead::format(_format_3, " ", ::snk::text_order::count, " ",
-                                               ::snk::text_order::count + 1, " ",
-                                               ::snk::text_order::count);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_1);
-    snakehead::shadow::root<4>(snk_roots_, value_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+    str _format_3 = text_order::shown->format_("");  SNK_CHECK(52);
+    str value_1 = py::format(_format_3, " ", text_order::count, " ", text_order::count + 1, " ",
+            text_order::count);  SNK_KEEP(value_1); SNK_CHECK_GC(52);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(52);
     // L53: print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
-    snakehead::str _str_1 = ::snk::text_order::shown->str_();
-    snakehead::shadow::root<5>(snk_roots_, _str_1);
-    SNK_CHECK(53);
-    snakehead::str tmp_1 = snakehead::str(repr_text(::snk::text_order::shown));
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    snakehead::str _str_2 = ::snk::text_order::shown->str_();
-    SNK_CHECK(53);
-    snakehead::str tmp_2 = snakehead::format_str(_str_2, ">5");
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_4 = ::snk::text_order::shown->format_("");
-    snakehead::shadow::root<8>(snk_roots_, _format_4);
-    SNK_CHECK(53);
-    snakehead::print(snakehead::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _format_4));
-    snakehead::shadow::root<8>(snk_roots_, _format_4);
-    snakehead::shadow::root<5>(snk_roots_, _str_1);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+    str _str_1 = text_order::shown->str_();  SNK_KEEP(_str_1); SNK_CHECK(53);
+    str tmp_1 = str(repr_text(text_order::shown));  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    str _str_2 = text_order::shown->str_();  SNK_CHECK(53);
+    str tmp_2 = py::format_str(_str_2, ">5");  SNK_KEEP(tmp_2); SNK_GC();
+    str _format_4 = text_order::shown->format_("");  SNK_KEEP(_format_4); SNK_CHECK(53);
+    py::print(py::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _format_4));
+            SNK_DROP(_format_4, _str_1, tmp_1, tmp_2); SNK_CHECK_GC(53);
     // L54: print("%s %s %d" % (shown, shown, count))
-    Shown* snk_h_arg1_54_6 = ::snk::text_order::shown;
-    Shown* snk_h_arg2_54_6 = ::snk::text_order::shown;
-    snakehead::Int snk_h_arg3_54_6 = ::snk::text_order::count;
-    // L54: "%s %s %d" % (shown, shown, count))
-    snakehead::str _str_3 = snk_h_arg1_54_6->str_();
-    snakehead::shadow::root<9>(snk_roots_, _str_3);
-    SNK_CHECK(54);
-    snakehead::str _str_4 = snk_h_arg2_54_6->str_();
-    snakehead::shadow::root<10>(snk_roots_, _str_4);
-    SNK_CHECK(54);
-    snakehead::str tmp_3 = snakehead::format_int(snk_h_arg3_54_6, "d");
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_formatted_54_6 = snakehead::format(_str_3, " ", _str_4, " ", tmp_3);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_formatted_54_6);
-    snakehead::shadow::root<9>(snk_roots_, _str_3);
-    snakehead::shadow::root<10>(snk_roots_, _str_4);
-    snakehead::shadow::root<11>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_formatted_54_6);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_formatted_54_6);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(54);
-    snakehead::shadow::safe_point();
+    Shown* arg1 = text_order::shown;
+    Shown* arg2 = text_order::shown;
+    Int arg3 = text_order::count;
+    str _str_3 = arg1->str_();  SNK_KEEP(_str_3); SNK_CHECK(54);
+    str _str_4 = arg2->str_();  SNK_KEEP(_str_4); SNK_CHECK(54);
+    str tmp_3 = py::format_int(arg3, "d");  SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
+    str formatted = py::format(_str_3, " ", _str_4, " ", tmp_3);
+            SNK_KEEP(formatted); SNK_DROP(_str_3, _str_4, tmp_3); SNK_GC();
+    py::print(formatted);  SNK_DROP(formatted); SNK_CHECK_GC(54);
     // L55: print("{} {} {}".format(shown, shown, count))
-    Shown* snk_h_arg0_55_6 = ::snk::text_order::shown;
-    Shown* snk_h_arg1_55_6 = ::snk::text_order::shown;
-    snakehead::Int snk_h_arg2_55_6 = ::snk::text_order::count;
-    // L55: "{} {} {}".format(shown, shown, count))
-    snakehead::str _format_5 = snk_h_arg0_55_6->format_("");
-    SNK_CHECK(55);
-    snakehead::str _format_6 = snk_h_arg1_55_6->format_("");
-    SNK_CHECK(55);
-    snakehead::str value_2 = snakehead::format(_format_5, " ", _format_6, " ", snk_h_arg2_55_6);
-    snakehead::shadow::root<13>(snk_roots_, value_2);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_formatted_55_6 = value_2;
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::print(snk_h_formatted_55_6);
-    SNK_CHECK(55);
-    snakehead::shadow::safe_point();
+    Shown* arg0 = text_order::shown;
+    Shown* arg1_2 = text_order::shown;
+    Int arg2_2 = text_order::count;
+    str _format_5 = arg0->format_("");  SNK_CHECK(55);
+    str _format_6 = arg1_2->format_("");  SNK_CHECK(55);
+    str value_2 = py::format(_format_5, " ", _format_6, " ", arg2_2);
+            SNK_KEEP(value_2); SNK_CHECK_GC(55);
+    str formatted_2 = value_2;  SNK_DROP(value_2);
+    py::print(formatted_2);  SNK_CHECK_GC(55);
     // L56: print([shown, shown], shown, shown)
-    snakehead::list<Shown*> snk_h_print_arg0_56_0{::snk::text_order::shown,
-                                                  ::snk::text_order::shown};
-    Shown* snk_h_print_arg1_56_0 = ::snk::text_order::shown;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_56_0);
-    Shown* snk_h_print_arg2_56_0 = ::snk::text_order::shown;
-    snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg2_56_0);
+    list<Shown*> print_arg0{text_order::shown, text_order::shown};
+    Shown* print_arg1 = text_order::shown;  SNK_KEEP(print_arg1);
+    Shown* print_arg2 = text_order::shown;  SNK_KEEP(print_arg2);
     // L56: print([shown, shown], shown, shown)
-    snakehead::str value_3 = snakehead::format(snk_h_print_arg0_56_0);
-    snakehead::shadow::root<16>(snk_roots_, value_3);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_text0_56_0 = value_3;
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::str snk_h_print_text1_56_0 = snk_h_print_arg1_56_0->str_();
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::str snk_h_print_text2_56_0 = snk_h_print_arg2_56_0->str_();
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(56);
-    snakehead::print(snk_h_print_text0_56_0, snk_h_print_text1_56_0, snk_h_print_text2_56_0);
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
+    str value_3 = py::format(print_arg0);  SNK_KEEP(value_3); SNK_CHECK_GC(56);
+    str print_text0 = value_3;  SNK_DROP(value_3);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(56);
+    str print_text1 = print_arg1->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(56);
+    py::print(print_text1, py::text_of(print_arg2));
+            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(56);
     // L57: h = Holder()
-    Holder* holder_1 = snakehead::init_rooted(snakehead::make<Holder>());
-    snakehead::shadow::root<17>(snk_roots_, holder_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    ::snk::text_order::h = snakehead::stored_global<Holder*>(holder_1);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(57);
-    ::snk::text_order::w = snakehead::stored_global<Swap*>(snakehead::init(snakehead::make<Swap>(),
-                                                                           ::snk::text_order::h));
+    Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(57);
+    text_order::h = py::stored_global<Holder*>(holder_1);  SNK_DROP(holder_1); SNK_CHECK(57);
+    text_order::w = py::stored_global<Swap*>(py::init(py::make<Swap>(), text_order::h));
     // L59: print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
-    snakehead::str _format_7 = ::snk::text_order::w->format_("");
-    snakehead::shadow::root<18>(snk_roots_, _format_7);
-    SNK_CHECK(59);
-    snakehead::str _format_8 = ::snk::text_order::h->s->format_("");
-    snakehead::shadow::root<19>(snk_roots_, _format_8);
-    SNK_CHECK(59);
-    snakehead::Int tmp_4 = ::snk::text_order::h->n;
-    snakehead::shadow::root<20>(snk_roots_, tmp_4);
-    snakehead::Int tmp_5 = ::snk::text_order::h->n + 1;
-    snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::str value_4 = snakehead::format(::snk::text_order::h->o);
-    snakehead::shadow::root<22>(snk_roots_, value_4);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    snakehead::str value_5 = snakehead::format(_format_7, " ", _format_8, " ", tmp_4, " ", tmp_5,
-                                               " ", value_4, " ",
-                                               ::snk::text_order::union_text_(::snk::text_order::h->u));
-    snakehead::shadow::root<23>(snk_roots_, value_5);
-    snakehead::shadow::root<18>(snk_roots_, _format_7);
-    snakehead::shadow::root<19>(snk_roots_, _format_8);
-    snakehead::shadow::root<20>(snk_roots_, tmp_4);
-    snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::shadow::root<22>(snk_roots_, value_4);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_5);
-    snakehead::shadow::root<23>(snk_roots_, value_5);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
+    str _format_7 = text_order::w->format_("");  SNK_KEEP(_format_7); SNK_CHECK(59);
+    str _format_8 = text_order::h->s->format_("");  SNK_KEEP(_format_8); SNK_CHECK(59);
+    Int tmp_4 = text_order::h->n;  SNK_KEEP(tmp_4);
+    Int tmp_5 = text_order::h->n + 1;  SNK_KEEP(tmp_5);
+    str value_4 = py::format(text_order::h->o);  SNK_KEEP(value_4); SNK_CHECK_GC(59);
+    str value_5 = py::format(_format_7, " ", _format_8, " ", tmp_4, " ", tmp_5, " ", value_4, " ",
+            text_order::union_text_(text_order::h->u));
+            SNK_KEEP(value_5); SNK_DROP(_format_7, _format_8, value_4); SNK_CHECK_GC(59);
+    py::print(value_5);  SNK_DROP(value_5); SNK_CHECK_GC(59);
     // L60: print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
-    snakehead::str _format_9 = ::snk::text_order::h->s->format_("");
-    snakehead::shadow::root<24>(snk_roots_, _format_9);
-    SNK_CHECK(60);
-    snakehead::Int tmp_6 = snakehead::int_text(::snk::text_order::h->n);
-    snakehead::shadow::root<25>(snk_roots_, tmp_6);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_10 = ::snk::text_order::w->format_("");
-    SNK_CHECK(60);
-    snakehead::str _format_11 = ::snk::text_order::h->s->format_("");
-    SNK_CHECK(60);
-    snakehead::str value_6 = snakehead::format(_format_9, " ", tmp_6, " ", _format_10, " ",
-                                               _format_11, " ", ::snk::text_order::h->n, " ",
-                                               ::snk::text_order::h->n * 2);
-    snakehead::shadow::root<26>(snk_roots_, value_6);
-    snakehead::shadow::root<24>(snk_roots_, _format_9);
-    snakehead::shadow::root<25>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_6);
-    snakehead::shadow::root<26>(snk_roots_, value_6);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(60);
-    snakehead::shadow::safe_point();
+    str _format_9 = text_order::h->s->format_("");  SNK_KEEP(_format_9); SNK_CHECK(60);
+    Int tmp_6 = py::int_text(text_order::h->n);  SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
+    str _format_10 = text_order::w->format_("");  SNK_CHECK(60);
+    str _format_11 = text_order::h->s->format_("");  SNK_CHECK(60);
+    str value_6 = py::format(_format_9, " ", tmp_6, " ", _format_10, " ", _format_11, " ",
+            text_order::h->n, " ", text_order::h->n * 2);
+            SNK_KEEP(value_6); SNK_DROP(_format_9); SNK_CHECK_GC(60);
+    py::print(value_6);  SNK_DROP(value_6); SNK_CHECK_GC(60);
     // L61: h = Holder()
-    Holder* holder_2 = snakehead::init_rooted(snakehead::make<Holder>());
-    snakehead::shadow::root<27>(snk_roots_, holder_2);
-    SNK_CHECK(61);
-    snakehead::shadow::safe_point();
-    ::snk::text_order::h = snakehead::stored_global<Holder*>(holder_2);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(61);
-    ::snk::text_order::w = snakehead::stored_global<Swap*>(snakehead::init(snakehead::make<Swap>(),
-                                                                           ::snk::text_order::h));
+    Holder* holder_2 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_2); SNK_CHECK_GC(61);
+    text_order::h = py::stored_global<Holder*>(holder_2);  SNK_DROP(holder_2); SNK_CHECK(61);
+    text_order::w = py::stored_global<Swap*>(py::init(py::make<Swap>(), text_order::h));
     // L63: print(f"{h.o} {h.u} {w} {h.o} {h.u}")
-    snakehead::str value_7 = snakehead::format(::snk::text_order::h->o);
-    snakehead::shadow::root<28>(snk_roots_, value_7);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_7 = snakehead::str(::snk::text_order::union_text_(::snk::text_order::h->u));
-    snakehead::shadow::root<29>(snk_roots_, tmp_7);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_12 = ::snk::text_order::w->format_("");
-    snakehead::shadow::root<30>(snk_roots_, _format_12);
-    SNK_CHECK(63);
-    snakehead::str value_8 = snakehead::format(::snk::text_order::h->o);
-    snakehead::shadow::root<31>(snk_roots_, value_8);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
-    snakehead::str value_9 = snakehead::format(value_7, " ", tmp_7, " ", _format_12, " ", value_8,
-                                               " ",
-                                               ::snk::text_order::union_text_(::snk::text_order::h->u));
-    snakehead::shadow::root<32>(snk_roots_, value_9);
-    snakehead::shadow::root<28>(snk_roots_, value_7);
-    snakehead::shadow::root<29>(snk_roots_, tmp_7);
-    snakehead::shadow::root<30>(snk_roots_, _format_12);
-    snakehead::shadow::root<31>(snk_roots_, value_8);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_9);
-    snakehead::shadow::root<32>(snk_roots_, value_9);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(63);
-    snakehead::shadow::safe_point();
+    str value_7 = py::format(text_order::h->o);  SNK_KEEP(value_7); SNK_CHECK_GC(63);
+    str tmp_7 = str(text_order::union_text_(text_order::h->u));  SNK_KEEP(tmp_7); SNK_CHECK_GC(63);
+    str _format_12 = text_order::w->format_("");  SNK_KEEP(_format_12); SNK_CHECK(63);
+    str value_8 = py::format(text_order::h->o);  SNK_KEEP(value_8); SNK_CHECK_GC(63);
+    str value_9 = py::format(value_7, " ", tmp_7, " ", _format_12, " ", value_8, " ",
+            text_order::union_text_(text_order::h->u));
+            SNK_KEEP(value_9); SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK_GC(63);
+    py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(63);
     // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
-    snakehead::str value_10 = snakehead::format(snakehead::list<Shown*>{::snk::text_order::shown});
-    snakehead::shadow::root<33>(snk_roots_, value_10);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_8 = snakehead::str(snakehead::repr_text(std::pair<Shown*,
-                                                               snakehead::Int>{::snk::text_order::shown, 1}));
-    snakehead::shadow::root<34>(snk_roots_, tmp_8);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_13 = ::snk::text_order::shown->format_("");
-    snakehead::shadow::root<35>(snk_roots_, _format_13);
-    SNK_CHECK(64);
-    snakehead::str value_11 = snakehead::format(snakehead::list<snakehead::dict<snakehead::Int,
-                                                Shown*>>{snakehead::dict<snakehead::Int, Shown*>{{1, ::snk::text_order::shown}}});
-    snakehead::shadow::root<36>(snk_roots_, value_11);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    snakehead::str value_12 = snakehead::format(value_10, " ", tmp_8, " ", _format_13, " ",
-                                                value_11, " ", ::snk::text_order::count);
-    snakehead::shadow::root<37>(snk_roots_, value_12);
-    snakehead::shadow::root<33>(snk_roots_, value_10);
-    snakehead::shadow::root<34>(snk_roots_, tmp_8);
-    snakehead::shadow::root<35>(snk_roots_, _format_13);
-    snakehead::shadow::root<36>(snk_roots_, value_11);
-    snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_12);
-    snakehead::shadow::root<37>(snk_roots_, value_12);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
+    str value_10 = py::format(list<Shown*>{text_order::shown});
+            SNK_KEEP(value_10); SNK_CHECK_GC(64);
+    str tmp_8 = str(py::repr_text(std::pair<Shown*, Int>{text_order::shown, 1}));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
+    str _format_13 = text_order::shown->format_("");  SNK_KEEP(_format_13); SNK_CHECK(64);
+    str value_11 = py::format(list<dict<Int, Shown*>>{dict<Int, Shown*>{{1, text_order::shown}}});
+            SNK_KEEP(value_11); SNK_CHECK_GC(64);
+    str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
+            text_order::count);
+            SNK_KEEP(value_12); SNK_DROP(_format_13, tmp_8, value_10, value_11); SNK_CHECK_GC(64);
+    py::print(value_12);  SNK_DROP(value_12); SNK_CHECK_GC(64);
     // L65: print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-    snakehead::str _format_14 = snakehead::init_rooted(pair_obj.make(), ::snk::text_order::shown,
-                                                       ::snk::text_order::count)->format_("");
-    snakehead::shadow::root<38>(snk_roots_, _format_14);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_9 = snakehead::int_text(::snk::text_order::count);
-    snakehead::shadow::root<39>(snk_roots_, tmp_9);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_15 = snakehead::init_rooted(pair_obj_1.make(), ::snk::text_order::shown,
-                                                       ::snk::text_order::count)->format_("");
-    snakehead::shadow::root<40>(snk_roots_, _format_15);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    snakehead::str value_13 = snakehead::format(_format_14, " ", tmp_9, " ", _format_15);
-    snakehead::shadow::root<41>(snk_roots_, value_13);
-    snakehead::shadow::root<38>(snk_roots_, _format_14);
-    snakehead::shadow::root<39>(snk_roots_, tmp_9);
-    snakehead::shadow::root<40>(snk_roots_, _format_15);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::shadow::unroot<40>(snk_roots_);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_13);
-    snakehead::shadow::root<41>(snk_roots_, value_13);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    SNK_CHECK(65);
-    snakehead::shadow::safe_point();
+    str _format_14 = py::init_rooted(pair_obj.make(), text_order::shown,
+            text_order::count)->format_("");  SNK_KEEP(_format_14); SNK_CHECK_GC(65);
+    Int tmp_9 = py::int_text(text_order::count);  SNK_KEEP(tmp_9); SNK_CHECK_GC(65);
+    str _format_15 = py::init_rooted(pair_obj_1.make(), text_order::shown,
+            text_order::count)->format_("");  SNK_KEEP(_format_15); SNK_CHECK_GC(65);
+    str value_13 = py::format(_format_14, " ", tmp_9, " ", _format_15);
+            SNK_KEEP(value_13); SNK_DROP(_format_14, _format_15); SNK_CHECK_GC(65);
+    py::print(value_13);  SNK_DROP(value_13); SNK_CHECK_GC(65);
     // L66: print(shown.text())
-    snakehead::str text_1 = ::snk::text_order::shown->text();
-    SNK_CHECK(66);
-    snakehead::print(text_1);
-    SNK_CHECK(66);
-    snakehead::shadow::safe_point();
+    str text_1 = text_order::shown->text();  SNK_CHECK(66);
+    py::print(text_1);  SNK_CHECK_GC(66);
     // L67: print(f"{shown}" + f"{shown} {count}")
-    snakehead::str _format_16 = ::snk::text_order::shown->format_("");
-    SNK_CHECK(67);
-    snakehead::str _format_17 = ::snk::text_order::shown->format_("");
-    SNK_CHECK(67);
-    snakehead::str value_14 = snakehead::format(_format_16, _format_17, " ",
-                                                ::snk::text_order::count);
-    snakehead::shadow::root<42>(snk_roots_, value_14);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_14);
-    snakehead::shadow::root<42>(snk_roots_, value_14);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    SNK_CHECK(67);
-    snakehead::shadow::safe_point();
-    ::snk::text_order::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
-                                                                                                                      2});
-    ::snk::text_order::p = snakehead::stored_global<Pop*>(snakehead::make<Pop>());
+    str _format_16 = text_order::shown->format_("");  SNK_CHECK(67);
+    str _format_17 = text_order::shown->format_("");  SNK_CHECK(67);
+    str value_14 = py::format(_format_16, _format_17, " ", text_order::count);
+            SNK_KEEP(value_14); SNK_CHECK_GC(67);
+    py::print(value_14);  SNK_DROP(value_14); SNK_CHECK_GC(67);
+    text_order::xs = py::stored_global<list<Int>>(list<Int>{1, 2});
+
+    text_order::p = py::stored_global<Pop*>(py::make<Pop>());
     // L78: print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
-    snakehead::str _format_18 = ::snk::text_order::p->format_("");
-    snakehead::shadow::root<43>(snk_roots_, _format_18);
-    snakehead::Int tmp_10 = snakehead::len(::snk::text_order::xs);
-    snakehead::shadow::root<44>(snk_roots_, tmp_10);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::text_order::xs.item(-1, item_1), 78);
-    snakehead::Int tmp_11 = snakehead::int_text(item_1);
-    snakehead::shadow::root<45>(snk_roots_, tmp_11);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-    snakehead::str tmp_12 = snakehead::str(repr_text(::snk::text_order::xs));
-    snakehead::shadow::root<46>(snk_roots_, tmp_12);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-    snakehead::str _format_19 = ::snk::text_order::p->format_("");
-    snakehead::shadow::root<47>(snk_roots_, _format_19);
-    snakehead::str tmp_13 = snakehead::str(repr_text(::snk::text_order::xs));
-    snakehead::shadow::root<48>(snk_roots_, tmp_13);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::text_order::xs.item(snakehead::len(::snk::text_order::xs).value() - 1, item_2),
-                78);
-    snakehead::str value_15 = snakehead::format(_format_18, " ", tmp_10, " ", tmp_11, " ", tmp_12,
-                                                " ", _format_19, " ", tmp_13, " ", item_2);
-    snakehead::shadow::root<49>(snk_roots_, value_15);
-    snakehead::shadow::root<43>(snk_roots_, _format_18);
-    snakehead::shadow::root<44>(snk_roots_, tmp_10);
-    snakehead::shadow::root<45>(snk_roots_, tmp_11);
-    snakehead::shadow::root<46>(snk_roots_, tmp_12);
-    snakehead::shadow::root<47>(snk_roots_, _format_19);
-    snakehead::shadow::root<48>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<43>(snk_roots_);
-    snakehead::shadow::unroot<47>(snk_roots_);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<48>(snk_roots_);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
-    snakehead::print(value_15);
-    snakehead::shadow::root<49>(snk_roots_, value_15);
-    snakehead::shadow::unroot<49>(snk_roots_);
-    SNK_CHECK(78);
-    snakehead::shadow::safe_point();
+    str _format_18 = text_order::p->format_("");  SNK_KEEP(_format_18);
+    Int tmp_10 = py::len(text_order::xs);  SNK_KEEP(tmp_10);
+    Int item_1{};
+    SNK_REQUIRE(text_order::xs.item(-1, item_1), 78);
+    Int tmp_11 = py::int_text(item_1);  SNK_KEEP(tmp_11); SNK_CHECK_GC(78);
+    str tmp_12 = str(repr_text(text_order::xs));  SNK_KEEP(tmp_12); SNK_CHECK_GC(78);
+    str _format_19 = text_order::p->format_("");  SNK_KEEP(_format_19);
+    str tmp_13 = str(repr_text(text_order::xs));  SNK_KEEP(tmp_13); SNK_CHECK_GC(78);
+    Int item_2{};
+    SNK_REQUIRE(text_order::xs.item(py::len(text_order::xs).value() - 1, item_2), 78);
+    str value_15 = py::format(_format_18, " ", tmp_10, " ", tmp_11, " ", tmp_12, " ", _format_19,
+            " ", tmp_13, " ", item_2);
+            SNK_KEEP(value_15); SNK_DROP(_format_18, _format_19, tmp_12, tmp_13); SNK_CHECK_GC(78);
+    py::print(value_15);  SNK_DROP(value_15); SNK_CHECK_GC(78);
 }
 
-// The module's initialisation (text_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (text_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1} {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" % (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown, shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h) print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}") print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
+// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1}
+//         {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" %
+//         (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown,
+//         shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o}
+//         {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h)
+//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1:
+//         shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+//         print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::text_order::snk_h_init();
-    SNK_CHECK(49);
+
+    text_order::snk_h_init();  SNK_CHECK(49);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Shown::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+
+void Pair::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+
+void Holder::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
+    py::trace(t, this->o);
+    py::trace(t, this->u);
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+
+void Swap::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->h);
+}
+
+SNK_CLASS_TABLES(Swap, "Swap", "__main__");
+
+void Pop::trace_fields(py::Tracer&) const {}
+
+const py::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
+const py::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
+        py::type_id("__main__", "Pop"), py::Kind::Class, 0, py::object_offset_of<Pop>};
 
 }  // namespace snk::text_order

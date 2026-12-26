@@ -13,40 +13,53 @@ export module dyn_slice_texts;
 
 import snakehead;
 
+namespace snk::dyn_slice_texts {
+
+namespace py = snakehead;
+using py::Any, py::Object;
+
+}  // namespace snk::dyn_slice_texts
+
 export namespace snk::dyn_slice_texts {
 
 // L3: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any v{};
+inline Any v{};
 inline bool snk_h_set_v{};
 
 // L7: def each(x):
-void each(snakehead::Any x);
+void each(Any x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, v);
+    py::trace(tracer, v);
 }
 
 // dyn_slice_texts.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_slice_texts.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (dyn_slice_texts.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True,
+//         frozenset({1})]:
 void snk_h_start();
 
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Plain>())); }, "Plain", 0, nullptr, 0, &snakehead::dyn::clone_object<Plain>};
-inline const bool snk_dyn_Plain_registered_ = snakehead::dyn::register_class(&snk_dyn_Plain_);
+inline const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
+        &py::dyn::clone_object<Plain>};
+inline const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 
 }  // namespace snk::dyn_slice_texts

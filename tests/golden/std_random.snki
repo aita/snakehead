@@ -11,4 +11,4 @@ def own(seed: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionEr
 def errors() -> None: may raise TypeError, OverflowError, IndexError, ZeroDivisionError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, ValueError; may allocate
 def $init() -> None: may raise ValueError, NameError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, NameError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, OverflowError, IndexError, TypeError, ZeroDivisionError; may allocate
-cpp-interface 14a387eef26bb3fea20f63e30f35099d
+cpp-interface e917beaf42a284fbb9fb5ef594552fab

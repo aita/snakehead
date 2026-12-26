@@ -1,112 +1,110 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-46 43 class _GeneratorContextManager[T]:
-70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
-74 47 self.gen = gen
-79 49 def __enter__(self) -> T:
-87 50 try:
-91 51 return next(self.gen)
-l 88 94
+55 43 class _GeneratorContextManager[T]:
+79 46 def __init__(self, gen: Generator[T, None, None]) -> None:
+82 47 self.gen = gen
+86 49 def __enter__(self) -> T:
+92 50 try:
+94 51 return next(self.gen)
+l 93 96
 98 53 raise RuntimeError("generator didn't yield") from None
-l 95 100
-101 50 try:
-106 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-116 57 if value is None:
-118 58 return self._finish()
-122 59 try:
-125 60 self.gen.throw(value)
-l 123 127
-129 65 return exc is not value
-l 128 131
-134 68 if exc is value:
-135 69 exc.with_traceback(traceback)
-136 70 return False
-140 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
-142 75 value.with_traceback(traceback)
-143 76 return False
-148 77 raise
-l 132 150
-153 83 if exc is not value:
-155 84 raise
-158 85 exc.with_traceback(traceback)
-159 86 return False
-l 151 161
-162 59 try:
-165 87 try:
-169 88 raise RuntimeError("generator didn't stop after throw()")
-l 166 171
-174 90 self.gen.close()
-l 172 176
-177 87 try:
-183 92 def _finish(self) -> bool:
-190 94 try:
-193 95 next(self.gen)
-l 191 195
-197 97 return False
-l 196 199
-200 94 try:
-203 98 try:
-207 99 raise RuntimeError("generator didn't stop")
-l 204 209
-212 101 self.gen.close()
-l 210 214
-215 98 try:
-246 276 class suppress:
+l 97 101
+102 50 try:
+107 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+115 57 if value is None:
+117 58 return self._finish()
+120 59 try:
+121 60 self.gen.throw(value)
+l 121 122
+123 65 return exc is not value
+l 123 125
+126 68 if exc is value:
+127 69 exc.with_traceback(traceback)
+128 70 return False
+132 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
+134 75 value.with_traceback(traceback)
+135 76 return False
+140 77 raise
+l 126 141
+142 83 if exc is not value:
+144 84 raise
+146 85 exc.with_traceback(traceback)
+147 86 return False
+l 142 149
+150 59 try:
+152 87 try:
+154 88 raise RuntimeError("generator didn't stop after throw()")
+l 153 156
+157 90 self.gen.close()
+l 157 158
+159 87 try:
+164 92 def _finish(self) -> bool:
+170 94 try:
+171 95 next(self.gen)
+l 171 172
+173 97 return False
+l 173 175
+176 94 try:
+178 98 try:
+180 99 raise RuntimeError("generator didn't stop")
+l 179 181
+182 101 self.gen.close()
+l 182 183
+184 98 try:
+209 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-45 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-47 293 self._exceptions = exceptions
-52 295 def __enter__(self) -> None:
-55 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-58 300 if exctype is None:
-59 301 return False
-61 302 for e in self._exceptions:
-62 303 if issubclass(exctype, e):
-63 304 return True
-66 305 return False
+49 292 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 293 self._exceptions = exceptions
+55 295 def __enter__(self) -> None:
+59 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+61 300 if exctype is None:
+62 301 return False
+64 302 for e in self._exceptions:
+65 303 if issubclass(exctype, e):
+66 304 return True
+69 305 return False
 file with_narrowing_kept.cppm with_narrowing_kept.py
-19 13 class DB:
-38 18 @contextmanager
+27 13 class DB:
+46 18 @contextmanager
 file with_narrowing_kept.impl.cpp with_narrowing_kept.py
-19 14 def __init__(self) -> None:
-26 15 self.log: list[str] = []
-f 20 29 14 __init__
-56 22 yield db
-c 51 68 18 tx
-83 20 db.log.append("begin")
-86 21 try:
-95 24 db.log.append("rollback")
-97 25 raise
-103 21 try:
-108 27 db.log.append("commit")
-c 72 113 18 tx
-170 5 def f(x: int | str) -> str:
-180 6 if isinstance(x, int):
-181 7 with suppress(ValueError):
-187 8 x = x + 1
-l 186 191
-193 7 with suppress(ValueError):
-196 9 return str(x + 1)
-203 10 return x
-f 171 204 5 f
-207 19 def tx(db: DB) -> Iterator[DB]:
-f 208 214 19 tx
-217 30 def use(db: DB, n: int | None) -> int:
-231 31 with tx(db) as d:
-238 32 if n is None:
-240 33 raise ValueError("none")
-243 34 r = n + 1
-l 235 247
-248 31 with tx(db) as d:
-249 35 return r + n
-f 218 250 30 use
-253 1 from collections.abc import Iterator
-261 38 db = DB()
-269 39 print(f(1), f("a"), use(db, 3), db.log)
-288 40 try:
-291 41 use(db, None)
-l 289 295
-299 43 print(e, db.log)
-l 296 312
-313 40 try:
-f 254 314 1 <module>
-317 1 from collections.abc import Iterator
+27 14 def __init__(self) -> None:
+31 15 self.log: list[str] = []
+f 28 32 14 __init__
+48 22 yield db
+c 42 60 18 tx
+73 20 db.log.append("begin")
+76 21 try:
+84 24 db.log.append("rollback")
+86 25 raise
+91 21 try:
+96 27 db.log.append("commit")
+c 64 102 18 tx
+141 5 def f(x: int | str) -> str:
+148 6 if isinstance(x, int):
+149 7 with suppress(ValueError):
+154 8 x = x + 1
+l 153 156
+158 7 with suppress(ValueError):
+160 9 return str(x + 1)
+163 10 return x
+f 142 164 5 f
+167 19 def tx(db: DB) -> Iterator[DB]:
+f 168 173 19 tx
+176 30 def use(db: DB, n: int | None) -> int:
+185 31 with tx(db) as d:
+189 32 if n is None:
+191 33 raise ValueError("none")
+193 34 r = n + 1
+l 187 194
+195 35 return r + n
+f 177 196 30 use
+199 1 from collections.abc import Iterator
+206 38 db = DB()
+209 39 print(f(1), f("a"), use(db, 3), db.log)
+216 40 try:
+217 41 use(db, None)
+l 217 219
+221 43 print(e, db.log)
+l 220 224
+f 200 225 1 <module>
+229 1 from collections.abc import Iterator

@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+// What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its
+//         body
 // runs, though another thread (or the body itself) stores another there.
 module;
 
@@ -17,95 +18,104 @@ export module threads_loops;
 import snakehead;
 import threading;
 
+namespace snk::threads_loops {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_loops
+
 export namespace snk::threads_loops {
 
 struct Item;
-snakehead::list<Item*> items(snakehead::Int k);
+list<Item*> items(Int k);
 
 // L7: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str word{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str word{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Gate:
-struct Gate : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str word{};
-    snakehead::Int n{};
-    snakehead::Int inside{};
+struct Gate : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str word{};
+    Int n{};
+    Int inside{};
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L19: def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
-    // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
+    //         TracebackType | None) -> None:
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class State:
-struct State : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> xs{};
-    snakehead::list<Item*> a{};
-    snakehead::member<Gate> cm{};
+struct State : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Item*> xs{};
+    list<Item*> a{};
+    py::member<Gate> cm{};
     bool stop{};
-    snakehead::member<::snk::threading::Lock> lock{};
+    py::member<::snk::threading::Lock> lock{};
 
     // L33: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Item*> gx = snakehead::list<Item*>::of_object(nullptr);
+inline list<Item*> gx = list<Item*>::of_object(nullptr);
 inline State* s{};
 
 // L28: def items(k: int) -> list[Item]:
-snakehead::list<Item*> items(snakehead::Int k);
+list<Item*> items(Int k);
 
 // L45: def churn(k: int) -> int:
-snakehead::Int churn(snakehead::Int k);
+Int churn(Int k);
 
 // L54: def check(x: Item) -> int:
-SNK_SMALL snakehead::Int check(Item* x);
+SNK_SMALL Int check(Item* x);
 
 // L59: def replaces(rounds: int) -> None:
-void replaces(snakehead::Int rounds);
+void replaces(Int rounds);
 
 // L70: def reads(rounds: int, out: list[int]) -> None:
-void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_);
+void reads(Int rounds, list<Int> out_);
 
 // L93: def own() -> int:
-snakehead::Int own();
+Int own();
 
 // L105: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, gx);
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, gx);
+    py::trace(tracer, s);
 }
 
 // threads_loops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_loops.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_loops.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L105: def main() -> None:

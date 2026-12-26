@@ -7,7 +7,8 @@
 // Jobs in the deterministic mode (SPEC.md 5.3): with SNAKEHEAD_MAX_WORKERS=0 an executor made
 // with max_workers=None runs each job at its submit, on the caller's thread, so what the jobs print
 // comes in the order they were submitted, between the caller's own lines, the same each run and the
-// same as CPython's with the same setting. A line the caller began goes on with what the job prints.
+// same as CPython's with the same setting. A line the caller began goes on with what the job
+//         prints.
 module;
 
 #include "snakehead/check.hpp"
@@ -16,25 +17,32 @@ export module jobs_ordered;
 
 import snakehead;
 
+namespace snk::jobs_ordered {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::jobs_ordered
+
 export namespace snk::jobs_ordered {
 
 // L9: class Odd(Exception):
-struct Odd : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Odd : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L10: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def count(name: str, n: int) -> list[int]:
-snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n);
+list<Int> count(str name, Int n);
 
 // L24: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n);
+Int check(Int n);
 
 // L31: def main() -> None:
 void main();

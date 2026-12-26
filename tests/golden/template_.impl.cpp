@@ -13,8 +13,11 @@ import snakehead;
 
 namespace snk::template_ {
 
+namespace py = snakehead;
+using py::Int;
+
 // L1: def number() -> int:
-SNK_SMALL snakehead::Int number()
+SNK_SMALL Int number()
 {
     return 17;
 }

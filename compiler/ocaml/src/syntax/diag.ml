@@ -92,7 +92,7 @@ let reset_warnings () = warnings := []
 (* [what] differs from CPython at [loc], of the file being checked; [hint] says what to write. *)
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
-      if mode_of tag <> Off then begin
+      if mode_of tag <> Off && not (Ast.in_loop_copy loc) then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         if not (List.mem w !warnings) then warnings := w :: !warnings
       end) fmt

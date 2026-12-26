@@ -13,7 +13,7 @@ class Queue: heap
   field all_tasks_done: Condition
   field unfinished_tasks: int
   field is_shutdown: bool
-  def __init__(maxsize: int) -> None: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxsize
+  def __init__(maxsize: int) -> None: may raise OverflowError, ValueError, RuntimeError, IndexError, KeyError; may allocate; escapes maxsize
   def _qsize() -> int: noalloc
   def _put(item: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes item
   def _get() -> T: may raise IndexError, ValueError, KeyError; may allocate
@@ -28,4 +28,4 @@ class Queue: heap
   def get_nowait() -> T: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Empty, TypeError, KeyError, IndexError; may allocate
   def shutdown(immediate: bool) -> None: may raise KeyboardInterrupt, RuntimeError, IndexError, ValueError, KeyError, OverflowError, AssertionError; may allocate
 def $init() -> None: may allocate
-cpp-interface 52a9462071d7e52f3949ba94ccce8445
+cpp-interface 3872e757df3b608994ba1c8ba5a5aba4

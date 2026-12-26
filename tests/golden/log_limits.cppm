@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log at its limits: levels past 64 bits, values nested deeper than a line shows, keys that every
+// snakehead.log at its limits: levels past 64 bits, values nested deeper than a line shows, keys
+//         that every
 // record has, and a __repr__ that ends the program.
 module;
 
@@ -21,11 +22,14 @@ import _snakehead_log;
 
 namespace snk::log_limits {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,99 +53,98 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::log_limits {
 
-snakehead::ValueError* made(snakehead::ValueError* cause, snakehead::Int i);
-
-}  // namespace snk::log_limits
-
-export namespace snk::log_limits {
+ValueError* made(ValueError* cause, Int i);
 
 // L10: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L11: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L92: class Leaves:
-struct Leaves : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Leaves : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L93: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int HUGE_{};
+inline Int HUGE_{};
 
 // L33: ept.append
 struct lambda_closure_0 {
-    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: kept.append
 struct lambda_closure_1 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    fn<void(::snk::_snakehead_log::Record*)> operator()(
+            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L36: ept.append
 struct lambda_closure_2 {
-    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: kept.append
 struct lambda_closure_3 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    fn<void(::snk::_snakehead_log::Record*)> operator()(
+            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L19: def levels() -> None:
 void levels();
 
 // L42: def nested(n: int) -> list[Any]:
-snakehead::list<snakehead::Any> nested(snakehead::Int n);
+list<Any> nested(Int n);
 
 // L60: een.append
 struct lambda_closure_4 {
-    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: seen.append
 struct lambda_closure_5 {
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    fn<void(::snk::_snakehead_log::Record*)> operator()(
+            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L60: lambda r:
 struct lambda_closure_6 {
     ::snk::_snakehead_log::Record* operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L49: def deep() -> None:
 void deep();
 
 // L70: def made(cause: ValueError, i: int) -> ValueError:
-snakehead::ValueError* made(snakehead::ValueError* cause, snakehead::Int i);
+ValueError* made(ValueError* cause, Int i);
 
 // L77: def own(r: log.Record) -> log.Record | None:
 ::snk::_snakehead_log::Record* own(::snk::_snakehead_log::Record* r);
@@ -156,15 +159,16 @@ void leaves();
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HUGE_);
+    py::trace(tracer, HUGE_);
 }
 
 // log_limits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_limits.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_limits.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L109: def main() -> None:

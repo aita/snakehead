@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file vars_assignment_order_mixed.cppm vars_assignment_order_mixed.py
 0 80 main()
-95 15 class Root:
-132 24 class Mid(Root):
-163 31 class Leaf(Mid):
-197 52 class Slot:
-237 57 class Skips(Slot):
-261 40 def retag(h: HasTag, t: str) -> None:
-266 41 h.tag = t
-f 262 268 40 retag
+105 15 class Root:
+146 24 class Mid(Root):
+176 31 class Leaf(Mid):
+213 52 class Slot:
+261 57 class Skips(Slot):
+285 40 def retag(h: HasTag, t: str) -> None:
+289 41 h.tag = t
+f 286 290 40 retag
 file vars_assignment_order_mixed.impl.cpp vars_assignment_order_mixed.py
 0 80 main()
-30 16 def __init__(self) -> None:
-35 17 self.tag = "r"
-37 18 self.ping()
-f 31 38 16 __init__
-41 20 def ping(self) -> None:
-58 25 def __init__(self, go: bool) -> None:
-63 26 self.mid = 1
-64 27 if go:
-65 28 super().__init__()
-f 59 68 25 __init__
-85 32 def __init__(self, go: bool) -> None:
-90 33 super().__init__(go)
-92 34 self.late = 2
-f 86 93 32 __init__
-96 36 def ping(self) -> None:
-98 37 self.late = 20
-g 126
-g 136
-160 58 def __init__(self, go: bool) -> None:
-165 59 if go:
-166 60 super().__init__(1, 2)
-f 161 168 58 __init__
-184 44 def names(o: Root) -> list[str]:
-189 45 out: list[str] = []
-195 46 for k, v in vars(o).items():
-208 47 out.append(k)
-211 48 return out
-f 185 212 44 names
-215 63 def main() -> None:
-230 64 a = Leaf(True)
-233 65 b = Leaf(False)
-237 66 print(names(a), names(b), names(Root()))
-255 67 retag(b, "p")
-258 68 print(names(b), b.tag)
-267 69 retag(a, "q")
-270 70 print(names(a), a.tag)
-279 71 s: Slot = Skips(True)
-283 72 t: Slot = Skips(False)
-288 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-306 74 t.b = 2
-308 75 t.a = 1
-311 76 print(repr(t), s == t)
-f 216 326 63 main
+35 16 def __init__(self) -> None:
+39 17 self.tag = "r"
+41 18 self.ping()
+f 36 42 16 __init__
+45 20 def ping(self) -> None:
+48 25 def __init__(self, go: bool) -> None:
+52 26 self.mid = 1
+53 27 if go:
+54 28 super().__init__()
+f 49 56 25 __init__
+59 32 def __init__(self, go: bool) -> None:
+63 33 super().__init__(go)
+64 34 self.late = 2
+f 60 65 32 __init__
+68 36 def ping(self) -> None:
+70 37 self.late = 20
+g 82
+g 92
+102 58 def __init__(self, go: bool) -> None:
+106 59 if go:
+107 60 super().__init__(1, 2)
+f 103 109 58 __init__
+112 44 def names(o: Root) -> list[str]:
+116 45 out: list[str] = []
+121 46 for k, v in vars(o).items():
+126 47 out.append(k)
+129 48 return out
+f 113 130 44 names
+133 63 def main() -> None:
+144 64 a = Leaf(True)
+145 65 b = Leaf(False)
+147 66 print(names(a), names(b), names(Root()))
+152 67 retag(b, "p")
+154 68 print(names(b), b.tag)
+158 69 retag(a, "q")
+160 70 print(names(a), a.tag)
+164 71 s: Slot = Skips(True)
+165 72 t: Slot = Skips(False)
+167 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+172 74 t.b = 2
+173 75 t.a = 1
+175 76 print(repr(t), s == t)
+f 134 178 63 main

@@ -1,70 +1,72 @@
 snakehead-sourcemap 1
 file class_method_attributes.cppm class_method_attributes.py
 0 71 main()
-21 5 class Counter:
-34 20 class Single:
-47 30 class Registry:
-65 47 class Shares(Registry):
-73 51 class Own(Registry):
-g 115
-g 116
-117 51 class Own(Registry):
-g 127
-128 51 class Own(Registry):
-g 138
-g 139
-g 140
-141 51 class Own(Registry):
+30 5 class Counter:
+43 20 class Single:
+56 30 class Registry:
+74 47 class Shares(Registry):
+82 51 class Own(Registry):
+g 126
+127 51 class Own(Registry):
+g 130
+131 51 class Own(Registry):
+g 156
+157 51 class Own(Registry):
+g 177
+178 51 class Own(Registry):
+g 181
+182 51 class Own(Registry):
+g 184
+185 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
-45 35 def add(cls, key):
-56 36 cls.entries[key] = cls.tag
-f 46 73 35 add
-76 39 def show(cls):
-89 40 return cls.__name__, cls.tag, sorted(cls.entries.items())
-f 77 115 39 show
-118 43 def missing(cls):
-127 44 return cls.nothing
-f 119 133 43 missing
-175 10 def add(cls, by=1):
-187 11 cls.total += by
-198 12 cls.label = cls.label + "+"
-212 13 return cls.total
-f 176 218 10 add
-221 16 def reset(cls):
-226 17 cls.total, cls.label = 0, "again"
-f 222 230 16 reset
-233 24 def get(cls):
-244 25 if cls._one is None:
-250 26 cls._one = cls()
-256 27 return cls._one
-f 234 262 24 get
-265 24 def get(cls):
-271 55 def main():
-281 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
-303 57 Counter.reset()
-306 58 print(Counter.total, Counter.label)
-311 59 print(Single.get() is Single.get(), type(Single._one).__name__)
-333 60 Registry.add(1)
-336 61 Shares.add(2)
-339 62 Own.add(3)
-343 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
-375 64 try:
-378 65 Own.missing()
-l 376 381
-385 67 print(e)
-l 382 394
-395 64 try:
-f 272 396 55 main
-399 0 
-419 6 total = 0
-421 7 label = "c"
-423 21 _one = None
-426 31 entries = {}
-432 32 tag = "R"
-434 48 tag = "S"
-437 52 entries = {}
-f 400 444 1 <module>
-447 0 
-466 55 def main():
-471 71 main()
+28 35 def add(cls, key):
+36 36 cls.entries[key] = cls.tag
+f 29 41 35 add
+44 39 def show(cls):
+54 40 return cls.__name__, cls.tag, sorted(cls.entries.items())
+f 45 64 39 show
+67 43 def missing(cls):
+73 44 return cls.nothing
+f 68 76 43 missing
+79 10 def add(cls, by=1):
+87 11 cls.total += by
+92 12 cls.label = cls.label + "+"
+99 13 return cls.total
+f 80 102 10 add
+105 16 def reset(cls):
+109 17 cls.total, cls.label = 0, "again"
+f 106 114 16 reset
+117 24 def get(cls):
+126 25 if cls._one is None:
+129 26 cls._one = cls()
+134 27 return cls._one
+f 118 137 24 get
+140 24 def get(cls):
+146 55 def main():
+155 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
+163 57 Counter.reset()
+164 58 print(Counter.total, Counter.label)
+167 59 print(Single.get() is Single.get(), type(Single._one).__name__)
+176 60 Registry.add(1)
+177 61 Shares.add(2)
+178 62 Own.add(3)
+180 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
+191 64 try:
+192 65 Own.missing()
+l 192 193
+195 67 print(e)
+l 194 197
+f 147 198 55 main
+201 0 
+218 6 total = 0
+220 7 label = "c"
+222 21 _one = None
+225 31 entries = {}
+228 32 tag = "R"
+230 48 tag = "S"
+233 52 entries = {}
+f 202 237 1 <module>
+241 0 
+260 55 def main():
+265 71 main()

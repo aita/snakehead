@@ -1,31 +1,31 @@
 snakehead-sourcemap 1
 file eq_other_types.cppm eq_other_types.py
-21 8 class A:
-36 18 class B:
-51 26 class C:
-63 34 class D:
-78 38 def say[T](text: str, x: T) -> T:
-83 39 print(text)
-85 40 return x
-f 79 86 38 say
+30 8 class A:
+45 18 class B:
+60 26 class C:
+72 34 class D:
+87 38 def say[T](text: str, x: T) -> T:
+91 39 print(text)
+92 40 return x
+f 88 93 38 say
 file eq_other_types.impl.cpp eq_other_types.py
-21 9 def __init__(self, n: int) -> None:
-23 10 self.n = n
-27 12 def __eq__(self, other: object) -> bool:
-29 15 return self.n == other.n
-45 19 def __init__(self, n: int) -> None:
-47 20 self.n = n
-51 22 def __eq__(self, other: object) -> bool:
-53 23 return isinstance(other, B) and self.n == other.n
-69 27 def __eq__(self, other: object) -> bool:
-71 29 return True
-101 43 a = A(1)
-127 44 b = B(1)
-129 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
-134 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
-147 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
-166 48 print(say("left", a) == say("right", 3))
-176 49 print(say("left", 3) != say("right", b))
-185 51 print("different")
-f 102 187 1 <module>
-190 43 a = A(1)
+24 9 def __init__(self, n: int) -> None:
+26 10 self.n = n
+30 12 def __eq__(self, other: object) -> bool:
+32 15 return self.n == other.n
+36 19 def __init__(self, n: int) -> None:
+38 20 self.n = n
+42 22 def __eq__(self, other: object) -> bool:
+44 23 return isinstance(other, B) and self.n == other.n
+48 27 def __eq__(self, other: object) -> bool:
+50 29 return True
+60 43 a = A(1)
+77 44 b = B(1)
+78 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
+81 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
+90 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
+105 48 print(say("left", a) == say("right", 3))
+110 49 print(say("left", 3) != say("right", b))
+114 51 print("different")
+f 61 115 1 <module>
+119 43 a = A(1)

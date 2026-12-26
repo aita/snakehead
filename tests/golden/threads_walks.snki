@@ -28,4 +28,4 @@ def compare() -> int: may raise RuntimeError, ValueError, OverflowError, Keyboar
 def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
-cpp-interface 65f153a96b2a28e9ff5f336e13c50c19
+cpp-interface 7fc8679b84eb8633d68a986bce025ff9

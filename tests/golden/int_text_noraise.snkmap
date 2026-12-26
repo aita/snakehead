@@ -1,53 +1,52 @@
 snakehead-sourcemap 1
 file int_text_noraise.cppm int_text_noraise.py
-20 7 class D:
+28 7 class D:
 file int_text_noraise.impl.cpp int_text_noraise.py
-g 26
 g 32
-52 13 def fixed(n: i64, b: bool, x: float) -> str:
-57 14 return f"{n} {b} {x}" + str(5)
-f 53 58 13 fixed
-62 18 def ranged(n: int) -> str:
-69 19 if -(2**63) <= n < 2**63:
-74 20 return str(n)
-83 21 return "big"
-f 63 84 18 ranged
-88 25 def caught(n: int) -> str:
-97 26 try:
-101 27 return f"<{n}>"
-l 98 108
-110 29 return "too long"
-l 109 111
-113 26 try:
-f 89 116 25 caught
-120 33 def counted(k: i64) -> int:
-128 34 t = 0
-129 35 for i in range(10):
-131 36 print(i, end=" ")
-132 37 t += len(str(i))
-135 38 print(D(k, "a"), [k])
-144 39 return t
-f 121 145 33 counted
-149 53 def bounded(n: int, xs: list[int], s: str) -> None:
-159 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
-167 55 for i, x in enumerate(xs, 1):
-177 56 print(i, i + 1, x == n)
-f 150 180 53 bounded
-183 42 print(
-198 43 fixed(i64(3), True, 1.5),
-203 44 ranged(7),
-206 45 ranged(10**5000),
-212 46 caught(10**5000),
-218 47 caught(4),
-221 48 counted(i64(2)),
-224 42 print(
-225 43 fixed(i64(3), True, 1.5),
-226 44 ranged(7),
-227 45 ranged(10**5000),
-228 46 caught(10**5000),
-229 47 caught(4),
-230 48 counted(i64(2)),
-236 42 print(
-238 59 bounded(10**5000, [1, 2], "ab")
-f 184 241 1 <module>
-244 42 print(
+g 38
+45 13 def fixed(n: i64, b: bool, x: float) -> str:
+49 14 return f"{n} {b} {x}" + str(5)
+f 46 50 13 fixed
+54 18 def ranged(n: int) -> str:
+58 19 if -(2**63) <= n < 2**63:
+64 20 return str(n)
+68 21 return "big"
+f 55 69 18 ranged
+73 25 def caught(n: int) -> str:
+78 26 try:
+80 27 return f"<{n}>"
+l 79 82
+83 29 return "too long"
+l 83 84
+85 26 try:
+f 74 86 25 caught
+90 33 def counted(k: i64) -> int:
+95 34 t = 0
+96 35 for i in range(10):
+97 36 print(i, end=" ")
+98 37 t += len(str(i))
+101 38 print(D(k, "a"), [k])
+105 39 return t
+f 91 106 33 counted
+110 53 def bounded(n: int, xs: list[int], s: str) -> None:
+115 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
+119 55 for i, x in enumerate(xs, 1):
+124 56 print(i, i + 1, x == n)
+f 111 126 53 bounded
+129 42 print(
+143 43 fixed(i64(3), True, 1.5),
+145 44 ranged(7),
+146 45 ranged(10**5000),
+214 46 caught(10**5000),
+282 47 caught(4),
+283 48 counted(i64(2)),
+286 42 print(
+287 43 fixed(i64(3), True, 1.5),
+288 44 ranged(7),
+289 45 ranged(10**5000),
+290 46 caught(10**5000),
+291 47 caught(4),
+292 48 counted(i64(2)),
+295 59 bounded(10**5000, [1, 2], "ab")
+f 130 363 1 <module>
+367 42 print(
