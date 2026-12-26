@@ -1,0 +1,12 @@
+V.__init__: noraise; noalloc
+V.__add__: may raise ValueError; may allocate: line 12 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+V.__sub__: may raise ValueError; may allocate: line 17 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+F.__add__: may raise ValueError; may allocate: line 27 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+F.__sub__: may raise ValueError; may allocate: line 32 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+add: noraise; may allocate: line 36 appends to a list, which can allocate
+own: noraise; may allocate: line 41 allocates a list
+frozen: noraise; may allocate: line 90 allocates a list
+Deep.__init__: noraise; noalloc
+Deep.__add__: noraise; may allocate: line 145 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+deep: noraise; may allocate: line 150 calls Deep.__add__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 145)
+main: may raise ValueError; may allocate: line 157 calls own, which allocates a list (line 41)

@@ -165,8 +165,8 @@ SNK_SMALL void Body::move(const Vec& by)
     SNK_DEF("move", 94, void);
 
     this->trail.append(this->at);
-    this->last = Optional<Vec>{py::some, this->at};  SNK_ROOTS(this);
-    this->at = this->at + by;  SNK_GC();
+    this->last = Optional<Vec>{py::some, this->at};
+    this->at = this->at + by;
 }
 
 // L108: def __init__(self) -> None:
@@ -570,7 +570,7 @@ void main()
             (str) print_arg6, (str) _str_2, (str) tmp_2, (str) print_arg7, (str) print_text1_2,
             (Bare) s, (str) tmp_3, (list<list<Vec>>) comp, (list<Vec>) comp_2,
             (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row, (const Vec&) p,
-            (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
+            (dict<str, Vec>) names, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK_GC(243);
@@ -721,8 +721,8 @@ void main()
             SNK_KEEP(names); SNK_DROP(b);
     // L274: names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
     Vec item_4{};
-    SNK_REQUIRE(names.item("a", item_4), 274);  SNK_KEEP(item_4);
-    names.set("c", item_4 + Vec{1.0, 1.0, 1.0});  SNK_DROP(item_4); SNK_GC();
+    SNK_REQUIRE(names.item("a", item_4), 274);
+    names.set("c", item_4 + Vec{1.0, 1.0, 1.0});
     // L275: print(names["c"], len(names))
     Vec item_5{};
     SNK_REQUIRE(names.item("c", item_5), 275);  SNK_KEEP(item_5);

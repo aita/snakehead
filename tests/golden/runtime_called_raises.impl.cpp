@@ -345,7 +345,9 @@ void main()
         py::print("remove", py::text_of_exception(e), print_arg2_5);  SNK_CHECK_GC(146);
     } SNK_END_TRY
     SNK_TRY {
-        py::print(V{1.0} + V{-1.0});  SNK_CHECK_GC(148);
+        // L148: print(V(1.0) + V(-1.0))
+        V _add_1 = V{1.0} + V{-1.0};  SNK_CHECK(148);
+        py::print(_add_1);  SNK_CHECK_GC(148);
     } SNK_EXCEPT(Bad, e) {
         py::print("add", py::text_of_exception(e));  SNK_CHECK_GC(150);
     } SNK_END_TRY

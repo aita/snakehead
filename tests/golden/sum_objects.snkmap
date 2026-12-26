@@ -38,27 +38,27 @@ f 94 99 42 __add__
 126 71 return n + sum([sum([v, v], v).n for v in xs])
 f 103 140 67 over
 143 46 vs = [V(1), V(2), V(3)]
-172 47 print(sum(vs, V(10)).n)
-180 48 total = sum(vs)
-199 49 print(total.n if isinstance(total, V) else total)
-202 50 none = sum(vs[:0])
-222 51 print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
-237 53 sum([Num(x) for x in range(4)], Num(0)).n,
-252 52 print(
-253 53 sum([Num(x) for x in range(4)], Num(0)).n,
-254 54 sum((V(x) for x in range(3)), start=V(0)).n,
-268 52 print(
-269 54 sum((V(x) for x in range(3)), start=V(0)).n,
-270 52 print(
-276 57 sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
-282 58 sum([[1], [2, 3]], []),
-289 59 sum([[0.5]], [1.5]),
-296 56 print(
-298 61 try:
-300 62 sum([Strict()], Strict())
-l 299 308
-310 64 print(e)
-l 309 312
-315 74 print(over(vs, V(0)))
-f 144 318 1 <module>
-322 46 vs = [V(1), V(2), V(3)]
+171 47 print(sum(vs, V(10)).n)
+179 48 total = sum(vs)
+198 49 print(total.n if isinstance(total, V) else total)
+201 50 none = sum(vs[:0])
+221 51 print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
+236 53 sum([Num(x) for x in range(4)], Num(0)).n,
+251 52 print(
+252 53 sum([Num(x) for x in range(4)], Num(0)).n,
+253 54 sum((V(x) for x in range(3)), start=V(0)).n,
+267 52 print(
+268 54 sum((V(x) for x in range(3)), start=V(0)).n,
+269 52 print(
+275 57 sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
+280 58 sum([[1], [2, 3]], []),
+287 59 sum([[0.5]], [1.5]),
+294 56 print(
+296 61 try:
+298 62 sum([Strict()], Strict())
+l 297 306
+308 64 print(e)
+l 307 310
+313 74 print(over(vs, V(0)))
+f 144 316 1 <module>
+320 46 vs = [V(1), V(2), V(3)]

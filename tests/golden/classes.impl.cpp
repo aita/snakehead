@@ -160,7 +160,7 @@ void main()
     py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
     py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
     py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
-    P p = P{1.0, -2.0} + P{0.5, 0.5};  SNK_KEEP(p); SNK_GC();
+    P p = P{1.0, -2.0} + P{0.5, 0.5};  SNK_KEEP(p);
     py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC();
     Box* b = py::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(73);
     b->items.append(py::init_rooted(py::make<Item>(), 2, 1.0));  SNK_GC();

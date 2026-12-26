@@ -107,7 +107,16 @@ let rec shown e =
   | Un ("!", a) -> (match shown a with Bin ("!=", c, x) when x = none -> Bin ("==", c, none) | _ -> e)
   | Lined (id, _) when id = mark_none -> none
   | Lined (id, a) when id < 0 -> shown a
+  (* an operator method of a value class: a + b. (A call until here, which the passes know what it may do, and which is
+     tested where it may raise.) *)
+  | Call (f, [ b ]) when operand f <> None && (match b with Braced (None, _) -> false | _ -> true) ->
+    let op, a = Option.get (operand f) in
+    Bin (op, a, b)
   | e -> e
+and operand = function
+  | Lined (id, f) when id < 0 -> operand f
+  | Dot (a, ("operator+" | "operator-" | "operator*" | "operator/" as f)) -> Some (String.sub f 8 1, a)
+  | _ -> None
 
 let rec prec e = prec_ (shown e)
 

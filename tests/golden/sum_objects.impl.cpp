@@ -151,12 +151,11 @@ void snk_h_top()
             (Int) snk_u, (list<V*>) part_sum_items_4, (V*) part_sum_of_4, (V*) part_sum_item_4,
             (list<Num*>) comp, (list<Num*>) part_sum_items_5, (Num*) part_sum_of_5,
             (Num*) part_sum_item_5, (Int) snk_u_2, (list<V*>) comp_2, (list<V*>) part_sum_items_6,
-            (V*) part_sum_of_6, (V*) part_sum_item_6, (list<P>) part_sum_items_7, (P) part_sum_of_7,
-            (const P&) part_sum_item_7, (list<list<Int>>) part_sum_items_8,
-            (list<Int>) part_sum_of_8, (list<Int>) part_sum_item_8,
-            (list<list<double>>) part_sum_items_9, (list<double>) part_sum_of_9,
-            (list<double>) part_sum_item_9, (list<Strict*>) part_sum_items_10,
-            (Strict*) part_sum_of_10, (str) tmp_1, (Int) over_1);
+            (V*) part_sum_of_6, (V*) part_sum_item_6, (P) part_sum_of_7,
+            (list<list<Int>>) part_sum_items_8, (list<Int>) part_sum_of_8,
+            (list<Int>) part_sum_item_8, (list<list<double>>) part_sum_items_9,
+            (list<double>) part_sum_of_9, (list<double>) part_sum_item_9,
+            (list<Strict*>) part_sum_items_10, (Strict*) part_sum_of_10, (str) tmp_1, (Int) over_1);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
@@ -273,12 +272,11 @@ void snk_h_top()
     //          sum([[1], [2, 3]], []),
     //          sum([[0.5]], [1.5]),
     //      )
-    list<P> part_sum_items_7{P{1.0, 2.0}, P{0.5, 0.5}};  SNK_KEEP(part_sum_items_7);
+    list<P> part_sum_items_7{P{1.0, 2.0}, P{0.5, 0.5}};
     P part_sum_of_7{0.0, 0.0};  SNK_KEEP(part_sum_of_7);
-    for (const P& part_sum_item_7 : part_sum_items_7) {  SNK_KEEP(part_sum_item_7); SNK_GC_POLL(57);
+    for (const P& part_sum_item_7 : part_sum_items_7) {  SNK_POLL(57);
         part_sum_of_7 = part_sum_of_7 + part_sum_item_7;  SNK_KEEP(part_sum_of_7);
     }
-            SNK_DROP(part_sum_items_7);
     list<list<Int>> part_sum_items_8{list<Int>{1}, list<Int>{2, 3}};  SNK_KEEP(part_sum_items_8);
     list<Int> part_sum_of_8;  SNK_KEEP(part_sum_of_8);
     for (list<Int> part_sum_item_8 : part_sum_items_8) {
