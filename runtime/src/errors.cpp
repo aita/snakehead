@@ -291,6 +291,12 @@ void detail::untested(const char* function, int line)
     fatal(Fatal::host_contract, text);
 }
 
+void expect_tested_but_exit_(const char* function, int line)
+{
+    if (!raised_is<GeneratorExit>())
+        detail::untested(function, line);
+}
+
 void restart()
 {
     Context& c = ctx();
