@@ -341,6 +341,11 @@ JH(h_more)
         v = of_str(str(std::string_view(text)));
         break;
     }
+    case POWI: v = wI(ipow(iv(R[b]), iv(R[c]))); break;
+    case FDIVF: v = wf(floordiv(R[b].f, R[c].f)); break;
+    case MODF: v = wf(mod(R[b].f, R[c].f)); break;
+    case PARSEI: v = wI(parse_int(as_str(R[b]))); break;
+    case PARSEF: v = wf(parse_float(as_str(R[b]))); break;
     case FIXED: v = of_str(str(std::string_view(fixed(R[b].f, static_cast<int>(c))))); break;
     case NEWLIST: {
         Object* l = new_list(ip[1]);
@@ -747,6 +752,11 @@ JH(h_eqt)
         return 1;
     R[opA(ins)] = wi(r ? 1 : 0);
     return 0;
+}
+template <bool (*Op_)(Word*, std::uint32_t, const std::uint32_t*, const Image*)>
+JH(h_whole)
+{
+    return Op_(R, ins, ip + 1, im) ? 0 : 1;
 }
 JH(h_set_add)
 {
@@ -1592,6 +1602,13 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case POWF: helper(pc, &h_powf, a); break;
+    case LIN: helper(pc, &h_whole<op_lin>, a); break;
+    case ORD: helper(pc, &h_whole<op_ord>, a); break;
+    case LFIND: helper(pc, &h_whole<op_lfind>, a); break;
+    case DKEYS: case DVALUES: case DITEMS: helper(pc, &h_whole<op_dlist>, a); break;
+    case DDEL: helper(pc, &h_whole<op_ddel>, 256); break;
+    case NOTNONE: case CHECK: emit(ST_NOTZERO, pc); break;
+    case POWI: case FDIVF: case MODF: case PARSEI: case PARSEF: helper(pc, &h_more, a); break;
     case CMPIF: {
         // (bit 3: the float is on the left: the int against it the other way round)
         static constexpr StencilId is[6][4] = {T4I(IEQF), T4I(INEF), T4I(ILTF), T4I(ILEF), T4I(IGTF), T4I(IGEF)};
