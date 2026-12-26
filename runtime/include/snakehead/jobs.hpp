@@ -245,6 +245,14 @@ struct Future final : Object {
         if (value)
             trace(t, *value);
         trace(t, error);
+#if defined(SNAKEHEAD_GC_MINI)
+        // (one heap: the arguments, the result and the exception that the state holds, out of the heap, are
+        // this heap's. With a heap for each job they are that one's, which nothing collects once the job ended.)
+        if (state != nullptr) {
+            state->trace_roots(t);
+            trace(t, state->raised);
+        }
+#endif
     }
     static void finalize(Object* o) noexcept
     {
