@@ -38,71 +38,71 @@ file itertools.cppm ../../stdlib/itertools.py
 450 365 if at < old or (stop != -1 and at > stop):
 451 366 at = stop
 454 367 yield found[0]
-505 499 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-591 501 n = len(pool)
-592 502 if r > n:
-593 503 return
-596 504 indices = [i for i in range(n)]
-601 505 cycles = [n - i for i in range(r)]
-618 506 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-642 507 while n:
-643 508 found = False
-644 509 for i in reversed(range(r)):
-649 510 cycles[i] -= 1
-658 511 if cycles[i] == 0:
-660 512 moved = indices[i]
-668 513 for k in range(i, n - 1):
-676 514 indices[k] = indices[k + 1]
-683 513 for k in range(i, n - 1):
-684 515 indices[n - 1] = moved
-688 516 cycles[i] = n - i
-690 518 j = cycles[i]
-692 519 swapped = indices[i]
-699 520 indices[i] = indices[n - j]
-705 521 indices[n - j] = swapped
-707 522 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-737 523 found = True
-738 524 break
-741 525 if not found:
-742 526 return
-832 539 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-902 540 n = len(pool)
-903 541 if r > n:
-904 542 return
-907 543 indices = [i for i in range(r)]
-924 544 yield _as_tuple(*[pool[i] for i in indices])
-942 545 while True:
-943 546 found = -1
-944 547 for i in reversed(range(r)):
-951 548 if indices[i] != i + n - r:
-957 549 found = i
-958 550 break
-961 551 if found < 0:
-962 552 return
-965 553 indices[found] += 1
-968 554 for j in range(found + 1, r):
-976 555 indices[j] = indices[j - 1] + 1
-986 554 for j in range(found + 1, r):
-988 556 yield _as_tuple(*[pool[i] for i in indices])
-1077 569 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-1150 570 n = len(pool)
-1151 571 if n == 0 and r > 0:
-1152 572 return
-1155 573 indices = [0 for _ in range(r)]
-1165 574 yield _as_tuple(*[pool[i] for i in indices])
-1183 575 while True:
-1184 576 found = -1
-1185 577 for i in reversed(range(r)):
-1192 578 if indices[i] != n - 1:
-1198 579 found = i
-1199 580 break
-1202 581 if found < 0:
-1203 582 return
-1206 583 v = indices[found] + 1
-1209 584 for j in range(found, r):
-1216 585 indices[j] = v
-1221 584 for j in range(found, r):
-1223 586 yield _as_tuple(*[pool[i] for i in indices])
+505 519 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+591 521 n = len(pool)
+592 522 if r > n:
+593 523 return
+596 524 indices = [i for i in range(n)]
+601 525 cycles = [n - i for i in range(r)]
+618 526 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+642 527 while n:
+643 528 found = False
+644 529 for i in reversed(range(r)):
+649 530 cycles[i] -= 1
+658 531 if cycles[i] == 0:
+660 532 moved = indices[i]
+668 533 for k in range(i, n - 1):
+676 534 indices[k] = indices[k + 1]
+683 533 for k in range(i, n - 1):
+684 535 indices[n - 1] = moved
+688 536 cycles[i] = n - i
+690 538 j = cycles[i]
+692 539 swapped = indices[i]
+699 540 indices[i] = indices[n - j]
+705 541 indices[n - j] = swapped
+707 542 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+737 543 found = True
+738 544 break
+741 545 if not found:
+742 546 return
+832 559 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+902 560 n = len(pool)
+903 561 if r > n:
+904 562 return
+907 563 indices = [i for i in range(r)]
+924 564 yield _as_tuple(*[pool[i] for i in indices])
+942 565 while True:
+943 566 found = -1
+944 567 for i in reversed(range(r)):
+951 568 if indices[i] != i + n - r:
+957 569 found = i
+958 570 break
+961 571 if found < 0:
+962 572 return
+965 573 indices[found] += 1
+968 574 for j in range(found + 1, r):
+976 575 indices[j] = indices[j - 1] + 1
+986 574 for j in range(found + 1, r):
+988 576 yield _as_tuple(*[pool[i] for i in indices])
+1077 589 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+1150 590 n = len(pool)
+1151 591 if n == 0 and r > 0:
+1152 592 return
+1155 593 indices = [0 for _ in range(r)]
+1165 594 yield _as_tuple(*[pool[i] for i in indices])
+1183 595 while True:
+1184 596 found = -1
+1185 597 for i in reversed(range(r)):
+1192 598 if indices[i] != n - 1:
+1198 599 found = i
+1199 600 break
+1202 601 if found < 0:
+1203 602 return
+1206 603 v = indices[found] + 1
+1209 604 for j in range(found, r):
+1216 605 indices[j] = v
+1221 604 for j in range(found, r):
+1223 606 yield _as_tuple(*[pool[i] for i in indices])
 1312 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
 1314 43 return items
 1346 120 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
@@ -137,23 +137,23 @@ file itertools.cppm ../../stdlib/itertools.py
 1454 377 for x in it:
 1456 378 return [x]
 1459 379 return []
-1471 484 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1478 489 if r is not None:
-1479 490 _size(r)
-1481 491 pool = [x for x in iterable]
-1490 492 n = len(pool)
-1491 493 k = n if r is None else r
-1492 494 if k < 0:
-1494 495 raise ValueError("r must be non-negative")
-1496 496 return _permutations(pool, k)
-1503 529 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1509 534 if _size(r) < 0:
-1514 535 raise ValueError("r must be non-negative")
-1517 536 return _combinations([x for x in iterable], r)
-1534 559 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1541 564 if _size(r) < 0:
-1546 565 raise ValueError("r must be non-negative")
-1549 566 return _combinations_with_replacement([x for x in iterable], r)
+1471 504 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1478 509 if r is not None:
+1479 510 _size(r)
+1481 511 pool = [x for x in iterable]
+1490 512 n = len(pool)
+1491 513 k = n if r is None else r
+1492 514 if k < 0:
+1494 515 raise ValueError("r must be non-negative")
+1496 516 return _permutations(pool, k)
+1503 549 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1509 554 if _size(r) < 0:
+1514 555 raise ValueError("r must be non-negative")
+1517 556 return _combinations([x for x in iterable], r)
+1534 579 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1541 584 if _size(r) < 0:
+1546 585 raise ValueError("r must be non-negative")
+1549 586 return _combinations_with_replacement([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 70 n = start
 61 71 while True:

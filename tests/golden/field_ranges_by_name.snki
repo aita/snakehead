@@ -13,4 +13,4 @@ class Other: heap
 def give(o: Any, v: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, v
 def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface d922c39c9fda512510d7632d87e9a4bf
+cpp-interface ddadbf4edad358bf0c13f65ccf3b8d0a

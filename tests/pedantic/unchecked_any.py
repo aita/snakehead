@@ -52,6 +52,17 @@ def items(x: Any) -> None:
     print(len(x))
 
 
+def left_untested(x: Any) -> int:
+    # the break leaves the outer loop with a value that is no tuple
+    while not isinstance(x, tuple):
+        for _ in range(1):
+            pass
+        else:
+            break
+        x = (x,)
+    return len(x)
+
+
 def untyped(x):
     # the cause is `untyped`'s: what is done with the name is not reported beside it
     return x[0]
@@ -61,6 +72,7 @@ def main() -> None:
     table = json.loads('{"port": 1}')
     print(port(table), checked_port(table), expected(3), let_through([1]), Held([1]).size())
     items({"a": [1]})
+    print(left_untested([1]))
     print(untyped([1]), untyped("a"), untyped({0: None}))
 
 

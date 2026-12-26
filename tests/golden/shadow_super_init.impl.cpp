@@ -78,7 +78,7 @@ SNK_SMALL void Placed::init_(Int x)
 {
     SNK_DEF("__init__", 60, void);
 
-    Point::init_(x, x + 1);  SNK_GC();
+    Point::init_(x, x + 1);  SNK_CHECK_GC(61);
 }
 
 // L69: def __init__(self, k: int) -> None:

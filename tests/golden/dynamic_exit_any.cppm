@@ -81,24 +81,24 @@ inline bool snk_h_set_m{};
 // L31: def go(m):
 void go(Any m);
 
-template <class U> Int quiet(U m);
+template <class U> Any quiet(U m);
 
-template <> inline Int quiet<V*>(V* m)
+template <> inline Any quiet<V*>(V* m)
 {
-    SNK_DEF("quiet", 37, Int);
+    SNK_DEF("quiet", 37, Any);
 
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    Int result = 0;
+    Any result = {};
     bool returning = false;  SNK_ROOTS(result, (Any) _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
     Any _dyn_with_mgr_38_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_38_9); SNK_GC();
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
         SNK_TRY {
-            result = 5;  SNK_KEEP(result);
+            result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
             returning = true;
         } SNK_EXCEPT(BaseException, _dyn_with_e_38_9) {
             returning = false;
@@ -126,37 +126,41 @@ template <> inline Int quiet<V*>(V* m)
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_38_9); SNK_PASS();
     if (returning)
-        return result;
-    py::unreachable();  SNK_GC();
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
-template <> inline Int quiet<M*>(M* m)
+template <> inline Any quiet<M*>(M* m)
 {
-    SNK_DEF("quiet", 37, Int);
+    SNK_DEF("quiet", 37, Any);
 
-    Int result = 0;
-    bool returning = false;
+    Any result = {};
+    bool returning = false;  SNK_ROOTS(m, result);
     SNK_WITH_ASKED(m, 38, M*) {
-        result = 5;
+        result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
     }
             SNK_PASS();
     if (returning)
-        return result;  SNK_ROOTS(result);
-    py::unreachable();  SNK_GC();
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
-template <> inline Int quiet<T*>(T* m)
+template <> inline Any quiet<T*>(T* m)
 {
-    SNK_DEF("quiet", 37, Int);
+    SNK_DEF("quiet", 37, Any);
 
-    Int result = 0;
+    Any result = {};
+    bool returning = false;  SNK_ROOTS(m, result);
     SNK_WITH(m, 38, T*) {
-        result = 5;
+        result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
+        returning = true;
     } SNK_END_WITH  SNK_PASS();
-    return result;
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 // The module variables that hold references: roots of the collector.

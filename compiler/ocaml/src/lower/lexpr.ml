@@ -1187,6 +1187,10 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
      | [ _; { e = Str n; _ } ], [ c; _ ] ->
        C.Call (C.Id ("snakehead::dyn::" ^ String.sub spec 8 (String.length spec - 8)), [ c; C.Id (c_string n) ])
      | _ -> internal "line %d: %s of no name" e.loc.line spec)
+  (* (a default that the def computed, in the caller, and the function's test for it: Dynamic.defaults) *)
+  | CForm, Dyn "builtin:omitted" -> C.Call (C.Id "snakehead::dyn::omitted_value", [])
+  | CForm, Dyn "is" when (match args with [ { ty = TAny; _ }; { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, _, _); _ } ] -> true | _ -> false) ->
+    C.Call (C.Id "snakehead::dyn::is_omitted", [ List.hd cargs ])
   | CForm, Dyn spec ->
     let op = List.hd (String.split_on_char ':' spec) in
     let operands = List.map2 (fun (x : expr) ((c, _) as ck) ->
@@ -1237,6 +1241,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let text = Option.get (Dyn_conv.lent_text l t "\001") in
     let at = String.index text '\001' in
     C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ [ C.Id (String.sub text (at + 3) (String.length text - at - 4)) ])
+  | CForm, DynTo ((TDict _ | TSet _ | TFrozenSet _ | TOptional (TDict _ | TSet _ | TFrozenSet _)) as t, l) when t <> TDict (TStr, TAny) && Dyn_conv.lent_text l t "" <> None ->
+    C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.lent_text l t "v"))), cargs)
   | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t, _) when Dyn_conv.to_text t "" <> None ->
     (* (a call, its argument a tree: in a text it would keep the name a temporary has before the last ones are given) *)
     let mark = "\001" in
@@ -2011,6 +2017,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
         C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | Field _ when is_member_field e.ty ->
         C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
+      (* (a Protocol's value just made: its wrapper's type is another for each class) *)
+      | Call (Ctor ({ ckind = CKErased _; _ }, _), _, _) -> C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | _ -> c in
     let ca = as_pointer a ca and cb = as_pointer b cb in
     (* a lambda or a def beside another, or None: each a function value (a C++ type of its own otherwise) *)

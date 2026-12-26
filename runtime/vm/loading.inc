@@ -223,6 +223,8 @@ void no_module_attribute(Word w, std::string_view name)
 {
     const ModuleEntry* m = entry_of(w);
     const ModuleEntry::Name* n = module_name(m, name);
+    if (m->name == "pytest")   // (stdlib/snakehead_test/pytest.py, which has what it has of the real one)
+        return throw_refused<AttributeError>("pytest." + std::string(name) + " is not supported by Snakehead's pytest yet");
     snakehead::dyn::note_absent(to_any(w), name);
     throw_text<AttributeError>((m->running && n != nullptr ? "partially initialized module '" : "module '") + m->name + "' has no attribute '" + std::string(name) + "'"
                                + (n != nullptr && n->kind == 5 ? " that a loaded module can use" + why_unused(m, n) + " (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
@@ -392,6 +394,12 @@ Word import_module(const std::string& name, bool first)
             next->imported = next->running = true;
             if (next->init != nullptr)
                 (void)call_function(next->init, nullptr, 0);
+            // (an Enum of its typed code is a class of another module here, which may not have run: enum_twins.ml)
+            for (const ModuleEntry::Name& n : next->names)
+                if (const VClass* const c = n.kind == 2 && !raised() ? next->im->classrefs[n.at].vc : nullptr; c != nullptr)
+                    if (const std::string& link = c->link; link.rfind('.') != std::string::npos)
+                        if (const Func* const f = find_named(linker.funcs, link.substr(0, link.rfind('.')) + ".$init"); f != nullptr && f != next->init)
+                            (void)call_function(f, nullptr, 0);
 #if SNAKEHEAD_VM_BORDER
             if (next->im == nullptr)
                 (void)given(next, "");   // (its top runs now, where the program has not imported it yet)
@@ -424,6 +432,8 @@ Word import_from(const std::string& module, const std::string& name)
     if (e->running)
         return throw_text<ImportError>("cannot import name '" + name + "' from partially initialized module '" + module + "' (most likely due to a circular import) ("
                                        + (e->file.empty() ? "unknown location" : e->file) + ")"), Word();
+    if (module == "pytest")
+        return throw_refused<ImportError>("pytest." + std::string(name) + " is not supported by Snakehead's pytest yet"), Word();
     return throw_text<ImportError>("cannot import name '" + name + "' from '" + module + "' (" + (e->file.empty() ? "unknown location" : e->file) + ")"
                                    + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it" + why_unused(e, n) + " (Snakehead)" : "")), Word();
 }

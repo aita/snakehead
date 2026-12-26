@@ -27,10 +27,11 @@ extern "C" {
 extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
 extern char J_OFS[];          // a field's place, in bytes
 extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
+extern char J_SET_SLOT[];     // ... and VClass::set_slot's
 extern char J_VTABLE[], J_SLOT[], J_FN_NREGS[], J_FN_NPARAMS[], J_FN_JIT[], J_FN_BOXES[];
 u64 J_CONT(W*, F*, i64, double);     // the next instruction's code
 u64 J_TARGET(W*, F*, i64, double);   // a jump's
-u64 J_SLOW(W*, F*, i64, double);     // this instruction's second stencil (HELPER, FILL), put with the cold code
+u64 J_SLOW(W*, F*, i64, double);     // this instruction's next stencil (ATTR_MORE and its like, then HELPER, FILL), put with the cold code
 // the VM's variables and functions, within 2 GiB of the code cache
 extern int J_nframes;
 extern u32 J_interrupt;
@@ -41,7 +42,7 @@ extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
 u64 J_BOXED(W*, F*, i64, double);    // this instruction's third, BOXED
-u64 J_fill(W* R, u32 ins, const u32* ip, Cell* cell, void* cont, void* boxed);
+u64 J_fill(W* R, u32 ins, const u32* ip, CallCell* cell, void* cont, void* boxed);
 u64 J_boxed(const void* callee, W* at);
 u64 J_new(void* cls);
 u64 J_arith(W* R, F* fr);
@@ -276,6 +277,13 @@ AI void clear(W* from, W* to)
         __asm__("" : : : "memory");   // (a plain loop: no call of memset)
     }
 }
+AI void copy(W* to, const W* from, u32 n)
+{
+    for (u32 i = 0; i < n; i++) {
+        to[i].u = from[i].u;
+        __asm__("" : : : "memory");
+    }
+}
 // `callee`'s frame pushed as push_frame does (its arguments at `base`, its registers up to `end`),
 // and on to its code; the interpreter does it where there is no code or no room
 #define PUSH(RET, CLEAR) PUSH_FOR(RET, CLEAR, NEAR(J_CONT))
@@ -326,6 +334,20 @@ STENCIL(CALLV)
     const char* const callee = (*reinterpret_cast<const char* const* const*>(cls + H(VTABLE)))[H(SLOT)];
     W* const end = base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NREGS));
     PUSH(static_cast<u32>(H(N)), clear(base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NPARAMS)), end));
+}
+// a function value, its arguments after it; a bound method, and one with no code yet, by h_callf
+STENCIL(CALLF)
+{
+    W* const base = &REG(B) + 1;
+    const Fn* const o = static_cast<const Fn*>(base[-1].p);
+    const char* const callee = static_cast<const char*>(o->fn);
+    if (unlikely(o->self != nullptr || *reinterpret_cast<const Code*>(callee + H(FN_JIT)) == nullptr))
+        SLOW;
+    W* const end = base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NREGS));
+    W* const own = base + *reinterpret_cast<const std::uint16_t*>(callee + H(FN_NPARAMS));
+    const W* const caught = reinterpret_cast<const W*>(o + 1);
+    const u32 n = o->captures;
+    PUSH(static_cast<u32>(H(N)), clear(own, end); copy(own, caught, n));
 }
 
 // a return to compiled code (a frame CALL pushed: M_NEXT, no generator); every 64th to the
@@ -516,9 +538,23 @@ STENCIL(SETF_F) { fields(REG(A).p)->f = f; NEXT; }
 // write) is KEEP's helper's, which fills the cell
 AI bool is_set(const void* o)
 {
-    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place;
+    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place[0];
     const u64* const w = static_cast<const u64*>(o);
     return ((*w ^ place) << 16) == 0 && (w[place >> 48] & H64(J_P)) != 0;
+}
+// what the cell holds of the object's class; 0: nothing
+AI u64 any_place(const u64* o)
+{
+    const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL));
+    const u64 k = *o;
+    for (int i = 0; i < ways; i++) {
+        const u64 place = cell->place[i];
+        if (place == 0)
+            break;
+        if ((((k ^ place) & ~other_way) << 16) == 0)
+            return place;
+    }
+    return 0;
 }
 #define FIELD_SET(B_) \
     STENCIL(GETFC_##B_) { void* const o = P_##B_(B); if (unlikely(!is_set(o))) SLOW; t = fields(o)->i; REG(A).i = t; NEXT; }
@@ -530,6 +566,28 @@ STENCIL(SETFS)
     if (unlikely(!is_set(o)))
         SLOW;
     fields(o)->i = REG(C).i;
+    t = REG(A).i;
+    NEXT;
+}
+// ... of another class that the cell holds (what f holds stays: KEEP's)
+STENCIL(GETFC_MORE)
+{
+    const u64* const o = static_cast<const u64*>(REG(B).p);
+    const u64 place = any_place(o);
+    if (unlikely(place == 0 || (o[place >> 48] & H64(J_P)) == 0))
+        SLOW;
+    t = fields(REG(B).p)->i;
+    REG(A).i = t;
+    NEXT;
+}
+STENCIL(SETFS_MORE)
+{
+    const u64* const o = static_cast<const u64*>(REG(A).p);
+    BARRIER;
+    const u64 place = any_place(o);
+    if (unlikely(place == 0 || (o[place >> 48] & H64(J_P)) == 0))
+        SLOW;
+    fields(REG(A).p)->i = REG(C).i;
     t = REG(A).i;
     NEXT;
 }
@@ -733,7 +791,7 @@ AI int same_value(u64 b, u64 c)
         return 0;
     if ((b != 0 && !is_ref(b)) || (c != 0 && !is_ref(c)))
         return -1;
-    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place;
+    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place[0];
     const u64 k = b == 0 ? place : *reinterpret_cast<const u64*>(b), l = c == 0 ? place : *reinterpret_cast<const u64*>(c);
     if (k == place && l == place)
         return b == c;
@@ -744,6 +802,32 @@ AI int same_value(u64 b, u64 c)
     // (a str's word of its size has two flags above it: StrObject)
     return ((reinterpret_cast<const u64*>(b)[1] ^ reinterpret_cast<const u64*>(c)[1]) << 2) != 0 ? 0 : -1;
 }
+// objects of classes that the cell holds, all of whose == is `is`, and None
+#define SAME(NAME, IS) \
+    STENCIL(NAME) \
+    { \
+        const u64 b = REG(B).u, c = REG(C).u; \
+        if (unlikely((b != 0 && (!is_ref(b) || any_place(reinterpret_cast<const u64*>(b)) == 0)) \
+                     || (c != 0 && (!is_ref(c) || any_place(reinterpret_cast<const u64*>(c)) == 0)))) \
+            SLOW; \
+        t = i64{(b == c) == IS} << 1; \
+        REG(A).i = t; \
+        NEXT; \
+    }
+SAME(EQ_MORE, true) SAME(NE_MORE, false)
+// == and != of typed objects: of the cell's first class, or None; else EQ_MORE's
+#define SAME_FIRST(NAME, IS) \
+    STENCIL(NAME) \
+    { \
+        const u64 b = REG(B).u, c = REG(C).u; \
+        const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place[0]; \
+        if (unlikely((b != 0 && *reinterpret_cast<const u64*>(b) != place) || (c != 0 && *reinterpret_cast<const u64*>(c) != place))) \
+            SLOW; \
+        t = i64{(b == c) == IS} << 1; \
+        REG(A).i = t; \
+        NEXT; \
+    }
+SAME_FIRST(EQT_SAME, true) SAME_FIRST(NET_SAME, false)
 #define EQUAL_ANY(B_, C_, NAME, IS) \
     STENCIL(NAME##_##B_##C_) \
     { \
@@ -842,7 +926,7 @@ STENCIL(DLEN)
 }
 
 // a is b: the same object, None and the bools; two objects and numbers are KEEP's (a big int, a str of one character and () are
-// the same by value)
+// the same by value), but for objects of classes that the cell holds (EQ_MORE)
 #define DIS(NAME, SAME) \
     STENCIL(NAME) \
     { \
@@ -855,6 +939,16 @@ STENCIL(DLEN)
         NEXT; \
     }
 DIS(DIS, true) DIS(DISNOT, false)
+// an index of a range() that is one already; else by KEEP's helper
+STENCIL(DINDEX)
+{
+    const i64 b = REG(B).i;
+    if (unlikely(!is_int48(static_cast<u64>(b))))
+        SLOW;
+    t = b;
+    REG(A).i = t;
+    NEXT;
+}
 // a read of a local that may have no value yet (UNBOUND, dynamic.inc): KEEP's helper raises
 STENCIL(BOUND)
 {
@@ -1036,15 +1130,15 @@ STENCIL(BSET)
     REG(A).i = 0;
     NEXT;
 }
-// o.name and o.name = v of an object of the class the instruction's cell holds, a field of type
-// Any; else the helper, which fills the cell
+// o.name and o.name = v of an object of the first class the instruction's cell holds, a field of type
+// Any; else of another (ATTR_MORE, SETATTR_MORE); else the helper, which fills the cell
 AI bool same_class(u64 object, u64 place) { return ((*reinterpret_cast<const u64*>(object) ^ place) << 16) == 0; }
 #define DGETATTR(B_) \
     STENCIL(DGETATTR_##B_) \
     { \
         const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL)); \
         const u64 b = U_##B_(B); \
-        const u64 place = cell->place; \
+        const u64 place = cell->place[0]; \
         if (unlikely(!is_ref(b) || !same_class(b, place))) { \
             [[clang::musttail]] return J_SLOW(R, fr, t, f); \
         } \
@@ -1057,12 +1151,70 @@ STENCIL(DSETATTR)
 {
     Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
     const u64 b = REG(B).u;
-    const u64 place = cell->place;
+    const u64 place = cell->place[0];
     if (unlikely(!is_ref(b) || !same_class(b, place))) {
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     }
     BARRIER;
     reinterpret_cast<i64*>(b)[place >> 48] = REG(C).i;
+    REG(A).i = 0;
+    t = 0;
+    NEXT;
+}
+// ... the field of a place with other_way; null where the object's class records its writes and it is not set
+AI W* other_field(u64 object, u64 place)
+{
+    const char* const cls = *reinterpret_cast<const char* const*>(object);
+    W* const at = reinterpret_cast<W*>(object + *reinterpret_cast<const u32*>(cls + H(FIELD_OFFSET)));
+    const u32 what = static_cast<u32>(place >> 48);
+    if ((what & recorded) != 0 && ((at[*reinterpret_cast<const u32*>(cls + H(SET_SLOT))].u >> ((what & 63) + 1)) & 1) == 0)
+        return nullptr;
+    return at + (what & 255);
+}
+STENCIL(ATTR_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b)))
+        SLOW;
+    const u64 place = any_place(reinterpret_cast<const u64*>(b));
+    if (unlikely(place == 0))
+        SLOW;
+    if ((place & other_way) == 0) {
+        t = reinterpret_cast<const i64*>(b)[place >> 48];
+        REG(A).i = t;
+        NEXT;
+    }
+    const W* const w = other_field(b, place);
+    if (unlikely(w == nullptr))
+        SLOW;
+    t = w->i;
+    const u32 how = static_cast<u32>(place >> (48 + how_shift)) & 3;
+    if (how == box_int_ - 1) {
+        i64 h;
+        if (unlikely((t & 1) != 0 || __builtin_mul_overflow(t, i64{1} << 15, &h)))
+            SLOW;
+        t = static_cast<i64>(int_word(h));
+    } else if (how == box_bool_ - 1) {
+        t = 6 + (t != 0);
+    } else if (how == box_float_ - 1) {
+        t = static_cast<i64>(float_word(w->f));
+    }
+    REG(A).i = t;
+    NEXT;
+}
+STENCIL(SETATTR_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b)))
+        SLOW;
+    BARRIER;
+    const u64 place = any_place(reinterpret_cast<const u64*>(b));
+    if (unlikely(place == 0))
+        SLOW;
+    W* const w = (place & other_way) == 0 ? reinterpret_cast<W*>(b) + (place >> 48) : other_field(b, place);
+    if (unlikely(w == nullptr))
+        SLOW;
+    w->i = REG(C).i;
     REG(A).i = 0;
     t = 0;
     NEXT;
@@ -1075,7 +1227,7 @@ STENCIL(FILL)
 {
     const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
     fr->ip = ip;
-    const u64 r = J_fill(R, static_cast<u32>(H64(J_INS)), ip, reinterpret_cast<Cell*>(H64(J_CELL)), reinterpret_cast<void*>(NEAR(J_CONT)),
+    const u64 r = J_fill(R, static_cast<u32>(H64(J_INS)), ip, reinterpret_cast<CallCell*>(H64(J_CELL)), reinterpret_cast<void*>(NEAR(J_CONT)),
                          reinterpret_cast<void*>(NEAR(J_BOXED)));
     if (r == 4) {
         FORGET();
@@ -1120,20 +1272,76 @@ STENCIL(BOXED)
     REG(A).i = t;
     NEXT;
 }
-// o.m(args) of an object of the class the cell holds, a method that takes its arguments as they
-// are (J_fill says so and fills the cell; else it makes the call itself)
+// o.m(args) of an object of the first class the cell holds, or of another (DCALL_MORE), a method that takes its
+// arguments as they are (J_fill says so and fills the cell; else it makes the call itself)
+#define CALL_TO(to) \
+    const char* const callee = static_cast<const char*>(to->callee); \
+    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end); \
+    PUSH_FOR(static_cast<u32>(H(N)) | to->mode, clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->args), end), \
+             to->mode != 0 ? NEAR(J_BOXED) : NEAR(J_CONT))
 STENCIL(DCALL)
 {
-    Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
+    const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
     W* const base = &REG(B);
     const u64 b = base->u;
-    const Target* const to = cell->target;
+    const Target* const to = cell->target[0];
     if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != to->cls))
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
-    const char* const callee = static_cast<const char*>(to->callee);
-    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end);
-    PUSH_FOR(static_cast<u32>(H(N)) | to->mode, clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->args), end),
-             to->mode != 0 ? NEAR(J_BOXED) : NEAR(J_CONT));
+    CALL_TO(to);
+}
+STENCIL(DCALL_MORE)
+{
+    const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
+    W* const base = &REG(B);
+    const u64 b = base->u;
+    if (unlikely(!is_ref(b)))
+        SLOW;
+    const void* const cls = *reinterpret_cast<const void* const*>(b);
+    const Target* to = cell->target[0];   // (DAPPEND and DSETADD come here too)
+    if (to->cls == nullptr)   // (nothing yet, or a method that has no place in a cell: a list's)
+        SLOW;
+    for (int i = 1; to->cls != cls; i++) {
+        if (i == ways)
+            SLOW;
+        to = cell->target[i];
+    }
+    CALL_TO(to);
+}
+// f(args) of a function value, a function that the cell holds (J_fill, as for a method)
+#define CALL_VALUE(to) \
+    const char* const callee = static_cast<const char*>(to->callee); \
+    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end); \
+    W* const own = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->args); \
+    const W* const caught = reinterpret_cast<const W*>(o + 1); \
+    const u32 n = o->captures; \
+    PUSH_FOR(static_cast<u32>(H(N)) | to->mode, clear(own, end); copy(own, caught, n), \
+             to->mode != 0 ? NEAR(J_BOXED) : NEAR(J_CONT))
+STENCIL(DCALLF)
+{
+    const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
+    W* const base = &REG(B) + 1;
+    const u64 b = base[-1].u;
+    const Target* const to = cell->target[0];
+    const Fn* const o = reinterpret_cast<const Fn*>(b);
+    if (unlikely(!is_ref(b) || o->type != to->cls || o->fn != to->callee || o->self != nullptr))
+        SLOW;
+    CALL_VALUE(to);
+}
+STENCIL(DCALLF_MORE)
+{
+    const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
+    W* const base = &REG(B) + 1;
+    const u64 b = base[-1].u;
+    const Fn* const o = reinterpret_cast<const Fn*>(b);
+    if (unlikely(!is_ref(b) || o->type != cell->target[0]->cls || o->self != nullptr))
+        SLOW;
+    const Target* to = cell->target[1];
+    for (int i = 2; to->callee != o->fn; i++) {
+        if (i == ways)
+            SLOW;
+        to = cell->target[i];
+    }
+    CALL_VALUE(to);
 }
 
 // an int, a float or a bool into an Any, and back

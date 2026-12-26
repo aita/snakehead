@@ -80,8 +80,8 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
         snk_dyn_P_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0]))); }, "P.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<P>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
@@ -89,8 +89,8 @@ inline const py::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
         nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0]))); }, "P.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Q>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_type_values

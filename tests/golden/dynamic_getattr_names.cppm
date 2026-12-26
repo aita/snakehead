@@ -112,8 +112,8 @@ inline const py::dyn::ClassTable snk_dyn_O_{&O::descriptor, snk_dyn_O_fields_, 1
         snk_dyn_O_methods_, 1, snk_dyn_O_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<O*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<O>()))); }, "O.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<O>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<O>()))); },
+        "O.__init__", 0, nullptr, 0, &py::dyn::clone_object<O>};
 inline const bool snk_dyn_O_registered_ = py::dyn::register_class(&snk_dyn_O_);
 
 }  // namespace snk::dynamic_getattr_names

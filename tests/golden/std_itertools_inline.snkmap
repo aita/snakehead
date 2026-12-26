@@ -32,56 +32,56 @@ file itertools.cppm ../../stdlib/itertools.py
 339 365 if at < old or (stop != -1 and at > stop):
 340 366 at = stop
 343 367 yield found[0]
-394 499 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-480 501 n = len(pool)
-481 502 if r > n:
-482 503 return
-485 504 indices = [i for i in range(n)]
-490 505 cycles = [n - i for i in range(r)]
-507 506 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-531 507 while n:
-532 508 found = False
-533 509 for i in reversed(range(r)):
-538 510 cycles[i] -= 1
-547 511 if cycles[i] == 0:
-549 512 moved = indices[i]
-557 513 for k in range(i, n - 1):
-565 514 indices[k] = indices[k + 1]
-572 513 for k in range(i, n - 1):
-573 515 indices[n - 1] = moved
-577 516 cycles[i] = n - i
-579 518 j = cycles[i]
-581 519 swapped = indices[i]
-588 520 indices[i] = indices[n - j]
-594 521 indices[n - j] = swapped
-596 522 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-626 523 found = True
-627 524 break
-630 525 if not found:
-631 526 return
-721 539 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-791 540 n = len(pool)
-792 541 if r > n:
-793 542 return
-796 543 indices = [i for i in range(r)]
-813 544 yield _as_tuple(*[pool[i] for i in indices])
-831 545 while True:
-832 546 found = -1
-833 547 for i in reversed(range(r)):
-840 548 if indices[i] != i + n - r:
-846 549 found = i
-847 550 break
-850 551 if found < 0:
-851 552 return
-854 553 indices[found] += 1
-857 554 for j in range(found + 1, r):
-865 555 indices[j] = indices[j - 1] + 1
-875 554 for j in range(found + 1, r):
-877 556 yield _as_tuple(*[pool[i] for i in indices])
-975 589 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-1031 594 for a, b in iterable:
-1035 595 yield function(a, b)
-1068 594 for a, b in iterable:
+394 519 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+480 521 n = len(pool)
+481 522 if r > n:
+482 523 return
+485 524 indices = [i for i in range(n)]
+490 525 cycles = [n - i for i in range(r)]
+507 526 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+531 527 while n:
+532 528 found = False
+533 529 for i in reversed(range(r)):
+538 530 cycles[i] -= 1
+547 531 if cycles[i] == 0:
+549 532 moved = indices[i]
+557 533 for k in range(i, n - 1):
+565 534 indices[k] = indices[k + 1]
+572 533 for k in range(i, n - 1):
+573 535 indices[n - 1] = moved
+577 536 cycles[i] = n - i
+579 538 j = cycles[i]
+581 539 swapped = indices[i]
+588 540 indices[i] = indices[n - j]
+594 541 indices[n - j] = swapped
+596 542 yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+626 543 found = True
+627 544 break
+630 545 if not found:
+631 546 return
+721 559 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+791 560 n = len(pool)
+792 561 if r > n:
+793 562 return
+796 563 indices = [i for i in range(r)]
+813 564 yield _as_tuple(*[pool[i] for i in indices])
+831 565 while True:
+832 566 found = -1
+833 567 for i in reversed(range(r)):
+840 568 if indices[i] != i + n - r:
+846 569 found = i
+847 570 break
+850 571 if found < 0:
+851 572 return
+854 573 indices[found] += 1
+857 574 for j in range(found + 1, r):
+865 575 indices[j] = indices[j - 1] + 1
+875 574 for j in range(found + 1, r):
+877 576 yield _as_tuple(*[pool[i] for i in indices])
+975 609 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+1031 614 for a, b in iterable:
+1035 615 yield function(a, b)
+1068 614 for a, b in iterable:
 1133 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
 1135 43 return items
 1167 120 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
@@ -116,19 +116,19 @@ file itertools.cppm ../../stdlib/itertools.py
 1275 377 for x in it:
 1277 378 return [x]
 1280 379 return []
-1292 484 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1299 489 if r is not None:
-1300 490 _size(r)
-1302 491 pool = [x for x in iterable]
-1311 492 n = len(pool)
-1312 493 k = n if r is None else r
-1313 494 if k < 0:
-1315 495 raise ValueError("r must be non-negative")
-1317 496 return _permutations(pool, k)
-1324 529 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1330 534 if _size(r) < 0:
-1335 535 raise ValueError("r must be non-negative")
-1338 536 return _combinations([x for x in iterable], r)
+1292 504 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1299 509 if r is not None:
+1300 510 _size(r)
+1302 511 pool = [x for x in iterable]
+1311 512 n = len(pool)
+1312 513 k = n if r is None else r
+1313 514 if k < 0:
+1315 515 raise ValueError("r must be non-negative")
+1317 516 return _permutations(pool, k)
+1324 549 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1330 554 if _size(r) < 0:
+1335 555 raise ValueError("r must be non-negative")
+1338 556 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:

@@ -11,6 +11,18 @@ open Hir
 open Context
 open Types
 
+(* Whether the class [c] of dynamic code has the class attribute [attr] itself, which a module variable holds *)
+let own_class_attr (c : cls) attr =
+  match Hashtbl.find_opt pctx.module_globals c.cmod with
+  | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
+  | None -> false
+
+(* (such an attribute hides what the exception holds, as a constant of the class does) *)
+let held_by_exception (c : cls) f =
+  let rec hides (c : cls) = own_class_attr c f || (match c.base with Some b -> hides b | None -> false) in
+  Builtins.held_by_exception c f && not (hides c)
+
+
 let error = Syntax.Diag.error
 
 (* Whether two signatures take and give the same types (an override keeps its base's). *)
@@ -110,9 +122,10 @@ let in_def_time = ref false
 
 (* [f] runs with [in_def_time] set (a default, a field's default, a constant's value). *)
 let at_def_time f =
-  let saved = !in_def_time in
+  let saved = !in_def_time and scope = !Types.scope in
   in_def_time := true;
-  Fun.protect ~finally:(fun () -> in_def_time := saved) f
+  Types.scope := None;   (* (no body to hold a part of the value in) *)
+  Fun.protect ~finally:(fun () -> in_def_time := saved; Types.scope := scope) f
 
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 
@@ -160,10 +173,11 @@ let type_self (e : A.expr) = match e.desc with
   | _ -> false
 
 (* __init__ must give every object all its fields before anything can see it:
-   a new field is assigned at the top level of __init__ (not under an if or a
-   loop, where some objects would lack it), and until the last such assignment
-   `self` is used only to read or write fields already assigned (no method calls,
-   no passing it on, where a field could be read before it exists). *)
+   a new field is assigned on every path through __init__, and until the last such
+   assignment `self` is used only to read or write fields already assigned (no method
+   calls, no passing it on, where a field could be read before it exists). The fields
+   that a statement below the top level assigns first (an if's branches) are followed here
+   as if every branch ran; Defassign.check_meth follows the paths, on the checked body. *)
 let init_shape (c : cls) (body : A.stmt list) =
   (* (a host class's properties are there as its fields are: `self.x = v` and `self.x` call
      the host once its __init__ ran) *)
@@ -179,7 +193,7 @@ let init_shape (c : cls) (body : A.stmt list) =
      a base without an __init__ of its own) *)
   let super_at = List.find_index W.is_super_init body in
   (* (a property with a setter is no field: `self.x = v` calls a method on self) *)
-  let settable f = match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false in
+  let settable f = held_by_exception c f || (match find_method c f with Some m -> is_user_property m && property_setter m <> None | None -> false) in
   let self_target (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, f) when not (settable f) -> Some f | _ -> None in
   (* the targets a statement assigns, in order: those of `a = b = v` and the leaves of
      `self.x, (self.y, z) = v` too *)
@@ -191,32 +205,39 @@ let init_shape (c : cls) (body : A.stmt list) =
     | A.Assign (ts, _) -> List.concat_map leaves ts
     | A.AnnAssign (t, _, _, _) -> [ t ]
     | _ -> [] in
-  let top_fields = List.concat_map (fun s -> List.filter_map self_target (targets s)) body in
+  let is_new f = not (List.mem f inherited) && const_owner c f = None in
+  (* the fields a statement assigns: at the top level, and new ones in its blocks *)
+  let rec below (s : A.stmt) =
+    List.concat_map (List.concat_map (fun (t : A.stmt) -> List.filter is_new (List.filter_map self_target (targets t)) @ below t)) (W.blocks s) in
+  let fields_of s = List.filter_map self_target (targets s) @ below s in
+  let all_fields = List.concat_map fields_of body in
   (* index of the last top-level statement that assigns a new field *)
   let last = ref (-1) and seen = Hashtbl.create 8 in
   List.iteri (fun i (s : A.stmt) ->
-      List.iter (fun t ->
-          match self_target t with
-          | Some f when not (Hashtbl.mem seen f) -> Hashtbl.replace seen f (); last := i
-          | _ -> ()) (targets s)) body;
-  let rec nested_assigns (s : A.stmt) =
+      List.iter (fun f -> if not (Hashtbl.mem seen f) then begin Hashtbl.replace seen f (); last := i end) (fields_of s)) body;
+  (* `self.n += 1` of a field that nothing assigns *)
+  let rec added (s : A.stmt) =
     List.iter (List.iter (fun (st : A.stmt) ->
-        let ts = match st.s with A.AugAssign (t, _, _) -> [ t ] | _ -> targets st in
-        List.iter (fun t ->
-            match self_target t with
-            | Some f when not (List.mem f top_fields) && not (List.mem f inherited) && const_owner c f = None ->
-              error st.sloc "self.%s is assigned only on some paths: assign every field at the top level of __init__" f
-            | _ -> ()) ts;
-        nested_assigns st)) (W.blocks s)
-  in
-  List.iter nested_assigns body;
+        (match st.s with
+         | A.AugAssign (t, _, _) ->
+           (match self_target t with
+            | Some f when is_new f && not (List.mem f all_fields) ->
+              error st.sloc "self.%s is assigned only on some paths: every path through __init__ must assign every field" f
+            | _ -> ())
+         | _ -> ());
+        added st)) (W.blocks s) in
+  List.iter added body;
   let assigned = Hashtbl.create 8 in
   if super_at = None then List.iter (fun f -> Hashtbl.replace assigned f ()) inherited;
   (* up to the last new field, and up to super().__init__ *)
   (match super_at with Some k when k > !last -> last := k | _ -> ());
+  (* (inside the last statement that assigns one, after the last field) *)
+  let nested = ref false in
+  let whole () = !nested && List.for_all (Hashtbl.mem assigned) (inherited @ all_fields) in
   let rec uses_self (e : A.expr) =
     match e.desc with
-    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f -> ()
+    | A.Attribute ({ desc = A.Name "self"; _ }, f) when Hashtbl.mem assigned f || held_by_exception c f -> ()
+    | (A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _)) when whole () -> ()
     | A.Attribute (t, _) when type_self t -> ()   (* its class *)
     (* its static and class methods read no field *)
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
@@ -226,13 +247,12 @@ let init_shape (c : cls) (body : A.stmt list) =
       (generic_of c).init_skipped <- true
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
-    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
+    | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" && not (whole ()) ->
       (* super().m(): the base's method gets self *)
       error e.loc "self is used before every field is assigned (super().%s() gets it): assign the fields first in __init__" m
     | _ -> List.iter uses_self (W.children e)
   in
-  List.iteri (fun i (s : A.stmt) ->
-      if i <= !last then begin
+  let rec step (s : A.stmt) =
         match s.s with
         (* `self.next = self`: a store into the object, which nothing reads then *)
         | (A.Assign (_, { desc = A.Name "self"; _ }) | A.AnnAssign (_, _, Some { desc = A.Name "self"; _ }, _))
@@ -246,8 +266,14 @@ let init_shape (c : cls) (body : A.stmt list) =
           List.iter uses_self (args @ List.map (fun (k : A.keyword) -> k.value) kws);
           List.iter (fun f -> Hashtbl.replace assigned f ()) inherited
         | A.Expr { desc = A.Constant (A.Str _); _ } -> ()
-        | _ -> List.iter uses_self (W.stmt_exprs s)
-      end) body
+        | _ when below s <> [] ->
+          List.iter uses_self (W.own_exprs s);
+          let outer = !nested in
+          nested := true;
+          List.iter (List.iter step) (W.blocks s);
+          nested := outer
+        | _ -> List.iter uses_self (W.stmt_exprs s) in
+  List.iteri (fun i s -> if i <= !last then step s) body
 
 (* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
    its block (Check.is_sys_exit) *)
@@ -843,6 +869,13 @@ let slots_value (s : A.stmt) = match s.s with
 
 let declared_slots (c : cls) = let g = generic_of c in Hashtbl.find_opt slots (g.cmod, g.cname)
 
+(* What a class with slots has of its own by them: `__slots__`, and a descriptor for each *)
+let slot_names (c : cls) =
+  let g = generic_of c in
+  match declared_slots g with
+  | Some ns -> "__slots__" :: ns
+  | None -> if g.dslots then "__slots__" :: List.map (fun (f : field) -> f.fname) g.dfields else []
+
 (* Whether an object of [c] has a __dict__: a class above it, or it, says no slots (typing's Protocol and
    Generic and abc's ABC do) *)
 let rec has_dict (c : cls) =
@@ -914,6 +947,8 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
   as_base := true;
   let t = Fun.protect ~finally:(fun () -> as_base := false; fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
   match t with
+  (* (a generic Protocol's instance, as a Protocol by its name) *)
+  | TClass i when Types.instance_of_protocol i <> None -> cls.base <- Some i   (* (class_header leaves it out) *)
   | TClass ({ origin = Some g; _ } as i) ->
     if maker g <> None then error loc "deriving from %s is not supported: the arguments of its call choose its type parameter; hold one in a field" g.cname;
     if g == cls then error loc "%s cannot derive from itself" cls.cname;
@@ -936,6 +971,31 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
 let protocol_bases : (cls * (cls * A.loc) list) list ref = ref []
 
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
+(* The Protocols that a class which is none names among its bases: the file, the place, the class and the Protocol. Lifetime: a load *)
+let named_protocols : (string * A.loc * cls * cls) list ref = ref []
+
+(* The methods that a class leaves out of a Protocol it names, whose bodies there give nothing: abstract ones of its own, so that an
+   object of it cannot be made and a class below may have them, as mypy takes it. One that returns None is there as CPython's is. *)
+let leave_out (cls : cls) =
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+    List.iter (fun (_, _, k, (p : cls)) ->
+        if k == cls then List.iter (fun (pm : meth) ->
+            if find_method cls pm.mname = None then begin
+              let params = List.map (fun (q : param) -> { q with pvar = new_var q.pname q.pty }) pm.msig.params in
+              let mast = if pm.msig.ret = TNone then { pm.mast with body = [ { A.s = A.Pass; sloc = pm.mloc } ] } else pm.mast in
+              cls.methods <- cls.methods @ [ { pm with mcls = cls; mast; msig = { pm.msig with params }; moverrides = []; mvirtual = false } ];
+              if pm.msig.ret <> TNone then begin
+                Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls pm.mname) ();
+                Hashtbl.replace Stdmods.left_out (Stdmods.abstract_key cls pm.mname) p.cname
+              end
+            end) p.methods) (List.rev !named_protocols)
+
+(* Where an object of a class that names Protocols, or of one below it, is made (Check.construct): it must have their attributes *)
+let made_of_named : (string * A.loc * cls) list ref = ref []
+let note_made loc (c : cls) =
+  let rec named (k : cls) = List.exists (fun (_, _, x, _) -> x == generic_of k) !named_protocols || (match k.base with Some b -> named b | None -> false) in
+  if !named_protocols <> [] && named c then made_of_named := (!Syntax.Diag.file, loc, c) :: !made_of_named
+
 let named_protocol menv (b : A.expr) = match b.desc with
   | A.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "Protocol")
   | _ -> false
@@ -955,7 +1015,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
-     if c.ctype_params <> [] then error s.sloc "a generic %s is not supported yet" k;
+     if c.ctype_params <> [] && k <> "Protocol" then error s.sloc "a generic %s is not supported yet" k;
      List.iter (fun (d : A.expr) -> error d.loc "a decorator on a %s is not supported" k) c.cdecorators;
      (match k with
       | "NamedTuple" ->
@@ -981,7 +1041,15 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
                     if is_protocol p then note_traits (Types.traits_of menv.globals b);
                     Some (p, b.loc)
                   | _ -> error b.loc "a Protocol's bases are Protocols: %s is not one" n)
-              | _ -> error b.loc "a Protocol's base is the name of a Protocol: a generic one is not supported yet") c.bases in
+              | A.Subscript ({ desc = A.Name n; _ }, _) when (match Hashtbl.find_opt menv.globals n with Some (GClass p) -> is_protocol p && p.tparams <> [] | _ -> false) ->
+                let saved = fctx.type_vars and saved_b = fctx.type_bounds in
+                fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
+                fctx.type_bounds <- type_param_bounds menv cls.tparams;
+                as_base := true;
+                (match Fun.protect ~finally:(fun () -> as_base := false; fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) with
+                 | TClass p -> Some (p, b.loc)
+                 | _ -> None)
+              | _ -> error b.loc "a Protocol's base is the name of a Protocol, or a generic one with its type arguments") c.bases in
         if above <> [] then protocol_bases := (cls, above) :: !protocol_bases
       | _ ->
         let total = List.fold_left (fun _ (kw : A.keyword) ->
@@ -995,7 +1063,18 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
            a dict: the dataclass machinery with a repr, an __eq__ and a constructor of its own *)
         cls.dataclass <- true)
    | None ->
-  (match c.bases with
+  (* `class File(Reader, Source[str])`, Reader and Source Protocols: what CPython's class takes of them is their methods, which have no
+     body here; so they are no bases, and the class is checked to have what they ask for (check_protocol_calls) *)
+  let is_named_protocol (b : A.expr) = match b.desc with
+    | A.Name n | A.Subscript ({ desc = A.Name n; _ }, _) -> (match Hashtbl.find_opt menv.globals n with Some (GClass p) -> is_protocol p && p != cls | _ -> false)
+    | _ -> false in
+  let protocols, bases = List.partition is_named_protocol c.bases in
+  List.iter (fun (b : A.expr) ->
+      let p = match b.desc with
+        | A.Subscript _ -> generic_base menv cls b.loc b; let p = cls.base in cls.base <- None; p
+        | _ -> (match ann_ty menv b with TClass p -> Some p | _ -> None) in
+      Option.iter (fun p -> named_protocols := (!Syntax.Diag.file, b.loc, cls, p) :: !named_protocols) p) protocols;
+  (match bases with
    | [] -> ()
    | [ { desc = A.Name b; loc } ] -> (
      match Hashtbl.find_opt menv.globals b with
@@ -1504,12 +1583,10 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
    | Some v -> set_default v);
   if initvar && (!factory <> None || not !init) then error loc "an InitVar takes a plain default only";
   (* a field outside __init__ is made by the constructor: from a default, or a factory that only
-     builds a literal (which neither raises nor runs code) *)
+     builds a literal (which neither raises nor runs code); without either, by __post_init__ (Defassign.check_post_init) *)
   if not !init then begin
-    match (!default, !factory) with
-    | None, None ->
-      error loc "field %s is not in __init__ (init=False) and has no default: give it a default or a default_factory" f
-    | _, Some fx when not (literal_value fx) ->
+    match !factory with
+    | Some fx when not (literal_value fx) ->
       error fx.loc "a field outside __init__ (init=False) made by a default_factory other than a literal (list, dict, set, a lambda giving a literal) is not supported yet"
     | _ -> ()
   end;
@@ -1768,7 +1845,6 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.cls <- Some cls;
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
-  if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
   let c = shared_names cls c in
   private_clashes cls c;
   let c = with_no_hash cls c in
@@ -1975,7 +2051,7 @@ let protocol_members classes =
               | None -> p.methods <- p.methods @ [ (if m.mcls == p then m else { m with mcls = p; moverrides = []; mvirtual = false }) ]) methods in
         List.iter (fun ((b : cls), loc) ->
             if b.ckind <> CKProtocol then error loc "a Protocol's bases are Protocols: %s is not one" b.cname;
-            members b;
+            (match Types.instance_of_protocol b with Some i -> members i.pgeneric; Types.fill_protocol i | None -> members b);
             add loc b.fields b.methods) above;
         add p.cloc own_fields own_methods
     end in
@@ -2212,7 +2288,8 @@ let overrides classes =
             error m.mloc "Cannot override final attribute \"%s\" (previously declared in base class \"%s\")" m.mname bm.mcls.cname
           | Some _ -> ()
           | None ->
-            if Hashtbl.mem override_methods (Stdmods.abstract_key cls m.mname) && not (List.mem m.mname object_methods) then
+            let of_protocol = List.exists (fun (_, _, k, (p : cls)) -> k == cls && find_method p m.mname <> None) !named_protocols in
+            if Hashtbl.mem override_methods (Stdmods.abstract_key cls m.mname) && not (List.mem m.mname object_methods || of_protocol) then
               error m.mloc "Method \"%s\" is marked as an override, but no base method was found with this name" m.mname)
         cls.methods) classes;
   List.iter (fun (cls, _, _) ->
@@ -2248,6 +2325,12 @@ let overrides classes =
                   if bm.mname = m.mname then m
                   else behind_bridges cls b bm m in
                 let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
+                (* a call that gives them by their names would give each the other's value (mypy: the same error) *)
+                if fits && not (Hashtbl.mem dynamic_mods cls.cmod) then
+                  List.iteri (fun i (q : param) ->
+                      if q.pkind = Positional && List.exists (fun (j, (r : param)) -> j <> i && r.pname = q.pname) (List.mapi (fun j r -> (j, r)) m.msig.params) then
+                        error m.mloc "%s overrides %s.%s with its parameters in another order: %s is at another place, so a call that gives it by name and one that does not would differ"
+                          (shown_own m.mname) bm.mcls.cname (shown_own m.mname) q.pname) seen.params;
                 let more = not fits && gives_more seen bm m in
                 (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
                 let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
@@ -2544,6 +2627,19 @@ let protocol_calls : (meth * int list * int list * A.loc * string) list ref = re
 
 (* Each class that may be called so, and those below it, must have the Protocol's there *)
 let check_protocol_calls () =
+  (* (once the types are inferred) *)
+  if not !Implicit.active then List.iter (fun (file, loc, (c : cls), (p : cls)) ->
+      if c.tparams = [] && not (Hashtbl.mem Types.dynamic_mods c.cmod) then
+        match Types.conform_error c p with
+        (* (a class below may have it) *)
+        | Some why when String.starts_with ~prefix:"it has no attribute" why ->
+          List.iter (fun (file, loc, (k : cls)) ->
+              if k == c || List.memq c (List.map generic_of (strict_ancestors k)) then
+                match Types.conform_error k p with
+                | Some why -> Syntax.Diag.file := file; error loc "%s cannot be made: it names the Protocol %s among its bases and has not what it asks for: %s" k.cname p.cname why
+                | None -> ()) (List.rev !made_of_named)
+        | Some why -> Syntax.Diag.file := file; error loc "%s names the Protocol %s among its bases and has not what it asks for: %s" c.cname p.cname why
+        | None -> ()) (List.rev !named_protocols);
   List.iter (fun ((pm : meth), left_out, by_keyword, loc, file) ->
       let what = pm.mcls.cname ^ "." ^ pm.mname in
       let seen = ref [] in
@@ -2570,7 +2666,7 @@ let check_protocol_calls () =
           if is_protocol m.mcls then List.iter from m.moverrides
           else begin same m; List.iter below (generic_of m.mcls).subclasses end
         end in
-      List.iter from pm.moverrides) (List.rev !protocol_calls)
+      if is_protocol pm.mcls then List.iter from pm.moverrides else from pm) (List.rev !protocol_calls)
 
 (* -- cls(...) in a class method ------------------------------------------------------- *)
 
@@ -2774,7 +2870,9 @@ let add_makers menv classes =
 
 (* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
    names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox)
-   Nor one whose own __eq__ may answer False of an object and itself (Own_eq). *)
+   Nor one whose own __eq__ may answer False of an object and itself (Own_eq), nor one with a __ne__ written in it, which
+   takes any object: a value has no box that keeps its class's methods. *)
+let writes_ne (c : A.classdef) = List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef { fname = "__ne__"; _ } -> true | _ -> false) c.cbody
 let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
@@ -2798,7 +2896,7 @@ let early_value_structs menv classes =
                Some (n, (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny))   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c tys) fields classes;
+  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && not (writes_ne c) && Own_eq.sure_of_itself c tys) fields classes;
   let changed = ref true in
   while !changed do
     changed := false;
@@ -2810,7 +2908,7 @@ let early_value_structs menv classes =
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
+  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && not (writes_ne c) && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->
@@ -2854,10 +2952,17 @@ let protocol_params menv (f : A.funcdef) =
       || List.exists (List.exists (asks n)) (W.blocks s) in
     let args = List.mapi (fun i (x : A.arg) ->
         match x.annotation with
-        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
+        | Some ({ desc = (A.Name pn | A.Subscript ({ desc = A.Name pn; _ }, _)); _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
+          let generic = match ann.desc with A.Name _ -> false | _ -> true in
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
-            let tname = pn ^ "_" ^ x.name in
+          | Some (GClass p) when is_protocol p && generic = (p.tparams <> [])
+                                 && not (generic && List.exists (fun (t : A.type_param) -> W.exists_expr (fun (e : A.expr) -> e.desc = A.Name t.tname) ann) f.type_params) && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
+            let p = if generic then (match ann_ty menv ann with TClass i -> i | _ -> p) else p in
+            (* (a name for one Protocol in the whole program: two functions may ask for Source[int] and Source[str] by one name) *)
+            let rec free k =
+              let n = pn ^ "_" ^ x.name ^ (if k = 1 then "" else string_of_int k) in
+              match Hashtbl.find_opt protocol_tvars n with Some q when q != p -> free (k + 1) | _ -> n in
+            let tname = free 1 in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];
             { x with annotation = Some { ann with desc = A.Name tname } }

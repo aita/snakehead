@@ -1534,30 +1534,29 @@ struct _mdiff final : Generator<Any, Any, Any> {
     Any to_line;
     Any i;
     Any snk_h_from_it;
-    Any tmp_1;
-    bool tmp_2;
-    Any tmp_5;
-    Any tmp_7;
+    bool tmp_1;
+    Any tmp_4;
     Any tmp_6;
+    Any tmp_5;
     std::pair<Any, Any> values_1;
-    bool tmp_8;
+    bool tmp_7;
+    Any tmp_9;
     Any tmp_10;
-    Any tmp_11;
+    bool tmp_11;
     bool tmp_12;
-    bool tmp_13;
+    Any tmp_13;
     Any tmp_14;
     Any tmp_15;
     Any tmp_16;
     Any tmp_17;
-    Any tmp_18;
-    Any tmp_3;
-    bool tmp_4;
-    bool tmp_19;
-    Any tmp_20;
+    Any tmp_2;
+    bool tmp_3;
+    bool tmp_18;
+    Any tmp_19;
     std::tuple<Any, Any, Any> values_3;
-    bool tmp_21;
-    Any tmp_23;
+    bool tmp_20;
     Any tmp_22;
+    Any tmp_21;
     bool returning = false;
     Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -1858,8 +1857,9 @@ inline const py::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Matc
         3, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Match>(), a0_, a1_, a2_))); },
-        "Match.__init__", 0, nullptr, 0, &py::dyn::clone_object<Match>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Match>(), a0_, a1_, a2_))); }, "Match.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Match>};
 inline const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_Match_);
 
 // the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
@@ -1957,8 +1957,8 @@ inline const py::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::desc
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
         : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<SequenceMatcher>(), a0_, a1_, a2_, a3_))); }, "SequenceMatcher.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<SequenceMatcher>};
+        py::init_rooted(py::make<SequenceMatcher>(), a0_, a1_, a2_, a3_))); },
+        "SequenceMatcher.__init__", 0, nullptr, 0, &py::dyn::clone_object<SequenceMatcher>};
 inline const bool snk_dyn_SequenceMatcher_registered_ =
         py::dyn::register_class(&snk_dyn_SequenceMatcher_);
 
@@ -2023,8 +2023,8 @@ inline const py::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Di
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Differ>(), a0_, a1_))); },
-        "Differ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Differ>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Differ>(), a0_, a1_)));
+        }, "Differ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Differ>};
 inline const bool snk_dyn_Differ_registered_ = py::dyn::register_class(&snk_dyn_Differ_);
 
 // the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
@@ -2154,8 +2154,8 @@ inline const py::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dy
         ? static_cast<Any>(py::box(str("IS_CHARACTER_JUNK"))) : a[3]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<HtmlDiff>(), a0_, a1_, a2_, a3_))); }, "HtmlDiff.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<HtmlDiff>};
+        py::init_rooted(py::make<HtmlDiff>(), a0_, a1_, a2_, a3_))); }, "HtmlDiff.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<HtmlDiff>};
 inline const bool snk_dyn_HtmlDiff_registered_ = py::dyn::register_class(&snk_dyn_HtmlDiff_);
 
 }  // namespace snk::difflib

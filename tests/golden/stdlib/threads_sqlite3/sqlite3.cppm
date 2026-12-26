@@ -202,8 +202,9 @@ constexpr std::int64_t threadsafety = 3;
 struct Warning : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L368: class Error(Exception):
@@ -212,6 +213,7 @@ struct Error : Exception {
     static const py::Descriptor descriptor;
     Int sqlite_errorcode{};
     str sqlite_errorname{};
+    Any dyn_attrs_{};
 
     // L369: def __init__(self, message: str = "") -> None:
     SNK_SMALL void init_(str message = "");
@@ -733,7 +735,8 @@ void snk_h_init();
 
 // the names of class Warning for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_Warning_{&Warning::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Warning*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Warning>())); }, "Warning", 0, nullptr,
         0, &py::dyn::clone_object<Warning>};
@@ -754,11 +757,12 @@ inline const py::dyn::Field snk_dyn_Error_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Error_init_[] = {{"message", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, snk_dyn_Error_fields_, 2,
-        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Error_init_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Error*>(o)->dyn_attrs_;
+        }, snk_dyn_Error_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Error>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Error>(), a0_))); },
         "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<Error>};
 inline const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
 
@@ -769,8 +773,9 @@ inline const py::dyn::ClassTable snk_dyn_InterfaceError_{&InterfaceError::descri
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<InterfaceError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<InterfaceError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<InterfaceError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<InterfaceError>};
 inline const bool snk_dyn_InterfaceError_registered_ =
         py::dyn::register_class(&snk_dyn_InterfaceError_);
 
@@ -781,8 +786,8 @@ inline const py::dyn::ClassTable snk_dyn_DatabaseError_{&DatabaseError::descript
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<DatabaseError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<DatabaseError>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<DatabaseError>(), a0_)));
+        }, "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<DatabaseError>};
 inline const bool snk_dyn_DatabaseError_registered_ =
         py::dyn::register_class(&snk_dyn_DatabaseError_);
 
@@ -793,8 +798,8 @@ inline const py::dyn::ClassTable snk_dyn_InternalError_{&InternalError::descript
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<InternalError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<InternalError>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<InternalError>(), a0_)));
+        }, "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<InternalError>};
 inline const bool snk_dyn_InternalError_registered_ =
         py::dyn::register_class(&snk_dyn_InternalError_);
 
@@ -805,8 +810,9 @@ inline const py::dyn::ClassTable snk_dyn_OperationalError_{&OperationalError::de
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<OperationalError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<OperationalError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<OperationalError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<OperationalError>};
 inline const bool snk_dyn_OperationalError_registered_ =
         py::dyn::register_class(&snk_dyn_OperationalError_);
 
@@ -817,8 +823,9 @@ inline const py::dyn::ClassTable snk_dyn_ProgrammingError_{&ProgrammingError::de
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ProgrammingError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<ProgrammingError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ProgrammingError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<ProgrammingError>};
 inline const bool snk_dyn_ProgrammingError_registered_ =
         py::dyn::register_class(&snk_dyn_ProgrammingError_);
 
@@ -829,8 +836,9 @@ inline const py::dyn::ClassTable snk_dyn_IntegrityError_{&IntegrityError::descri
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<IntegrityError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<IntegrityError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<IntegrityError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<IntegrityError>};
 inline const bool snk_dyn_IntegrityError_registered_ =
         py::dyn::register_class(&snk_dyn_IntegrityError_);
 
@@ -841,7 +849,7 @@ inline const py::dyn::ClassTable snk_dyn_DataError_{&DataError::descriptor, null
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<DataError>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<DataError>(), a0_))); },
         "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<DataError>};
 inline const bool snk_dyn_DataError_registered_ = py::dyn::register_class(&snk_dyn_DataError_);
 
@@ -852,8 +860,9 @@ inline const py::dyn::ClassTable snk_dyn_NotSupportedError_{&NotSupportedError::
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<NotSupportedError>(), a0_))); },
-        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<NotSupportedError>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<NotSupportedError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<NotSupportedError>};
 inline const bool snk_dyn_NotSupportedError_registered_ =
         py::dyn::register_class(&snk_dyn_NotSupportedError_);
 
@@ -900,8 +909,8 @@ inline const py::dyn::ClassTable snk_dyn_Statement_p_{&Statement_::descriptor,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Statement_>(), a0_, a[1], a2_))); }, "_Statement.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Statement_>};
+        py::init_rooted(py::make<Statement_>(), a0_, a[1], a2_))); }, "_Statement.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Statement_>};
 inline const bool snk_dyn_Statement_p_registered_ = py::dyn::register_class(&snk_dyn_Statement_p_);
 
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
@@ -954,7 +963,7 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Cursor>(a[0], false);
         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>(), a0_, a1_))); },
         "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
@@ -1113,7 +1122,7 @@ inline const py::dyn::ClassTable snk_dyn_Cursor_{&Cursor::descriptor, snk_dyn_Cu
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Connection>(a[0], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Cursor>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cursor>(), a0_))); },
         "Cursor.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cursor>};
 inline const bool snk_dyn_Cursor_registered_ = py::dyn::register_class(&snk_dyn_Cursor_);
 
@@ -1282,8 +1291,8 @@ inline const py::dyn::ClassTable snk_dyn_Connection_{&Connection::descriptor,
         const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[5])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Connection>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "Connection.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Connection>};
+        py::init_rooted(py::make<Connection>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "Connection.__init__", 0, nullptr, 0, &py::dyn::clone_object<Connection>};
 inline const bool snk_dyn_Connection_registered_ = py::dyn::register_class(&snk_dyn_Connection_);
 
 }  // namespace snk::sqlite3

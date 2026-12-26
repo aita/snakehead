@@ -276,20 +276,20 @@ file module_forms.cppm module_forms.py
 0 100 main()
 129 23 class P:
 146 29 class Q(t.NamedTuple):
-209 38 class C:
-228 62 class Clock:
-240 71 class Noted:
-252 78 class Named:
-262 49 def first(xs: t.Sequence[T]) -> T:
-267 50 return xs[0]
-f 263 270 49 first
-273 49 def first(xs: t.Sequence[T]) -> T:
-278 50 return xs[0]
-f 274 281 49 first
-296 83 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-301 84 return f"{r.run()} {u} {m} {u + 1}"
-f 297 305 83 go
-308 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+212 38 class C:
+231 62 class Clock:
+243 71 class Noted:
+255 78 class Named:
+265 49 def first(xs: t.Sequence[T]) -> T:
+270 50 return xs[0]
+f 266 273 49 first
+276 49 def first(xs: t.Sequence[T]) -> T:
+281 50 return xs[0]
+f 277 284 49 first
+299 83 def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
+304 84 return f"{r.run()} {u} {m} {u + 1}"
+f 300 308 83 go
+311 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
 file module_forms.impl.cpp module_forms.py
 0 100 main()
 g 39

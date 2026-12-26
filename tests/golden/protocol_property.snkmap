@@ -2,24 +2,24 @@ snakehead-sourcemap 1
 file protocol_property.cppm protocol_property.py
 66 6 class Animal:
 78 11 class Dog(Animal):
-355 35 class Field:
-372 45 class Property:
-396 68 class Below(Property):
-408 75 class Data:
-484 89 class Kennel:
-496 94 class House:
-566 105 class Cat:
-582 114 class Callback:
-594 119 def show(x: Named) -> None:
-599 120 pet = x.pet
-601 121 print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
-f 595 609 119 show
-615 128 def sound(o: Owner) -> str:
-620 129 return o.animal.sound
-f 616 622 128 sound
-625 132 def largest(a: Sized, b: Sized) -> int:
-630 133 return a.size if a.size > b.size else b.size
-f 626 641 132 largest
+364 35 class Field:
+381 45 class Property:
+405 68 class Below(Property):
+417 75 class Data:
+496 89 class Kennel:
+508 94 class House:
+581 105 class Cat:
+597 114 class Callback:
+609 119 def show(x: Named) -> None:
+614 120 pet = x.pet
+616 121 print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
+f 610 624 119 show
+630 128 def sound(o: Owner) -> str:
+635 129 return o.animal.sound
+f 631 637 128 sound
+640 132 def largest(a: Sized, b: Sized) -> int:
+645 133 return a.size if a.size > b.size else b.size
+f 641 656 132 largest
 file protocol_property.impl.cpp protocol_property.py
 28 7 def __init__(self, sound: str) -> None:
 30 8 self.sound = sound

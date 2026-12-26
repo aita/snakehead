@@ -1528,6 +1528,7 @@ void JSONDecodeError::trace_fields(py::Tracer& t) const
     py::trace(t, this->pos);
     py::trace(t, this->lineno);
     py::trace(t, this->colno);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType JSONDecodeError::gc_type{sizeof(JSONDecodeError),

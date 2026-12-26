@@ -351,10 +351,10 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
-                    (Any) name, (Any) valid, (Any) tmp_1, (Any) item77_12,
+                    (Any) name, (Any) valid, (Any) item77_12,
                     (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
-                    (std::tuple<Any, Any, Any>) held, (Any) tmp_5, (Any) tmp_6, (str) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10);
+                    (std::tuple<Any, Any, Any>) held, (Any) tmp_4, (Any) tmp_5, (str) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (str) tmp_9);
 
     Any kws = py::box(_dyn_kws);  SNK_KEEP(kws);
 
@@ -367,9 +367,8 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
     // L75: _nothing
-    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(75);
-    bool tmp_2 = py::dyn::is_same(mapping, tmp_1);  SNK_CHECK(75);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(75);
+    if (tmp_1) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping;  SNK_KEEP(mapping);
     }
     out_ = py::box(list<Any>());  SNK_KEEP(out_);
@@ -387,8 +386,8 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
         valid = _dyn_valid_77_8;  SNK_KEEP(valid);
         // L78: if not valid:
         //          self._invalid(text)
-        bool tmp_3 = py::dyn::truth(valid);  SNK_CHECK(78);
-        if (!tmp_3) {
+        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(78);
+        if (!tmp_2) {
             _invalid(text);  SNK_CHECK(79);
         }
         if (name.is_none()) {
@@ -398,35 +397,35 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
             //          out.append(str(kws[name]))
             //      else:
             //          out.append(str(mapping[name]))
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
+            bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
                     SNK_CHECK(82);
-            if (tmp_4) {
+            if (tmp_3) {
                 // L83: out.append(str(kws[name]))
-                Any tmp_5 = py::dyn::method_there(site_append_2, out_);
-                        SNK_KEEP(tmp_5); SNK_CHECK(83);
-                Any tmp_6 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_6); SNK_CHECK(83);
-                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
-                        SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(83);
-                py::dyn::callmethod(site_append_3, tmp_5, {py::box(tmp_7)});
-                        SNK_DROP(tmp_5, tmp_7); SNK_CHECK(83);
+                Any tmp_4 = py::dyn::method_there(site_append_2, out_);
+                        SNK_KEEP(tmp_4); SNK_CHECK(83);
+                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(83);
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
+                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(83);
+                py::dyn::callmethod(site_append_3, tmp_4, {py::box(tmp_6)});
+                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(83);
             } else {
                 // L85: out.append(str(mapping[name]))
-                Any tmp_8 = py::dyn::method_there(site_append_4, out_);
-                        SNK_KEEP(tmp_8); SNK_CHECK(85);
-                Any tmp_9 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_9); SNK_CHECK(85);
-                str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                        SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(85);
-                py::dyn::callmethod(site_append_5, tmp_8, {py::box(tmp_10)});
-                        SNK_DROP(tmp_10, tmp_8); SNK_CHECK(85);
+                Any tmp_7 = py::dyn::method_there(site_append_4, out_);
+                        SNK_KEEP(tmp_7); SNK_CHECK(85);
+                Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(85);
+                str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
+                        SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(85);
+                py::dyn::callmethod(site_append_5, tmp_7, {py::box(tmp_9)});
+                        SNK_DROP(tmp_7, tmp_9); SNK_CHECK(85);
             }
         }
     }
-            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item77_12, text, tmp_1);
-            SNK_DROP(valid); SNK_CHECK(77);
+            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item77_12, text, valid);
+            SNK_CHECK(77);
     // L86: return "".join(out)
-    str tmp_11 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
+    str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
             SNK_DROP(out_); SNK_CHECK(86);
-    return py::box(tmp_11);
+    return py::box(tmp_10);
 }
 
 // L88: def safe_substitute(self, mapping=_nothing, /, **kws):
@@ -443,10 +442,10 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
-                    (Any) name, (Any) valid, (Any) tmp_1, (Any) item90_12,
+                    (Any) name, (Any) valid, (Any) item90_12,
                     (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
-                    (std::tuple<Any, Any, Any>) held, (Any) tmp_5, (Any) tmp_6, (str) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10);
+                    (std::tuple<Any, Any, Any>) held, (Any) tmp_4, (Any) tmp_5, (str) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (str) tmp_9);
 
     Any kws = py::box(_dyn_kws);  SNK_KEEP(kws);
 
@@ -459,9 +458,8 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
     // L88: _nothing
-    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(88);
-    bool tmp_2 = py::dyn::is_same(mapping, tmp_1);  SNK_CHECK(88);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(88);
+    if (tmp_1) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping;
                 SNK_KEEP(mapping);
     }
@@ -489,8 +487,8 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
         //              out.append(str(mapping[name]))
         //          except KeyError:
         //              out.append(text)
-        bool tmp_3 = py::dyn::truth(valid);  SNK_CHECK(91);
-        if (!tmp_3) {
+        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(91);
+        if (!tmp_2) {
             py::dyn::callmethod(site_append_1, out_, {py::box(str("$"))});  SNK_CHECK(92);
         } else if (name.is_none()) {
             py::dyn::callmethod(site_append_2, out_, {text});  SNK_CHECK(94);
@@ -502,39 +500,39 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
             //              out.append(str(mapping[name]))
             //          except KeyError:
             //              out.append(text)
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
+            bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
                     SNK_CHECK(95);
-            if (tmp_4) {
+            if (tmp_3) {
                 // L96: out.append(str(kws[name]))
-                Any tmp_5 = py::dyn::method_there(site_append_3, out_);
-                        SNK_KEEP(tmp_5); SNK_CHECK(96);
-                Any tmp_6 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_6); SNK_CHECK(96);
-                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
-                        SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(96);
-                py::dyn::callmethod(site_append_4, tmp_5, {py::box(tmp_7)});
-                        SNK_DROP(tmp_5, tmp_7); SNK_CHECK(96);
+                Any tmp_4 = py::dyn::method_there(site_append_3, out_);
+                        SNK_KEEP(tmp_4); SNK_CHECK(96);
+                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(96);
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
+                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(96);
+                py::dyn::callmethod(site_append_4, tmp_4, {py::box(tmp_6)});
+                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(96);
             } else {
                 SNK_TRY {
                     // L99: out.append(str(mapping[name]))
-                    Any tmp_8 = py::dyn::method_there(site_append_5, out_);
-                            SNK_KEEP(tmp_8); SNK_CHECK(99);
-                    Any tmp_9 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_9); SNK_CHECK(99);
-                    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                            SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(99);
-                    py::dyn::callmethod(site_append_6, tmp_8, {py::box(tmp_10)});
-                            SNK_DROP(tmp_10, tmp_8); SNK_CHECK(99);
+                    Any tmp_7 = py::dyn::method_there(site_append_5, out_);
+                            SNK_KEEP(tmp_7); SNK_CHECK(99);
+                    Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(99);
+                    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
+                            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(99);
+                    py::dyn::callmethod(site_append_6, tmp_7, {py::box(tmp_9)});
+                            SNK_DROP(tmp_7, tmp_9); SNK_CHECK(99);
                 } SNK_EXCEPT(KeyError) {
                     py::dyn::callmethod(site_append_7, out_, {text});  SNK_CHECK(101);
                 } SNK_END_TRY
             }
         }
     }
-            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item90_12, text, tmp_1);
-            SNK_DROP(valid); SNK_CHECK(90);
+            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item90_12, text, valid);
+            SNK_CHECK(90);
     // L102: return "".join(out)
-    str tmp_11 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
+    str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
             SNK_DROP(out_); SNK_CHECK(102);
-    return py::box(tmp_11);
+    return py::box(tmp_10);
 }
 
 // L104: def is_valid(self):
@@ -721,8 +719,7 @@ void Template::trace_fields(py::Tracer& t) const
 const py::GcType Template::gc_type{sizeof(Template), &py::trace_object<Template>, nullptr, false, 0,
         &Template::descriptor};
 const py::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type, "string",
-        py::type_id("string", "Template"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Template>};
+        py::type_id("string", "Template"), py::Kind::Class, 0, py::object_offset_of<Template>};
 
 void Template_Zusnk_pieces::trace_fields(py::Tracer& t) const
 {

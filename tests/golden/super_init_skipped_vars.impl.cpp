@@ -85,6 +85,7 @@ void show(Base* o)
             names.append(k);
         }
     }
+            SNK_CHECK(36);
     py::print(py::type_attr_name(py::type_of(o)), names);  SNK_DROP(names, o); SNK_CHECK_GC(38);
 }
 

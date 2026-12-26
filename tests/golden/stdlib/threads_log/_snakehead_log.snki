@@ -119,4 +119,4 @@ def info(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 5f97368cf9daf6bd6790eee88a972f64
+cpp-interface d6d59013a74212196ec938960cf1a6a9

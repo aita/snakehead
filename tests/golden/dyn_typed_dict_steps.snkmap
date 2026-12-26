@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file dyn_typed_dict_steps.cppm dyn_typed_dict_steps.py
+file dyn_typed_dict_steps.impl.cpp dyn_typed_dict_steps.py
+25 6 def keep(d: dict[str, int]) -> None:
+29 7 d["z"] = 9
+f 26 30 6 keep
+33 10 def grow(s: set[int]) -> None:
+37 11 s.add(77)
+f 34 38 10 grow
+41 14 def show(it):
+48 15 out = []
+53 16 try:
+57 17 for x in it:
+62 18 out.append(x)
+l 54 65
+67 20 out.append(str(e))
+l 66 71
+72 21 print(out)
+f 42 73 14 show
+76 24 def main():
+83 25 d = {"a": 1, "b": 2}
+94 26 it = iter(d)
+96 27 print(next(it))
+99 28 keep(d)
+105 29 show(it)
+106 30 e = {}
+107 31 it = iter(e)
+109 32 keep(e)
+115 33 show(it)
+116 34 s = {1, 2, 3}
+118 35 it = iter(s)
+120 36 print(next(it))
+123 37 grow(s)
+128 38 show(it)
+129 39 t = set()
+130 40 it = iter(t)
+132 41 grow(t)
+137 42 show(it)
+138 43 d = {1: 2, 3: 4}
+142 44 show(d.items())
+145 45 show(d.values())
+148 46 show(reversed(d))
+150 47 it = iter(d)
+151 48 next(it)
+152 49 del d[1]
+153 50 d[5] = 6
+154 51 show(it)
+155 52 it = iter(d)
+156 53 d.clear()
+157 54 show(it)
+159 55 show(frozenset({4}))
+167 56 for k in {"p": 1, 2: 3}:
+176 57 print(k)
+f 77 179 24 main
+182 60 main()
+f 183 187 1 <module>

@@ -139,12 +139,14 @@ PROGRAMS = [
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
+    ("own_mark_text", "tests/corpus/own_mark_text.py", "tests/corpus/own_mark_text.py", []),
     ("own_private_names", "tests/corpus/own_private_names.py", "tests/corpus/own_private_names.py", []),
     ("own_private_names_dynamic", "tests/corpus/own_private_names_dynamic.py", "tests/corpus/own_private_names_dynamic.py", []),
     ("own_private_names_threads", "tests/corpus/own_private_names_threads.py", "tests/corpus/own_private_names_threads.py", []),
     ("own_private_places", "tests/corpus/own_private_places.py", "tests/corpus/own_private_places.py", []),
     ("own_private_places_dynamic", "tests/corpus/own_private_places_dynamic.py", "tests/corpus/own_private_places_dynamic.py", []),
     ("stored_names_std", "tests/corpus/stored_names_std.py", "tests/corpus/stored_names_std.py", []),
+    ("std_names_by_text", "tests/corpus/std_names_by_text.py", "tests/corpus/std_names_by_text.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -322,6 +324,10 @@ PROGRAMS += [
     # (decimal imports CPython's numbers, which tests/cases/numbers.py would shadow)
     ("std_decimal", "tests/modules/std_decimal/std_decimal.py",
      "tests/modules/std_decimal/std_decimal.py", []),
+    ("divmod_reflected", "tests/modules/divmod_reflected/divmod_reflected.py",
+     "tests/modules/divmod_reflected/divmod_reflected.py", []),
+    ("dyn_divmod_reflected", "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py",
+     "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py", []),
     ("std_decimal_random", "tests/modules/std_decimal_random/std_decimal_random.py",
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
@@ -332,6 +338,8 @@ PROGRAMS += [
      "tests/modules/std_argparse/std_argparse.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
+    ("std_decimal_large", "tests/modules/std_decimal_large/std_decimal_large.py",
+     "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
@@ -475,6 +483,7 @@ PROGRAMS += [
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
     ("ownnames", "tests/modules/ownnames/ownnames.py", "tests/modules/ownnames/ownnames.py", []),
     ("typeis", "tests/modules/typeis/typeis.py", "tests/modules/typeis/typeis.py", []),
+    ("genericprotocols", "tests/modules/genericprotocols/genericprotocols.py", "tests/modules/genericprotocols/genericprotocols.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -857,6 +866,133 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2, 9] True\n"
         "0\n",
     ),
+    # None and other values that a hint does not have, by dynamic code into what typed code holds (docs/differences.md)
+    "dyn_typed_none": (
+        "d refused\n"
+        "d update refused\n"
+        "d update kw refused\n"
+        "d ior refused\n"
+        "d setdefault refused\n"
+        "d setdefault alone refused\n"
+        "d setitem refused\n"
+        "key refused\n"
+        "list item refused\n"
+        "list append refused\n"
+        "list in dict refused\n"
+        "list to dict refused\n"
+        "none for list refused\n"
+        "tuple to dict refused\n"
+        "none for tuple refused\n"
+        "dict in dict refused\n"
+        "dict to dict refused\n"
+        "none for dict refused\n"
+        "field refused\n"
+        "field dict refused\n"
+        "field list refused\n"
+        "field tuple refused\n"
+        "none for field dict refused\n"
+        "o none (None, 'none', True, None)\n"
+        "o animal ('x', 'x', 'x', 0)\n"
+        "o wrong refused\n"
+        "o update (None, 'u', None)\n"
+        "o setdefault (None, None, 3)\n"
+        "t ((None, 2), 'none', (None, 2))\n"
+        "t animal (2, 't')\n"
+        "oo ('oo', 'oo', {'k': None}, 'none')\n"
+        "oo wrong refused\n"
+        "i (3, 4, None, -1)\n"
+        "i bool (True, 2)\n"
+        "i wrong refused\n"
+        "i wrong update refused\n"
+        "i wrong update kw refused\n"
+        "i wrong ior refused\n"
+        "i wrong setdefault refused\n"
+        "i float refused\n"
+        "s ('abc', 3, None, -1)\n"
+        "s wrong refused\n"
+        "di wrong refused\n"
+        "di wrong str refused\n"
+        "di wrong none refused\n"
+        "di wrong list refused\n"
+        "di ({'k': 6}, 7)\n"
+        "given o as d refused\n"
+        "kept o as d refused\n"
+        "given d as o 1\n"
+        "kept d as o refused\n"
+        "kept d as o, read refused\n"
+        "given ol as l refused\n"
+        "kept ol as l refused\n"
+        "kept plain (None, 'none')\n"
+        "kept same (None, 'none')\n"
+        "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
+        "d refused\n"
+        "d update refused\n"
+        "d update kw refused\n"
+        "d ior refused\n"
+        "d setdefault refused\n"
+        "d setdefault alone refused\n"
+        "d setitem refused\n"
+        "key (1, 2)\n"
+        "list item refused\n"
+        "list append (None, 2)\n"
+        "list in dict refused\n"
+        "list to dict refused\n"
+        "none for list refused\n"
+        "tuple to dict refused\n"
+        "none for tuple refused\n"
+        "dict in dict refused\n"
+        "dict to dict refused\n"
+        "none for dict refused\n"
+        "field refused\n"
+        "field dict refused\n"
+        "field list refused\n"
+        "field tuple refused\n"
+        "none for field dict refused\n"
+        "o none (None, 'none', True, None)\n"
+        "o animal ('x', 'x', 'x', 0)\n"
+        "o wrong 1\n"
+        "o update (None, 'u', None)\n"
+        "o setdefault (None, None, 3)\n"
+        "t ((None, 2), 'none', (None, 2))\n"
+        "t animal (2, 't')\n"
+        "oo ('oo', 'oo', {'k': None}, 'none')\n"
+        "oo wrong {'k': 's'}\n"
+        "i (3, 4, None, -1)\n"
+        "i bool (True, 2)\n"
+        "i wrong x\n"
+        "i wrong update None\n"
+        "i wrong update kw None\n"
+        "i wrong ior None\n"
+        "i wrong setdefault x\n"
+        "i float 1.5\n"
+        "s ('abc', 3, None, -1)\n"
+        "s wrong 1\n"
+        "di wrong 5\n"
+        "di wrong str s\n"
+        "di wrong none None\n"
+        "di wrong list [1]\n"
+        "di ({'k': 6}, 7)\n"
+        "given o as d refused\n"
+        "kept o as d refused\n"
+        "given d as o 1\n"
+        "kept d as o (None, None)\n"
+        "kept d as o, read refused\n"
+        "given ol as l refused\n"
+        "kept ol as l refused\n"
+        "kept plain (None, 'none')\n"
+        "kept same (None, 'none')\n"
+        "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
+    ),
+    "dyn_typed_none_sets": (
+        "add refused\n"
+        "update refused\n"
+        "ior refused\n"
+        "field refused\n",
+        "add 2\n"
+        "update 2\n"
+        "ior 2\n"
+        "field 1\n",
+    ),
     # two nans made apart are one item where their bits are, as in PyPy (SPEC.md 4.3 row 8a)
     "nan_tuples_by_value": (
         "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
@@ -972,8 +1108,8 @@ WASM_NOT_RUN = {
 }
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
-# runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children", "os_putenv"}
+# runs there: `import subprocess` itself is the ImportError)
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {

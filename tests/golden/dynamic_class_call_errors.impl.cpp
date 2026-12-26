@@ -314,6 +314,7 @@ static const bool N_repr_registered_ =
 void X::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};

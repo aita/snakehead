@@ -112,8 +112,8 @@ inline const py::dyn::ClassTable snk_dyn_Field_{&Field::descriptor, snk_dyn_Fiel
         [](Object* o) -> Any* { return &static_cast<Field*>(o)->dyn_attrs_; }, snk_dyn_Field_init_,
         2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Field>(), a[0], a[1]))); },
-        "Field.__init__", 0, nullptr, 0, &py::dyn::clone_object<Field>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Field>(), a[0], a[1])));
+        }, "Field.__init__", 0, nullptr, 0, &py::dyn::clone_object<Field>};
 inline const bool snk_dyn_Field_registered_ = py::dyn::register_class(&snk_dyn_Field_);
 
 }  // namespace snk::_dyn_dataclasses

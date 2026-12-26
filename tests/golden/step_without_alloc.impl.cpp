@@ -269,7 +269,7 @@ SNK_SMALL void PostBelow::init_(Int k)
 {
     SNK_DEF("__init__", 143, void);
 
-    Post::init_(k);  SNK_GC();
+    Post::init_(k);  SNK_CHECK_GC(144);
 }
 
 // L148: def __init__(self, k: int, o: Op, p: Op) -> None:

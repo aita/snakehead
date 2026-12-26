@@ -99,7 +99,7 @@ inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Vec>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
         "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
 inline const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
 

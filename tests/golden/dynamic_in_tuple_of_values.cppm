@@ -231,7 +231,7 @@ inline const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 2
         snk_dyn_H_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<H>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<H>(), a[0], a[1]))); },
         "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<H>};
 inline const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 

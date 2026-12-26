@@ -117,8 +117,9 @@ struct Point : Object {
 struct Failed : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: def eq(a, b):
@@ -159,7 +160,7 @@ inline const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, snk_dyn_Plai
         [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, snk_dyn_Plain_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Plain>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Plain>(), a0_))); },
         "Plain.__init__", 0, nullptr, 0, &py::dyn::clone_object<Plain>};
 inline const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 
@@ -169,7 +170,7 @@ inline const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, 
         0, nullptr, snk_dyn_Below_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Below>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a0_))); },
         "Plain.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 inline const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 
@@ -197,7 +198,7 @@ inline const py::dyn::ClassTable snk_dyn_WithEq_{&WithEq::descriptor, snk_dyn_Wi
         snk_dyn_WithEq_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<WithEq>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithEq>(), a0_))); },
         "WithEq.__init__", 0, nullptr, 0, &py::dyn::clone_object<WithEq>};
 inline const bool snk_dyn_WithEq_registered_ = py::dyn::register_class(&snk_dyn_WithEq_);
 
@@ -207,7 +208,7 @@ inline const py::dyn::ClassTable snk_dyn_BelowEq_{&BelowEq::descriptor, nullptr,
         nullptr, 0, nullptr, snk_dyn_BelowEq_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BelowEq>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<BelowEq>(), a0_))); },
         "WithEq.__init__", 0, nullptr, 0, &py::dyn::clone_object<BelowEq>};
 inline const bool snk_dyn_BelowEq_registered_ = py::dyn::register_class(&snk_dyn_BelowEq_);
 
@@ -260,13 +261,14 @@ inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         }, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
         "Point.__init__", 131, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 // the names of class Failed for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_Failed_{&Failed::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Failed*>(o)->dyn_attrs_; }, nullptr,
+        0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Failed>())); }, "Failed", 0, nullptr, 0,
         &py::dyn::clone_object<Failed>};

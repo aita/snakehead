@@ -29,6 +29,7 @@ struct E : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str m{};
+    Any dyn_attrs_{};
 
     // L4: def __init__(self, m="d"):
     SNK_SMALL void init_(str m = "d");
@@ -87,12 +88,13 @@ inline const py::dyn::Field snk_dyn_E_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_E_init_[] = {{"m", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_E_init_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
+        snk_dyn_E_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("d") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<E>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)

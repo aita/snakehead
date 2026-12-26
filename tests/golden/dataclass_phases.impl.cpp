@@ -122,7 +122,7 @@ SNK_SMALL void Panel::init_(str name, double value)
     SNK_DEF("__init__", 41, void);  SNK_ROOTS(this, name);
 
     this->label = py::stored<str>(this, name.upper());  SNK_GC();
-    Gauge::init_(name, value, "A");  SNK_DROP(name); SNK_GC();
+    Gauge::init_(name, value, "A");  SNK_DROP(name); SNK_CHECK_GC(43);
 }
 
 // (the __repr__ @dataclass generates)

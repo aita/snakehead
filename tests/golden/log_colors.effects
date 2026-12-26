@@ -37,7 +37,7 @@ Text: may raise IndexError, KeyError; may allocate: line 256 calls _planned, whi
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -57,6 +57,6 @@ logger: noraise; may allocate: line 553 allocates a dict
 $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 [log_colors.py]
 Out.write: noraise; may allocate: line 8 allocates a str
-main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 13 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 13)
+main: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 13 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 13)
 $init: may raise IndexError, KeyError; may allocate: line 3 calls $init, which allocates a list (line 185)
-$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 12 calls $init, which calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 12 calls $init, which calls $init, which allocates a list (line 185)

@@ -509,6 +509,7 @@ bool RawConfigParser_ZuZuiter_Zu::snk_h_step(str& out)
             return true;
         case 2:;  SNK_LEAVE_PASS();
         }
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -551,7 +552,7 @@ bool RawConfigParser_keys::snk_h_step(str& out)
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-                py::expect_only_exit_left();
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -595,7 +596,7 @@ bool RawConfigParser_values::snk_h_step(SectionProxy*& out)
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-                py::expect_only_exit_left();
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;

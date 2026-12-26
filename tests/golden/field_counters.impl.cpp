@@ -20,7 +20,7 @@ using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "field_counters.py";
 
-// L9: def __init__(self) -> None:
+// L11: def __init__(self) -> None:
 void Tally::init_()
 {
     this->up = 0;
@@ -38,7 +38,7 @@ void Tally::init_()
     this->fixed = std::int64_t{4611686018427387903};
 }
 
-// L24: def step(self) -> None:
+// L26: def step(self) -> None:
 void Tally::step()
 {
     this->up = py::counted(this->up, 1, "Tally.up");
@@ -58,27 +58,27 @@ void Tally::step()
     this->summed = py::stored<Int>(this, this->summed + 1);
 }
 
-// L41: def reset(self) -> None:
+// L43: def reset(self) -> None:
 SNK_SMALL void Tally::reset()
 {
     this->up = 0;
     this->both = std::int64_t{1099511627776};
 }
 
-// L47: def __init__(self) -> None:
+// L49: def __init__(self) -> None:
 SNK_SMALL void More::init_()
 {
-    SNK_DEF("__init__", 47, void);
+    SNK_DEF("__init__", 49, void);
 
     Tally::init_();
     this->up = py::counted(this->up, 2, "More.up");
     this->own = -std::int64_t{1099511627776};
 }
 
-// L52: def step(self) -> None:
+// L54: def step(self) -> None:
 SNK_SMALL void More::step()
 {
-    SNK_DEF("step", 52, void);
+    SNK_DEF("step", 54, void);
 
     Tally::step();
     this->own += 0;
@@ -86,27 +86,27 @@ SNK_SMALL void More::step()
     this->up = py::counted(this->up, 2, "More.up");
 }
 
-// L84: def __init__(self, left: Node | None) -> None:
+// L86: def __init__(self, left: Node | None) -> None:
 SNK_SMALL void Node::init_(Node* left)
 {
     this->left = left;
     this->visits = 0;
 }
 
-// L59: def show(t: Tally) -> None:
+// L61: def show(t: Tally) -> None:
 SNK_SMALL void show(Tally* t)
 {
-    SNK_DEF("show", 59, void);
+    SNK_DEF("show", 61, void);
 
     py::print(t->up, t->down, t->both, t->high, t->low, t->past, t->edge, t->longest, t->longer,
-            t->shifted, t->given, t->summed, t->fixed);  SNK_CHECK(60);
+            t->shifted, t->given, t->summed, t->fixed);  SNK_CHECK(62);
 }
 
-// L63: def uses(t: Tally) -> None:
+// L65: def uses(t: Tally) -> None:
 // What is read of a counter, where the result leaves 62 or 64 bits too.
 void uses(Tally* t)
 {
-    SNK_DEF("uses", 63, void);
+    SNK_DEF("uses", 65, void);
     SNK_ROOTS(t, (std::pair<Int, Int>) tmp_1, (Int) snk_u_6, (Int) snk_u_7, (Int) snk_u_8,
             (str) tmp_2, (str) snk_u_9, (str) tmp_3, (dict<Int, str>) d, (list<Int>) snk_u_10,
             (std::pair<Int, Int>) snk_u_11, (str) item_2, (list<Int>) value_2, (str) value_3,
@@ -115,15 +115,15 @@ void uses(Tally* t)
     py::print(t->up + std::int64_t{4611686018427387904},
             t->down - std::int64_t{4611686018427387904}, py::small(t->high) * py::small(t->high),
             py::small(t->high) * 1048576, -t->low, py::abs64(t->low),
-            py::ipow(py::small(t->low), 2));  SNK_CHECK_GC(65);
-    // L66: print(t.down // 7, t.down % 7, divmod(t.low, 1000), t.up << 62, t.low >> 3, t.high &
+            py::ipow(py::small(t->low), 2));  SNK_CHECK_GC(67);
+    // L68: print(t.down // 7, t.down % 7, divmod(t.low, 1000), t.up << 62, t.low >> 3, t.high &
     //         255, ~t.down, t.up ^ -1)
     std::int64_t snk_u = py::floordiv64(t->down, 7);
     std::int64_t snk_u_1 = py::mod64(t->down, 7);
-    std::pair<Int, Int> tmp_1 = py::divmod_int(t->low, 1000);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+    std::pair<Int, Int> tmp_1 = py::divmod_int(t->low, 1000);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
     py::print(snk_u, snk_u_1, tmp_1, py::lshift(py::small(t->up), Int(62)), py::rshift64(t->low, 3),
-            t->high & 255, t->down ^ -1, t->up ^ -1);  SNK_DROP(tmp_1); SNK_CHECK_GC(66);
-    // L67: print(t.up < 2**70, t.down > -(2**70), t.high == 2**48 - 1, t.up == 1.0, t.high / 3,
+            t->high & 255, t->down ^ -1, t->up ^ -1);  SNK_DROP(tmp_1); SNK_CHECK_GC(68);
+    // L69: print(t.up < 2**70, t.down > -(2**70), t.high == 2**48 - 1, t.up == 1.0, t.high / 3,
     //         float(t.low))
     bool snk_u_2 = py::small(t->up) <
             (
@@ -136,10 +136,10 @@ void uses(Tally* t)
     bool snk_u_4 = t->high == std::int64_t{281474976710655};
     bool snk_u_5 = Int(t->up) == 1.0;
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(t->high, 3, truediv_1), 67);
+    SNK_REQUIRE(py::truediv(t->high, 3, truediv_1), 69);
     double value_1 = static_cast<double>(t->low);
     py::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, truediv_1, value_1);  SNK_GC();
-    // L68: print(min(t.up, t.down), max(t.high, 2**63), sum([t.up, t.down]), f"{t.high:,}
+    // L70: print(min(t.up, t.down), max(t.high, 2**63), sum([t.up, t.down]), f"{t.high:,}
     //         {t.low:x}", str(t.down), hash(t.low), bool(t.up))
     Int snk_u_6 = py::min_of<Int>(t->up, t->down);  SNK_KEEP(snk_u_6);
     Int snk_u_7 = py::max_of<Int>(t->high,
@@ -147,51 +147,47 @@ void uses(Tally* t)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()));  SNK_KEEP(snk_u_7);
     Int snk_u_8 = py::list_sum(list<Int>{t->up, t->down});  SNK_KEEP(snk_u_8); SNK_GC();
-    str tmp_2 = py::format_int(t->high, ",");  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
+    str tmp_2 = py::format_int(t->high, ",");  SNK_KEEP(tmp_2); SNK_CHECK_GC(70);
     str snk_u_9 = py::format(tmp_2, " ", py::format_int(t->low, "x"));
             SNK_KEEP(snk_u_9); SNK_DROP(tmp_2); SNK_GC();
-    str tmp_3 = py::to_str(Int(t->down));  SNK_KEEP(tmp_3); SNK_CHECK_GC(68);
+    str tmp_3 = py::to_str(Int(t->down));  SNK_KEEP(tmp_3); SNK_CHECK_GC(70);
     py::print(snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_3, py::hash_int(t->low), t->up != 0);
-            SNK_DROP(snk_u_9, tmp_3); SNK_CHECK_GC(68);
+            SNK_DROP(snk_u_9, tmp_3); SNK_CHECK_GC(70);
     dict<Int, str> d = dict<Int, str>{{t->up, "up"}, {t->high, "high"}};  SNK_KEEP(d);
-    // L70: d[t.up] += "!"
+    // L72: d[t.up] += "!"
     std::int64_t target_1 = t->up;
-    SNK_REQUIRE(d.update(target_1, py::aug_add{}, "!"), 70);  SNK_GC();
-    // L71: print(d, [t.up, t.high], (t.low, t.up), "abc"[t.up % 3], [0] * (t.up % 5), "ab" * (t.up
+    SNK_REQUIRE(d.update(target_1, py::aug_add{}, "!"), 72);  SNK_GC();
+    // L73: print(d, [t.up, t.high], (t.low, t.up), "abc"[t.up % 3], [0] * (t.up % 5), "ab" * (t.up
     //         % 3))
     list<Int> snk_u_10 = list<Int>{t->up, t->high};  SNK_KEEP(snk_u_10);
     std::pair<Int, Int> snk_u_11 = std::pair<Int, Int>{t->low, t->up};  SNK_KEEP(snk_u_11);
     str item_2{};
-    SNK_REQUIRE(str("abc").item(py::mod64(t->up, 3), item_2), 71);  SNK_KEEP(item_2); SNK_GC();
-    list<Int> value_2 = list<Int>::filled(py::mod64(t->up, 5), 0);
-            SNK_KEEP(value_2); SNK_CHECK_GC(71);
-    str value_3 = str("ab") * py::mod64(t->up, 3);  SNK_KEEP(value_3); SNK_CHECK_GC(71);
+    SNK_REQUIRE(str("abc").item(py::mod64(t->up, 3), item_2), 73);  SNK_KEEP(item_2); SNK_GC();
+    list<Int> value_2 = list<Int>{0} * py::mod64(t->up, 5);  SNK_KEEP(value_2); SNK_CHECK_GC(73);
+    str value_3 = str("ab") * py::mod64(t->up, 3);  SNK_KEEP(value_3); SNK_CHECK_GC(73);
     py::print(d, snk_u_10, snk_u_11, item_2, value_2, value_3);
-            SNK_DROP(d, item_2, snk_u_10, snk_u_11, value_2, value_3); SNK_CHECK_GC(71);
+            SNK_DROP(d, item_2, snk_u_10, snk_u_11, value_2, value_3); SNK_CHECK_GC(73);
     Int n = py::small(t->high);  SNK_KEEP(n);
     n *= 1073741824;  SNK_KEEP(n);
-    py::print(n, n - py::small(t->high), true);  SNK_DROP(t); SNK_CHECK_GC(74);
+    py::print(n, n - py::small(t->high), true);  SNK_DROP(t); SNK_CHECK_GC(76);
 }
 
-// L77: def give(t: Tally, n: int) -> None:
+// L79: def give(t: Tally, n: int) -> None:
 SNK_SMALL void give(Tally* t, Int n)
 {
     t->given = py::stored<Int>(t, n);
 }
 
-// L89: def visit(n: Node | None) -> int:
+// L91: def visit(n: Node | None) -> int:
 Int visit(Node* n)
 {
-    SNK_DEF("visit", 89, Int);
+    SNK_DEF("visit", 91, Int);
 
     Int seen = 0;
-    while (n != none) {  SNK_GC_WITH(n, seen); SNK_POLL(91);
+    while (n != none) {  SNK_GC_WITH(n, seen); SNK_POLL(93);
         n->visits = py::counted(n->visits, 1, "Node.visits");
-        // L93: n, seen = n.left, seen + n.visits
-        std::pair<Node*, Int> values_1 =
-                std::pair<Node*, Int>{n->left, seen + py::small(n->visits)};
-        n = values_1.first;
-        seen = values_1.second;
+        seen = py::own::add<1>(seen, Int(n->visits));
+        n = n->left;
     }
     return seen;
 }
@@ -201,48 +197,48 @@ Int lambda_closure_0::operator()()
     return py::small(t->up + t->down);
 }
 
-// L97: def main() -> None:
+// L100: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 97, void);
+    SNK_DEF("main", 100, void);
     SNK_ROOTS((py::stack<More>) more_obj, (py::stack<Node>) node_obj, (Tally*) t, (More*) m,
             (fn<Int()>) count, (Node*) tail, (Node*) top, (Int) visit_1, (Int) visit_2);
 
     py::stack<More> more_obj;  SNK_KEEP(more_obj);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Tally* t = py::init(py::make<Tally>());  SNK_KEEP(t);
-    More* m = py::init(more_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(99);
-    for (std::int64_t _ = 0; _ < 100; ) {  SNK_GC_POLL(100);
+    More* m = py::init(more_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(102);
+    for (std::int64_t _ = 0; _ < 100; ) {  SNK_GC_POLL(103);
         const std::int64_t _end_1 = py::range_block_end(_, 100, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            t->step();  SNK_CHECK(101);
-            m->step();  SNK_CHECK(102);
+            t->step();  SNK_CHECK(104);
+            m->step();  SNK_CHECK(105);
         }
     }
-    field_counters::show(t);  SNK_CHECK(103);
-    field_counters::show(m);  SNK_CHECK(104);
-    py::print(m->own);  SNK_CHECK_GC(105);
-    field_counters::uses(t);  SNK_CHECK(106);
-    field_counters::uses(m);  SNK_DROP(m); SNK_CHECK(107);
+    field_counters::show(t);  SNK_CHECK(106);
+    field_counters::show(m);  SNK_CHECK(107);
+    py::print(m->own);  SNK_CHECK_GC(108);
+    field_counters::uses(t);  SNK_CHECK(109);
+    field_counters::uses(m);  SNK_DROP(m); SNK_CHECK(110);
     field_counters::give(t,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
-    t->step();  SNK_CHECK(109);
+    t->step();  SNK_CHECK(112);
     t->reset();
-    field_counters::show(t);  SNK_CHECK(111);
+    field_counters::show(t);  SNK_CHECK(114);
     fn<Int()> count = lambda_closure_0{t};  SNK_KEEP(count);
     t->up = py::counted(t->up, 1, "Tally.up");  SNK_DROP(t);
-    py::print(count());  SNK_DROP(count); SNK_CHECK_GC(114);
+    py::print(count());  SNK_DROP(count); SNK_CHECK_GC(117);
     Node* tail = py::init(py::make<Node>(), nullptr);  SNK_KEEP(tail);
     Node* top = py::init(node_obj.make(), py::init(py::make<Node>(), tail));
             SNK_KEEP(top); SNK_GC();
-    // L117: print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
-    Int visit_1 = field_counters::visit(top);  SNK_KEEP(visit_1); SNK_CHECK(117);
-    Int visit_2 = field_counters::visit(top);  SNK_KEEP(visit_2); SNK_CHECK(117);
-    Int visit_3 = field_counters::visit(tail);  SNK_CHECK(117);
+    // L120: print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
+    Int visit_1 = field_counters::visit(top);  SNK_KEEP(visit_1); SNK_CHECK(120);
+    Int visit_2 = field_counters::visit(top);  SNK_KEEP(visit_2); SNK_CHECK(120);
+    Int visit_3 = field_counters::visit(tail);  SNK_CHECK(120);
     py::print(visit_1, visit_2, visit_3, top->visits, tail->visits);
-            SNK_DROP(tail, top); SNK_CHECK_GC(117);
+            SNK_DROP(tail, top); SNK_CHECK_GC(120);
 }
 
 // field_counters.py's top, which the initialisation runs.
@@ -250,7 +246,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    field_counters::main();  SNK_CHECK_GC(120);
+    field_counters::main();  SNK_CHECK_GC(123);
 }
 
 // The module's initialisation (field_counters.py's top): it runs once, at the first import of the
@@ -268,12 +264,12 @@ void snk_h_init()
     }
 }
 
-// L120: main()
+// L123: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    field_counters::snk_h_init();  SNK_CHECK(120);
+    field_counters::snk_h_init();  SNK_CHECK(123);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -306,8 +302,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Tally::gc_type.finalize,
         false, 0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Tally::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<More>, 1, py::ancestors<Tally>};
+        py::type_id("__main__", "More"), py::Kind::Class, 0, py::object_offset_of<More>, 1,
+        py::ancestors<Tally>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

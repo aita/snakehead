@@ -75,6 +75,7 @@ void Child::hook()
             names.append(k);
         }
     }
+            SNK_CHECK(30);
     py::print("in hook", names);  SNK_DROP(names); SNK_CHECK_GC(32);
 }
 
@@ -178,6 +179,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+                SNK_CHECK(88);
     } else if (o.index() == 1) {
         // L91: for k, v in vars(o).items():
         //          out.append(k)
@@ -193,6 +195,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+                SNK_CHECK(91);
     } else {
         // L94: for k, v in vars(o).items():
         //          out.append(k)
@@ -208,6 +211,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+                SNK_CHECK(94);
     }
     return out_;
 }

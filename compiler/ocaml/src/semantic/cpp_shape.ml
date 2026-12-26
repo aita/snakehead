@@ -479,6 +479,10 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
      integer (a range inside int64, every definition held) is a std::int64_t, where it is only
      assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
      where they raise, before the store) *)
+  (* one with values past the small ints makes a big int where an int is wanted, which Effects knows of what the body says by itself
+     alone, without the ranges of the program's fields *)
+  let alone = lazy (Ranges.analyse ~params body) in
+  let by_itself v = match Ranges.local (Lazy.force alone) v with Some { held = Ranges.H64; _ } -> true | _ -> false in
   if raw && !Syntax.Int_mode.bigint then
     Hashtbl.iter (fun vid _ ->
         let v = Hashtbl.find vars vid in
@@ -492,7 +496,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
             | _ -> acc) stmts [] in
         if (not v.raw) && v.vty = TInt && (not v.boxed) && v.vglobal = None && v.vforward = None
            && defs <> [] && List.for_all (( = ) `Ok) defs
-           && (match Ranges.local (Lazy.force ranges) v with Some { held = Ranges.H64; _ } -> true | _ -> false)
+           && (match Ranges.local (Lazy.force ranges) v with
+               | Some { held = Ranges.H64; range; _ } -> Ranges.in_small range || by_itself v
+               | _ -> false)
         then v.raw <- true) occ;
   { decisions; raw_loops; ranges }
 

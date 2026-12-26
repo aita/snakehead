@@ -13,8 +13,8 @@ file gc.impl.cpp ../../stdlib/gc.py
 84 70 def unfreeze() -> None:
 86 72 _unfreeze()
 file gc_freeze_protocol.cppm gc_freeze_protocol.py
-79 14 class Bag:
-95 23 class Rope:
+82 14 class Bag:
+98 23 class Rope:
 file gc_freeze_protocol.impl.cpp gc_freeze_protocol.py
 31 15 def __init__(self, n: int) -> None:
 36 16 self.unit = f"bag {n}"

@@ -69,6 +69,7 @@ Int f(dict<K1*, Int> m)
             t = py::own::add<3>(t, k->n + v);  SNK_KEEP(t);
         }
     }
+            SNK_CHECK(19);
     for (K1* k_item_1 : m) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
         t = py::own::add<1>(t, k->n);  SNK_KEEP(t);

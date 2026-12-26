@@ -762,7 +762,7 @@ SNK_SMALL Int enum_repr(Int w)
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
             SNK_ROOTS((str) s);
     if (global_narrowed_dunders::cur != none) {
-        str s = str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_GC();
+        str s = str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_CHECK_GC(390);
         // L391: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 391);
         return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);

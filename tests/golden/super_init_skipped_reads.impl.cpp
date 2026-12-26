@@ -189,6 +189,7 @@ void main()
             py::print(k);  SNK_CHECK(50);
         }
     }
+            SNK_CHECK(49);
     Lazy* c = py::init(py::make<Lazy>(), false);  SNK_KEEP(c); SNK_CHECK(51);
     Any u = py::reflect::getattr_or(c, str("n") + str(""), py::box(Int(-1)));
             SNK_KEEP(u); SNK_CHECK_GC(52);

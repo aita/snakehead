@@ -242,6 +242,7 @@ void snk_h_start()
 void E::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->m);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};

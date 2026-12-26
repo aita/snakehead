@@ -130,7 +130,10 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(py::Tracer&) const {}
+void X::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",

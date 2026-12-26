@@ -1,0 +1,15 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_take: may raise RuntimeError, ValueError, IndexError, TypeError; may allocate: line 377 resumes a generator, which may do anything
+tee: may raise ValueError, RuntimeError, IndexError, TypeError; may allocate: line 410 allocates a list
+_copied: noraise; noalloc
+_TeeData.__init__: noraise; may allocate: line 436 allocates a list
+_TeeData.fill: may raise RuntimeError, IndexError, TypeError, ValueError; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
+_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
+_TeeData_reader: may raise RuntimeError, IndexError, TypeError, ValueError; may allocate: line 455 is a generator, whose call allocates its frame
+[dynamic_tee_again.py]
+counted: may raise TypeError; may allocate: line 8 is a generator, whose call allocates its frame
+main: may raise IndexError, ValueError, RuntimeError, TypeError, StopIteration; may allocate: line 15 allocates a list
+drawn: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
+$init: may raise IndexError, ValueError, StopIteration, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 calls main, which allocates a list (line 15)
+$start: may raise IndexError, ValueError, StopIteration, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which calls main, which allocates a list (line 15)

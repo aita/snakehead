@@ -219,7 +219,7 @@ inline const py::dyn::ClassTable snk_dyn_Rng_{&Rng::descriptor, snk_dyn_Rng_fiel
         [](Object* o) -> Any* { return &static_cast<Rng*>(o)->dyn_attrs_; }, snk_dyn_Rng_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Rng>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Rng>(), a0_))); },
         "Rng.__init__", 0, nullptr, 0, &py::dyn::clone_object<Rng>};
 inline const bool snk_dyn_Rng_registered_ = py::dyn::register_class(&snk_dyn_Rng_);
 
@@ -249,7 +249,7 @@ inline const py::dyn::ClassTable snk_dyn_Version_{&Version::descriptor, snk_dyn_
         snk_dyn_Version_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Version>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Version>(), a0_))); },
         "Version.__init__", 0, nullptr, 0, &py::dyn::clone_object<Version>};
 inline const bool snk_dyn_Version_registered_ = py::dyn::register_class(&snk_dyn_Version_);
 
@@ -269,7 +269,7 @@ inline const py::dyn::ClassTable snk_dyn_Dev_{&Dev::descriptor, nullptr, 0, snk_
         nullptr, 0, nullptr, snk_dyn_Dev_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Dev>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dev>(), a0_))); },
         "Version.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dev>};
 inline const bool snk_dyn_Dev_registered_ = py::dyn::register_class(&snk_dyn_Dev_);
 
@@ -299,7 +299,7 @@ inline const py::dyn::ClassTable snk_dyn_Job_{&Job::descriptor, snk_dyn_Job_fiel
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Job>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Job>(), a0_, a1_))); },
         "Job.__init__", 0, nullptr, 0, &py::dyn::clone_object<Job>};
 inline const bool snk_dyn_Job_registered_ = py::dyn::register_class(&snk_dyn_Job_);
 
@@ -324,7 +324,7 @@ inline const py::dyn::ClassTable snk_dyn_Grows_{&Grows::descriptor, snk_dyn_Grow
         [](Object* o) -> Any* { return &static_cast<Grows*>(o)->dyn_attrs_; }, snk_dyn_Grows_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Grows>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grows>(), a0_))); },
         "Grows.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grows>};
 inline const bool snk_dyn_Grows_registered_ = py::dyn::register_class(&snk_dyn_Grows_);
 
@@ -347,8 +347,8 @@ inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1
         snk_dyn_C_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<C>(), a[0]))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a[0]))); },
+        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_sort_calls

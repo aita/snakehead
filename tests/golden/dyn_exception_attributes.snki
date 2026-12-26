@@ -1,0 +1,32 @@
+snakehead-interface 1
+module dyn_exception_attributes (dyn_exception_attributes.py)
+imports _dyn_vars
+class Plain(OSError): heap
+class WithInit(ValueError): heap
+  field code: Any
+  def __init__(code: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2; may allocate; escapes code
+class Below(WithInit): heap
+def mark(e: Any, name: Any, v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2; may allocate; escapes e, name, v
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+class Ended(StopIteration): heap
+class Exit(SystemExit): heap
+class Coded(SystemExit): heap
+class Read(StopIteration): heap
+  def value() -> str: noalloc
+class Named(ValueError): heap
+  def args() -> str: noalloc
+class Held(ValueError): heap
+  def __init__(m: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2; may allocate; escapes self, m
+class Partly(OSError): heap
+  def __init__(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2; may allocate; escapes self, n
+class Ended2(StopIteration): heap
+  field n: Any
+  def __init__(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2; may allocate; escapes self, n
+def show[T](e: T) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes e
+def of_the_base() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def of_an_os_error() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def of_an_end() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def of_own_init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Plain, WithInit, Below, Ended, Exit, Coded, Read, Named, Held, Partly, Ended2, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface 3cb0e03cb55035281636e8fbfc7d3938

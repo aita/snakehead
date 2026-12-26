@@ -116,7 +116,7 @@ inline const py::dyn::ClassTable snk_dyn_Place_{&Place::descriptor, snk_dyn_Plac
         [](Object* o) -> Any* { return &static_cast<Place*>(o)->dyn_attrs_; }, snk_dyn_Place_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Place>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Place>(), a[0]))); },
         "Place.__init__", 0, nullptr, 0, &py::dyn::clone_object<Place>};
 inline const bool snk_dyn_Place_registered_ = py::dyn::register_class(&snk_dyn_Place_);
 

@@ -151,21 +151,21 @@ l 339 340
 343 146 print("remove", e, len(ks))
 l 341 346
 347 147 try:
-348 148 print(V(1.0) + V(-1.0))
-l 348 349
-350 150 print("add", e)
-l 350 351
-352 151 for i in range(3):
-356 152 try:
-357 153 d[K(i, i == 1)] = i
-l 357 358
-359 155 print(i, e)
-360 156 continue
-l 359 361
-362 152 try:
-366 157 print(d)
-368 158 print(ks[0], end="; ")
-372 159 print([b])
-f 202 373 74 main
-376 162 main()
-f 377 381 1 <module>
+349 148 print(V(1.0) + V(-1.0))
+l 348 351
+352 150 print("add", e)
+l 352 353
+354 151 for i in range(3):
+358 152 try:
+359 153 d[K(i, i == 1)] = i
+l 359 360
+361 155 print(i, e)
+362 156 continue
+l 361 363
+364 152 try:
+368 157 print(d)
+370 158 print(ks[0], end="; ")
+374 159 print([b])
+f 202 375 74 main
+378 162 main()
+f 379 383 1 <module>

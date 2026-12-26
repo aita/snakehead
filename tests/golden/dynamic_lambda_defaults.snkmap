@@ -12,85 +12,87 @@ g 264
 265 52 add = lambda x, y=n: x + y
 file dynamic_lambda_defaults.impl.cpp dynamic_lambda_defaults.py
 29 42 def __init__(self, n):
-37 43 self.fs = {}
-39 44 for k in "abc"[:n]:
-43 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
-52 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
-f 30 59 42 __init__
-62 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
-f 63 71 45 <lambda>
-f 75 90 45 <lambda>
+33 43 self.fs = {}
+40 44 for k in "abc"[:n]:
+45 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
+54 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
+f 30 61 42 __init__
+64 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
+f 65 73 45 <lambda>
+f 77 90 45 <lambda>
 g 106
 107 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
 f 94 114 45 <lambda>
 117 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
 f 118 124 46 <lambda>
-f 128 138 46 <lambda>
-g 151
-152 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
-f 142 157 46 <lambda>
-159 9 fs.append(lambda j=i: j * 10)
-f 160 166 9 <lambda>
-f 169 179 9 <lambda>
-g 191
-192 9 fs.append(lambda j=i: j * 10)
-f 182 197 9 <lambda>
-200 6 def loop(n):
-204 7 fs = []
-207 8 for i in range(n):
-224 9 fs.append(lambda j=i: j * 10)
-241 10 return [f() for f in fs], [f(2) for f in fs], [f(j=3) for f in fs]
-f 201 261 6 loop
-263 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
-f 264 275 19 <lambda>
-f 278 293 19 <lambda>
-g 309
-310 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
-f 296 317 19 <lambda>
-320 16 def callbacks(xs):
-324 17 out = {}
-332 18 for name, v in xs:
-340 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
-344 20 return out
-f 321 345 16 callbacks
-347 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 348 358 28 <lambda>
-f 361 376 28 <lambda>
-g 392
-393 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 379 400 28 <lambda>
-402 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 403 413 29 <lambda>
-f 416 431 29 <lambda>
-g 447
-448 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 434 455 29 <lambda>
-458 27 def shared(n):
-463 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-469 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-473 30 return g, h
-f 459 474 27 shared
-476 52 add = lambda x, y=n: x + y
-f 477 483 52 <lambda>
-f 486 496 52 <lambda>
-g 507
-508 52 add = lambda x, y=n: x + y
-f 499 513 52 <lambda>
-516 13 print(loop(3))
-539 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
-560 24 print(k, c(0), c(1, v=5))
-573 33 g, h = shared(1)
-578 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
-590 35 try:
-591 36 g()
-l 591 592
-594 38 print(e)
-l 593 596
-599 49 a = A(3)
-602 50 print([f() for f in a.fs.values()], a.order)
-621 51 n = 7
-624 52 add = lambda x, y=n: x + y
-629 53 n = 8
-632 54 print(add(1), list(map(add, [1, 2])))
-f 517 643 1 <module>
-647 13 print(loop(3))
+f 128 137 46 <lambda>
+g 150
+151 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
+f 141 156 46 <lambda>
+158 9 fs.append(lambda j=i: j * 10)
+f 159 165 9 <lambda>
+f 168 177 9 <lambda>
+g 189
+190 9 fs.append(lambda j=i: j * 10)
+f 180 195 9 <lambda>
+198 6 def loop(n):
+202 7 fs = []
+206 8 for i in range(n):
+226 9 fs.append(lambda j=i: j * 10)
+236 8 for i in range(n):
+238 9 fs.append(lambda j=i: j * 10)
+244 10 return [f() for f in fs], [f(2) for f in fs], [f(j=3) for f in fs]
+f 199 264 6 loop
+266 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
+f 267 278 19 <lambda>
+f 281 294 19 <lambda>
+g 310
+311 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
+f 297 318 19 <lambda>
+321 16 def callbacks(xs):
+325 17 out = {}
+334 18 for name, v in xs:
+343 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
+347 20 return out
+f 322 348 16 callbacks
+350 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 351 361 28 <lambda>
+f 364 377 28 <lambda>
+g 393
+394 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 380 401 28 <lambda>
+403 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 404 414 29 <lambda>
+f 417 430 29 <lambda>
+g 446
+447 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 433 454 29 <lambda>
+457 27 def shared(n):
+462 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+468 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+472 30 return g, h
+f 458 473 27 shared
+475 52 add = lambda x, y=n: x + y
+f 476 482 52 <lambda>
+f 485 494 52 <lambda>
+g 505
+506 52 add = lambda x, y=n: x + y
+f 497 511 52 <lambda>
+514 13 print(loop(3))
+537 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
+558 24 print(k, c(0), c(1, v=5))
+571 33 g, h = shared(1)
+576 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
+588 35 try:
+589 36 g()
+l 589 590
+592 38 print(e)
+l 591 594
+597 49 a = A(3)
+600 50 print([f() for f in a.fs.values()], a.order)
+619 51 n = 7
+622 52 add = lambda x, y=n: x + y
+627 53 n = 8
+630 54 print(add(1), list(map(add, [1, 2])))
+f 515 641 1 <module>
+645 13 print(loop(3))

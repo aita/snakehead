@@ -31,4 +31,4 @@ def compressobj(level: int, method: int, wbits: int, memLevel: int, strategy: in
 def crc32(data: bytes, value: int) -> int: may allocate
 def adler32(data: bytes, value: int) -> int: may allocate
 def $init() -> None: may allocate
-cpp-interface 0c0413610e232bc18bd2dee887dd6488
+cpp-interface f1c06f8d78b0939ed03b48c2deb89fbc

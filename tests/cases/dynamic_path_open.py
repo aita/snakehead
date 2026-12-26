@@ -9,8 +9,10 @@ def go(p):
         f.write("ab\nc")
     with p.open() as f:
         print([line for line in f])
-    for line in p.open(encoding="utf-8"):
+    f = p.open(encoding="utf-8")
+    for line in f:
         print(repr(line))
+    f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
     with p.open("ab") as f:
         f.write(b"zz")
     for mode in ("r", "rb"):

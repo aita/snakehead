@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file dynamic_raise_value.cppm dynamic_raise_value.py
 28 3 class E(Exception):
-40 9 class P:
-g 103
-104 9 class P:
-g 107
-108 9 class P:
+41 9 class P:
+g 105
+106 9 class P:
+g 109
+110 9 class P:
 file dynamic_raise_value.impl.cpp dynamic_raise_value.py
 26 4 def __init__(self, m="d"):
 30 5 super().__init__(m)

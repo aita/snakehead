@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file protocol_bases.cppm protocol_bases.py
-349 34 class Text:
-379 60 class Loud(Text):
-399 66 def head(f: Reader) -> str:
-404 67 return f.read(2)
-f 400 406 66 head
-409 70 def twice(f: ReadSeeker) -> str:
-413 71 at = f.tell()
-414 72 a = head(f)
-415 73 f.seek(at)
-417 74 return a + f.read(3) + f.name
-f 410 419 70 twice
-422 77 def same[T: ReadSeeker](f: T) -> T:
-426 78 f.seek(1)
-427 79 return f
-f 423 428 77 same
-431 82 def finish(f: File) -> int:
-435 83 f.flush()
-436 84 shut(f)
-437 85 return f.size
-f 432 438 82 finish
-441 88 def shut(c: Closable) -> None:
-445 89 c.close()
-f 442 446 88 shut
+364 34 class Text:
+394 60 class Loud(Text):
+414 66 def head(f: Reader) -> str:
+419 67 return f.read(2)
+f 415 421 66 head
+424 70 def twice(f: ReadSeeker) -> str:
+428 71 at = f.tell()
+429 72 a = head(f)
+430 73 f.seek(at)
+432 74 return a + f.read(3) + f.name
+f 425 434 70 twice
+437 77 def same[T: ReadSeeker](f: T) -> T:
+441 78 f.seek(1)
+442 79 return f
+f 438 443 77 same
+446 82 def finish(f: File) -> int:
+450 83 f.flush()
+451 84 shut(f)
+452 85 return f.size
+f 447 453 82 finish
+456 88 def shut(c: Closable) -> None:
+460 89 c.close()
+f 457 461 88 shut
 file protocol_bases.impl.cpp protocol_bases.py
 29 35 def __init__(self, text: str) -> None:
 31 36 self.name = "text"

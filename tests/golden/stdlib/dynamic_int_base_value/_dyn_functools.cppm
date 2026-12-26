@@ -111,8 +111,9 @@ inline const py::dyn::ClassTable snk_dyn_partial_{&partial::descriptor, snk_dyn_
         snk_dyn_partial_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
         const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<partial>(), a[0], a1_, a2_)));
-        }, "partial.__init__", 0, nullptr, 0, &py::dyn::clone_object<partial>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<partial>(), a[0], a1_, a2_))); }, "partial.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<partial>};
 inline const bool snk_dyn_partial_registered_ = py::dyn::register_class(&snk_dyn_partial_);
 
 }  // namespace snk::_dyn_functools

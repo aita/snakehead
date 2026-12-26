@@ -77,7 +77,7 @@ void basics()
     while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
         comp.append(elt);
     }
-            SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_1, elt); SNK_CHECK(37);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(37);
     ::snk::configparser::SectionProxy* s = c->snk_u_ZuZugetitem_Zu("server");
             SNK_KEEP(s); SNK_CHECK(38);
@@ -205,7 +205,7 @@ void basics()
                 SNK_KEEP(print_arg1_2); SNK_CHECK(50);
         py::print(section, py::text_of(print_arg1_2));  SNK_DROP(print_arg1_2); SNK_CHECK(50);
     }
-            SNK_DROP(RawConfigParser_iter_2, section); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_2, section); SNK_CHECK(49);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(51);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -489,7 +489,7 @@ void options()
     while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(127);
         comp.append(elt);
     }
-            SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_1, elt); SNK_CHECK(127);
     py::print(_getitem_12, _getitem_14, comp);
             SNK_DROP(_getitem_12, _getitem_14, comp); SNK_CHECK_GC(127);
     KeepCase* k = py::init_rooted(py::make<KeepCase>(), Optional<dict<str, str>>{py::nothing},

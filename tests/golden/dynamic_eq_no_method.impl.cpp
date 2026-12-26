@@ -289,7 +289,10 @@ const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
-void Failed::trace_fields(py::Tracer&) const {}
+void Failed::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Failed::gc_type{sizeof(Failed), &py::trace_object<Failed>, nullptr, false, 0,
         &Failed::descriptor};

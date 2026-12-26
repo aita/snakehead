@@ -53,7 +53,7 @@ void Body::step(double dt)
 {
     SNK_DEF("step", 33, void);
 
-    this->pos = this->pos + this->vel.scaled(dt);
+    this->pos = this->pos.operator+(this->vel.scaled(dt));
     std::int64_t n = this->steps;
     if (0 <= n && n < 1000000) {
         this->steps = n + 1;

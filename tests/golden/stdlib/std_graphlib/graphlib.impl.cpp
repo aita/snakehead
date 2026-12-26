@@ -789,7 +789,10 @@ const py::Descriptor NodeInfo_::descriptor{"graphlib._NodeInfo", nullptr, &NodeI
         "graphlib", py::type_id("graphlib", "_NodeInfo"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<NodeInfo_>};
 
-void CycleError::trace_fields(py::Tracer&) const {}
+void CycleError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType CycleError::gc_type{sizeof(CycleError), &py::trace_object<CycleError>, nullptr,
         false, 0, &CycleError::descriptor};

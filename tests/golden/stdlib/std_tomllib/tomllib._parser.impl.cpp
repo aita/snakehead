@@ -2749,6 +2749,7 @@ void TOMLDecodeError::trace_fields(py::Tracer& t) const
     py::trace(t, this->pos);
     py::trace(t, this->lineno);
     py::trace(t, this->colno);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType TOMLDecodeError::gc_type{sizeof(TOMLDecodeError),
