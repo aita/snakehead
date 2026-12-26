@@ -3151,6 +3151,35 @@ bool takes_keys(Word v, const char* method)
     return is_dict_a(v) || (any_kind(v) == A_OBJ && is_dict_s(v.p)) || has_method(v, method);
 }
 
+// xs[lo:hi:st] and xs[lo:hi:st] = ys of lists of Anys, each bound None or an int of 48 bits (x: xs, lo, hi, st and ys): nothing to
+// ask, neither what they are nor for an __index__. false, having done nothing, for the general path
+bool dyn_slice_fast(DOp op, const Word* x, Word* out)
+{
+    const auto plain = [](Word w) { return any_kind(w) == A_OBJ && w.p->type == &ListObject<Word>::gc_type; };
+    if (!plain(x[0]) || (op == DOp::SetSlice && !plain(x[4])))
+        return false;
+    SNAKEHEAD_VM_DEFER(foreign(x[0]) || (op == DOp::SetSlice && foreign(x[4])), false)
+    snakehead::Bound at[3] = {nullptr, nullptr, nullptr};
+    for (int i = 0; i < 3; i++) {
+        if (x[1 + i].u == 0)
+            continue;
+        if (!anyw::is_int48(x[1 + i]))
+            return false;
+        at[i] = Int(static_cast<std::int64_t>(x[1 + i].u << 16) >> 16);
+    }
+    if (at[2].given && at[2].value == 0)
+        return false;
+    const Int step(at[2].given ? at[2].value : 1);
+    SNAKEHEAD_VM_HOLD(x[0].p);
+    if (op == DOp::GetSlice) {
+        *out = wp(list_at<Word>(x[0].p).slice_stepped(at[0], at[1], step).object());
+    } else {
+        list_at<Word>(x[0].p).set_slice(at[0], at[1], step, list_at<Word>(x[4].p));
+        out->u = 0;
+    }
+    return true;
+}
+
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetSlice, {}, {v, lo, hi, st}))
@@ -4012,13 +4041,25 @@ template <class E>
 #endif
 }
 
+// How a field of the type t becomes an Any where that takes no more than its word: an int 1, a bool 2, a float 3, one that is the
+// word itself 4 (jit/abi.hpp's Boxes); 0: box_field knows
+std::uint8_t field_boxes(const Image* im, std::uint32_t t)
+{
+    const TypeDesc* d = &im->types[t];
+    if (d->tag == T_OPT) {
+        d = &im->types[d->a];
+        return d->tag == T_STR || d->tag == T_CLASS ? 4 : 0;
+    }
+    return d->tag == T_INT ? 1 : d->tag == T_BOOL ? 2 : d->tag == T_FLOAT ? 3 : d->tag == T_STR || d->tag == T_CLASS || (d->tag == T_ANY && d->items.empty()) ? 4 : 0;
+}
+
 // o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
 // of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
 // field is found through e (null: by name).
 SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
 {
     const VClass* c = script_class(x[0]);
-    if (c == nullptr || c->set_slot >= 0)   // (a field that may not be set: read_field, record_set)
+    if (c == nullptr)
         return false;
     if (op == DOp::SetAttr && (c->frozen || c->namedtuple))
         return false;   // (dyn_setattr's error)
@@ -4028,15 +4069,16 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     } else {
         i = field_of(c, name);
         // (no field nor method: a class attribute, as -2 less its place)
-        if (i < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
+        if (i < 0 && c->set_slot < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
             if (const int g = class_attr_place(c, name); g >= 0)
                 i = -2 - g;
         if (e != nullptr) {
             *e = FieldEntry{c, i};
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
             if (i >= 0 && c->image != nullptr && static_cast<std::size_t>(i) < c->field_types.size()) {
-                const TypeDesc& d = c->image->types[c->field_types[static_cast<std::size_t>(i)]];
-                if ((d.tag == T_ANY && d.items.empty()) || (op == DOp::GetAttr && d.tag == T_STR))
+                const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
+                e->how = field_boxes(c->image, t);
+                if (c->set_slot < 0 && e->how == 4 && (op == DOp::GetAttr || c->image->types[t].tag == T_ANY))
                     e->at = offset(i);
             } else if (i <= -2 && op == DOp::GetAttr) {
                 e->global = linker.globals[static_cast<std::size_t>(-2 - i)].second;
@@ -4044,6 +4086,9 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
             }
         }
     }
+    // (a field that is not set, and where one is written for the first time: read_field, record_set)
+    if (c->set_slot >= 0 && (i < 0 || !field_is_set(x[0].p, static_cast<std::uint32_t>(i))))
+        return false;
     // (an object given one of its own keeps it among its attributes)
     if (i <= -2 && op == DOp::GetAttr && (c->attrs_slot < 0 || fields_of(x[0].p)[c->attrs_slot].p == nullptr)) {
         *out = of_class(x[0], *linker.globals[static_cast<std::size_t>(-2 - i)].second);
@@ -6930,8 +6975,15 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         return snakehead::raise(stop), Word();
     }
     case DOp::Iter: return dyn_iter(x[0], true);
-    case DOp::GetSlice: return dyn_getslice(x[0], x[1], x[2], x[3]);
-    case DOp::SetSlice: dyn_setslice(x[0], x[1], x[2], x[3], x[4]); return wp(nullptr);
+    case DOp::GetSlice:
+        if (Word out; dyn_slice_fast(op, x, &out))
+            return out;
+        return dyn_getslice(x[0], x[1], x[2], x[3]);
+    case DOp::SetSlice:
+        if (Word out; dyn_slice_fast(op, x, &out))
+            return out;
+        dyn_setslice(x[0], x[1], x[2], x[3], x[4]);
+        return wp(nullptr);
     case DOp::DelItem: dyn_delitem(x[0], x[1]); return wp(nullptr);
     case DOp::Unpack: return dyn_unpack(x[0], name);
     case DOp::Builtin: return dyn_builtin(name, x, n);

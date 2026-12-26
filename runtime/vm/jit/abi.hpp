@@ -37,6 +37,15 @@ struct L {
     std::size_t capacity;
 };
 
+// a function value (FnObj); what it captured follows
+struct Fn {
+    const void* type;
+    const void* fn;
+    void* self;
+    std::uint32_t captures;
+    bool loose;
+};
+
 struct TupleHead {
     const void* type;
     std::uint32_t n;   // its items
@@ -50,13 +59,22 @@ struct Target {
     std::uint32_t end, args;   // its registers and its parameters, in bytes
     std::uint32_t mode;        // the frame's mode where Frame has it, beside `ret`: its result is made an Any (M_BOXRET), or 0
 };
-// An instruction's inline cache (dynamic code): what it learnt of the class it met last. Data, not
-// code: the VM fills it while the code stays read-only. One word each, so that a thread that reads it
-// finds a class and what belongs to it, never halves of two.
+// An instruction's inline cache (dynamic code): what it learnt of the first classes it met. Data, not
+// code: the VM fills it while the code stays read-only. One word a class, so that a thread that reads it
+// finds a class and what belongs to it, never halves of two. The instruction's own code compares the first;
+// the others are asked in the cold code (ATTR_MORE and its like).
+constexpr int ways = 4;
 struct Cell {
-    std::uint64_t place;     // an attribute's: the class's type (its low 48 bits) and the field's place in the
-                             // object, in words (the high 16); 0: none
-    const Target* target;    // a method's, never null (a target of no class at first)
+    // the class's type (its low 48 bits) and in the high 16 an attribute's place in the object, in words, or nothing (==);
+    // 0: none. An attribute that takes more than the place has other_way in the low bits, so that the first test
+    // never finds it, and above them the field's number, a Boxes less 1 << how_shift and `recorded`
+    std::uint64_t place[ways];
+};
+constexpr std::uint64_t other_way = 1;
+constexpr int how_shift = 8;
+constexpr std::uint32_t recorded = 1 << 10;   // the class records its fields' writes: the field's bit says whether it is set
+struct CallCell {
+    const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
 
 // How a function's result becomes the Any that dynamic code expects, by its return type
