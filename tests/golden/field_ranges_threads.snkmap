@@ -87,30 +87,33 @@ file field_ranges_threads.impl.cpp field_ranges_threads.py
 31 9 self.clamped = 0
 32 10 self.masked = 1
 33 11 self.fixed = 2**62 - 1
-f 27 34 7 __init__
-37 13 def run(self, n: int) -> None:
-47 14 for _ in range(n):
-61 15 with self.lock:
-64 16 self.clamped += 7
-66 17 if self.clamped > 100:
-67 18 self.clamped = 0
-69 19 self.masked = (self.masked * 1309 + 13849) & 65535
-l 63 70
-72 15 with self.lock:
-82 16 self.clamped += 7
-84 17 if self.clamped > 100:
-85 18 self.clamped = 0
-87 19 self.masked = (self.masked * 1309 + 13849) & 65535
-l 81 88
-90 15 with self.lock:
-f 38 94 13 run
-97 3 from threading import Lock, Thread
-109 22 s = Shared()
-112 23 ts = [Thread(target=s.run, args=(200,)) for _ in range(3)]
-129 24 for t in ts:
-137 25 t.start()
-142 26 for t in ts:
-151 27 t.join()
-157 28 print(s.clamped, s.masked, s.fixed, s.fixed + 1)
-f 98 161 1 <module>
-165 3 from threading import Lock, Thread
+34 12 self.turns = 0
+f 27 35 7 __init__
+38 14 def run(self, n: int) -> None:
+49 15 for _ in range(n):
+63 16 with self.lock:
+66 17 self.turns += 1
+67 18 self.clamped += 7
+69 19 if self.clamped > 100:
+70 20 self.clamped = 0
+72 21 self.masked = (self.masked * 1309 + 13849) & 65535
+l 65 73
+75 16 with self.lock:
+85 17 self.turns += 1
+87 18 self.clamped += 7
+89 19 if self.clamped > 100:
+90 20 self.clamped = 0
+92 21 self.masked = (self.masked * 1309 + 13849) & 65535
+l 84 93
+95 16 with self.lock:
+f 39 99 14 run
+102 3 from threading import Lock, Thread
+114 24 s = Shared()
+117 25 ts = [Thread(target=s.run, args=(200,)) for _ in range(3)]
+134 26 for t in ts:
+142 27 t.start()
+147 28 for t in ts:
+156 29 t.join()
+162 30 print(s.clamped, s.masked, s.fixed, s.fixed + 1, s.turns)
+f 103 167 1 <module>
+171 3 from threading import Lock, Thread

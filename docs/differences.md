@@ -41,6 +41,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `struct.unpack_from()` its `struct.error`; and the text of the `OverflowError` of `os.close()`, `os.strerror()`,
   `os.urandom()` and `pbkdf2_hmac(dklen=...)` is another.
 
+- A field of a class that only counts, `self.n += 1`, is held in the C++ as a machine integer without a proof that it stays one: every store of the program
+  into it is a constant below 2**48, or adds or takes away one of at most 256. Where it would pass 2**62 - 1 (or -2**62) the program stops with the fatal error
+  "the field C.n only counts, and passed 62 bits", which no `try` catches; CPython counts on. That takes nearly 2**54 steps at least: at one each nanosecond, more
+  than half a year. The VM has an int of any size there, as CPython (docs/design/program-ranges.md).
+
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).

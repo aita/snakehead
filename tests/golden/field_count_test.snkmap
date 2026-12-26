@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file field_count_test.cppm field_count_test.py
 0 123 main()
-28 9 class Timer:
-41 15 class Holder:
-53 83 class Clock:
-72 97 def drip(t: Timer) -> Iterator[int]:
+29 9 class Timer:
+42 15 class Holder:
+54 83 class Clock:
+73 97 def drip(t: Timer) -> Iterator[int]:
 file field_count_test.impl.cpp field_count_test.py
 0 123 main()
 27 10 def __init__(self, left: int) -> None:

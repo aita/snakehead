@@ -448,7 +448,14 @@ void fatal_status()
            "a fatal error under run_main exits with status 1");
     expect(status_of([] { fatal(Fatal::memory, "memory (test)"); }) == 1,
            "a fatal error with no entry exits with status 1");
+    // a field that only counts: to the last small int, and not past it
+    expect(status_of([] { (void)counted(bigint::small_max, 1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_max - 255, 256, "C.n"); }) == 1
+               && status_of([] { (void)counted(bigint::small_min, -1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_min + 255, -256, "C.n"); }) == 1,
+           "a counter past 62 bits is a fatal error");
 #endif
+    constexpr std::int64_t most = bigint::small_max, least = bigint::small_min;
+    expect(counted(most - 256, 256, "C.n") == most && counted(least + 256, -256, "C.n") == least && counted(most, 0, "C.n") == most && counted(least, 1, "C.n") == least + 1
+               && counted(most, -1, "C.n") == most - 1, "a counter up to the edge");
 }
 
 }  // namespace

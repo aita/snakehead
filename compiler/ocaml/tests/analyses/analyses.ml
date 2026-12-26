@@ -86,6 +86,7 @@ let cpp out (p : program) =
   let bounds (r : Semantic.Ranges.range) = Printf.sprintf "[%s, %s]" (Semantic.Ranges.show_bound r.lo) (Semantic.Ranges.show_bound r.hi) in
   Semantic.Field_ranges.Keys.iter (fun (m, c, f) (k : Semantic.Field_ranges.place) -> line "field %s.%s.%s: %s; %s\n" m c f (bounds k.settled) (bounds k.held))
     !Semantic.Field_ranges.proven;
+  Semantic.Field_ranges.Keys.iter (fun (m, c, f) r -> line "counter %s.%s.%s: %s\n" m c f (bounds r)) !Semantic.Field_ranges.counters;
   Semantic.Settled.during @@ fun () ->
   List.iter (fun (f : func) ->
       line "body of %s: suspends %s closes %s\n" (func_key f) (flag (C.has_yield f.body)) (flag (C.gen_closes f));

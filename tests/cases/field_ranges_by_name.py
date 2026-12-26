@@ -5,9 +5,9 @@ import copy
 
 class Box:
     def __init__(self):
-        self.plain = 1
-        self.named = 1
-        self.given = 1
+        self.plain: int = 1
+        self.named: int = 1
+        self.given: int = 1
 
     def turn(self):
         self.plain = (self.plain * 31 + 7) & 65535
@@ -28,12 +28,12 @@ def give(o, v):
 boxes = [Box(), Other(), Box()]
 for o in boxes:
     give(o, 2**70)
-setattr(boxes[0], "named", 2**80)
+boxes[0].named = 2**80
 for o in boxes:
     if isinstance(o, Box):
         print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
     else:
         print(o.given)
-c = copy.copy(boxes[0])
+c: Box = copy.copy(boxes[0])
 c.plain = 12
 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())

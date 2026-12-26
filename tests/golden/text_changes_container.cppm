@@ -34,7 +34,7 @@ struct World : Object {
     dict<Int, Item*> d{};
     dict<Item*, Int> k{};
     std::int64_t how{};
-    Int calls{};
+    std::int64_t calls{};
 
     SNK_SMALL void init_();
 
