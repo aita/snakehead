@@ -270,12 +270,11 @@ before a call fills its `__init__`'s parameters. That way was taken out again. A
 for these programs: the values come out of a container as `Any`s, and what is known is the class **where the value
 is used**.
 
-**The test of the class at a use, steered by the sets** (`lower/known_classes.ml`, `families`;
-`SNAKEHEAD_FLOW_RECEIVERS=on`, not the default). The tests of [dynamic-speed.md](dynamic-speed.md), section 4, ask
-for the classes that have the name, and for none where more than three lines of classes have it (`size`, `at`,
-`next`). With `Flow.receiver_classes` only the lines of the classes that the object at that place can be of are
-asked for: the same tests in the same form, fewer of them, and some where there were none. The sets steer which
-tests are made and replace none: a value of another class goes the general way. Measured, instructions of one
+**The test of the class at a use, steered by the sets**, was built and taken out again. The tests of
+[dynamic-speed.md](dynamic-speed.md), section 4, ask for the classes that have the name, and for none where more
+than three lines of classes have it (`size`, `at`, `next`). With `Flow.receiver_classes` only the lines of the
+classes that the object at that place can be of were asked for: the same tests in the same form, fewer of them,
+and some where there were none; a value of another class went the general way. Measured, instructions of one
 iteration with and without:
 
 | | uses of an `Any` by a name | the object known | fewer classes asked for | instructions |
@@ -283,7 +282,12 @@ iteration with and without:
 | Havlak | 92 | 58 | 13 | 0.997 |
 | DeltaBlue | 108 | 66 | 10 | 0.989 |
 | CD | 523 | 386 | 69 | 0.977 |
-| Json | 14 | 14 | 0 | 1.002 |
+| Json | 14 | 14 | 0 | the same program |
+| richards of pyperformance | 5 | 5 | 3 | 0.999 |
+| chaos of pyperformance | 28 | 16 | 0 | the same program |
+
+In time nothing beyond the noise. Two per cent of one program does not pay for a second way to choose the tests;
+`Flow.receiver` and `Flow.receiver_classes` stay, for what may ask them next.
 
 That is little, and the reason is in where Havlak's instructions are: the collector about 17% (marking, the lists
 of `Any`s traced, new buffers cleared); the operations of the container classes on their own storage, which is an
