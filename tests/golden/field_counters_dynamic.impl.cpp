@@ -17,7 +17,7 @@ import copy;
 namespace snk::field_counters_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "field_counters_dynamic.py";
 
@@ -45,6 +45,24 @@ void Row::init_(Int count)
     this->count = py::stored<Int>(this, count);
 }
 
+// (the __repr__ @dataclass generates)
+str Row::repr_() const
+{
+    return py::format("Row(count=", count, ")");
+}
+
+// (object.__str__: its __repr__)
+str Row::str_()
+{
+    return repr_();
+}
+
+// (the __eq__ @dataclass generates)
+bool Row::eq_(const Row* other) const
+{
+    return this == other || count == other->count;
+}
+
 // L26: def add(self):
 SNK_SMALL void Row::add()
 {
@@ -52,208 +70,109 @@ SNK_SMALL void Row::add()
 }
 
 // L30: def read(o):
-void read(Any o)
+void read(Hits* o)
 {
     SNK_DEF("read", 30, void);
 
-    static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_left_1{"left"};
-    static constinit const py::dyn::Site site_seen_2{"seen"};
-    static constinit const py::dyn::Site site_left_2{"left"};
-    static constinit const py::dyn::Site site_left_3{"left"};
-    static constinit const py::dyn::Site site_seen_3{"seen"};
-    static constinit const py::dyn::Site site_seen_4{"seen"};
-    static constinit const py::dyn::Site site_left_4{"left"};
-    static constinit const py::dyn::Site site_seen_5{"seen"};
-    static constinit const py::dyn::Site site_seen_6{"seen"};
-    static constinit const py::dyn::Site site_seen_7{"seen"};
-    static constinit const py::dyn::Site site_left_5{"left"};
-            SNK_ROOTS(o, (Any) held31, (Any) held31_2, (Any) tmp_1, (Any) held31_3, (Any) tmp_2,
-                    (Any) tmp_3, (Any) held31_4, (Any) tmp_4, (str) held31_5, (Any) held31_6,
-                    (Any) held31_7, (Any) tmp_5, (Any) held32, (Any) tmp_6, (Any) held32_2,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_12, (str) tmp_13,
-                    (str) held32_5);
     // L31: print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o,
     //         "seen"), hasattr(o, "seen"))
-    Any held31 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_1, o);  SNK_KEEP(held31); SNK_CHECK_GC(31);
-    Any held31_2 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->left))
-            : py::dyn::getattr(site_left_1, o);  SNK_KEEP(held31_2); SNK_CHECK_GC(31);
-    Any tmp_1 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_2, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any held31_3 = py::dyn::add(tmp_1,
-            py::box(
+    std::int64_t held31 = o->seen;
+    std::int64_t held31_2 = o->left;
+    Int held31_3 = py::small(o->seen) +
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())));
-            SNK_KEEP(held31_3); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->left))
-            : py::dyn::getattr(site_left_2, o);  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->left))
-            : py::dyn::getattr(site_left_3, o);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-    Any held31_4 = py::dyn::mul(tmp_2, tmp_3);  SNK_KEEP(held31_4); SNK_CHECK(31);
-    Any tmp_4 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_3, o);  SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
-    str held31_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_4}));
-            SNK_KEEP(held31_5); SNK_CHECK_GC(31);
-    Any held31_6 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(str("seen"))});
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());
+    Int held31_4 = py::small(o->left) * py::small(o->left);
+            SNK_ROOTS(o, held31_3, held31_4, (str) held31_5, (Any) held31_6, (Any) held31_7,
+                    (Any) tmp_1, (Any) snk_u, (str) tmp_2);
+    str held31_5 = py::type_attr_name(&py::int_type);  SNK_KEEP(held31_5); SNK_GC();
+    Any held31_6 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(str("seen"))});
             SNK_KEEP(held31_6); SNK_CHECK_GC(31);
-    Any held31_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("seen"))});
+    Any held31_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("seen"))});
             SNK_KEEP(held31_7); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6, held31_7);
             SNK_CHECK_GC(31);
     // L32: print({o.seen: "k"}, [o.left], o.seen == 3, o.seen in (3, 4), f"{o.left:>20}")
-    Any tmp_5 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_4, o);  SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
-    Any held32 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_5, py::box(str("k"))});
-            SNK_KEEP(held32); SNK_CHECK_GC(32);
-    Any tmp_6 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->left))
-            : py::dyn::getattr(site_left_4, o);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-    Any held32_2 = py::box(list<Any>{tmp_6});  SNK_KEEP(held32_2); SNK_GC();
-    Any tmp_7 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_5, o);  SNK_KEEP(tmp_7); SNK_CHECK_GC(32);
-    bool held32_3 = py::dyn::eq(tmp_7, py::box(Int(3)));  SNK_CHECK_GC(32);
-    Any tmp_8 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-            : py::dyn::getattr(site_seen_6, o);  SNK_KEEP(tmp_8); SNK_CHECK_GC(32);
-    bool tmp_9 = py::dyn::eq(tmp_8, py::box(Int(3)));  SNK_CHECK_GC(32);
-    bool or_1 = tmp_9;
-    if (!or_1) {
-        Any tmp_10 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->seen))
-                : py::dyn::getattr(site_seen_7, o);  SNK_KEEP(tmp_10); SNK_CHECK_GC(32);
-        bool tmp_11 = py::dyn::eq(tmp_10, py::box(Int(4)));  SNK_DROP(tmp_10); SNK_CHECK_GC(32);
-        or_1 = tmp_11;
-    }
-    bool held32_4 = or_1;
-    Any tmp_12 = py::dyn::is_exactly<Hits>(o) ? py::box(Int(py::dyn::as_a<Hits>(o)->left))
-            : py::dyn::getattr(site_left_5, o);  SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
-    str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), ">20", {tmp_12}));
-            SNK_KEEP(tmp_13);
-            SNK_DROP(o, held31_7, held31, held31_2, held31_3, held31_4, held31_5, held31_6);
-            SNK_DROP(tmp_1, tmp_12, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_8);
-            SNK_CHECK_GC(32);
-    str held32_5 = py::format(tmp_13);  SNK_KEEP(held32_5); SNK_DROP(tmp_13); SNK_GC();
-    py::print_in_turn(held32, held32_2, held32_3, held32_4, held32_5);
-            SNK_DROP(held32, held32_2, held32_5); SNK_CHECK_GC(32);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(Int(o->seen)), py::box(str("k"))});
+            SNK_KEEP(tmp_1); SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(32);
+    Any snk_u = py::box(list<Any>{py::box(Int(o->left))});  SNK_KEEP(snk_u); SNK_GC();
+    bool snk_u_1 = o->seen == 3;
+    bool snk_u_2 = o->seen == 3 || o->seen == 4;
+    str tmp_2 = py::format_int(o->left, ">20");  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(32);
+    py::print(tmp_1, snk_u, snk_u_1, snk_u_2, py::format(tmp_2));
+            SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(32);
 }
 
 // L35: def poke(o):
-SNK_SMALL void poke(Any o)
+SNK_SMALL void poke(Hits* o)
 {
-    SNK_DEF("poke", 35, void);
-
-    static constinit const py::dyn::Site site_poked_1{"poked"};
-    static constinit const py::dyn::Site site_named_1{"named"};  SNK_ROOTS(o);
-    py::dyn::setattr(site_poked_1, o,
-            py::box(
+    o->poked =
+            py::stored<Int>(o,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())));  SNK_CHECK_GC(36);
-    py::dyn::setattr(site_named_1, o,
-            py::box(
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
+    o->named =
+            py::stored<Int>(o,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            -3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }())));
-            SNK_DROP(o); SNK_CHECK_GC(37);
+            -3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }()));
 }
 
 // L40: def main():
 void main()
 {
     SNK_DEF("main", 40, void);
+    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (Hits*) h, (Any) copy_1,
+            (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes, (Any) aug_item59_4,
+            (Any) item_1);
 
+    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
     static constinit const py::dyn::Site site_hit_1{"hit"};
-    static constinit const py::dyn::Site site_hit_2{"hit"};
-    static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_poked_1{"poked"};
-    static constinit const py::dyn::Site site_named_1{"named"};
-    static constinit const py::dyn::Site site_seen_2{"seen"};
-    static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_add_2{"add"};
-    static constinit const py::dyn::Site site_seen_3{"seen"};
-    static constinit const py::dyn::Site site_left_1{"left"};
-    static constinit const py::dyn::Site site_hit_3{"hit"};
-    static constinit const py::dyn::Site site_seen_4{"seen"};
-    Any h = py::dyn::unbound();  SNK_CHECK(41);
-    Any _ = py::dyn::unbound();  SNK_CHECK(41);
-    Any r = py::dyn::unbound();  SNK_CHECK(41);
-    Any boxes = py::dyn::unbound();  SNK_CHECK(41);
-            SNK_ROOTS(h, _, r, boxes, (Any) held47, (Any) held47_2, (Any) held47_3, (Any) copy_1,
-                    (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Any) held53, (Int) held53_6,
-                    (Int) held53_7, (Any) tmp_2, (Any) tmp_3, (Any) aug_item59_4, (Any) tmp_4,
-                    (Any) held61, (Any) held61_2);
-    h = py::box(py::init(py::make<Hits>()));  SNK_KEEP(h); SNK_GC();
-    for (std::int64_t snk_u_Zudyn_ZuZu42_4 = 0; snk_u_Zudyn_ZuZu42_4 < 3; snk_u_Zudyn_ZuZu42_4++) {
-                SNK_GC();
-        _ = py::box(Int(snk_u_Zudyn_ZuZu42_4));  SNK_KEEP(_);
-        static_cast<void>(py::dyn::is_exactly_plainly<Hits>(h)
-                ? (py::dyn::as_a<Hits>(h)->hit() , Any()) : py::dyn::callmethod(site_hit_1, h, {}));
-                SNK_CHECK(43);
+    Hits* h = py::init(py::make<Hits>());  SNK_KEEP(h);
+    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(42);
+        const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
+            h->hit();
+        }
     }
-    field_counters_dynamic::read(h);  SNK_CHECK(44);
-    field_counters_dynamic::poke(h);  SNK_CHECK(45);
-    static_cast<void>(py::dyn::is_exactly_plainly<Hits>(h) ? (py::dyn::as_a<Hits>(h)->hit() , Any())
-            : py::dyn::callmethod(site_hit_2, h, {}));  SNK_CHECK_GC(46);
-    // L47: print(h.seen, h.poked, h.named)
-    Any held47 = py::dyn::is_exactly<Hits>(h) ? py::box(Int(py::dyn::as_a<Hits>(h)->seen))
-            : py::dyn::getattr(site_seen_1, h);  SNK_KEEP(held47); SNK_CHECK_GC(47);
-    Any held47_2 = py::dyn::is_exactly<Hits>(h) ? py::box(py::dyn::as_a<Hits>(h)->poked)
-            : py::dyn::getattr(site_poked_1, h);  SNK_KEEP(held47_2); SNK_CHECK_GC(47);
-    Any held47_3 = py::dyn::is_exactly<Hits>(h) ? py::box(py::dyn::as_a<Hits>(h)->named)
-            : py::dyn::getattr(site_named_1, h);  SNK_KEEP(held47_3); SNK_CHECK_GC(47);
-    py::print_in_turn(held47, held47_2, held47_3);  SNK_CHECK_GC(47);
+    field_counters_dynamic::read(h);  SNK_CHECK_GC(44);
+    field_counters_dynamic::poke(h);
+    h->hit();
+    py::print(h->seen, h->poked, h->named);  SNK_CHECK_GC(47);
     // L48: a: Hits = copy.copy(h)
-    Any copy_1 = ::snk::copy::copy(h);  SNK_KEEP(copy_1); SNK_CHECK(48);
+    Any copy_1 = ::snk::copy::copy(py::box(h));  SNK_KEEP(copy_1); SNK_CHECK_GC(48);
     Hits* a = py::dyn::to_object<Hits>(copy_1, false);  SNK_KEEP(a); SNK_CHECK_GC(48);
     // L49: b: Hits = copy.deepcopy(h)
-    Any deepcopy_1 = ::snk::copy::deepcopy(h, Any());  SNK_KEEP(deepcopy_1); SNK_CHECK_GC(49);
+    Any deepcopy_1 = ::snk::copy::deepcopy(py::box(h), Any());
+            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(49);
     Hits* b = py::dyn::to_object<Hits>(deepcopy_1, false);  SNK_KEEP(b); SNK_CHECK_GC(49);
     a->hit();
     b->seen = std::int64_t{1099511627776};
     b->hit();
-    // L53: print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
-    Any held53 = py::dyn::is_exactly<Hits>(h) ? py::box(Int(py::dyn::as_a<Hits>(h)->seen))
-            : py::dyn::getattr(site_seen_2, h);  SNK_KEEP(held53); SNK_CHECK_GC(53);
-    std::int64_t held53_2 = a->seen;
-    std::int64_t held53_3 = b->seen;
-    std::int64_t held53_4 = a->left;
-    std::int64_t held53_5 = b->left;
-    Int held53_6 = a->poked;  SNK_KEEP(held53_6);
-    Int held53_7 = b->named;  SNK_KEEP(held53_7);
-    py::print(held53, held53_2, held53_3, held53_4, held53_5, held53_6, held53_7);
-            SNK_CHECK_GC(53);
-    r = py::box(py::init_rooted(py::make<Row>(), std::int64_t{4611686018427387903}));
+    py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);  SNK_CHECK_GC(53);
+    Row* r = py::init_rooted(row_obj.make(), std::int64_t{4611686018427387903});
             SNK_KEEP(r); SNK_GC();
-    static_cast<void>(py::dyn::is_exactly_plainly<Row>(r) ? (py::dyn::as_a<Row>(r)->add() , Any())
-            : py::dyn::callmethod(site_add_1, r, {}));  SNK_CHECK_GC(55);
-    static_cast<void>(py::dyn::is_exactly_plainly<Row>(r) ? (py::dyn::as_a<Row>(r)->add() , Any())
-            : py::dyn::callmethod(site_add_2, r, {}));  SNK_CHECK_GC(56);
+    r->add();
+    r->add();
     // L57: print(r, Row() == r)
-    bool tmp_1 = py::dyn::eq(py::box(py::init_rooted(py::make<Row>(), 0)), r);  SNK_CHECK_GC(57);
-    py::print(r, tmp_1);  SNK_CHECK_GC(57);
-    // L58: boxes = [h.seen, h.left, h]
-    Any tmp_2 = py::dyn::is_exactly<Hits>(h) ? py::box(Int(py::dyn::as_a<Hits>(h)->seen))
-            : py::dyn::getattr(site_seen_3, h);  SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
-    Any tmp_3 = py::dyn::is_exactly<Hits>(h) ? py::box(Int(py::dyn::as_a<Hits>(h)->left))
-            : py::dyn::getattr(site_left_1, h);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-    boxes = py::box(list<Any>{tmp_2, tmp_3, h});  SNK_KEEP(boxes); SNK_GC();
-    Any aug_item59_4 = py::dyn::getitem(boxes, py::box(Int(0)));
-            SNK_KEEP(aug_item59_4); SNK_CHECK_GC(59);
+    bool print_arg1 = py::init_rooted(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
+    py::print(py::text_of(r), print_arg1);  SNK_CHECK_GC(57);
+    list<Any> boxes{py::box(Int(h->seen)), py::box(Int(h->left)), py::box(h)};
+            SNK_KEEP(boxes); SNK_GC();
+    Any aug_item59_4 = boxes.unchecked(0);  SNK_KEEP(aug_item59_4);
     aug_item59_4 = py::dyn::iadd(aug_item59_4, py::box(Int(1)));
-            SNK_KEEP(aug_item59_4); SNK_CHECK_GC(59);
-    py::dyn::setitem(boxes, py::box(Int(0)), aug_item59_4);  SNK_CHECK_GC(59);
+            SNK_KEEP(aug_item59_4); SNK_CHECK(59);
+    SNK_REQUIRE(boxes.put(0, aug_item59_4), 59);  SNK_CHECK_GC(0);
     // L60: boxes[2].hit()
-    Any tmp_4 = py::dyn::getitem(boxes, py::box(Int(2)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(60);
-    static_cast<void>(py::dyn::is_exactly_plainly<Hits>(tmp_4)
-            ? (py::dyn::as_a<Hits>(tmp_4)->hit() , Any())
-            : py::dyn::callmethod(site_hit_3, tmp_4, {}));
-            SNK_DROP(_, a, b, copy_1, deepcopy_1, r, aug_item59_4, held47);
-            SNK_DROP(held47_2, held47_3, held53, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(60);
-    // L61: print(boxes[:2], h.seen)
-    Any held61 = py::dyn::getslice(boxes, Any(), py::box(Int(2)), Any());
-            SNK_KEEP(held61); SNK_DROP(boxes); SNK_CHECK_GC(61);
-    Any held61_2 = py::dyn::is_exactly<Hits>(h) ? py::box(Int(py::dyn::as_a<Hits>(h)->seen))
-            : py::dyn::getattr(site_seen_4, h);  SNK_KEEP(held61_2); SNK_DROP(h); SNK_CHECK_GC(61);
-    py::print_in_turn(held61, held61_2);  SNK_DROP(held61, held61_2); SNK_CHECK_GC(61);
+    Any item_1{};
+    SNK_REQUIRE(boxes.item(2, item_1), 60);  SNK_KEEP(item_1);
+    static_cast<void>(py::dyn::is_exactly_plainly<Hits>(item_1)
+            ? (py::dyn::as_a<Hits>(item_1)->hit() , Any())
+            : py::dyn::callmethod(site_hit_1, item_1, {}));
+            SNK_DROP(a, b, copy_1, deepcopy_1, item_1, r, aug_item59_4); SNK_CHECK_GC(60);
+    py::print(py::box(boxes.slice(0, 2)), h->seen);  SNK_DROP(boxes, h); SNK_CHECK_GC(61);
 }
 
 // field_counters_dynamic.py's top, which the initialisation runs.
@@ -261,9 +180,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();
+    ::snk::copy::snk_h_init();  SNK_GC();
 
-    field_counters_dynamic::main();  SNK_CHECK_GC(64);
+    field_counters_dynamic::main();  SNK_CHECK(64);
 }
 
 // The module's initialisation (field_counters_dynamic.py's top): it runs once, at the first import
@@ -309,5 +228,8 @@ void Row::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
+static const bool Row_repr_registered_ =
+        py::register_object_repr(&Row::descriptor,
+        [](Object* o) -> str { return static_cast<Row*>(o)->repr_(); });
 
 }  // namespace snk::field_counters_dynamic

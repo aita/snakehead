@@ -29,8 +29,8 @@ void snk_h_top()
             (::snk::difflib::diff_bytes*) diff_bytes_2);
 
     ::snk::difflib::snk_h_init();  SNK_GC();
-    std_difflib_bytes::A = py::stored_global<Any>(Any());  SNK_GC();
-    std_difflib_bytes::B = py::stored_global<Any>(Any());  SNK_GC();
+    std_difflib_bytes::A = py::stored_global<Any>(py::dyn::unbound());
+    std_difflib_bytes::B = py::stored_global<Any>(py::dyn::unbound());
 
     std_difflib_bytes::A = py::stored_global<Any>(
             py::box(list<Any>{py::box(py::bytes_literal<"one\012">()),

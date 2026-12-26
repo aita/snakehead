@@ -147,10 +147,10 @@ void main()
             (Optional<dict<str, Any>>) made_53_23_, (Optional<dict<str, Any>>) made_54_18_);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    Any v = py::dyn::unbound();  SNK_KEEP(v); SNK_CHECK(35);
-    Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(35);
-    Any f = py::dyn::unbound();  SNK_KEEP(f); SNK_CHECK(35);
-    Any _ = py::dyn::unbound();  SNK_KEEP(_); SNK_CHECK(35);
+    Any v = py::dyn::unbound();  SNK_KEEP(v);
+    Any d = py::dyn::unbound();  SNK_KEEP(d);
+    Any f = py::dyn::unbound();  SNK_KEEP(f);
+    Any _ = py::dyn::unbound();  SNK_KEEP(_);
     // L35: log.configure(sink=log.Json(Out()))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(

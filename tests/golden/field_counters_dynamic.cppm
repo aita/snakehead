@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::field_counters_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::field_counters_dynamic
 
@@ -52,6 +52,15 @@ struct Row : Object {
     // (the __init__ @dataclass generates)
     void init_(Int count = 0);
 
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
+
+    // (object.__str__: its __repr__)
+    str str_();
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Row* snk_h_other) const;
+
     // L26: def add(self):
     SNK_SMALL void add();
 
@@ -59,10 +68,10 @@ struct Row : Object {
 };
 
 // L30: def read(o):
-void read(Any o);
+void read(Hits* o);
 
 // L35: def poke(o):
-SNK_SMALL void poke(Any o);
+SNK_SMALL void poke(Hits* o);
 
 // L40: def main():
 void main();

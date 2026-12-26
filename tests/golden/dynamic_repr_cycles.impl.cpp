@@ -35,9 +35,9 @@ ValueError* f(Int n)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    Any xs = py::dyn::unbound();  SNK_CHECK(8);
-    Any d = py::dyn::unbound();  SNK_CHECK(8);
-    Any t = py::dyn::unbound();  SNK_CHECK(8);
+    Any xs = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any t = py::dyn::unbound();
             SNK_ROOTS(n, xs, d, t, (ValueError*) b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
                     (ValueError*) print_arg1_2, (str) tmp_3, (str) tmp_4);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();

@@ -41,29 +41,23 @@ SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 }
 
 // L5: def e(g):
-Any e(Any g)
+Any e(fn<Any()> g)
 {
     SNK_DEF("e", 5, Any);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(g, result, (Any) tmp_1, (Any) tmp_2, (str) tmp_3);
+    Any result = {};  SNK_ROOTS(g, result, (Any) result_1, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L6: return g()
-        Any tmp_1 = py::dyn::call(g, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
-        returning = true;
+        Any result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(6);
+        result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), x) {
-        returning = false;
         // L7: return type(x).__name__, str(x)
-        Any tmp_2 = py::box(py::type_attr_name(py::type_of(x)));  SNK_KEEP(tmp_2); SNK_GC();
-        str tmp_3 = py::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-        result = py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_3)});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_3); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        Any tmp_1 = py::box(py::type_attr_name(py::type_of(x)));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+        result = py::box(std::pair<Any, Any>{tmp_1, py::box(tmp_2)});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    } SNK_END_TRY
+    return result;
 }
 
 Any lambda_closure_0::operator()()
@@ -108,22 +102,21 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::partial*) partial_1, (Any) held9, (Any) tmp_2,
             (Any) held9_2, (Any) tmp_3, (Any) held9_3, (Any) tmp_4, (Any) held9_4, (Any) tmp_5,
-            (Any) held9_5, (Any) tmp_6, (Any) held9_6, (Any) tmp_7, (Any) held9_7, (Any) tmp_8,
-            (Any) held9_8, (Any) tmp_9, (Any) held9_9);
+            (Any) held9_5, (Any) tmp_6, (Any) held9_6, (Any) held9_7, (Any) held9_8, (Any) held9_9);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
-    dynamic_int_base_value::b = py::stored_global<Any>(Any());  SNK_GC();
     // L8: b = functools.partial(int, base=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     ::snk::_dyn_functools::partial* partial_1 =
             py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_1, tuple_of<Any>(),
             dict<str, Any>{{"base", py::box(Int(2))}});  SNK_KEEP(partial_1); SNK_CHECK_GC(8);
-    dynamic_int_base_value::b = py::stored_global<Any>(py::box(partial_1));  SNK_GC();
+    dynamic_int_base_value::b = py::stored_global<::snk::_dyn_functools::partial*>(partial_1);
+            SNK_CHECK(8);
     // L9: print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"),
     //         f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1",
     //         99)))
-    Any held9 = py::dyn::call(dynamic_int_base_value::b, {py::box(str("101"))});
+    Any held9 = py::dyn::call(py::box(dynamic_int_base_value::b), {py::box(str("101"))});
             SNK_KEEP(held9); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
@@ -144,29 +137,13 @@ void snk_h_top()
     Any held9_5 = dynamic_int_base_value::f(tmp_5, tuple_of<Any>{py::box(str("7"))},
             dict<str, Any>());  SNK_KEEP(held9_5); SNK_CHECK_GC(9);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_6); SNK_DROP(partial_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_CHECK_GC(9);
     Any held9_6 = dynamic_int_base_value::f(tmp_6, tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(held9_6); SNK_CHECK_GC(9);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(9);
-    Any held9_7 = dynamic_int_base_value::e(tmp_7);  SNK_KEEP(held9_7); SNK_CHECK(9);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(9);
-    Any held9_8 = dynamic_int_base_value::e(tmp_8);  SNK_KEEP(held9_8); SNK_CHECK(9);
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_9); SNK_DROP(partial_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8); SNK_CHECK_GC(9);
-    Any held9_9 = dynamic_int_base_value::e(tmp_9);
-            SNK_KEEP(held9_9); SNK_DROP(tmp_9); SNK_CHECK(9);
+            SNK_KEEP(held9_6); SNK_DROP(tmp_6); SNK_CHECK_GC(9);
+    Any held9_7 = dynamic_int_base_value::e(lambda_closure_0{});  SNK_KEEP(held9_7); SNK_CHECK(9);
+    Any held9_8 = dynamic_int_base_value::e(lambda_closure_1{});  SNK_KEEP(held9_8); SNK_CHECK(9);
+    Any held9_9 = dynamic_int_base_value::e(lambda_closure_2{});  SNK_KEEP(held9_9); SNK_CHECK(9);
     py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6, held9_7, held9_8,
             held9_9);
             SNK_DROP(held9_8, held9_9, held9_2, held9_3, held9_4, held9, held9_5, held9_6);

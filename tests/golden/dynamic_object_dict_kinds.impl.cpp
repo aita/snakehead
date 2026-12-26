@@ -8,6 +8,8 @@
 // vars(x) of objects of several kinds, and of what has none.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -21,8 +23,6 @@ namespace snk::dynamic_object_dict_kinds {
 
 namespace py = snakehead;
 using py::Any, py::AttributeError, py::Exception, py::Int, py::TypeError, py::list, py::str;
-
-constexpr const char* snk_file_ = "dynamic_object_dict_kinds.py";
 
 // (the __init__ @dataclass generates)
 void D::init_(Any x, Int y)
@@ -62,11 +62,9 @@ SNK_SMALL void B::setup()
 }
 
 // L22: def pr(self):
-SNK_SMALL Any B::pr()
+SNK_SMALL Int B::pr()
 {
-    SNK_DEF("pr", 22, Any);
-
-    return py::box(Int(1));
+    return 1;
 }
 
 // L26: def __init__(self):
@@ -86,35 +84,6 @@ SNK_SMALL void Child::init_()
     this->c = py::stored<Any>(this, py::box(Int(2)));
 }
 
-// L4: def f(x):
-Any f(Any x)
-{
-    SNK_DEF("f", 4, Any);
-
-    Any result = {};
-    bool returning = false;
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
-    SNK_TRY {
-        // L5: return vars(x)
-        Any object_dict_1 = ::snk::_dyn_vars::object_dict(x);
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
-        result = object_dict_1;  SNK_KEEP(result); SNK_DROP(object_dict_1);
-        returning = true;
-    } SNK_EXCEPT(TypeError, e) {
-        returning = false;
-        // L6: return "TypeError", str(e)
-        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
-        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
-}
-
 // dynamic_object_dict_kinds.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -124,31 +93,26 @@ void snk_h_top()
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4, (Any) held14,
                     (Any) held14_2, (A*) a_1, (Any) held23, (B*) b_1, (Any) held23_2, (SL*) sl_1);
-    dynamic_object_dict_kinds::p = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_object_dict_kinds::p = py::stored_global<Any>(py::box(py::make<P>()));  SNK_GC();
-    py::dyn::setattr(site_b_1, dynamic_object_dict_kinds::p, py::box(Int(1)));  SNK_CHECK_GC(7);
-    static_cast<void>(py::dyn::is_a<SL>(dynamic_object_dict_kinds::p)
-            ? static_cast<void>(py::dyn::as_a<SL>(dynamic_object_dict_kinds::p)->a =
-            py::stored<Any>(py::dyn::as_a<SL>(dynamic_object_dict_kinds::p), py::box(Int(2))))
-            : py::dyn::setattr(site_a_1, dynamic_object_dict_kinds::p, py::box(Int(2))));
+    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_object_dict_kinds::p = py::stored_global<P*>(py::make<P>());
+    py::dyn::setattr(site_b_1, py::box(dynamic_object_dict_kinds::p), py::box(Int(1)));
+            SNK_CHECK_GC(7);
+    py::dyn::setattr(site_a_1, py::box(dynamic_object_dict_kinds::p), py::box(Int(2)));
             SNK_CHECK_GC(7);
     // L8: print(f(p), f(3), f("a"), f(P()))
-    Any held8 = dynamic_object_dict_kinds::f(dynamic_object_dict_kinds::p);
+    Any held8 = dynamic_object_dict_kinds::f<P*>(dynamic_object_dict_kinds::p);
             SNK_KEEP(held8); SNK_CHECK(8);
-    Any held8_2 = dynamic_object_dict_kinds::f(py::box(Int(3)));
-            SNK_KEEP(held8_2); SNK_CHECK_GC(8);
-    Any held8_3 = dynamic_object_dict_kinds::f(py::box(str("a")));
-            SNK_KEEP(held8_3); SNK_CHECK_GC(8);
-    Any held8_4 = dynamic_object_dict_kinds::f(py::box(py::make<P>()));
-            SNK_KEEP(held8_4); SNK_CHECK_GC(8);
+    Any held8_2 = dynamic_object_dict_kinds::f<Int>(3);  SNK_KEEP(held8_2); SNK_CHECK(8);
+    Any held8_3 = dynamic_object_dict_kinds::f<str>("a");  SNK_KEEP(held8_3); SNK_CHECK(8);
+    Any held8_4 = dynamic_object_dict_kinds::f<P*>(py::make<P>());  SNK_KEEP(held8_4); SNK_CHECK(8);
     py::print_in_turn(held8, held8_2, held8_3, held8_4);
             SNK_DROP(held8_2, held8_3, held8_4, held8); SNK_CHECK_GC(8);
     // L14: print(f(D([1])), D(1).__dict__)
-    Any held14 = dynamic_object_dict_kinds::f(
-            py::box(py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(Int(1))}), 2)));
+    Any held14 = dynamic_object_dict_kinds::f<D*>(
+            py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(Int(1))}), 2));
             SNK_KEEP(held14); SNK_CHECK_GC(14);
     Any held14_2 = ::snk::_dyn_vars::object_dict(
             py::box(py::init_rooted(py::make<D>(), py::box(Int(1)), 2)));
@@ -156,16 +120,18 @@ void snk_h_top()
     py::print_in_turn(held14, held14_2);  SNK_DROP(held14_2, held14); SNK_CHECK_GC(14);
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
+    dynamic_object_dict_kinds::snk_h_set_Zudyncls_AZd_k = true;
     // L23: print(f(A()), f(B()))
     A* a_1 = py::init_rooted(py::make<A>());  SNK_KEEP(a_1); SNK_CHECK_GC(23);
-    Any held23 = dynamic_object_dict_kinds::f(py::box(a_1));
-            SNK_KEEP(held23); SNK_DROP(a_1); SNK_CHECK_GC(23);
+    Any held23 = dynamic_object_dict_kinds::f<A*>(a_1);
+            SNK_KEEP(held23); SNK_DROP(a_1); SNK_CHECK(23);
     B* b_1 = py::init_rooted(py::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(23);
-    Any held23_2 = dynamic_object_dict_kinds::f(py::box(b_1));
-            SNK_KEEP(held23_2); SNK_DROP(b_1); SNK_CHECK_GC(23);
+    Any held23_2 = dynamic_object_dict_kinds::f<B*>(b_1);
+            SNK_KEEP(held23_2); SNK_DROP(b_1); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_DROP(held23_2, held23); SNK_CHECK_GC(23);
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();
+    dynamic_object_dict_kinds::snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu = true;
 
     SNK_TRY {
         // L30: SL().__dict__
@@ -211,7 +177,11 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<P>, 0, nullptr,
+        &P_table_};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -220,7 +190,11 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<D>, 0, nullptr,
+        &D_table_};
 
 void A::trace_fields(py::Tracer& t) const
 {
@@ -229,7 +203,11 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
+        &A_table_};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -239,8 +217,9 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<B>, 1,
+        py::ancestors<A>, &B_table_};
 
 void SL::trace_fields(py::Tracer& t) const
 {
@@ -248,7 +227,11 @@ void SL::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(SL, "SL", "__main__");
+const py::GcType SL::gc_type{sizeof(SL), &py::trace_object<SL>, nullptr, false, 0, &SL::descriptor};
+const py::Descriptor SL::descriptor{"SL", nullptr, &SL::gc_type, "__main__",
+        py::type_id("__main__", "SL"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<SL>, 0, nullptr,
+        &SL_table_};
 
 void Child::trace_fields(py::Tracer& t) const
 {
@@ -259,7 +242,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, SL::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &SL::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<SL>};
+        py::type_id("__main__", "Child"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Child>, 1,
+        py::ancestors<SL>, &Child_table_};
 
 }  // namespace snk::dynamic_object_dict_kinds

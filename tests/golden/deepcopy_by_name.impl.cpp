@@ -79,11 +79,11 @@ N* lambda_closure_0::operator()()
 // deepcopy_by_name.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) snk_u, (Any) copy_1, (N*) tmp_1);
 
-    ::snk::copy::snk_h_init();  SNK_ROOTS((Int) snk_u, (Any) copy_1, (N*) tmp_1);
+    ::snk::copy::snk_h_init();  SNK_GC();
 
-    deepcopy_by_name::deep(lambda_closure_0{});  SNK_CHECK_GC(27);
+    deepcopy_by_name::deep(lambda_closure_0{});  SNK_CHECK(27);
     // L28: print(go(3).n, copy.copy(N(4)).n)
     N* go_1 = deepcopy_by_name::go(3);  SNK_CHECK(28);
     Int snk_u = go_1->n;  SNK_KEEP(snk_u);

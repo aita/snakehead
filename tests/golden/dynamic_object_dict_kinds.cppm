@@ -8,6 +8,8 @@
 // vars(x) of objects of several kinds, and of what has none.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -15,11 +17,25 @@ module;
 export module dynamic_object_dict_kinds;
 
 import snakehead;
+import _dyn_vars;
 
 namespace snk::dynamic_object_dict_kinds {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::TypeError, py::str;
+
+}  // namespace snk::dynamic_object_dict_kinds
+
+export namespace snk::dynamic_object_dict_kinds {
+
+inline constexpr const char* snk_file_ = "dynamic_object_dict_kinds.py";
+
+}  // namespace snk::dynamic_object_dict_kinds
+
+namespace snk::dynamic_object_dict_kinds {
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "x\000y\000p2\000p1\000setup\000pr\000a\000c\000";
 
 }  // namespace snk::dynamic_object_dict_kinds
 
@@ -33,6 +49,16 @@ struct P : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// P's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable P_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L10: @dataclass
 // L11: class D:
@@ -48,6 +74,27 @@ struct D : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// D's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType D_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member D_members_[] =
+        {{0, py::MemberKind::Field, 1039, &D_types_[0],
+        static_cast<std::uint32_t>(offsetof(D, x) - py::object_offset_of<D>), 0, 0, 0, 0, nullptr},
+        {2, py::MemberKind::Field, 1039, &D_types_[1],
+        static_cast<std::uint32_t>(offsetof(D, y) - py::object_offset_of<D>), 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t D_by_name_[] = {0, 1};
+inline constexpr py::MemberRef D_fields_[] = {{0, 0}, {0, 1}};
+inline constexpr py::MemberRef D_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable D_table_{reflect_pool_, D_members_, D_by_name_, 2, nullptr, nullptr,
+        D_fields_, 2, D_vars_, 2, 5};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L15: class A:
 struct A : Object {
@@ -65,6 +112,27 @@ struct A : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// A's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType A_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member A_members_[] =
+        {{4, py::MemberKind::Field, 1038, &A_types_[0],
+        static_cast<std::uint32_t>(offsetof(A, p2) - py::object_offset_of<A>), 0, 0, 0, 0, nullptr},
+        {7, py::MemberKind::Field, 1038, &A_types_[1],
+        static_cast<std::uint32_t>(offsetof(A, p1) - py::object_offset_of<A>), 0, 0, 0, 0, nullptr},
+        {10, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t A_by_name_[] = {1, 0, 2};
+inline constexpr py::MemberRef A_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable A_table_{reflect_pool_, A_members_, A_by_name_, 3, nullptr, nullptr,
+        nullptr, 0, A_vars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L19: class B(A):
 struct B : A {
@@ -75,10 +143,29 @@ struct B : A {
     SNK_SMALL void setup() override;
 
     // L22: def pr(self):
-    SNK_SMALL Any pr();
+    SNK_SMALL Int pr();
 
     void trace_fields(py::Tracer& t) const;
 };
+// B's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline Any B_prop_pr_get_(const Object* o) {
+         return py::box(reinterpret_cast<B*>(reinterpret_cast<char*>(const_cast<Object*>(o)) -
+        py::object_offset_of<B>)->pr()); }
+inline constexpr py::PropertyAccess B_prop_pr_{&B_prop_pr_get_, true};
+inline constexpr py::Member B_members_[] =
+        {{10, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {16, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &B_prop_pr_}};
+inline constexpr std::uint16_t B_by_name_[] = {1, 0};
+inline constexpr py::MemberRef B_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable B_table_{reflect_pool_, B_members_, B_by_name_, 2, nullptr, nullptr,
+        nullptr, 0, B_vars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L24: class SL:
 struct SL : Object {
@@ -92,6 +179,23 @@ struct SL : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// SL's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType SL_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member SL_members_[] =
+        {{19, py::MemberKind::Field, 1038, &SL_types_[0],
+        static_cast<std::uint32_t>(offsetof(SL, a) - py::object_offset_of<SL>), 0, 0, 0, 0,
+        nullptr}};
+inline constexpr std::uint16_t SL_by_name_[] = {0};
+inline constexpr py::MemberRef SL_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable SL_table_{reflect_pool_, SL_members_, SL_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, SL_vars_, 1, 3};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L27: class Child(SL):
 struct Child : SL {
@@ -104,20 +208,170 @@ struct Child : SL {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Child's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Child_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Child_members_[] =
+        {{21, py::MemberKind::Field, 1038, &Child_types_[0],
+        static_cast<std::uint32_t>(offsetof(Child, c) - py::object_offset_of<Child>), 0, 0, 0, 0,
+        nullptr}};
+inline constexpr std::uint16_t Child_by_name_[] = {0};
+inline constexpr py::MemberRef Child_vars_[] = {{0, 0}, {1, 0}};
+inline constexpr py::TypeTable Child_table_{reflect_pool_, Child_members_, Child_by_name_, 1,
+        nullptr, nullptr, nullptr, 0, Child_vars_, 2, 3};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
-inline Any p{};
 inline Any snk_u_Zudyncls_AZd_k{};
 inline Any snk_u_Zudyncls_SLZd_ZuZuslots_Zu{};
+inline P* p{};
+inline bool snk_h_set_Zudyncls_AZd_k{};
+inline bool snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu{};
 
-// L4: def f(x):
-Any f(Any x);
+template <class T> Any f(T x);
+
+template <> inline Any f<P*>(P* x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+template <> inline Any f<Int>(Int x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+template <> inline Any f<str>(str x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+template <> inline Any f<D*>(D* x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+template <> inline Any f<A*>(A* x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+template <> inline Any f<B*>(B* x)
+{
+    SNK_DEF("f", 4, Any);
+
+    Any result = {};
+            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_TRY {
+        // L5: return vars(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
+                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+        result = object_dict_1;  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L6: return "TypeError", str(e)
+        Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, p);
     py::trace(tracer, snk_u_Zudyncls_AZd_k);
     py::trace(tracer, snk_u_Zudyncls_SLZd_ZuZuslots_Zu);
+    py::trace(tracer, p);
 }
 
 // dynamic_object_dict_kinds.py's top, which the initialisation runs.
@@ -194,7 +448,8 @@ inline const py::dyn::Method snk_dyn_B_methods_[] = {
         return Any(); }},
 };
 inline const py::dyn::Field snk_dyn_B_attrs_[] = {
-    {"pr", [](Object* o) -> Any { return static_cast<B*>(o)->pr(); }, &py::dyn::property_set},
+    {"pr", [](Object* o) -> Any { return py::box(static_cast<B*>(o)->pr()); },
+        &py::dyn::property_set},
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
         snk_dyn_B_attrs_, 1, nullptr, nullptr, 0,

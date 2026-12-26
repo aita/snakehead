@@ -102,7 +102,10 @@ def _is_dunder(name: str) -> bool:
 
 
 def _hints(cls: type) -> dict[str, Any]:
-    return typing.get_type_hints(cls, include_extras=True)
+    # (a hint with no arguments, dynamic code's: as compiled code takes it, a list or a tuple of Anys, an Any for others)
+    bare: dict[Any, Any] = {list: list[Any], tuple: tuple[Any, ...], dict: Any, set: Any, frozenset: Any}
+    hints = typing.get_type_hints(cls, include_extras=True)
+    return {n: bare.get(t, t) if isinstance(t, type) else t for n, t in hints.items()}
 
 
 def _is_value_struct(cls: type, seen: tuple[type, ...] = ()) -> bool:

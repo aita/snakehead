@@ -5,8 +5,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,6 +22,30 @@ namespace snk::dynamic_bytes {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::bytearray, py::bytes, py::list, py::str,
         py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_bytes
 
@@ -40,6 +66,12 @@ struct Rec : Object {
     void init_(bytes tag, bytearray buf, Optional<bytes> opt = Optional<bytes>{py::nothing},
             Int n = 0);
 
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
+
+    // (object.__str__: its __repr__)
+    str str_();
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -48,7 +80,7 @@ struct Free : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any data{};
-    Any parts{};
+    list<Any> parts{};
     Any dyn_attrs_{};
 
     // L18: def __init__(self, data):
@@ -73,8 +105,8 @@ struct Ix : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any h{};
-inline Any n{};
+inline str h{};
+inline Int n{};
 
 // L31: def tr(f, *a):
 void tr(Any f, tuple_of<Any> _dyn_a);
@@ -179,7 +211,9 @@ inline const bool snk_dyn_Rec_registered_ = py::dyn::register_class(&snk_dyn_Rec
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Free_fields_[] = {
     py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Free*>(o)->data; }),
-    py::dyn::any_field("parts", [](Object* o) -> Any* { return &static_cast<Free*>(o)->parts; }),
+    {"parts", [](Object* o) -> Any { return py::box(static_cast<Free*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Free*>(o)->parts = py::stored<list<Any>>(o, x); }},
 };
 inline const py::dyn::Param snk_dyn_Free_params0_[] = {{"data", 0, false}};
 inline const py::dyn::Method snk_dyn_Free_methods_[] = {
