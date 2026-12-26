@@ -1426,6 +1426,11 @@ let to_float_name = "<float>"
 (* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
 let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
 
+(* random.choice() and choices(), a function or a method of Random, whose first argument is any value with an item at each index *)
+let chooses home name = (name = "choice" || name = "choices") && home = "random" && Stdmods.is_std_module home
+let of_sequence (a : A.expr) = A.mk (A.Call (A.mk (A.Name "<sequence>") a.loc, [ a ], [])) a.loc
+
+
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =
   if String.length n > 3 && String.starts_with ~prefix:"<i" n then Some (String.sub n 1 (String.length n - 2)) else None

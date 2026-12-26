@@ -348,6 +348,9 @@ Any tuple_sized(const Any& a, std::int64_t n, const char* type);
 Any int_of_base(const Any& x, const Any& base);
 // what __fspath__ gives of an object that has one, else the value
 Any fspath(const Any& a);
+// A list itself; of another value that has an item at each index (a str, a tuple, a range), a list of its items: what
+// random.choice() chooses from
+Any sequence_list(const Any& a);
 template <class T, class... Us>
 concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>

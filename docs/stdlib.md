@@ -264,8 +264,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     MT19937 (`random()` is the C++ function's call itself, as before), a `Random` of one's own
     keeps its state in the module. `seed(n)` takes an int of any size; without a seed the runtime
     seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
-    generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
-    (CPython takes a range as it is, so a huge one costs memory here).
+    generic over a list's items; a str, a tuple or a `range(...)` given to `choice`, `choices` or `sample` is a
+    list first (CPython takes it as it is, so a huge range costs memory here).
     Dynamic code finds a `Random`'s generic methods by name too: a generic method of a standard
     module's class has an instance for Anys in a program with dynamic code
     (`Decl.dynamic_instances`, `tests/vm/cases/dynamic_generic_methods.py`). Tests:

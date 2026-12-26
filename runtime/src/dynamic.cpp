@@ -5839,6 +5839,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("fspath"))
         return fspath(x[0]);
+    if (is("sequence_list"))
+        return sequence_list(x[0]);
     if (is("typeis"))   // type(x) is T: by the type's name
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
@@ -7803,6 +7805,15 @@ Any int_of_base(const Any& x, const Any& base)
         return type_error("int() can't convert non-string with explicit base"), Any();
     const Int r = parse_int_base(x.kind() == Kind::Str ? str_of(x) : str(byte_view(x)), b);
     return raised() ? Any() : Any::of_int(r);
+}
+
+Any sequence_list(const Any& a)
+{
+    if (is_list(a))
+        return a;
+    if (is_str(a) || is_tuple(a) || is_sequence(a) || is_bytes_like(a))
+        return list_any(values_of(a));
+    return not_subscriptable(a), Any();
 }
 
 Any fspath(const Any& a)

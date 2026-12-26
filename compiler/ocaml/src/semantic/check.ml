@@ -608,6 +608,16 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
+  (* what random.choice() is given (of_sequence): a list, or a list of the items of a str, a tuple or a range *)
+  | A.Call ({ desc = A.Name "<sequence>"; _ }, [ a ], []) ->
+    (match a.desc with
+     | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" -> check_expr fs (a_call "list" [ a ] loc)
+     | _ ->
+       let x = check_expr fs a in
+       match x.ty with
+       | TAny when dynamic_now () || Stdmods.in_std_module () -> dyn_to loc ~target:(TList TAny) (dyn "builtin:sequence_list" TAny loc [ x ])
+       | TStr | TTuple _ | TTupleOf _ | TBytes -> check_expr fs (a_call "list" [ a ] loc)
+       | _ -> x)
   | A.Call ({ desc = A.Name "_dataclass_fields"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
@@ -9106,6 +9116,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let pt = pt_of i how in
       let a = match pt with
         | (TIter _ | TOptional (TIter _)) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home -> enum_as_list fs a
+        | TList _ when how = `One && Option.fold ~none:false ~some:(fun m -> Dynamic.chooses m name) home -> Dynamic.of_sequence a
         | _ -> a in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with

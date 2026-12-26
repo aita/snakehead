@@ -2168,6 +2168,7 @@ let dynamic_instances classes =
                 | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
                 | t -> map_ty any t in
               let kind (p : param) = match any p.pty with
+                | TList TAny when Dynamic.chooses cls.cmod m.mname -> Some (TAny, `Sequence)
                 | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
                 | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
                 | t when dyn_reads_as t -> Some (t, `Same)
@@ -2185,6 +2186,7 @@ let dynamic_instances classes =
                   let call n = e (A.Call (e (A.Name n), [ x ], [])) in
                   match how with
                   | `Same -> x
+                  | `Sequence -> Dynamic.of_sequence x
                   | `Items t -> call (List.assoc t Dynamic.items_names)
                   | `Items_or_none t ->
                     let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in

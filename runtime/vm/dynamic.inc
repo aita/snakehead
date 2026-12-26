@@ -2031,6 +2031,18 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
 // f(args...) from dynamic code: each argument (from the first, after `skip` passed as they are)
 // converted to its parameter's type, the result boxed by f's return type; kws the names of the
 // last arguments, passed by keyword
+Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
+// A list itself; of another value that has an item at each index, a list of its items (snakehead::dyn::sequence_list)
+Word sequence_list_w(Word w)
+{
+    if (any_kind(w) == A_OBJ && is_list_object(w.p))
+        return w;
+    const auto v = to_any(w);
+    if (snakehead::dyn::is_str(v) || is_tuple_w(w) || is_namedtuple_w(w) || is_range(w) || snakehead::dyn::is_sequence(v) || is_bytes_w(w))
+        return dyn_builtin_kw("list", &w, 1, {});
+    return snakehead::dyn::not_subscriptable(v), Word();
+}
+
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const Names& kws = no_names)
 {
     // (the common call: as many positional arguments as f has parameters, none keyword-only,
@@ -6642,6 +6654,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return wp(out.object());
     }
+    if (name == "sequence_list")
+        return sequence_list_w(x[0]);
     if (name == "fspath")   // an object's __fspath__(), where a function takes a str or an os.PathLike[str]
         return has_method(x[0], "__fspath__") ? dyn_callmethod(x, 1, "__fspath__") : x[0];
     if (name == "typeis")   // type(x) is T: by the type's name
