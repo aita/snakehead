@@ -93,9 +93,8 @@ void show(Plain* p)
     // L62: print(p, str(p), f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(62);  SNK_ROOTS(p, print_arg1, (str) print_arg2);
     str print_arg2 = py::format(_format_1);  SNK_KEEP(print_arg2); SNK_GC();
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(62);
-    py::print(print_text0, print_arg1, print_arg2);
-            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(62);
+    py::print(py::text_of(p), print_arg1, print_arg2);
+            SNK_DROP(p, print_arg1, print_arg2); SNK_CHECK_GC(62);
 }
 
 // L65: def main() -> None:
@@ -105,7 +104,7 @@ void main()
     SNK_ROOTS((py::stack<Ranks>) ranks_obj, (py::stack<More>) more_obj,
             (py::stack<Quiet>) quiet_obj, (py::stack<Plain>) plain_obj, (Ranks*) print_arg0,
             (list<Ranks*>) print_arg1, (LowBox*) lowbox_1, (list<Top*>) ts, (Top*) print_arg1_2,
-            (str) value_1, (str) print_text0_2);
+            (str) value_1, (str) print_text0);
 
     py::stack<Ranks> ranks_obj;  SNK_KEEP(ranks_obj);
     py::stack<More> more_obj;  SNK_KEEP(more_obj);
@@ -116,9 +115,8 @@ void main()
             list<Rank*>{py::init_rooted(py::make<Rank>(), 1)});  SNK_KEEP(print_arg0); SNK_GC();
     list<Ranks*> print_arg1{py::init(py::make<Ranks>(),
             list<Rank*>{py::init_rooted(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1); SNK_GC();
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(66);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(66);
-    py::print(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(66);
+    py::print_in_turn(py::text_of(print_arg0), print_arg1);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(66);
     generic_base_text::show(py::init(more_obj.make(),
             list<Rank*>{py::init_rooted(py::make<Rank>(), 3)}));  SNK_CHECK_GC(67);
     generic_base_text::show(py::init(quiet_obj.make(),
@@ -133,9 +131,9 @@ void main()
     Top* print_arg1_2 = ts.unchecked(0);  SNK_KEEP(print_arg1_2);
     // L71: print(ts, ts[0])
     str value_1 = py::format(ts);  SNK_KEEP(value_1); SNK_DROP(ts); SNK_CHECK_GC(71);
-    str print_text0_2 = value_1;  SNK_KEEP(print_text0_2); SNK_DROP(value_1);
-    py::print(print_text0_2, py::text_of(print_arg1_2));
-            SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(71);
+    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    py::print(print_text0, py::text_of(print_arg1_2));
+            SNK_DROP(print_arg1_2, print_text0); SNK_CHECK_GC(71);
 }
 
 // generic_base_text.py's top, which the initialisation runs.
