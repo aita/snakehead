@@ -25,8 +25,8 @@ following:
 - Frames of library code are left out.
 - A program that is shipped without its `.snkmap` file beside it prints the frames without their source
   lines.
-- On the register VM, the `<module>` frame is at present missing where the call is under
-  `if __name__ == "__main__":`.
+- On the register VM a program that ends in `if __name__ == "__main__": main()` has no `<module>` frame
+  above `main`.
 
 `traceback.print_exc()`, `format_exc()` and the like give the same text inside the program
 ([Standard modules](stdlib.md)).
