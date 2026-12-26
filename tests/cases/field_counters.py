@@ -2,6 +2,8 @@
 # (Semantic.Field_ranges.counters); one with another store beside is an int of any size.
 from __future__ import annotations
 
+from collections.abc import Callable
+
 
 class Tally:
     start = 5
