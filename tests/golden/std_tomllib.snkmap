@@ -78,46 +78,46 @@ g 452
 453 363 class Tokenizer:
 g 455
 456 363 class Tokenizer:
-g 542
-543 363 class Tokenizer:
-g 545
-546 363 class Tokenizer:
-g 548
-549 363 class Tokenizer:
-g 552
-553 363 class Tokenizer:
-g 558
-559 363 class Tokenizer:
-g 562
-563 363 class Tokenizer:
-g 604
-605 363 class Tokenizer:
-g 613
-614 363 class Tokenizer:
-g 617
-618 363 class Tokenizer:
-g 664
-665 363 class Tokenizer:
-g 669
-670 363 class Tokenizer:
+g 550
+551 363 class Tokenizer:
+g 553
+554 363 class Tokenizer:
+g 556
+557 363 class Tokenizer:
+g 560
+561 363 class Tokenizer:
+g 566
+567 363 class Tokenizer:
+g 570
+571 363 class Tokenizer:
+g 612
+613 363 class Tokenizer:
+g 621
+622 363 class Tokenizer:
+g 625
+626 363 class Tokenizer:
 g 673
 674 363 class Tokenizer:
-g 677
-678 363 class Tokenizer:
-g 680
-681 363 class Tokenizer:
-g 683
-684 363 class Tokenizer:
-g 688
-689 363 class Tokenizer:
-g 693
-694 363 class Tokenizer:
-g 696
-697 363 class Tokenizer:
-g 700
-701 363 class Tokenizer:
-g 706
-707 363 class Tokenizer:
+g 678
+679 363 class Tokenizer:
+g 682
+683 363 class Tokenizer:
+g 686
+687 363 class Tokenizer:
+g 689
+690 363 class Tokenizer:
+g 692
+693 363 class Tokenizer:
+g 697
+698 363 class Tokenizer:
+g 702
+703 363 class Tokenizer:
+g 705
+706 363 class Tokenizer:
+g 709
+710 363 class Tokenizer:
+g 715
+716 363 class Tokenizer:
 file re._parser.impl.cpp ../../stdlib/re/_parser.py
 43 247 def __init__(self, state: State, data: list[Item]) -> None:
 45 248 self.state = state
@@ -970,14 +970,14 @@ file re._compiler.cppm ../../stdlib/re/_compiler.py
 78 680 class _Dis:
 g 241
 242 680 class _Dis:
-g 279
-280 680 class _Dis:
-g 284
-285 680 class _Dis:
-g 290
-291 680 class _Dis:
-g 294
-295 680 class _Dis:
+g 281
+282 680 class _Dis:
+g 286
+287 680 class _Dis:
+g 292
+293 680 class _Dis:
+g 296
+297 680 class _Dis:
 file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 43 521 def __init__(self) -> None:
 47 522 self.prefix: list[int] = []
@@ -1629,18 +1629,18 @@ g 683
 684 832 class State:
 g 740
 741 832 class State:
-g 781
-782 832 class State:
-g 839
-840 832 class State:
-g 912
-913 832 class State:
-g 915
-916 832 class State:
-g 918
-919 832 class State:
-g 921
-922 832 class State:
+g 782
+783 832 class State:
+g 840
+841 832 class State:
+g 913
+914 832 class State:
+g 916
+917 832 class State:
+g 919
+920 832 class State:
+g 922
+923 832 class State:
 file re._engine.impl.cpp ../../stdlib/re/_engine.py
 47 173 def __init__(self, op: i64) -> None:
 49 174 self.op: i64 = op
@@ -5057,31 +5057,31 @@ file tomllib._re.impl.cpp ../../stdlib/tomllib/_re.py
 408 8 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 file tomllib._parser.cppm ../../stdlib/tomllib/_parser.py
 54 64 class TOMLDecodeError(ValueError):
-71 179 class Flags:
-100 237 class NestedDict:
-119 271 class Output:
-159 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-287 723 def safe_parse_float(float_str):
-g 382
-383 723 def safe_parse_float(float_str):
-g 385
-386 723 def safe_parse_float(float_str):
-g 388
-389 723 def safe_parse_float(float_str):
-g 391
-392 723 def safe_parse_float(float_str):
-g 394
-395 723 def safe_parse_float(float_str):
-g 397
-398 723 def safe_parse_float(float_str):
-g 429
-430 723 def safe_parse_float(float_str):
-g 432
-433 723 def safe_parse_float(float_str):
-g 437
-438 723 def safe_parse_float(float_str):
-g 455
-456 723 def safe_parse_float(float_str):
+72 179 class Flags:
+101 237 class NestedDict:
+120 271 class Output:
+160 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+288 723 def safe_parse_float(float_str):
+g 384
+385 723 def safe_parse_float(float_str):
+g 387
+388 723 def safe_parse_float(float_str):
+g 390
+391 723 def safe_parse_float(float_str):
+g 393
+394 723 def safe_parse_float(float_str):
+g 396
+397 723 def safe_parse_float(float_str):
+g 399
+400 723 def safe_parse_float(float_str):
+g 431
+432 723 def safe_parse_float(float_str):
+g 434
+435 723 def safe_parse_float(float_str):
+g 439
+440 723 def safe_parse_float(float_str):
+g 457
+458 723 def safe_parse_float(float_str):
 file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 30 75 def __init__(self, msg: str, doc: str, pos: int) -> None:
 34 76 lineno = doc.count("\n", 0, pos) + 1
@@ -5585,35 +5585,35 @@ l 2420 2427
 2559 727 return float_value
 2569 711 def make_safe_parse_float(parse_float):
 2575 720 if parse_float is float:
-2580 721 return float
-2585 723 def safe_parse_float(float_str):
-2589 729 return safe_parse_float
-g 2594
-2600 8 import re
-2609 11 from ._re import (
-2610 0 
-2625 20 TYPE_CHECKING = False
-2629 21 if TYPE_CHECKING:
-2633 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2636 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2639 2643
-l 2644 2647
-2659 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2664 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2669 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2670 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2673 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2676 45 TOML_WS = frozenset(" \t")
-2680 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2687 47 BARE_KEY_CHARS = frozenset(
-2692 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2697 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2701 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2707 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2712 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2718 183 FROZEN = 0
-2721 186 EXPLICIT_NEST = 1
-2727 8 import re
+2578 721 return float
+2583 723 def safe_parse_float(float_str):
+2587 729 return safe_parse_float
+g 2592
+2598 8 import re
+2607 11 from ._re import (
+2608 0 
+2623 20 TYPE_CHECKING = False
+2627 21 if TYPE_CHECKING:
+2631 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2634 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2637 2641
+l 2642 2645
+2657 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2662 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2667 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2668 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2671 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2674 45 TOML_WS = frozenset(" \t")
+2678 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2685 47 BARE_KEY_CHARS = frozenset(
+2690 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2695 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2699 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2705 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2710 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2716 183 FROZEN = 0
+2719 186 EXPLICIT_NEST = 1
+2725 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 

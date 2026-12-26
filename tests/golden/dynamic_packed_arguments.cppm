@@ -45,7 +45,7 @@ inline Log* log{};
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a);
 
 // L10: def named(first, *rest, sep=", ", **more):
-Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more);
+str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more);
 
 // L14: def total(n, *xs: int) -> int:
 SNK_SMALL Int total(Int n, tuple_of<Int> xs);
@@ -95,7 +95,7 @@ inline const py::dyn::ClassTable snk_dyn_Log_{&Log::descriptor, snk_dyn_Log_fiel
         [](Object* o) -> Any* { return &static_cast<Log*>(o)->dyn_attrs_; }, snk_dyn_Log_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Log>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Log>(), a0_, a1_))); },
         "Log.__init__", 0, nullptr, 0, &py::dyn::clone_object<Log>};
 inline const bool snk_dyn_Log_registered_ = py::dyn::register_class(&snk_dyn_Log_);
 

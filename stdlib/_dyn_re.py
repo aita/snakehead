@@ -45,6 +45,70 @@ def _group(group):
     raise IndexError("no such group")
 
 
+class mappingproxy:
+    """Read-only proxy of a mapping: what Pattern.groupindex gives."""
+
+    def __init__(self, mapping):
+        self._snk_d = mapping
+
+    def __len__(self):
+        return len(self._snk_d)
+
+    def __iter__(self):
+        return iter(self._snk_d)
+
+    def __reversed__(self):
+        return reversed(self._snk_d)
+
+    def __contains__(self, key):
+        return key in self._snk_d
+
+    def __getitem__(self, key):
+        return self._snk_d[key]
+
+    def __eq__(self, other):
+        return self._snk_d == (other._snk_d if isinstance(other, mappingproxy) else other)
+
+    def __hash__(self):
+        return hash(self._snk_d)   # (the TypeError of a dict)
+
+    def __or__(self, other):
+        if not isinstance(other, (dict, mappingproxy)):
+            return NotImplemented
+        return self._snk_d | (other._snk_d if isinstance(other, mappingproxy) else other)
+
+    def __ror__(self, other):
+        if not isinstance(other, dict):
+            return NotImplemented
+        return other | self._snk_d
+
+    def __str__(self):
+        return str(self._snk_d)
+
+    def __repr__(self):
+        return f"mappingproxy({self._snk_d!r})"
+
+    def get(self, key, default=None, /):
+        """Return the value for key if key is in the mapping, else default."""
+        return self._snk_d.get(key, default)
+
+    def keys(self):
+        """D.keys() -> a set-like object providing a view on D's keys"""
+        return self._snk_d.keys()
+
+    def values(self):
+        """D.values() -> an object providing a view on D's values"""
+        return self._snk_d.values()
+
+    def items(self):
+        """D.items() -> a set-like object providing a view on D's items"""
+        return self._snk_d.items()
+
+    def copy(self):
+        """D.copy() -> a shallow copy of D"""
+        return self._snk_d.copy()
+
+
 class Match:
     """The result of re.match() and re.search().
     Match objects always have a boolean value of True."""
@@ -192,7 +256,7 @@ class Pattern:
     def groupindex(self):
         """A dictionary mapping group names to group numbers."""
         names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else self._snk_of_b().groupindex
-        return {name: names[name] for name in names}
+        return mappingproxy({name: names[name] for name in names})
 
     def _snk_of_str(self, string, m: re.Match[str] | None):
         return None if m is None else Match(self, string, m, None)

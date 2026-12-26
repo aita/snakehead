@@ -58,7 +58,8 @@ template <class T> void A<T>::trace_fields(py::Tracer&) const {}
 template <class T> const py::GcType A<T>::gc_type{sizeof(A<T>), &py::trace_object<A<T>>, nullptr,
         false, 0, &A<T>::descriptor};
 template <class T> const py::Descriptor A<T>::descriptor{"A", nullptr, &A<T>::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A<T>>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A<T>>};
 
 // L13: class B(A[int]):
 struct B : A<Int> {

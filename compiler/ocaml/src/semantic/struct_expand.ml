@@ -367,9 +367,9 @@ let unpacked texts =
   | [] -> None
   | (first :: _) as all when List.mem [] all -> ignore first; None
   | (first :: _) as all ->
-    if List.for_all snd texts && List.for_all (( = ) first) all then Some (TTuple first)
+    if List.for_all snd texts && List.for_all (fun ts -> equal_ty (TTuple first) (TTuple ts)) all then Some (TTuple first)
     else
       let t = List.hd first in
-      if List.for_all (List.for_all (( = ) t)) all then Some (TTupleOf t) else None
+      if List.for_all (List.for_all (equal_ty t)) all then Some (TTupleOf t) else None
 
 let functions = [ "pack"; "unpack"; "unpack_from"; "pack_into"; "iter_unpack" ]

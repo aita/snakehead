@@ -417,6 +417,9 @@ void Ver::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Ver, "Ver", "__main__");
+const py::GcType Ver::gc_type{sizeof(Ver), &py::trace_object<Ver>, nullptr, false, 0,
+        &Ver::descriptor};
+const py::Descriptor Ver::descriptor{"Ver", nullptr, &Ver::gc_type, "__main__",
+        py::type_id("__main__", "Ver"), py::Kind::Class, 0, py::object_offset_of<Ver>};
 
 }  // namespace snk::maybe_none_rewrites

@@ -155,8 +155,16 @@ inline const py::dyn::Field snk_dyn_ZstdDecoder_p_fields_[] = {
     py::dyn::any_field("_snk_zstd_dict",
         [](Object* o) -> Any* { return &static_cast<ZstdDecoder_*>(o)->_snk_zstd_dict; }),
     {"_snk_options",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_snk_options' of a '_ZstdDecoder'"), Any(); }, nullptr},
+        [](Object* o) -> Any { return py::dyn::boxed(
+        py::load(static_cast<ZstdDecoder_*>(o)->_snk_options)); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(v); if (py::raised()) return;
+        py::store(static_cast<ZstdDecoder_*>(o)->_snk_options,
+        py::stored<Optional<dict<Int, Int>>>(o, x)); }},
     {"_snk_stream",
         [](Object* o) -> Any { return py::box(
         static_cast<::snk::_zstd::ZstdDecompressor*>(
@@ -170,7 +178,15 @@ inline const py::dyn::Param snk_dyn_ZstdDecoder_p_params0_[] =
 inline const py::dyn::Param snk_dyn_ZstdDecoder_p_params1_[] =
         {{"data", 0, false}, {"max_length", 0, false}};
 inline const py::dyn::Method snk_dyn_ZstdDecoder_p_methods_[] = {
-    {"__init__", snk_dyn_ZstdDecoder_p_params0_, 2, nullptr},
+    {"__init__", snk_dyn_ZstdDecoder_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]);
+        if (py::raised()) return Any(); static_cast<ZstdDecoder_*>(o)->init_(a[0], a1_);
+        return Any(); }},
     {"decompress", snk_dyn_ZstdDecoder_p_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
@@ -194,8 +210,17 @@ inline const py::dyn::Param snk_dyn_ZstdDecoder_p_init_[] =
 inline const py::dyn::ClassTable snk_dyn_ZstdDecoder_p_{&ZstdDecoder_::descriptor,
         snk_dyn_ZstdDecoder_p_fields_, 3, snk_dyn_ZstdDecoder_p_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<ZstdDecoder_*>(o)->dyn_attrs_; },
-        snk_dyn_ZstdDecoder_p_init_, 2, nullptr, "_ZstdDecoder.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdDecoder_>};
+        snk_dyn_ZstdDecoder_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ZstdDecoder_>(), a[0], a1_))); }, "_ZstdDecoder.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ZstdDecoder_>};
 inline const bool snk_dyn_ZstdDecoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdDecoder_p_);
 
@@ -217,7 +242,25 @@ inline const py::dyn::Param snk_dyn_ZstdFile_params4_[] =
         {{"offset", 0, false}, {"whence", 0, true}};
 inline const py::dyn::Param snk_dyn_ZstdFile_params5_[] = {{"mode", 0, true}};
 inline const py::dyn::Method snk_dyn_ZstdFile_methods_[] = {
-    {"__init__", snk_dyn_ZstdFile_params0_, 5, nullptr},
+    {"__init__", snk_dyn_ZstdFile_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(Any()) : a[4]);
+        if (py::raised()) return Any(); static_cast<ZstdFile*>(o)->init_(a0_, a1_, a2_, a3_, a4_);
+        return Any(); }},
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<ZstdFile*>(o)->enter_()); }},
@@ -252,8 +295,27 @@ inline const py::dyn::Param snk_dyn_ZstdFile_init_[] =
 inline const py::dyn::ClassTable snk_dyn_ZstdFile_{&ZstdFile::descriptor, snk_dyn_ZstdFile_fields_,
         1, snk_dyn_ZstdFile_methods_, 6, snk_dyn_ZstdFile_attrs_, 3,
         [](Object* o) -> Any* { return &static_cast<ZstdFile*>(o)->dyn_attrs_; },
-        snk_dyn_ZstdFile_init_, 5, nullptr, "ZstdFile.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdFile>};
+        snk_dyn_ZstdFile_init_, 5,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(Any()) : a[4]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ZstdFile>(), a0_, a1_, a2_, a3_, a4_))); }, "ZstdFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ZstdFile>};
 inline const bool snk_dyn_ZstdFile_registered_ = py::dyn::register_class(&snk_dyn_ZstdFile_);
 
 }  // namespace snk::compression::zstd

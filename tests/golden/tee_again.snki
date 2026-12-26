@@ -1,0 +1,9 @@
+snakehead-interface 1
+module tee_again (tee_again.py)
+imports itertools
+def counted(log: list[int]) -> Iterator[int]: generator; may raise RecursionError; may allocate; escapes log
+def again(held: list[Iterator[int]]) -> Iterator[int]: generator; may raise IndexError, ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes held
+def main() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
+def $init() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
+def $start() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
+cpp-interface 1eed0563099d93bf63c44634aba80480

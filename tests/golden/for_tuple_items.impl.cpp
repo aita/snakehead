@@ -118,7 +118,7 @@ void S::trace_fields(py::Tracer& t) const
 const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, R::gc_type.finalize, false, 0,
         &S::descriptor};
 const py::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__main__",
-        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 1,
-        py::ancestors<R>};
+        py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<S>, 1, py::ancestors<R>};
 
 }  // namespace snk::for_tuple_items

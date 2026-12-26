@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 97 129 class Record:
-186 173 class _BuiltIn:
-200 207 class _Planned:
-215 226 class _Streamed:
-239 238 class _Std:
-258 289 class _Tee:
-273 342 class _State:
-292 469 class Logger:
+189 173 class _BuiltIn:
+203 207 class _Planned:
+218 226 class _Streamed:
+242 238 class _Std:
+261 289 class _Tee:
+276 342 class _State:
+295 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -155,47 +155,48 @@ l 204 205
 648 356 for k in values:
 651 357 if k in _OWN_KEYS:
 654 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-661 359 if redact is not None:
-663 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-672 361 if values is not None:
-673 362 _set_values(values)
-675 363 if level is not None:
-676 364 _set_level(level)
-678 365 if levels is not None:
-680 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-693 367 if sink is not None:
-694 368 b = _known(sink)
-695 369 _state.sink = sink
-696 370 _set_deliver(_deliver)
-697 371 _set_route(b.plan, b.low)
-703 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-710 375 if _enter_sink():
-711 376 try:
-712 377 thread = _thread()
-713 378 stack = _state.stacks.get(thread)
-716 379 sink = stack[-1] if stack is not None else _state.sink
-726 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 712 728
-729 382 _sink_raised(e)
-l 729 730
-731 384 _leave_sink()
-l 731 732
-741 464 def _untyped() -> None:
-747 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-759 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-761 516 return Logger(name, values)
-765 524 def info(msg: str, /) -> None:
-769 525 _untyped()
-770 526 _deliver({}, "", INFO, msg, "", 0, "")
-774 534 def error(msg: str, /) -> None:
-778 535 _untyped()
-779 536 _deliver({}, "", ERROR, msg, "", 0, "")
-783 552 def logger(name: str, /) -> Logger:
-787 553 return _logger(name, {})
-791 185 _made: Final[list[_BuiltIn]] = []
-798 348 _state: Final = _State()
-800 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-809 185 _made: Final[list[_BuiltIn]] = []
+660 356 for k in values:
+662 359 if redact is not None:
+664 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+673 361 if values is not None:
+674 362 _set_values(values)
+676 363 if level is not None:
+677 364 _set_level(level)
+679 365 if levels is not None:
+681 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+694 367 if sink is not None:
+695 368 b = _known(sink)
+696 369 _state.sink = sink
+697 370 _set_deliver(_deliver)
+698 371 _set_route(b.plan, b.low)
+704 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+711 375 if _enter_sink():
+712 376 try:
+713 377 thread = _thread()
+714 378 stack = _state.stacks.get(thread)
+717 379 sink = stack[-1] if stack is not None else _state.sink
+727 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 713 729
+730 382 _sink_raised(e)
+l 730 731
+732 384 _leave_sink()
+l 732 733
+742 464 def _untyped() -> None:
+748 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+760 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+762 516 return Logger(name, values)
+766 524 def info(msg: str, /) -> None:
+770 525 _untyped()
+771 526 _deliver({}, "", INFO, msg, "", 0, "")
+775 534 def error(msg: str, /) -> None:
+779 535 _untyped()
+780 536 _deliver({}, "", ERROR, msg, "", 0, "")
+784 552 def logger(name: str, /) -> Logger:
+788 553 return _logger(name, {})
+792 185 _made: Final[list[_BuiltIn]] = []
+799 348 _state: Final = _State()
+801 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+810 185 _made: Final[list[_BuiltIn]] = []
 file log_inject.cppm log_inject.py
 0 62 main()
 32 6 class Out:

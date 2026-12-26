@@ -669,9 +669,8 @@ bool _genexpr_435_20_gen::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            snk_u = _gen_read_colwidth();
             tmp_3 = py::dyn::callmethod(site_formatmonthname_2, tmp_2,
-                    {theyear, k, snk_u, py::box(false)});
+                    {theyear, k, _gen_read_colwidth(), py::box(false)});
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -2338,8 +2337,10 @@ void setfirstweekday(Int firstweekday)
         // L608: raise IllegalWeekdayError(firstweekday)
         SNK_RAISE(py::init_rooted(py::make<IllegalWeekdayError>(), firstweekday), 608);
     }
-    py::dyn::callmethod(site_setfirstweekday_1, calendar::c, {py::box(firstweekday)});
-            SNK_CHECK(609);
+    static_cast<void>(py::dyn::is_a_plainly<Calendar>(calendar::c)
+            ? (py::dyn::as_a<Calendar>(calendar::c)->setfirstweekday(firstweekday) , Any())
+            : py::dyn::callmethod(site_setfirstweekday_1, calendar::c, {py::box(firstweekday)}));
+            SNK_KEEP(firstweekday); SNK_CHECK(609);
 }
 
 // L612: def monthcalendar(year: int, month: int) -> list[Any]:
@@ -2350,7 +2351,9 @@ SNK_SMALL list<Any> monthcalendar(Int year, Int month)
     static constinit const py::dyn::Site site_monthdayscalendar_1{"monthdayscalendar"};
             SNK_ROOTS_IN(py::ctx(), year, month);
     // L613: return c.monthdayscalendar(year, month)
-    Any tmp_1 = py::dyn::callmethod(site_monthdayscalendar_1, calendar::c,
+    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
+            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->monthdayscalendar(year, month))
+            : py::dyn::callmethod(site_monthdayscalendar_1, calendar::c,
             {py::box(year), py::box(month)});  SNK_DROP(month, year); SNK_CHECK(613);
     list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_CHECK(613);
     return tmp_2;
@@ -2363,7 +2366,10 @@ SNK_SMALL void prweek(Any theweek, Int width)
 
     static constinit const py::dyn::Site site_prweek_1{"prweek"};
             SNK_ROOTS_IN(py::ctx(), theweek, width);
-    py::dyn::callmethod(site_prweek_1, calendar::c, {theweek, py::box(width)});  SNK_CHECK(617);
+    static_cast<void>(py::dyn::is_exactly_plainly<TextCalendar>(calendar::c)
+            ? (py::dyn::as_a<TextCalendar>(calendar::c)->prweek(theweek, width) , Any())
+            : py::dyn::callmethod(site_prweek_1, calendar::c, {theweek, py::box(width)}));
+            SNK_KEEP(theweek, width); SNK_CHECK(617);
 }
 
 // L620: def week(theweek: Any, width: int) -> str:
@@ -2374,8 +2380,10 @@ SNK_SMALL str week(Any theweek, Int width)
     static constinit const py::dyn::Site site_formatweek_1{"formatweek"};
             SNK_ROOTS_IN(py::ctx(), theweek, width);
     // L621: return c.formatweek(theweek, width)
-    Any tmp_1 = py::dyn::callmethod(site_formatweek_1, calendar::c, {theweek, py::box(width)});
-            SNK_CHECK(621);
+    Any tmp_1 = py::dyn::is_exactly_plainly<TextCalendar>(calendar::c)
+            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweek(theweek, width))
+            : py::dyn::callmethod(site_formatweek_1, calendar::c, {theweek, py::box(width)});
+            SNK_KEEP(theweek, width); SNK_CHECK(621);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(621);
     return tmp_2;
 }
@@ -2388,8 +2396,10 @@ SNK_SMALL str weekheader(Int width)
     static constinit const py::dyn::Site site_formatweekheader_1{"formatweekheader"};
             SNK_ROOTS_IN(py::ctx(), width);
     // L625: return c.formatweekheader(width)
-    Any tmp_1 = py::dyn::callmethod(site_formatweekheader_1, calendar::c, {py::box(width)});
-            SNK_CHECK(625);
+    Any tmp_1 = py::dyn::is_exactly_plainly<TextCalendar>(calendar::c)
+            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweekheader(width))
+            : py::dyn::callmethod(site_formatweekheader_1, calendar::c, {py::box(width)});
+            SNK_KEEP(width); SNK_CHECK(625);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(625);
     return tmp_2;
 }
@@ -2401,8 +2411,11 @@ SNK_SMALL void prmonth(Int theyear, Int themonth, Int w, Int l)
 
     static constinit const py::dyn::Site site_prmonth_1{"prmonth"};
             SNK_ROOTS_IN(py::ctx(), theyear, themonth, w, l);
-    py::dyn::callmethod(site_prmonth_1, calendar::c,
-            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)});  SNK_CHECK(629);
+    static_cast<void>(py::dyn::is_exactly_plainly<TextCalendar>(calendar::c)
+            ? (py::dyn::as_a<TextCalendar>(calendar::c)->prmonth(theyear, themonth, w, l) , Any())
+            : py::dyn::callmethod(site_prmonth_1, calendar::c,
+            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)}));
+            SNK_KEEP(l, themonth, theyear, w); SNK_CHECK(629);
 }
 
 // L632: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
@@ -2413,8 +2426,11 @@ SNK_SMALL str month(Int theyear, Int themonth, Int w, Int l)
     static constinit const py::dyn::Site site_formatmonth_1{"formatmonth"};
             SNK_ROOTS_IN(py::ctx(), theyear, themonth, w, l);
     // L633: return c.formatmonth(theyear, themonth, w, l)
-    Any tmp_1 = py::dyn::callmethod(site_formatmonth_1, calendar::c,
-            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)});  SNK_CHECK(633);
+    Any tmp_1 = py::dyn::is_exactly_plainly<TextCalendar>(calendar::c)
+            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatmonth(theyear, themonth, w,
+            l)) : py::dyn::callmethod(site_formatmonth_1, calendar::c,
+            {py::box(theyear), py::box(themonth), py::box(w), py::box(l)});
+            SNK_KEEP(theyear, themonth, w, l); SNK_CHECK(633);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(633);
     return tmp_2;
 }
@@ -2700,13 +2716,14 @@ void snk_h_init()
 void IllegalMonthError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->month);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalMonthError::gc_type{sizeof(IllegalMonthError),
         &py::trace_object<IllegalMonthError>, nullptr, false, 0, &IllegalMonthError::descriptor};
 const py::Descriptor IllegalMonthError::descriptor{"calendar.IllegalMonthError",
         &ValueError::descriptor, &IllegalMonthError::gc_type, "calendar",
-        py::type_id("calendar", "IllegalMonthError"), py::Kind::Class, 0,
+        py::type_id("calendar", "IllegalMonthError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IllegalMonthError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalMonthError_str_registered_ =
@@ -2716,6 +2733,7 @@ static const bool IllegalMonthError_str_registered_ =
 void IllegalWeekdayError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->weekday);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
@@ -2723,7 +2741,7 @@ const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),
         &IllegalWeekdayError::descriptor};
 const py::Descriptor IllegalWeekdayError::descriptor{"calendar.IllegalWeekdayError",
         &ValueError::descriptor, &IllegalWeekdayError::gc_type, "calendar",
-        py::type_id("calendar", "IllegalWeekdayError"), py::Kind::Class, 0,
+        py::type_id("calendar", "IllegalWeekdayError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IllegalWeekdayError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 static const bool IllegalWeekdayError_str_registered_ =
@@ -2739,7 +2757,8 @@ void Names_::trace_fields(py::Tracer& t) const
 const py::GcType Names_::gc_type{sizeof(Names_), &py::trace_object<Names_>, nullptr, false, 0,
         &Names_::descriptor};
 const py::Descriptor Names_::descriptor{"calendar._Names", nullptr, &Names_::gc_type, "calendar",
-        py::type_id("calendar", "_Names"), py::Kind::Class, 0, py::object_offset_of<Names_>};
+        py::type_id("calendar", "_Names"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Names_>};
 
 void Calendar::trace_fields(py::Tracer& t) const
 {
@@ -2750,8 +2769,8 @@ void Calendar::trace_fields(py::Tracer& t) const
 const py::GcType Calendar::gc_type{sizeof(Calendar), &py::trace_object<Calendar>, nullptr, false, 0,
         &Calendar::descriptor};
 const py::Descriptor Calendar::descriptor{"calendar.Calendar", nullptr, &Calendar::gc_type,
-        "calendar", py::type_id("calendar", "Calendar"), py::Kind::Class, 0,
-        py::object_offset_of<Calendar>};
+        "calendar", py::type_id("calendar", "Calendar"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Calendar>};
 
 void _genexpr_435_20_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -2776,7 +2795,8 @@ const py::GcType TextCalendar::gc_type{sizeof(TextCalendar), &py::trace_object<T
         Calendar::gc_type.finalize, false, 0, &TextCalendar::descriptor};
 const py::Descriptor TextCalendar::descriptor{"calendar.TextCalendar", &Calendar::descriptor,
         &TextCalendar::gc_type, "calendar", py::type_id("calendar", "TextCalendar"),
-        py::Kind::Class, 0, py::object_offset_of<TextCalendar>, 1, py::ancestors<Calendar>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TextCalendar>, 1,
+        py::ancestors<Calendar>};
 
 void HTMLCalendar::trace_fields(py::Tracer& t) const
 {
@@ -2787,7 +2807,8 @@ const py::GcType HTMLCalendar::gc_type{sizeof(HTMLCalendar), &py::trace_object<H
         Calendar::gc_type.finalize, false, 0, &HTMLCalendar::descriptor};
 const py::Descriptor HTMLCalendar::descriptor{"calendar.HTMLCalendar", &Calendar::descriptor,
         &HTMLCalendar::gc_type, "calendar", py::type_id("calendar", "HTMLCalendar"),
-        py::Kind::Class, 0, py::object_offset_of<HTMLCalendar>, 1, py::ancestors<Calendar>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<HTMLCalendar>, 1,
+        py::ancestors<Calendar>};
 
 void Calendar_iterweekdays::trace_fields(py::Tracer& t) const
 {
@@ -2991,7 +3012,6 @@ void _genexpr_435_20_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->k);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->snk_u);
     py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);

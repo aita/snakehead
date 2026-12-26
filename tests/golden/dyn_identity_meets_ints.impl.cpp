@@ -34,14 +34,13 @@ SNK_SMALL bool Same::eq_(Any other)
     SNK_DEF("__eq__", 10, bool);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other, (Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other);
     // L11: return isinstance(other, Node) and other.n == 1
     bool and_1 = py::any_is_object<Node>(other);  SNK_GC();
     if (and_1) {
-        Any tmp_1 = py::dyn::is_a<Node>(other) ? py::box(py::dyn::as_a<Node>(other)->n)
-                : py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(1)));  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
-        and_1 = tmp_2;
+        Int tmp_1 = py::dyn::is_a<Node>(other) ? py::dyn::as_a<Node>(other)->n
+                : py::dyn::attr_as<Int>(site_n_1, other);  SNK_CHECK(11);
+        and_1 = tmp_1 == 1;
     }
     return and_1;
 }

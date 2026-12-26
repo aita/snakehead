@@ -75,7 +75,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         A::gc_type.finalize, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", &A::descriptor, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>, 1, py::ancestors<A>};
 
 // L20: class Num[T: (int, float)](A):
@@ -158,8 +158,8 @@ template <class K, class V> void Pair<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Pair<K, V>::gc_type{sizeof(Pair<K, V>),
         &py::trace_object<Pair<K, V>>, nullptr, false, 0, &Pair<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Pair<K, V>::descriptor{"Pair", nullptr,
-        &Pair<K, V>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
-        py::object_offset_of<Pair<K, V>>};
+        &Pair<K, V>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pair<K, V>>};
 
 // L76: @dataclass
 // L77: class Leaf[T]:

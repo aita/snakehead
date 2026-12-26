@@ -177,6 +177,9 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->label);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 
 }  // namespace snk::overloads

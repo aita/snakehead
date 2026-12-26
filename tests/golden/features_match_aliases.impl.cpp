@@ -395,7 +395,10 @@ void Circle::trace_fields(py::Tracer& t) const
     py::trace(t, this->radius);
 }
 
-SNK_CLASS_TABLES(Circle, "Circle", "__main__");
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, nullptr, false, 0,
+        &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>};
 
 void Rect::trace_fields(py::Tracer& t) const
 {
@@ -403,6 +406,9 @@ void Rect::trace_fields(py::Tracer& t) const
     py::trace(t, this->h);
 }
 
-SNK_CLASS_TABLES(Rect, "Rect", "__main__");
+const py::GcType Rect::gc_type{sizeof(Rect), &py::trace_object<Rect>, nullptr, false, 0,
+        &Rect::descriptor};
+const py::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
+        py::type_id("__main__", "Rect"), py::Kind::Class, 0, py::object_offset_of<Rect>};
 
 }  // namespace snk::features_match_aliases

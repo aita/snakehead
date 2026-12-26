@@ -205,6 +205,28 @@ let runtime_text loc ~formatted (t : ty) =
    TracebackType | None, its jumps' frames resolved at the first read). *)
 let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__"; "__traceback__" ]
 
+(* Whether an object of [c] has the attribute [f] in its built-in base's own place, which a store sets (no field of the class:
+   where a class of the program has a method, a property or a value of the name, the store is of another) *)
+let held_by_exception (c : cls) f =
+  subclass c Exceptions.base_exc
+  && (match f with
+      | "args" | "__cause__" | "__context__" | "__suppress_context__" | "__traceback__" -> true
+      | "code" -> subclass c (Exceptions.find "SystemExit")
+      | "value" -> subclass c Exceptions.stop_iteration
+      | "errno" | "strerror" | "filename" | "filename2" -> subclass c (Exceptions.find "OSError")
+      | _ -> false)
+  && find_method c f = None && const_owner c f = None
+
+(* The built-in class above [c] whose str() shows its own attribute [f], which is not held here: a field of the name would not
+   be in that text *)
+let shown_by_exception (c : cls) f =
+  let of_ names n = if List.mem f names && subclass c (Exceptions.find n) then Some n else None in
+  let unicode = [ "encoding"; "object"; "start"; "end"; "reason" ] in
+  if not (subclass c Exceptions.exc) || find_method c f <> None then None
+  else List.find_map Fun.id
+      [ of_ [ "msg" ] "ImportError"; of_ [ "msg"; "filename"; "lineno" ] "SyntaxError"; of_ unicode "UnicodeDecodeError";
+        of_ unicode "UnicodeEncodeError"; of_ unicode "UnicodeTranslateError" ]
+
 (* An exception class's (or None's), for str(e) and repr(e) *)
 let exc_class (t : ty) =
   match t with
@@ -351,6 +373,8 @@ let eq_comparable t =
     | TLiteral (b, _) -> ok b
     | TMaybe t -> ok (or_none t)
     | TClass c when find_method c "__eq__" <> None -> true   (* its own *)
+    | TClass p when is_protocol p ->   (* that of the object it was made from *)
+      List.for_all (fun (c : cls) -> c.cbuiltin || c.tparams <> [] || conform_error c p <> None || once c (fun () -> ok (TClass c))) !Type_args.classes
     | TClass c when c.dataclass && c.deq && is_instance_cls c ->
       (* an instance of a generic dataclass: its fields at the instance's type arguments *)
       once c (fun () -> List.for_all (fun f -> ok (member_ty c f.fty)) (List.filter (fun f -> f.fopts.fcompare) (dc_fields c)))
@@ -395,6 +419,7 @@ let rec mark_compared (t : ty) =
   | TList t | TTupleOf t | TOptional t | TMaybe t | TDict (_, t) | TSet t -> mark_compared t
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | TVar _ -> Type_args.compared := true   (* the classes it stands for: Passes.check_type_args *)
+  | TClass p when is_protocol p -> Type_args.compared := true
   | _ -> ()
 
 (* Values of type [t] are compared by ==: [fail] reports a type that cannot be compared as CPython

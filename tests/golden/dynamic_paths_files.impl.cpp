@@ -523,7 +523,9 @@ Any g(Any p)
     SNK_WITH(tmp_11, 14, ::snk::io::TextIOWrapper* _dyn_as_14_25) {
                 SNK_KEEP(_dyn_as_14_25);
         f = py::box(_dyn_as_14_25);  SNK_KEEP(f); SNK_GC();
-        py::dyn::callmethod(site_write_1, f, {py::box(str("k=1\n"))});  SNK_CHECK_GC(14);
+        static_cast<void>(py::dyn::is_a_plainly<::snk::io::TextIOBase>(f)
+                ? py::box(py::dyn::as_a<::snk::io::TextIOBase>(f)->write(str("k=1\n")))
+                : py::dyn::callmethod(site_write_1, f, {py::box(str("k=1\n"))}));  SNK_CHECK_GC(14);
     } SNK_END_WITH  SNK_PASS();
     // L15: t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
     Any tmp_12 = py::box(str("size"));  SNK_KEEP(tmp_12); SNK_GC();

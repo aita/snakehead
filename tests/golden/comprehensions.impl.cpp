@@ -628,15 +628,17 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void Box::trace_fields(py::Tracer& t) const
 {

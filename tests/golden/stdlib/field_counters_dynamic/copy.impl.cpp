@@ -89,28 +89,25 @@ Any copy(Any x)
     Any cls = py::dyn::unbound();
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) snk_u, (Any) tmp_10, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
+            SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) snk_u, (Any) tmp_10,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
     cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
 
     // L80: if cls is list or cls is dict or cls is set:
     //          return x.copy()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
             SNK_KEEP(tmp_1); SNK_CHECK(80);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_1}));  SNK_CHECK(80);
+    bool tmp_2 = py::dyn::is_same(cls, tmp_1);  SNK_CHECK(80);
     bool or_1 = tmp_2;
     if (!or_1) {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(80);
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_3}));
-                SNK_DROP(tmp_3); SNK_CHECK(80);
+                SNK_CHECK(80);
+        bool tmp_4 = py::dyn::is_same(cls, tmp_3);  SNK_CHECK(80);
         or_1 = tmp_4;
     }
     if (!or_1) {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-                SNK_KEEP(tmp_5); SNK_CHECK(80);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(80);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});  SNK_CHECK(80);
+        bool tmp_6 = py::dyn::is_same(cls, tmp_5);  SNK_CHECK(80);
         or_1 = tmp_6;
     }
     if (or_1) {
@@ -291,32 +288,24 @@ Any _deepcopy(Any x, Any memo)
 
     // L124: if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
     //           return x
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::int_type)}));
-            SNK_CHECK_GC(124);
+    bool tmp_1 = py::dyn::is_same(cls, py::box(&py::int_type));  SNK_CHECK_GC(124);
     bool or_1 = tmp_1;
     if (!or_1) {
-        bool tmp_2 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {cls, py::box(&py::StrObject::descriptor)}));  SNK_CHECK_GC(124);
+        bool tmp_2 = py::dyn::is_same(cls, py::box(&py::StrObject::descriptor));  SNK_CHECK_GC(124);
         or_1 = tmp_2;
     }
     if (!or_1) {
-        bool tmp_3 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {cls, py::box(&py::float_type)}));  SNK_CHECK_GC(124);
+        bool tmp_3 = py::dyn::is_same(cls, py::box(&py::float_type));  SNK_CHECK_GC(124);
         or_1 = tmp_3;
     }
     if (!or_1) {
-        bool tmp_4 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::bool_type)}));
-                SNK_CHECK_GC(124);
+        bool tmp_4 = py::dyn::is_same(cls, py::box(&py::bool_type));  SNK_CHECK_GC(124);
         or_1 = tmp_4;
     }
     if (!or_1) {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("type"))});
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(124);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK_GC(124);
+        bool tmp_6 = py::dyn::is_same(cls, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(124);
         or_1 = tmp_6;
     }
     if (!or_1) {
@@ -372,8 +361,7 @@ Any _deepcopy(Any x, Any memo)
     //                   y = _reconstruct(x, memo, *rv)
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(133);
-    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_11}));
-            SNK_CHECK_GC(133);
+    bool tmp_12 = py::dyn::is_same(cls, tmp_11);  SNK_CHECK_GC(133);
     if (tmp_12) {
         y = copy::_deepcopy_list(x, memo);  SNK_KEEP(y); SNK_CHECK(134);
     } else {
@@ -401,8 +389,7 @@ Any _deepcopy(Any x, Any memo)
         //                   y = _reconstruct(x, memo, *rv)
         Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
                 SNK_KEEP(tmp_13); SNK_CHECK_GC(135);
-        bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_13}));
-                SNK_CHECK_GC(135);
+        bool tmp_14 = py::dyn::is_same(cls, tmp_13);  SNK_CHECK_GC(135);
         if (tmp_14) {
             y = copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(136);
         } else {
@@ -428,8 +415,7 @@ Any _deepcopy(Any x, Any memo)
             //                   y = _reconstruct(x, memo, *rv)
             Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
                     SNK_KEEP(tmp_15); SNK_CHECK_GC(137);
-            bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_15}));
-                    SNK_CHECK_GC(137);
+            bool tmp_16 = py::dyn::is_same(cls, tmp_15);  SNK_CHECK_GC(137);
             if (tmp_16) {
                 y = copy::_deepcopy_tuple(x, memo);  SNK_KEEP(y); SNK_CHECK(138);
             } else {
@@ -453,8 +439,7 @@ Any _deepcopy(Any x, Any memo)
                 //                   y = _reconstruct(x, memo, *rv)
                 Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
                         SNK_KEEP(tmp_17); SNK_CHECK_GC(139);
-                bool tmp_18 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_17}));
-                        SNK_CHECK_GC(139);
+                bool tmp_18 = py::dyn::is_same(cls, tmp_17);  SNK_CHECK_GC(139);
                 if (tmp_18) {
                     // L140: y = set([_deepcopy(a, memo) for a in x])
                     list<Any> comp;  SNK_KEEP(comp);
@@ -490,8 +475,7 @@ Any _deepcopy(Any x, Any memo)
                     //                   y = _reconstruct(x, memo, *rv)
                     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "typeobj",
                             {py::box(str("frozenset"))});  SNK_KEEP(tmp_20); SNK_CHECK_GC(141);
-                    bool tmp_21 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(21), "", {cls, tmp_20}));  SNK_CHECK_GC(141);
+                    bool tmp_21 = py::dyn::is_same(cls, tmp_20);  SNK_CHECK_GC(141);
                     if (tmp_21) {
                         // L142: y = frozenset([_deepcopy(a, memo) for a in x])
                         list<Any> comp_2;  SNK_KEEP(comp_2);
@@ -598,12 +582,12 @@ Any _deepcopy(Any x, Any memo)
         }
                 SNK_DROP(tmp_13);
     }
+            SNK_DROP(cls, copier, rv, tmp_11);
 
     // L159: if y is not x:
     //           memo[d] = y
     //           _keep_alive(x, memo) # Make sure x lives at least as long as d
-    bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {y, x}));
-            SNK_DROP(cls, copier, rv, tmp_11); SNK_CHECK_GC(159);
+    bool tmp_28 = py::dyn::is_not_same(y, x);  SNK_CHECK_GC(159);
     if (tmp_28) {
         py::dyn::setitem(memo, d, y);  SNK_CHECK(160);
         copy::_keep_alive(x, memo);  SNK_CHECK(161);
@@ -694,7 +678,7 @@ Any _deepcopy_tuple(Any x, Any memo)
         j = _dyn_j_180_4;  SNK_KEEP(j);
         // L181: if k is not j:
         //           return tuple(y)
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {k, j}));  SNK_CHECK(181);
+        bool tmp_8 = py::dyn::is_not_same(k, j);  SNK_CHECK(181);
         if (tmp_8) {
             // L182: return tuple(y)
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "tuple", {y});  SNK_CHECK(182);
@@ -1220,12 +1204,15 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(py::Tracer&) const {}
+void Error::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"copy.Error", &Exception::descriptor, &Error::gc_type,
-        "copy", py::type_id("copy", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>, 2,
-        py::ancestors<BaseException, Exception>};
+        "copy", py::type_id("copy", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::copy

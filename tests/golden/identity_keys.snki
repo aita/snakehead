@@ -26,4 +26,4 @@ class Box: heap
 def main() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, IndexError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 229c28e644fcded1245f0aaeb25c5ee7
+cpp-interface 13e70757b793adc2e3dd8fa71eef6f95

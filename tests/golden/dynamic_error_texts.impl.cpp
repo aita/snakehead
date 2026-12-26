@@ -99,7 +99,7 @@ void tried(Int k)
                     (str) tmp_10, (Any) snk_u, (Any) ov200_g_5, (Any) tmp_12, (Any) tmp_14,
                     (Any) snk_u_1, (Any) part_index, (Int) value_1, (Any) tmp_18,
                     (Int) part_index_result, (str) item_1, (Any) snk_u_2, (Any) tmp_21,
-                    (Any) snk_u_3, (Any) tmp_23, (str) print_arg1);
+                    (Any) tmp_23, (str) print_arg1);
     SNK_TRY {
         if (k == 0) {
             // L11: print(g(a, "x") in "abc")
@@ -244,10 +244,10 @@ void tried(Int k)
             py::print(tmp_22);  SNK_CHECK_GC(26);
         } else if (k == 18) {
             // L27: a.y.w = 1
-            Any snk_u_3 = py::box(Int(1));  SNK_KEEP(snk_u_3); SNK_GC();
             Any tmp_23 = py::dyn::getattr(site_y_1, py::box(dynamic_error_texts::a));
                     SNK_KEEP(tmp_23); SNK_CHECK_GC(27);
-            py::dyn::setattr(site_w_1, tmp_23, snk_u_3);  SNK_CHECK(27);
+            py::dyn::setattr(site_w_1, tmp_23, py::box(Int(1)));
+                    SNK_DROP(tmp_23); SNK_CHECK_GC(27);
         } else if (k == 19) {
             py::dyn::setattr(site_w_2, py::box(str("s")), py::box(Int(2)));  SNK_CHECK_GC(28);
         }

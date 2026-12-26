@@ -171,6 +171,9 @@ let rec default_cpp (d : expr) =
   match d.e with
   | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
   | Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::omitted)"
+  (* the variable of a default that its def computed, set before anything had the function: no test that it is, whose
+     temporary would have no place here *)
+  | Local ({ vglobal = Some _; _ } as v) -> Cppgen.Emit.expr (loaded_var v (C.Id (var_id v)))
   | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
 
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
@@ -1045,10 +1048,10 @@ let dc_init_method (c : cls) =
   (* a field outside __init__ with a constant default: CPython's __init__ does not assign it
      (the class attribute serves), so where it has a set bit it is left unset, its member already
      holding the default (lower_class_), and vars() leaves it out until something assigns it *)
-  let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) in
+  let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) && not (by_post_init f) in
   (* (nor a field that only an ordinary class above declares, `x: T` in its body) *)
   let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
-  let set (f : field) = if own f && (assigned f || bit_field c f.fname = None) then [ set f ] else [] in
+  let set (f : field) = if own f && not (by_post_init f) && (assigned f || bit_field c f.fname = None) then [ set f ] else [] in
   (* an object that records the order its fields are first set in: the dataclass's fields' order,
      as CPython's generated __init__ assigns them (Semantic.Unset) *)
   let order = match List.filter_map (fun (f : field) -> if assigned f then Semantic.Unset.order_index c f.fname else None) (dc_fields c) with
@@ -1107,6 +1110,7 @@ let repr_method (c : cls) : C.member =
       [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then c.cname else "") ^ label)));
         (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
+         | TEnum { erepr = Some _; _ } -> first f (C.Call (C.Id "repr_text", [ v ]))   (* its own *)
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
          (* an object field: its repr_ called here (inside a member, the runtime's to_text
             for objects is not chosen with modules) *)
@@ -1574,8 +1578,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)
+         (* `identity_eq`: == of two of its objects is `is`, as neither the class nor one above it has an __eq__ or an
+            __ne__: none written (one given in the class by assignment is a method too), none that @dataclass
+            generates. None comes later: a store into a class does not run in the compiled program (dyn::setattr of
+            a type says so), and one into an object changes nothing of ==. Read from the classes alone, so that the
+            program read back from its HIR gets the same *)
+         let identity_eq =
+           List.for_all (fun (k : cls) ->
+               (match k.ckind with CKPlain -> true | _ -> false) && k.chost = None && not k.dataclass && not k.value
+               && not (List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__ne__") k.methods)) (c :: strict_ancestors c) in
          let flags =
            match (if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then [ "snakehead::DescFlags::host" ] else [])
+                 @ (if identity_eq then [ "snakehead::DescFlags::identity_eq" ] else [])
                  @ Reflect_tables.desc_flags c with
            | [] -> "0"
            | fs -> String.concat " | " fs in

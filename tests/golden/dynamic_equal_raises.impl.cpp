@@ -156,39 +156,33 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
-    static constinit const py::dyn::Site site_index_1{"index"};
-            SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_index_1{"index"};  SNK_ROOTS((Any) tmp_1);
     // L46: a.index(e)
-    Any snk_u = py::box(a);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-    Any tmp_2 = py::dyn::callmethod(site_index_1, snk_u, {tmp_1});  SNK_CHECK(46);
-    return tmp_2;
+    Any tmp_1 = py::dyn::callmethod(site_index_1, py::box(a), {py::box(e)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
-    static constinit const py::dyn::Site site_count_1{"count"};
-            SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS((Any) tmp_1);
     // L47: a.count(e)
-    Any snk_u = py::box(a);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    Any tmp_2 = py::dyn::callmethod(site_count_1, snk_u, {tmp_1});  SNK_CHECK(47);
-    return tmp_2;
+    Any tmp_1 = py::dyn::callmethod(site_count_1, py::box(a), {py::box(e)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
-    static constinit const py::dyn::Site site_remove_1{"remove"};
-            SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_remove_1{"remove"};  SNK_ROOTS((Any) tmp_1);
     // L48: a.remove(e)
-    Any snk_u = py::box(a);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    Any tmp_2 = py::dyn::callmethod(site_remove_1, snk_u, {tmp_1});  SNK_CHECK(48);
-    return tmp_2;
+    Any tmp_1 = py::dyn::callmethod(site_remove_1, py::box(a), {py::box(e)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
@@ -454,7 +448,9 @@ void E::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(E, "E", "__main__");
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", nullptr, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

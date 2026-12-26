@@ -47,7 +47,7 @@ struct A : Object {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L25: def __init__(self, n):
@@ -146,13 +146,15 @@ inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 2
         snk_dyn_A_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<A>(), a[0]))); }, "A.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<A>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
+        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
 inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<C*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_C_methods_[] = {
@@ -170,8 +172,8 @@ inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1
         [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },
+        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_special_results

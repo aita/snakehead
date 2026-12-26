@@ -1,0 +1,32 @@
+grow: noraise; may allocate: line 7 stores into a dict, which can allocate
+grower: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+Writer.__init__: noraise; noalloc
+Writer.__repr__: noraise; may allocate: line 21 calls grow, which stores into a dict, which can allocate (line 7)
+Writer.__eq__: noraise; may allocate: line 25 calls grow, which stores into a dict, which can allocate (line 7)
+Writer.__hash__: noraise; may allocate: line 29 calls grow, which stores into a dict, which can allocate (line 7)
+Writer.__len__: noraise; may allocate: line 33 calls grow, which stores into a dict, which can allocate (line 7)
+by_next: may raise RuntimeError, ValueError; may allocate: line 40 resumes a generator, which may do anything
+by_send: may raise RuntimeError, StopIteration, TypeError, ValueError; may allocate: line 47 resumes a generator, which may do anything
+by_sum: may raise RuntimeError, ValueError; may allocate: line 54 allocates a list
+by_list: may raise RuntimeError, ValueError; may allocate: line 61 allocates a list
+by_any: may raise RuntimeError, ValueError; may allocate: line 68 resumes a generator, which may do anything
+by_in: may raise RuntimeError, ValueError; may allocate: line 75 allocates a set
+by_join: may raise RuntimeError, ValueError; may allocate: line 82 allocates a list
+by_extend: may raise RuntimeError, ValueError; may allocate: line 88 allocates a list
+by_max: may raise RuntimeError, ValueError; may allocate: line 97 allocates a list
+by_unpack: may raise RuntimeError, ValueError; may allocate: line 104 allocates a list
+by_sorted: may raise RuntimeError, ValueError; may allocate: line 112 allocates a list
+by_text: may raise RuntimeError; may allocate: line 119 calls Writer.__str__, which allocates a str (line 16)
+by_shown: may raise RuntimeError; may allocate: line 126 calls Writer.__format__, which allocates a str (line 16)
+by_shown_list: may raise RuntimeError; may allocate: line 133 allocates a list
+by_equal: may raise RuntimeError; may allocate: line 140 calls Writer.__eq__, which calls grow, which stores into a dict, which can allocate (line 7)
+by_listed: may raise RuntimeError; may allocate: line 147 allocates a list
+by_keyed: may raise RuntimeError; may allocate: line 154 allocates a dict
+by_length: may raise RuntimeError, ValueError; may allocate: line 161 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
+by_truth: may raise RuntimeError, ValueError; may allocate: line 168 calls Writer.__len__, which calls grow, which stores into a dict, which can allocate (line 7)
+by_called: may raise RuntimeError, ValueError; may allocate: line 176 allocates a list
+by_mapped: may raise RuntimeError, ValueError; may allocate: line 183 allocates a list
+main: may raise ValueError, StopIteration, TypeError; may allocate: line 188 allocates a dict
+$init: may raise ValueError, StopIteration, TypeError; may allocate: line 244 calls main, which allocates a dict (line 188)
+$start: may raise ValueError, StopIteration, TypeError; may allocate: line 244 calls $init, which calls main, which allocates a dict (line 188)
+f (line 190): noraise; may allocate: line 191 calls grow, which stores into a dict, which can allocate (line 7)

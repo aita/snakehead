@@ -60,7 +60,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_index_1{"index"};
     dynamic_tuple_boxes::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_tuple_boxes::xs = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_tuple_boxes::nan = py::stored_global<Any>(py::dyn::unbound());
     dynamic_tuple_boxes::ys = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) pick_1, (Any) held20, (Any) held20_3, (Any) tmp_3, (Any) tmp_4,
                     (Any) held20_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
@@ -82,10 +81,10 @@ void snk_h_top()
             py::box(list<Any>{dynamic_tuple_boxes::p, py::box(str("x"))}));  SNK_GC();
     // L17: nan = (float("nan"), 1)
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(17);
-    dynamic_tuple_boxes::nan = py::stored_global<Any>(
-            py::box(std::pair<Any, Any>{py::box(tmp_1), py::box(Int(1))}));  SNK_GC();
+    dynamic_tuple_boxes::nan = py::stored_global<std::pair<double, Int>>(
+            std::pair<double, Int>{tmp_1, 1});
     dynamic_tuple_boxes::ys = py::stored_global<Any>(
-            py::box(list<Any>{dynamic_tuple_boxes::nan, py::box(str("x"))}));  SNK_GC();
+            py::box(list<Any>{py::box(dynamic_tuple_boxes::nan), py::box(str("x"))}));  SNK_GC();
     // L19: print(b.pos == p, xs, pick(0, p, "z"), c.pos)
     bool tmp_2 = py::dyn::eq(dynamic_tuple_boxes::b->pos, dynamic_tuple_boxes::p);  SNK_CHECK(19);
     Any pick_1 = dynamic_tuple_boxes::pick(0, dynamic_tuple_boxes::p, "z");
@@ -107,8 +106,8 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
     Any held20_4 = py::dyn::getitem(tmp_3, tmp_4);  SNK_KEEP(held20_4); SNK_CHECK(20);
     bool held20_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {dynamic_tuple_boxes::nan, dynamic_tuple_boxes::ys}));
-            SNK_CHECK_GC(20);
+            py::dyn::run(py::dyn::Op(19), "",
+            {py::box(dynamic_tuple_boxes::nan), dynamic_tuple_boxes::ys}));  SNK_CHECK_GC(20);
     Any tmp_5 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(20);

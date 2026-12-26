@@ -988,6 +988,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.note_bases ~dynamic ast.body;
+      Whose.note ast.body;
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
@@ -1365,10 +1366,13 @@ and imports_name (v : unit_) x =
       | _ -> false) v.parsed.body
 
 (* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
-   definition, or a name its imports bind that it re-exports. *)
-and resolve (v : unit_) x =
+   definition, or a name its imports bind that it re-exports. [through]: one that it does not, too, for the module that gives
+   the program's names to those it loads ([made]): `app.Item` is there in CPython whoever defines Item. *)
+and made (u : unit_) = match !made_module with Some (name, _) -> u.pyname = name | None -> false
+
+and resolve ?(through = false) (v : unit_) x =
   if Hashtbl.mem v.defs x then Some (Def (v.pyname, x))
-  else if hidden v x then None
+  else if hidden v x && not through then None
   else match Hashtbl.find_opt v.names x with
     | Some (t, _) -> Some t
     | None -> Option.map (fun m -> Mod m) (Hashtbl.find_opt v.aliases x)
@@ -1468,7 +1472,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         let found =
           match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match found with
         | Some (Def _ as t) -> Some (bind_key u here t loc, tail)
@@ -1564,7 +1568,7 @@ and module_path st (u : unit_) (env : env) (parts : string list) loc =
         let here = prefix ^ "." ^ x in
         let found = match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match (found, module_of env here) with
         | Some (Mod m'), _ -> walk m' here tail
@@ -3087,7 +3091,8 @@ let inner_overridden st =
               | _ -> ()) v.defs) st.order) !through_object
 (* The functions of the dynamic modules that nothing in the program can call (Unreached): of a program seen whole,
    that runs something when it is started *)
-let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
+(* Whether all that runs of the program is in it: no host, no modules loaded as it runs, a main that runs *)
+let whole_program ~(project : Project.t) st (root : unit_) reached =
   let loads = List.exists (fun (u : unit_) ->
       List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order in
   let runs = W.main_guard root.ast.body <> None
@@ -3096,7 +3101,10 @@ let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) rea
                    | A.Expr { desc = A.Call ({ desc = A.Name "$import"; _ }, _, _); _ } | A.Pass -> false
                    | A.Assign (_, v) -> W.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ -> true | _ -> false) v
                    | _ -> W.is_module_statement ~first:(s == List.hd root.ast.body) s) root.ast.body) in
-  if loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names then Hashtbl.create 1
+  not (loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names)
+
+let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
+  if not (whole_program ~project st root reached) then Hashtbl.create 1
   else Unreached.find (List.map (fun (u : unit_) ->
       { Unreached.path = u.path; ast = u.ast; inferred = looked_for u; reached = reached u;
         means = (fun n -> match Hashtbl.find_opt u.names n with
@@ -3163,18 +3171,26 @@ let judged_ignores (p : program) =
             if i.own && known then Some (file, i) else None)
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
+(* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
+let reset_generic_tables () =
+  Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
+  Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Check.same_name := None;
+  Hashtbl.reset Whose.no_proof;
+  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Check.same_name := None;
+  Flow.reset (); Anys.upgrading := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names;
+  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =
@@ -3191,6 +3207,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
+      else if Whose.disproved () then go false
       else p
     | exception Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)
@@ -3253,8 +3270,102 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let fail e = match !Check.same_name with
     | Some (file, loc, msg) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (loc, msg))
     | None -> raise e in
+  (* The names that are Anys now and for which the flow of types has one type are tried without their Any, in
+     loads of their own: one that passes with nothing new in the set keeps them typed. A name that an error of such
+     a load is about is an Any again in the next; an error about none of them makes all of them Anys again, as
+     they were (Flow; docs/design/flow-types.md, 4). *)
+  let rec typed_more tries p =
+    let tried = if tries > Flow.rounds then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
+          (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
+    let tried = List.filter (fun k -> not (Hashtbl.mem Flow.support k) || Hashtbl.mem Flow.live k) tried in
+    let tried = List.filter (fun k -> not (Hashtbl.mem Flow.rejected k)) tried in
+    (* (with them, the parameters of the classes' __init__ that have no hint: Flow.supporting) *)
+    let tried = if List.for_all (Hashtbl.mem Flow.support) tried then [] else begin
+        let more = List.filter (fun k -> not (List.mem k tried)) (Flow.supporting ()) in
+        List.iter (fun k -> Hashtbl.replace Flow.support k ()) more;
+        tried @ more
+      end in
+    Hashtbl.reset Flow.live;
+    if !Dynamic.why && tries = 0 then
+      prerr_endline ("flow: no type for: " ^ String.concat ", " (Hashtbl.fold (fun k () acc -> if List.mem k tried then acc else Anys.text k :: acc) Anys.names []));
+    (* (none is left: the load that counts is the one before the tries, done again) *)
+    if tried = [] then (if tries = 0 then p else go false)
+    else begin
+      let stats = Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None in
+      List.iter (fun k -> Hashtbl.replace Flow.live k (); Hashtbl.remove Anys.names k) tried;
+      let back ks = List.iter (fun k ->
+          if not (Hashtbl.mem Flow.support k) then Hashtbl.replace Anys.names k ();
+          Hashtbl.replace Flow.rejected k (); Hashtbl.remove Flow.live k) ks in
+      Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
+      Anys.flow_blamed := []; Anys.flow_failed := false; Typed_loops.dropped := false;
+      Anys.upgrading := true; incr Flow.loads;
+      let rec load again n =
+        match load_program_once ~first:false ~again ~project source with
+        | p ->
+          if Hashtbl.length Anys.some > 0 then (dynamic_copies (); ignore (Anys.close ()));
+          if !Typed_loops.dropped || !Anys.flow_failed || !Anys.flow_blamed <> [] then None
+          (* (the program asks for an identity, a proof of who has an attribute fell: the same load again, as go has it) *)
+          else if n < 4 && (!Anys.imports_asked || Whose.disproved ()) then (Anys.imports_asked := false; load false (n + 1))
+          else if !Anys.imports_asked || Whose.disproved () then None
+          else Some p
+        (* (a class that a hint names is imported for the types alone, and a class's constant is moved: the same load again) *)
+        | exception Anys.Widened when n < 4 && !Anys.imports_asked && !Anys.failures = [] && not !Anys.flow_failed && !Anys.flow_blamed = [] ->
+          Anys.imports_asked := false; load false (n + 1)
+        | exception Class_consts.Load_again when n < 4 ->
+          if !Const_params.forgotten then (Const_params.forgotten := false; last_reach := None; last_unreached := None);
+          load true (n + 1)
+        | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened | Class_consts.Load_again | Pools.Load_again | Anys.Another_form | Not_found | Invalid_argument _) as e) ->
+          if !Dynamic.why then prerr_endline ("flow: the try ended with: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m | e -> Printexc.to_string e));
+          (match e with Syntax.Diag.Error (l, m) -> Anys.fail !Syntax.Diag.file l m | _ -> ());
+          (* (an error in a copy of a function for a constant is the copy's: loaded again without it) *)
+          if n < 4 && Const_params.failures (List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures) then begin
+            Const_params.forgotten := false; last_reach := None; last_unreached := None;
+            Anys.failures := []; Anys.flow_blamed := []; Anys.flow_failed := false;
+            load true (n + 1)
+          end
+          else None in
+      let result = load false 0 in
+      Anys.upgrading := false;
+      match result with
+      (* (a name that is typed now and only ever made an Any of: it was better off as one) *)
+      | Some p when Flow.only_boxed p tried <> [] && tries < Flow.rounds ->
+        let boxed = Flow.only_boxed p tried in
+        if !Dynamic.why then prerr_endline ("flow: only used as Anys, so Anys again: " ^ String.concat ", " (List.map Anys.text boxed));
+        back boxed;
+        typed_more (tries + 1) p
+      | Some p ->
+        if stats then prerr_endline (Printf.sprintf "flow: %d names are typed that were Anys, %d stay Anys, in %d loads more; the solver took %.3f s"
+                                       (List.length (List.filter (fun k -> not (Hashtbl.mem Flow.support k)) tried))
+                                       (Hashtbl.fold (fun k () n -> if Hashtbl.mem Flow.support k then n else n + 1) Flow.rejected 0) !Flow.loads !Flow.seconds);
+        p
+      | None ->
+        let blamed = List.sort_uniq compare (List.filter (Hashtbl.mem Flow.live) (!Anys.flow_blamed @ List.concat_map (fun f -> !Anys.flow_blame (Anys.involved f)) !Anys.failures)) in
+        if !Dynamic.why then
+          List.iter (fun ((f, (l : A.loc), m, _) as failure) ->
+              prerr_endline (Printf.sprintf "flow: %s:%d:%d: not taken: %s (for: %s)" f l.line (l.col + 1) m
+                               (String.concat ", " (List.map Anys.text (!Anys.flow_blame (Anys.involved failure))))))
+            (List.rev !Anys.failures);
+        (* (an error that is about none of them: those of one kind go back, the likeliest first) *)
+        let blamed = if blamed <> [] && not !Anys.flow_failed then blamed else begin
+            let rest = List.filter (fun k -> not (List.mem k blamed)) tried in
+            let first = List.fold_left (fun r k -> min r (Flow.rank k)) max_int rest in
+            blamed @ List.filter (fun k -> Flow.rank k = first) rest
+          end in
+        if !Dynamic.why then prerr_endline ("flow: Anys again: " ^ String.concat ", " (List.map Anys.text blamed));
+        back blamed;
+        if List.length blamed = List.length tried then begin
+          (* (as it was: the load that counts is the one before the tries) *)
+          if stats then prerr_endline (Printf.sprintf "flow: none of %d names is typed, in %d loads more" (Hashtbl.length Flow.rejected) (!Flow.loads + 1));
+          go false
+        end
+        else typed_more (tries + 1) p
+    end in
+  let typed_more p =
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
+      prerr_endline (Printf.sprintf "flow: solved %b, %d names are Anys, %d modules with every name an Any" !Flow.solved (Hashtbl.length Anys.names) (Hashtbl.length Anys.whole));
+    if !Flow.solved && Hashtbl.length Anys.names > 0 then typed_more 0 p else p in
   match go false with
-  | p -> finish p
+  | p -> finish (typed_more p)
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
@@ -3278,14 +3389,14 @@ and dynamic_copies () =
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (a field with a hint keeps its type: a list goes by reference) *)
         List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && reached f.fname) then
-                      Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
+                      Anys.reach (Anys.Set f.fname)) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
-                      Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods
+                      Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 
 and load_program_once ~first ~again ~project source : program =
   incr Syntax.Check_counts.loads;
-  Dynamic.forget_stored ();
+  Dynamic.forget_stored (); Whose.reset ();
   Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Class_consts.reset ~again ~standard:(fun md -> not first && Stdmods.is_std_module md);
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
@@ -3304,6 +3415,7 @@ and load_program_once ~first ~again ~project source : program =
   Hashtbl.reset W.top_uses;
   Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars;
+  reset_generic_tables ();
   Hashtbl.reset pattern_fields;
   Hashtbl.reset Context.erased;
   Hashtbl.reset Context.mod_inits;
@@ -3475,11 +3587,11 @@ and load_program_once ~first ~again ~project source : program =
     if not !fresh then begin
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
-      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
+      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Narrow.always_so := []; Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
@@ -3553,6 +3665,12 @@ and load_program_once ~first ~again ~project source : program =
               Hashtbl.replace checked v.pyname m) members ms
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
+    (* the instances of generic Protocols, each before what its module defines *)
+    let modules = List.map (fun (m : module_) ->
+        match List.filter_map (fun (i : Types.protocol_instance) ->
+            if i.pcls.cmod = m.mod_name && not (List.exists has_type_var i.pargs) then Some (IClass i.pcls) else None) !Types.protocol_instances with
+        | [] -> m
+        | is -> { m with items = is @ m.items }) modules in
     if !Implicit.active then begin
       if Hashtbl.length Anys.added = 0 then Implicit.run_unseen ();
       Implicit.run_postponed ~go_on:(Hashtbl.length Types.mixed_mods > 0) ()
@@ -3566,6 +3684,31 @@ and load_program_once ~first ~again ~project source : program =
   let units = List.map (fun (u : unit_) ->
       { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root; registered = (if registered project.register u then List.filter (fun n -> not (is_private_in u n)) (reached u) else []);
         imports = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] }) st.order in
+  (* the flow of types over the program (Flow): its sets are found in the first load, on the trees of ordinary
+     modules; its hints go to the inference in the loads that try them (load_program). Not where functions are kept
+     that nothing reaches (a host, register=, loaded modules: whole_program) *)
+  let flow_units (units : Infer.unit_in list) =
+    List.map (fun (u : Infer.unit_in) -> { Flow.cname = u.cname; py = u.py; path = u.path; display = u.display; ast = u.ast; imports = u.imports;
+                                           reachable = u.reachable; std = Stdmods.in_dir u.path }) units in
+  if not !Flow.solved && Hashtbl.length Anys.some = 0 && Hashtbl.length Types.marked_mods > 0
+     && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
+     && whole_program ~project st root reached then
+    Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
+  let flow (units : Infer.unit_in list) =
+    if not !Anys.upgrading then ([], [])
+    else begin
+      let fns, vars = Flow.hints (flow_units units) in
+      (List.map (fun (h : Flow.fn_hint) -> (h.fu, h.floc, h.params, h.ret)) fns, List.map (fun (h : Flow.var_hint) -> (h.vu, h.vloc, h.target, h.hint)) vars)
+    end in
+  (match Sys.getenv_opt "SNAKEHEAD_FLOW_SHOW" with
+   | Some "tree" -> List.iter (fun (u : Infer.unit_in) -> if not (Stdmods.in_dir u.path) then (print_endline ("# " ^ u.path); List.iter (fun x -> print_endline (Syntax.Dump.stmt x)) u.ast.body)) units; exit 0
+   | Some _ when not !Anys.trial ->
+     (* (the sets, for the tests: tests/flow_test.py) *)
+     let units = flow_units units in
+     if not (whole_program ~project st root reached) || Flow.names_computed units then prerr_endline "flow: not solved: a name may be computed, or the program is not seen whole"
+     else (Flow.solve units; Flow.show ());
+     exit 0
+   | _ -> ());
   let record_path = match !Infer.record_file with
     | Some f -> f
     | None -> Infer.default_record ~pfile:project.pfile ~root_dir:(let _, d, _, _, _, _ = root_of source in d) in
@@ -3573,7 +3716,7 @@ and load_program_once ~first ~again ~project source : program =
   Infer.record_written := Some (match !Infer.record_file with Some f -> f | None -> Infer.written_record record_path);
   let record = Infer.Record.read record_path in
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
-      Infer.run ~stubs:project.stubs ~record ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
+      Infer.run ~stubs:project.stubs ~record ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->

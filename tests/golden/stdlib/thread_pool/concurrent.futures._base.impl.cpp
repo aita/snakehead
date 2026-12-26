@@ -77,8 +77,9 @@ const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"concurrent.futures._base.Error", &Exception::descriptor,
         &Error::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "Error"), py::Kind::Class, 0,
-        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
+        py::type_id("concurrent.futures._base", "Error"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Error>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void CancelledError::trace_fields(py::Tracer& t) const
 {
@@ -89,8 +90,9 @@ const py::GcType CancelledError::gc_type{sizeof(CancelledError), &py::trace_obje
         Error::gc_type.finalize, false, 0, &CancelledError::descriptor};
 const py::Descriptor CancelledError::descriptor{"concurrent.futures._base.CancelledError",
         &Error::descriptor, &CancelledError::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "CancelledError"), py::Kind::Class, 0,
-        py::object_offset_of<CancelledError>, 3, py::ancestors<BaseException, Exception, Error>};
+        py::type_id("concurrent.futures._base", "CancelledError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<CancelledError>, 3,
+        py::ancestors<BaseException, Exception, Error>};
 
 void InvalidStateError::trace_fields(py::Tracer& t) const
 {
@@ -102,7 +104,8 @@ const py::GcType InvalidStateError::gc_type{sizeof(InvalidStateError),
         &InvalidStateError::descriptor};
 const py::Descriptor InvalidStateError::descriptor{"concurrent.futures._base.InvalidStateError",
         &Error::descriptor, &InvalidStateError::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "InvalidStateError"), py::Kind::Class, 0,
-        py::object_offset_of<InvalidStateError>, 3, py::ancestors<BaseException, Exception, Error>};
+        py::type_id("concurrent.futures._base", "InvalidStateError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<InvalidStateError>, 3,
+        py::ancestors<BaseException, Exception, Error>};
 
 }  // namespace snk::concurrent::futures::_base

@@ -366,7 +366,9 @@ void K::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 static const bool K_repr_registered_ =
         py::register_object_repr(&K::descriptor,
         [](Object* o) -> str { return static_cast<K*>(o)->repr_(); });
@@ -404,7 +406,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->k);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 static const bool P_repr_registered_ =
         py::register_object_repr(&P::descriptor,
         [](Object* o) -> str { return static_cast<P*>(o)->repr_(); });
@@ -414,8 +418,8 @@ void MyErr::trace_fields(py::Tracer&) const {}
 const py::GcType MyErr::gc_type{sizeof(MyErr), &py::trace_object<MyErr>, nullptr, false, 0,
         &MyErr::descriptor};
 const py::Descriptor MyErr::descriptor{"MyErr", &Exception::descriptor, &MyErr::gc_type, "__main__",
-        py::type_id("__main__", "MyErr"), py::Kind::Class, 0, py::object_offset_of<MyErr>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "MyErr"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<MyErr>, 2, py::ancestors<BaseException, Exception>};
 
 void Bad::trace_fields(py::Tracer& t) const
 {
@@ -435,8 +439,8 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, T::gc_type.finalize, false, 0,
         &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &T::descriptor, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 1,
-        py::ancestors<T>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 1, py::ancestors<T>};
 static const bool Deep_repr_registered_ =
         py::register_object_repr(&Deep::descriptor,
         [](Object* o) -> str { return static_cast<Deep*>(o)->repr_(); });
@@ -449,7 +453,7 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_args_objects

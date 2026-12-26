@@ -39,6 +39,7 @@ struct SupportsClose_ : Object {
     virtual void close() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to _SupportsClose, stored as a _SupportsClose (type erasure): its functions
@@ -54,6 +55,8 @@ struct SupportsClose_of_ final : SupportsClose_ {
     void close() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -151,8 +154,8 @@ template <class T> void closing<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType closing<T>::gc_type{sizeof(closing<T>),
         &py::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
 template <class T> const py::Descriptor closing<T>::descriptor{"closing", nullptr,
-        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class, 0,
-        py::object_offset_of<closing<T>>};
+        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<closing<T>>};
 
 // L23: def keep[T: _SupportsClose](x: T) -> T:
 template <class T> T keep(T x)

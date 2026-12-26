@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file protocol_name_field.cppm protocol_name_field.py
-116 12 class Sq:
-132 21 class Holder:
-151 31 def one[T: Shape](Shape: T, Size: int) -> int:
-156 32 return Shape.area() + Size
-f 152 158 31 one
+122 12 class Sq:
+138 21 class Holder:
+157 31 def one[T: Shape](Shape: T, Size: int) -> int:
+162 32 return Shape.area() + Size
+f 158 164 31 one
 file protocol_name_field.impl.cpp protocol_name_field.py
 25 13 def __init__(self, n: int) -> None:
 27 14 self.n = n

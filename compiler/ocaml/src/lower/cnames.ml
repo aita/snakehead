@@ -152,7 +152,7 @@ let note_hidden_types ~host (p : program) =
       | IClass c when c.chost = None && not (host && c.host_export) ->
         Hashtbl.replace types (N.cpp c.cname) ();
         (* a Protocol's wrapper class (Types.wrapper_of) *)
-        if is_protocol c then Hashtbl.replace types (N.cpp (c.cname ^ "_of")) ()
+        if is_protocol c then Hashtbl.replace types (N.cpp (Semantic.Types.wrapper_name c)) ()
       | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
       | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
       | _ -> ());

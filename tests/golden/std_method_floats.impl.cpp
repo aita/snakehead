@@ -173,7 +173,7 @@ void R::trace_fields(py::Tracer& t) const
 const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>,
         ::snk::random::Random::gc_type.finalize, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", &::snk::random::Random::descriptor, &R::gc_type, "__main__",
-        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 1,
-        py::ancestors<::snk::random::Random>};
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>, 1, py::ancestors<::snk::random::Random>};
 
 }  // namespace snk::std_method_floats

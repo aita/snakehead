@@ -526,8 +526,8 @@ template <class T> void Queue<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Queue<T>::gc_type{sizeof(Queue<T>), &py::trace_object<Queue<T>>,
         nullptr, false, 0, &Queue<T>::descriptor};
 template <class T> const py::Descriptor Queue<T>::descriptor{"queue.Queue", nullptr,
-        &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class, 0,
-        py::object_offset_of<Queue<T>>};
+        &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Queue<T>>};
 
 // L207: class LifoQueue[T]:
 // Variant of Queue that retrieves most recently added entries first.
@@ -982,8 +982,8 @@ template <class T> void LifoQueue<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType LifoQueue<T>::gc_type{sizeof(LifoQueue<T>),
         &py::trace_object<LifoQueue<T>>, nullptr, false, 0, &LifoQueue<T>::descriptor};
 template <class T> const py::Descriptor LifoQueue<T>::descriptor{"queue.LifoQueue", nullptr,
-        &LifoQueue<T>::gc_type, "queue", py::type_id("queue", "LifoQueue"), py::Kind::Class, 0,
-        py::object_offset_of<LifoQueue<T>>};
+        &LifoQueue<T>::gc_type, "queue", py::type_id("queue", "LifoQueue"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<LifoQueue<T>>};
 
 // L376: class SimpleQueue[T]:
 // Simple, unbounded FIFO queue.
@@ -1168,8 +1168,8 @@ template <class T> void SimpleQueue<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType SimpleQueue<T>::gc_type{sizeof(SimpleQueue<T>),
         &py::trace_object<SimpleQueue<T>>, nullptr, false, 0, &SimpleQueue<T>::descriptor};
 template <class T> const py::Descriptor SimpleQueue<T>::descriptor{"queue.SimpleQueue", nullptr,
-        &SimpleQueue<T>::gc_type, "queue", py::type_id("queue", "SimpleQueue"), py::Kind::Class, 0,
-        py::object_offset_of<SimpleQueue<T>>};
+        &SimpleQueue<T>::gc_type, "queue", py::type_id("queue", "SimpleQueue"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<SimpleQueue<T>>};
 
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top();

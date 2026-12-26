@@ -121,8 +121,8 @@ template <class T> void Joiner<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Joiner<T>::gc_type{sizeof(Joiner<T>),
         &py::trace_object<Joiner<T>>, nullptr, false, 0, &Joiner<T>::descriptor};
 template <class T> const py::Descriptor Joiner<T>::descriptor{"Joiner", nullptr,
-        &Joiner<T>::gc_type, "__main__", py::type_id("__main__", "Joiner"), py::Kind::Class, 0,
-        py::object_offset_of<Joiner<T>>};
+        &Joiner<T>::gc_type, "__main__", py::type_id("__main__", "Joiner"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Joiner<T>>};
 // L31: def length(self, x: T, k: int) -> int:
 template <> Int Joiner<str>::length(str x, Int k);
 // L31: def length(self, x: T, k: int) -> int:

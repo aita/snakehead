@@ -179,7 +179,7 @@ template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
         nullptr, false, 0, &Node<T>::descriptor};
 template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
-        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Node<T>>};
 
 // L78: @dataclass

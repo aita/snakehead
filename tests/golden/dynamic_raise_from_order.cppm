@@ -27,11 +27,12 @@ export namespace snk::dynamic_raise_from_order {
 struct E : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L7: def __init__(self, a="d"):
     SNK_SMALL void init_(str a = "d");
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Any x{};
@@ -74,12 +75,12 @@ void snk_h_start();
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_E_init_[] = {{"a", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, snk_dyn_E_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("d") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<E>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_raise_from_order

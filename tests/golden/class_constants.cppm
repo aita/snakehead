@@ -271,7 +271,7 @@ template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
         nullptr, false, 0, &Stack<T>::descriptor};
 template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", nullptr, &Stack<T>::gc_type,
-        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stack<T>>};
 
 // L102: class AppError(Exception):

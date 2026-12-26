@@ -728,7 +728,7 @@ inline const py::dyn::ClassTable snk_dyn_stat_result_{&stat_result::descriptor,
         snk_dyn_stat_result_fields_, 15, snk_dyn_stat_result_methods_, 4, nullptr, 0, nullptr,
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<stat_result>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<stat_result>()))); },
         "stat_result.__init__", 0, nullptr, 0, &py::dyn::clone_object<stat_result>};
 inline const bool snk_dyn_stat_result_registered_ = py::dyn::register_class(&snk_dyn_stat_result_);
 
@@ -787,7 +787,9 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
     {"items", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::box_list(static_cast<Environ*>(o)->items(), "list[tuple[str, str]]"); }},
-    {"copy", nullptr, 0, nullptr},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Environ*>(o)->copy()); }},
     {"setdefault", snk_dyn_Environ_params13_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -800,12 +802,17 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Environ*>(o)->pop(a0_, a1_)); }},
-    {"update", snk_dyn_Environ_params15_, 1, nullptr},
+    {"update", snk_dyn_Environ_params15_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return Any();
+        static_cast<Environ*>(o)->update(a0_); return Any(); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, nullptr, 0,
         snk_dyn_Environ_methods_, 16, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Environ>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Environ>()))); },
         "Environ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Environ>};
 inline const bool snk_dyn_Environ_registered_ = py::dyn::register_class(&snk_dyn_Environ_);
 

@@ -60,7 +60,7 @@ inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
 inline Any snk_h_default_scaledZd_by{};
-inline Any snk_h_default_scaledZd_times{};
+inline Int snk_h_default_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
@@ -309,7 +309,7 @@ template <> inline Any smaller<double, str>(double a, str b)
 Any total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Any times);
+SNK_SMALL Any scaled(Any x, Any by, Int times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);
@@ -386,7 +386,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 

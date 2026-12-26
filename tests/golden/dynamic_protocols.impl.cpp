@@ -266,8 +266,8 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, HasArea::gc_type.finalize,
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &HasArea::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
-        py::ancestors<HasArea>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>, 1, py::ancestors<HasArea>};
 
 void Sized::trace_fields(py::Tracer& t) const
 {
@@ -293,8 +293,8 @@ void Ex::trace_fields(py::Tracer& t) const
 const py::GcType Ex::gc_type{sizeof(Ex), &py::trace_object<Ex>, Named::gc_type.finalize, false, 0,
         &Ex::descriptor};
 const py::Descriptor Ex::descriptor{"Ex", &Named::descriptor, &Ex::gc_type, "__main__",
-        py::type_id("__main__", "Ex"), py::Kind::Class, 0, py::object_offset_of<Ex>, 2,
-        py::ancestors<HasArea, Named>};
+        py::type_id("__main__", "Ex"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Ex>, 2, py::ancestors<HasArea, Named>};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -304,8 +304,8 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, HasArea::gc_type.finalize,
         false, 0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &HasArea::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, 0, py::object_offset_of<Lazy>, 1,
-        py::ancestors<HasArea>};
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lazy>, 1, py::ancestors<HasArea>};
 
 void Bag::trace_fields(py::Tracer& t) const
 {
@@ -315,7 +315,7 @@ void Bag::trace_fields(py::Tracer& t) const
 const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, Sized::gc_type.finalize, false,
         0, &Bag::descriptor};
 const py::Descriptor Bag::descriptor{"Bag", &Sized::descriptor, &Bag::gc_type, "__main__",
-        py::type_id("__main__", "Bag"), py::Kind::Class, 0, py::object_offset_of<Bag>, 1,
-        py::ancestors<Sized>};
+        py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bag>, 1, py::ancestors<Sized>};
 
 }  // namespace snk::dynamic_protocols

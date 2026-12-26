@@ -118,13 +118,17 @@ void J::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(J, "J", "__main__");
+const py::GcType J::gc_type{sizeof(J), &py::trace_object<J>, nullptr, false, 0, &J::descriptor};
+const py::Descriptor J::descriptor{"J", nullptr, &J::gc_type, "__main__",
+        py::type_id("__main__", "J"), py::Kind::Class, 0, py::object_offset_of<J>};
 
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 }  // namespace snk::dynamic_dataclass_text

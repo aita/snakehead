@@ -1,0 +1,195 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+43 16 class DictBase:
+125 102 class defaultdict(DictBase):
+g 216
+217 102 class defaultdict(DictBase):
+g 219
+220 102 class defaultdict(DictBase):
+g 222
+223 102 class defaultdict(DictBase):
+g 225
+226 102 class defaultdict(DictBase):
+g 228
+229 102 class defaultdict(DictBase):
+g 231
+232 102 class defaultdict(DictBase):
+g 234
+235 102 class defaultdict(DictBase):
+g 237
+238 102 class defaultdict(DictBase):
+g 240
+241 102 class defaultdict(DictBase):
+g 243
+244 102 class defaultdict(DictBase):
+g 246
+247 102 class defaultdict(DictBase):
+g 249
+250 102 class defaultdict(DictBase):
+g 252
+253 102 class defaultdict(DictBase):
+g 255
+256 102 class defaultdict(DictBase):
+g 258
+259 102 class defaultdict(DictBase):
+g 262
+263 102 class defaultdict(DictBase):
+g 266
+267 102 class defaultdict(DictBase):
+g 270
+271 102 class defaultdict(DictBase):
+g 273
+274 102 class defaultdict(DictBase):
+g 276
+277 102 class defaultdict(DictBase):
+g 305
+306 102 class defaultdict(DictBase):
+g 311
+312 102 class defaultdict(DictBase):
+g 314
+315 102 class defaultdict(DictBase):
+g 317
+318 102 class defaultdict(DictBase):
+g 320
+321 102 class defaultdict(DictBase):
+g 323
+324 102 class defaultdict(DictBase):
+g 326
+327 102 class defaultdict(DictBase):
+g 329
+330 102 class defaultdict(DictBase):
+g 332
+333 102 class defaultdict(DictBase):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+36 19 def __init__(self):
+41 20 self._snk_d = {}
+47 22 def _snk_held(self):
+52 23 return self._snk_d
+57 25 def __len__(self):
+62 26 return len(self._snk_d)
+71 28 def __iter__(self):
+76 29 return iter(self._snk_d)
+85 31 def __reversed__(self):
+90 32 return reversed(self._snk_d)
+99 34 def __contains__(self, key):
+104 35 return key in self._snk_d
+114 37 def __getitem__(self, key):
+119 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+143 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+148 41 raise KeyError(key)
+152 43 def __setitem__(self, key, value):
+157 44 self._snk_d[key] = value
+164 46 def __delitem__(self, key):
+169 47 del self._snk_d[key]
+177 49 def __eq__(self, other):
+182 50 if isinstance(other, DictBase):
+184 51 return self._snk_d == other._snk_held()
+194 52 if isinstance(other, dict):
+203 53 return self._snk_d == other
+210 54 return NotImplemented
+215 56 def keys(self):
+221 57 return self._snk_d.keys()
+230 59 def values(self):
+236 60 return self._snk_d.values()
+245 62 def items(self):
+251 63 return self._snk_d.items()
+260 65 def get(self, key, default=None):
+266 66 return self._snk_d.get(key, default)
+275 68 def setdefault(self, key, default=None):
+281 69 return self._snk_d.setdefault(key, default)
+290 71 def pop(self, key, *default):
+302 72 if default:
+305 73 return self._snk_d.pop(key, default[0])
+316 74 return self._snk_d.pop(key)
+324 76 def popitem(self):
+330 77 return self._snk_d.popitem()
+339 79 def clear(self):
+345 80 self._snk_d.clear()
+353 82 def update(self, other=None, /, **kwds):
+360 83 if other is not None:
+363 84 _fill(self._snk_d, other)
+370 85 for key in kwds:
+376 86 self._snk_d[key] = kwds[key]
+385 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+392 113 if default_factory is not None and not callable(default_factory):
+400 114 raise TypeError("first argument must be callable or None")
+405 115 self._snk_d = {}
+408 116 self.default_factory = default_factory
+409 117 self._snk_in_repr = False
+410 118 if iterable is not None:
+412 119 _fill(self._snk_d, iterable)
+419 120 for key in kwds:
+425 121 self._snk_d[key] = kwds[key]
+434 123 def __getitem__(self, key):
+439 124 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+463 126 def __missing__(self, key):
+470 127 if self.default_factory is None:
+472 128 raise KeyError(key)
+475 130 return self._snk_d.setdefault(key, self.default_factory())
+488 132 def __repr__(self):
+498 133 if self._snk_in_repr:   # it holds itself
+501 134 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+506 135 self._snk_in_repr = True
+507 136 try:
+509 137 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 508 518
+519 139 self._snk_in_repr = False
+l 519 520
+521 136 try:
+526 141 def copy(self):
+531 143 return _new(type(self), self.default_factory, self)
+540 145 def __copy__(self):
+545 146 return self.copy()
+550 148 def __or__(self, other):
+555 149 if not isinstance(other, dict):
+567 150 return NotImplemented
+570 151 new = self.copy()
+572 152 _fill(new._snk_d, other)
+574 153 return new
+578 155 def __ror__(self, other):
+585 156 if not isinstance(other, dict):
+597 157 return NotImplemented
+600 158 new = _new(type(self), self.default_factory, other)
+604 159 new._snk_d.update(self._snk_d)
+610 160 return new
+614 162 def __ior__(self, other):
+619 163 _fill(self._snk_d, other)
+624 164 return self
+634 89 def _fill(d, other):
+642 91 if isinstance(other, DictBase):
+644 92 d.update(other._snk_held())
+649 94 d.update(other)
+654 97 def _new(cls, *args):
+661 99 return cls(*args)
+672 0 
+677 791 def update(self, other=(), /, **kwds):
+683 0 
+file dynamic_defaultdict_inside.cppm dynamic_defaultdict_inside.py
+file dynamic_defaultdict_inside.impl.cpp dynamic_defaultdict_inside.py
+29 8 def factory():
+33 9 d["k"] = "inside"
+35 10 return "result"
+f 30 36 8 factory
+39 3 from collections import defaultdict
+55 5 d = defaultdict()
+62 13 d.default_factory = factory
+g 67
+68 13 d.default_factory = factory
+72 14 print(d["k"], dict(d), d["other"], dict(d), d["k"])
+86 15 e = defaultdict(list)
+94 16 e["a"].append(1)
+98 17 print(e["a"], e["b"], dict(e))
+112 18 for make in (frozenset, set):
+121 19 for args in ((), ([1],), ([1], [2])):
+129 20 try:
+131 21 print(make(*args))
+l 130 140
+142 23 print(err)
+l 141 144
+149 24 try:
+151 25 print(frozenset([1], [2]))
+l 150 155
+157 27 print(err)
+l 156 159
+f 40 160 1 <module>
+164 3 from collections import defaultdict

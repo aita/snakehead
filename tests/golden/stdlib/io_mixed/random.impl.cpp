@@ -74,13 +74,14 @@ namespace snk::random {
 
 namespace py = snakehead;
 using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::OverflowError,
-        py::TypeError, py::ValueError, py::bytes, py::list, py::none, py::set, py::str;
+        py::TypeError, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py::set,
+        py::str;
 using py::operator*;
 
-// L611: def _start(self, x: int | None) -> None:
+// L610: def _start(self, x: int | None) -> None:
 SNK_SMALL void Shared_::_start(Optional<Int> x) {}
 
-// L614: def seed(self, a: int | None = None) -> None:
+// L613: def seed(self, a: int | None = None) -> None:
 SNK_SMALL void Shared_::seed(Optional<Int> a)
 {
     SNK_ROOTS_IN(py::ctx(), this, a);
@@ -89,13 +90,13 @@ SNK_SMALL void Shared_::seed(Optional<Int> a)
     this->gauss_next = py::stored<Any>(this, Any());
 }
 
-// L618: def _next(self) -> u32:
+// L617: def _next(self) -> u32:
 SNK_SMALL std::uint32_t Shared_::_next()
 {
     return static_cast<std::uint32_t>(static_cast<std::int64_t>(py::random::word().low_bits()));
 }
 
-// L621: def random(self) -> float:
+// L620: def random(self) -> float:
 SNK_SMALL double Shared_::random()
 {
     return py::random::random();
@@ -342,10 +343,16 @@ Int Random::getrandbits(Int k)
         return py::small(static_cast<std::int64_t>(
                 py::fixed_rshift<std::uint32_t>(_next_1, 32 - k.value())));
     }
+    if (!random::FIXED_) {
+        // L189: return int.from_bytes(self._bytes_of_bits(k), "little")
+        bytes _bytes_of_bits_1 = _bytes_of_bits(k);  SNK_CHECK(189);
+        Int tmp_1 = py::int_from_bytes(_bytes_of_bits_1, "little", false);  SNK_CHECK(189);
+        return tmp_1;
+    }
     Int result = 0;  SNK_KEEP(result);
     Int shift = 0;  SNK_KEEP(shift);
     while (k > 0) {
-        std::uint32_t r = _next();  SNK_CHECK(191);
+        std::uint32_t r = _next();  SNK_CHECK(193);
         if (k < 32) {
             r = py::fixed_rshift<std::uint32_t>(r, Int(32 - k.value()).clamped());
         }
@@ -358,106 +365,66 @@ Int Random::getrandbits(Int k)
     return result;
 }
 
-// L199: def randbytes(self, n: int) -> bytes:
+// L201: def randbytes(self, n: int) -> bytes:
 // Generate n random bytes.
 bytes Random::randbytes(Int n)
 {
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), this, n, (Int) value, (list<Int>) out_, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, n);
 
     if (n < 0) {
-        // L202: raise ValueError("negative argument not allowed")
+        // L204: raise ValueError("negative argument not allowed")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative argument not allowed"))),
-                202);
+                204);
     }
     if (random::FIXED_) {
-        // L204: return self._bytes_of_words(n)
-        bytes _bytes_of_words_1 = _bytes_of_words(n);  SNK_CHECK(204);
-        return _bytes_of_words_1;
+        // L206: return self._bytes_of_bits(n * 8)
+        bytes _bytes_of_bits_1 = _bytes_of_bits(n * 8);  SNK_CHECK(206);
+        return _bytes_of_bits_1;
     }
-    Int value = getrandbits(n * 8);  SNK_KEEP(value); SNK_CHECK(205);
-    list<Int> out_;  SNK_KEEP(out_);
-    // L207: for i in range(n):
-    //           out.append(value & 255)
-    //           value >>= 8
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            out_.append(py::small(static_cast<std::int64_t>(value.low_bits() & 255ULL)));
-            value = py::rshift(value, Int(8));  SNK_KEEP(value);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            out_.append(py::small(static_cast<std::int64_t>(value.low_bits() & 255ULL)));
-            value = py::rshift(value, Int(8));  SNK_KEEP(value);
-        }
-    }
-    // L210: return bytes(out)
-    bytes tmp_1 = bytes::of_ints(out_);  SNK_CHECK(210);
+    // L207: return self.getrandbits(n * 8).to_bytes(n, "little")
+    Int getrandbits_1 = getrandbits(n * 8);  SNK_CHECK(207);
+    bytes tmp_1 = py::int_to_bytes(getrandbits_1, n, "little", false);  SNK_CHECK(207);
     return tmp_1;
 }
 
-// L212: def _bytes_of_words(self, n: int) -> bytes:
-// What the bits of an int of 8 * n bits are, drawn a word at a time.
-bytes Random::_bytes_of_words(Int n)
+// L209: def _bytes_of_bits(self, k: int) -> bytes:
+// The bytes of k random bits, the least significant first, drawn a word at a time.
+bytes Random::_bytes_of_bits(Int k)
 {
     SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), this, k, (bytearray) out_, (Int) at, (py::RangeLoop<true>) i_range_1,
+            (Int) i);
 
-    list<Int> out_;
-            SNK_ROOTS_IN(py::ctx(), this, n, out_, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    while (n > 0) {
-        std::uint32_t r = _next();  SNK_CHECK(216);
-        if (n < 4) {
-            r = py::fixed_rshift<std::uint32_t>(r, Int(32 - 8 * n.value()).clamped());
+    bytearray out_ = bytearray::of_count(py::own::floordiv<1>(k + 7, Int(8)));
+            SNK_KEEP(out_); SNK_CHECK(211);
+    Int at = 0;  SNK_KEEP(at);
+    while (k > 0) {
+        std::uint32_t r = _next();  SNK_CHECK(214);
+        if (k < 32) {
+            r = py::fixed_rshift<std::uint32_t>(r, Int(32 - k.value()).clamped());
         }
-        // L219: for i in range(min(n, 4)):
-        //           out.append(int(r & 255))
-        //           r >>= 8
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::min_of<Int>(n, 4);  SNK_KEEP(i_to_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                out_.append(
+        Int i_from_1 = at;
+        Int i_to_1 = py::min_of<Int>(at + 4, py::len(out_));
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1);
+        {
+            Int i;  SNK_KEEP(i);
+            for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
+                SNK_REQUIRE(
+                        out_.put(i,
                         py::small(static_cast<std::int64_t>(
-                        py::fixed_and<std::uint32_t>(r, static_cast<std::uint32_t>(255)))));
-                r = py::fixed_rshift<std::uint32_t>(r, Int(8).value());
-            }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        py::fixed_and<std::uint32_t>(r, static_cast<std::uint32_t>(255)))));
+                        py::fixed_and<std::uint32_t>(r, static_cast<std::uint32_t>(255))))), 218);
                 r = py::fixed_rshift<std::uint32_t>(r, Int(8).value());
             }
         }
-        n -= 4;  SNK_KEEP(n);
+        at += 4;  SNK_KEEP(at);
+        k -= 32;  SNK_KEEP(k);
     }
-            SNK_DROP(n);
-    // L223: return bytes(out)
-    bytes tmp_1 = bytes::of_ints(out_);  SNK_CHECK(223);
-    return tmp_1;
+            SNK_DROP(k);
+    return bytes::of_view(out_);
 }
 
-// L225: def _step_below(self, start: int, last: u64, step: u64) -> int:
+// L224: def _step_below(self, start: int, last: u64, step: u64) -> int:
 // start + step * r, r a random int in the range [0, last]: _randbelow(last + 1), where last + 1 is
 // past an int of a fixed size.  The sum is taken modulo 2**64, and is in the range asked for.
 Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
@@ -478,7 +445,7 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
     while (true) {
         std::uint64_t r = static_cast<std::uint64_t>(0);
         bool fits = true;
-        // L238: for i in range(0, k, 32):
+        // L237: for i in range(0, k, 32):
         //           w = u64(self._next())
         //           if k - i < 32:
         //               w >>= 32 - (k - i)
@@ -498,8 +465,8 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
                     SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                // L239: w = u64(self._next())
-                std::uint32_t _next_1 = _next();  SNK_CHECK(239);
+                // L238: w = u64(self._next())
+                std::uint32_t _next_1 = _next();  SNK_CHECK(238);
                 std::uint64_t w = static_cast<std::uint64_t>(_next_1);
                 if (k - i_big_1 < 32) {
                     w = py::fixed_rshift<std::uint64_t>(w,
@@ -514,8 +481,8 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i = py::range_step(i, 32, i_b_1)) {
-                // L239: w = u64(self._next())
-                std::uint32_t _next_2 = _next();  SNK_CHECK(239);
+                // L238: w = u64(self._next())
+                std::uint32_t _next_2 = _next();  SNK_CHECK(238);
                 std::uint64_t w = static_cast<std::uint64_t>(_next_2);
                 if (k - i < 32) {
                     w = py::fixed_rshift<std::uint64_t>(w, Int(32 - (k - i).value()).clamped());
@@ -538,21 +505,21 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
     py::unreachable();
 }
 
-// L249: def _randbelow(self, n: int) -> int:
+// L248: def _randbelow(self, n: int) -> int:
 // Return a random int in the range [0,n).  Defined for n > 0.
 Int Random::_randbelow(Int n)
 {
     SNK_LIB_FRAME(Int);
 
     Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k, (Int) r);
-    Int r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(252);
+    Int r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(251);
     while (r >= n) {
-        r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(254);
+        r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(253);
     }
     return r;
 }
 
-// L259: def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+// L258: def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
 // Choose a random item from range(stop) or range(start, stop[, step]).
 Int Random::randrange(Int start, Optional<Int> stop, Int step)
 {
@@ -562,24 +529,24 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
 
     if (stop == none) {
         if (step != 1) {
-            // L263: raise TypeError("Missing a non-None stop argument")
+            // L262: raise TypeError("Missing a non-None stop argument")
             SNK_RAISE(py::exception_with<TypeError>(
-                    py::box(str("Missing a non-None stop argument"))), 263);
+                    py::box(str("Missing a non-None stop argument"))), 262);
         }
         if (start > 0) {
-            // L265: return self._randbelow(start)
-            Int _randbelow_1 = _randbelow(start);  SNK_CHECK(265);
+            // L264: return self._randbelow(start)
+            Int _randbelow_1 = _randbelow(start);  SNK_CHECK(264);
             return _randbelow_1;
         }
-        // L266: raise ValueError("empty range for randrange()")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty range for randrange()"))), 266);
+        // L265: raise ValueError("empty range for randrange()")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty range for randrange()"))), 265);
     }
     Int width = *stop - start;  SNK_KEEP(width);
     if (width > 0 != *stop > start || step > 1 && width > 0 &&
             py::own::sub<1>(width + step, Int(1)) < 0 || step < 0 && width < 0 &&
             py::own::add<1>(width + step, Int(1)) > 0) {
         if (step > 0 && *stop > start) {
-            // L271: return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step),
+            // L270: return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step),
             //         u64(step))
             std::uint64_t fixed_floordiv_1{};
             SNK_REQUIRE(py::fixed_floordiv<std::uint64_t>(
@@ -589,14 +556,14 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(start.low_bits()))),
                     static_cast<std::uint64_t>(1)),
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())),
-                    fixed_floordiv_1), 271);
+                    fixed_floordiv_1), 270);
             Int _step_below_1 = _step_below(start, fixed_floordiv_1,
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())));
-                    SNK_CHECK(271);
+                    SNK_CHECK(270);
             return _step_below_1;
         }
         if (step < 0 && *stop < start) {
-            // L273: return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) -
+            // L272: return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) -
             //         u64(step)), u64(step))
             std::uint64_t fixed_floordiv_2{};
             SNK_REQUIRE(py::fixed_floordiv<std::uint64_t>(
@@ -607,24 +574,24 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
                     static_cast<std::uint64_t>(1)),
                     py::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits()))),
-                    fixed_floordiv_2), 273);
+                    fixed_floordiv_2), 272);
             Int _step_below_2 = _step_below(start, fixed_floordiv_2,
                     static_cast<std::uint64_t>(static_cast<std::int64_t>(step.low_bits())));
-                    SNK_CHECK(273);
+                    SNK_CHECK(272);
             return _step_below_2;
         }
     }
     if (step == 1) {
         if (width > 0) {
-            // L276: return start + self._randbelow(width)
-            Int _randbelow_2 = _randbelow(width);  SNK_CHECK(276);
+            // L275: return start + self._randbelow(width)
+            Int _randbelow_2 = _randbelow(width);  SNK_CHECK(275);
             return start + _randbelow_2;
         }
-        // L277: raise ValueError(f"empty range in randrange({start}, {stop})")
-        Int tmp_1 = py::int_text(start);  SNK_KEEP(tmp_1); SNK_CHECK(277);
+        // L276: raise ValueError(f"empty range in randrange({start}, {stop})")
+        Int tmp_1 = py::int_text(start);  SNK_KEEP(tmp_1); SNK_CHECK(276);
         str value_1 = py::format("empty range in randrange(", tmp_1, ", ", *stop, ")");
-                SNK_KEEP(value_1); SNK_CHECK(277);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 277);
+                SNK_KEEP(value_1); SNK_CHECK(276);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 276);
     }
     Int n;  SNK_KEEP(n);
     if (step > 0) {
@@ -632,66 +599,66 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
     } else if (step < 0) {
         n = py::own::floordiv<1>(py::own::add<1>(width + step, Int(1)), step);  SNK_KEEP(n, step);
     } else {
-        // L283: raise ValueError("zero step for randrange()")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("zero step for randrange()"))), 283);
+        // L282: raise ValueError("zero step for randrange()")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("zero step for randrange()"))), 282);
     }
     if (n <= 0) {
-        // L285: raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-        Int tmp_2 = py::int_text(start);  SNK_KEEP(tmp_2); SNK_CHECK(285);
+        // L284: raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+        Int tmp_2 = py::int_text(start);  SNK_KEEP(tmp_2); SNK_CHECK(284);
         str value_2 = py::format("empty range in randrange(", tmp_2, ", ", *stop, ", ", step, ")");
-                SNK_KEEP(value_2); SNK_CHECK(285);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 285);
+                SNK_KEEP(value_2); SNK_CHECK(284);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 284);
     }
             SNK_DROP(stop);
-    // L286: return start + step * self._randbelow(n)
-    Int _randbelow_3 = _randbelow(n);  SNK_CHECK(286);
+    // L285: return start + step * self._randbelow(n)
+    Int _randbelow_3 = _randbelow(n);  SNK_CHECK(285);
     return py::own::add<2>(start, step * _randbelow_3);
 }
 
-// L288: def randint(self, a: int, b: int) -> int:
+// L287: def randint(self, a: int, b: int) -> int:
 // Return random integer in range [a, b], including both end points.
 Int Random::randint(Int a, Int b)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, a, b, (str) value_1, (Int) n);
 
     if (b < a) {
-        // L291: raise ValueError(f"empty range in randint({a}, {b})")
+        // L290: raise ValueError(f"empty range in randint({a}, {b})")
         str value_1 = py::format("empty range in randint(", a, ", ", b, ")");
-                SNK_KEEP(value_1); SNK_CHECK(291);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 291);
+                SNK_KEEP(value_1); SNK_CHECK(290);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 290);
     }
     Int n = py::own::add<1>(b - a, Int(1));  SNK_KEEP(n);
     if (n <= 0) {
-        // L294: return self._step_below(a, u64(b) - u64(a), u64(1))
+        // L293: return self._step_below(a, u64(b) - u64(a), u64(1))
         Int _step_below_1 = _step_below(a,
                 py::fixed_sub<std::uint64_t>(
                 static_cast<std::uint64_t>(static_cast<std::int64_t>(b.low_bits())),
                 static_cast<std::uint64_t>(static_cast<std::int64_t>(a.low_bits()))),
-                static_cast<std::uint64_t>(1));  SNK_CHECK(294);
+                static_cast<std::uint64_t>(1));  SNK_CHECK(293);
         return _step_below_1;
     }
             SNK_DROP(b);
-    // L295: return a + self._randbelow(n)
-    Int _randbelow_1 = _randbelow(n);  SNK_CHECK(295);
+    // L294: return a + self._randbelow(n)
+    Int _randbelow_1 = _randbelow(n);  SNK_CHECK(294);
     return a + _randbelow_1;
 }
 
-// L299: def _index_below(self, n: int) -> int:
+// L298: def _index_below(self, n: int) -> int:
 Int Random::_index_below(Int n)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, n);
 
     if (!(n != 0)) {
-        // L301: raise IndexError("Cannot choose from an empty sequence")
+        // L300: raise IndexError("Cannot choose from an empty sequence")
         SNK_RAISE(py::exception_with<IndexError>(
-                py::box(str("Cannot choose from an empty sequence"))), 301);
+                py::box(str("Cannot choose from an empty sequence"))), 300);
     }
-    // L302: return self._randbelow(n)
-    Int _randbelow_1 = _randbelow(n);  SNK_CHECK(302);
+    // L301: return self._randbelow(n)
+    Int _randbelow_1 = _randbelow(n);  SNK_CHECK(301);
     return _randbelow_1;
 }
 
-// L304: def _sample_indices(self, n: int, k: int) -> list[int]:
+// L303: def _sample_indices(self, n: int, k: int) -> list[int]:
 list<Int> Random::_sample_indices(Int n, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
@@ -702,27 +669,27 @@ list<Int> Random::_sample_indices(Int n, Int k)
             (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
 
     if (!(0 <= k && k <= n)) {
-        // L306: raise ValueError("Sample larger than population or is negative")
+        // L305: raise ValueError("Sample larger than population or is negative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Sample larger than population or is negative"))), 306);
+                py::box(str("Sample larger than population or is negative"))), 305);
     }
     list<Int> result;  SNK_KEEP(result);
     Int setsize = 21;  SNK_KEEP(setsize);
     if (k > 5) {
-        // L310: setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+        // L309: setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
         double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<1>, k * 3},
                 std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});
-                SNK_CHECK(310);
+                SNK_CHECK(309);
         Int ceil_1 = ::snk::math::ceil(std::variant<double, Int>{std::in_place_index<0>, log_1});
-                SNK_KEEP(ceil_1); SNK_CHECK(310);
+                SNK_KEEP(ceil_1); SNK_CHECK(309);
         Int ipow_1{};
-        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 310);  SNK_KEEP(ipow_1);
+        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 309);  SNK_KEEP(ipow_1);
         setsize = py::own::add<3>(setsize, ipow_1);  SNK_KEEP(setsize);
     }
     std::int64_t i;
     Int j;  SNK_KEEP(j);
     if (n <= setsize) {
-        // L312: pool = list(range(n))
+        // L311: pool = list(range(n))
         list<Int> comp;  SNK_KEEP(comp);
         Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
         Int elt_to_1 = n;  SNK_KEEP(elt_to_1);
@@ -745,7 +712,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
             }
         }
         list<Int> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
-        // L313: for i in range(k):
+        // L312: for i in range(k):
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])
         //           pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
@@ -762,26 +729,26 @@ list<Int> Random::_sample_indices(Int n, Int k)
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 j = _randbelow(py::small(n.value() - i_big_1.value()));
-                        SNK_KEEP(j); SNK_CHECK(314);
-                // L315: result.append(pool[j])
+                        SNK_KEEP(j); SNK_CHECK(313);
+                // L314: result.append(pool[j])
                 Int item_1{};
-                SNK_REQUIRE(pool.item(j, item_1), 315);
+                SNK_REQUIRE(pool.item(j, item_1), 314);
                 result.append(item_1);
                 pool.set(j, pool.unchecked(n.value() - i_big_1.value() - 1));
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                j = _randbelow(py::small(n.value() - i));  SNK_KEEP(j); SNK_CHECK(314);
-                // L315: result.append(pool[j])
+                j = _randbelow(py::small(n.value() - i));  SNK_KEEP(j); SNK_CHECK(313);
+                // L314: result.append(pool[j])
                 Int item_2{};
-                SNK_REQUIRE(pool.item(j, item_2), 315);
+                SNK_REQUIRE(pool.item(j, item_2), 314);
                 result.append(item_2);
                 pool.set(j, pool.unchecked(n.value() - i - 1));
             }
         }
     } else {
         set<Int> selected;  SNK_KEEP(selected);
-        // L319: for i in range(k):
+        // L318: for i in range(k):
         //           j = self._randbelow(n)
         //           while j in selected:
         //               j = self._randbelow(n)
@@ -799,18 +766,18 @@ list<Int> Random::_sample_indices(Int n, Int k)
                     SNK_KEEP(i_range_2);
             Int i_big_2;  SNK_KEEP(i_big_2);
             for (; i_range_2.next(i_big_2); ) {  SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2);
-                j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(320);
+                j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(319);
                 while (selected.contains(j)) {
-                    j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(322);
+                    j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(321);
                 }
                 selected.add(j);
                 result.append(j);
             }
         } else {
             for (std::int64_t i = i_a_2; i < i_b_2; i++) {
-                j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(320);
+                j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(319);
                 while (selected.contains(j)) {
-                    j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(322);
+                    j = _randbelow(n);  SNK_KEEP(j); SNK_CHECK(321);
                 }
                 selected.add(j);
                 result.append(j);
@@ -820,7 +787,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
     return result;
 }
 
-// L327: def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+// L326: def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
 //         k: int) -> list[int]:
 list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
         Optional<list<double>> cum_weights, Int k)
@@ -835,12 +802,12 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
                     (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (cum_weights == none) {
         if (weights == none) {
-            // L331: fn = float(n)
+            // L330: fn = float(n)
             double value_1{};
-            SNK_REQUIRE(py::to_float(n, value_1), 331);
+            SNK_REQUIRE(py::to_float(n, value_1), 330);
             double fn = value_1;
             list<Int> comp;  SNK_KEEP(comp);
-            // L332: [_math.floor(self.random() * fn) for i in range(k)]
+            // L331: [_math.floor(self.random() * fn) for i in range(k)]
             Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
             Int i_to_1_2 = k;  SNK_KEEP(i_to_1_2);
             std::int64_t i_a_1_2 = 0;
@@ -854,20 +821,20 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                 for (; i_range_1_2.next(i_big_1_2); ) {
                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
-                    // L332: [_math.floor(self.random() * fn) for i in range(k)]
-                    double random_1 = random();  SNK_CHECK(332);
+                    // L331: [_math.floor(self.random() * fn) for i in range(k)]
+                    double random_1 = random();  SNK_CHECK(331);
                     Int floor_1 = ::snk::math::floor(
                             std::variant<double, Int>{std::in_place_index<0>, random_1 * fn});
-                            SNK_CHECK(332);
+                            SNK_CHECK(331);
                     comp.append(floor_1);
                 }
             } else {
                 for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; i_2++) {
-                    // L332: [_math.floor(self.random() * fn) for i in range(k)]
-                    double random_2 = random();  SNK_CHECK(332);
+                    // L331: [_math.floor(self.random() * fn) for i in range(k)]
+                    double random_2 = random();  SNK_CHECK(331);
                     Int floor_2 = ::snk::math::floor(
                             std::variant<double, Int>{std::in_place_index<0>, random_2 * fn});
-                            SNK_CHECK(332);
+                            SNK_CHECK(331);
                     comp.append(floor_2);
                 }
             }
@@ -883,35 +850,35 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             }
         }
     } else if (weights != none) {
-        // L339: raise TypeError("Cannot specify both weights and cumulative weights")
+        // L338: raise TypeError("Cannot specify both weights and cumulative weights")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("Cannot specify both weights and cumulative weights"))), 339);
+                py::box(str("Cannot specify both weights and cumulative weights"))), 338);
     } else {
         cum = *cum_weights;  SNK_KEEP(cum);
     }
             SNK_DROP(cum_weights);
     if (py::len(cum) != n) {
-        // L343: raise ValueError("The number of weights does not match the population")
+        // L342: raise ValueError("The number of weights does not match the population")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("The number of weights does not match the population"))), 343);
+                py::box(str("The number of weights does not match the population"))), 342);
     }
-    // L344: total = cum[-1] + 0.0
+    // L343: total = cum[-1] + 0.0
     double item_1{};
-    SNK_REQUIRE(cum.item(-1, item_1), 344);
+    SNK_REQUIRE(cum.item(-1, item_1), 343);
     total = item_1 + 0.0;
     if (total <= 0.0) {
-        // L346: raise ValueError("Total of weights must be greater than zero")
+        // L345: raise ValueError("Total of weights must be greater than zero")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Total of weights must be greater than zero"))), 346);
+                py::box(str("Total of weights must be greater than zero"))), 345);
     }
     if (!py::math::isfinite(total)) {
-        // L348: raise ValueError("Total of weights must be finite")
+        // L347: raise ValueError("Total of weights must be finite")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Total of weights must be finite"))),
-                348);
+                347);
     }
     std::int64_t hi = n.value() - 1;  SNK_DROP(n);
     list<Int> out_;  SNK_KEEP(out_);
-    // L351: for i in range(k):
+    // L350: for i in range(k):
     //           x = self.random() * total
     //           lo = 0
     //           top = hi
@@ -934,8 +901,8 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L352: x = self.random() * total
-            double random_3 = random();  SNK_CHECK(352);
+            // L351: x = self.random() * total
+            double random_3 = random();  SNK_CHECK(351);
             double x = random_3 * total;
             std::int64_t lo = 0;
             std::int64_t top = hi;
@@ -951,8 +918,8 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L352: x = self.random() * total
-            double random_4 = random();  SNK_CHECK(352);
+            // L351: x = self.random() * total
+            double random_4 = random();  SNK_CHECK(351);
             double x = random_4 * total;
             std::int64_t lo = 0;
             std::int64_t top = hi;
@@ -970,26 +937,26 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     return out_;
 }
 
-// L388: def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+// L387: def _choice_of_range(self, start: int, stop: int, step: int) -> int:
 Int Random::_choice_of_range(Int start, Int stop, Int step)
 {
     SNK_LIB_FRAME(Int);
 
-    // L389: return start + step * self._index_below(_range_length(start, stop, step))
-    Int _range_length_1 = random::_range_length(start, stop, step);  SNK_CHECK(389);
+    // L388: return start + step * self._index_below(_range_length(start, stop, step))
+    Int _range_length_1 = random::_range_length(start, stop, step);  SNK_CHECK(388);
             SNK_ROOTS_IN(py::ctx(), this, start, step);
-    Int _index_below_1 = _index_below(_range_length_1);  SNK_CHECK(389);
+    Int _index_below_1 = _index_below(_range_length_1);  SNK_CHECK(388);
     return py::own::add<2>(start, step * _index_below_1);
 }
 
-// L391: def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] |
+// L390: def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] |
 //         None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
 list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<double>* weights,
         Iterator<double>* cum_weights, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
 
-    // L393: w = None if weights is None else list(weights)
+    // L392: w = None if weights is None else list(weights)
     Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();
             SNK_ROOTS_IN(py::ctx(), this, start, stop, step, weights, cum_weights, k, value_1,
                     (list<double>) comp, (Iterator<double>*) generator_1,
@@ -1004,11 +971,11 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
         while (generator_1->next(elt)) {
             comp.append(elt);
         }
-                SNK_DROP(generator_1); SNK_CHECK(393);
+                SNK_DROP(generator_1); SNK_CHECK(392);
         value_1 = Optional<list<double>>{py::some, comp};  SNK_KEEP(value_1); SNK_DROP(comp);
     }
     Optional<list<double>> w = value_1;  SNK_KEEP(w); SNK_DROP(value_1);
-    // L394: c = None if cum_weights is None else list(cum_weights)
+    // L393: c = None if cum_weights is None else list(cum_weights)
     Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
@@ -1019,90 +986,90 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
         while (generator_2->next(elt_2)) {
             comp_2.append(elt_2);
         }
-                SNK_DROP(generator_2); SNK_CHECK(394);
+                SNK_DROP(generator_2); SNK_CHECK(393);
         value_2 = Optional<list<double>>{py::some, comp_2};  SNK_KEEP(value_2); SNK_DROP(comp_2);
     }
     Optional<list<double>> c = value_2;  SNK_DROP(value_2);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L395: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-    Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(395);
-    list<Int> _weighted_1 = _weighted(_range_length_1, w, c, k);  SNK_CHECK(395);
+    // L394: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+    Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(394);
+    list<Int> _weighted_1 = _weighted(_range_length_1, w, c, k);  SNK_CHECK(394);
     for (Int j : _weighted_1) {
         comp_3.append(py::own::add<2>(start, step * j));
     }
     return comp_3;
 }
 
-// L399: def uniform(self, a: float, b: float) -> float:
+// L398: def uniform(self, a: float, b: float) -> float:
 // Get a random number in the range [a, b) or [a, b] depending on rounding.
 double Random::uniform(double a, double b)
 {
     SNK_LIB_FRAME(double);
 
-    // L401: return a + (b - a) * self.random()
-    double random_1 = random();  SNK_CHECK(401);
+    // L400: return a + (b - a) * self.random()
+    double random_1 = random();  SNK_CHECK(400);
     return a + (b - a) * random_1;
 }
 
-// L403: def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) ->
+// L402: def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) ->
 //         float:
 // Triangular distribution.
 double Random::triangular(double low, double high, Optional<double> mode)
 {
     SNK_LIB_FRAME(double);
 
-    double u = random();  SNK_CHECK(405);
+    double u = random();  SNK_CHECK(404);
     double c;
     if (mode == none) {
         c = 0.5;
     } else if (high == low) {
         return low;
     } else {
-        // L411: c = (mode - low) / (high - low)
+        // L410: c = (mode - low) / (high - low)
         double div_1{};
-        SNK_REQUIRE(py::div(*mode - low, high - low, div_1), 411);
+        SNK_REQUIRE(py::div(*mode - low, high - low, div_1), 410);
         c = div_1;
     }
     if (u > c) {
         u = 1.0 - u;
         c = 1.0 - c;
-        // L415: low, high = high, low
+        // L414: low, high = high, low
         std::pair<double, double> values_1 = std::pair<double, double>{high, low};
         low = values_1.first;
         high = values_1.second;
     }
-    // L416: return low + (high - low) * _math.sqrt(u * c)
-    double tmp_1 = py::math::sqrt(u * c);  SNK_CHECK(416);
+    // L415: return low + (high - low) * _math.sqrt(u * c)
+    double tmp_1 = py::math::sqrt(u * c);  SNK_CHECK(415);
     return low + (high - low) * tmp_1;
 }
 
-// L418: def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+// L417: def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
 // Normal distribution.
 double Random::normalvariate(double mu, double sigma)
 {
     SNK_LIB_FRAME(double);
 
-    // L420: magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-    double tmp_1 = py::math::exp(-0.5);  SNK_CHECK(420);
-    double tmp_2 = py::math::sqrt(2.0);  SNK_CHECK(420);
+    // L419: magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+    double tmp_1 = py::math::exp(-0.5);  SNK_CHECK(419);
+    double tmp_2 = py::math::sqrt(2.0);  SNK_CHECK(419);
     double div_1{};
-    SNK_REQUIRE(py::div(4.0 * tmp_1, tmp_2, div_1), 420);
+    SNK_REQUIRE(py::div(4.0 * tmp_1, tmp_2, div_1), 419);
     double magic = div_1;
     double z;
     while (true) {
-        double u1 = random();  SNK_CHECK(422);
-        // L423: u2 = 1.0 - self.random()
-        double random_1 = random();  SNK_CHECK(423);
+        double u1 = random();  SNK_CHECK(421);
+        // L422: u2 = 1.0 - self.random()
+        double random_1 = random();  SNK_CHECK(422);
         double u2 = 1.0 - random_1;
-        // L424: z = magic * (u1 - 0.5) / u2
+        // L423: z = magic * (u1 - 0.5) / u2
         double div_2{};
-        SNK_REQUIRE(py::div(magic * (u1 - 0.5), u2, div_2), 424);
+        SNK_REQUIRE(py::div(magic * (u1 - 0.5), u2, div_2), 423);
         z = div_2;
         double zz = z * z / 4.0;
-        // L426: if zz <= -_math.log(u2):
+        // L425: if zz <= -_math.log(u2):
         //           break
         double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, u2},
-                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(426);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(425);
         if (zz <= -log_1) {
             break;
         }
@@ -1110,7 +1077,7 @@ double Random::normalvariate(double mu, double sigma)
     return mu + z * sigma;
 }
 
-// L430: def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+// L429: def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
 // Gaussian distribution.
 double Random::gauss(double mu, double sigma)
 {
@@ -1119,56 +1086,56 @@ double Random::gauss(double mu, double sigma)
     Any held = this->gauss_next;
     this->gauss_next = py::stored<Any>(this, Any());
     if (!held.is_none()) {
-        // L435: return mu + narrow(float, held) * sigma
-        double tmp_1 = py::narrow_any_float(held);  SNK_CHECK(435);
+        // L434: return mu + narrow(float, held) * sigma
+        double tmp_1 = py::narrow_any_float(held);  SNK_CHECK(434);
         return mu + tmp_1 * sigma;
     }
-    // L436: x2pi = self.random() * (2.0 * _math.pi)
-    double random_1 = random();  SNK_CHECK(436);
+    // L435: x2pi = self.random() * (2.0 * _math.pi)
+    double random_1 = random();  SNK_CHECK(435);
     double x2pi = random_1 * (2.0 * ::snk::math::pi);
-    // L437: g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-    double random_2 = random();  SNK_CHECK(437);
+    // L436: g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+    double random_2 = random();  SNK_CHECK(436);
     double log_1 = ::snk::math::log(
             std::variant<double, Int>{std::in_place_index<0>, 1.0 - random_2},
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(437);
-    double g2rad = py::math::sqrt(-2.0 * log_1);  SNK_CHECK(437);
-    // L438: self.gauss_next = _math.sin(x2pi) * g2rad
-    double tmp_2 = py::math::sin(x2pi);  SNK_CHECK(438);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(436);
+    double g2rad = py::math::sqrt(-2.0 * log_1);  SNK_CHECK(436);
+    // L437: self.gauss_next = _math.sin(x2pi) * g2rad
+    double tmp_2 = py::math::sin(x2pi);  SNK_CHECK(437);
     this->gauss_next = py::stored<Any>(this, py::box(tmp_2 * g2rad));
-    // L439: return mu + _math.cos(x2pi) * g2rad * sigma
-    double tmp_3 = py::math::cos(x2pi);  SNK_CHECK(439);
+    // L438: return mu + _math.cos(x2pi) * g2rad * sigma
+    double tmp_3 = py::math::cos(x2pi);  SNK_CHECK(438);
     return mu + tmp_3 * g2rad * sigma;
 }
 
-// L441: def lognormvariate(self, mu: float, sigma: float) -> float:
+// L440: def lognormvariate(self, mu: float, sigma: float) -> float:
 // Log normal distribution.
 double Random::lognormvariate(double mu, double sigma)
 {
     SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L443: return _math.exp(self.normalvariate(mu, sigma))
-    double normalvariate_1 = normalvariate(mu, sigma);  SNK_CHECK(443);
-    double tmp_1 = py::math::exp(normalvariate_1);  SNK_CHECK(443);
+    // L442: return _math.exp(self.normalvariate(mu, sigma))
+    double normalvariate_1 = normalvariate(mu, sigma);  SNK_CHECK(442);
+    double tmp_1 = py::math::exp(normalvariate_1);  SNK_CHECK(442);
     return tmp_1;
 }
 
-// L445: def expovariate(self, lambd: float = 1.0) -> float:
+// L444: def expovariate(self, lambd: float = 1.0) -> float:
 // Exponential distribution.
 double Random::expovariate(double lambd)
 {
     SNK_LIB_FRAME(double);
 
-    // L447: return -_math.log(1.0 - self.random()) / lambd
-    double random_1 = random();  SNK_CHECK(447);
+    // L446: return -_math.log(1.0 - self.random()) / lambd
+    double random_1 = random();  SNK_CHECK(446);
     double log_1 = ::snk::math::log(
             std::variant<double, Int>{std::in_place_index<0>, 1.0 - random_1},
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(447);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(446);
     double div_1{};
-    SNK_REQUIRE(py::div(-log_1, lambd, div_1), 447);
+    SNK_REQUIRE(py::div(-log_1, lambd, div_1), 446);
     return div_1;
 }
 
-// L449: def vonmisesvariate(self, mu: float, kappa: float) -> float:
+// L448: def vonmisesvariate(self, mu: float, kappa: float) -> float:
 // Circular data distribution.
 double Random::vonmisesvariate(double mu, double kappa)
 {
@@ -1176,117 +1143,117 @@ double Random::vonmisesvariate(double mu, double kappa)
 
     double twopi = 2.0 * ::snk::math::pi;
     if (kappa <= 1e-6) {
-        // L453: return twopi * self.random()
-        double random_1 = random();  SNK_CHECK(453);
+        // L452: return twopi * self.random()
+        double random_1 = random();  SNK_CHECK(452);
         return twopi * random_1;
     }
-    // L454: s = 0.5 / kappa
+    // L453: s = 0.5 / kappa
     double div_1{};
-    SNK_REQUIRE(py::div(0.5, kappa, div_1), 454);
+    SNK_REQUIRE(py::div(0.5, kappa, div_1), 453);
     double s = div_1;
-    // L455: r = s + _math.sqrt(1.0 + s * s)
-    double tmp_1 = py::math::sqrt(1.0 + s * s);  SNK_CHECK(455);
+    // L454: r = s + _math.sqrt(1.0 + s * s)
+    double tmp_1 = py::math::sqrt(1.0 + s * s);  SNK_CHECK(454);
     double r = s + tmp_1;
     double z;
     while (true) {
-        double u1 = random();  SNK_CHECK(457);
-        z = py::math::cos(::snk::math::pi * u1);  SNK_CHECK(458);
-        // L459: d = z / (r + z)
+        double u1 = random();  SNK_CHECK(456);
+        z = py::math::cos(::snk::math::pi * u1);  SNK_CHECK(457);
+        // L458: d = z / (r + z)
         double div_2{};
-        SNK_REQUIRE(py::div(z, r + z, div_2), 459);
+        SNK_REQUIRE(py::div(z, r + z, div_2), 458);
         double d = div_2;
-        double u2 = random();  SNK_CHECK(460);
-        // L461: if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+        double u2 = random();  SNK_CHECK(459);
+        // L460: if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
         //           break
         bool or_1 = u2 < 1.0 - d * d;
         if (!or_1) {
-            double tmp_2 = py::math::exp(d);  SNK_CHECK(461);
+            double tmp_2 = py::math::exp(d);  SNK_CHECK(460);
             or_1 = u2 <= (1.0 - d) * tmp_2;
         }
         if (or_1) {
             break;
         }
     }
-    // L463: q = 1.0 / r
+    // L462: q = 1.0 / r
     double div_3{};
-    SNK_REQUIRE(py::div(1.0, r, div_3), 463);
+    SNK_REQUIRE(py::div(1.0, r, div_3), 462);
     double q = div_3;
-    // L464: f = (q + z) / (1.0 + q * z)
+    // L463: f = (q + z) / (1.0 + q * z)
     double div_4{};
-    SNK_REQUIRE(py::div(q + z, 1.0 + q * z, div_4), 464);
+    SNK_REQUIRE(py::div(q + z, 1.0 + q * z, div_4), 463);
     double f = div_4;
-    double u3 = random();  SNK_CHECK(465);
+    double u3 = random();  SNK_CHECK(464);
     double theta;
     if (u3 > 0.5) {
-        // L467: theta = (mu + _math.acos(f)) % twopi
-        double tmp_3 = py::math::acos(f);  SNK_CHECK(467);
+        // L466: theta = (mu + _math.acos(f)) % twopi
+        double tmp_3 = py::math::acos(f);  SNK_CHECK(466);
         double mod_1{};
-        SNK_REQUIRE(py::mod(mu + tmp_3, twopi, mod_1), 467);
+        SNK_REQUIRE(py::mod(mu + tmp_3, twopi, mod_1), 466);
         theta = mod_1;
     } else {
-        // L469: theta = (mu - _math.acos(f)) % twopi
-        double tmp_4 = py::math::acos(f);  SNK_CHECK(469);
+        // L468: theta = (mu - _math.acos(f)) % twopi
+        double tmp_4 = py::math::acos(f);  SNK_CHECK(468);
         double mod_2{};
-        SNK_REQUIRE(py::mod(mu - tmp_4, twopi, mod_2), 469);
+        SNK_REQUIRE(py::mod(mu - tmp_4, twopi, mod_2), 468);
         theta = mod_2;
     }
     return theta;
 }
 
-// L472: def gammavariate(self, alpha: float, beta: float) -> float:
+// L471: def gammavariate(self, alpha: float, beta: float) -> float:
 // Gamma distribution.  Not the gamma function!
 double Random::gammavariate(double alpha, double beta)
 {
     SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (alpha <= 0.0 || beta <= 0.0) {
-        // L475: raise ValueError("gammavariate: alpha and beta must be > 0.0")
+        // L474: raise ValueError("gammavariate: alpha and beta must be > 0.0")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("gammavariate: alpha and beta must be > 0.0"))), 475);
+                py::box(str("gammavariate: alpha and beta must be > 0.0"))), 474);
     }
     double u1;
     double x;
     if (alpha > 1.0) {
-        double ainv = py::math::sqrt(2.0 * alpha - 1.0);  SNK_CHECK(477);
-        // L478: bbb = alpha - _math.log(4.0)
+        double ainv = py::math::sqrt(2.0 * alpha - 1.0);  SNK_CHECK(476);
+        // L477: bbb = alpha - _math.log(4.0)
         double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, 4.0},
-                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(478);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(477);
         double bbb = alpha - log_1;
         double ccc = alpha + ainv;
         while (true) {
-            u1 = random();  SNK_CHECK(481);
+            u1 = random();  SNK_CHECK(480);
             if (!(1e-7 < u1 && u1 < 0.9999999)) {
                 continue;
             }
-            // L484: u2 = 1.0 - self.random()
-            double random_1 = random();  SNK_CHECK(484);
+            // L483: u2 = 1.0 - self.random()
+            double random_1 = random();  SNK_CHECK(483);
             double u2 = 1.0 - random_1;
-            // L485: v = _math.log(u1 / (1.0 - u1)) / ainv
+            // L484: v = _math.log(u1 / (1.0 - u1)) / ainv
             double div_1{};
-            SNK_REQUIRE(py::div(u1, 1.0 - u1, div_1), 485);
+            SNK_REQUIRE(py::div(u1, 1.0 - u1, div_1), 484);
             double log_2 = ::snk::math::log(
                     std::variant<double, Int>{std::in_place_index<0>, div_1},
                     std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                    SNK_CHECK(485);
+                    SNK_CHECK(484);
             double div_2{};
-            SNK_REQUIRE(py::div(log_2, ainv, div_2), 485);
+            SNK_REQUIRE(py::div(log_2, ainv, div_2), 484);
             double v = div_2;
-            // L486: x = alpha * _math.exp(v)
-            double tmp_1 = py::math::exp(v);  SNK_CHECK(486);
+            // L485: x = alpha * _math.exp(v)
+            double tmp_1 = py::math::exp(v);  SNK_CHECK(485);
             x = alpha * tmp_1;
             double z = u1 * u1 * u2;
             double r = bbb + ccc * v - x;
-            // L489: if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+            // L488: if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
             //           return x * beta
             double log_3 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, 4.5},
                     std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                    SNK_CHECK(489);
+                    SNK_CHECK(488);
             bool or_1 = r + (1.0 + log_3) - 4.5 * z >= 0.0;
             if (!or_1) {
                 double log_4 = ::snk::math::log(
                         std::variant<double, Int>{std::in_place_index<0>, z},
                         std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                        SNK_CHECK(489);
+                        SNK_CHECK(488);
                 or_1 = r >= log_4;
             }
             if (or_1) {
@@ -1294,47 +1261,47 @@ double Random::gammavariate(double alpha, double beta)
             }
         }
     } else if (alpha == 1.0) {
-        // L492: return -_math.log(1.0 - self.random()) * beta
-        double random_2 = random();  SNK_CHECK(492);
+        // L491: return -_math.log(1.0 - self.random()) * beta
+        double random_2 = random();  SNK_CHECK(491);
         double log_5 = ::snk::math::log(
                 std::variant<double, Int>{std::in_place_index<0>, 1.0 - random_2},
-                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(492);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(491);
         return -log_5 * beta;
     } else {
         while (true) {
-            double u = random();  SNK_CHECK(495);
+            double u = random();  SNK_CHECK(494);
             double b = (::snk::math::e + alpha) / ::snk::math::e;
             double p = b * u;
             if (p <= 1.0) {
-                // L499: x = p ** (1.0 / alpha)
+                // L498: x = p ** (1.0 / alpha)
                 double div_3{};
-                SNK_REQUIRE(py::div(1.0, alpha, div_3), 499);
+                SNK_REQUIRE(py::div(1.0, alpha, div_3), 498);
                 double fpow_1{};
-                SNK_REQUIRE(py::fpow(p, div_3, fpow_1), 499);
+                SNK_REQUIRE(py::fpow(p, div_3, fpow_1), 498);
                 x = fpow_1;
             } else {
-                // L501: x = -_math.log((b - p) / alpha)
+                // L500: x = -_math.log((b - p) / alpha)
                 double div_4{};
-                SNK_REQUIRE(py::div(b - p, alpha, div_4), 501);
+                SNK_REQUIRE(py::div(b - p, alpha, div_4), 500);
                 double log_6 = ::snk::math::log(
                         std::variant<double, Int>{std::in_place_index<0>, div_4},
                         std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                        SNK_CHECK(501);
+                        SNK_CHECK(500);
                 x = -log_6;
             }
-            u1 = random();  SNK_CHECK(502);
+            u1 = random();  SNK_CHECK(501);
             if (p > 1.0) {
-                // L504: if u1 <= x ** (alpha - 1.0):
+                // L503: if u1 <= x ** (alpha - 1.0):
                 //           break
                 double fpow_2{};
-                SNK_REQUIRE(py::fpow(x, alpha - 1.0, fpow_2), 504);
+                SNK_REQUIRE(py::fpow(x, alpha - 1.0, fpow_2), 503);
                 if (u1 <= fpow_2) {
                     break;
                 }
             } else {
-                // L506: elif u1 <= _math.exp(-x):
+                // L505: elif u1 <= _math.exp(-x):
                 //           break
-                double tmp_2 = py::math::exp(-x);  SNK_CHECK(506);
+                double tmp_2 = py::math::exp(-x);  SNK_CHECK(505);
                 if (u1 <= tmp_2) {
                     break;
                 }
@@ -1345,60 +1312,60 @@ double Random::gammavariate(double alpha, double beta)
     py::unreachable();
 }
 
-// L510: def betavariate(self, alpha: float, beta: float) -> float:
+// L509: def betavariate(self, alpha: float, beta: float) -> float:
 // Beta distribution.
 double Random::betavariate(double alpha, double beta)
 {
     SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), this);
 
-    double y = gammavariate(alpha, 1.0);  SNK_CHECK(512);
+    double y = gammavariate(alpha, 1.0);  SNK_CHECK(511);
     if (y != 0.0) {
-        // L514: return y / (y + self.gammavariate(beta, 1.0))
-        double gammavariate_1 = gammavariate(beta, 1.0);  SNK_CHECK(514);
+        // L513: return y / (y + self.gammavariate(beta, 1.0))
+        double gammavariate_1 = gammavariate(beta, 1.0);  SNK_CHECK(513);
         double div_1{};
-        SNK_REQUIRE(py::div(y, y + gammavariate_1, div_1), 514);
+        SNK_REQUIRE(py::div(y, y + gammavariate_1, div_1), 513);
         return div_1;
     }
     return 0.0;
 }
 
-// L517: def paretovariate(self, alpha: float) -> float:
+// L516: def paretovariate(self, alpha: float) -> float:
 // Pareto distribution.  alpha is the shape parameter.
 double Random::paretovariate(double alpha)
 {
     SNK_LIB_FRAME(double);
 
-    // L519: u = 1.0 - self.random()
-    double random_1 = random();  SNK_CHECK(519);
+    // L518: u = 1.0 - self.random()
+    double random_1 = random();  SNK_CHECK(518);
     double u = 1.0 - random_1;
-    // L520: return float(u ** (-1.0 / alpha))
+    // L519: return float(u ** (-1.0 / alpha))
     double div_1{};
-    SNK_REQUIRE(py::div(-1.0, alpha, div_1), 520);
+    SNK_REQUIRE(py::div(-1.0, alpha, div_1), 519);
     double fpow_1{};
-    SNK_REQUIRE(py::fpow(u, div_1, fpow_1), 520);
+    SNK_REQUIRE(py::fpow(u, div_1, fpow_1), 519);
     return fpow_1;
 }
 
-// L522: def weibullvariate(self, alpha: float, beta: float) -> float:
+// L521: def weibullvariate(self, alpha: float, beta: float) -> float:
 // Weibull distribution.
 double Random::weibullvariate(double alpha, double beta)
 {
     SNK_LIB_FRAME(double);
 
-    // L524: u = 1.0 - self.random()
-    double random_1 = random();  SNK_CHECK(524);
+    // L523: u = 1.0 - self.random()
+    double random_1 = random();  SNK_CHECK(523);
     double u = 1.0 - random_1;
-    // L525: return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+    // L524: return float(alpha * (-_math.log(u)) ** (1.0 / beta))
     double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, u},
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(525);
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(524);
     double div_1{};
-    SNK_REQUIRE(py::div(1.0, beta, div_1), 525);
+    SNK_REQUIRE(py::div(1.0, beta, div_1), 524);
     double fpow_1{};
-    SNK_REQUIRE(py::fpow(-log_1, div_1, fpow_1), 525);
+    SNK_REQUIRE(py::fpow(-log_1, div_1, fpow_1), 524);
     return alpha * fpow_1;
 }
 
-// L529: def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+// L528: def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
 // Binomial random variable.
 //
 // Gives the number of successes for n independent trials
@@ -1409,8 +1376,8 @@ Int Random::binomialvariate(Int n, double p)
     SNK_ROOTS(this, n, (Int) binomialvariate_1, (Int) x, (Int) y, (Int) m, (Int) k);
 
     if (n < 0) {
-        // L537: raise ValueError("n must be non-negative")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be non-negative"))), 537);
+        // L536: raise ValueError("n must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be non-negative"))), 536);
     }
     if (p <= 0.0 || p >= 1.0) {
         if (p == 0.0) {
@@ -1419,27 +1386,27 @@ Int Random::binomialvariate(Int n, double p)
         if (p == 1.0) {
             return n;
         }
-        // L543: raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+        // L542: raise ValueError("p must be in the range 0.0 <= p <= 1.0")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("p must be in the range 0.0 <= p <= 1.0"))), 543);
+                py::box(str("p must be in the range 0.0 <= p <= 1.0"))), 542);
     }
 
     if (n == 1) {
-        // L547: return 1 if self.random() < p else 0
-        double random_1 = random();  SNK_CHECK_GC(547);
+        // L546: return 1 if self.random() < p else 0
+        double random_1 = random();  SNK_CHECK_GC(546);
         return random_1 < p ? Int(1) : Int(0);
     }
 
     if (p > 0.5) {
-        // L551: return n - self.binomialvariate(n, 1.0 - p)
+        // L550: return n - self.binomialvariate(n, 1.0 - p)
         Int binomialvariate_1 = binomialvariate(n, 1.0 - p);
-                SNK_KEEP(binomialvariate_1); SNK_CHECK_GC(551);
+                SNK_KEEP(binomialvariate_1); SNK_CHECK_GC(550);
         return n - binomialvariate_1;
     }
     double c;
     double u;
 
-    // L553: if n * p < 10.0:
+    // L552: if n * p < 10.0:
     //           # BG: Geometric method by Devroye with running time of O(np).
     //           x = 0
     //           y = 0
@@ -1455,27 +1422,27 @@ Int Random::binomialvariate(Int n, double p)
     //                   return x
     //               x += 1
     double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 553);
+    SNK_REQUIRE(py::to_float(n, value_1), 552);
     if (value_1 * p < 10.0) {
         Int x = 0;  SNK_KEEP(x);
         Int y = 0;  SNK_KEEP(y);
         c = ::snk::math::log2(std::variant<double, Int>{std::in_place_index<0>, 1.0 - p});
-                SNK_CHECK_GC(557);
+                SNK_CHECK_GC(556);
         if (!(c != 0.0)) {
             return x;
         }
-        while (true) {  SNK_GC_POLL(560);
-            u = random();  SNK_CHECK(561);
+        while (true) {  SNK_GC_POLL(559);
+            u = random();  SNK_CHECK(560);
             if (u == 0.0) {
                 continue;
             }
-            // L564: y += _math.floor(_math.log2(u) / c) + 1
+            // L563: y += _math.floor(_math.log2(u) / c) + 1
             double log2_1 = ::snk::math::log2(std::variant<double, Int>{std::in_place_index<0>, u});
-                    SNK_CHECK(564);
+                    SNK_CHECK(563);
             double div_1{};
-            SNK_REQUIRE(py::div(log2_1, c, div_1), 564);
+            SNK_REQUIRE(py::div(log2_1, c, div_1), 563);
             Int floor_1 = ::snk::math::floor(
-                    std::variant<double, Int>{std::in_place_index<0>, div_1});  SNK_CHECK(564);
+                    std::variant<double, Int>{std::in_place_index<0>, div_1});  SNK_CHECK(563);
             y = py::own::add<3>(y, floor_1 + 1);  SNK_KEEP(y);
             if (y > n) {
                 return x;
@@ -1485,92 +1452,92 @@ Int Random::binomialvariate(Int n, double p)
     }
 
     bool setup_complete = false;
-    // L571: spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+    // L570: spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
     double value_2{};
-    SNK_REQUIRE(py::to_float(n, value_2), 571);
-    double spq = py::math::sqrt(value_2 * p * (1.0 - p));  SNK_CHECK(571);
+    SNK_REQUIRE(py::to_float(n, value_2), 570);
+    double spq = py::math::sqrt(value_2 * p * (1.0 - p));  SNK_CHECK(570);
     double b = 1.15 + 2.53 * spq;
     double a = -0.0873 + 0.0248 * b + 0.01 * p;
-    // L574: c = n * p + 0.5
+    // L573: c = n * p + 0.5
     double value_3{};
-    SNK_REQUIRE(py::to_float(n, value_3), 574);
+    SNK_REQUIRE(py::to_float(n, value_3), 573);
     c = value_3 * p + 0.5;
-    // L575: vr = 0.92 - 4.2 / b
+    // L574: vr = 0.92 - 4.2 / b
     double div_2{};
-    SNK_REQUIRE(py::div(4.2, b, div_2), 575);
+    SNK_REQUIRE(py::div(4.2, b, div_2), 574);
     double vr = 0.92 - div_2;
     double alpha = 0.0;
     double lpq = 0.0;
     Int m = 0;  SNK_KEEP(m);
     double h = 0.0;
 
-    while (true) {  SNK_GC_POLL(581);
+    while (true) {  SNK_GC_POLL(580);
 
-        u = random();  SNK_CHECK(582);
+        u = random();  SNK_CHECK(581);
         u -= 0.5;
         double us = 0.5 - py::math::fabs(u);
-        // L585: k = _math.floor((2.0 * a / us + b) * u + c)
+        // L584: k = _math.floor((2.0 * a / us + b) * u + c)
         double div_3{};
-        SNK_REQUIRE(py::div(2.0 * a, us, div_3), 585);
+        SNK_REQUIRE(py::div(2.0 * a, us, div_3), 584);
         Int k =
                 ::snk::math::floor(std::variant<double, Int>{std::in_place_index<0>,
-                (div_3 + b) * u + c});  SNK_KEEP(k); SNK_CHECK(585);
+                (div_3 + b) * u + c});  SNK_KEEP(k); SNK_CHECK(584);
         if (k < 0 || k > n) {
             continue;
         }
-        double v = random();  SNK_CHECK(588);
+        double v = random();  SNK_CHECK(587);
 
         if (us >= 0.07 && v <= vr) {
             return k;
         }
 
         if (!setup_complete) {
-            // L596: alpha = (2.83 + 5.1 / b) * spq
+            // L595: alpha = (2.83 + 5.1 / b) * spq
             double div_4{};
-            SNK_REQUIRE(py::div(5.1, b, div_4), 596);
+            SNK_REQUIRE(py::div(5.1, b, div_4), 595);
             alpha = (2.83 + div_4) * spq;
-            // L597: lpq = _math.log(p / (1.0 - p))
+            // L596: lpq = _math.log(p / (1.0 - p))
             double div_5{};
-            SNK_REQUIRE(py::div(p, 1.0 - p, div_5), 597);
+            SNK_REQUIRE(py::div(p, 1.0 - p, div_5), 596);
             lpq = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, div_5},
                     std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                    SNK_CHECK(597);
-            // L598: m = _math.floor((n + 1) * p)  # Mode of the distribution
+                    SNK_CHECK(596);
+            // L597: m = _math.floor((n + 1) * p)  # Mode of the distribution
             double value_4{};
-            SNK_REQUIRE(py::to_float(n + 1, value_4), 598);
+            SNK_REQUIRE(py::to_float(n + 1, value_4), 597);
             m = ::snk::math::floor(std::variant<double, Int>{std::in_place_index<0>, value_4 * p});
-                    SNK_KEEP(m); SNK_CHECK(598);
-            // L599: h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+                    SNK_KEEP(m); SNK_CHECK(597);
+            // L598: h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
             double value_5{};
-            SNK_REQUIRE(py::to_float(m + 1, value_5), 599);
-            double tmp_1 = py::math::lgamma(value_5);  SNK_CHECK(599);
+            SNK_REQUIRE(py::to_float(m + 1, value_5), 598);
+            double tmp_1 = py::math::lgamma(value_5);  SNK_CHECK(598);
             double value_6{};
-            SNK_REQUIRE(py::to_float(py::own::add<1>(n - m, Int(1)), value_6), 599);
-            double tmp_2 = py::math::lgamma(value_6);  SNK_CHECK(599);
+            SNK_REQUIRE(py::to_float(py::own::add<1>(n - m, Int(1)), value_6), 598);
+            double tmp_2 = py::math::lgamma(value_6);  SNK_CHECK(598);
             h = tmp_1 + tmp_2;
             setup_complete = true;
         }
 
-        // L603: v *= alpha / (a / (us * us) + b)
+        // L602: v *= alpha / (a / (us * us) + b)
         double div_6{};
-        SNK_REQUIRE(py::div(a, us * us, div_6), 603);
+        SNK_REQUIRE(py::div(a, us * us, div_6), 602);
         double div_7{};
-        SNK_REQUIRE(py::div(alpha, div_6 + b, div_7), 603);
+        SNK_REQUIRE(py::div(alpha, div_6 + b, div_7), 602);
         v *= div_7;
-        // L604: if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) *
+        // L603: if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) *
         //         lpq:
         //           return k
         double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, v},
-                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(604);
+                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(603);
         double value_7{};
-        SNK_REQUIRE(py::to_float(k + 1, value_7), 604);
-        double tmp_3 = py::math::lgamma(value_7);  SNK_CHECK(604);
+        SNK_REQUIRE(py::to_float(k + 1, value_7), 603);
+        double tmp_3 = py::math::lgamma(value_7);  SNK_CHECK(603);
         double tmp_4 = h - tmp_3;
         double value_8{};
-        SNK_REQUIRE(py::to_float(py::own::add<1>(n - k, Int(1)), value_8), 604);
-        double tmp_5 = py::math::lgamma(value_8);  SNK_CHECK(604);
+        SNK_REQUIRE(py::to_float(py::own::add<1>(n - k, Int(1)), value_8), 603);
+        double tmp_5 = py::math::lgamma(value_8);  SNK_CHECK(603);
         double value_9{};
-        SNK_REQUIRE(py::to_float(k - m, value_9), 604);
+        SNK_REQUIRE(py::to_float(k - m, value_9), 603);
         if (log_1 <= tmp_4 - tmp_5 + value_9 * lpq) {
             return k;
         }
@@ -1661,10 +1628,10 @@ void snk_h_top()
     random::INT_BITS_ = py::stored_global<Int>(
             py::int_bit_length(py::int_constant<std::int64_t{9223372036854775807}>()));
 
-    // L624: _inst: _Shared = _Shared()
+    // L623: _inst: _Shared = _Shared()
     Shared_* _shared_1 = py::init_rooted(py::make<Shared_>(), Optional<Int>{py::nothing});
-            SNK_CHECK(624);
-    random::_inst = py::stored_global<Shared_*>(_shared_1);  SNK_CHECK(624);
+            SNK_CHECK(623);
+    random::_inst = py::stored_global<Shared_*>(_shared_1);  SNK_CHECK(623);
 }
 
 // The module's initialisation (../../stdlib/random.py's top): it runs once, at the first import of
@@ -1699,7 +1666,8 @@ void Random::trace_fields(py::Tracer& t) const
 const py::GcType Random::gc_type{sizeof(Random), &py::trace_object<Random>, nullptr, false, 0,
         &Random::descriptor};
 const py::Descriptor Random::descriptor{"random.Random", nullptr, &Random::gc_type, "random",
-        py::type_id("random", "Random"), py::Kind::Class, 0, py::object_offset_of<Random>};
+        py::type_id("random", "Random"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Random>};
 
 void Shared_::trace_fields(py::Tracer& t) const
 {
@@ -1709,7 +1677,7 @@ void Shared_::trace_fields(py::Tracer& t) const
 const py::GcType Shared_::gc_type{sizeof(Shared_), &py::trace_object<Shared_>,
         Random::gc_type.finalize, false, 0, &Shared_::descriptor};
 const py::Descriptor Shared_::descriptor{"random._Shared", &Random::descriptor, &Shared_::gc_type,
-        "random", py::type_id("random", "_Shared"), py::Kind::Class, 0,
+        "random", py::type_id("random", "_Shared"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shared_>, 1, py::ancestors<Random>};
 
 }  // namespace snk::random

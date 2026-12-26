@@ -236,7 +236,8 @@ void Values::trace_fields(py::Tracer&) const {}
 
 const py::GcType Values::gc_type{sizeof(Values), nullptr, nullptr, false, 0, &Values::descriptor};
 const py::Descriptor Values::descriptor{"Values", nullptr, &Values::gc_type, "__main__",
-        py::type_id("__main__", "Values"), py::Kind::Class, 0, py::object_offset_of<Values>};
+        py::type_id("__main__", "Values"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Values>};
 
 void Other::trace_fields(py::Tracer& t) const
 {
@@ -246,14 +247,15 @@ void Other::trace_fields(py::Tracer& t) const
 const py::GcType Other::gc_type{sizeof(Other), nullptr, Values::gc_type.finalize, false, 0,
         &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", &Values::descriptor, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
-        py::ancestors<Values>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>, 1, py::ancestors<Values>};
 
 void Calls::trace_fields(py::Tracer&) const {}
 
 const py::GcType Calls::gc_type{sizeof(Calls), nullptr, nullptr, false, 0, &Calls::descriptor};
 const py::Descriptor Calls::descriptor{"Calls", nullptr, &Calls::gc_type, "__main__",
-        py::type_id("__main__", "Calls"), py::Kind::Class, 0, py::object_offset_of<Calls>};
+        py::type_id("__main__", "Calls"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Calls>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

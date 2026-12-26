@@ -255,13 +255,19 @@ void Spot::trace_fields(py::Tracer& t) const
     py::trace(t, this->tag);
 }
 
-SNK_CLASS_TABLES(Spot, "Spot", "__main__");
+const py::GcType Spot::gc_type{sizeof(Spot), &py::trace_object<Spot>, nullptr, false, 0,
+        &Spot::descriptor};
+const py::Descriptor Spot::descriptor{"Spot", nullptr, &Spot::gc_type, "__main__",
+        py::type_id("__main__", "Spot"), py::Kind::Class, 0, py::object_offset_of<Spot>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Named, "Named", "__main__");
+const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, nullptr, false, 0,
+        &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>};
 
 }  // namespace snk::key_error_text

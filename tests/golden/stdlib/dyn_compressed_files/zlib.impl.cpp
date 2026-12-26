@@ -648,8 +648,8 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"zlib.error", &Exception::descriptor, &error::gc_type,
-        "zlib", py::type_id("zlib", "error"), py::Kind::Class, 0, py::object_offset_of<error>, 2,
-        py::ancestors<BaseException, Exception>};
+        "zlib", py::type_id("zlib", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
 
 void Compress_::trace_fields(py::Tracer& t) const
 {
@@ -659,7 +659,8 @@ void Compress_::trace_fields(py::Tracer& t) const
 const py::GcType Compress_::gc_type{sizeof(Compress_), &py::trace_object<Compress_>, nullptr, false,
         0, &Compress_::descriptor};
 const py::Descriptor Compress_::descriptor{"zlib._Compress", nullptr, &Compress_::gc_type, "zlib",
-        py::type_id("zlib", "_Compress"), py::Kind::Class, 0, py::object_offset_of<Compress_>};
+        py::type_id("zlib", "_Compress"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Compress_>};
 
 void Decompress_::trace_fields(py::Tracer& t) const
 {
@@ -673,7 +674,7 @@ void Decompress_::trace_fields(py::Tracer& t) const
 const py::GcType Decompress_::gc_type{sizeof(Decompress_), &py::trace_object<Decompress_>, nullptr,
         false, 0, &Decompress_::descriptor};
 const py::Descriptor Decompress_::descriptor{"zlib._Decompress", nullptr, &Decompress_::gc_type,
-        "zlib", py::type_id("zlib", "_Decompress"), py::Kind::Class, 0,
+        "zlib", py::type_id("zlib", "_Decompress"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Decompress_>};
 
 void ZlibDecompressor_::trace_fields(py::Tracer& t) const
@@ -688,6 +689,6 @@ const py::GcType ZlibDecompressor_::gc_type{sizeof(ZlibDecompressor_),
         &py::trace_object<ZlibDecompressor_>, nullptr, false, 0, &ZlibDecompressor_::descriptor};
 const py::Descriptor ZlibDecompressor_::descriptor{"zlib._ZlibDecompressor", nullptr,
         &ZlibDecompressor_::gc_type, "zlib", py::type_id("zlib", "_ZlibDecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<ZlibDecompressor_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ZlibDecompressor_>};
 
 }  // namespace snk::zlib

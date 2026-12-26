@@ -102,7 +102,7 @@ template <class T> void Pile<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Pile<T>::gc_type{sizeof(Pile<T>), &py::trace_object<Pile<T>>,
         nullptr, false, 0, &Pile<T>::descriptor};
 template <class T> const py::Descriptor Pile<T>::descriptor{"Pile", nullptr, &Pile<T>::gc_type,
-        "__main__", py::type_id("__main__", "Pile"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Pile"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Pile<T>>};
 
 inline list<Node*> shared = list<Node*>::of_object(nullptr);

@@ -59,6 +59,8 @@ let all_declared = ref false
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
    modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
 let last_chance = ref false
+(* Whether what is checked now is put off by an Unfilled, and not an error with it *)
+let may_wait () = !in_root && not !last_chance
 let rec run_postponed ?(last = true) ~go_on () =
   all_declared := true;
   match List.rev !postponed with
@@ -129,6 +131,14 @@ let next = ref 0
 type fvalue = { fv_call : A.loc -> ty list -> ty; fv_sig : unit -> ty option; fv_name : string }
 
 let fvalues : (string, fvalue) Hashtbl.t = Hashtbl.create 8
+
+(* Functions that one field, parameter or list holds, in dynamic modules: a group, of one type. A call of the value may be of
+   any of them, so each gets what it is given, and it gives the join of their results. Each function's group by one of
+   them, across runs; the group's functions seen in this run, newest first, and the types of its calls. *)
+let grouped_with : (string, string) Hashtbl.t = Hashtbl.create 8
+let rec group k = match Hashtbl.find_opt grouped_with k with Some g -> group g | None -> k
+let functions : (string * fvalue) list ref = ref []
+let group_calls : (string, A.loc * ty list) Hashtbl.t = Hashtbl.create 8
 
 (* The unannotated functions called at least once (their keys), and those warned about. *)
 let called : (string, unit) Hashtbl.t = Hashtbl.create 16
@@ -303,7 +313,7 @@ let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's
 let reset_run () =
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
-  Hashtbl.reset instances; Hashtbl.reset parts; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
+  Hashtbl.reset instances; Hashtbl.reset parts; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)
@@ -319,7 +329,7 @@ let start_run ~reuse:r =
 (* [keep]: but the records *)
 let reset_all ?(keep = false) () =
   reset_run ();
-  if not keep then (Hashtbl.reset ret_guess; Hashtbl.reset partial_res);
+  if not keep then (Hashtbl.reset ret_guess; Hashtbl.reset partial_res; Hashtbl.reset grouped_with);
   Hashtbl.reset prev_entries; Hashtbl.reset entries; Hashtbl.reset prev_writes; Hashtbl.reset writes;
   diverged := false; reused := 0; reused_total := 0; frames := []; reuse := false; recording := false
 
@@ -353,7 +363,7 @@ let param_placeholder = TVar "?param"
 
 (* -- joins ------------------------------------------------------------------------------- *)
 
-let equal_hook : (ty -> ty -> bool) ref = ref ( = )
+let equal_hook : (ty -> ty -> bool) ref = ref equal_ty
 let union_hook : (ty list -> ty) ref = ref (fun ts -> TUnion ts)
 
 (* Two cdata of different C types as one that takes both (Cdata_check) *)
@@ -364,6 +374,15 @@ let rec bases (c : cls) = c :: (match c.base with Some b -> bases b | None -> []
 (* The joins of the revised design: T | None, and the nearest common user base class; an array of
    C's and a pointer to its items. Numbers and container elements never join. *)
 let join_any = ref false   (* with dynamic modules whose types are inferred, an Any and another type are an Any *)
+let joins_functions = ref (fun () -> false)   (* (Types.mixed_now) *)
+(* Two functions' placeholders in one place: one group from now on *)
+let grouped (a : string) (b : string) =
+  match Hashtbl.find_opt placeholders a, Hashtbl.find_opt placeholders b with
+  | Some (PFunc k), Some (PFunc l) when !joins_functions () ->
+    let k = group k and l = group l in
+    if k <> l then (Hashtbl.replace grouped_with (max k l) (min k l); touch (); settled_some := true);
+    Some (TVar ("?fn:" ^ min k l))
+  | _ -> None
 let join (a : ty) (b : ty) : ty option =
   let eq = !equal_hook in
   if eq a b then Some a
@@ -375,6 +394,7 @@ let join (a : ty) (b : ty) : ty option =
     match (a', b') with
     | TAny, _ | _, TAny when !join_any -> Some TAny
     | TNone, t | t, TNone -> Some (opt t true)
+    | TVar f, TVar g when f <> g && grouped f g <> None -> Option.map (fun t -> opt t (an || bn)) (grouped f g)
     | _ when eq a' b' -> Some (opt a' (an || bn))
     | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))
     | TClass c, TClass d when c.cbuiltin = false && d.cbuiltin = false && c.tparams = [] && d.tparams = [] -> (

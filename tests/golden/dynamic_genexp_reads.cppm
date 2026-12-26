@@ -188,7 +188,7 @@ struct _genexpr_112_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any _gen_self;
     Any x;
     Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
+    Int tmp_2;
     Any tmp_3;
     Any result_1;
     Any tmp_4;
@@ -1455,8 +1455,8 @@ inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1
         [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },
+        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_genexp_reads

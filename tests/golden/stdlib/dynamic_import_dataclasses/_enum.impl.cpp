@@ -2257,7 +2257,8 @@ void Enum::trace_fields(py::Tracer& t) const
 const py::GcType Enum::gc_type{sizeof(Enum), &py::trace_object<Enum>, nullptr, false, 0,
         &Enum::descriptor};
 const py::Descriptor Enum::descriptor{"_enum.Enum", nullptr, &Enum::gc_type, "_enum",
-        py::type_id("_enum", "Enum"), py::Kind::Class, 0, py::object_offset_of<Enum>};
+        py::type_id("_enum", "Enum"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Enum>};
 
 void IntEnum::trace_fields(py::Tracer& t) const
 {

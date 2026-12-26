@@ -98,7 +98,7 @@ inline const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_Stat
         snk_dyn_State_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<State*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<State>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State>()))); },
         "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
 inline const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
 
@@ -122,8 +122,9 @@ inline const py::dyn::ClassTable snk_dyn_Block_{&Block::descriptor, snk_dyn_Bloc
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Block>(a[0], true);
         const auto a1_ = py::dyn::to_object<State>(a[1], false); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Block>(), a0_, a1_, a[2]))); },
-        "Block.__init__", 0, nullptr, 0, &py::dyn::clone_object<Block>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Block>(), a0_, a1_, a[2]))); }, "Block.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Block>};
 inline const bool snk_dyn_Block_registered_ = py::dyn::register_class(&snk_dyn_Block_);
 
 }  // namespace snk::dynamic_field_of_base_joined

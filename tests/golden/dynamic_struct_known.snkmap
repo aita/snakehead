@@ -483,16 +483,16 @@ f 605 625 39 again
 722 91 long = bytes(range(16))
 735 92 r = Reader(False)
 741 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-771 94 try:
-773 95 r.next(long)
-l 772 779
-781 97 print(e)
-l 780 783
-784 101 FMT = "<hhi"
-789 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-806 124 print(K().f2(d), K().named("FMT"))
-811 125 m = H().named
-816 126 n = H.h
-821 127 print(m("FMT"), n(d, "<bbhi"))
-f 629 828 1 <module>
-832 5 import struct
+773 94 try:
+775 95 r.next(long)
+l 774 782
+784 97 print(e)
+l 783 786
+787 101 FMT = "<hhi"
+792 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
+809 124 print(K().f2(d), K().named("FMT"))
+814 125 m = H().named
+819 126 n = H.h
+824 127 print(m("FMT"), n(d, "<bbhi"))
+f 629 831 1 <module>
+835 5 import struct

@@ -75,7 +75,7 @@ template <class T> void Bag<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Bag<T>::gc_type{sizeof(Bag<T>), &py::trace_object<Bag<T>>,
         nullptr, false, 0, &Bag<T>::descriptor};
 template <class T> const py::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
-        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Bag<T>>};
 
 // L17: def each[T](xs: list[T]) -> Iterator[T]:

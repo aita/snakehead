@@ -745,7 +745,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     Iterator<bytes>* generator_1 = samples;
             SNK_ROOTS_IN(py::ctx(), samples, empty, each, chunks, comp, sample, generator_1,
                     (bytes) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Any) sample_2,
-                    (Iterator<Any>*) generator_2, (Any) snk_u);
+                    (Iterator<Any>*) generator_2, (Int) tmp_5);
     while (generator_1->next(sample)) {  SNK_KEEP(sample);
         comp.append(py::box(sample));  SNK_CHECK(291);
     }
@@ -770,10 +770,9 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
             SNK_DROP(empty, generator_1, comp, sample); SNK_CHECK(295);
     Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
     while (generator_2->next(sample_2)) {  SNK_KEEP(sample_2);
-        Int tmp_5 = py::dyn::len(sample_2);  SNK_CHECK(295);
-        Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u);
-        Any tmp_6 = py::dyn::callmethod(site_to_bytes_1, snk_u,
-                {py::box(Int(8)), py::box(str("little"))});  SNK_DROP(snk_u); SNK_CHECK(295);
+        Int tmp_5 = py::dyn::len(sample_2);  SNK_KEEP(tmp_5); SNK_CHECK(295);
+        Any tmp_6 = py::dyn::callmethod(site_to_bytes_1, py::box(tmp_5),
+                {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(295);
         comp_2.append(tmp_6);  SNK_CHECK(295);
     }
             SNK_DROP(generator_2, sample_2); SNK_CHECK(295);
@@ -1051,11 +1050,10 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     637);
         }
-        // L638: data = decomp.unused_data
-        Any tmp_5 = py::dyn::is_exactly<ZstdDecompressor>(decomp)
-                ? py::box(py::dyn::as_a<ZstdDecompressor>(decomp)->unused_data)
-                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(638);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(638);
+        data = py::dyn::is_exactly<ZstdDecompressor>(decomp)
+                ? py::dyn::as_a<ZstdDecompressor>(decomp)->unused_data
+                : py::dyn::attr_as<bytes>(site_unused_data_1, decomp);
+                SNK_KEEP(data); SNK_CHECK(638);
         if (py::len(data) == 0) {
             break;
         }
@@ -1132,13 +1130,17 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void ZstdError::trace_fields(py::Tracer&) const {}
+void ZstdError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType ZstdError::gc_type{sizeof(ZstdError), &py::trace_object<ZstdError>, nullptr, false,
         0, &ZstdError::descriptor};
 const py::Descriptor ZstdError::descriptor{"_zstd.ZstdError", &Exception::descriptor,
-        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class, 0,
-        py::object_offset_of<ZstdError>, 2, py::ancestors<BaseException, Exception>};
+        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void FrameInfo::trace_fields(py::Tracer& t) const
 {
@@ -1150,7 +1152,8 @@ void FrameInfo::trace_fields(py::Tracer& t) const
 const py::GcType FrameInfo::gc_type{sizeof(FrameInfo), &py::trace_object<FrameInfo>, nullptr, false,
         0, &FrameInfo::descriptor};
 const py::Descriptor FrameInfo::descriptor{"_zstd.FrameInfo", nullptr, &FrameInfo::gc_type, "_zstd",
-        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, 0, py::object_offset_of<FrameInfo>};
+        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<FrameInfo>};
 
 void ZstdDict::trace_fields(py::Tracer& t) const
 {
@@ -1163,7 +1166,8 @@ void ZstdDict::trace_fields(py::Tracer& t) const
 const py::GcType ZstdDict::gc_type{sizeof(ZstdDict), &py::trace_object<ZstdDict>, nullptr, false, 0,
         &ZstdDict::descriptor};
 const py::Descriptor ZstdDict::descriptor{"_zstd.ZstdDict", nullptr, &ZstdDict::gc_type, "_zstd",
-        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, 0, py::object_offset_of<ZstdDict>};
+        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<ZstdDict>};
 
 void ZstdCompressor::trace_fields(py::Tracer& t) const
 {
@@ -1176,7 +1180,7 @@ const py::GcType ZstdCompressor::gc_type{sizeof(ZstdCompressor), &py::trace_obje
         nullptr, false, 0, &ZstdCompressor::descriptor};
 const py::Descriptor ZstdCompressor::descriptor{"_zstd.ZstdCompressor", nullptr,
         &ZstdCompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdCompressor"), py::Kind::Class,
-        0, py::object_offset_of<ZstdCompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdCompressor>};
 
 void ZstdDecompressor::trace_fields(py::Tracer& t) const
 {
@@ -1192,6 +1196,6 @@ const py::GcType ZstdDecompressor::gc_type{sizeof(ZstdDecompressor),
         &py::trace_object<ZstdDecompressor>, nullptr, false, 0, &ZstdDecompressor::descriptor};
 const py::Descriptor ZstdDecompressor::descriptor{"_zstd.ZstdDecompressor", nullptr,
         &ZstdDecompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdDecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<ZstdDecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ZstdDecompressor>};
 
 }  // namespace snk::_zstd

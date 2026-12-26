@@ -271,7 +271,8 @@ void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -281,8 +282,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
         &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -292,8 +293,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
         &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 1, py::ancestors<Shape>};
 
 void get_closure_3::trace_fields(py::Tracer&) const {}
 

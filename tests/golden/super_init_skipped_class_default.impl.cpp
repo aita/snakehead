@@ -116,7 +116,7 @@ SNK_SMALL void Some::init_(bool go, Int x)
 
     py::stamp_field(this->s, this->fields_order_, 4) = 1;
     if (go) {
-        Point::init_(x, 2, 5);
+        Point::init_(x, 2, 5);  SNK_CHECK(59);
     }
 }
 
@@ -126,7 +126,7 @@ SNK_SMALL void Late::init_()
     SNK_DEF("__init__", 63, void);
 
     py::stamp_field(this->f, this->fields_order_, 4) = 0;
-    Point::init_(8, 2, 5);
+    Point::init_(8, 2, 5);  SNK_CHECK(65);
     py::set_field(this, &Late::g, &Late::fields_set_, 0, &Late::fields_order_, 5) = 3;
     py::set_field(this, &Late::z, &Late::fields_set_, 1, &Late::fields_order_, 6) = 4;
 }
@@ -149,6 +149,7 @@ list<str> names(Pair* p)
             out_.append(k);
         }
     }
+            SNK_CHECK(28);
     return out_;
 }
 
@@ -199,6 +200,7 @@ list<str> pnames(Point* p)
             out_.append(k);
         }
     }
+            SNK_CHECK(72);
     return out_;
 }
 

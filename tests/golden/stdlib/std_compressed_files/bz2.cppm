@@ -203,7 +203,7 @@ inline const py::dyn::Method snk_dyn_Bz2Decoder_p_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, nullptr, 0,
         snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Bz2Decoder_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bz2Decoder_>()))); },
         "_Bz2Decoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bz2Decoder_>};
 inline const bool snk_dyn_Bz2Decoder_p_registered_ =
         py::dyn::register_class(&snk_dyn_Bz2Decoder_p_);
@@ -266,8 +266,9 @@ inline const py::dyn::ClassTable snk_dyn_BZ2File_{&BZ2File::descriptor, snk_dyn_
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<BZ2File>(), a0_, a1_, a2_))); },
-        "BZ2File.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2File>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BZ2File>(), a0_, a1_, a2_))); }, "BZ2File.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<BZ2File>};
 inline const bool snk_dyn_BZ2File_registered_ = py::dyn::register_class(&snk_dyn_BZ2File_);
 
 }  // namespace snk::bz2

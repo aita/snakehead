@@ -125,7 +125,7 @@ template <class T> void Tree<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Tree<T>::gc_type{sizeof(Tree<T>), &py::trace_object<Tree<T>>,
         nullptr, false, 0, &Tree<T>::descriptor};
 template <class T> const py::Descriptor Tree<T>::descriptor{"Tree", nullptr, &Tree<T>::gc_type,
-        "__main__", py::type_id("__main__", "Tree"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Tree"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Tree<T>>};
 
 // L38: def one() -> int:

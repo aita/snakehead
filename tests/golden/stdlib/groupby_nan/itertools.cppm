@@ -92,7 +92,7 @@ template <class T> const py::GcType GroupBy_<T>::gc_type{sizeof(GroupBy_<T>),
         &py::trace_object<GroupBy_<T>>, nullptr, false, 0, &GroupBy_<T>::descriptor};
 template <class T> const py::Descriptor GroupBy_<T>::descriptor{"itertools._GroupBy", nullptr,
         &GroupBy_<T>::gc_type, "itertools", py::type_id("itertools", "_GroupBy"), py::Kind::Class,
-        0, py::object_offset_of<GroupBy_<T>>};
+        py::DescFlags::identity_eq, py::object_offset_of<GroupBy_<T>>};
 
 }  // namespace snk::itertools
 

@@ -14,23 +14,23 @@ import snakehead;
 namespace snk::dynamic_cpp {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::list, py::str;
 
 }  // namespace snk::dynamic_cpp
 
 export namespace snk::dynamic_cpp {
 
 // L7: def area(w, h):
-SNK_SMALL Any area(Any w, Any h);
+SNK_SMALL double area(Int w, double h);
 
 // L11: def describe(v):
-SNK_SMALL Any describe(Any v);
+SNK_SMALL str describe(Any v);
 
 // L19: def total(xs):
-Any total(Any xs);
+Int total(list<Int> xs);
 
 // L26: def words(text):
-Any words(Any text);
+Any words(str text);
 
 // L37: def main():
 void main();

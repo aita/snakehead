@@ -1500,7 +1500,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Row::trace_fields(py::Tracer& t) const
 {
@@ -1553,13 +1556,17 @@ void Made::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(Made, "Made", "__main__");
+const py::GcType Made::gc_type{sizeof(Made), &py::trace_object<Made>, nullptr, false, 0,
+        &Made::descriptor};
+const py::Descriptor Made::descriptor{"Made", nullptr, &Made::gc_type, "__main__",
+        py::type_id("__main__", "Made"), py::Kind::Class, 0, py::object_offset_of<Made>};
 
 void Text::trace_fields(py::Tracer&) const {}
 
 const py::GcType Text::gc_type{sizeof(Text), nullptr, nullptr, false, 0, &Text::descriptor};
 const py::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "__main__",
-        py::type_id("__main__", "Text"), py::Kind::Class, 0, py::object_offset_of<Text>};
+        py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text>};
 
 void Shown::trace_fields(py::Tracer& t) const
 {
@@ -1569,8 +1576,8 @@ void Shown::trace_fields(py::Tracer& t) const
 const py::GcType Shown::gc_type{sizeof(Shown), nullptr, Text::gc_type.finalize, false, 0,
         &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", &Text::descriptor, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>, 1,
-        py::ancestors<Text>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>, 1, py::ancestors<Text>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

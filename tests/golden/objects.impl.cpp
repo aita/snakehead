@@ -299,8 +299,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Labelled::trace_fields(py::Tracer& t) const
 {
@@ -311,8 +311,9 @@ void Labelled::trace_fields(py::Tracer& t) const
 const py::GcType Labelled::gc_type{sizeof(Labelled), &py::trace_object<Labelled>,
         Square::gc_type.finalize, false, 0, &Labelled::descriptor};
 const py::Descriptor Labelled::descriptor{"Labelled", &Square::descriptor, &Labelled::gc_type,
-        "__main__", py::type_id("__main__", "Labelled"), py::Kind::Class, 0,
-        py::object_offset_of<Labelled>, 2, py::ancestors<Shape, Square>};
+        "__main__", py::type_id("__main__", "Labelled"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Labelled>, 2,
+        py::ancestors<Shape, Square>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -320,7 +321,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Segment::trace_fields(py::Tracer& t) const
 {
@@ -329,7 +333,10 @@ void Segment::trace_fields(py::Tracer& t) const
     py::trace(t, this->weight);
 }
 
-SNK_CLASS_TABLES(Segment, "Segment", "__main__");
+const py::GcType Segment::gc_type{sizeof(Segment), &py::trace_object<Segment>, nullptr, false, 0,
+        &Segment::descriptor};
+const py::Descriptor Segment::descriptor{"Segment", nullptr, &Segment::gc_type, "__main__",
+        py::type_id("__main__", "Segment"), py::Kind::Class, 0, py::object_offset_of<Segment>};
 
 void Team::trace_fields(py::Tracer& t) const
 {
@@ -337,7 +344,10 @@ void Team::trace_fields(py::Tracer& t) const
     py::trace(t, this->tag);
 }
 
-SNK_CLASS_TABLES(Team, "Team", "__main__");
+const py::GcType Team::gc_type{sizeof(Team), &py::trace_object<Team>, nullptr, false, 0,
+        &Team::descriptor};
+const py::Descriptor Team::descriptor{"Team", nullptr, &Team::gc_type, "__main__",
+        py::type_id("__main__", "Team"), py::Kind::Class, 0, py::object_offset_of<Team>};
 
 void Vec::trace_fields(py::Tracer& t) const
 {

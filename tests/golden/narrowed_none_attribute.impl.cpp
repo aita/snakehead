@@ -68,14 +68,7 @@ void main()
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Circle>(), 3.0);
-    // L33: if isinstance(h.item, Circle):
-    //          h.clear()
-    //          try:
-    //              h.item.r = 1.0
-    //          except AttributeError as e:
-    //              print("AttributeError:", e)
-    SNK_REQUIRE(py::not_none_ok(h->item, "field 'item' of 'Holder'", "Shape"), 33);  SNK_GC();
-    if (py::is<Circle>(py::not_none(h->item))) {
+    if (py::is<Circle>(h->item)) {
         h->clear();
         SNK_TRY {
             // L36: h.item.r = 1.0
@@ -95,7 +88,8 @@ void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -106,8 +100,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
         &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 1, py::ancestors<Shape>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {

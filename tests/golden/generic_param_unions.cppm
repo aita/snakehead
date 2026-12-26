@@ -54,8 +54,8 @@ template <class S> void Pattern<S>::trace_fields(py::Tracer& t) const
 template <class S> const py::GcType Pattern<S>::gc_type{sizeof(Pattern<S>),
         &py::trace_object<Pattern<S>>, nullptr, false, 0, &Pattern<S>::descriptor};
 template <class S> const py::Descriptor Pattern<S>::descriptor{"Pattern", nullptr,
-        &Pattern<S>::gc_type, "__main__", py::type_id("__main__", "Pattern"), py::Kind::Class, 0,
-        py::object_offset_of<Pattern<S>>};
+        &Pattern<S>::gc_type, "__main__", py::type_id("__main__", "Pattern"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pattern<S>>};
 // L9: def same(self, other: "S | Pattern[S]") -> bool:
 template <> bool Pattern<str>::same(std::variant<Pattern<str>*, str> other);
 // L9: def same(self, other: "S | Pattern[S]") -> bool:

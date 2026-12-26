@@ -29,6 +29,7 @@ inline constexpr const char* snk_file_ = "hashable_bound.py";
 struct Key : Object {
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Key, stored as a Key (type erasure): its functions call the object's
@@ -41,6 +42,8 @@ struct Key_of final : Key {
     explicit Key_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -65,6 +68,7 @@ concept Key_protocol = true;
 struct Ranked : Object {
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Ranked, stored as a Ranked (type erasure): its functions call the object's
@@ -77,6 +81,8 @@ struct Ranked_of final : Ranked {
     explicit Ranked_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -105,6 +111,7 @@ struct Named : Object {
     explicit Named(str& name);
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -117,6 +124,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -250,8 +259,8 @@ template <class K, class V> void Memo<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Memo<K, V>::gc_type{sizeof(Memo<K, V>),
         &py::trace_object<Memo<K, V>>, nullptr, false, 0, &Memo<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Memo<K, V>::descriptor{"Memo", nullptr,
-        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class, 0,
-        py::object_offset_of<Memo<K, V>>};
+        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Memo<K, V>>};
 
 inline Memo<std::pair<Int, str>, Int>* m{};
 
@@ -350,7 +359,7 @@ template <class T> list<Int> buckets(list<T> xs, Int n)
     SNK_ROOTS(xs, n, (list<Int>) value_1, (list<Int>) out_, (T) x);
 
     // L77: out = [0] * n
-    list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+    list<Int> value_1 = list<Int>::filled(n, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
     list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1

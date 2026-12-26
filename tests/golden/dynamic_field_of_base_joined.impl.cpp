@@ -134,7 +134,7 @@ void Block::trace_fields(py::Tracer& t) const
 const py::GcType Block::gc_type{sizeof(Block), &py::trace_object<Block>, State::gc_type.finalize,
         false, 0, &Block::descriptor};
 const py::Descriptor Block::descriptor{"Block", &State::descriptor, &Block::gc_type, "__main__",
-        py::type_id("__main__", "Block"), py::Kind::Class, 0, py::object_offset_of<Block>, 1,
-        py::ancestors<State>};
+        py::type_id("__main__", "Block"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Block>, 1, py::ancestors<State>};
 
 }  // namespace snk::dynamic_field_of_base_joined

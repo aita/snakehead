@@ -1,6 +1,6 @@
 # Typing that 0.4 still lacks
 
-**Status: decided** (2026-12-26); steps 1 and 2 are built. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
+**Status: decided** (2026-12-26); steps 1 and 2 are built, and 3 but for `io.Reader` and its kin. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
 properties in a Protocol, `TypeIs`. Each is refused today with a message; what is said of today was tried on the compiler of
 2026-12-26. Sizes are estimates: S, M, L as in [pedantic.md](pedantic.md), section 7.
 

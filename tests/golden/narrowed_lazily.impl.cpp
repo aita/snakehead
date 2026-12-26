@@ -167,7 +167,8 @@ void C::trace_fields(py::Tracer&) const {}
 
 const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 void M::trace_fields(py::Tracer& t) const
 {

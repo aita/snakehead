@@ -157,13 +157,19 @@ void Mem::trace_fields(py::Tracer& t) const
     py::trace(t, this->disp);
 }
 
-SNK_CLASS_TABLES(Mem, "Mem", "__main__");
+const py::GcType Mem::gc_type{sizeof(Mem), &py::trace_object<Mem>, nullptr, false, 0,
+        &Mem::descriptor};
+const py::Descriptor Mem::descriptor{"Mem", nullptr, &Mem::gc_type, "__main__",
+        py::type_id("__main__", "Mem"), py::Kind::Class, 0, py::object_offset_of<Mem>};
 
 void Slot::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->reg);
 }
 
-SNK_CLASS_TABLES(Slot, "Slot", "__main__");
+const py::GcType Slot::gc_type{sizeof(Slot), &py::trace_object<Slot>, nullptr, false, 0,
+        &Slot::descriptor};
+const py::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "__main__",
+        py::type_id("__main__", "Slot"), py::Kind::Class, 0, py::object_offset_of<Slot>};
 
 }  // namespace snk::value_optional_fields

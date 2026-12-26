@@ -262,8 +262,8 @@ template <class AnyStr> void Template_<AnyStr>::trace_fields(py::Tracer& t) cons
 template <class AnyStr> const py::GcType Template_<AnyStr>::gc_type{sizeof(Template_<AnyStr>),
         &py::trace_object<Template_<AnyStr>>, nullptr, false, 0, &Template_<AnyStr>::descriptor};
 template <class AnyStr> const py::Descriptor Template_<AnyStr>::descriptor{"re._Template", nullptr,
-        &Template_<AnyStr>::gc_type, "re", py::type_id("re", "_Template"), py::Kind::Class, 0,
-        py::object_offset_of<Template_<AnyStr>>};
+        &Template_<AnyStr>::gc_type, "re", py::type_id("re", "_Template"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Template_<AnyStr>>};
 
 }  // namespace snk::re
 
@@ -361,8 +361,8 @@ template <class AnyStr> void Match<AnyStr>::trace_fields(py::Tracer& t) const
 template <class AnyStr> const py::GcType Match<AnyStr>::gc_type{sizeof(Match<AnyStr>),
         &py::trace_object<Match<AnyStr>>, nullptr, false, 0, &Match<AnyStr>::descriptor};
 template <class AnyStr> const py::Descriptor Match<AnyStr>::descriptor{"re.Match", nullptr,
-        &Match<AnyStr>::gc_type, "re", py::type_id("re", "Match"), py::Kind::Class, 0,
-        py::object_offset_of<Match<AnyStr>>};
+        &Match<AnyStr>::gc_type, "re", py::type_id("re", "Match"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Match<AnyStr>>};
 
 // L363: class Pattern[AnyStr: (str, bytes)]:
 // Compiled regular expression object.

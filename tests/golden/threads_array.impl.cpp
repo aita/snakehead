@@ -258,7 +258,7 @@ void snk_h_top()
     py::store_global(threads_array::shared,
             py::stored_global<py::array<Int>>(py::array_new<Int, 'I'>()));  SNK_GC();
     // L5: floats = array("d", [0.0] * 8)
-    py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0} * 8);
+    py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>::filled(8, 0.0));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     py::store_global(threads_array::floats, py::stored_global<py::array<double>>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(5);

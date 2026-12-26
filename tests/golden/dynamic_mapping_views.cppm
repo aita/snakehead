@@ -93,7 +93,7 @@ inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_
         nullptr, 0, nullptr, snk_dyn_Sub_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Sub>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sub>(), a0_))); },
         "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 

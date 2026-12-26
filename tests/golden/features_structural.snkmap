@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file features_structural.cppm features_structural.py
-119 14 class Square:
-135 23 class Circle:
-151 36 class Point(NamedTuple):
-176 44 class Movie(TypedDict):
-196 49 class Options(TypedDict, total=False):
-213 32 def describe(s: Shape) -> str:
-218 33 return s.name + "=" + str(s.area())
-f 214 221 32 describe
+122 14 class Square:
+138 23 class Circle:
+154 36 class Point(NamedTuple):
+179 44 class Movie(TypedDict):
+199 49 class Options(TypedDict, total=False):
+216 32 def describe(s: Shape) -> str:
+221 33 return s.name + "=" + str(s.area())
+f 217 224 32 describe
 file features_structural.impl.cpp features_structural.py
 34 15 def __init__(self, side: float) -> None:
 36 16 self.name = "square"

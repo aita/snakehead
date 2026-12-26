@@ -380,6 +380,7 @@ struct snk_u_ShapeZpNamed : Object {
     virtual str label() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Shape.Named, stored as a Shape.Named (type erasure): its functions call the
@@ -395,6 +396,8 @@ struct snk_u_ShapeZpNamed_of final : snk_u_ShapeZpNamed {
     str label() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -467,7 +470,7 @@ template <class T> const py::GcType snk_u_ShapeZpBox<T>::gc_type{sizeof(snk_u_Sh
         &snk_u_ShapeZpBox<T>::descriptor};
 template <class T> const py::Descriptor snk_u_ShapeZpBox<T>::descriptor{"Shape.Box", nullptr,
         &snk_u_ShapeZpBox<T>::gc_type, "__main__", py::type_id("__main__", "Shape.Box"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_ShapeZpBox<T>>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_ShapeZpBox<T>>};
 
 // L54: class Shape:
 struct Shape : Object {

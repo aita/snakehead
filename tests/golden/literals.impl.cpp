@@ -196,6 +196,9 @@ void Job::trace_fields(py::Tracer& t) const
     py::trace(t, this->mode);
 }
 
-SNK_CLASS_TABLES(Job, "Job", "__main__");
+const py::GcType Job::gc_type{sizeof(Job), &py::trace_object<Job>, nullptr, false, 0,
+        &Job::descriptor};
+const py::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
+        py::type_id("__main__", "Job"), py::Kind::Class, 0, py::object_offset_of<Job>};
 
 }  // namespace snk::literals

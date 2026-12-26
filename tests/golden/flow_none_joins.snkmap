@@ -1,0 +1,62 @@
+snakehead-sourcemap 1
+file flow_none_joins.cppm flow_none_joins.py
+30 7 class Node:
+48 20 class Owner:
+g 107
+108 20 class Owner:
+g 111
+112 20 class Owner:
+g 139
+140 20 class Owner:
+g 143
+144 20 class Owner:
+g 147
+148 20 class Owner:
+file flow_none_joins.impl.cpp flow_none_joins.py
+26 8 def __init__(self, value):
+28 9 self.value = value
+29 10 self.next = None
+30 11 self.owner = None
+34 13 def last(self):
+38 14 node = self
+39 15 while node.next is not None:
+41 16 node = node.next
+44 17 return node
+f 35 45 13 last
+48 21 def __init__(self, name):
+50 22 self.name = name
+51 23 self.first = None
+55 25 def add(self, value):
+59 26 node = Node(value)
+60 27 node.owner = self
+61 28 if self.first is None:
+62 29 self.first = node
+65 31 self.first.last().next = node
+69 32 return node
+f 56 70 25 add
+73 34 def find(self, value):
+77 35 node = self.first
+78 36 while node is not None:
+79 37 if node.value == value:
+80 38 return node
+82 39 node = node.next
+84 40 return None
+f 74 85 34 find
+88 46 def note(node):
+90 48 latest = node
+94 51 def main():
+98 52 o = Owner("o")
+100 53 print(o.find(1) is None)
+104 54 for v in [3, 1, 2]:
+108 55 note(o.add(v))
+112 56 found = o.find(1)
+113 57 if found is not None and found.owner is not None:
+115 58 print(found.value, found.owner.name, found.next is not None)
+121 59 print(o.find(7) is None, latest is not None)
+123 60 if latest is not None:
+125 61 print(latest.value, latest.last().value)
+f 95 132 51 main
+135 43 latest = None
+141 64 main()
+f 136 142 1 <module>
+146 43 latest = None

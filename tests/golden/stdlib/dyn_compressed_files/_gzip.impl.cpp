@@ -204,7 +204,8 @@ void BadGzipFile::trace_fields(py::Tracer&) const {}
 const py::GcType BadGzipFile::gc_type{sizeof(BadGzipFile), &py::trace_object<BadGzipFile>, nullptr,
         false, 0, &BadGzipFile::descriptor};
 const py::Descriptor BadGzipFile::descriptor{"_gzip.BadGzipFile", &OSError::descriptor,
-        &BadGzipFile::gc_type, "_gzip", py::type_id("_gzip", "BadGzipFile"), py::Kind::Class, 0,
-        py::object_offset_of<BadGzipFile>, 3, py::ancestors<BaseException, Exception, OSError>};
+        &BadGzipFile::gc_type, "_gzip", py::type_id("_gzip", "BadGzipFile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BadGzipFile>, 3,
+        py::ancestors<BaseException, Exception, OSError>};
 
 }  // namespace snk::_gzip

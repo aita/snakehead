@@ -171,7 +171,10 @@ Any Parser::expr(Any p)
                         SNK_KEEP(tmp_13); SNK_CHECK(24);
                 Any tmp_14 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
                         : py::dyn::getattr(site_val_6, t);  SNK_KEEP(tmp_14); SNK_CHECK(24);
-                left = py::dyn::callmethod(site_get_2, tmp_13, {tmp_14, py::box(Int(0))});
+                left = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_13)
+                        ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_13)->get(tmp_14,
+                        py::box(Int(0))) : py::dyn::callmethod(site_get_2, tmp_13,
+                        {tmp_14, py::box(Int(0))});
                         SNK_KEEP(left); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(24);
             }
                     SNK_DROP(tmp_5);
@@ -198,8 +201,10 @@ Any Parser::expr(Any p)
                     SNK_KEEP(tmp_19); SNK_CHECK(25);
             Any tmp_20 = py::dyn::is_exactly<Token>(n) ? py::dyn::as_a<Token>(n)->val
                     : py::dyn::getattr(site_val_7, n);  SNK_KEEP(tmp_20); SNK_CHECK(25);
-            Any tmp_21 = py::dyn::callmethod(site_get_4, tmp_19, {tmp_20, py::box(Int(-1))});
-                    SNK_DROP(tmp_19, tmp_20); SNK_CHECK(25);
+            Any tmp_21 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_19)
+                    ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_19)->get(tmp_20,
+                    py::box(Int(-1))) : py::dyn::callmethod(site_get_4, tmp_19,
+                    {tmp_20, py::box(Int(-1))});  SNK_DROP(tmp_19, tmp_20); SNK_CHECK(25);
             bool tmp_22 = py::dyn::gt(tmp_21, p);  SNK_CHECK(25);
             and_1 = tmp_22;
         }

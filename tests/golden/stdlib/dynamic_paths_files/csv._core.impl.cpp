@@ -532,7 +532,7 @@ str join_strs(list<str> row, Dialect* d)
             SNK_ROOTS_IN(py::ctx(), row, d, attribute_value_2, (list<bool>) value_1);
     // L190: return join_row(row, [wrap] * n, [False] * n, d)
     list<bool> value_1 = list<bool>{wrap} * n;  SNK_KEEP(value_1); SNK_CHECK(190);
-    list<bool> value_2 = list<bool>{false} * n;  SNK_CHECK(190);
+    list<bool> value_2 = list<bool>::filled(n, false);  SNK_CHECK(190);
     str join_row_1 = _core::join_row(row, value_1, value_2, d);  SNK_CHECK(190);
     return join_row_1;
 }
@@ -1208,7 +1208,7 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"csv._core.Error", &Exception::descriptor, &Error::gc_type,
-        "csv._core", py::type_id("csv._core", "Error"), py::Kind::Class, 0,
+        "csv._core", py::type_id("csv._core", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
 void Dialect::trace_fields(py::Tracer& t) const
@@ -1226,8 +1226,8 @@ void Dialect::trace_fields(py::Tracer& t) const
 const py::GcType Dialect::gc_type{sizeof(Dialect), &py::trace_object<Dialect>, nullptr, false, 0,
         &Dialect::descriptor};
 const py::Descriptor Dialect::descriptor{"csv._core.Dialect", nullptr, &Dialect::gc_type,
-        "csv._core", py::type_id("csv._core", "Dialect"), py::Kind::Class, 0,
-        py::object_offset_of<Dialect>};
+        "csv._core", py::type_id("csv._core", "Dialect"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Dialect>};
 
 void excel::trace_fields(py::Tracer& t) const
 {
@@ -1237,7 +1237,7 @@ void excel::trace_fields(py::Tracer& t) const
 const py::GcType excel::gc_type{sizeof(excel), &py::trace_object<excel>, Dialect::gc_type.finalize,
         false, 0, &excel::descriptor};
 const py::Descriptor excel::descriptor{"csv._core.excel", &Dialect::descriptor, &excel::gc_type,
-        "csv._core", py::type_id("csv._core", "excel"), py::Kind::Class, 0,
+        "csv._core", py::type_id("csv._core", "excel"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<excel>, 1, py::ancestors<Dialect>};
 
 void excel_tab::trace_fields(py::Tracer& t) const
@@ -1248,8 +1248,9 @@ void excel_tab::trace_fields(py::Tracer& t) const
 const py::GcType excel_tab::gc_type{sizeof(excel_tab), &py::trace_object<excel_tab>,
         excel::gc_type.finalize, false, 0, &excel_tab::descriptor};
 const py::Descriptor excel_tab::descriptor{"csv._core.excel_tab", &excel::descriptor,
-        &excel_tab::gc_type, "csv._core", py::type_id("csv._core", "excel_tab"), py::Kind::Class, 0,
-        py::object_offset_of<excel_tab>, 2, py::ancestors<Dialect, excel>};
+        &excel_tab::gc_type, "csv._core", py::type_id("csv._core", "excel_tab"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<excel_tab>, 2,
+        py::ancestors<Dialect, excel>};
 
 void unix_dialect::trace_fields(py::Tracer& t) const
 {
@@ -1260,6 +1261,7 @@ const py::GcType unix_dialect::gc_type{sizeof(unix_dialect), &py::trace_object<u
         Dialect::gc_type.finalize, false, 0, &unix_dialect::descriptor};
 const py::Descriptor unix_dialect::descriptor{"csv._core.unix_dialect", &Dialect::descriptor,
         &unix_dialect::gc_type, "csv._core", py::type_id("csv._core", "unix_dialect"),
-        py::Kind::Class, 0, py::object_offset_of<unix_dialect>, 1, py::ancestors<Dialect>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<unix_dialect>, 1,
+        py::ancestors<Dialect>};
 
 }  // namespace snk::csv::_core

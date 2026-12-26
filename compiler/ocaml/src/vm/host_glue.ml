@@ -39,7 +39,7 @@ let copied (t : ty) = match t with TList _ | TDict _ | TSet _ -> true | _ -> fal
 let tuple_types (ts : ty list) =
   let rec go acc (t : ty) =
     match t with
-    | TTuple items -> let acc = List.fold_left go acc items in if List.mem t acc then acc else acc @ [ t ]
+    | TTuple items -> let acc = List.fold_left go acc items in if List.exists (equal_ty t) acc then acc else acc @ [ t ]
     | TList e | TSet e | TFrozenSet e | TOptional e -> go acc e
     | TDict (k, v) -> go (go acc k) v
     | TFunc (ps, r) -> List.fold_left go acc (ps @ [ r ])

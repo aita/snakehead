@@ -72,8 +72,8 @@ template <class S> void Holder<S>::trace_fields(py::Tracer& t) const
 template <class S> const py::GcType Holder<S>::gc_type{sizeof(Holder<S>),
         &py::trace_object<Holder<S>>, nullptr, false, 0, &Holder<S>::descriptor};
 template <class S> const py::Descriptor Holder<S>::descriptor{"Holder", nullptr,
-        &Holder<S>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<S>>};
+        &Holder<S>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<S>>};
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
 template <> str Holder<str>::put(std::variant<fn<str(Holder<str>*)>, str> r);
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:

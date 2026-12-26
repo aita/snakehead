@@ -157,6 +157,19 @@ let lit_key key is_field =
 
 let is_lit_field id = Hashtbl.mem lit_ids id
 
+(* The narrowings of a test, and with those of a field the count now, under ids like those: what the test found holds
+   for certain while the count is the same (still_so). *)
+let with_count narrowed =
+  narrowed @ List.filter_map (fun (key, t) ->
+      let shown = match t with TNone | TUnion _ | TLiteral _ -> false | _ -> true in
+      match (if key < 0 then Hashtbl.find_opt path_info key else None) with
+      | Some info when shown && not (is_lit_field key) ->
+        let id = fresh_neg () in
+        Hashtbl.replace path_info id info;
+        Hashtbl.replace lit_ids id (key, !code_ran);
+        Some (id, t)
+      | _ -> None) narrowed
+
 (* -- a variable a call may change, read again without a check --
 
    A test that narrows one (local_expr) narrows it twice: once as it is, each read of it checked
@@ -401,6 +414,7 @@ let rec plain_value fs (e : A.expr) =
 let ast_runs_code fs (e : A.expr) =
   let plain = plain_value fs in
   match e.desc with
+  | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) when builtin_call fs e -> false   (* (no __instancecheck__: no metaclasses) *)
   | A.Call _ when builtin_call fs e -> not (List.for_all plain (call_args e))
   | A.Call _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Yield _ | A.YieldFrom _ | A.Await _
   | A.Lambda _ -> true   (* a lambda's body runs later, when anything may have run *)
@@ -531,7 +545,7 @@ and basic fs (e : A.expr) =
   | A.Compare (a, [ (A.Is | A.IsNot) ], [ b ]) -> if quiet a && quiet b then Some TBool else None
   | A.Compare (a, ops, bs) -> if List.for_all some (a :: bs) && not (List.exists (fun o -> o = A.Is || o = A.IsNot) ops) then Some TBool else None
   | A.BoolOp (_, xs) -> if List.for_all (fun x -> basic x = Some TBool) xs then Some TBool else None
-  | A.IfExp (c, a, b) when some c -> (match basic a, basic b with Some t, Some u when t = u -> Some t | _ -> None)
+  | A.IfExp (c, a, b) when some c -> (match basic a, basic b with Some t, Some u when equal_ty t u -> Some t | _ -> None)
   | A.JoinedStr xs -> if List.for_all (fun (x : A.expr) -> match x.desc with
       | A.Constant _ -> true
       | A.FormattedValue (v, _, None) -> some v
@@ -545,7 +559,7 @@ and basic fs (e : A.expr) =
     | "float", [ x ] when number x <> None -> Some TFloat
     | "bool", [ x ] when some x || held x -> Some TBool
     | "abs", [ x ] -> (match number x with Some TBool -> Some TInt | t -> t)
-    | ("min" | "max"), x :: _ :: _ -> (match number x with Some t when List.for_all (fun y -> basic y = Some t) args -> Some t | _ -> None)
+    | ("min" | "max"), x :: _ :: _ -> (match number x with Some t when List.for_all (fun y -> match basic y with Some u -> equal_ty t u | None -> false) args -> Some t | _ -> None)
     | _ -> None)
   | _ -> None
 
@@ -717,6 +731,19 @@ let narrowed_field fs (x : expr) =
     | _ -> x in
   x
 
+(* Whether a read [x] that a test narrowed, checked again as a call may have changed it, needs no check: no code ran
+   since the test *)
+let still_so fs (x : expr) =
+  match x.e with
+  | NotNone (y, _) | UnionGet (y, _) | NarrowedAs (y, _, _, _) -> (
+    match y.e, narrow_key y with
+    | Local v, _ when not (v.boxed || is_rebound v || !top_rebound v) -> true
+    | Local v, _ ->
+      List.exists (fun (id, _) -> Hashtbl.find_opt unchecked id = Some (v.vid, !loud)) fs.narrowed && silent_unit fs x.loc
+    | _, Some key -> unit_allows fs x.loc && List.exists (fun (id, _) -> Hashtbl.find_opt lit_ids id = Some (key, !code_ran)) fs.narrowed
+    | _, None -> true)
+  | _ -> true
+
 (* `x == v` of a local x of a Literal type, or of an Enum (whose members are its Literal
    values, as mypy reads it), and a constant v: x's id, its type, the values it may hold and v. *)
 let lit_test (a : expr) (b : expr) =
@@ -781,6 +808,13 @@ let marked marks fs (x : expr) =
   | Some key -> List.exists (fun (id, _) -> Hashtbl.find_opt marks id = Some key) fs.narrowed
   | None -> false
 let is_exhausted fs x = marked exhausted fs x
+
+(* Of what a test tells where it does not hold: the key of what has no value left there, if anything has (a field of
+   a Literal type or an Enum is known only while no code has run since the tests before) *)
+let leaves_nothing narrowed =
+  List.find_map (fun (id, t) -> match t with
+      | TLiteral (_, []) -> Some (match Hashtbl.find_opt lit_ids id with Some (key, _) -> (key, Defassign.Still) | None -> (id, Defassign.Shared))
+      | _ -> Option.map (fun key -> (key, Defassign.Shared)) (Hashtbl.find_opt exhausted id)) narrowed
 
 (* The same of a `T | None` that a test left None of: `is None` leaves nothing else *)
 let no_object : (int, int) Hashtbl.t = Hashtbl.create 16
@@ -997,6 +1031,7 @@ let with_subjects fs narrowed =
 let narrowings fs c =
   let a, b = narrowings_of fs c in
   let a = with_subjects fs a and b = with_subjects fs b in
+  let a = with_count a and b = with_count b in
   if not (silent c) then (a, b) else (with_unchecked a, with_unchecked b)
 
 (* A block that never runs on past its end: it ends in return, raise, break, continue or sys.exit(). *)

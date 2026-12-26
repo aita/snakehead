@@ -6,22 +6,18 @@ file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 60 24 class D(C):
 68 28 class E:
 77 32 class F(E):
-89 38 class G:
-104 44 class H(G):
-116 48 class I(H):
-124 52 class N(NamedTuple):
-144 57 class X(ValueError):
-156 63 class Y(X):
-g 193
-194 63 class Y(X):
-g 226
-227 63 class Y(X):
-g 268
-269 63 class Y(X):
-g 345
-346 63 class Y(X):
-g 348
-349 63 class Y(X):
+86 38 class G:
+101 44 class H(G):
+113 48 class I(H):
+121 52 class N(NamedTuple):
+138 57 class X(ValueError):
+151 63 class Y(X):
+g 188
+189 63 class Y(X):
+g 221
+222 63 class Y(X):
+g 335
+336 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 26 10 def __init__(self, x, *, k=1):
 28 11 self.x = x
@@ -29,30 +25,26 @@ file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 36 20 super().__init__(x)
 37 21 self.y = y
 f 33 38 19 __init__
-41 33 def m(self):
-45 34 return 1
-f 42 46 33 m
-71 52 class N(NamedTuple):
-f 72 87 52 _make
-f 91 104 52 __repr__
-107 58 def __init__(self, a, b):
-111 59 super().__init__(a)
-112 60 self.b = b
-f 108 113 58 __init__
-116 67 def main():
-122 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-137 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-151 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-167 71 try:
-169 72 c(*args, **kw)
-174 73 print(c.__name__, args, kw, "ok")
-l 168 178
-180 75 print(c.__name__, args, kw, e)
-l 179 185
-f 117 192 67 main
-195 0 
-202 25 z = 1
-205 52 class N(NamedTuple):
-209 78 main()
-f 196 210 1 <module>
-214 0 
+63 52 class N(NamedTuple):
+f 64 77 52 __repr__
+80 58 def __init__(self, a, b):
+84 59 super().__init__(a)
+85 60 self.b = b
+f 81 86 58 __init__
+89 67 def main():
+99 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+106 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+117 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+131 71 try:
+133 72 c(*args, **kw)
+138 73 print(c.__name__, args, kw, "ok")
+l 132 142
+144 75 print(c.__name__, args, kw, e)
+l 143 149
+f 90 156 67 main
+159 0 
+166 25 z = 1
+169 52 class N(NamedTuple):
+173 78 main()
+f 160 174 1 <module>
+178 0 

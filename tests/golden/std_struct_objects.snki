@@ -23,4 +23,4 @@ def resized() -> None: may raise ValueError, MemoryError, TypeError, AttributeEr
 def made_again() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, RecursionError, IndexError, BufferError, MemoryError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, RecursionError, IndexError, BufferError, MemoryError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface c6c53b850502fae7d5cb6826c6acf134
+cpp-interface 925e39121bafed72d129029dff2909ba

@@ -211,6 +211,29 @@ def find_field(c: Cls, name: str) -> FieldRec | None:
     return None if g.base is None else find_field(g.base, name)
 
 
+def taken_as(wanted: str, kind: str) -> bool:
+    """Whether a parameter of the kind takes what a caller may give one of the kind wanted (their names apart)."""
+    if wanted in ("var_args", "var_keywords") or kind in ("var_args", "var_keywords"):
+        return wanted == kind
+    return kind != "positional_only" if wanted == "keyword_only" else kind != "keyword_only"
+
+
+def how_taken(kind: str) -> str:
+    match kind:
+        case "keyword_only":
+            return "taken by keyword alone"
+        case "positional_only":
+            return "taken by position alone"
+        case "positional":
+            return "taken by position too"
+        case _:
+            return "one of any number"
+
+
+def is_property(m: Meth) -> bool:
+    return m.is_property or m.user_property
+
+
 def has_class_value(c: Cls, name: str) -> bool:
     """Whether the class binds the name of a field of its objects too."""
     owner = field_owner(c, name)
@@ -699,7 +722,8 @@ class Types:
         match t:
             case TClass(i):
                 c = self.cls(i)
-                return c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
+                # (a Protocol's value: the object it was made from, which may have one)
+                return c.kind == "protocol" or c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
             case TVar(n):
                 return self.may_be_object(n)
             case TTuple(ts):
@@ -717,7 +741,7 @@ class Types:
         """Whether comparing it may call a class's own __eq__, which may do anything."""
         match t:
             case TClass(i):
-                return find_method(self.cls(i), "__eq__") is not None
+                return self.cls(i).kind == "protocol" or find_method(self.cls(i), "__eq__") is not None
             case TVar(n):
                 return self.may_be_object(n)
             case TTuple() | TUnion() | TOptional() | TList() | TTupleOf() | TSet() | TFrozenSet() | TDict():
@@ -972,6 +996,12 @@ class Types:
     def field_error(self, c: Cls, proto: Cls, f: FieldRec) -> str:
         own = find_field(c, f.name)
         if own is None:
+            given = find_method(c, f.name)
+            if given is not None and is_property(given):
+                return (
+                    f"its {f.name} is a property, where {proto.name}'s is an attribute, which can be assigned too "
+                    f"(declare it in {proto.name} as a property to read it only)"
+                )
             return f"it has no attribute {f.name}"
         if has_class_value(c, f.name):
             return f"its attribute {f.name} is the class's where the object has none, which is not supported yet"
@@ -981,14 +1011,51 @@ class Types:
         names = (ty_name(self.p, t), ty_name(self.p, f.ty))
         return f"its attribute {f.name} is of type {names[0]}, where {proto.name}'s is of type {names[1]}"
 
+    def property_error(self, c: Cls, proto: Cls, m: Meth) -> str:
+        """A property of the Protocol, which is only read: a property of the class or a field gives it, of its type or of a
+        class below it (an object where one or None is expected too)."""
+        own = find_method(c, m.name)
+        held = find_field(c, m.name)
+        if own is not None and not is_property(own):
+            return f"its {m.name} is a method, where {proto.name}'s is a property"
+        if own is None and held is not None and has_class_value(c, m.name):
+            return f"its attribute {m.name} is the class's where the object has none, which is not supported yet"
+        if own is None and held is None:
+            return f"it has no attribute {m.name}"
+        t = self.member_type(c, own.result if own is not None else held.ty if held is not None else m.result)
+        if self.read_as(m.result, t):
+            return ""
+        what = "property" if own is not None else "attribute"
+        names = (ty_name(self.p, t), ty_name(self.p, m.result))
+        return f"its {what} {m.name} is of type {names[0]}, where {proto.name}'s is of type {names[1]}"
+
+    def read_as(self, wanted: Ty, t: Ty) -> bool:
+        if t == wanted or self.narrower(wanted, t):
+            return True
+        match wanted, t:
+            case (TOptional(TClass() as b), TOptional(TClass() as d)) | (TOptional(TClass() as b), (TClass() as d)):
+                return b == d or self.narrower(b, d)
+            case _:
+                return False
+
     def method_error(self, c: Cls, proto: Cls, m: Meth) -> str:
+        if is_property(m):
+            return self.property_error(c, proto, m)
         own = find_method(c, m.name)
         if own is None:
             return f"it has no method {m.name}"
         params = [self.member_type(c, q.ty) for q in own.params]
         result = self.member_type(c, own.result)
         wanted = [q.ty for q in m.params]
-        if params == wanted and (result == m.result or self.narrower(m.result, result)):
+        if len(params) == len(wanted):
+            for q, r in zip(m.params, own.params):
+                if not taken_as(q.kind, r.kind):
+                    how = (how_taken(r.kind), how_taken(q.kind))
+                    return f"the parameter {r.name} of its method {m.name} is {how[0]}, where {proto.name}'s {q.name} is {how[1]}"
+        if params == wanted and not is_property(own) and (result == m.result or self.narrower(m.result, result)):
+            for q, r in zip(m.params, own.params):
+                if q.default is not None and r.default is None:
+                    return f"the parameter {r.name} of its method {m.name} has no default value, where {proto.name}'s {q.name} has one"
             return ""
         mine = self.signature(params, result)
         return f"its method {m.name} is {mine}, where {proto.name}'s is {self.signature(wanted, m.result)}"
@@ -1159,6 +1226,25 @@ class Types:
             case _:
                 return self.unboxable(t) == ""
 
+    def table_part(self, t: Ty) -> bool:
+        match t:
+            case TList(u):
+                return self.dyn_tuple_item(t) or self.dyn_tuple_item(u) or self.table(u)
+            case _:
+                return self.dyn_tuple_item(t) or self.table(t)
+
+    def table(self, t: Ty) -> bool:
+        """A typed dict or set that dynamic code takes by reference: its keys and values are what it reads."""
+        match t:
+            case TDict(TStr(), TAny()):  # (dynamic code's own)
+                return False
+            case TDict(k, v):
+                return self.table_part(k) and self.table_part(v)
+            case TSet(u) | TFrozenSet(u):
+                return self.table_part(u)
+            case _:
+                return False
+
     def dyn_reads_as(self, t: Ty) -> bool:
         """Whether an Any of dynamic code is read as the type where one is expected, checked when it runs."""
         match t:
@@ -1178,6 +1264,10 @@ class Types:
                 return u == ANY
             case TTuple(ts):
                 return all(self.dyn_reads_as(u) for u in ts)  # a copy
+            case TDict(k, v) if self.table(t):
+                return self.dyn_reads_as(k) and self.dyn_reads_as(v)
+            case TSet(u) | TFrozenSet(u):
+                return self.table(t) and self.dyn_reads_as(u)
             case TUnion(ts):
                 return all(self.dyn_union_member(u) for u in ts)
             case _:

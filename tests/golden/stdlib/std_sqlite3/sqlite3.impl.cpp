@@ -1247,8 +1247,10 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
     _snk_drop();  SNK_CHECK(610);
     SNK_TRY {
         // L612: statement = connection._snk_statement_of(sql)
-        Any tmp_1 = py::dyn::callmethod(site_snk_statement_of_1, connection, {py::box(sql)});
-                SNK_KEEP(tmp_1); SNK_CHECK(612);
+        Any tmp_1 = py::dyn::is_exactly_plainly<Connection>(connection)
+                ? py::box(py::dyn::as_a<Connection>(connection)->_snk_statement_of(sql))
+                : py::dyn::callmethod(site_snk_statement_of_1, connection, {py::box(sql)});
+                SNK_KEEP(tmp_1, sql); SNK_CHECK(612);
         statement = tmp_1;  SNK_KEEP(statement);
         // L613: self._snk_statement = statement
         Statement_* tmp_2 = py::dyn::to_object<Statement_>(statement, true);
@@ -2506,25 +2508,30 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Warning::trace_fields(py::Tracer&) const {}
+void Warning::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Warning::gc_type{sizeof(Warning), &py::trace_object<Warning>, nullptr, false, 0,
         &Warning::descriptor};
 const py::Descriptor Warning::descriptor{"sqlite3.Warning", &Exception::descriptor,
-        &Warning::gc_type, "sqlite3", py::type_id("sqlite3", "Warning"), py::Kind::Class, 0,
-        py::object_offset_of<Warning>, 2, py::ancestors<BaseException, Exception>};
+        &Warning::gc_type, "sqlite3", py::type_id("sqlite3", "Warning"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Warning>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void Error::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->sqlite_errorcode);
     py::trace(t, this->sqlite_errorname);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"sqlite3.Error", &Exception::descriptor, &Error::gc_type,
-        "sqlite3", py::type_id("sqlite3", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>,
-        2, py::ancestors<BaseException, Exception>};
+        "sqlite3", py::type_id("sqlite3", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
 void InterfaceError::trace_fields(py::Tracer& t) const
 {
@@ -2535,7 +2542,7 @@ const py::GcType InterfaceError::gc_type{sizeof(InterfaceError), &py::trace_obje
         Error::gc_type.finalize, false, 0, &InterfaceError::descriptor};
 const py::Descriptor InterfaceError::descriptor{"sqlite3.InterfaceError", &Error::descriptor,
         &InterfaceError::gc_type, "sqlite3", py::type_id("sqlite3", "InterfaceError"),
-        py::Kind::Class, 0, py::object_offset_of<InterfaceError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<InterfaceError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void DatabaseError::trace_fields(py::Tracer& t) const
@@ -2547,7 +2554,7 @@ const py::GcType DatabaseError::gc_type{sizeof(DatabaseError), &py::trace_object
         Error::gc_type.finalize, false, 0, &DatabaseError::descriptor};
 const py::Descriptor DatabaseError::descriptor{"sqlite3.DatabaseError", &Error::descriptor,
         &DatabaseError::gc_type, "sqlite3", py::type_id("sqlite3", "DatabaseError"),
-        py::Kind::Class, 0, py::object_offset_of<DatabaseError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<DatabaseError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void InternalError::trace_fields(py::Tracer& t) const
@@ -2559,7 +2566,7 @@ const py::GcType InternalError::gc_type{sizeof(InternalError), &py::trace_object
         DatabaseError::gc_type.finalize, false, 0, &InternalError::descriptor};
 const py::Descriptor InternalError::descriptor{"sqlite3.InternalError", &DatabaseError::descriptor,
         &InternalError::gc_type, "sqlite3", py::type_id("sqlite3", "InternalError"),
-        py::Kind::Class, 0, py::object_offset_of<InternalError>, 4,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<InternalError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
 void OperationalError::trace_fields(py::Tracer& t) const
@@ -2572,7 +2579,7 @@ const py::GcType OperationalError::gc_type{sizeof(OperationalError),
         &OperationalError::descriptor};
 const py::Descriptor OperationalError::descriptor{"sqlite3.OperationalError",
         &DatabaseError::descriptor, &OperationalError::gc_type, "sqlite3",
-        py::type_id("sqlite3", "OperationalError"), py::Kind::Class, 0,
+        py::type_id("sqlite3", "OperationalError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<OperationalError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
@@ -2586,7 +2593,7 @@ const py::GcType ProgrammingError::gc_type{sizeof(ProgrammingError),
         &ProgrammingError::descriptor};
 const py::Descriptor ProgrammingError::descriptor{"sqlite3.ProgrammingError",
         &DatabaseError::descriptor, &ProgrammingError::gc_type, "sqlite3",
-        py::type_id("sqlite3", "ProgrammingError"), py::Kind::Class, 0,
+        py::type_id("sqlite3", "ProgrammingError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<ProgrammingError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
@@ -2599,7 +2606,7 @@ const py::GcType IntegrityError::gc_type{sizeof(IntegrityError), &py::trace_obje
         DatabaseError::gc_type.finalize, false, 0, &IntegrityError::descriptor};
 const py::Descriptor IntegrityError::descriptor{"sqlite3.IntegrityError",
         &DatabaseError::descriptor, &IntegrityError::gc_type, "sqlite3",
-        py::type_id("sqlite3", "IntegrityError"), py::Kind::Class, 0,
+        py::type_id("sqlite3", "IntegrityError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IntegrityError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
@@ -2611,8 +2618,8 @@ void DataError::trace_fields(py::Tracer& t) const
 const py::GcType DataError::gc_type{sizeof(DataError), &py::trace_object<DataError>,
         DatabaseError::gc_type.finalize, false, 0, &DataError::descriptor};
 const py::Descriptor DataError::descriptor{"sqlite3.DataError", &DatabaseError::descriptor,
-        &DataError::gc_type, "sqlite3", py::type_id("sqlite3", "DataError"), py::Kind::Class, 0,
-        py::object_offset_of<DataError>, 4,
+        &DataError::gc_type, "sqlite3", py::type_id("sqlite3", "DataError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DataError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
 void NotSupportedError::trace_fields(py::Tracer& t) const
@@ -2625,7 +2632,7 @@ const py::GcType NotSupportedError::gc_type{sizeof(NotSupportedError),
         &NotSupportedError::descriptor};
 const py::Descriptor NotSupportedError::descriptor{"sqlite3.NotSupportedError",
         &DatabaseError::descriptor, &NotSupportedError::gc_type, "sqlite3",
-        py::type_id("sqlite3", "NotSupportedError"), py::Kind::Class, 0,
+        py::type_id("sqlite3", "NotSupportedError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<NotSupportedError>, 4,
         py::ancestors<BaseException, Exception, Error, DatabaseError>};
 
@@ -2642,8 +2649,8 @@ void Statement_::trace_fields(py::Tracer& t) const
 const py::GcType Statement_::gc_type{sizeof(Statement_), &py::trace_object<Statement_>, nullptr,
         false, 0, &Statement_::descriptor};
 const py::Descriptor Statement_::descriptor{"sqlite3._Statement", nullptr, &Statement_::gc_type,
-        "sqlite3", py::type_id("sqlite3", "_Statement"), py::Kind::Class, 0,
-        py::object_offset_of<Statement_>};
+        "sqlite3", py::type_id("sqlite3", "_Statement"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Statement_>};
 
 void Row::trace_fields(py::Tracer& t) const
 {
@@ -2674,7 +2681,8 @@ void Cursor::trace_fields(py::Tracer& t) const
 const py::GcType Cursor::gc_type{sizeof(Cursor), &py::trace_object<Cursor>, nullptr, false, 0,
         &Cursor::descriptor};
 const py::Descriptor Cursor::descriptor{"sqlite3.Cursor", nullptr, &Cursor::gc_type, "sqlite3",
-        py::type_id("sqlite3", "Cursor"), py::Kind::Class, 0, py::object_offset_of<Cursor>};
+        py::type_id("sqlite3", "Cursor"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cursor>};
 
 void Connection::trace_fields(py::Tracer& t) const
 {
@@ -2692,8 +2700,8 @@ void Connection::trace_fields(py::Tracer& t) const
 const py::GcType Connection::gc_type{sizeof(Connection), &py::trace_object<Connection>, nullptr,
         false, 0, &Connection::descriptor};
 const py::Descriptor Connection::descriptor{"sqlite3.Connection", nullptr, &Connection::gc_type,
-        "sqlite3", py::type_id("sqlite3", "Connection"), py::Kind::Class, 0,
-        py::object_offset_of<Connection>};
+        "sqlite3", py::type_id("sqlite3", "Connection"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Connection>};
 
 void Row_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

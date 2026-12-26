@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file super_init_skipped_protocol.cppm super_init_skipped_protocol.py
 0 91 main()
-172 20 class Base:
-190 26 class Lazy(Base):
-202 33 class Plain:
-215 39 class Shown:
-230 48 class Later(Shown):
-248 57 def show(n: Named) -> str:
-253 58 return n.name
-f 249 255 57 show
-258 61 def rename(n: Named, to: str) -> None:
-262 62 n.name = to
-f 259 263 61 rename
-266 65 def both(x: Labelled) -> str:
-271 66 return x.name + " " + str(x.size)
-f 267 277 65 both
-280 69 def keep(x: Labelled) -> Named:
-284 70 return x
-f 281 285 69 keep
+178 20 class Base:
+196 26 class Lazy(Base):
+208 33 class Plain:
+221 39 class Shown:
+236 48 class Later(Shown):
+254 57 def show(n: Named) -> str:
+259 58 return n.name
+f 255 261 57 show
+264 61 def rename(n: Named, to: str) -> None:
+268 62 n.name = to
+f 265 269 61 rename
+272 65 def both(x: Labelled) -> str:
+277 66 return x.name + " " + str(x.size)
+f 273 283 65 both
+286 69 def keep(x: Labelled) -> Named:
+290 70 return x
+f 287 291 69 keep
 file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 0 91 main()
 45 21 def __init__(self, name: str) -> None:

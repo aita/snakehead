@@ -274,13 +274,17 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Later::trace_fields(py::Tracer&) const {}
 
 const py::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0, &Later::descriptor};
 const py::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
-        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>};
+        py::type_id("__main__", "Later"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Later>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dyn_exception_order (dyn_exception_order.py)
+imports _dyn_vars
+class Os(OSError): heap
+class Below(Os): heap
+  field k: Any
+  def __init__(n: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate; escapes self, n
+class End(StopIteration): heap
+  field t: Any
+  def __init__(n: int) -> None: may raise RecursionError; may allocate
+def noted() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
+def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Os, Below, End, KeyboardInterrupt; may allocate
+def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Os, Below, End, KeyboardInterrupt; may allocate
+cpp-interface 6c1c412007b0f0db455c642205d174a0

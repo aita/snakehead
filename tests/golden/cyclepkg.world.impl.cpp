@@ -93,7 +93,7 @@ void World::trace_fields(py::Tracer& t) const
 const py::GcType World::gc_type{sizeof(World), &py::trace_object<World>, nullptr, false, 0,
         &World::descriptor};
 const py::Descriptor World::descriptor{"cyclepkg.world.World", nullptr, &World::gc_type,
-        "cyclepkg.world", py::type_id("cyclepkg.world", "World"), py::Kind::Class, 0,
-        py::object_offset_of<World>};
+        "cyclepkg.world", py::type_id("cyclepkg.world", "World"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<World>};
 
 }  // namespace snk::cyclepkg::world

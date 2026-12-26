@@ -61,7 +61,7 @@ template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
         nullptr, false, 0, &Base<T>::descriptor};
 template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
 // L14: class Sub[T, U](Base[T]):
@@ -95,8 +95,8 @@ template <class T, class U> void Sub<T, U>::trace_fields(py::Tracer& t) const
 template <class T, class U> const py::GcType Sub<T, U>::gc_type{sizeof(Sub<T, U>),
         &py::trace_object<Sub<T, U>>, Base<T>::gc_type.finalize, false, 0, &Sub<T, U>::descriptor};
 template <class T, class U> const py::Descriptor Sub<T, U>::descriptor{"Sub", &Base<T>::descriptor,
-        &Sub<T, U>::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class, 0,
-        py::object_offset_of<Sub<T, U>>, 1, py::ancestors<Base<T>>};
+        &Sub<T, U>::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Sub<T, U>>, 1, py::ancestors<Base<T>>};
 
 // L20: class Fixed[U](Base[int]):
 template <class U>
@@ -129,8 +129,8 @@ template <class U> void Fixed<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Fixed<U>::gc_type{sizeof(Fixed<U>), &py::trace_object<Fixed<U>>,
         Base<Int>::gc_type.finalize, false, 0, &Fixed<U>::descriptor};
 template <class U> const py::Descriptor Fixed<U>::descriptor{"Fixed", &Base<Int>::descriptor,
-        &Fixed<U>::gc_type, "__main__", py::type_id("__main__", "Fixed"), py::Kind::Class, 0,
-        py::object_offset_of<Fixed<U>>, 1, py::ancestors<Base<Int>>};
+        &Fixed<U>::gc_type, "__main__", py::type_id("__main__", "Fixed"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fixed<U>>, 1, py::ancestors<Base<Int>>};
 
 // L26: class Lst[A](Base[list[A]]):
 template <class A>
@@ -160,8 +160,8 @@ template <class A> void Lst<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Lst<A>::gc_type{sizeof(Lst<A>), &py::trace_object<Lst<A>>,
         Base<list<A>>::gc_type.finalize, false, 0, &Lst<A>::descriptor};
 template <class A> const py::Descriptor Lst<A>::descriptor{"Lst", &Base<list<A>>::descriptor,
-        &Lst<A>::gc_type, "__main__", py::type_id("__main__", "Lst"), py::Kind::Class, 0,
-        py::object_offset_of<Lst<A>>, 1, py::ancestors<Base<list<A>>>};
+        &Lst<A>::gc_type, "__main__", py::type_id("__main__", "Lst"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Lst<A>>, 1, py::ancestors<Base<list<A>>>};
 
 // L31: class Fn[U](Base[Callable[[U], int]]):
 template <class U>
@@ -194,8 +194,9 @@ template <class U> void Fn<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Fn<U>::gc_type{sizeof(Fn<U>), &py::trace_object<Fn<U>>,
         Base<fn<Int(U)>>::gc_type.finalize, false, 0, &Fn<U>::descriptor};
 template <class U> const py::Descriptor Fn<U>::descriptor{"Fn", &Base<fn<Int(U)>>::descriptor,
-        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class, 0,
-        py::object_offset_of<Fn<U>>, 1, py::ancestors<Base<fn<Int(U)>>>};
+        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fn<U>>, 1,
+        py::ancestors<Base<fn<Int(U)>>>};
 
 // L37: class Plain:
 struct Plain : Object {
@@ -233,8 +234,8 @@ template <class U> void G<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType G<U>::gc_type{sizeof(G<U>), &py::trace_object<G<U>>,
         Plain::gc_type.finalize, false, 0, &G<U>::descriptor};
 template <class U> const py::Descriptor G<U>::descriptor{"G", &Plain::descriptor, &G<U>::gc_type,
-        "__main__", py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G<U>>, 1,
-        py::ancestors<Plain>};
+        "__main__", py::type_id("__main__", "G"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<G<U>>, 1, py::ancestors<Plain>};
 
 // L46: def num(s: str) -> int:
 SNK_SMALL Int num(str s);

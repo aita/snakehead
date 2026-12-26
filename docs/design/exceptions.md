@@ -121,7 +121,8 @@ defines it, a test of each such class chooses (a local or `self` only; a `T | No
 rejected). A value in args is shown as CPython shows None, bool, int, float, str, a `list[Any]`, a
 `dict[str, Any]` and an exception; an object of another class as `object.__repr__` does (its own
 `__repr__` is not reached through the box). `__cause__`, `__context__`, `__suppress_context__`
-(read only) and `__notes__` (AttributeError before `add_note()`) are runtime reads; `add_note(s)`
+and `__notes__` (AttributeError before `add_note()`; read only) are runtime reads. A store to one of the others, or to args, value, code or an
+OSError's own (`Builtins.held_by_exception`), is `snakehead::exception_set_cause` and its like, in an `__init__` too: the class gets no field of the name. `add_note(s)`
 and `with_traceback(tb)` (a traceback or None) runtime calls. `raise X from Y` evaluates X, then
 Y (an exception, a class, which is called, or None), and raises `snakehead::with_cause(X, Y)`. A
 bare `raise` in a clause with a name raises that object as before; anywhere else (a clause

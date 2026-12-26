@@ -36,6 +36,9 @@ ordinary classes that a build holds by value (docs/design/value-classes.md; --va
 checks, and the interpreter. Their control: a class that must stay an object, held by value all the same (--hold), must be
 refused or make the program print something else.
 
+The int fields that a build holds as machine integers (docs/design/program-ranges.md): in each program every store into one must
+stay in the range found, by the rules of the locals' ranges (snakehead-formal fields); and that range narrower by one is refused.
+
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
 snakehead-formal does not take must be one the compiler rejects too, and no program may get worse than
 tests/formal/corpus.txt says it was (a function accepted there and left out now). A program that file does not
@@ -157,6 +160,7 @@ INTERP_GAPS = {
     "tests/cases/places_in_lists.py": "the text of the error of an index past 64 bits",
     "tests/cases/shift_past_memory.py": "a shift by a count that no memory has room for: the interpreter's own big ints stop there",
     # not the interpreter's gap: what Snakehead does where CPython does otherwise (SPEC.md 4.3 row 8a)
+    "tests/cases/std_itertools.py": "the floats of the proofs have one nan, without a sign: groupby()'s key nan ends no group of -nan",
     "tests/cases/nan_tuples_by_value.py": "two nans made apart are the same in containers, as in the compiled program",
     "tests/cases/lines_of_operations.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/opt_lines.py": "a traceback's line of an operation on a later line of its statement is the statement's",
@@ -216,6 +220,14 @@ UNTYPED = {
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
     **{(f"tests/cases/{f}.py", f"RawConfigParser.{m}"): "no local: an empty dict, by the field it goes to"
        for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
+    **{("tests/cases/dynamic_in_tuple_of_values.py", f"g[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a, b in (("Never", "float"), ("Never", "int"), ("float", "Never"), ("float", "int"), ("str", "Never"), ("str", "float"))},
+    ("tests/cases/dynamic_none.py", "Box.e2"): "no local: a field that is None to it (NARROWER)",
+    **{("tests/cases/dynamic_none_lists.py", u): "a list that starts as [None] * n, which a later store says the rest of"
+       for u in ("Cells.fill", "Late.go", "Piles.go", "Piles.pop", "Piles.push", "build", "early")},
+    ("tests/cases/none_lists_hinted.py", "f"): "a list that starts as [None] * k, by its hint",
+    ("tests/cases/dynamic_recursion_displays.py", "mixed"): "out, a list of ints, of strs and of None",
+    ("tests/cases/dynamic_struct_formats.py", "join[tuple[int, int, int]]"): "the parameters of an instance no call of the program makes",
 }
 
 
@@ -225,12 +237,14 @@ UNTYPED = {
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any, or where a Callable's result
 # is a union, which the compiler takes for the lambda's own; and
-# a function of dynamic code, one instance for each call's types, whose result the compiler has as Any.
+# a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
+# one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
+# a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
-            ("dynamic_deque_items.py", "Q.__init__"), ("dynamic_class_lambdas.py", "g"), ("dynamic_paths.py", "f[int, int]"),
+            ("dynamic_deque_items.py", "Q.__init__"), ("dynamic_paths.py", "f[int, int]"),
             ("dynamic_deque_values.py", "lambda (value)"), ("dynamic_re_values.py", "lambda (value)"), ("dynamic_paths_files.py", "lambda (value)"),
             ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
@@ -238,7 +252,17 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
             ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
-            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)")}
+            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
+            *((f"{f}.py", "lambda (value)") for f in ("dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
+            ("dynamic_top_lambdas.py", "lambda"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
+            *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
+            *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "n", "rd")),
+            *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
+            # (objects of several classes, or several types, whose union no hint of the program names)
+            ("dyn_exception_attributes.py", "of_the_base"), ("dynamic_union_alias.py", "g"),
+            ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
+            ("dynamic_none.py", "Box.__init__"), ("dynamic_none.py", "Item.__init__"),
+            *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf"))}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -591,7 +615,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe)
+    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe) + fields_narrower(exe)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -603,7 +627,7 @@ def controls(exe: Path, update: bool) -> int:
             print(f"FAIL {program.name}: check {' '.join(options)} passes (exit {r.returncode})\n{r.stdout}{r.stderr}")
             failed += 1
     if not failed:
-        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
+        print("the controls are refused: ranges, of locals and of fields, and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
     return failed
 
 
@@ -613,6 +637,41 @@ NOTHING_SHOWN = {"Holds", "Typed", "Made", "Text"}
 NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 # Those whose own __eq__ may say that an object is not equal to itself: no class with such a one is ever a value (semantic/own_eq.ml)
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
+
+
+# The fields' ends that pass narrower by one: the range found is wider than the rules need
+WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+
+
+def fields_narrower(exe: Path) -> int:
+    """The control of the check of the int fields' ranges: each range narrower by one at an end is refused."""
+    failed = ends = 0
+    for f in sorted((ROOT / "tests" / "cases").glob("field_*.py")) + [ROOT / "tests" / "cases" / "claims.py"]:
+        r = formal(exe, "narrow-fields", f)
+        m = re.search(r"^field ranges narrower by one: (\d+) of (\d+) ends refused$", r.stdout, re.M)
+        passes = re.findall(r"^passes: (.*)$", r.stdout, re.M)
+        if died(r) or r.returncode != 0 or passes != WIDER_FIELDS.get(f.name, []):
+            print(f"FAIL {f.name}: narrow-fields (exit {r.returncode})\n{r.stderr}{r.stdout}")
+            failed += 1
+        ends += int(m.group(2)) if m else 0
+    if ends < 40:
+        print(f"FAIL the fields' ranges narrower by one: only {ends} ends tried")
+        failed += 1
+    return failed
+
+
+def fields_in_range(exe: Path, f: Path) -> tuple[Counter[str], str]:
+    """The int fields that a build holds as machine integers: each store into one stays in its range."""
+    n: Counter[str] = Counter()
+    r = formal(exe, "fields", f, None, "--values")
+    if m := re.search(r"^int fields: (\d+) with a range, (\d+) counters?; (\d+) functions? with (\d+) stores?$", r.stdout, re.M):
+        n.update(field_programs=1, fields=int(m[1]), counters=int(m[2]), field_bodies=int(m[3]), field_stores=int(m[4]))
+    if m := re.search(r"^int fields: (\d+) functions? that reads? one with an assignment", r.stdout, re.M):
+        n["field_not"] = int(m[1])
+    if died(r) or r.returncode != 0:
+        n["failed"] = 1
+        return n, f"FAIL {f.relative_to(ROOT).as_posix()}: the int fields (exit {r.returncode})\n{r.stderr}{r.stdout}"
+    return n, ""
 
 
 def held_against(exe: Path) -> int:
@@ -799,6 +858,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
+    c, said = fields_in_range(exe, f)
+    n += c
+    out += said
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
         c, said = rewritten(snakehead, exe, python, f, None)
@@ -841,8 +903,12 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),
             # a field only a function outside the slice fills: any element type fits what is left
-            ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
+            ("decided.py", "Box.__init__"), ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
+            # called with objects of five classes, whose union only its hint names
+            ("super_init_skipped_word_edges.py", "count"),
+            # a condition's call of it is the test itself (Check.told): the one call left gives a V
+            ("type_is_dynamic.py", "is_v"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
             ("or_and_values.py", "C.__init__")}
 
@@ -1066,6 +1132,8 @@ def main() -> int:
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"held by value: {n['by_value']} programs with ordinary classes that a build holds so checked again, {n['by_value_runs']} run by the "
               f"interpreter; {n['by_value_rewritten']} of them with the rewrites too, {n['by_value_rewritten_runs']} run")
+        print(f"int fields: {n['fields']} with a range and {n['counters']} counters in {n['field_programs']} programs, {n['field_stores']} stores in "
+              f"{n['field_bodies']} functions checked, {n['field_not']} functions not")
         if n["by_value"] < 50 and args.shard.n == 1:
             print("FAIL fewer than 50 programs have classes held by value")
             failed += 1

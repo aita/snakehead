@@ -556,7 +556,10 @@ void Deep::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Deep, "Deep", "__main__");
+const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, nullptr, false, 0,
+        &Deep::descriptor};
+const py::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "__main__",
+        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>};
 
 void counting::trace_fields(py::Tracer& t) const
 {

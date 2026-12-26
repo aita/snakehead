@@ -23,7 +23,7 @@ using py::Any, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_chained_assignment.py";
 
 // L5: def f(o, k):
-void f(Any o, Any k)
+void f(Any o, Int k)
 {
     SNK_DEF("f", 5, void);
 
@@ -37,61 +37,56 @@ void f(Any o, Any k)
     Any y = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any a = py::dyn::unbound();
-    Any b = py::dyn::unbound();
-    Any z = py::dyn::unbound();
-            SNK_ROOTS(o, k, x, y, d, a, b, z, (Any) part_same, (Any) part_same_2, (Any) tmp_2,
-                    (Any) tmp_3, (Any) part_same_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
-                    (Any) chained17_4, (Any) tmp_13);
-    Any part_same = py::box(std::pair<Any, Any>{k, py::box(Int(2))});
-            SNK_KEEP(part_same); SNK_GC();
-    x = part_same;  SNK_KEEP(x);
-    y = part_same;  SNK_KEEP(y);
+            SNK_ROOTS(o, k, x, y, d, a, (Any) chained6_4, (Any) chained10_4, (Any) tmp_2,
+                    (Any) tmp_3, (Any) chained13_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
+                    (Any) chained17_4, (Any) b, (Any) z);
+    Any chained6_4 = py::box(std::pair<Any, Any>{py::box(k), py::box(Int(2))});
+            SNK_KEEP(chained6_4); SNK_GC();
+    x = chained6_4;  SNK_KEEP(x);
+    y = chained6_4;  SNK_KEEP(y);
     // L7: print(x is y)
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, y}));  SNK_CHECK_GC(7);
+    bool tmp_1 = py::dyn::is_same(x, y);  SNK_CHECK_GC(7);
     py::print(tmp_1);  SNK_GC();
     x = o;  SNK_KEEP(x);
     y = o;  SNK_KEEP(y);
-    Any part_same_2 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("a"))});
-            SNK_KEEP(part_same_2); SNK_GC();
-    py::dyn::setattr(site_p_1, o, part_same_2);  SNK_CHECK(10);
-    py::dyn::setattr(site_q_1, o, part_same_2);  SNK_CHECK(10);
+    Any chained10_4 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("a"))});
+            SNK_KEEP(chained10_4); SNK_GC();
+    py::dyn::setattr(site_p_1, o, chained10_4);  SNK_CHECK(10);
+    py::dyn::setattr(site_q_1, o, chained10_4);  SNK_CHECK(10);
     // L11: print(o.p is o.q)
     Any tmp_2 = py::dyn::getattr(site_p_2, o);  SNK_KEEP(tmp_2); SNK_CHECK(11);
     Any tmp_3 = py::dyn::getattr(site_q_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(11);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_2, tmp_3}));
-            SNK_CHECK_GC(11);
+    bool tmp_4 = py::dyn::is_same(tmp_2, tmp_3);  SNK_CHECK_GC(11);
     py::print(tmp_4);  SNK_GC();
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(12);
-    Any part_same_3 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)});
-            SNK_KEEP(part_same_3); SNK_GC();
-    py::dyn::setitem(d, py::box(str("a")), part_same_3);  SNK_CHECK_GC(13);
-    py::dyn::setitem(d, py::box(str("b")), part_same_3);  SNK_CHECK_GC(13);
+    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+            SNK_KEEP(d); SNK_DROP(k, chained10_4, chained6_4, tmp_2, tmp_3); SNK_CHECK_GC(12);
+    Any chained13_4 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)});
+            SNK_KEEP(chained13_4); SNK_GC();
+    py::dyn::setitem(d, py::box(str("a")), chained13_4);  SNK_CHECK_GC(13);
+    py::dyn::setitem(d, py::box(str("b")), chained13_4);  SNK_DROP(chained13_4); SNK_CHECK_GC(13);
     // L14: print(d["a"] is d["b"])
     Any tmp_5 = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
     Any tmp_6 = py::dyn::getitem(d, py::box(str("b")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
-    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_5, tmp_6}));
-            SNK_CHECK_GC(14);
+    bool tmp_7 = py::dyn::is_same(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(14);
     py::print(tmp_7);  SNK_GC();
     a = py::box(1.5);  SNK_KEEP(a); SNK_GC();
     py::dyn::setitem(d, py::box(str("c")), py::box(1.5));  SNK_CHECK_GC(15);
     // L16: print(a is d["c"], x is y)
-    Any tmp_8 = py::dyn::getitem(d, py::box(str("c")));  SNK_KEEP(tmp_8); SNK_CHECK_GC(16);
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, tmp_8}));  SNK_CHECK_GC(16);
-    bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, y}));  SNK_CHECK_GC(16);
+    Any tmp_8 = py::dyn::getitem(d, py::box(str("c")));
+            SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK_GC(16);
+    bool tmp_9 = py::dyn::is_same(a, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(16);
+    bool tmp_10 = py::dyn::is_same(x, y);  SNK_DROP(x, y); SNK_CHECK_GC(16);
     py::print(tmp_9, tmp_10);  SNK_GC();
     Any chained17_4 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(chained17_4); SNK_GC();
     a = chained17_4;  SNK_KEEP(a);
-    b = chained17_4;  SNK_KEEP(b);
-    z = chained17_4;  SNK_KEEP(z);
-    py::dyn::setattr(site_p_3, o, chained17_4);  SNK_CHECK(17);
+    Any b = chained17_4;  SNK_KEEP(b);
+    Any z = chained17_4;  SNK_KEEP(z);
+    py::dyn::setattr(site_p_3, o, chained17_4);  SNK_DROP(chained17_4); SNK_CHECK(17);
     // L18: print(a is b, z is b, o.p is a)
-    bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, b}));  SNK_CHECK_GC(18);
-    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {z, b}));  SNK_CHECK_GC(18);
-    Any tmp_13 = py::dyn::getattr(site_p_4, o);  SNK_KEEP(tmp_13); SNK_CHECK(18);
-    bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_13, a}));
-            SNK_DROP(a, b, d, k, o, chained17_4, part_same_2, part_same_3);
-            SNK_DROP(part_same, tmp_13, tmp_2, tmp_3, tmp_5, tmp_6, tmp_8, x); SNK_DROP(y, z);
-            SNK_CHECK_GC(18);
+    bool tmp_11 = py::dyn::is_same(a, b);  SNK_CHECK_GC(18);
+    bool tmp_12 = py::dyn::is_same(z, b);  SNK_DROP(b, z); SNK_CHECK_GC(18);
+    Any tmp_13 = py::dyn::getattr(site_p_4, o);  SNK_DROP(o); SNK_CHECK(18);
+    bool tmp_14 = py::dyn::is_same(tmp_13, a);  SNK_DROP(a); SNK_CHECK_GC(18);
     py::print(tmp_11, tmp_12, tmp_14);  SNK_GC();
 }
 
@@ -103,29 +98,26 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
-    dynamic_chained_assignment::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_chained_assignment::g = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) part_same, (Any) tmp_1, (Any) tmp_3);
-    dynamic_chained_assignment::c = py::stored_global<Any>(py::box(py::make<C>()));  SNK_GC();
-    dynamic_chained_assignment::f(dynamic_chained_assignment::c, py::box(Int(1)));
-            SNK_CHECK_GC(21);
-    py::dyn::setattr(site_x_1, dynamic_chained_assignment::c, py::box(str("s")));  SNK_CHECK_GC(22);
-    Any part_same = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(part_same); SNK_GC();
-    dynamic_chained_assignment::g = py::stored_global<Any>(part_same);
-    py::dyn::setattr(site_x_2, dynamic_chained_assignment::c, part_same);  SNK_CHECK(23);
+    dynamic_chained_assignment::c = py::stored_global<C*>(py::make<C>());
+            SNK_ROOTS((Any) chained23_0, (Any) tmp_1, (Any) tmp_3);
+    dynamic_chained_assignment::f(py::box(dynamic_chained_assignment::c), 1);  SNK_CHECK_GC(21);
+    py::dyn::setattr(site_x_1, py::box(dynamic_chained_assignment::c), py::box(str("s")));
+            SNK_CHECK_GC(22);
+    Any chained23_0 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(chained23_0); SNK_GC();
+    dynamic_chained_assignment::g = py::stored_global<Any>(chained23_0);
+    py::dyn::setattr(site_x_2, py::box(dynamic_chained_assignment::c), chained23_0);
+            SNK_CHECK_GC(23);
     // L24: print(c.x is g, getattr(c, "x") is g)
-    Any tmp_1 = py::dyn::getattr(site_x_3, dynamic_chained_assignment::c);
-            SNK_KEEP(tmp_1); SNK_CHECK(24);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {tmp_1, dynamic_chained_assignment::g}));  SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::getattr(site_x_3, py::box(dynamic_chained_assignment::c));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_chained_assignment::g);  SNK_CHECK_GC(24);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_chained_assignment::c, py::box(str("x"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {tmp_3, dynamic_chained_assignment::g}));
-            SNK_DROP(part_same, tmp_1, tmp_3); SNK_CHECK_GC(24);
+            {py::box(dynamic_chained_assignment::c), py::box(str("x"))});
+            SNK_KEEP(tmp_3); SNK_DROP(chained23_0, tmp_1); SNK_CHECK_GC(24);
+    bool tmp_4 = py::dyn::is_same(tmp_3, dynamic_chained_assignment::g);
+            SNK_DROP(tmp_3); SNK_CHECK_GC(24);
     py::print(tmp_2, tmp_4);  SNK_GC();
 }
 

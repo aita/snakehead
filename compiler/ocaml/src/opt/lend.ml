@@ -23,7 +23,7 @@ let with_lent (x : expr) l = match x.e with
 
 (* a list no name holds: what makes one, and a display *)
 let rec made_here (x : expr) = match x.e with
-  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:sorted" | "boxlist" | "getslice"); _ }, _, _) -> true
+  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:sorted" | "boxlist" | "getslice" | "builtin:dict" | "builtin:dict_of" | "builtin:set" | "builtin:set_of" | "builtin:set_ofc"); _ }, _, _) -> true
   | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> Semantic.Types.fresh y
   | IfExp (_, a, b) -> made_here a && made_here b
   | ListLit _ -> Semantic.Types.fresh x

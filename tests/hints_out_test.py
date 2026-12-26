@@ -92,7 +92,7 @@ REFUSED: dict[str, str] = {
         "cases/generic_constrained_closure", "cases/generic_constrained_collected",
         "cases/generic_constrained_shapes", "cases/generic_hashed", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
-        "cases/hashable_listed", "cases/init_dispatch_more", "cases/isinstance_generic",
+        "cases/hashable_listed", "cases/init_dispatch_more", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below", "cases/overload_methods",
         "cases/special_methods_generic",
         "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
@@ -114,7 +114,8 @@ REFUSED: dict[str, str] = {
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array", "cases/traceback_field",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/type_statement"), NEVER),
+        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/if_covers_every_value",
+        "cases/type_statement"), NEVER),
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
@@ -132,6 +133,7 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/nan_containers": "`in` of a deque of Anys: its body compares them (Any_args)",
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

@@ -127,8 +127,8 @@ template <class T> const py::GcType Call_<T>::gc_type{sizeof(Call_<T>), &py::tra
         Work_::gc_type.finalize, false, 0, &Call_<T>::descriptor};
 template <class T> const py::Descriptor Call_<T>::descriptor{"concurrent.futures.thread._Call",
         &Work_::descriptor, &Call_<T>::gc_type, "concurrent.futures.thread",
-        py::type_id("concurrent.futures.thread", "_Call"), py::Kind::Class, 0,
-        py::object_offset_of<Call_<T>>, 1, py::ancestors<Work_>};
+        py::type_id("concurrent.futures.thread", "_Call"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Call_<T>>, 1, py::ancestors<Work_>};
 
 }  // namespace snk::concurrent::futures::thread
 

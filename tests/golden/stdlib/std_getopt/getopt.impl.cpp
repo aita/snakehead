@@ -425,7 +425,8 @@ void GetoptError::trace_fields(py::Tracer& t) const
 const py::GcType GetoptError::gc_type{sizeof(GetoptError), &py::trace_object<GetoptError>, nullptr,
         false, 0, &GetoptError::descriptor};
 const py::Descriptor GetoptError::descriptor{"getopt.GetoptError", &Exception::descriptor,
-        &GetoptError::gc_type, "getopt", py::type_id("getopt", "GetoptError"), py::Kind::Class, 0,
-        py::object_offset_of<GetoptError>, 2, py::ancestors<BaseException, Exception>};
+        &GetoptError::gc_type, "getopt", py::type_id("getopt", "GetoptError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GetoptError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::getopt

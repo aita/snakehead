@@ -133,6 +133,7 @@ void Holder::trace_fields(py::Tracer&) const {}
 
 const py::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0, &Holder::descriptor};
 const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
-        py::type_id("__main__", "Holder"), py::Kind::Class, 0, py::object_offset_of<Holder>};
+        py::type_id("__main__", "Holder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Holder>};
 
 }  // namespace snk::dynamic_type_parameter_names

@@ -45,6 +45,7 @@ struct Named : Object {
     py::SetBit name_set_bit_() const { return name_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Named.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -68,6 +69,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -106,6 +109,7 @@ struct Labelled : Object {
     py::SetBit size_set_bit_() const { return size_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Labelled.name of a T that conforms, with its set bit where T's object may not have set it (item
@@ -143,6 +147,8 @@ struct Labelled_of final : Labelled {
     explicit Labelled_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -152,8 +152,8 @@ template <class S> void Gallery<S>::trace_fields(py::Tracer& t) const
 template <class S> const py::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
         &py::trace_object<Gallery<S>>, nullptr, false, 0, &Gallery<S>::descriptor};
 template <class S> const py::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
-        &Gallery<S>::gc_type, "__main__", py::type_id("__main__", "Gallery"), py::Kind::Class, 0,
-        py::object_offset_of<Gallery<S>>};
+        &Gallery<S>::gc_type, "__main__", py::type_id("__main__", "Gallery"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Gallery<S>>};
 
 // L47: class Tally[N: (int, float)]:
 template <class N>
@@ -204,7 +204,7 @@ template <class N> void Tally<N>::trace_fields(py::Tracer& t) const
 template <class N> const py::GcType Tally<N>::gc_type{sizeof(Tally<N>), &py::trace_object<Tally<N>>,
         nullptr, false, 0, &Tally<N>::descriptor};
 template <class N> const py::Descriptor Tally<N>::descriptor{"Tally", nullptr, &Tally<N>::gc_type,
-        "__main__", py::type_id("__main__", "Tally"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Tally"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Tally<N>>};
 
 // L58: def main() -> None:
