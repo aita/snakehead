@@ -1,4 +1,112 @@
 $ 1 tests
+ok	tests/fixtures/deep/test_deep.py::test_shop
+FAILED	tests/fixtures/deep/test_deep.py::test_shop_not
+ok	tests/fixtures/deep/test_deep.py::test_module
+ok	tests/fixtures/deep/test_deep.py::test_recursive
+ok	tests/fixtures/deep/test_plain.py::test_deep_is_visible
+ok	tests/fixtures/test_basic.py::test_value
+FAILED	tests/fixtures/test_basic.py::test_value_not
+ok	tests/fixtures/test_basic.py::test_of_a_fixture
+ok	tests/fixtures/test_basic.py::test_new_for_each
+ok	tests/fixtures/test_basic.py::test_same_in_a_test
+ok	tests/fixtures/test_basic.py::test_default
+ok	tests/fixtures/test_basic.py::test_name
+ERROR	tests/fixtures/test_basic.py::test_own_name
+ok	tests/fixtures/test_basic.py::test_overridden
+FAILED	tests/fixtures/test_basic.py::test_overridden_not
+ok	tests/fixtures/test_basic.py::test_from_a_module
+ERROR	tests/fixtures/test_basic.py::test_none
+FAILED	tests/fixtures/test_basic.py::test_called
+ok	tests/fixtures/test_basic.py::test_called_caught
+ok	tests/fixtures/test_basic.py::test_keyword_only
+ok	tests/fixtures/test_basic.py::test_beside_a_default
+ok	tests/fixtures/test_basic.py::test_with_parameters[1]
+FAILED	tests/fixtures/test_basic.py::test_with_parameters[2]
+ok	tests/fixtures/test_basic.py::test_parameter_over_fixture[mine]
+FAILED	tests/fixtures/test_basic.py::test_parameter_over_fixture[yours]
+ok	tests/fixtures/test_basic.py::test_parameter_for_a_fixture[mine]
+FAILED	tests/fixtures/test_basic.py::test_parameter_for_a_fixture[yours]
+ok	tests/fixtures/test_capsys.py::test_out
+FAILED	tests/fixtures/test_capsys.py::test_out_not
+ok	tests/fixtures/test_capsys.py::test_both
+FAILED	tests/fixtures/test_capsys.py::test_both_not
+ok	tests/fixtures/test_capsys.py::test_read_twice
+ok	tests/fixtures/test_capsys.py::test_unread
+ok	tests/fixtures/test_capsys.py::test_new_for_each
+ok	tests/fixtures/test_capsys.py::test_disabled
+FAILED	tests/fixtures/test_capsys.py::test_disabled_not
+ok	tests/fixtures/test_capsys.py::test_through_a_fixture
+ok	tests/fixtures/test_capsys.py::test_unicode
+FAILED	tests/fixtures/test_capsys.py::test_raises_between
+ok	tests/fixtures/test_capsys.py::test_as_named
+ERROR	tests/fixtures/test_failing.py::test_raises
+ok	tests/fixtures/test_failing.py::test_raises_late
+ERROR	tests/fixtures/test_failing.py::test_raises_late
+FAILED	tests/fixtures/test_failing.py::test_fails_and_late
+ERROR	tests/fixtures/test_failing.py::test_fails_and_late
+ok	tests/fixtures/test_failing.py::test_both_late
+ERROR	tests/fixtures/test_failing.py::test_both_late
+ERROR	tests/fixtures/test_failing.py::test_once_a
+ERROR	tests/fixtures/test_failing.py::test_once_b
+ok	tests/fixtures/test_failing.py::test_once_count
+skipped	tests/fixtures/test_failing.py::test_skips
+FAILED	tests/fixtures/test_failing.py::test_skips_not
+ERROR	tests/fixtures/test_failing.py::test_fail
+xfailed	tests/fixtures/test_failing.py::test_expected
+ok	tests/fixtures/test_failing.py::test_two_yields
+ERROR	tests/fixtures/test_failing.py::test_two_yields
+ERROR	tests/fixtures/test_failing.py::test_no_yield
+ERROR	tests/fixtures/test_failing.py::test_around
+ERROR	tests/fixtures/test_failing.py::test_circle
+xfailed	tests/fixtures/test_failing.py::test_raises_expected
+ERROR	tests/fixtures/test_failing.py::test_raises_another
+xpassed	tests/fixtures/test_failing.py::test_late_expected
+xfailed	tests/fixtures/test_failing.py::test_late_expected
+skipped	tests/fixtures/test_failing.py::test_skipped_before
+ok	tests/fixtures/test_in_classes.py::test_order
+FAILED	tests/fixtures/test_in_classes.py::test_order_not
+ok	tests/fixtures/test_in_classes.py::TestMethods::test_sum
+FAILED	tests/fixtures/test_in_classes.py::TestMethods::test_sum_not
+ok	tests/fixtures/test_in_classes.py::TestMethods::test_order
+ok	tests/fixtures/test_in_classes.py::TestMethods::test_shared
+ok	tests/fixtures/test_in_classes.py::TestMethods::test_shared_again
+ok	tests/fixtures/test_in_classes.py::TestMethods::test_still
+FAILED	tests/fixtures/test_in_classes.py::TestDerived::test_who
+ok	tests/fixtures/test_in_classes.py::TestDerived::test_who_is_derived
+ok	tests/fixtures/test_in_classes.py::TestAlso::test_who
+ok	tests/fixtures/test_in_classes.py::TestOverModule::test_first
+ok	tests/fixtures/test_in_classes.py::TestOverModule::TestInner::test_inner
+ERROR	tests/fixtures/test_in_classes.py::test_method_is_not_here
+ERROR	tests/fixtures/test_nested_setup.py::TestOuter::TestWithout::test_has_no_setup_method
+ok	tests/fixtures/test_nested_setup.py::TestOuter::TestWith::test_twice
+ok	tests/fixtures/test_nested_setup.py::TestOuter::test_own
+ok	tests/fixtures/test_nested_setup.py::TestOuter::TestAfter::test_class_is_set_up
+ok	tests/fixtures/test_nested_setup.py::test_left
+FAILED	tests/fixtures/test_nested_setup.py::test_left_not
+ok	tests/fixtures/test_scopes.py::test_first
+ok	tests/fixtures/test_scopes.py::test_after
+ok	tests/fixtures/test_scopes.py::TestTwo::test_a
+ok	tests/fixtures/test_scopes.py::TestTwo::test_b
+FAILED	tests/fixtures/test_scopes.py::TestTwo::test_b_not
+ok	tests/fixtures/test_scopes.py::TestOther::test_c
+ok	tests/fixtures/test_scopes.py::test_whole_order
+ok	tests/fixtures/test_scopes.py::test_always_of_conftest
+ERROR	tests/fixtures/test_scopes.py::test_scope_mismatch
+ok	tests/fixtures/test_scopes.py::test_scope_mismatch_expected
+ok	tests/fixtures/test_scopes.py::test_used
+FAILED	tests/fixtures/test_scopes.py::test_used_not
+ERROR	tests/fixtures/test_scopes.py::test_used_missing
+ok	tests/fixtures/test_scopes.py::TestUsed::test_in_class
+ok	tests/fixtures/test_tmp_path.py::test_file
+FAILED	tests/fixtures/test_tmp_path.py::test_file_not
+ok	tests/fixtures/test_tmp_path.py::test_empty
+ok	tests/fixtures/test_tmp_path.py::test_another
+ok	tests/fixtures/test_tmp_path.py::test_name
+ok	tests/fixtures/test_tmp_path.py::test_with_a_parameter[1]
+ok	tests/fixtures/test_tmp_path.py::test_with_a_parameter[2]
+ok	tests/fixtures/test_tmp_path.py::test_a_name_that_is_longer_than_that
+ok	tests/fixtures/test_tmp_path.py::TestSame::test_name
+ok	tests/fixtures/test_tmp_path.py::test_through_a_fixture
 ok	tests/sub/words_test.py::test_slow
 FAILED	tests/sub/words_test.py::test_slow_fails
 ok	tests/sub/words_test.py::test_quick
@@ -218,7 +326,12 @@ ok	tests/test_module_marked.py::test_a[2]
 FAILED	tests/test_module_marked.py::test_a[3]
 ok	tests/test_module_marked.py::TestB::test_b[2]
 FAILED	tests/test_module_marked.py::TestB::test_b[3]
-ok	tests/test_not_yet.py::test_tmp_path
+ERROR	tests/test_no_fixture.py::test_not_from_below
+FAILED	tests/test_no_fixture.py::test_from_here
+ok	tests/test_not_yet.py::test_monkeypatch
+ok	tests/test_not_yet.py::test_patched
+ok	tests/test_not_yet.py::test_log
+ok	tests/test_not_yet.py::test_params_not_used
 ok	tests/test_not_yet.py::test_warns
 FAILED	tests/test_not_yet.py::test_warns_not
 ok	tests/test_not_yet.py::test_import
@@ -386,6 +499,32 @@ $ 2 bad/twice_test.py
 $ 2 bad/unknown_test.py
 $ 2 bad/yields_test.py
 $ 2 bad/yields_in_class_test.py
+$ 2 bad/fixture_scope_test.py
+$ 2 bad/fixture_twice_test.py
+$ 2 bad/fixture_request_test.py
+$ 4 bad/conftest_raises
+$ 4 bad/conftest_raises/some_test.py
+$ 2 bad/later
+$ 1 bad/later	--continue-on-collection-errors
+ok	bad/later/one_test.py::test_x
+ok	bad/later/three_test.py::test_x
+$ 1 tests/fixtures/deep	tests/test_no_fixture.py
+ok	tests/fixtures/deep/test_deep.py::test_shop
+FAILED	tests/fixtures/deep/test_deep.py::test_shop_not
+ok	tests/fixtures/deep/test_deep.py::test_module
+ok	tests/fixtures/deep/test_deep.py::test_recursive
+ok	tests/fixtures/deep/test_plain.py::test_deep_is_visible
+ERROR	tests/test_no_fixture.py::test_not_from_below
+FAILED	tests/test_no_fixture.py::test_from_here
+$ 1 tests/fixtures/test_scopes.py::TestTwo	tests/fixtures/test_scopes.py::TestOther
+FAILED	tests/fixtures/test_scopes.py::TestTwo::test_a
+FAILED	tests/fixtures/test_scopes.py::TestTwo::test_b
+FAILED	tests/fixtures/test_scopes.py::TestTwo::test_b_not
+FAILED	tests/fixtures/test_scopes.py::TestOther::test_c
+$ 1 tests/fixtures/test_failing.py	-x
+ERROR	tests/fixtures/test_failing.py::test_raises
+$ 1 tests/fixtures/test_nested_setup.py::TestOuter::TestAfter
+FAILED	tests/fixtures/test_nested_setup.py::TestOuter::TestAfter::test_class_is_set_up
 $ 1 bad/yields_in_class_test.py	--continue-on-collection-errors
 ok	bad/yields_in_class_test.py::test_beside
 $ 1 bad/yields_test.py	tests/sub/words_test.py	--continue-on-collection-errors

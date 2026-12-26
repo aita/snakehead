@@ -3,8 +3,31 @@ import app
 import pytest
 
 
-def test_tmp_path(tmp_path):
-    assert tmp_path is not None
+def test_monkeypatch(monkeypatch):
+    assert monkeypatch is not None
+
+
+@pytest.fixture
+def patched(monkeypatch):
+    return 1
+
+
+@pytest.fixture(params=[1])
+def with_params():
+    return 1
+
+
+def test_patched(patched):
+    assert patched == 1
+
+
+def test_log(capsys):
+    app.warn("w")
+    assert capsys.readouterr().err == ""
+
+
+def test_params_not_used():
+    pass
 
 
 def test_warns():

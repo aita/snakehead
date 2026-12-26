@@ -1332,6 +1332,12 @@ namespace detail {
 void write_report(std::string_view text, bool last = false);
 // Before the process ends without its exit functions (std::_Exit): both outputs, no lock waited for.
 void flush_last();
+// What is printed goes into a text of its own while `on`, whatever sink is set (`snakehead test`'s capsys): that of
+// stdout or stderr since the last time it was taken, and whether something was written past it since that
+// was asked, a log's line or a report (`note`: that it is now).
+void capture(bool on);
+std::string take_captured(bool err);
+bool wrote_aside(bool note) noexcept;
 // The VM's marks (docs/design/repl.md): bytes to the standard output that escape_marks() leaves alone.
 void write_mark(std::string_view bytes);
 }  // namespace detail

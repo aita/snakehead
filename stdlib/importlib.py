@@ -33,6 +33,20 @@ def _provide(name: str, names: str, get: Any, /) -> None: ...
 def _refused() -> str: ...
 
 
+# For its capsys: what is printed is kept, not written, while `on`; the bytes that were since the last call; and whether
+# something was written that may not be as in CPython, a log's line or a report (`note`: that it is now).
+@cpp("snakehead::loading::capture", raises=False, allocates="keeps what is printed")
+def _capture(on: bool, /) -> None: ...
+
+
+@cpp("snakehead::loading::captured", raises=False, allocates="a bytes")
+def _captured(err: bool, /) -> bytes: ...
+
+
+@cpp("snakehead::loading::wrote_aside", raises=False, allocates=None)
+def _aside(note: bool, /) -> bool: ...
+
+
 def import_module(name: str, package: str | None = None) -> Any:
     """Import a module.
 

@@ -281,7 +281,7 @@ def main() -> int:
             before = len(failures)
             check(code == 1, f"{mode}: exit status {code}\n{output[-3000:]}")
             compare(output, REFUSED[mode])
-            check("conftest" not in output, f"{mode}: a note on a conftest.py that is not there")
+            check("not read" not in output, f"{mode}: a note on settings of pytest that are not there")
             check(("held by reference" in output or "holds by reference" in output) == (mode == "native"), f"{mode}: the note on the build")
             # a changed test builds no C++; one file that passes gives 0
             objects = {p: p.stat().st_mtime_ns for p in (here / "build").rglob("*.o")}
@@ -362,10 +362,10 @@ def main() -> int:
         error(", Idle.wait (./inv.py:", "app.py", "--native")
         (here / "inv.py").write_text((HERE / "inv.py").read_text())
         if not args.native:
-            (here / "tests" / "conftest.py").write_text("")
+            (here / "pytest.ini").write_text("[pytest]\n")
             code, output = run(snakehead, here, "app.py", "tests/test_good.py")
-            check(code == 0 and "note: not read: tests/conftest.py" in output, f"a conftest.py: {code}\n{output}")
-            (here / "tests" / "conftest.py").unlink()
+            check(code == 0 and "note: not read: pytest.ini" in output, f"a pytest.ini: {code}\n{output}")
+            (here / "pytest.ini").unlink()
         (here / "empty" / "app.py").write_text("X = 1\n")
         (here / "empty" / "test_one.py").write_text("def test_x():\n    pass\n")
         (here / "tests" / "inv.py").write_text("X = 1\n")

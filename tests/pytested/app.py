@@ -2,8 +2,11 @@
 """What the tests in tests/ are of (tests/pytested_test.py)"""
 from __future__ import annotations
 
+import logging
+import sys
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
 
 
 class ShopError(Exception):
@@ -87,12 +90,29 @@ def note(s: str) -> None:
     log.append(s)
 
 
+def say(text: str, loud: bool = False) -> None:
+    print(text)
+    if loud:
+        print(text.upper(), "!", sep="", file=sys.stderr)
+
+
+def warn(text: str) -> None:
+    logging.warning(text)
+
+
+def save(to: Path, text: str) -> int:
+    to.write_text(text)
+    return len(to.read_text())
+
+
 def main() -> None:
     c = Cart()
     c.add("a", 1.5)
     note("x")
     k = Corner(2)
     print(k.price(), k.label(), k.words(), k.limit, Corner.raised(1), Shop.open().n)
+    say("main")
+    warn("main")
     print(c.total(), c.prices(), half(2), third(1.0), Color.RED, log)
 
 

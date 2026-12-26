@@ -1307,7 +1307,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let gen = ref None in
   let msig, f =
     if W.contains_yield f.body || f.is_async then begin
-      let gname = cls.cname ^ "_" ^ f.fname in
+      (* (without the dot of a class in a class: A.B_f would be a method of A to those who go by names) *)
+      let gname = String.map (fun c -> if c = '.' then '_' else c) cls.cname ^ "_" ^ f.fname in
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
       gen := Some (cls, s, f, gname);
       (* the generator function takes the method's parameters (self first) as they came *)

@@ -192,8 +192,13 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **`import pytest`** gives a module of Snakehead's own with pytest's core ([design/test-pytest.md](design/test-pytest.md)); CPython finds the real one for the same file:
   - `pytest.raises(E, match=...)`, also with a tuple and as `raises(E, f, *args)`; `pytest.approx` of numbers and of lists, tuples and dicts of them;
   - `pytest.mark.parametrize`, stacked, with `ids=` and `pytest.param`, and with pytest's names (`test_x[1-a]`); `mark.skip`, `skipif`, `xfail`, marks of your own; `skip()`, `fail()`, `xfail()`;
-  - classes `Test*`, `setup_module`, `setup_class`, `setup_method`, `setup_function` and their teardowns, `pytestmark`.
-  There are no fixtures yet. What pytest has and this has not is refused by name. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
+  - classes `Test*`, `setup_module`, `setup_class`, `setup_method`, `setup_function` and their teardowns, `pytestmark`;
+  - `pytest.fixture` with a return value or one `yield`, of the scopes `function`, `class`, `module` and `session`, with `autouse=` and `name=`: at the top of a file, in a class, or in a
+    `conftest.py`, whose fixtures the tests in its directory and below have. A fixture may take others, and the one of its own name that it replaces; `mark.usefixtures`;
+  - `tmp_path`, a new directory for each test (removed when all tests passed, else the run says where they are), and `capsys`, with `readouterr()` and `disabled()`.
+  What pytest has and this has not is refused by name: of the fixtures `monkeypatch`, `request`, `caplog` and the others that pytest brings, `params=`, `scope="package"`; a `pytest_*` hook,
+  `pytest_plugins` and `collect_ignore`, for all tests below that `conftest.py`; and `capsys` where `logging` writes to stderr, which pytest's own handlers change. The first test file
+  that has `import pytest`, and the first that takes `tmp_path` or `capsys`, builds the program for the tests again with `--native`, once.
 - **`-k EXPR`** runs the tests whose names match (`-k "cart and not slow"`), `-x` stops at the first failure, and `tests/test_shop.py::TestCart::test_add` names one. What is
   named runs in the order given, each test once.
 - **A class's attribute** that a test sets (`shop.Cart.rate = 5`) is a variable for the program in the build for the tests. The class must be named there, and the attribute be its own.
@@ -202,8 +207,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
   the test caught the exception. The exit status is 1. A refused test
   may end early, and what it would have set for the tests after it is not set then: a failure in the same file says `after a refused test`. These are refused:
-  - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
-    of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
+  - what is no test yet: `async def`, a class of unittest's, and `from ... import *`. pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
   - a generic function or class;
   - an argument of another type than a hint says, which CPython does not look at;

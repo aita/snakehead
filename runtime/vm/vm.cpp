@@ -2926,6 +2926,9 @@ constexpr NativeEntry native_table[] = {
     {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
     {"import.path", NV(x) *r = wp(search_path()); NE},
     {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
+    {"import.capture", NV(x) snakehead::loading::capture(a[0].i != 0); NE},
+    {"import.captured", NV(x) *r = wbytes(snakehead::loading::captured(a[0].i != 0)); NE},
+    {"import.aside", NV(x) *r = wi(snakehead::loading::wrote_aside(a[0].i != 0)); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
@@ -9617,6 +9620,9 @@ str refused()
     first_refused().clear();
     return why;
 }
+void capture(bool on) { snakehead::detail::capture(on); }
+bytes captured(bool err) { return bytes(std::string_view(snakehead::detail::take_captured(err))); }
+bool wrote_aside(bool note) { return snakehead::detail::wrote_aside(note); }
 }  // namespace snakehead::loading
 #endif
 

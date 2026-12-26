@@ -200,6 +200,9 @@ heap.shared_collections = snakehead::heap::shared_collections
 heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
+import.aside = snakehead::loading::wrote_aside
+import.capture = snakehead::loading::capture
+import.captured = snakehead::loading::captured
 import.first = snakehead::loading::import_first
 import.from = snakehead::loading::import_from
 import.module = snakehead::loading::import_module

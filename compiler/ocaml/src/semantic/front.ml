@@ -2062,7 +2062,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
           else match Hashtbl.find_opt u.names k with
             | Some (Def (m, x), loc) ->
               let v = Hashtbl.find st.units m in
-              if is_private_in v x && not (u == root && !Context.test_names <> None) (* (the runner's, which the compiler wrote) *) then begin
+              if is_private_in v x && not (!Context.test_names <> None && (u == root || String.starts_with ~prefix:"_snk_" k)) (* (the runner's, which the compiler wrote, and what it adds elsewhere) *) then begin
                 Syntax.Diag.file := u.display;
                 error loc "%s is private to module %s (it starts with _ or is not in __all__): it is not exported from %s's C++ module"
                   x m m

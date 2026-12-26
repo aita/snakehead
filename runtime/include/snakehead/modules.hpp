@@ -379,6 +379,9 @@ void provide(const str& name, const str& names, const Any& get);   // a module o
 void note_refused(std::string_view why);   // something that CPython does was refused, by the exception that is raised now
 void note_hint(std::string_view type, std::string_view got);   // ... a value of another type than a hint of the program's says
 str refused();                             // the first of them since the last call; "": none (`snakehead test`)
+void capture(bool on);                     // its capsys: detail::capture and what goes with it (str.hpp)
+bytes captured(bool err);
+bool wrote_aside(bool note);
 
 }  // namespace snakehead::loading
 

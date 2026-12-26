@@ -13,10 +13,35 @@ let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Te
   Unix.close null;
   snd (Unix.waitpid [] pid) = Unix.WEXITED 0
 
+let short text = String.sub (Digest.to_hex (Digest.string text)) 0 8
+
 (* The test files compiled into [dir], each directory's apart: its path, or None where one does not compile *)
 let compile ~project ~dir (f : Tests.file) helpers =
-  let out = Filename.concat dir (Filename.concat "modules" (String.sub (Digest.to_hex (Digest.string (Filename.dirname f.path))) 0 8)) in
-  if List.for_all (compile_module ~project ~out) (f :: helpers) then Some out else None
+  let out (f : Tests.file) = Filename.concat dir (Filename.concat "modules" (short (Filename.dirname f.path))) in
+  if List.for_all (fun h -> compile_module ~project ~out:(out h) h) (f :: helpers) then Some (out f) else None
+
+let copy source path =
+  let text = In_channel.with_open_bin source In_channel.input_all in
+  Out_channel.with_open_bin path (fun oc -> output_string oc text)
+
+(* A conftest.py, as a module of another name: a process has one of a name, and each directory may have a conftest.py *)
+let compile_conftest ~project ~dir (c : Tests.file) helpers =
+  let name = "conftest_" ^ short (Filename.dirname c.path) in
+  let out = Filename.concat dir (Filename.concat "modules" (short (Filename.dirname c.path))) in
+  Driver.Toolchain.mkdir_p out;
+  let path = Filename.concat out (name ^ ".py") in
+  copy c.path path;
+  if compile_module ~project ~out (Tests.nothing ~name path) && List.for_all (fun (h : Tests.file) -> compile ~project ~dir h [] <> None) helpers then Some (out, name) else None
+
+(* What tmp_path gives is in a directory of the run's own, which is removed after it if all went well. (A link in it is removed, not
+   what it leads to) *)
+let rec remove path =
+  try
+    if (Unix.lstat path).st_kind = Unix.S_DIR then begin
+      Array.iter (fun n -> remove (Filename.concat path n)) (Sys.readdir path);
+      Unix.rmdir path
+    end else Unix.unlink path
+  with Unix.Unix_error _ | Sys_error _ -> ()
 
 (* What has `pytest` and runs the tests: its directory *)
 let compile_pytest ~project ~dir =
@@ -24,21 +49,25 @@ let compile_pytest ~project ~dir =
       (Semantic.Stdmods.search_dirs ()) in
   let out = Filename.concat dir "pytest" in
   (* (compiled from a copy: what is in stdlib/ is a standard module, which no loaded one is) *)
-  let copy f =
+  let taken f =
     Driver.Toolchain.mkdir_p out;
     let path = Filename.concat out "pytest.py" in
-    let text = In_channel.with_open_bin f In_channel.input_all in
-    Out_channel.with_open_bin path (fun oc -> output_string oc text);
+    copy f path;
     path in
-  match Option.map copy source with
-  | Some path when compile_module ~quiet:true ~project ~out { Tests.path; name = "pytest"; tests = []; whole = None; syntax = None; around = []; derived = []; imports = []; mentions = []; sets = [] } -> out
+  match Option.map taken source with
+  | Some path when compile_module ~quiet:true ~project ~out (Tests.nothing ~name:"pytest" path) -> out
   | _ -> failwith "stdlib/snakehead_test/pytest.py is not there, or does not compile"
 
 (* [each]: a process for each file, where pytest has one for all *)
 let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   let dir = Driver.Toolchain.mkdir_p dir; Unix.realpath dir in   (* (a test may change the current directory) *)
-  if t.conftests <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.conftests);
+  if t.settings <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.settings);
   let pytest = compile_pytest ~project:t.project ~dir in
+  let conftests = List.filter_map (fun ((c : Tests.file), helpers, first) ->
+      if c.whole <> None then None else Some (c, first, compile_conftest ~project:t.project ~dir c helpers)) t.conftests in
+  let failed = List.filter_map (fun ((c : Tests.file), _, made) -> if made = None then Some c.path else None) conftests in
+  let conftests = List.filter_map (fun (c, first, made) -> Option.map (fun (out, name) -> (c, first, out, name)) made) conftests in
+  let temporary = if List.mem "tmp_path" t.needs then Unix.realpath (Filename.temp_dir "snakehead-test-" "") else "" in
   let seen = ref [] in
   let planned = List.map (fun ((f : Tests.file), helpers) ->
       let where = match f.whole with
@@ -46,15 +75,20 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
         | None when (not each) && List.mem_assoc f.name !seen ->
           Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
         | None when f.syntax <> None -> Error ""
+        | None when List.exists (fun c -> List.mem c failed) f.conftests ->
+          Error (List.find (fun c -> List.mem c failed) f.conftests ^ " does not compile as a module that is loaded")
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;
       (f, where)) t.files in
   let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
+  let runs = ref 0 in
   let go files =
-    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs files));
+    incr runs;
+    let temporary = if temporary = "" then "" else let d = Filename.concat temporary (string_of_int !runs) in Unix.mkdir d 0o700; d in
+    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs ~conftests files));
     Out_channel.with_open_bin running ignore;
     let exe, args = command in
-    let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest ]) in
+    let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest; temporary ]) in
     if n = 130 then exit 130;
     let at = In_channel.with_open_bin running In_channel.input_all in
     if at = "done" && List.mem n [ 0; 1; 2; 4; 5 ] then n   (* (a test may end the process with 0) *)
@@ -65,6 +99,9 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   let results = if each then List.map (fun f -> go [ f ]) planned else [ go planned ] in
   Option.iter print_endline note;
   let n = List.length t.files in
+  if temporary <> "" then
+    let empty = Array.for_all (fun d -> Sys.readdir (Filename.concat temporary d) = [||]) (Sys.readdir temporary) in
+    if empty || List.for_all (fun s -> s = 0 || s = 5) results then remove temporary else Printf.printf "note: what the tests left in tmp_path is in %s\n%!" temporary;
   (* (pytest's; of many processes the worst) *)
   let status = Option.value (List.find_opt (fun s -> List.mem s results) [ 4; 2; 1; 0 ]) ~default:5 in
   Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s")

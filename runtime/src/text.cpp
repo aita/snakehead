@@ -320,6 +320,54 @@ void detail::set_sink(void (*call)(AnySink sink, Stream stream, const std::strin
     line_sink = sink != nullptr ? Sink{call, sink, data} : Sink{};
 }
 
+#if !defined(SNAKEHEAD_MCU)
+// What the outputs get while a test captures them (`snakehead test`, capsys). It stands as a sink, so that where nobody
+// captures, a print asks nothing more than whether there is a sink. Lifetime: the process
+namespace {
+struct Captured {
+    bool on = false;
+    bool aside = false;   // something was written that goes by no sink: a log's line, a report
+    std::string text[2];
+    Sink before;
+} captured;
+// (a sink was there: whether it is the capture, which has the text then)
+bool capture_text(Stream stream, std::string_view text, std::string_view end = {})
+{
+    const Writing hold(stream);
+    if (captured.on)
+        (captured.text[stream == Stream::err ? 1 : 0] += text) += end;
+    return captured.on;
+}
+}  // namespace
+
+void detail::capture(bool on)
+{
+    const Writing out(Stream::out), err(Stream::err);
+    if (on && !captured.on) {
+        captured.before = line_sink;
+        line_sink = Sink{[](AnySink, Stream, const std::string&, void*) {}, +[] {}, nullptr};
+    } else if (!on && captured.on) {
+        line_sink = captured.before;
+    }
+    captured.on = on;
+}
+std::string detail::take_captured(bool err)
+{
+    const Writing hold(err ? Stream::err : Stream::out);
+    return std::exchange(captured.text[err ? 1 : 0], std::string());
+}
+bool detail::wrote_aside(bool note) noexcept
+{
+    const bool was = captured.aside;
+    captured.aside = note && (was || captured.on);
+    return was;
+}
+static void note_aside() { detail::wrote_aside(true); }
+#else
+static bool capture_text(Stream, std::string_view, std::string_view = {}) { return false; }
+static void note_aside() {}
+#endif
+
 void set_stream_sink(StreamSink sink, void* data)
 {
     detail::set_sink([](detail::AnySink s, Stream stream, const std::string& line, void* d) {
@@ -577,6 +625,7 @@ void detail::write_report(std::string_view text, bool last)
     }
     flush_stream(Stream::out);
     const Writing hold(Stream::err);
+    note_aside();
     put_text(Stream::err, text, {});
 }
 
@@ -621,6 +670,8 @@ void write_line(Stream stream, const std::string& line)
         }
         sink = line_sink;
     }
+    if (capture_text(stream, line, "\n"))
+        return;
     std::string& pending = pending_of(stream);
     if (pending.empty()) {
         sink.call(sink.sink, stream, line, sink.data);
@@ -642,6 +693,8 @@ void write_text(Stream stream, const std::string& text)
             return put_text(stream, text, {});
         sink = line_sink;
     }
+    if (capture_text(stream, text))
+        return;
     std::string& pending = pending_of(stream);
     pending += text;
     std::vector<std::string> lines;
@@ -661,6 +714,7 @@ int detail::write_whole(bool err, std::string_view text)
 {
     const Stream stream = err ? Stream::err : Stream::out;
     const Writing hold(stream);
+    note_aside();
     if (!may_write(stream))
         return 0;
     std::int32_t code = put_piece(stream, text, How{.raw = false, .marked = false});

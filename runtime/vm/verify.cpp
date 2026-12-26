@@ -54,7 +54,7 @@ constexpr NativeRule native_rules[] = {
     {"exc.traceback", "e>a"}, {"exc.value", "e>a"}, {"fixed.op", "iii>i"}, {"flush", "b>n"}, {"format_bool", "bs>s"},
     {"format_float", "fs>s"}, {"format_int", "is>s"}, {"format_str", "ss>s"}, {"free_var", "bsb>n"}, {"hash_result", "i>i"},
     {"heap.collections", ">i"}, {"heap.last_pause", ">f"}, {"heap.live_bytes", ">i"}, {"heap.longest_pause", ">f"},
-    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.first", "s>a"},
+    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.aside", "b>b"}, {"import.capture", "b>"}, {"import.captured", "b>B"}, {"import.first", "s>a"},
     {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},

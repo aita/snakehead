@@ -24,7 +24,7 @@ HERE = ROOT / "tests" / "pytested"
 OUTCOMES = HERE / "outcomes.txt"
 WORDS = {"PASSED": "ok", "FAILED": "FAILED", "SKIPPED": "skipped", "XFAIL": "xfailed", "XPASS": "xpassed", "ERROR": "ERROR"}
 
-BOTH = {"test_tmp_path": "it takes arguments (tmp_path), and there are no fixtures yet", "test_warns": "pytest.warns is not supported", "test_warns_not": "pytest.warns is not supported",
+BOTH = {"test_log": "capsys with what logging or a report of the runtime's writes is not supported", "test_monkeypatch": "the fixture monkeypatch is not supported by Snakehead's pytest yet", "test_patched": "the fixture monkeypatch is not supported by Snakehead's pytest yet", "test_warns": "pytest.warns is not supported", "test_warns_not": "pytest.warns is not supported",
         "test_import": "pytest.importorskip is not supported",
         "test_shadowed_in_derived": "setting the attribute 'rate'", "test_new_name": "setting the attribute 'other'", "test_by_another_name": "setting the attribute 'limit'"}
 REFUSED = {"vm": {**BOTH}, "native": {**BOTH}}
@@ -32,7 +32,10 @@ REFUSED = {"vm": {**BOTH}, "native": {**BOTH}}
 RUNS = [*[["tests", "-k", e] for e in ["slow", "not slow and quick", "TestWords or test_quick", "words_test and (slow or QUICK)", "nothing_at_all", "sub", "TestOne and not 2", "[p"]],
         ["tests/sub"], ["tests/test_classes.py::TestOne::test_first", "tests/sub/words_test.py"], ["tests/test_parametrize.py::test_two[p-0]"],
         ["tests/test_parametrize.py::test_two"], ["tests/test_classes.py::TestOuter"], ["tests/sub/words_test.py", "-x"], ["tests/test_raises.py::test_not_there"],
-        *[[f"bad/{name}_test.py"] for name in ["count", "default", "ids", "raises", "skip", "twice", "unknown", "yields", "yields_in_class"]],
+        *[[f"bad/{name}_test.py"] for name in ["count", "default", "ids", "raises", "skip", "twice", "unknown", "yields", "yields_in_class", "fixture_scope", "fixture_twice", "fixture_request"]],
+        ["bad/conftest_raises"], ["bad/conftest_raises/some_test.py"], ["bad/later"], ["bad/later", "--continue-on-collection-errors"],
+        ["tests/fixtures/deep", "tests/test_no_fixture.py"], ["tests/fixtures/test_scopes.py::TestTwo", "tests/fixtures/test_scopes.py::TestOther"], ["tests/fixtures/test_failing.py", "-x"],
+        ["tests/fixtures/test_nested_setup.py::TestOuter::TestAfter"],
         ["bad/yields_in_class_test.py", "--continue-on-collection-errors"], ["bad/yields_test.py", "tests/sub/words_test.py", "--continue-on-collection-errors"],
         # an expression that is none: no test runs, as with a test that is not there
         *[["tests/sub", "-k", e] for e in ["and", "not", "a b", "(words", "words)", "a=1", "a,b", "a & b", "not not words", "()"]],
@@ -56,7 +59,7 @@ def by_pytest(here: Path, *args: str) -> tuple[int, Outcomes]:
     """Its status, and each test's name and outcome in its order (an error after a test that passed is one more)"""
     r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-v", "--no-header", "--tb=no", "-p", "no:cacheprovider", "--color=no", *args], cwd=here,
                        env={**os.environ, "PYTHONPATH": ".", "COLUMNS": "400"}, capture_output=True, text=True, encoding="utf-8", timeout=120)
-    return r.returncode, [(m[1], WORDS[m[2]]) for m in re.finditer(r"^(\S+?\.py(?:::.*?)?) (PASSED|FAILED|SKIPPED|XFAIL|XPASS|ERROR)\b", r.stdout, re.MULTILINE)]
+    return r.returncode, [(m[1], WORDS[m[2]]) for m in re.finditer(r"^(\S+?\.py(?:::.*?)?) (?:shown\n)?(PASSED|FAILED|SKIPPED|XFAIL|XPASS|ERROR)\b", r.stdout, re.MULTILINE)]
 
 
 def by_snakehead(exe: Path, here: Path, options: list[str], *args: str) -> tuple[int, Outcomes, dict[str, str], str]:
@@ -129,11 +132,30 @@ def main() -> int:
                 what = f"{mode} {' '.join(run)}".strip()
                 compare(what, got, why, want, REFUSED[mode])
                 check(got_status == status or (status == 0 and any(o == "refused" for _, o in got)), f"{what}: status {got_status}, where pytest has {status}\n{output[-800:]}")
-            # what pytest has and this has not yet, at a file's import: the file is refused, and says by what
-            for name, line in (("fixture", "@pytest.fixture\ndef x():\n    return 1\n"), ("mark.usefixtures", '@pytest.mark.usefixtures("tmp_path")\ndef test_y():\n    pass\n')):
-                (here / "refused_test.py").write_text(f"import pytest\n\n\n{line}\n\ndef test_x():\n    pass\n", encoding="utf-8")
+            # what pytest has and this has not yet: the test that takes it is refused, or the file
+            log = 'import app\n\n\ndef test_x(capsys):\n    app.warn("w")\n    assert capsys.readouterr().err != ""\n'
+            outer = "import app\n\n\nclass TestOut:\n    n = 0\n\n    @classmethod\n    def setup_class(cls):\n        cls.n = app.half(2)\n\n    class TestIn:\n        def test_x(self):\n            assert self.n == 1\n"
+            for text, name, reason in (
+                ("import pytest\n\n\n@pytest.fixture(params=[1])\ndef x():\n    return 1\n\n\ndef test_x(x):\n    pass\n", "test_x", "the fixture x is not supported by Snakehead's pytest yet: it has params="),
+                ('import pytest\n\n\n@pytest.fixture(scope="package")\ndef x():\n    return 1\n\n\ndef test_x(x):\n    pass\n', "test_x", "its scope is a package"),
+                ("import pytest\n\n\n@pytest.mark.slow\n@pytest.fixture\ndef x():\n    return 1\n\n\ndef test_x(x):\n    pass\n", "test_x", "it has another decorator than pytest.fixture"),
+                ('import pytest\n\n\n@pytest.mark.filterwarnings("error")\ndef test_x():\n    pass\n', "", "pytest.mark.filterwarnings is not supported by Snakehead's pytest yet"),
+                ("import pytest\n\n\nclass TestA:\n    @pytest.fixture\n    def x(self):\n        return 1\n\n    def test_x(self):\n        assert self.x() == 1\n", "", "self.x() calls a fixture"),
+                ("def pytest_generate_tests(metafunc):\n    pass\n\n\ndef test_x():\n    pass\n", "", "it has the hook pytest_generate_tests"),
+                (log, "test_x", "capsys with what logging or a report of the runtime's writes"),
+                (outer, "TestOut::TestIn::test_x", "TestOut.setup_class() for the tests of a class in it"),
+            ):
+                (here / "refused_test.py").write_text(text, encoding="utf-8")
                 status, got, why, output = by_snakehead(exe, here, options, "refused_test.py")
-                check(status == 1 and got == [("refused_test.py", "refused")] and f"pytest.{name} is not supported by Snakehead's pytest yet" in why["refused_test.py"], f"{mode}: pytest.{name}: {output}")
+                at = "refused_test.py" + ("::" + name if name else "")
+                check(status == 1 and got == [(at, "refused")] and reason in why[at], f"{mode}: {reason}: {output}")
+            (here / "refused_test.py").write_text("def test_x():\n    pass\n", encoding="utf-8")
+            for text, reason in (("def pytest_configure():\n    pass\n", "conftest.py: it has the hook pytest_configure"), ('pytest_plugins = ["x"]\n', "conftest.py: pytest_plugins is not supported"),
+                                 ('collect_ignore = ["x"]\n', "conftest.py: it says which files are left out")):
+                (here / "conftest.py").write_text(text, encoding="utf-8")
+                status, got, why, output = by_snakehead(exe, here, options, "refused_test.py")
+                check(status == 1 and got == [("refused_test.py", "refused")] and reason in why["refused_test.py"], f"{mode}: {reason}: {output}")
+            (here / "conftest.py").unlink()
             # a failure may come of what a refused test before it did not set
             (here / "refused_test.py").write_text("import app\n\n\nclass TestState:\n    count = 0\n\n    def test_sets(self):\n        assert hasattr(app, '__nope__')\n        TestState.count = 9\n\n"
                                                   "    def test_reads(self):\n        assert TestState.count == 9\n", encoding="utf-8")
