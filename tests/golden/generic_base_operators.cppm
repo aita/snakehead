@@ -35,19 +35,19 @@ struct Bag : Object {
     static const py::Descriptor descriptor;
     list<T> xs{};
 
-    void init_(list<T> xs);
+    SNK_SMALL void init_(list<T> xs);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<T>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZuiter_Zu();
 
-    T snk_u_ZuZugetitem_Zu(Int i);
+    SNK_SMALL T snk_u_ZuZugetitem_Zu(Int i);
 
-    bool snk_u_ZuZucontains_Zu(Any x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any x);
 
-    Bag<T>* operator+(Bag<T>* o);
+    SNK_SMALL Bag<T>* operator+(Bag<T>* o);
 
-    Bag<T>* snk_u_ZuZuiadd_Zu(Bag<T>* o);
+    SNK_SMALL Bag<T>* snk_u_ZuZuiadd_Zu(Bag<T>* o);
 
     void trace_fields(py::Tracer& t) const;
 };

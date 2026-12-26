@@ -72,7 +72,7 @@ template <> void Box<Int>::init_(Int x);
 // L30: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x);
 
-template <class T> T grown(T x);
+template <class T> SNK_SMALL T grown(T x);
 
 template <> inline Int grown<Int>(Int x)
 {
@@ -136,7 +136,7 @@ template <class T, class U> std::tuple<T, U, T> pair(T x, U u)
     return {held_read19_12, u, x};
 }
 
-template <class T> T positive(list<T> xs);
+template <class T> SNK_SMALL T positive(list<T> xs);
 
 template <> inline Int positive<Int>(list<Int> xs)
 {

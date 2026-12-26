@@ -1,0 +1,12 @@
+f: noraise; noalloc
+g: noraise; noalloc
+h: noraise; noalloc
+Cell.__init__: noraise; noalloc
+Cell.put: noraise; noalloc
+Cell.get: may raise AssertionError, TypeError; noalloc
+Cell.swap: noraise; noalloc
+Cell.get_or: may raise TypeError; noalloc
+Cell.walrus: noraise; noalloc
+main: may raise AssertionError, TypeError; may allocate: line 55 allocates a list
+$init: may raise AssertionError, TypeError; may allocate: line 69 calls main, which allocates a list (line 55)
+$start: may raise AssertionError, TypeError; may allocate: line 69 calls $init, which calls main, which allocates a list (line 55)

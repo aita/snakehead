@@ -33,7 +33,6 @@
 // loops.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module itertools;
@@ -44,7 +43,6 @@ namespace snk::itertools {
 
 namespace py = snakehead;
 using py::BaseException, py::Generator, py::Iterator, py::Optional, py::fn, py::list, py::none;
-using py::operator*;
 
 template <class T> list<T> _take(Iterator<T>* it);
 
@@ -79,7 +77,7 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     BaseException* hexc_1 = nullptr;
 
     accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
-            Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
+            Optional<T> initial = snakehead::none_of<T>());
 
     // L115: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -145,7 +143,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
     case 0:
         it = iterable;
         if (initial != none) {
-            total = *initial;
+            total = py::value_of<T>(initial);
         } else {
             // L110: first = _take(it)
             _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();

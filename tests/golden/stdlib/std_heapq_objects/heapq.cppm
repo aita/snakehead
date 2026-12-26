@@ -52,7 +52,7 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
 
 // L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
-template <class T> void heappush(list<T> heap, T item)
+template <class T> SNK_SMALL void heappush(list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
 
@@ -109,7 +109,7 @@ template <class T> T heapreplace(list<T> heap, T item)
 //
 // The combined action runs more efficiently than heappush() followed by
 // a separate call to heappop().
-template <class T> T heappushpop(list<T> heap, T item)
+template <class T> SNK_SMALL T heappushpop(list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
@@ -217,7 +217,7 @@ template <class T> void _siftup(list<T> heap, Int pos)
 export namespace snk::heapq {
 
 // L396: def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-template <class T> void _heappush_objects(list<T> heap, T item, fn<bool(T, T)> less)
+template <class T> SNK_SMALL void _heappush_objects(list<T> heap, T item, fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
 

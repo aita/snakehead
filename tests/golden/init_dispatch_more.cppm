@@ -109,16 +109,16 @@ struct Box : Object {
     str text{};
 
     // L45: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L50: def show(self) -> str:
-    str show();
+    SNK_SMALL str show();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     SNK_DEF("__init__", 45, void);
 
@@ -128,7 +128,7 @@ template <class T> void Box<T>::init_(T item)
 }
 
 // L50: def show(self) -> str:
-template <class T> str Box<T>::show()
+template <class T> SNK_SMALL str Box<T>::show()
 {
     return "box";
 }
@@ -168,16 +168,16 @@ struct GBox : Labelled {
     list<T> items{};
 
     // L64: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L68: def show(self) -> str:
-    str show() override;
+    SNK_SMALL str show() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def __init__(self, item: T) -> None:
-template <class T> void GBox<T>::init_(T item)
+template <class T> SNK_SMALL void GBox<T>::init_(T item)
 {
     SNK_DEF("__init__", 64, void);
 
@@ -186,7 +186,7 @@ template <class T> void GBox<T>::init_(T item)
 }
 
 // L68: def show(self) -> str:
-template <class T> str GBox<T>::show()
+template <class T> SNK_SMALL str GBox<T>::show()
 {
     SNK_DEF("show", 68, str);  SNK_ROOTS(this);
 

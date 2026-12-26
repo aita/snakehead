@@ -67,7 +67,7 @@ fn<str(Item*)> with_capture(str prefix, Int n);
 str raising(Item* x);
 
 // L45: def ordered[T](xs: list[T], key: Callable[[T], str]) -> list[T]:
-template <class T> list<T> ordered(list<T> xs, fn<str(T)> key)
+template <class T> SNK_SMALL list<T> ordered(list<T> xs, fn<str(T)> key)
 {
     SNK_DEF("ordered", 45, list<T>);  SNK_ROOTS((list<T>) tmp_1);
 

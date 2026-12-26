@@ -1,0 +1,10 @@
+Node.__init__: noraise; noalloc
+Box.get: noraise; noalloc
+Box.first: noraise; noalloc
+pair: noraise; noalloc
+each: noraise; may allocate: line 26 calls a function value, which may do anything
+u: noraise; noalloc
+mk: noraise; may allocate: line 37 allocates a Node object (it escapes: returned at line 37)
+main: noraise; may allocate: line 42 makes the text it prints, which allocates
+lambda (line 48): noraise; noalloc
+lambda (line 48): noraise; noalloc

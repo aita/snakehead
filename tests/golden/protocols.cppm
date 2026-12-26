@@ -222,7 +222,7 @@ struct Scene : Object {
 };
 
 // L76: def describe(s: Shape) -> str:
-template <Shape_protocol Shape_s> str describe(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL str describe(Shape_s s)
 {
     SNK_DEF("describe", 76, str);
 
@@ -233,7 +233,7 @@ template <Shape_protocol Shape_s> str describe(Shape_s s)
 }
 
 // L80: def label(n: Named) -> str:
-template <Named_protocol Named_n> str label(Named_n n)
+template <Named_protocol Named_n> SNK_SMALL str label(Named_n n)
 {
     SNK_DEF("label", 80, str);  SNK_ROOTS(n);
 
@@ -241,7 +241,7 @@ template <Named_protocol Named_n> str label(Named_n n)
 }
 
 // L84: def grow(s: Shape) -> Shape:
-template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL Shape* grow(Shape_s s)
 {
     SNK_DEF("grow", 84, Shape*);
 

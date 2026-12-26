@@ -38,7 +38,7 @@ export namespace snk::operator_ {
 
 // L26: def lt[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a < b.
-template <class T> bool lt(T a, T b)
+template <class T> SNK_SMALL bool lt(T a, T b)
 {
     SNK_LIB_FRAME(bool);
 
@@ -49,7 +49,7 @@ template <class T> bool lt(T a, T b)
 
 // L46: def ge[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a >= b.
-template <class T> bool ge(T a, T b)
+template <class T> SNK_SMALL bool ge(T a, T b)
 {
     SNK_LIB_FRAME(bool);
 

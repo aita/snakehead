@@ -79,7 +79,7 @@ struct Box : Object {
 };
 
 // L19: def less[T: (int, float, str)](a: T, b: T) -> bool:
-template <class T> bool less(T a, T b)
+template <class T> SNK_SMALL bool less(T a, T b)
 {
     SNK_DEF("less", 19, bool);
 

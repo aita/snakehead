@@ -49,4 +49,4 @@ def last() -> str: noalloc
 def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 72594d4be404ed5ea64a825a3ba972ea
+cpp-interface f36d7591a1ddcfad92e86eebb5efc449

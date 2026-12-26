@@ -69,7 +69,7 @@ struct Tagged : Object {
     py::member<Bag> bag{};
     T tag{};
 
-    void init_(Bag* bag, T tag);
+    SNK_SMALL void init_(Bag* bag, T tag);
 
     list<T> tags();
 

@@ -354,7 +354,7 @@ inline Quiet* quiet{};
 Int step(Int k);
 
 // L86: def by_type[T: Op](o: T) -> int:
-template <class T> Int by_type(T o)
+template <class T> SNK_SMALL Int by_type(T o)
 {
     SNK_DEF("by_type", 86, Int);  SNK_ROOTS(o, (Int) go_1);
 
@@ -364,7 +364,7 @@ template <class T> Int by_type(T o)
 }
 
 // L90: def by_protocol[T: Goes](o: T) -> int:
-template <class T> Int by_protocol(T o)
+template <class T> SNK_SMALL Int by_protocol(T o)
 {
     SNK_DEF("by_protocol", 90, Int);  SNK_ROOTS(o, (Int) go_1);
 

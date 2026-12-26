@@ -173,19 +173,19 @@ struct Sorted : Object {
     list<T> items{};
 
     // L111: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L114: def add(self, x: T) -> None:
     void add(T x);
 
     // L120: def top(self) -> T:
-    T top();
+    SNK_SMALL T top();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L111: def __init__(self) -> None:
-template <class T> void Sorted<T>::init_()
+template <class T> SNK_SMALL void Sorted<T>::init_()
 {
     SNK_DEF("__init__", 111, void);  SNK_ROOTS(this);
 
@@ -216,7 +216,7 @@ template <class T> void Sorted<T>::add(T x)
 }
 
 // L120: def top(self) -> T:
-template <class T> T Sorted<T>::top()
+template <class T> SNK_SMALL T Sorted<T>::top()
 {
     SNK_DEF("top", 120, T);
 
@@ -245,23 +245,23 @@ struct Range : Object {
     T hi{};
 
     // L125: def __init__(self, lo: T, hi: T) -> None:
-    void init_(T lo, T hi);
+    SNK_SMALL void init_(T lo, T hi);
 
     // L129: def has(self, x: T) -> bool:
-    bool has(T x);
+    SNK_SMALL bool has(T x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L125: def __init__(self, lo: T, hi: T) -> None:
-template <class T> void Range<T>::init_(T lo, T hi)
+template <class T> SNK_SMALL void Range<T>::init_(T lo, T hi)
 {
     this->lo = py::stored<T>(this, lo);
     this->hi = py::stored<T>(this, hi);
 }
 
 // L129: def has(self, x: T) -> bool:
-template <class T> bool Range<T>::has(T x)
+template <class T> SNK_SMALL bool Range<T>::has(T x)
 {
     SNK_DEF("has", 129, bool);
 
@@ -362,7 +362,7 @@ template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before)
 }
 
 // L100: def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
-template <class T> T clamp(T x, T lo, T hi)
+template <class T> SNK_SMALL T clamp(T x, T lo, T hi)
 {
     SNK_DEF("clamp", 100, T);
 
@@ -378,7 +378,7 @@ template <class T> T clamp(T x, T lo, T hi)
 }
 
 // L106: def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
-template <class T> std::pair<bool, bool> same(T a, T b)
+template <class T> SNK_SMALL std::pair<bool, bool> same(T a, T b)
 {
     SNK_DEF("same", 106, std::pair<bool, bool>);
 

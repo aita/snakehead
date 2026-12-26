@@ -85,13 +85,13 @@ struct Queue : Object {
     void init_(Int maxsize = 0);
 
     // L51: def _qsize(self) -> int:
-    Int _qsize();
+    SNK_SMALL Int _qsize();
 
     // L54: def _put(self, item: T) -> None:
     void _put(T item);
 
     // L57: def _get(self) -> T:
-    T _get();
+    SNK_SMALL T _get();
 
     // L60: def task_done(self) -> None:
     // Indicate that a formerly enqueued task is complete.
@@ -153,11 +153,11 @@ struct Queue : Object {
 
     // L179: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
-    void put_nowait(T item);
+    SNK_SMALL void put_nowait(T item);
 
     // L183: def get_nowait(self) -> T:
     // Remove and return an item from the queue without blocking.
-    T get_nowait();
+    SNK_SMALL T get_nowait();
 
     // L187: def shutdown(self, immediate: bool = False) -> None:
     // Shut-down the queue, making queue gets and puts raise ShutDown.
@@ -199,7 +199,7 @@ template <class T> void Queue<T>::init_(Int maxsize)
 }
 
 // L51: def _qsize(self) -> int:
-template <class T> Int Queue<T>::_qsize()
+template <class T> SNK_SMALL Int Queue<T>::_qsize()
 {
     return py::load(this->queue)->snk_u_ZuZulen_Zu();
 }
@@ -213,7 +213,7 @@ template <class T> void Queue<T>::_put(T item)
 }
 
 // L57: def _get(self) -> T:
-template <class T> T Queue<T>::_get()
+template <class T> SNK_SMALL T Queue<T>::_get()
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -461,7 +461,7 @@ template <class T> T Queue<T>::get(bool block, Optional<double> timeout)
 
 // L179: def put_nowait(self, item: T) -> None:
 // Put an item into the queue without blocking.
-template <class T> void Queue<T>::put_nowait(T item)
+template <class T> SNK_SMALL void Queue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -470,7 +470,7 @@ template <class T> void Queue<T>::put_nowait(T item)
 
 // L183: def get_nowait(self) -> T:
 // Remove and return an item from the queue without blocking.
-template <class T> T Queue<T>::get_nowait()
+template <class T> SNK_SMALL T Queue<T>::get_nowait()
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this);
 

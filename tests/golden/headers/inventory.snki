@@ -16,4 +16,4 @@ def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise Keyboard
 def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError; noalloc
 def clamp(n: int) -> int: may raise RecursionError; noalloc; escapes n
 def Kind_label(self: Kind) -> str: may raise RecursionError; may allocate; escapes self
-cpp-interface 5641cc54791800d2af4e6503e7661528
+cpp-interface d9ebcf7e6d11bf710f0d591ac2ffa860

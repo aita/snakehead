@@ -101,7 +101,7 @@ inline bool snk_h_set_Zudyn_x_86_0{};
 inline M* o{};
 inline bool snk_h_set_o{};
 
-template <class T> Any div(A* a, T b);
+template <class T> SNK_SMALL Any div(A* a, T b);
 
 template <> inline Any div<Int>(A* a, Int b)
 {

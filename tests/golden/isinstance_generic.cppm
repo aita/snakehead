@@ -46,22 +46,22 @@ struct Box : A {
     T v{};
 
     // L13: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L16: def name(self) -> str:
-    str name() override;
+    SNK_SMALL str name() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L16: def name(self) -> str:
-template <class T> str Box<T>::name()
+template <class T> SNK_SMALL str Box<T>::name()
 {
     return "Box";
 }
@@ -86,22 +86,22 @@ struct Num : A {
     T v{};
 
     // L21: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L24: def __eq__(self, other: object) -> bool:
-    bool eq_(Num<T>* other);
+    SNK_SMALL bool eq_(Num<T>* other);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def __init__(self, v: T) -> None:
-template <class T> void Num<T>::init_(T v)
+template <class T> SNK_SMALL void Num<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L24: def __eq__(self, other: object) -> bool:
-template <class T> bool Num<T>::eq_(Num<T>* other)
+template <class T> SNK_SMALL bool Num<T>::eq_(Num<T>* other)
 {
     SNK_DEF("__eq__", 24, bool);
 
@@ -137,13 +137,13 @@ struct Pair : Object {
     V v{};
 
     // L33: def __init__(self, k: K, v: V) -> None:
-    void init_(K k, V v);
+    SNK_SMALL void init_(K k, V v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def __init__(self, k: K, v: V) -> None:
-template <class K, class V> void Pair<K, V>::init_(K k, V v)
+template <class K, class V> SNK_SMALL void Pair<K, V>::init_(K k, V v)
 {
     this->k = py::stored<K>(this, k);
     this->v = py::stored<V>(this, v);

@@ -77,10 +77,12 @@ void main()
             (list<std::pair<str, Int>>) most_common_1, (list<std::pair<str, Int>>) most_common_2,
             (list<std::pair<str, Int>>) most_common_3, (Optional<Int>) snk_u_2, (Int) snk_u_3,
             (Int) tmp_1, (::snk::collections::Counter<str>*) counter_3, (list<str>) comp, (str) elt,
-            (::snk::collections::Counter<str>*) counter_4, (Iterator<str>*) generator_1,
-            (list<str>) comp_2, (str) elt_2, (::snk::collections::Counter<str>*) counter_5,
-            (Iterator<str>*) generator_2, (::snk::collections::Counter<str>*) x,
-            (::snk::collections::Counter<str>*) y, (::snk::collections::Counter<str>*) print_arg0,
+            (::snk::collections::Counter<str>*) counter_4,
+            (::snk::collections::Counter_elements<str>*) Counter_elements_1, (list<str>) comp_2,
+            (str) elt_2, (::snk::collections::Counter<str>*) counter_5,
+            (::snk::collections::Counter_elements<str>*) Counter_elements_2,
+            (::snk::collections::Counter<str>*) x, (::snk::collections::Counter<str>*) y,
+            (::snk::collections::Counter<str>*) print_arg0,
             (::snk::collections::Counter<str>*) print_arg1,
             (::snk::collections::Counter<str>*) print_arg2,
             (::snk::collections::Counter<str>*) print_arg3,
@@ -90,17 +92,17 @@ void main()
             (::snk::collections::Counter<str>*) counter_6,
             (::snk::collections::Counter<str>*) counter_7, (::snk::collections::Counter<str>*) z,
             (dict<str, Int>) snk_u_8, (list<std::pair<str, Int>>) snk_u_9, (list<str>) comp_3,
-            (str) elt_3, (Iterator<str>*) generator_3, (Int) tmp_2, (str) k, (Int) n,
+            (str) elt_3, (Iterator<str>*) generator_1, (Int) tmp_2, (str) k, (Int) n,
             (py::shadow::ErasedWide) held, (std::pair<str, Int>) item45_8,
             (::snk::collections::Counter<str>*) counter_8,
             (list<std::pair<str, Int>>) most_common_5, (std::pair<str, Int>) item47_8,
             (::snk::collections::Counter<Int>*) ints, (Int) print_arg1_2, (Int) print_arg2_2,
-            (Int) print_arg3_2, (list<Int>) comp_4, (Int) elt_4, (Iterator<Int>*) generator_4),
+            (Int) print_arg3_2, (list<Int>) comp_4, (Int) elt_4, (Iterator<Int>*) generator_2),
             ((list<Int>) print_arg4_2, (::snk::collections::Counter<std::pair<Int, str>>*) pairs,
             (::snk::collections::Counter<Int>*) e, (Int) aug_item55_8, (list<Int>) comp_5,
             (::snk::collections::Counter<Int>*) print_arg1_3, (list<Int>) comp_6,
             (::snk::collections::Counter<Int>*) print_arg2_3, (Int) print_arg1_4, (Int) k2,
-            (Iterator<Int>*) generator_5, (str) tmp_3));
+            (Iterator<Int>*) generator_3, (str) tmp_3));
 
     py::stack<::snk::collections::Counter<str>> counter_obj;  SNK_KEEP(counter_obj);
     py::stack<::snk::collections::Counter<str>> counter_obj_1;  SNK_KEEP(counter_obj_1);
@@ -188,16 +190,13 @@ void main()
             py::init_rooted(py::make<::snk::collections::Counter<str>>(),
             py::iter_list(str("hello").chars()), Optional<dict<str, Int>>{py::nothing});
             SNK_KEEP(counter_4); SNK_CHECK_GC(30);
-    Iterator<str>* elements_1 = counter_4->elements();  SNK_DROP(counter_4);
-    Iterator<str>* generator_1 = elements_1;  SNK_KEEP(generator_1);
-    SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(30);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(30);
+    ::snk::collections::Counter_elements<str>* Counter_elements_1 =
+            py::make<::snk::collections::Counter_elements<str>>(counter_4);
+            SNK_KEEP(Counter_elements_1); SNK_DROP(counter_4);
+    while (Counter_elements_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(30);
+        comp.append(elt);
+    }
+            SNK_DROP(Counter_elements_1, elt); py::expect_none_left(); SNK_GC();
     comp.sort(false);  SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
@@ -205,16 +204,13 @@ void main()
             py::init_rooted(py::make<::snk::collections::Counter<str>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"x", 2}, {"y", 0}, {"z", -1}}});
             SNK_KEEP(counter_5); SNK_CHECK_GC(30);
-    Iterator<str>* elements_2 = counter_5->elements();  SNK_DROP(counter_5);
-    Iterator<str>* generator_2 = elements_2;  SNK_KEEP(generator_2);
-    SNK_TRY {
-        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(30);
-            comp_2.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(30);
+    ::snk::collections::Counter_elements<str>* Counter_elements_2 =
+            py::make<::snk::collections::Counter_elements<str>>(counter_5);
+            SNK_KEEP(Counter_elements_2); SNK_DROP(counter_5);
+    while (Counter_elements_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(30);
+        comp_2.append(elt_2);
+    }
+            SNK_DROP(Counter_elements_2, elt_2); py::expect_none_left(); SNK_GC();
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(30);
     ::snk::collections::Counter<str>* x =
             py::init_rooted(counter_obj_4.make(), nullptr,
@@ -286,15 +282,15 @@ void main()
             SNK_KEEP(snk_u_9); SNK_GC();
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
-    Iterator<str>* generator_3 = x->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_3);
+    Iterator<str>* generator_1 = x->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(44);
+        while (generator_1->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(44);
             comp_3.append(elt_3);
         }
                 SNK_KEEP(elt_3);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(44);
+        py::close_generator(generator_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, elt_3); SNK_CHECK(44);
     comp_3.sort(false);  SNK_GC();
     Int tmp_2 = py::list_max(x->_dict().values_view().list());  SNK_KEEP(tmp_2); SNK_CHECK_GC(44);
     py::print(snk_u_6, snk_u_7, snk_u_8, snk_u_9, comp_3, tmp_2);
@@ -338,15 +334,15 @@ void main()
     // L50: print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
-    Iterator<Int>* generator_4 = ints->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_4);
+    Iterator<Int>* generator_2 = ints->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(50);
+        while (generator_2->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(50);
             comp_4.append(elt_4);
         }
                 SNK_KEEP(elt_4);
     } SNK_FINALLY {
-        py::close_generator(generator_4);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(50);
+        py::close_generator(generator_2);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(50);
     list<Int> print_arg4_2 = comp_4;  SNK_KEEP(print_arg4_2); SNK_DROP(comp_4);
     py::print(py::text_of(ints), print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2);
             SNK_DROP(ints, print_arg4_2); SNK_CHECK_GC(50);
@@ -406,14 +402,14 @@ void main()
         Int k2;  SNK_KEEP(k2);
         // L64: for k2 in e:
         //          e[k2 + 1] = 0
-        Iterator<Int>* generator_5 = e->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_5);
+        Iterator<Int>* generator_3 = e->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_3);
         SNK_TRY {
-            while (generator_5->next(k2)) {  SNK_KEEP(k2); SNK_GC_POLL(64);
+            while (generator_3->next(k2)) {  SNK_KEEP(k2); SNK_GC_POLL(64);
                 e->snk_u_ZuZusetitem_Zu(k2 + 1, 0);
             }
                     SNK_KEEP(k2);
         } SNK_FINALLY {
-            py::close_generator(generator_5);  SNK_GC();
+            py::close_generator(generator_3);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(64);
     } SNK_EXCEPT(RuntimeError, err2) {
         // L67: print(err2)

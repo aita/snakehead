@@ -83,15 +83,15 @@ struct deque : Object {
     void init_(Iterator<T>* iterable = nullptr,
             Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    Optional<Int> maxlen();
+    SNK_SMALL Optional<Int> maxlen();
 
     void _fill_left();
 
     void _fill_right();
 
-    void append(T x);
+    SNK_SMALL void append(T x);
 
-    void appendleft(T x);
+    SNK_SMALL void appendleft(T x);
 
     T pop();
 
@@ -101,15 +101,15 @@ struct deque : Object {
 
     void extendleft(Iterator<T>* iterable);
 
-    list<T> _items();
+    SNK_SMALL list<T> _items();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<T>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZuiter_Zu();
 
     Iterator<T>* _iter_of(deque<T>* other);
 
-    Iterator<T>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZureversed_Zu();
 
     T snk_u_ZuZugetitem_Zu(Int i);
 
@@ -121,13 +121,13 @@ struct deque : Object {
 
     str repr_();
 
-    void clear();
+    SNK_SMALL void clear();
 
     deque<T>* copy();
 
-    deque<T>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL deque<T>* snk_u_ZuZucopy_Zu();
 
-    void reverse();
+    SNK_SMALL void reverse();
 
     void rotate(Int n = 1);
 
@@ -140,11 +140,11 @@ struct deque : Object {
 
     void remove(T value);
 
-    deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
+    SNK_SMALL deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
 
     deque<T>* operator+(deque<T>* value);
 
-    deque<T>* operator*(Int value);
+    SNK_SMALL deque<T>* operator*(Int value);
 
     deque<T>* snk_u_ZuZuimul_Zu(Int value);
 

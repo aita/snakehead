@@ -24,4 +24,4 @@ def named(xs: list[int]) -> None: may raise KeyboardInterrupt, ValueError, Recur
 def main() -> None: may raise KeyboardInterrupt, ValueError, RecursionError, OverflowError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface f31909d336115d25c6af83fe3bec8543
+cpp-interface 4f5274ad35a7b0b42c57e72ea0809ee8

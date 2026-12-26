@@ -51,7 +51,7 @@ struct Holder : Object {
     S s{};
 
     // L38: def __init__(self, s: S) -> None:
-    void init_(S s);
+    SNK_SMALL void init_(S s);
 
     S put(std::variant<fn<S(Holder<S>*)>, S> r);
 
@@ -59,7 +59,7 @@ struct Holder : Object {
 };
 
 // L38: def __init__(self, s: S) -> None:
-template <class S> void Holder<S>::init_(S s)
+template <class S> SNK_SMALL void Holder<S>::init_(S s)
 {
     this->s = py::stored<S>(this, s);
 }

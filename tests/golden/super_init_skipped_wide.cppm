@@ -1478,7 +1478,7 @@ inline constexpr py::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by
 #endif
 
 // L244: def f100_of(x: HasF100) -> int:
-template <HasF100_protocol HasF100_x> Int f100_of(HasF100_x x)
+template <HasF100_protocol HasF100_x> SNK_SMALL Int f100_of(HasF100_x x)
 {
     SNK_DEF("f100_of", 244, Int);
 

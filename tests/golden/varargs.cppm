@@ -188,7 +188,7 @@ template <class T> T biggest(T first, tuple_of<T> more)
 }
 
 // L94: def count_all[T](*items: T) -> int:
-template <class T> Int count_all(tuple_of<T> items)
+template <class T> SNK_SMALL Int count_all(tuple_of<T> items)
 {
     return py::len(items);
 }

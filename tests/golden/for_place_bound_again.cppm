@@ -64,7 +64,7 @@ struct Pile : Object {
     list<T> xs{};
 
     // L31: def __init__(self, xs: list[T]) -> None:
-    void init_(list<T> xs);
+    SNK_SMALL void init_(list<T> xs);
 
     // L34: def walk(self) -> list[T]:
     list<T> walk();
@@ -73,7 +73,7 @@ struct Pile : Object {
 };
 
 // L31: def __init__(self, xs: list[T]) -> None:
-template <class T> void Pile<T>::init_(list<T> xs)
+template <class T> SNK_SMALL void Pile<T>::init_(list<T> xs)
 {
     this->xs = py::stored<list<T>>(this, xs);
 }

@@ -34,22 +34,22 @@ struct Holder : Object {
     py::Future<T>* f{};
 
     // L9: def __init__(self, f: F[T]) -> None:
-    void init_(py::Future<T>* f);
+    SNK_SMALL void init_(py::Future<T>* f);
 
     // L12: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def __init__(self, f: F[T]) -> None:
-template <class T> void Holder<T>::init_(py::Future<T>* f)
+template <class T> SNK_SMALL void Holder<T>::init_(py::Future<T>* f)
 {
     this->f = py::stored<py::Future<T>*>(this, f);
 }
 
 // L12: def get(self) -> T:
-template <class T> T Holder<T>::get()
+template <class T> SNK_SMALL T Holder<T>::get()
 {
     SNK_DEF("get", 12, T);  SNK_ROOTS(this, (T) tmp_1);
 
@@ -84,7 +84,7 @@ template <class T> list<T> gather(list<py::Future<T>*> fs)
 }
 
 // L20: def one[T](f: F[T]) -> T:
-template <class T> T one(py::Future<T>* f)
+template <class T> SNK_SMALL T one(py::Future<T>* f)
 {
     SNK_DEF("one", 20, T);  SNK_ROOTS(f, (T) tmp_1);
 

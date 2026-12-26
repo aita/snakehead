@@ -37,7 +37,7 @@ struct Own : Exception {
 // L5: def notes(e):
 SNK_SMALL Any notes(Any e);
 
-template <class T> Any note(Any e, T text);
+template <class T> SNK_SMALL Any note(Any e, T text);
 
 template <> inline Any note<str>(Any e, str text)
 {

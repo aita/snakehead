@@ -45,20 +45,20 @@ f 68 75 55 maybe_node
 87 64 return "node " + str(n.v)
 f 79 89 61 node_text
 92 67 def main() -> None:
-100 68 print(opt(3, 4))
-101 69 print(opt(None, "z"))
-103 70 print(opt("a", "b"))
-105 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
-108 72 print(lst([5], 0))
-110 73 print(lst(None, 1.5))
-112 74 empty: list[str] = []
-113 75 print(lst(empty, "empty"))
-115 76 words: list[str] | None = ["x", "y"]
-117 77 print(lst(words, "none"))
-118 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-133 79 print(first(is_or_s(2)), first(is_or_s(0)))
-149 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-158 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-176 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-189 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-f 93 204 67 main
+99 68 print(opt(3, 4))
+100 69 print(opt(None, "z"))
+102 70 print(opt("a", "b"))
+104 71 print(opt(maybe(5), 7), opt(maybe(1), 7))
+107 72 print(lst([5], 0))
+109 73 print(lst(None, 1.5))
+111 74 empty: list[str] = []
+112 75 print(lst(empty, "empty"))
+114 76 words: list[str] | None = ["x", "y"]
+116 77 print(lst(words, "none"))
+117 78 print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
+130 79 print(first(is_or_s(2)), first(is_or_s(0)))
+142 80 print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
+150 81 print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
+166 82 print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
+177 83 print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
+f 93 189 67 main

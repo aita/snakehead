@@ -243,7 +243,7 @@ void objects(Base* b, dict<Key*, Int> d, Key* k);
 void callbacks(Holder* h, fn<str()> f, list<fn<str()>> fs);
 
 // L159: def speaks(s: Speaks) -> None:
-template <Speaks_protocol Speaks_s> void speaks(Speaks_s s)
+template <Speaks_protocol Speaks_s> SNK_SMALL void speaks(Speaks_s s)
 {
     SNK_DEF("speaks", 159, void);
 

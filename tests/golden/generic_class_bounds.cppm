@@ -65,10 +65,10 @@ struct Gallery : Object {
     list<S> items{};
 
     // L24: def __init__(self, first: S) -> None:
-    void init_(S first);
+    SNK_SMALL void init_(S first);
 
     // L27: def add(self, s: S) -> None:
-    void add(S s);
+    SNK_SMALL void add(S s);
 
     // L30: def total(self) -> float:
     double total();
@@ -83,7 +83,7 @@ struct Gallery : Object {
 };
 
 // L24: def __init__(self, first: S) -> None:
-template <class S> void Gallery<S>::init_(S first)
+template <class S> SNK_SMALL void Gallery<S>::init_(S first)
 {
     SNK_DEF("__init__", 24, void);
 
@@ -91,7 +91,7 @@ template <class S> void Gallery<S>::init_(S first)
 }
 
 // L27: def add(self, s: S) -> None:
-template <class S> void Gallery<S>::add(S s)
+template <class S> SNK_SMALL void Gallery<S>::add(S s)
 {
     this->items.append(s);
 }
@@ -163,25 +163,25 @@ struct Tally : Object {
     N total{};
 
     // L48: def __init__(self, start: N) -> None:
-    void init_(N start);
+    SNK_SMALL void init_(N start);
 
     // L51: def add(self, n: N) -> None:
-    void add(N n);
+    SNK_SMALL void add(N n);
 
     // L54: def over(self, limit: N) -> bool:
-    bool over(N limit);
+    SNK_SMALL bool over(N limit);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def __init__(self, start: N) -> None:
-template <class N> void Tally<N>::init_(N start)
+template <class N> SNK_SMALL void Tally<N>::init_(N start)
 {
     this->total = py::stored<N>(this, start);
 }
 
 // L51: def add(self, n: N) -> None:
-template <class N> void Tally<N>::add(N n)
+template <class N> SNK_SMALL void Tally<N>::add(N n)
 {
     SNK_DEF("add", 51, void);
 
@@ -189,7 +189,7 @@ template <class N> void Tally<N>::add(N n)
 }
 
 // L54: def over(self, limit: N) -> bool:
-template <class N> bool Tally<N>::over(N limit)
+template <class N> SNK_SMALL bool Tally<N>::over(N limit)
 {
     SNK_DEF("over", 54, bool);
 

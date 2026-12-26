@@ -237,16 +237,16 @@ struct Stack : Object {
     list<T> items{};
 
     // L92: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L95: def push(self, x: T) -> bool:
-    bool push(T x);
+    SNK_SMALL bool push(T x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L92: def __init__(self) -> None:
-template <class T> void Stack<T>::init_()
+template <class T> SNK_SMALL void Stack<T>::init_()
 {
     SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
 
@@ -254,7 +254,7 @@ template <class T> void Stack<T>::init_()
 }
 
 // L95: def push(self, x: T) -> bool:
-template <class T> bool Stack<T>::push(T x)
+template <class T> SNK_SMALL bool Stack<T>::push(T x)
 {
     if (py::len(this->items) >= snk_h_class_StackZd_LIMIT) {
         return false;

@@ -97,43 +97,43 @@ struct Box : Object {
     T x{};
 
     // L18: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L21: @chk def get(self) -> T:
-    T _decorated_decorators_methods_classes_3_Box_get();
+    SNK_SMALL T _decorated_decorators_methods_classes_3_Box_get();
 
     // L21: chk def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L25: @chk def put(self, x: T) -> None:
-    void _decorated_decorators_methods_classes_3_Box_put(T x);
+    SNK_SMALL void _decorated_decorators_methods_classes_3_Box_put(T x);
 
     // L25: chk def put(self, x: T) -> None:
-    void put(T x);
+    SNK_SMALL void put(T x);
 
     // L29: @property @chk def val(self) -> T:
-    T _decorated_decorators_methods_classes_3_Box_val();
+    SNK_SMALL T _decorated_decorators_methods_classes_3_Box_val();
 
     // L30: chk def val(self) -> T:
-    T val();
+    SNK_SMALL T val();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L21: @chk def get(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
+template <class T> SNK_SMALL T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     return this->x;
 }
 
 // L21: chk def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     SNK_DEF("wrapper", 21, T);
 
@@ -142,13 +142,13 @@ template <class T> T Box<T>::get()
 }
 
 // L25: @chk def put(self, x: T) -> None:
-template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(T x)
+template <class T> SNK_SMALL void Box<T>::_decorated_decorators_methods_classes_3_Box_put(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L25: chk def put(self, x: T) -> None:
-template <class T> void Box<T>::put(T x)
+template <class T> SNK_SMALL void Box<T>::put(T x)
 {
     SNK_DEF("wrapper", 25, void);
 
@@ -157,13 +157,13 @@ template <class T> void Box<T>::put(T x)
 }
 
 // L29: @property @chk def val(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
+template <class T> SNK_SMALL T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     return this->x;
 }
 
 // L30: chk def val(self) -> T:
-template <class T> T Box<T>::val()
+template <class T> SNK_SMALL T Box<T>::val()
 {
     SNK_DEF("wrapper", 30, T);
 

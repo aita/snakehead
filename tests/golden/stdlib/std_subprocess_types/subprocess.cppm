@@ -646,9 +646,9 @@ struct CompletedProcess : Object {
 
     // L172: def __init__(self, args: _Command, returncode: int, stdout: T | None = None, stderr: T
     //         | None = None) -> None:
-    void init_(std::variant<list<str>, str> args, Int returncode,
-            Optional<T> stdout_ = snakehead::Optional<T>{snakehead::nothing},
-            Optional<T> stderr_ = snakehead::Optional<T>{snakehead::nothing});
+    SNK_SMALL void init_(std::variant<list<str>, str> args, Int returncode,
+            Optional<T> stdout_ = snakehead::none_of<T>(),
+            Optional<T> stderr_ = snakehead::none_of<T>());
 
     // L182: def stdout(self) -> T:
     T stdout_();
@@ -657,7 +657,7 @@ struct CompletedProcess : Object {
     T stderr_();
 
     // L195: def __repr__(self) -> str:
-    str repr_();
+    SNK_SMALL str repr_();
 
     // L203: def check_returncode(self) -> None:
     // Raise CalledProcessError if the exit code is non-zero.
@@ -668,7 +668,7 @@ struct CompletedProcess : Object {
 
 // L172: def __init__(self, args: _Command, returncode: int, stdout: T | None = None, stderr: T |
 //         None = None) -> None:
-template <class T> void CompletedProcess<T>::init_(std::variant<list<str>, str> args,
+template <class T> SNK_SMALL void CompletedProcess<T>::init_(std::variant<list<str>, str> args,
         Int returncode, Optional<T> stdout_, Optional<T> stderr_)
 {
     this->args = py::stored<std::variant<list<str>, str>>(this, args);
@@ -696,7 +696,7 @@ template <class T> T CompletedProcess<T>::stdout_()
                 "CompletedProcess.stdout is None: it was not captured (stdout=PIPE or capture_output=True)"))),
                 185);
     }
-    return *out_;
+    return py::value_of<T>(out_);
 }
 
 // L189: def stderr(self) -> T:
@@ -714,11 +714,11 @@ template <class T> T CompletedProcess<T>::stderr_()
                 "CompletedProcess.stderr is None: it was not captured (stderr=PIPE or capture_output=True)"))),
                 192);
     }
-    return *err;
+    return py::value_of<T>(err);
 }
 
 // L195: def __repr__(self) -> str:
-template <class T> str CompletedProcess<T>::repr_()
+template <class T> SNK_SMALL str CompletedProcess<T>::repr_()
 {
     SNK_LIB_FRAME(str);
 
@@ -731,17 +731,17 @@ template <class T> str CompletedProcess<T>::repr_()
     str shown = value_1;  SNK_KEEP(shown);
     if (this->_stdout != none) {
         // L198: shown += f", stdout={self._stdout!r}"
-        SNK_REQUIRE(py::holds_member<0>(this->_stdout, "field '_stdout' of 'CompletedProcess'", "T",
-                "T|NoneType"), 198);
-        str tmp_1 = str(repr_text(*this->_stdout));  SNK_KEEP(tmp_1); SNK_CHECK(198);
+        SNK_REQUIRE(py::holds_value(this->_stdout, "field '_stdout' of 'CompletedProcess'", "T"),
+                198);
+        str tmp_1 = py::repr_of(py::value_of<T>(this->_stdout));  SNK_KEEP(tmp_1); SNK_CHECK(198);
         shown = py::own::append(shown, shown_room, py::format(", stdout=", tmp_1));
                 SNK_KEEP(shown); SNK_DROP(tmp_1);
     }
     if (this->_stderr != none) {
         // L200: shown += f", stderr={self._stderr!r}"
-        SNK_REQUIRE(py::holds_member<0>(this->_stderr, "field '_stderr' of 'CompletedProcess'", "T",
-                "T|NoneType"), 200);
-        str tmp_2 = str(repr_text(*this->_stderr));  SNK_KEEP(tmp_2); SNK_CHECK(200);
+        SNK_REQUIRE(py::holds_value(this->_stderr, "field '_stderr' of 'CompletedProcess'", "T"),
+                200);
+        str tmp_2 = py::repr_of(py::value_of<T>(this->_stderr));  SNK_KEEP(tmp_2); SNK_CHECK(200);
         shown = py::own::append(shown, shown_room, py::format(", stderr=", tmp_2));
                 SNK_KEEP(shown); SNK_DROP(tmp_2);
     }
@@ -922,12 +922,12 @@ struct Popen : Object {
     void _failed(Pipes_* pipes);
 
     // L524: def __repr__(self) -> str:
-    str repr_();
+    SNK_SMALL str repr_();
 
     // L532: def poll(self) -> int | None:
     // Check if child process has terminated. Set and return returncode
     // attribute.
-    Optional<Int> poll();
+    SNK_SMALL Optional<Int> poll();
 
     // L541: def _wait(self, timeout: int | float | None) -> int:
     Int _wait(std::variant<double, Int, std::monostate> timeout);
@@ -947,11 +947,11 @@ struct Popen : Object {
 
     // L581: def terminate(self) -> None:
     // Terminate the process with SIGTERM
-    void terminate();
+    SNK_SMALL void terminate();
 
     // L586: def kill(self) -> None:
     // Kill the process with SIGKILL
-    void kill();
+    SNK_SMALL void kill();
 
     // L591: def _leave(self, interrupted: bool) -> None:
     // __exit__()'s: the files closed, the child waited for.
@@ -975,7 +975,7 @@ struct Popen : Object {
             double endtime);
 
     // L696: def _expired(self, timeout: int | float) -> TimeoutExpired:
-    TimeoutExpired* _expired(std::variant<double, Int> timeout);
+    SNK_SMALL TimeoutExpired* _expired(std::variant<double, Int> timeout);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1210,7 +1210,7 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
 }
 
 // L524: def __repr__(self) -> str:
-template <class T> str Popen<T>::repr_()
+template <class T> SNK_SMALL str Popen<T>::repr_()
 {
     SNK_LIB_FRAME(str);
 
@@ -1228,7 +1228,7 @@ template <class T> str Popen<T>::repr_()
 // L532: def poll(self) -> int | None:
 // Check if child process has terminated. Set and return returncode
 // attribute.
-template <class T> Optional<Int> Popen<T>::poll()
+template <class T> SNK_SMALL Optional<Int> Popen<T>::poll()
 {
     SNK_LIB_FRAME(Optional<Int>);
 
@@ -1382,7 +1382,7 @@ template <class T> void Popen<T>::send_signal(Int sig)
 
 // L581: def terminate(self) -> None:
 // Terminate the process with SIGTERM
-template <class T> void Popen<T>::terminate()
+template <class T> SNK_SMALL void Popen<T>::terminate()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -1391,7 +1391,7 @@ template <class T> void Popen<T>::terminate()
 
 // L586: def kill(self) -> None:
 // Kill the process with SIGKILL
-template <class T> void Popen<T>::kill()
+template <class T> SNK_SMALL void Popen<T>::kill()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -1659,7 +1659,7 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
 }
 
 // L696: def _expired(self, timeout: int | float) -> TimeoutExpired:
-template <class T> TimeoutExpired* Popen<T>::_expired(std::variant<double, Int> timeout)
+template <class T> SNK_SMALL TimeoutExpired* Popen<T>::_expired(std::variant<double, Int> timeout)
 {
     SNK_LIB_FRAME(TimeoutExpired*);  SNK_ROOTS_IN(py::ctx(), this, timeout);
 

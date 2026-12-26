@@ -118,11 +118,11 @@ struct Waiter_ : Object {
     bool first{};
     bool stop_on_exception{};
 
-    void init_(Int awaited, bool first, bool stop_on_exception);
+    SNK_SMALL void init_(Int awaited, bool first, bool stop_on_exception);
 
     void add(Future<T>* future, bool raised);
 
-    void count(bool raised);
+    SNK_SMALL void count(bool raised);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -161,7 +161,7 @@ struct Future : Object {
     list<Waiter_<T>*> _waiters{};
     list<py::fn<Any(Future<T>*)>> _done_callbacks{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     void _call_back(py::fn<Any(Future<T>*)> fn);
 
@@ -229,15 +229,15 @@ struct DoneAndNotDoneFutures : Object {
     set<Future<T>*> done{};
     set<Future<T>*> not_done{};
 
-    void init_(set<Future<T>*> done, set<Future<T>*> not_done);
+    SNK_SMALL void init_(set<Future<T>*> done, set<Future<T>*> not_done);
 
-    std::pair<set<Future<T>*>, set<Future<T>*>> _pair();
+    SNK_SMALL std::pair<set<Future<T>*>, set<Future<T>*>> _pair();
 
-    Iterator<set<Future<T>*>>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<set<Future<T>*>>* snk_u_ZuZuiter_Zu();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    set<Future<T>*> snk_u_ZuZugetitem_Zu(Int i);
+    SNK_SMALL set<Future<T>*> snk_u_ZuZugetitem_Zu(Int i);
 
     void trace_fields(py::Tracer& t) const;
 };

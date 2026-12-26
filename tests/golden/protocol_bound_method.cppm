@@ -92,7 +92,7 @@ inline fn<Int()> g{};
 SNK_SMALL void main();
 
 // L24: def area_of(s: Shape) -> int:
-template <Shape_protocol Shape_s> Int area_of(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL Int area_of(Shape_s s)
 {
     SNK_DEF("area_of", 24, Int);  SNK_ROOTS((fn<Int()>) g, (Int) result_1);
 

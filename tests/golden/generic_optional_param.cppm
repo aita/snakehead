@@ -31,13 +31,13 @@ struct Box : Object {
     T v{};
 
     // L6: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
@@ -62,7 +62,7 @@ struct Node : Object {
     py::member<Node<T>> nxt{};
 
     // L11: def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
-    void init_(T v, Node<T>* nxt = nullptr);
+    SNK_SMALL void init_(T v, Node<T>* nxt = nullptr);
 
     // L15: def total(self) -> int:
     Int total();
@@ -71,7 +71,7 @@ struct Node : Object {
 };
 
 // L11: def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
-template <class T> void Node<T>::init_(T v, Node<T>* nxt)
+template <class T> SNK_SMALL void Node<T>::init_(T v, Node<T>* nxt)
 {
     this->v = py::stored<T>(this, v);
     this->nxt = nxt;
@@ -111,13 +111,13 @@ struct Holder : Object {
     py::member<Box<T>> b{};
 
     // L25: def __init__(self, b: Box[T] | None) -> None:
-    void init_(Box<T>* b);
+    SNK_SMALL void init_(Box<T>* b);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def __init__(self, b: Box[T] | None) -> None:
-template <class T> void Holder<T>::init_(Box<T>* b)
+template <class T> SNK_SMALL void Holder<T>::init_(Box<T>* b)
 {
     this->b = b;
 }
@@ -134,7 +134,7 @@ template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
         py::object_offset_of<Holder<T>>};
 
 // L29: def get[T](b: Box[T] | None, d: T) -> T:
-template <class T> T get(Box<T>* b, T d)
+template <class T> SNK_SMALL T get(Box<T>* b, T d)
 {
     if (b == none) {
         return d;

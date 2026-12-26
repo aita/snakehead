@@ -111,7 +111,7 @@ inline bool snk_h_set_p{};
 SNK_SMALL str f(std::variant<Named*, Plain*, Int, std::monostate> x);
 
 // L34: def g(p: Named) -> str:
-template <Named_protocol Named_p> str g(Named_p p)
+template <Named_protocol Named_p> SNK_SMALL str g(Named_p p)
 {
     SNK_DEF("g", 34, str);
 

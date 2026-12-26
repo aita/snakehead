@@ -43,13 +43,13 @@ struct Box : Object {
     template <class U> T bump(U u) { return snk_h_bump_mono(py::type_args<T>{}, u); }
 
     // L20: def label(self) -> str:
-    str label();
+    SNK_SMALL str label();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def label(self) -> str:
-template <class T> str Box<T>::label()
+template <class T> SNK_SMALL str Box<T>::label()
 {
     return "box";
 }

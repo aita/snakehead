@@ -259,7 +259,7 @@ struct Named : Object {
 };
 
 // L49: def first(xs: t.Sequence[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 49, T);
 
@@ -293,7 +293,7 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs);
 SNK_SMALL Int shadow(list<Int> t, Int field);
 
 // L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-template <R_protocol R_r> str go(R_r r, Int u, str m)
+template <R_protocol R_r> SNK_SMALL str go(R_r r, Int u, str m)
 {
     SNK_DEF("go", 83, str);
 

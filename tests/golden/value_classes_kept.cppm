@@ -570,7 +570,7 @@ struct each final : Generator<Counted*, py::NoneType, py::NoneType> {
 };
 
 // L229: def pick(a: T, b: T) -> T:
-template <class T> T pick(T a, T b)
+template <class T> SNK_SMALL T pick(T a, T b)
 {
     return a;
 }
@@ -579,7 +579,7 @@ template <class T> T pick(T a, T b)
 SNK_SMALL void set_x(Stored* o, Int x);
 
 // L243: def named(o: Named) -> int:
-template <Named_protocol Named_o> Int named(Named_o o)
+template <Named_protocol Named_o> SNK_SMALL Int named(Named_o o)
 {
     SNK_DEF("named", 243, Int);
 

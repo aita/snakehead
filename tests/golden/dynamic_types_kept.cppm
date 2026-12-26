@@ -78,7 +78,7 @@ inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 
-template <class T> T clamp(T low, T x, T high);
+template <class T> SNK_SMALL T clamp(T low, T x, T high);
 
 template <> inline Int clamp<Int>(Int low, Int x, Int high)
 {
@@ -94,7 +94,7 @@ template <> inline double clamp<double>(double low, double x, double high)
     return py::max_of<double>(low, py::min_of<double>(x, high));
 }
 
-template <class T, class U> Any smaller(T a, U b);
+template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
 template <> inline Any smaller<Int, double>(Int a, double b)
 {

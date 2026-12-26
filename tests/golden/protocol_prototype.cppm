@@ -151,7 +151,7 @@ struct Car : Object {
 };
 
 // L14: def distance(o: Goes) -> int:
-template <Goes_protocol Goes_o> Int distance(Goes_o o)
+template <Goes_protocol Goes_o> SNK_SMALL Int distance(Goes_o o)
 {
     SNK_DEF("distance", 14, Int);
 
@@ -161,7 +161,7 @@ template <Goes_protocol Goes_o> Int distance(Goes_o o)
 }
 
 // L18: def both(o: Goes, n: Named) -> str:
-template <Goes_protocol Goes_o, Named_protocol Named_n> str both(Goes_o o, Named_n n)
+template <Goes_protocol Goes_o, Named_protocol Named_n> SNK_SMALL str both(Goes_o o, Named_n n)
 {
     SNK_DEF("both", 18, str);
 

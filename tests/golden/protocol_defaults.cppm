@@ -119,7 +119,7 @@ inline A* ac{};
 inline list<Pr*> xs = list<Pr*>::of_object(nullptr);
 
 // L24: def run(p: Pr) -> int:
-template <Pr_protocol Pr_p> Int run(Pr_p p)
+template <Pr_protocol Pr_p> SNK_SMALL Int run(Pr_p p)
 {
     SNK_DEF("run", 24, Int);
 
@@ -131,7 +131,7 @@ template <Pr_protocol Pr_p> Int run(Pr_p p)
 }
 
 // L28: def bound[T: Pr](p: T) -> int:
-template <class T> Int bound(T p)
+template <class T> SNK_SMALL Int bound(T p)
 {
     SNK_DEF("bound", 28, Int);
 

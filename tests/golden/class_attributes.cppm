@@ -71,7 +71,7 @@ struct Cell : Object {
     static const py::Descriptor descriptor;
     T v{};
 
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -109,33 +109,33 @@ struct closing : Object {
     T thing{};
 
     // L28: def __init__(self, thing: T) -> None:
-    void init_(T thing);
+    SNK_SMALL void init_(T thing);
 
     // L31: def __enter__(self) -> T:
-    T enter_();
+    SNK_SMALL T enter_();
 
     // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
     //         traceback: TracebackType | None) -> None:
-    bool exit_(BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def __init__(self, thing: T) -> None:
-template <class T> void closing<T>::init_(T thing)
+template <class T> SNK_SMALL void closing<T>::init_(T thing)
 {
     this->thing = py::stored<T>(this, thing);
 }
 
 // L31: def __enter__(self) -> T:
-template <class T> T closing<T>::enter_()
+template <class T> SNK_SMALL T closing<T>::enter_()
 {
     return this->thing;
 }
 
 // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> None:
-template <class T> bool closing<T>::exit_(BaseException*)
+template <class T> SNK_SMALL bool closing<T>::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 34, bool);
 
@@ -155,7 +155,7 @@ template <class T> const py::Descriptor closing<T>::descriptor{"closing", nullpt
         py::object_offset_of<closing<T>>};
 
 // L23: def keep[T: _SupportsClose](x: T) -> T:
-template <class T> T keep(T x)
+template <class T> SNK_SMALL T keep(T x)
 {
     return x;
 }

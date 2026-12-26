@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file generic_optional_none.cppm generic_optional_none.py
+64 27 class Cell[T]:
+92 28 def __init__(self) -> None:
+94 29 self.v: T | None = None
+98 31 def put(self, x: T) -> bool:
+100 32 self.v = x
+101 33 return self.v is None
+105 35 def get(self) -> T:
+109 36 assert self.v is not None
+113 37 return self.v
+f 106 115 35 get
+118 39 def swap(self, x: T) -> T | None:
+122 40 old, self.v = self.v, x
+126 41 return old
+f 119 127 39 swap
+130 43 def get_or(self, d: T) -> T:
+135 44 return self.v if self.v is not None else d
+f 131 143 43 get_or
+146 46 def walrus(self) -> int:
+154 47 if (y := self.v) is not None:
+156 48 z: T = y
+157 49 return 1
+159 50 return 0
+f 147 160 46 walrus
+174 5 def f[T](x: T) -> bool:
+176 6 o: T | None = x
+177 7 return o is None
+181 10 def g[T](x: T) -> bool:
+183 11 o: T | None = None
+184 12 o = x
+185 13 if o is None:
+186 14 return True
+188 15 return False
+192 18 def h[T](xs: list[T]) -> int:
+196 19 n = 0
+197 20 for x in xs:
+198 21 o: T | None = x
+199 22 if o is not None:
+200 23 n += 1
+203 24 return n
+f 193 204 18 h
+file generic_optional_none.impl.cpp generic_optional_none.py
+26 53 def main() -> None:
+35 54 n: int | None = None
+36 55 s: list[int | None] = [None, 1]
+38 56 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
+45 57 c: Cell[int | None] = Cell()
+47 58 print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
+59 59 c.put(None)
+61 60 print(c.get_or(9), c.walrus())
+66 61 a: Cell[Any] = Cell()
+69 62 print(a.put(None), a.put("q"), a.swap(None) is None, a.swap(3) is None, a.get_or(9) is None, a.walrus(), f(a.v), f(a.get()))
+83 63 try:
+84 64 c.get()
+l 84 85
+86 66 print("assert", e)
+l 86 87
+f 27 88 53 main
+91 69 main()
+f 92 96 1 <module>

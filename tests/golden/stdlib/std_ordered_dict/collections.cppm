@@ -71,13 +71,13 @@ struct Link_ : Object {
     py::member<Link_<K>> next{};
 
     // L474: def __init__(self, key: K) -> None:
-    void init_(K key);
+    SNK_SMALL void init_(K key);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L474: def __init__(self, key: K) -> None:
-template <class K> void Link_<K>::init_(K key)
+template <class K> SNK_SMALL void Link_<K>::init_(K key)
 {
     this->key = py::stored<K>(this, key);
     this->prev = nullptr;
@@ -112,17 +112,17 @@ struct odict_keys : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(OrderedDict<K, V>* od);
+    SNK_SMALL void init_(OrderedDict<K, V>* od);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -157,17 +157,17 @@ struct odict_values : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(OrderedDict<K, V>* od);
+    SNK_SMALL void init_(OrderedDict<K, V>* od);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<V>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<V>* snk_u_ZuZuiter_Zu();
 
-    Iterator<V>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<V>* snk_u_ZuZureversed_Zu();
 
-    bool snk_u_ZuZucontains_Zu(V value);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(V value);
 
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -202,15 +202,15 @@ struct odict_items : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(OrderedDict<K, V>* od);
+    SNK_SMALL void init_(OrderedDict<K, V>* od);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<std::pair<K, V>>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<std::pair<K, V>>* snk_u_ZuZuiter_Zu();
 
-    Iterator<std::pair<K, V>>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<std::pair<K, V>>* snk_u_ZuZureversed_Zu();
 
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -250,45 +250,45 @@ struct OrderedDict : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(Iterator<std::pair<K, V>>* iterable = nullptr,
+    SNK_SMALL void init_(Iterator<std::pair<K, V>>* iterable = nullptr,
             Optional<dict<K, V>> _mapping =
             snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
-    dict<K, V> _dict();
+    SNK_SMALL dict<K, V> _dict();
 
     dict<K, V> _as_dict();
 
-    void _append(Link_<K>* link);
+    SNK_SMALL void _append(Link_<K>* link);
 
-    void _unlink(Link_<K>* link);
+    SNK_SMALL void _unlink(Link_<K>* link);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
-    V snk_u_ZuZugetitem_Zu(K key);
+    SNK_SMALL V snk_u_ZuZugetitem_Zu(K key);
 
     void snk_u_ZuZusetitem_Zu(K key, V value);
 
-    void snk_u_ZuZudelitem_Zu(K key);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(K key);
 
     str repr_();
 
-    odict_keys<K, V>* keys();
+    SNK_SMALL odict_keys<K, V>* keys();
 
-    odict_values<K, V>* values();
+    SNK_SMALL odict_values<K, V>* values();
 
-    odict_items<K, V>* items();
+    SNK_SMALL odict_items<K, V>* items();
 
     void update(Iterator<std::pair<K, V>>* iterable = nullptr,
             Optional<dict<K, V>> _mapping =
             snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
-    void clear();
+    SNK_SMALL void clear();
 
     V pop(K key, tuple_of<V> default_);
 
@@ -298,17 +298,17 @@ struct OrderedDict : Object {
 
     void move_to_end(K key, bool last = true);
 
-    V setdefault(K key, V default_);
+    SNK_SMALL V setdefault(K key, V default_);
 
-    OrderedDict<K, V>* copy();
+    SNK_SMALL OrderedDict<K, V>* copy();
 
-    OrderedDict<K, V>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL OrderedDict<K, V>* snk_u_ZuZucopy_Zu();
 
     bool eq_(OrderedDict<K, V>* other);
 
-    OrderedDict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
+    SNK_SMALL OrderedDict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
-    OrderedDict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
+    SNK_SMALL OrderedDict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
     void trace_fields(py::Tracer& t) const;
 };

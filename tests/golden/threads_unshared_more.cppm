@@ -61,7 +61,7 @@ struct Base : Object {
     T t{};
 
     // L20: def __init__(self, t: T) -> None:
-    void init_(T t);
+    SNK_SMALL void init_(T t);
 
     // L23: def look(self) -> int:
     virtual Int look();
@@ -70,7 +70,7 @@ struct Base : Object {
 };
 
 // L20: def __init__(self, t: T) -> None:
-template <class T> void Base<T>::init_(T t)
+template <class T> SNK_SMALL void Base<T>::init_(T t)
 {
     py::store(this, this->t, py::stored<T>(this, t));
 }
@@ -101,16 +101,16 @@ struct Sub : Base<T> {
     fn<Int(U)> f{};
 
     // L28: def __init__(self, t: T, u: U, f: Callable[[U], int]) -> None:
-    void init_(T t, U u, fn<Int(U)> f);
+    SNK_SMALL void init_(T t, U u, fn<Int(U)> f);
 
     // L33: def look(self) -> int:
-    Int look() override;
+    SNK_SMALL Int look() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def __init__(self, t: T, u: U, f: Callable[[U], int]) -> None:
-template <class T, class U> void Sub<T, U>::init_(T t, U u, fn<Int(U)> f)
+template <class T, class U> SNK_SMALL void Sub<T, U>::init_(T t, U u, fn<Int(U)> f)
 {
     SNK_DEF("__init__", 28, void);
 
@@ -120,7 +120,7 @@ template <class T, class U> void Sub<T, U>::init_(T t, U u, fn<Int(U)> f)
 }
 
 // L33: def look(self) -> int:
-template <class T, class U> Int Sub<T, U>::look()
+template <class T, class U> SNK_SMALL Int Sub<T, U>::look()
 {
     SNK_DEF("look", 33, Int);  SNK_ROOTS(this, (Int) result_1);
 

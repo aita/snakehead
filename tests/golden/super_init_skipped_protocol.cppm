@@ -245,7 +245,7 @@ struct Later : Shown {
 };
 
 // L57: def show(n: Named) -> str:
-template <Named_protocol Named_n> str show(Named_n n)
+template <Named_protocol Named_n> SNK_SMALL str show(Named_n n)
 {
     SNK_DEF("show", 57, str);
 
@@ -255,7 +255,7 @@ template <Named_protocol Named_n> str show(Named_n n)
 }
 
 // L61: def rename(n: Named, to: str) -> None:
-template <Named_protocol Named_n> void rename(Named_n n, str to)
+template <Named_protocol Named_n> SNK_SMALL void rename(Named_n n, str to)
 {
     SNK_DEF("rename", 61, void);
 
@@ -263,7 +263,7 @@ template <Named_protocol Named_n> void rename(Named_n n, str to)
 }
 
 // L65: def both(x: Labelled) -> str:
-template <Labelled_protocol Labelled_x> str both(Labelled_x x)
+template <Labelled_protocol Labelled_x> SNK_SMALL str both(Labelled_x x)
 {
     SNK_DEF("both", 65, str);  SNK_ROOTS(x, (str) tmp_1, (str) value_1);
 
@@ -277,7 +277,7 @@ template <Labelled_protocol Labelled_x> str both(Labelled_x x)
 }
 
 // L69: def keep(x: Labelled) -> Named:
-template <Labelled_protocol Labelled_x> Named* keep(Labelled_x x)
+template <Labelled_protocol Labelled_x> SNK_SMALL Named* keep(Labelled_x x)
 {
     SNK_DEF("keep", 69, Named*);
 

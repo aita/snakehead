@@ -2372,9 +2372,9 @@ file _snakehead_protocols.cppm ../../stdlib/_snakehead_protocols.py
 file _snakehead_protocols.impl.cpp ../../stdlib/_snakehead_protocols.py
 file types_closable_files.cppm types_closable_files.py
 40 13 def size(f: Seekable) -> int:
-44 14 f.seek(0, 2)
-46 15 return f.tell()
-f 41 48 13 size
+45 14 f.seek(0, 2)
+47 15 return f.tell()
+f 42 49 13 size
 file types_closable_files.impl.cpp types_closable_files.py
 30 8 def shut(xs: list[Closable]) -> None:
 34 9 for x in xs:

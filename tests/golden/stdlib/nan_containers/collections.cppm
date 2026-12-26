@@ -84,15 +84,15 @@ struct deque : Object {
     void init_(Iterator<T>* iterable = nullptr,
             Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    Optional<Int> maxlen();
+    SNK_SMALL Optional<Int> maxlen();
 
     void _fill_left();
 
     void _fill_right();
 
-    void append(T x);
+    SNK_SMALL void append(T x);
 
-    void appendleft(T x);
+    SNK_SMALL void appendleft(T x);
 
     T pop();
 
@@ -102,15 +102,15 @@ struct deque : Object {
 
     void extendleft(Iterator<T>* iterable);
 
-    list<T> _items();
+    SNK_SMALL list<T> _items();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<T>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZuiter_Zu();
 
     Iterator<T>* _iter_of(deque<T>* other);
 
-    Iterator<T>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZureversed_Zu();
 
     T snk_u_ZuZugetitem_Zu(Int i);
 
@@ -122,13 +122,13 @@ struct deque : Object {
 
     str repr_();
 
-    void clear();
+    SNK_SMALL void clear();
 
     deque<T>* copy();
 
-    deque<T>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL deque<T>* snk_u_ZuZucopy_Zu();
 
-    void reverse();
+    SNK_SMALL void reverse();
 
     void rotate(Int n = 1);
 
@@ -141,11 +141,11 @@ struct deque : Object {
 
     void remove(T value);
 
-    deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
+    SNK_SMALL deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
 
     deque<T>* operator+(deque<T>* value);
 
-    deque<T>* operator*(Int value);
+    SNK_SMALL deque<T>* operator*(Int value);
 
     deque<T>* snk_u_ZuZuimul_Zu(Int value);
 
@@ -190,34 +190,34 @@ struct Counter : Object {
     static const py::Descriptor descriptor;
     dict<K, Int> _d{};
 
-    void init_(Iterator<K>* iterable = nullptr,
+    SNK_SMALL void init_(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =
             snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
-    dict<K, Int> _dict();
+    SNK_SMALL dict<K, Int> _dict();
 
-    dict<K, Int> _as_dict();
+    SNK_SMALL dict<K, Int> _as_dict();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
-    Int snk_u_ZuZugetitem_Zu(K key);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(K key);
 
-    void snk_u_ZuZusetitem_Zu(K key, Int value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(K key, Int value);
 
-    void snk_u_ZuZudelitem_Zu(K elem);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(K elem);
 
-    Int total();
+    SNK_SMALL Int total();
 
     list<std::pair<K, Int>> most_common(
             Optional<Int> n = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    Iterator<K>* elements();
+    SNK_SMALL Iterator<K>* elements();
 
     void update(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =
@@ -227,23 +227,23 @@ struct Counter : Object {
             Optional<dict<K, Int>> _mapping =
             snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
-    std::pair<K, Int> popitem();
+    SNK_SMALL std::pair<K, Int> popitem();
 
-    Counter<K>* copy();
+    SNK_SMALL Counter<K>* copy();
 
-    Counter<K>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL Counter<K>* snk_u_ZuZucopy_Zu();
 
     str repr_();
 
-    bool eq_(Counter<K>* other);
+    SNK_SMALL bool eq_(Counter<K>* other);
 
     bool snk_u_ZuZule_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZult_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZuge_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZuge_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZugt_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Counter<K>* other);
 
     Counter<K>* operator+(Counter<K>* other);
 

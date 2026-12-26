@@ -91,7 +91,7 @@ inline fn<const py::Descriptor*(const py::Descriptor*)> _decorated_Q{};
 inline fn<const py::Descriptor*(const py::Descriptor*)> snk_u_Zudecorated_QZd_2{};
 
 // L17: def register[T: Base](cls: type[T]) -> type[T]:
-template <class T> const py::Descriptor* register_(const py::Descriptor* cls)
+template <class T> SNK_SMALL const py::Descriptor* register_(const py::Descriptor* cls)
 {
     SNK_DEF("register", 17, const py::Descriptor*);
 
@@ -114,7 +114,7 @@ fn<const py::Descriptor*(const py::Descriptor*)> tagged(str tag);
 SNK_SMALL const py::Descriptor* plain(const py::Descriptor* cls);
 
 // L49: def named[T](cls: type[T]) -> type[T]:
-template <class T> const py::Descriptor* named(const py::Descriptor* cls)
+template <class T> SNK_SMALL const py::Descriptor* named(const py::Descriptor* cls)
 {
     SNK_DEF("named", 49, const py::Descriptor*);
 

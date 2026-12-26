@@ -446,13 +446,13 @@ struct snk_u_ShapeZpBox : Object {
     T item{};
 
     // L88: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L88: def __init__(self, item: T) -> None:
-template <class T> void snk_u_ShapeZpBox<T>::init_(T item)
+template <class T> SNK_SMALL void snk_u_ShapeZpBox<T>::init_(T item)
 {
     this->item = py::stored<T>(this, item);
 }
@@ -588,7 +588,8 @@ struct Tree_values final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L127: def label(x: Shape.Named) -> str:
-template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> str label(snk_u_ShapeZpNamed_x x)
+template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> SNK_SMALL str label(
+        snk_u_ShapeZpNamed_x x)
 {
     SNK_DEF("label", 127, str);  SNK_ROOTS(x, (str) label_1);
 

@@ -458,8 +458,7 @@ void of_bytes()
     SNK_DEF("of_bytes", 59, void);
     SNK_ROOTS((::snk::re::Pattern<bytes>*) p, (bytes) print_arg1,
             (list<tuple_of<Optional<bytes>>>) comp, (::snk::re::Match<bytes>*) m_2,
-            (Iterator<::snk::re::Match<bytes>*>*) finditer_1,
-            (Iterator<::snk::re::Match<bytes>*>*) generator_1,
+            (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_1,
             (list<tuple_of<Optional<bytes>>>) print_arg2, (::snk::re::Match<bytes>*) m,
             (std::pair<Int, Int>) print_arg1_2, (bytes) print_arg2_2, (Optional<Int>) print_arg4,
             (str) print_text0, (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
@@ -480,21 +479,15 @@ void of_bytes()
     //         \xff=3")])
     list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
-    Iterator<::snk::re::Match<bytes>*>* finditer_1 =
-            p->finditer(py::bytes_literal<"a=1 b= \377=3">(), 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(finditer_1); SNK_GC();
-    Iterator<::snk::re::Match<bytes>*>* generator_1 = finditer_1;
-            SNK_KEEP(generator_1); SNK_DROP(finditer_1);
-    SNK_TRY {
-        while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
-            tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
-                    SNK_CHECK(61);
-            comp.append(groups_1);
-        }
-                SNK_KEEP(m_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, m_2); SNK_CHECK(61);
+    ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_1 =
+            py::make<::snk::re::Pattern_finditer<bytes>>(p, py::bytes_literal<"a=1 b= \377=3">(), 0,
+            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1); SNK_GC();
+    while (Pattern_finditer_1->snk_h_next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
+        tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
+                SNK_CHECK(61);
+        comp.append(groups_1);
+    }
+            SNK_DROP(Pattern_finditer_1, m_2); SNK_CHECK(61);
     list<tuple_of<Optional<bytes>>> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(61);

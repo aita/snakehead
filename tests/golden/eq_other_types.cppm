@@ -84,7 +84,7 @@ inline A* a{};
 inline B* b{};
 
 // L38: def say[T](text: str, x: T) -> T:
-template <class T> T say(str text, T x)
+template <class T> SNK_SMALL T say(str text, T x)
 {
     SNK_DEF("say", 38, T);
 

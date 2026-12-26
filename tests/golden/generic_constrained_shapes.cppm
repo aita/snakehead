@@ -47,7 +47,7 @@ struct Holder : Object {
     A a{};
 
     // L21: def __init__(self, a: A) -> None:
-    void init_(A a);
+    SNK_SMALL void init_(A a);
 
     Int snk_h_twice_mono(Int x);
     double snk_h_twice_mono(double x);
@@ -61,7 +61,7 @@ struct Holder : Object {
 };
 
 // L21: def __init__(self, a: A) -> None:
-template <class A> void Holder<A>::init_(A a)
+template <class A> SNK_SMALL void Holder<A>::init_(A a)
 {
     this->a = py::stored<A>(this, a);
 }

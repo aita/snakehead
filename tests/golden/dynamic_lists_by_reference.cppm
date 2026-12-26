@@ -88,7 +88,7 @@ inline Q* q{};
 // L24: def grow(l, v):
 SNK_SMALL Any grow(Any l, Any v);
 
-template <class T> void all_ways(list<T> l, T v);
+template <class T> SNK_SMALL void all_ways(list<T> l, T v);
 
 template <> inline void all_ways<Int>(list<Int> l, Int v)
 {

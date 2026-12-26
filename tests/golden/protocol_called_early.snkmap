@@ -8,8 +8,8 @@ file protocol_called_early.cppm protocol_called_early.py
 180 49 return extra.size()
 f 176 182 48 measure
 185 52 def both(a: Named, b: Sized2) -> str:
-190 53 return f"{a.name()} {b.size()}"
-f 186 194 52 both
+191 53 return f"{a.name()} {b.size()}"
+f 187 195 52 both
 file protocol_called_early.impl.cpp protocol_called_early.py
 21 35 def go(self) -> int:
 27 36 return measure(Bag([1]))

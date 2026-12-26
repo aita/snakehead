@@ -92,7 +92,7 @@ struct twice_closure_0 {
 // L70: def nested() -> Callable[[int], int]:
 fn<Int(Int)> nested();
 
-template <class T> T scaled(T x, Int n);
+template <class T> SNK_SMALL T scaled(T x, Int n);
 
 template <> inline Int scaled<Int>(Int x, Int n)
 {

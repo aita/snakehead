@@ -31,7 +31,7 @@ inline constexpr const char* snk_file_ = "generic_constrained_ops.py";
 template <class N> double sum_ratio(N total, list<N> xs);
 
 // L5: def ratio[N: (int, float)](a: N, b: N) -> float:
-template <class N> double ratio(N a, N b)
+template <class N> SNK_SMALL double ratio(N a, N b)
 {
     SNK_DEF("ratio", 5, double);
 
@@ -42,7 +42,7 @@ template <class N> double ratio(N a, N b)
 }
 
 // L9: def split[N: (int, float)](a: N, b: N) -> tuple[N, N]:
-template <class N> std::pair<N, N> split(N a, N b)
+template <class N> SNK_SMALL std::pair<N, N> split(N a, N b)
 {
     SNK_DEF("split", 9, std::pair<N, N>);
 
@@ -55,7 +55,7 @@ template <class N> std::pair<N, N> split(N a, N b)
 }
 
 // L13: def negated[N: (int, float)](a: N) -> N:
-template <class N> N negated(N a)
+template <class N> SNK_SMALL N negated(N a)
 {
     SNK_DEF("negated", 13, N);
 

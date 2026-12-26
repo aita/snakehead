@@ -193,7 +193,7 @@ list<Int> many(tuple_of<HasArea*> items);
 SNK_SMALL str pattern(HasArea* s);
 
 // L78: def again(s: Named) -> int:
-template <Named_protocol Named_s> Int again(Named_s s)
+template <Named_protocol Named_s> SNK_SMALL Int again(Named_s s)
 {
     SNK_DEF("again", 78, Int);
 

@@ -133,9 +133,9 @@ void main()
                     (generator_generic::again*) again_1, (Int) t,
                     (generator_generic::tagged<Int>*) tagged_1, (std::pair<str, double>) item73_8,
                     (generator_generic::pairs<str, double>*) pairs_1, (py::shadow::ErasedWide) held,
-                    (str) w, (Iterator<str>*) generator_1, (Bag<Int>*) bag, (Iterator<Int>*) it,
-                    (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Iterator<Int>*) g, (Int) tmp_4,
-                    (Int) tmp_5, (Int) tmp_6);
+                    (str) w, (generator_generic::Bag_twice<str>*) Bag_twice_1, (Bag<Int>*) bag,
+                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Iterator<Int>*) g,
+                    (Int) tmp_4, (Int) tmp_5, (Int) tmp_6);
     while (each_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(61);
         py::print(n);  SNK_CHECK(62);
     }
@@ -190,19 +190,14 @@ void main()
     }
             SNK_DROP(pairs_1, item73_8); SNK_CHECK(73);
     str w;  SNK_KEEP(w);
-    // L75: for w in Bag(["p", "q"]).twice(2):
-    //          print("bag", w)
-    Iterator<str>* twice_1 = py::init(py::make<Bag<str>>(), list<str>{"p", "q"})->twice(2);
-            SNK_DROP(p); SNK_CHECK(75);
-    Iterator<str>* generator_1 = twice_1;  SNK_KEEP(generator_1);
-    SNK_TRY {
-        while (generator_1->next(w)) {  SNK_KEEP(w); SNK_GC_POLL(75);
-            py::print("bag", w);  SNK_CHECK(76);
-        }
-                SNK_KEEP(w);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, w); SNK_CHECK(75);
+    generator_generic::Bag_twice<str>* Bag_twice_1 =
+            py::make<generator_generic::Bag_twice<str>>(
+            py::init(py::make<Bag<str>>(), list<str>{"p", "q"}), 2);
+            SNK_KEEP(Bag_twice_1); SNK_DROP(p);
+    while (Bag_twice_1->snk_h_next(w)) {  SNK_KEEP(w); SNK_GC_POLL(75);
+        py::print("bag", w);  SNK_CHECK(76);
+    }
+            SNK_DROP(Bag_twice_1, w); SNK_CHECK(75);
     Bag<Int>* bag = py::init(py::make<Bag<Int>>(), list<Int>{1, 2});  SNK_KEEP(bag);
     Iterator<Int>* it = bag->each();  SNK_KEEP(it); SNK_CHECK(78);
     // L79: print("bag next", next(it), next(it), next(it, 0))

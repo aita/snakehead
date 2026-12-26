@@ -151,7 +151,7 @@ struct E : Base {
 };
 
 // L54: def g[T: A](x: T) -> str:
-template <class T> str g(T x)
+template <class T> SNK_SMALL str g(T x)
 {
     SNK_DEF("g", 54, str);
 

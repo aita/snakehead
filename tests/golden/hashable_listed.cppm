@@ -34,25 +34,25 @@ struct Box : Object {
     T x{};
 
     // L3: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L6: def __hash__(self) -> int:
-    Int hash_();
+    SNK_SMALL Int hash_();
 
     // L9: def code(self) -> int:
-    Int code();
+    SNK_SMALL Int code();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L3: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L6: def __hash__(self) -> int:
-template <class T> Int Box<T>::hash_()
+template <class T> SNK_SMALL Int Box<T>::hash_()
 {
     SNK_DEF("__hash__", 6, Int);
 
@@ -60,7 +60,7 @@ template <class T> Int Box<T>::hash_()
 }
 
 // L9: def code(self) -> int:
-template <class T> Int Box<T>::code()
+template <class T> SNK_SMALL Int Box<T>::code()
 {
     SNK_DEF("code", 9, Int);
 
@@ -88,7 +88,7 @@ struct Two : Object {
     A x{};
 
     // L14: def __init__(self, x: A) -> None:
-    void init_(A x);
+    SNK_SMALL void init_(A x);
 
     Int hash_();
 
@@ -98,7 +98,7 @@ struct Two : Object {
 };
 
 // L14: def __init__(self, x: A) -> None:
-template <class A> void Two<A>::init_(A x)
+template <class A> SNK_SMALL void Two<A>::init_(A x)
 {
     this->x = py::stored<A>(this, x);
 }

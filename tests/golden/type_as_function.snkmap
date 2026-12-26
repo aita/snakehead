@@ -54,12 +54,12 @@ l 258 259
 302 456 def __eq__(self, other: object) -> bool:
 304 459 return self._d == other._d
 308 461 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-313 462 d = self.copy()
-314 463 d._d.update(value)
-315 464 return d
-319 466 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-323 467 self._d.update(value)
-324 468 return self
+314 462 d = self.copy()
+315 463 d._d.update(value)
+316 464 return d
+320 466 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+325 467 self._d.update(value)
+326 468 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file type_as_function.cppm type_as_function.py
 64 11 class Name:

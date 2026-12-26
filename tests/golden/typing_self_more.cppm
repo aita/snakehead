@@ -83,26 +83,26 @@ struct Box : Object {
     Int n{};
 
     // L29: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L33: def put(self, x: T) -> Self:
-    Box<T>* put(T x);
+    SNK_SMALL Box<T>* put(T x);
 
     // L38: def both(self, other: Self) -> list[Self]:
-    list<Box<T>*> both(Box<T>* other);
+    SNK_SMALL list<Box<T>*> both(Box<T>* other);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
     this->n = 0;
 }
 
 // L33: def put(self, x: T) -> Self:
-template <class T> Box<T>* Box<T>::put(T x)
+template <class T> SNK_SMALL Box<T>* Box<T>::put(T x)
 {
     this->x = py::stored<T>(this, x);
     this->n += 1;
@@ -110,7 +110,7 @@ template <class T> Box<T>* Box<T>::put(T x)
 }
 
 // L38: def both(self, other: Self) -> list[Self]:
-template <class T> list<Box<T>*> Box<T>::both(Box<T>* other)
+template <class T> SNK_SMALL list<Box<T>*> Box<T>::both(Box<T>* other)
 {
     SNK_DEF("both", 38, list<Box<T>*>);
 

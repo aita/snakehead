@@ -23,7 +23,7 @@ export namespace snk::fault_constrained_generic_line {
 
 inline constexpr const char* snk_file_ = "fault_constrained_generic_line.py";
 
-template <class T> T scaled(T x, Int limit);
+template <class T> SNK_SMALL T scaled(T x, Int limit);
 
 template <> inline Int scaled<Int>(Int x, Int limit)
 {

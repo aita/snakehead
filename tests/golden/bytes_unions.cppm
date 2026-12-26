@@ -81,12 +81,12 @@ struct Text : Object {
     S s{};
 
     // L76: def __init__(self, s: S) -> None:
-    void init_(S s);
+    SNK_SMALL void init_(S s);
 
     S cut(Int a, Int b);
 
     // L82: def twice(self) -> "Text[S]":
-    Text<S>* twice();
+    SNK_SMALL Text<S>* twice();
 
     bool starts(S p);
 
@@ -96,13 +96,13 @@ struct Text : Object {
 };
 
 // L76: def __init__(self, s: S) -> None:
-template <class S> void Text<S>::init_(S s)
+template <class S> SNK_SMALL void Text<S>::init_(S s)
 {
     this->s = py::stored<S>(this, s);
 }
 
 // L82: def twice(self) -> "Text[S]":
-template <class S> Text<S>* Text<S>::twice()
+template <class S> SNK_SMALL Text<S>* Text<S>::twice()
 {
     SNK_DEF("twice", 82, Text<S>*);  SNK_ROOTS(this);
 
@@ -151,14 +151,14 @@ SNK_SMALL Int default_(Optional<bytes> x = Optional<bytes>{py::nothing});
 SNK_SMALL Optional<bytes> optional(Int n);
 
 // L59: def join[T: (str, bytes)](a: T, b: T) -> T:
-template <class T> T join(T a, T b)
+template <class T> SNK_SMALL T join(T a, T b)
 {
     SNK_DEF("join", 59, T);  SNK_ROOTS(a, b);
 
     return a + b;
 }
 
-template <class T> T first(T a, Int n);
+template <class T> SNK_SMALL T first(T a, Int n);
 
 template <> inline str first<str>(str a, Int n)
 {
@@ -174,7 +174,7 @@ template <> inline bytes first<bytes>(bytes a, Int n)
     return a.slice(0, n);
 }
 
-template <class T> bool same(T a, T b);
+template <class T> SNK_SMALL bool same(T a, T b);
 
 template <> inline bool same<str>(str a, str b)
 {
@@ -186,7 +186,7 @@ template <> inline bool same<bytes>(bytes a, bytes b)
     return a == b;
 }
 
-template <class T> str shown(T a);
+template <class T> SNK_SMALL str shown(T a);
 
 template <> inline str shown<str>(str a)
 {

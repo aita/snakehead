@@ -86,7 +86,7 @@ SNK_SMALL bool yes();
 SNK_SMALL bool no();
 
 // L15: def ident[T](x: T) -> T:
-template <class T> T ident(T x)
+template <class T> SNK_SMALL T ident(T x)
 {
     return x;
 }

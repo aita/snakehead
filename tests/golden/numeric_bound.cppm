@@ -58,7 +58,7 @@ template <> inline std::int32_t Sums::add<std::int32_t>(std::int32_t a, std::int
     return py::fixed_add<std::int32_t>(a, b);
 }
 
-template <class T> T poly(T x);
+template <class T> SNK_SMALL T poly(T x);
 
 template <> inline Int poly<Int>(Int x)
 {
@@ -94,7 +94,7 @@ template <> inline std::uint8_t poly<std::uint8_t>(std::uint8_t x)
             static_cast<std::uint8_t>(1));
 }
 
-template <class T> T total(list<T> xs, T start);
+template <class T> SNK_SMALL T total(list<T> xs, T start);
 
 template <> inline Int total<Int>(list<Int> xs, Int start)
 {
@@ -140,7 +140,7 @@ template <> inline std::uint8_t total<std::uint8_t>(list<std::uint8_t> xs, std::
     return n;
 }
 
-template <class T> T dot(list<T> a, list<T> b, T zero);
+template <class T> SNK_SMALL T dot(list<T> a, list<T> b, T zero);
 
 template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
 {
@@ -187,7 +187,7 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
     return total_1;
 }
 
-template <class T> T clamp(T x, T lo, T hi);
+template <class T> SNK_SMALL T clamp(T x, T lo, T hi);
 
 template <> inline Int clamp<Int>(Int x, Int lo, Int hi)
 {
@@ -199,7 +199,7 @@ template <> inline double clamp<double>(double x, double lo, double hi)
     return x < lo ? lo : x > hi ? hi : x;
 }
 
-template <class T> Int sign(T x);
+template <class T> SNK_SMALL Int sign(T x);
 
 template <> inline Int sign<Int>(Int x)
 {
@@ -216,7 +216,7 @@ template <> inline Int sign<std::uint64_t>(std::uint64_t x)
     return py::cmp_lt(x, 0) ? Int(-1) : py::cmp_gt(x, 0) ? Int(1) : Int(0);
 }
 
-template <class T> T flip(T x);
+template <class T> SNK_SMALL T flip(T x);
 
 template <> inline Int flip<Int>(Int x)
 {
@@ -242,7 +242,7 @@ template <> inline std::int8_t flip<std::int8_t>(std::int8_t x)
     return py::fixed_sub<std::int8_t>(static_cast<std::int8_t>(10), y);
 }
 
-template <class S, class T> std::pair<S, T> scaled(S x, T y);
+template <class S, class T> SNK_SMALL std::pair<S, T> scaled(S x, T y);
 
 template <> inline std::pair<Int, std::uint8_t> scaled<Int, std::uint8_t>(Int x, std::uint8_t y)
 {
@@ -260,7 +260,7 @@ template <> inline std::pair<std::int8_t, double> scaled<std::int8_t, double>(st
 }
 
 // L38: def largest[T: Ordered](a: T, b: T) -> T:
-template <class T> T largest(T a, T b)
+template <class T> SNK_SMALL T largest(T a, T b)
 {
     SNK_DEF("largest", 38, T);
 

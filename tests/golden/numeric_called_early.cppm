@@ -178,7 +178,7 @@ template <> Int V<Int>::b();
 // L44: def b(self) -> T:
 template <> double V<double>::b();
 
-template <class T> T f(T x);
+template <class T> SNK_SMALL T f(T x);
 
 template <> inline Int f<Int>(Int x)
 {
@@ -194,7 +194,7 @@ template <> inline double f<double>(double x)
     return numeric_called_early::g<double>(x) + 1.0;
 }
 
-template <class T> T g(T x);
+template <class T> SNK_SMALL T g(T x);
 
 template <> inline Int g<Int>(Int x)
 {

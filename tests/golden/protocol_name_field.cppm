@@ -147,7 +147,7 @@ struct Holder : Object {
 inline Holder* h{};
 
 // L31: def one[T: Shape](Shape: T, Size: int) -> int:
-template <class T> Int one(T Shape, Int Size)
+template <class T> SNK_SMALL Int one(T Shape, Int Size)
 {
     SNK_DEF("one", 31, Int);
 

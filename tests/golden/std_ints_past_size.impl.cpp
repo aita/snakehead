@@ -53,7 +53,7 @@ void t(Int k)
             (list<Int>) comp_8, (Int) elt_8, (::snk::itertools::repeat<Int>*) repeat_1,
             (list<str>) held47, (::snk::re::Match<str>*) held47_2,
             (list<::snk::re::Match<str>*>) comp_9, (::snk::re::Match<str>*) elt_9,
-            (Iterator<::snk::re::Match<str>*>*) generator_8, (str) print_arg0);
+            (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1, (str) print_arg0);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -266,17 +266,13 @@ void t(Int k)
             // L49: print(list(p.finditer("aa", b)))
             list<::snk::re::Match<str>*> comp_9;  SNK_KEEP(comp_9);
             ::snk::re::Match<str>* elt_9 = nullptr;
-            Iterator<::snk::re::Match<str>*>* finditer_1 =
-                    p->finditer("aa", b, std::int64_t{4611686018427387903});
-            Iterator<::snk::re::Match<str>*>* generator_8 = finditer_1;  SNK_KEEP(generator_8);
-            SNK_TRY {
-                while (generator_8->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(49);
-                    comp_9.append(elt_9);
-                }
-                        SNK_KEEP(elt_9);
-            } SNK_FINALLY {
-                py::close_generator(generator_8);  SNK_GC();
-            } SNK_END_GUARD  SNK_DROP(generator_8, elt_9); SNK_CHECK(49);
+            ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
+                    py::make<::snk::re::Pattern_finditer<str>>(p, "aa", b,
+                    std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
+            while (Pattern_finditer_1->snk_h_next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(49);
+                comp_9.append(elt_9);
+            }
+                    SNK_DROP(Pattern_finditer_1, elt_9); SNK_CHECK(49);
             py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(49);
         }
     } SNK_EXCEPT(Exception, e) {

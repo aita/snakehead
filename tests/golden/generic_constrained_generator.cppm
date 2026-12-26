@@ -37,7 +37,7 @@ struct Seq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    template <class T> Iterator<T>* items(T x);
+    template <class T> SNK_SMALL Iterator<T>* items(T x);
 
     void trace_fields(py::Tracer&) const;
 };

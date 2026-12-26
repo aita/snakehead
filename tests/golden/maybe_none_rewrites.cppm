@@ -23,7 +23,6 @@ namespace snk::maybe_none_rewrites {
 
 namespace py = snakehead;
 using py::Int, py::Object, py::Optional, py::none, py::str;
-using py::operator*;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -99,9 +98,9 @@ SNK_SMALL Optional<str> text(Int x);
 void tried(Int k, Int x);
 
 // L68: def first[S](x: S | None, y: S) -> S:
-template <class S> S first(Optional<S> x, S y)
+template <class S> SNK_SMALL S first(Optional<S> x, S y)
 {
-    return x == none ? y : *x;
+    return x == none ? y : py::value_of<S>(x);
 }
 
 // The module variables that hold references: roots of the collector.

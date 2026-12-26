@@ -346,7 +346,7 @@ template <class T> const py::Descriptor merge<T>::descriptor{"merge", nullptr, &
 
 // L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
-template <class T> void heappush(list<T> heap, T item)
+template <class T> SNK_SMALL void heappush(list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
 
@@ -403,7 +403,7 @@ template <class T> T heapreplace(list<T> heap, T item)
 //
 // The combined action runs more efficiently than heappush() followed by
 // a separate call to heappop().
-template <class T> T heappushpop(list<T> heap, T item)
+template <class T> SNK_SMALL T heappushpop(list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
@@ -899,7 +899,8 @@ template <class T> void _siftup(list<T> heap, Int pos)
 
 // L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse:
 //         bool) -> bool:
-template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, Int b, bool reverse)
+template <class T> SNK_SMALL bool _merge_before(list<T> values, list<Int> orders, Int a, Int b,
+        bool reverse)
 {
     SNK_LIB_FRAME(bool);
 

@@ -27,7 +27,7 @@ export namespace snk::generic_constrained_bool_int {
 inline constexpr const char* snk_file_ = "generic_constrained_bool_int.py";
 
 // L6: def same[T: (bool, int)](a: T, b: T) -> bool:
-template <class T> bool same(T a, T b)
+template <class T> SNK_SMALL bool same(T a, T b)
 {
     SNK_DEF("same", 6, bool);
 
@@ -35,7 +35,7 @@ template <class T> bool same(T a, T b)
 }
 
 // L10: def both[T: (int, float)](a: T, b: T) -> T:
-template <class T> T both(T a, T b)
+template <class T> SNK_SMALL T both(T a, T b)
 {
     SNK_DEF("both", 10, T);
 

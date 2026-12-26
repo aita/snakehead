@@ -170,7 +170,7 @@ struct Box : Object {
     Mode mode{};
 
     // L37: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L41: def swap(self, w: T) -> T:
     T swap(T w);
@@ -182,7 +182,7 @@ struct Box : Object {
 };
 
 // L37: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
     this->mode = Mode::A;

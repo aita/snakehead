@@ -163,7 +163,7 @@ struct _genexpr_47_12_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> void change(Any l, T n);
+template <class T> SNK_SMALL void change(Any l, T n);
 
 template <> inline void change<Int>(Any l, Int n)
 {

@@ -27,7 +27,7 @@ inline constexpr const char* snk_file_ = "classreg.py";
 inline list<str> names = list<str>::of_object(nullptr);
 
 // L6: def register[T](cls: type[T]) -> type[T]:
-template <class T> const py::Descriptor* register_(const py::Descriptor* cls)
+template <class T> SNK_SMALL const py::Descriptor* register_(const py::Descriptor* cls)
 {
     SNK_DEF("register", 6, const py::Descriptor*);
 

@@ -33,7 +33,7 @@ struct Pattern : Object {
     S text{};
 
     // L6: def __init__(self, text: S) -> None:
-    void init_(S text);
+    SNK_SMALL void init_(S text);
 
     bool same(std::variant<Pattern<S>*, S> other);
 
@@ -41,7 +41,7 @@ struct Pattern : Object {
 };
 
 // L6: def __init__(self, text: S) -> None:
-template <class S> void Pattern<S>::init_(S text)
+template <class S> SNK_SMALL void Pattern<S>::init_(S text)
 {
     this->text = py::stored<S>(this, text);
 }
@@ -62,7 +62,7 @@ template <> bool Pattern<str>::same(std::variant<Pattern<str>*, str> other);
 template <> bool Pattern<bytes>::same(std::variant<Pattern<bytes>*, bytes> other);
 
 // L15: def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
-template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
+template <class S> SNK_SMALL Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
 {
     SNK_DEF("compiled", 15, Pattern<S>*);
 
@@ -72,7 +72,7 @@ template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
     return py::init(py::make<Pattern<S>>(), *std::get_if<1>(&p));
 }
 
-template <class S> Int size(std::variant<Pattern<S>*, S> p, S s);
+template <class S> SNK_SMALL Int size(std::variant<Pattern<S>*, S> p, S s);
 
 template <> inline Int size<str>(std::variant<Pattern<str>*, str> p, str s)
 {
@@ -94,7 +94,7 @@ template <> inline Int size<bytes>(std::variant<Pattern<bytes>*, bytes> p, bytes
     return py::small(py::len(compiled_1->text).value() * 100 + py::len(s).value());
 }
 
-template <class S> S first(std::variant<Pattern<S>*, S, std::monostate> p, S other);
+template <class S> SNK_SMALL S first(std::variant<Pattern<S>*, S, std::monostate> p, S other);
 
 template <> inline str first<str>(std::variant<Pattern<str>*, str, std::monostate> p, str other)
 {

@@ -144,7 +144,7 @@ Int tot(list<snk_h_type_Shape*> xs);
 SNK_SMALL Int loc(Int Shape);
 
 // L34: def name(n: Named) -> str:
-template <Named_protocol Named_n> str name(Named_n n)
+template <Named_protocol Named_n> SNK_SMALL str name(Named_n n)
 {
     SNK_DEF("name", 34, str);
 

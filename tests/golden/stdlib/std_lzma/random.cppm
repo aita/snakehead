@@ -122,7 +122,7 @@ struct Random : Object {
     list<Int> _weighted(Int n, Optional<list<double>> weights, Optional<list<double>> cum_weights,
             Int k);
 
-    template <class T> T choice(list<T> seq);
+    template <class T> SNK_SMALL T choice(list<T> seq);
 
     SNK_SMALL Any snk_h_own_6_choice_Random(list<Any> seq);
 

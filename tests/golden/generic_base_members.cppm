@@ -37,29 +37,29 @@ struct Box : Object {
     list<T> items{};
 
     // L9: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L13: def size(self) -> int:
-    Int size();
+    SNK_SMALL Int size();
 
     // L16: def me(self) -> Self:
-    Box<T>* me();
+    SNK_SMALL Box<T>* me();
 
     // L19: def when(self, k: bool) -> Self | None:
-    Box<T>* when(bool k);
+    SNK_SMALL Box<T>* when(bool k);
 
     // L22: def __enter__(self) -> Self:
-    Box<T>* enter_();
+    SNK_SMALL Box<T>* enter_();
 
     // L25: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    bool exit_(BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     SNK_DEF("__init__", 9, void);
 
@@ -68,32 +68,32 @@ template <class T> void Box<T>::init_(T item)
 }
 
 // L13: def size(self) -> int:
-template <class T> Int Box<T>::size()
+template <class T> SNK_SMALL Int Box<T>::size()
 {
     return py::len(this->items);
 }
 
 // L16: def me(self) -> Self:
-template <class T> Box<T>* Box<T>::me()
+template <class T> SNK_SMALL Box<T>* Box<T>::me()
 {
     return this;
 }
 
 // L19: def when(self, k: bool) -> Self | None:
-template <class T> Box<T>* Box<T>::when(bool k)
+template <class T> SNK_SMALL Box<T>* Box<T>::when(bool k)
 {
     return k ? this : nullptr;
 }
 
 // L22: def __enter__(self) -> Self:
-template <class T> Box<T>* Box<T>::enter_()
+template <class T> SNK_SMALL Box<T>* Box<T>::enter_()
 {
     return this;
 }
 
 // L25: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType
 //         | None) -> None:
-template <class T> bool Box<T>::exit_(BaseException*)
+template <class T> SNK_SMALL bool Box<T>::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 25, bool);
 
@@ -147,19 +147,19 @@ struct Below : Box<U> {
     static const py::Descriptor descriptor;
 
     // L49: def get(self) -> U:
-    U get();
+    SNK_SMALL U get();
 
     // L52: def again(self) -> Self:
-    Below<U>* again();
+    SNK_SMALL Below<U>* again();
 
     // L55: def set(self, item: U) -> None:
-    void set(U item);
+    SNK_SMALL void set(U item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L49: def get(self) -> U:
-template <class U> U Below<U>::get()
+template <class U> SNK_SMALL U Below<U>::get()
 {
     SNK_DEF("get", 49, U);
 
@@ -169,7 +169,7 @@ template <class U> U Below<U>::get()
 }
 
 // L52: def again(self) -> Self:
-template <class U> Below<U>* Below<U>::again()
+template <class U> SNK_SMALL Below<U>* Below<U>::again()
 {
     SNK_DEF("again", 52, Below<U>*);
 
@@ -179,7 +179,7 @@ template <class U> Below<U>* Below<U>::again()
 }
 
 // L55: def set(self, item: U) -> None:
-template <class U> void Below<U>::set(U item)
+template <class U> SNK_SMALL void Below<U>::set(U item)
 {
     this->item = py::stored<U>(this, item);
 }
@@ -211,13 +211,13 @@ struct Pair : Box<B> {
     A a{};
 
     // L64: def __init__(self, a: A, b: B) -> None:
-    void init_(A a, B b);
+    SNK_SMALL void init_(A a, B b);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def __init__(self, a: A, b: B) -> None:
-template <class A, class B> void Pair<A, B>::init_(A a, B b)
+template <class A, class B> SNK_SMALL void Pair<A, B>::init_(A a, B b)
 {
     SNK_DEF("__init__", 64, void);  SNK_ROOTS(this, a);
 
@@ -246,7 +246,7 @@ inline Text* tw{};
 inline list<Box<Int>*> boxes = list<Box<Int>*>::of_object(nullptr);
 
 // L69: def swap_in[T](c: Box[T], x: T) -> T:
-template <class T> T swap_in(Box<T>* c, T x)
+template <class T> SNK_SMALL T swap_in(Box<T>* c, T x)
 {
     T old = c->item;
     c->item = py::stored<T>(c, x);
@@ -254,7 +254,7 @@ template <class T> T swap_in(Box<T>* c, T x)
 }
 
 // L75: def first[T](cs: list[Box[T]]) -> T:
-template <class T> T first(list<Box<T>*> cs)
+template <class T> SNK_SMALL T first(list<Box<T>*> cs)
 {
     SNK_DEF_LEAF("first", 75, T);
 
@@ -265,7 +265,7 @@ template <class T> T first(list<Box<T>*> cs)
 }
 
 // L79: def value_or[T](c: Box[T] | None, d: T) -> T:
-template <class T> T value_or(Box<T>* c, T d)
+template <class T> SNK_SMALL T value_or(Box<T>* c, T d)
 {
     return c != none ? c->item : d;
 }

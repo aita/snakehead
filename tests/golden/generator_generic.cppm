@@ -58,11 +58,11 @@ struct Bag : Object {
     static const py::Descriptor descriptor;
     list<T> items{};
 
-    void init_(list<T> items);
+    SNK_SMALL void init_(list<T> items);
 
-    Iterator<T>* each();
+    SNK_SMALL Iterator<T>* each();
 
-    Iterator<T>* twice(Int n);
+    SNK_SMALL Iterator<T>* twice(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -706,7 +706,6 @@ struct Bag_twice final : Generator<T, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { py::close_generator(this); }
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
@@ -716,7 +715,7 @@ struct Bag_twice final : Generator<T, py::NoneType, py::NoneType> {
     Int _from_1;
     Int _to_1;
     py::RangeLoop<true> _range_1;
-    Iterator<T>* inner_1 = nullptr;
+    generator_generic::Bag_each<T>* inner_1 = nullptr;
 
     Bag_twice(Bag<T>* self, Int n);
 
@@ -751,7 +750,7 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
         _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_GC();
         for (; _range_1.next(_); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L51: yield from self.each()
-            inner_1 = self->each();
+            inner_1 = py::make<generator_generic::Bag_each<T>>(self);
         case 1:;
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
@@ -802,8 +801,7 @@ template <class T> void Bag_twice<T>::trace_fields(py::Tracer& t) const
 }
 
 template <class T> const py::GcType Bag_twice<T>::gc_type{sizeof(Bag_twice<T>),
-        &py::trace_object<Bag_twice<T>>, nullptr, true, 0, &Bag_twice<T>::descriptor, nullptr,
-        false, nullptr, &py::keep_suspended<Bag_twice<T>>};
+        &py::trace_object<Bag_twice<T>>, nullptr, true, 0, &Bag_twice<T>::descriptor};
 template <class T> const py::Descriptor Bag_twice<T>::descriptor{"Bag_twice", nullptr,
         &Bag_twice<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Bag_twice<T>>};
 

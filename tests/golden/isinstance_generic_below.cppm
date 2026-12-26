@@ -33,22 +33,22 @@ struct Base : Object {
     T v{};
 
     // L7: def __init__(self, t: T) -> None:
-    void init_(T t);
+    SNK_SMALL void init_(T t);
 
     // L10: def look(self) -> int:
-    Int look();
+    SNK_SMALL Int look();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def __init__(self, t: T) -> None:
-template <class T> void Base<T>::init_(T t)
+template <class T> SNK_SMALL void Base<T>::init_(T t)
 {
     this->v = py::stored<T>(this, t);
 }
 
 // L10: def look(self) -> int:
-template <class T> Int Base<T>::look()
+template <class T> SNK_SMALL Int Base<T>::look()
 {
     return 7;
 }
@@ -72,13 +72,13 @@ struct Sub : Base<T> {
     U u{};
 
     // L15: def __init__(self, t: T, u: U) -> None:
-    void init_(T t, U u);
+    SNK_SMALL void init_(T t, U u);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def __init__(self, t: T, u: U) -> None:
-template <class T, class U> void Sub<T, U>::init_(T t, U u)
+template <class T, class U> SNK_SMALL void Sub<T, U>::init_(T t, U u)
 {
     SNK_DEF("__init__", 15, void);
 
@@ -106,13 +106,13 @@ struct Fixed : Base<Int> {
     U u{};
 
     // L21: def __init__(self, u: U) -> None:
-    void init_(U u);
+    SNK_SMALL void init_(U u);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def __init__(self, u: U) -> None:
-template <class U> void Fixed<U>::init_(U u)
+template <class U> SNK_SMALL void Fixed<U>::init_(U u)
 {
     SNK_DEF("__init__", 21, void);
 
@@ -139,13 +139,13 @@ struct Lst : Base<list<A>> {
     static const py::Descriptor descriptor;
 
     // L27: def __init__(self, a: A) -> None:
-    void init_(A a);
+    SNK_SMALL void init_(A a);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def __init__(self, a: A) -> None:
-template <class A> void Lst<A>::init_(A a)
+template <class A> SNK_SMALL void Lst<A>::init_(A a)
 {
     SNK_DEF("__init__", 27, void);  SNK_ROOTS(a);
 
@@ -171,13 +171,13 @@ struct Fn : Base<fn<Int(U)>> {
     U u{};
 
     // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-    void init_(fn<Int(U)> f, U u);
+    SNK_SMALL void init_(fn<Int(U)> f, U u);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-template <class U> void Fn<U>::init_(fn<Int(U)> f, U u)
+template <class U> SNK_SMALL void Fn<U>::init_(fn<Int(U)> f, U u)
 {
     SNK_DEF("__init__", 32, void);
 
@@ -213,13 +213,13 @@ struct G : Plain {
     U u{};
 
     // L42: def __init__(self, u: U) -> None:
-    void init_(U u);
+    SNK_SMALL void init_(U u);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def __init__(self, u: U) -> None:
-template <class U> void G<U>::init_(U u)
+template <class U> SNK_SMALL void G<U>::init_(U u)
 {
     this->u = py::stored<U>(this, u);
 }

@@ -59,13 +59,13 @@ struct Base : Object {
     T t{};
 
     // L18: def __init__(self, t: T) -> None:
-    void init_(T t);
+    SNK_SMALL void init_(T t);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def __init__(self, t: T) -> None:
-template <class T> void Base<T>::init_(T t)
+template <class T> SNK_SMALL void Base<T>::init_(T t)
 {
     py::store(this, this->t, py::stored<T>(this, t));
 }
@@ -89,13 +89,13 @@ struct Sub : Base<Int> {
     U u{};
 
     // L23: def __init__(self, u: U) -> None:
-    void init_(U u);
+    SNK_SMALL void init_(U u);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def __init__(self, u: U) -> None:
-template <class U> void Sub<U>::init_(U u)
+template <class U> SNK_SMALL void Sub<U>::init_(U u)
 {
     SNK_DEF("__init__", 23, void);
 

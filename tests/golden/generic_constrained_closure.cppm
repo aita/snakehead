@@ -115,7 +115,7 @@ struct Box : Object {
     T x{};
 
     // L34: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     T scaled();
 
@@ -127,7 +127,7 @@ struct Box : Object {
 };
 
 // L34: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
@@ -212,7 +212,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> list<T> doubled(list<T> xs);
+template <class T> SNK_SMALL list<T> doubled(list<T> xs);
 
 template <> inline list<Int> doubled<Int>(list<Int> xs)
 {
@@ -252,7 +252,7 @@ struct by_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> T scaled(T x);
+template <class T> SNK_SMALL T scaled(T x);
 
 template <> inline Int scaled<Int>(Int x)
 {

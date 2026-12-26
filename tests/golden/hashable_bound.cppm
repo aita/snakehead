@@ -217,16 +217,16 @@ struct Memo : Object {
     dict<K, V> known{};
 
     // L93: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L96: def put(self, k: K, v: V) -> V:
-    V put(K k, V v);
+    SNK_SMALL V put(K k, V v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L93: def __init__(self) -> None:
-template <class K, class V> void Memo<K, V>::init_()
+template <class K, class V> SNK_SMALL void Memo<K, V>::init_()
 {
     SNK_DEF("__init__", 93, void);  SNK_ROOTS(this);
 
@@ -234,7 +234,7 @@ template <class K, class V> void Memo<K, V>::init_()
 }
 
 // L96: def put(self, k: K, v: V) -> V:
-template <class K, class V> V Memo<K, V>::put(K k, V v)
+template <class K, class V> SNK_SMALL V Memo<K, V>::put(K k, V v)
 {
     SNK_DEF("put", 96, V);
 
@@ -366,7 +366,7 @@ template <class T> list<Int> buckets(list<T> xs, Int n)
 }
 
 // L83: def same_hash[T](x: T, y: T) -> bool:
-template <class T> bool same_hash(T x, T y)
+template <class T> SNK_SMALL bool same_hash(T x, T y)
 {
     SNK_DEF("same_hash", 83, bool);
 

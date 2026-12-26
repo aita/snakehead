@@ -1099,7 +1099,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             SNK_ROOTS_IN(py::ctx(), this, data, delimiters, matches, (py::shadow::ErasedWide) held,
                     (str) restr, (::snk::re::Pattern<str>*) regexp,
                     (list<::snk::re::Match<str>*>) comp, (::snk::re::Match<str>*) elt,
-                    (Iterator<::snk::re::Match<str>*>*) generator_1, (dict<str, Int>) quotes,
+                    (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1, (dict<str, Int>) quotes,
                     (dict<str, Int>) delims, (::snk::re::Match<str>*) m, (Optional<str>) group_1,
                     (str) key, (Optional<str>) group_2, (Optional<str>) tested448_15,
                     (str) quotechar, (str) delim, (str) d, (str) q,
@@ -1120,17 +1120,13 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             // L425: matches = list(regexp.finditer(data))
             list<::snk::re::Match<str>*> comp;  SNK_KEEP(comp);
             ::snk::re::Match<str>* elt = nullptr;
-            Iterator<::snk::re::Match<str>*>* finditer_1 =
-                    regexp->finditer(data, 0, std::int64_t{4611686018427387903});
-            Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
-            SNK_TRY {
-                while (generator_1->next(elt)) {  SNK_KEEP(elt);
-                    comp.append(elt);
-                }
-                        SNK_KEEP(elt);
-            } SNK_FINALLY {
-                py::close_generator(generator_1);
-            } SNK_END_GUARD  SNK_CHECK(425);
+            ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
+                    py::make<::snk::re::Pattern_finditer<str>>(regexp, data, 0,
+                    std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
+            while (Pattern_finditer_1->snk_h_next(elt)) {  SNK_KEEP(elt);
+                comp.append(elt);
+            }
+                    SNK_KEEP(elt); SNK_CHECK(425);
             matches = comp;  SNK_KEEP(matches);
             if (py::len(matches) != 0) {
                 delimited = regexp->groupindex().contains("delim");

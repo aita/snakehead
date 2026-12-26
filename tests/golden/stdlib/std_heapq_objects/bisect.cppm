@@ -134,7 +134,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_right(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort_right(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
@@ -155,7 +155,7 @@ template <class T> void insort_right(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_left(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort_left(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
@@ -178,7 +178,7 @@ template <class T> void insort_left(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> Int bisect(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL Int bisect(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(Int);
@@ -199,7 +199,7 @@ template <class T> Int bisect(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);
@@ -269,7 +269,7 @@ template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int
 
 // L164: def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
-template <class T> void _insort_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+template <class T> SNK_SMALL void _insort_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
@@ -282,7 +282,7 @@ template <class T> void _insort_right_objects(list<T> a, T x, Int lo, Optional<I
 
 // L168: def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
-template <class T> void _insort_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+template <class T> SNK_SMALL void _insort_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);

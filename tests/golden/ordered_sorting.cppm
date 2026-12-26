@@ -133,10 +133,10 @@ struct Bag : Object {
     list<T> xs{};
 
     // L72: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L75: def add(self, x: T) -> None:
-    void add(T x);
+    SNK_SMALL void add(T x);
 
     // L78: def take(self) -> list[T]:
     list<T> take();
@@ -148,7 +148,7 @@ struct Bag : Object {
 };
 
 // L72: def __init__(self) -> None:
-template <class T> void Bag<T>::init_()
+template <class T> SNK_SMALL void Bag<T>::init_()
 {
     SNK_DEF("__init__", 72, void);  SNK_ROOTS(this);
 
@@ -156,7 +156,7 @@ template <class T> void Bag<T>::init_()
 }
 
 // L75: def add(self, x: T) -> None:
-template <class T> void Bag<T>::add(T x)
+template <class T> SNK_SMALL void Bag<T>::add(T x)
 {
     this->xs.append(x);
 }
@@ -316,7 +316,7 @@ template <class T> T middle(list<T> xs)
 }
 
 // L47: def outer[T: Ordered](xs: list[T]) -> T:
-template <class T> T outer(list<T> xs)
+template <class T> SNK_SMALL T outer(list<T> xs)
 {
     SNK_DEF("outer", 47, T);  SNK_ROOTS((T) middle_1);
 
@@ -464,7 +464,7 @@ template <class T> void down(list<T> xs)
 }
 
 // L67: def only_ints[T: Ordered](xs: list[T]) -> list[T]:
-template <class T> list<T> only_ints(list<T> xs)
+template <class T> SNK_SMALL list<T> only_ints(list<T> xs)
 {
     SNK_DEF("only_ints", 67, list<T>);
 

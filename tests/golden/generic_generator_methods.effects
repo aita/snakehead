@@ -1,0 +1,30 @@
+Item.__init__: noraise; noalloc
+Item.size: noraise; noalloc
+Box.__init__: noraise; may allocate: line 16 allocates a list
+Box.add: noraise; may allocate: line 19 appends to a list, which can allocate
+Box.swap: may raise IndexError; noalloc
+Box.walk: noraise; may allocate: line 27 creates a generator, which allocates its frame
+Box.every: noraise; may allocate: line 31 creates a generator, which allocates its frame
+Box.guarded: noraise; may allocate: line 37 creates a generator, which allocates its frame
+Box.twice: noraise; may allocate: line 44 creates a generator, which allocates its frame
+Box.count: may raise IndexError, ValueError; may allocate: line 51 calls Box.every, which creates a generator, which allocates its frame (line 31)
+Box.repeat: noraise; may allocate: line 56 creates a generator, which allocates its frame
+Named.shout: noraise; may allocate: line 62 creates a generator, which allocates its frame
+Base.__init__: noraise; noalloc
+Base.walk: noraise; may allocate: line 71 creates a generator, which allocates its frame
+Below.walk: noraise; may allocate: line 76 creates a generator, which allocates its frame
+Largest.__init__: noraise; may allocate: line 84 allocates a list
+Largest.offer: noraise; may allocate: line 90 appends to a list, which can allocate
+total: may raise IndexError, ValueError; may allocate: line 96 calls Box.walk, which creates a generator, which allocates its frame (line 27)
+lengths: may raise IndexError, ValueError; may allocate: line 104 calls Box.twice, which creates a generator, which allocates its frame (line 44)
+main: may raise IndexError, ValueError, AttributeError; may allocate: line 110 allocates a Box object (it escapes: passed to Box.add, which keeps it at line 111)
+Box_walk: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+Box_every: may raise IndexError; may allocate: line 31 is a generator, whose call allocates its frame
+Box_guarded: noraise; may allocate: line 37 is a generator, whose call allocates its frame
+Box_twice: may raise IndexError, ValueError; may allocate: line 44 is a generator, whose call allocates its frame
+Box_repeat: noraise; may allocate: line 56 is a generator, whose call allocates its frame
+Named_shout: may raise IndexError, ValueError; may allocate: line 62 is a generator, whose call allocates its frame
+Base_walk: noraise; may allocate: line 71 is a generator, whose call allocates its frame
+Below_walk: noraise; may allocate: line 76 is a generator, whose call allocates its frame
+$init: may raise IndexError, ValueError, AttributeError; may allocate: line 148 calls main, which allocates a Box object (it escapes: passed to Box.add, which keeps it at line 111) (line 110)
+$start: may raise IndexError, ValueError, AttributeError; may allocate: line 148 calls $init, which calls main, which allocates a Box object (it escapes: passed to Box.add, which keeps it at line 111) (line 110)

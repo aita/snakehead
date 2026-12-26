@@ -1309,7 +1309,7 @@ template <class T> const py::Descriptor _combinations_with_replacement<T>::descr
         nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_combinations_with_replacement<T>>};
 
 // L42: def _as_tuple[T](*items: T) -> tuple[T, ...]:
-template <class T> tuple_of<T> _as_tuple(tuple_of<T> items)
+template <class T> SNK_SMALL tuple_of<T> _as_tuple(tuple_of<T> items)
 {
     return items;
 }

@@ -396,7 +396,7 @@ inline Closable* c{};
 inline bool snk_h_set_c{};
 
 // L66: def head(f: Reader) -> str:
-template <Reader_protocol Reader_f> str head(Reader_f f)
+template <Reader_protocol Reader_f> SNK_SMALL str head(Reader_f f)
 {
     SNK_DEF("head", 66, str);  SNK_ROOTS(f, (str) read_1);
 
@@ -406,7 +406,7 @@ template <Reader_protocol Reader_f> str head(Reader_f f)
 }
 
 // L70: def twice(f: ReadSeeker) -> str:
-template <ReadSeeker_protocol ReadSeeker_f> str twice(ReadSeeker_f f)
+template <ReadSeeker_protocol ReadSeeker_f> SNK_SMALL str twice(ReadSeeker_f f)
 {
     SNK_DEF("twice", 70, str);
 
@@ -419,7 +419,7 @@ template <ReadSeeker_protocol ReadSeeker_f> str twice(ReadSeeker_f f)
 }
 
 // L77: def same[T: ReadSeeker](f: T) -> T:
-template <class T> T same(T f)
+template <class T> SNK_SMALL T same(T f)
 {
     SNK_DEF("same", 77, T);
 
@@ -428,7 +428,7 @@ template <class T> T same(T f)
 }
 
 // L82: def finish(f: File) -> int:
-template <File_protocol File_f> Int finish(File_f f)
+template <File_protocol File_f> SNK_SMALL Int finish(File_f f)
 {
     SNK_DEF("finish", 82, Int);
 
@@ -438,7 +438,7 @@ template <File_protocol File_f> Int finish(File_f f)
 }
 
 // L88: def shut(c: Closable) -> None:
-template <Closable_protocol Closable_c> void shut(Closable_c c)
+template <Closable_protocol Closable_c> SNK_SMALL void shut(Closable_c c)
 {
     SNK_DEF("shut", 88, void);
 

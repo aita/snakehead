@@ -37,7 +37,8 @@ inline ::snk::io::TextIOWrapper* t{};
 void shut(list<::snk::_snakehead_protocols::Closable*> xs);
 
 // L13: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL Int size(
+        Seekable_f f)
 {
     SNK_DEF("size", 13, Int);  SNK_ROOTS(f);
 

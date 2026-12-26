@@ -116,16 +116,16 @@ struct Repo : Object {
     dict<K, V> d{};
 
     // L47: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L50: def put(self, k: K, v: V) -> int:
-    Int put(K k, V v);
+    SNK_SMALL Int put(K k, V v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L47: def __init__(self) -> None:
-template <class K, class V> void Repo<K, V>::init_()
+template <class K, class V> SNK_SMALL void Repo<K, V>::init_()
 {
     SNK_DEF("__init__", 47, void);  SNK_ROOTS(this);
 
@@ -133,7 +133,7 @@ template <class K, class V> void Repo<K, V>::init_()
 }
 
 // L50: def put(self, k: K, v: V) -> int:
-template <class K, class V> Int Repo<K, V>::put(K k, V v)
+template <class K, class V> SNK_SMALL Int Repo<K, V>::put(K k, V v)
 {
     SNK_DEF("put", 50, Int);
 
@@ -196,7 +196,7 @@ struct Bag : Object {
     list<E> xs{};
 
     // L68: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L71: def add(self, x: E) -> int:
     Int add(E x);
@@ -205,7 +205,7 @@ struct Bag : Object {
 };
 
 // L68: def __init__(self) -> None:
-template <class E> void Bag<E>::init_()
+template <class E> SNK_SMALL void Bag<E>::init_()
 {
     SNK_DEF("__init__", 68, void);  SNK_ROOTS(this);
 
@@ -255,7 +255,7 @@ template <class T> Int uniq(list<T> xs)
 }
 
 // L37: def inner[T](x: T, y: T) -> int:
-template <class T> Int inner(T x, T y)
+template <class T> SNK_SMALL Int inner(T x, T y)
 {
     SNK_DEF("inner", 37, Int);
 
@@ -264,7 +264,7 @@ template <class T> Int inner(T x, T y)
 }
 
 // L42: def outer[U](a: U, b: U) -> int:
-template <class U> Int outer(U a, U b)
+template <class U> SNK_SMALL Int outer(U a, U b)
 {
     SNK_DEF("outer", 42, Int);  SNK_ROOTS((Int) inner_1);
 

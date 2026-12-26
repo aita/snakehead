@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file generic_optional_sent.cppm generic_optional_sent.py
+69 9 def apply(n: int) -> Generator[int, Callable[[int], int] | None, None]:
+94 18 def must() -> Generator[int, Callable[[int], int], None]:
+118 23 def echo[T](first: T) -> Generator[T | None, T | None, None]:
+159 24 x: T | None = first
+160 25 while True:
+162 26 y = yield x
+167 27 x = y
+168 28 if y is None:
+169 29 return
+c 150 176 23 echo
+file generic_optional_sent.impl.cpp generic_optional_sent.py
+36 10 while n < 100:
+38 11 f = yield n
+43 12 if f is None:
+44 13 n += 5
+46 15 n = f(n)
+c 27 52 9 apply
+92 19 f = yield 0
+108 20 yield f(1)
+c 82 121 18 must
+148 5 def inc(n: int) -> int:
+150 6 return n + 1
+154 32 g = apply(1)
+163 33 print(next(g), g.send(inc), next(g), g.send(None))
+169 34 m = must()
+172 35 print(next(m), m.send(inc))
+176 36 e = echo("a")
+180 37 print(next(e), e.send("b"))
+186 38 k = echo(inc)
+190 39 v = next(k)
+194 40 print(v(3) if v is not None else None)
+f 155 197 1 <module>
+201 32 g = apply(1)

@@ -420,6 +420,8 @@ def generator_of(m: Meth) -> Func | None:
             match r.e:
                 case Call(CFunc(f), _) if f.generator:
                     return f
+                case Call(CGeneric(f, _), _) if f.generator and f.name == generic_of(m.cls).name + "_" + m.name:
+                    return f  # (its own, not a function of the module, which may be private to it)
                 case _:
                     return None
         case _:

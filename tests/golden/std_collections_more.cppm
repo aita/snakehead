@@ -81,7 +81,7 @@ struct Tree : Object {
     str str_();
 
     // L30: def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-    void init_(T v, list<Tree<T>*> kids);
+    SNK_SMALL void init_(T v, list<Tree<T>*> kids);
 
     // L34: def __repr__(self) -> str:
     str repr_();
@@ -96,7 +96,7 @@ template <class T> str Tree<T>::str_()
 }
 
 // L30: def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-template <class T> void Tree<T>::init_(T v, list<Tree<T>*> kids)
+template <class T> SNK_SMALL void Tree<T>::init_(T v, list<Tree<T>*> kids)
 {
     this->v = py::stored<T>(this, v);
     this->kids = py::stored<list<Tree<T>*>>(this, kids);
@@ -109,7 +109,7 @@ template <class T> str Tree<T>::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) value_1);
     // L35: return f"Tree({self.v!r}, {self.kids!r})"
-    str tmp_1 = str(repr_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    str tmp_1 = py::repr_of(this->v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     str value_1 = py::format("Tree(", tmp_1, ", ", this->kids, ")");
             SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     return value_1;

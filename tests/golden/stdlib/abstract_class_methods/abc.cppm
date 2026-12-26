@@ -65,7 +65,7 @@ struct ABC : Object {
 // ...
 //
 // Snakehead: there is no ABCMeta; a class derives from ABC instead.
-template <class F> F abstractmethod(F funcobj)
+template <class F> SNK_SMALL F abstractmethod(F funcobj)
 {
     return funcobj;
 }

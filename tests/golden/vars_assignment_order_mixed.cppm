@@ -282,7 +282,7 @@ inline constexpr py::TypeTable Skips_table_{reflect_pool_, nullptr, nullptr, 0, 
 #endif
 
 // L40: def retag(h: HasTag, t: str) -> None:
-template <HasTag_protocol HasTag_h> void retag(HasTag_h h, str t)
+template <HasTag_protocol HasTag_h> SNK_SMALL void retag(HasTag_h h, str t)
 {
     SNK_DEF("retag", 40, void);
 

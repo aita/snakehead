@@ -172,7 +172,7 @@ struct After : Object {
 SNK_SMALL str early();
 
 // L48: def measure(extra: Sized2) -> int:
-template <Sized2_protocol Sized2_extra> Int measure(Sized2_extra extra)
+template <Sized2_protocol Sized2_extra> SNK_SMALL Int measure(Sized2_extra extra)
 {
     SNK_DEF("measure", 48, Int);
 
@@ -182,7 +182,8 @@ template <Sized2_protocol Sized2_extra> Int measure(Sized2_extra extra)
 }
 
 // L52: def both(a: Named, b: Sized2) -> str:
-template <Named_protocol Named_a, Sized2_protocol Sized2_b> str both(Named_a a, Sized2_b b)
+template <Named_protocol Named_a, Sized2_protocol Sized2_b> SNK_SMALL str both(Named_a a,
+        Sized2_b b)
 {
     SNK_DEF("both", 52, str);
 

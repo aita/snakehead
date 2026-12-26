@@ -1325,20 +1325,20 @@ file types_closable.cppm types_closable.py
 183 42 class Loud:
 194 47 class Owner:
 206 52 def size(f: Seekable) -> int:
-210 53 here = f.tell()
-211 54 end = f.seek(0, 2)
-212 55 f.seek(here)
-213 56 return end
-f 207 214 52 size
-217 59 def rewound[T: Seekable](f: T) -> T:
-221 60 f.seek(0)
-222 61 return f
-f 218 223 59 rewound
-229 69 def finish(b: Both) -> None:
-233 70 b.seek(5)
-234 71 b.seek(2, 1)
-235 72 b.close()
-f 230 236 69 finish
+211 53 here = f.tell()
+212 54 end = f.seek(0, 2)
+213 55 f.seek(here)
+214 56 return end
+f 208 215 52 size
+218 59 def rewound[T: Seekable](f: T) -> T:
+222 60 f.seek(0)
+223 61 return f
+f 219 224 59 rewound
+230 69 def finish(b: Both) -> None:
+234 70 b.seek(5)
+235 71 b.seek(2, 1)
+236 72 b.close()
+f 231 237 69 finish
 file types_closable.impl.cpp types_closable.py
 28 10 def __init__(self, name: str) -> None:
 30 11 self.name = name

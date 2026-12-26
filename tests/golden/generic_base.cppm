@@ -37,27 +37,27 @@ struct Box : Object {
     T item{};
     list<T> log{};
 
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     virtual T get();
 
     virtual void put(T item);
 
-    void swap(Box<T>* other);
+    SNK_SMALL void swap(Box<T>* other);
 
-    Box<T>* with_item(T item);
+    SNK_SMALL Box<T>* with_item(T item);
 
-    Int size();
+    SNK_SMALL Int size();
 
     virtual str kind();
 
-    str show();
+    SNK_SMALL str show();
 
-    str info();
+    SNK_SMALL str info();
 
-    bool is_int();
+    SNK_SMALL bool is_int();
 
-    Box<T>* same();
+    SNK_SMALL Box<T>* same();
 
     virtual Int snk_h_get0_cap();
 
@@ -132,19 +132,19 @@ struct Stack : Box<T> {
     Int limit{};
 
     // L86: def __init__(self, item: T, limit: int = 3) -> None:
-    void init_(T item, Int limit = 3);
+    SNK_SMALL void init_(T item, Int limit = 3);
 
     // L90: def push(self, item: T) -> bool:
-    bool push(T item);
+    SNK_SMALL bool push(T item);
 
     // L96: def all(self) -> list[T]:
-    list<T> all();
+    SNK_SMALL list<T> all();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L86: def __init__(self, item: T, limit: int = 3) -> None:
-template <class T> void Stack<T>::init_(T item, Int limit)
+template <class T> SNK_SMALL void Stack<T>::init_(T item, Int limit)
 {
     SNK_DEF("__init__", 86, void);  SNK_ROOTS(this, limit);
 
@@ -153,7 +153,7 @@ template <class T> void Stack<T>::init_(T item, Int limit)
 }
 
 // L90: def push(self, item: T) -> bool:
-template <class T> bool Stack<T>::push(T item)
+template <class T> SNK_SMALL bool Stack<T>::push(T item)
 {
     SNK_DEF("push", 90, bool);
 
@@ -166,7 +166,7 @@ template <class T> bool Stack<T>::push(T item)
 }
 
 // L96: def all(self) -> list[T]:
-template <class T> list<T> Stack<T>::all()
+template <class T> SNK_SMALL list<T> Stack<T>::all()
 {
     return this->log;
 }
@@ -190,16 +190,16 @@ struct Pairs : Box<std::pair<K, V>> {
     static const py::Descriptor descriptor;
 
     // L101: def key(self) -> K:
-    K key();
+    SNK_SMALL K key();
 
     // L104: def value(self) -> V:
-    V value();
+    SNK_SMALL V value();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L101: def key(self) -> K:
-template <class K, class V> K Pairs<K, V>::key()
+template <class K, class V> SNK_SMALL K Pairs<K, V>::key()
 {
     SNK_DEF("key", 101, K);
 
@@ -207,7 +207,7 @@ template <class K, class V> K Pairs<K, V>::key()
 }
 
 // L104: def value(self) -> V:
-template <class K, class V> V Pairs<K, V>::value()
+template <class K, class V> SNK_SMALL V Pairs<K, V>::value()
 {
     SNK_DEF("value", 104, V);  SNK_ROOTS(this, (std::pair<K, V>) get_1);
 
@@ -236,13 +236,13 @@ struct Lists : Stack<list<U>> {
     static const py::Descriptor descriptor;
 
     // L109: def first(self) -> U:
-    U first();
+    SNK_SMALL U first();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L109: def first(self) -> U:
-template <class U> U Lists<U>::first()
+template <class U> SNK_SMALL U Lists<U>::first()
 {
     SNK_DEF_LEAF("first", 109, U);
 
@@ -305,13 +305,13 @@ struct Fault : Exception {
     T value{};
 
     // L129: def __init__(self, value: T) -> None:
-    void init_(T value);
+    SNK_SMALL void init_(T value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L129: def __init__(self, value: T) -> None:
-template <class T> void Fault<T>::init_(T value)
+template <class T> SNK_SMALL void Fault<T>::init_(T value)
 {
     SNK_DEF("__init__", 129, void);  SNK_ROOTS(this, value);
 
@@ -457,7 +457,7 @@ template <class T> list<str> Box<T>::snk_h_get0_tags()
 Int total(list<Box<Int>*> boxes);
 
 // L145: def first[T](b: Box[T]) -> T:
-template <class T> T first(Box<T>* b)
+template <class T> SNK_SMALL T first(Box<T>* b)
 {
     SNK_DEF("first", 145, T);  SNK_ROOTS(b, (T) get_1);
 

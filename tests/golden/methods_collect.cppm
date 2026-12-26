@@ -359,7 +359,7 @@ SNK_SMALL bool differ(Num* a, Num* b);
 SNK_SMALL bool same(Num* a, Num* b);
 
 // L170: def upper[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool upper(T a, T b)
+template <class T> SNK_SMALL bool upper(T a, T b)
 {
     SNK_DEF("upper", 170, bool);
 
@@ -369,7 +369,7 @@ template <class T> bool upper(T a, T b)
 }
 
 // L174: def lower[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool lower(T a, T b)
+template <class T> SNK_SMALL bool lower(T a, T b)
 {
     SNK_DEF("lower", 174, bool);
 
@@ -379,7 +379,7 @@ template <class T> bool lower(T a, T b)
 }
 
 // L178: def upper_same[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool upper_same(T a, T b)
+template <class T> SNK_SMALL bool upper_same(T a, T b)
 {
     SNK_DEF("upper_same", 178, bool);
 
@@ -389,7 +389,7 @@ template <class T> bool upper_same(T a, T b)
 }
 
 // L182: def lower_same[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool lower_same(T a, T b)
+template <class T> SNK_SMALL bool lower_same(T a, T b)
 {
     SNK_DEF("lower_same", 182, bool);
 
@@ -399,7 +399,7 @@ template <class T> bool lower_same(T a, T b)
 }
 
 // L186: def equal[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool equal(T a, T b)
+template <class T> SNK_SMALL bool equal(T a, T b)
 {
     SNK_DEF("equal", 186, bool);
 
@@ -409,7 +409,7 @@ template <class T> bool equal(T a, T b)
 }
 
 // L190: def unequal[T: Ordered](a: T, b: T) -> bool:
-template <class T> bool unequal(T a, T b)
+template <class T> SNK_SMALL bool unequal(T a, T b)
 {
     SNK_DEF("unequal", 190, bool);
 
@@ -460,7 +460,7 @@ Num* largest(list<Num*> xs);
 // L250: def made(n: int) -> Row:
 SNK_SMALL Row* made(Int n);
 
-template <class T> T chosen(T a, T b);
+template <class T> SNK_SMALL T chosen(T a, T b);
 
 template <> inline Num* chosen<Num*>(Num* a, Num* b)
 {

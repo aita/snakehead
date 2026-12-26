@@ -128,7 +128,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -282,39 +281,6 @@ inline std::string repr_text(RegexFlag c) { return re::RegexFlag_repr_(c).text()
 
 inline std::uint64_t hash_key(RegexFlag c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(RegexFlag a, RegexFlag b) { return a == b; }
-
-}  // namespace snk::re
-
-namespace snk::re {
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
-}  // namespace snk::re
-
-export namespace snk::re {
-
 template <class AnyStr> struct Pattern;
 template <class AnyStr> struct Match;
 
@@ -394,13 +360,14 @@ struct Template_ : Object {
     list<Int> groups{};
 
     // L207: def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
-    void init_(list<AnyStr> literals, list<Int> groups);
+    SNK_SMALL void init_(list<AnyStr> literals, list<Int> groups);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L207: def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
-template <class AnyStr> void Template_<AnyStr>::init_(list<AnyStr> literals, list<Int> groups)
+template <class AnyStr> SNK_SMALL void Template_<AnyStr>::init_(list<AnyStr> literals,
+        list<Int> groups)
 {
     this->literals = py::stored<list<AnyStr>>(this, literals);
     this->groups = py::stored<list<Int>>(this, groups);
@@ -448,7 +415,7 @@ struct Match : Object {
 
     Int _index(std::variant<Int, str> group);
 
-    std::int64_t _mark(Int k);
+    SNK_SMALL std::int64_t _mark(Int k);
 
     std::int64_t _from(Int i);
 
@@ -456,20 +423,19 @@ struct Match : Object {
 
     Optional<AnyStr> _part(Int i);
 
-    Optional<AnyStr> group(std::variant<Int, str> group =
+    SNK_SMALL Optional<AnyStr> group(
+            std::variant<Int, str> group =
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
-    AnyStr _whole();
+    SNK_SMALL AnyStr _whole();
 
     tuple_of<Optional<AnyStr>> _several(tuple_of<std::variant<Int, str>> groups);
 
-    Optional<AnyStr> snk_u_ZuZugetitem_Zu(std::variant<Int, str> group);
+    SNK_SMALL Optional<AnyStr> snk_u_ZuZugetitem_Zu(std::variant<Int, str> group);
 
-    tuple_of<Optional<AnyStr>> groups(
-            Optional<AnyStr> default_ = snakehead::Optional<AnyStr>{snakehead::nothing});
+    tuple_of<Optional<AnyStr>> groups(Optional<AnyStr> default_ = snakehead::none_of<AnyStr>());
 
-    dict<str, Optional<AnyStr>> groupdict(
-            Optional<AnyStr> default_ = snakehead::Optional<AnyStr>{snakehead::nothing});
+    dict<str, Optional<AnyStr>> groupdict(Optional<AnyStr> default_ = snakehead::none_of<AnyStr>());
 
     Int start(std::variant<Int, str> group =
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
@@ -480,7 +446,7 @@ struct Match : Object {
     std::pair<Int, Int> span(std::variant<Int, str> group =
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
 
-    AnyStr expand(AnyStr template_);
+    SNK_SMALL AnyStr expand(AnyStr template_);
 
     AnyStr _expand(Template_<AnyStr>* t);
 
@@ -488,7 +454,7 @@ struct Match : Object {
 
     Optional<str> lastgroup();
 
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -538,11 +504,11 @@ struct Pattern : Object {
 
     void init_(AnyStr pattern, Int flags, list<Int> code, Int groups, dict<str, Int> names);
 
-    dict<str, Int> groupindex();
+    SNK_SMALL dict<str, Int> groupindex();
 
     re::_engine::State* _state(AnyStr string, Int pos, Int endpos);
 
-    void _left(re::_engine::State* st);
+    SNK_SMALL void _left(re::_engine::State* st);
 
     Match<AnyStr>* _found(AnyStr string, Int pos, Int endpos, re::_engine::State* st);
 
@@ -555,7 +521,7 @@ struct Pattern : Object {
     Match<AnyStr>* search(AnyStr string, Int pos = 0,
             Int endpos = std::int64_t{4611686018427387903});
 
-    Iterator<Match<AnyStr>*>* finditer(AnyStr string, Int pos = 0,
+    SNK_SMALL Iterator<Match<AnyStr>*>* finditer(AnyStr string, Int pos = 0,
             Int endpos = std::int64_t{4611686018427387903});
 
     list<Any> findall(AnyStr string, Int pos = 0, Int endpos = std::int64_t{4611686018427387903});
@@ -572,7 +538,8 @@ struct Pattern : Object {
 
     list<AnyStr> _split_texts(AnyStr string, Int maxsplit = 0);
 
-    AnyStr sub(std::variant<fn<AnyStr(Match<AnyStr>*)>, AnyStr> repl, AnyStr string, Int count = 0);
+    SNK_SMALL AnyStr sub(std::variant<fn<AnyStr(Match<AnyStr>*)>, AnyStr> repl, AnyStr string,
+            Int count = 0);
 
     std::pair<AnyStr, Int> subn(std::variant<fn<AnyStr(Match<AnyStr>*)>, AnyStr> repl,
             AnyStr string, Int count = 0);
@@ -893,12 +860,12 @@ template <class AnyStr> Optional<AnyStr> Match<AnyStr>::_part(Int i)
 
     std::int64_t a = _from(i);  SNK_CHECK(266);
     if (a < 0) {
-        return Optional<AnyStr>{py::nothing};
+        return py::none_of<AnyStr>();
     }
     // L269: return _cut(self.string, a, self._to(i))
     AnyStr string_1 = this->string;
     std::int64_t _to_1 = _to(i);  SNK_CHECK(269);  SNK_ROOTS_IN(py::ctx(), string_1);
-    return Optional<AnyStr>{py::some, re::_cut<AnyStr>(string_1, a, _to_1)};
+    return py::some_of<AnyStr>(re::_cut<AnyStr>(string_1, a, _to_1));
 }
 
 // L271: def group(self, group: int | str = 0, /) -> AnyStr | Any:
@@ -1104,18 +1071,16 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
             SNK_ROOTS_IN(py::ctx(), this, t, out_, k_from_1, k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Optional<AnyStr>) part);
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1);
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-            Optional<AnyStr> part = _part(t->groups.unchecked(k_big_1.value()));
-                    SNK_KEEP(part); SNK_CHECK(338);
+            Optional<AnyStr> part = _part(t->groups.unchecked(k_big_1.value()));  SNK_CHECK(338);
             if (part != none) {
-                out_.append(*part);
+                out_.append(py::value_of<AnyStr>(part));
             }
-                    SNK_DROP(part);
             // L341: out.append(t.literals[k + 1])
             AnyStr item_2 = py::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k_big_1.value() + 1, item_2), 341);
@@ -1123,11 +1088,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
         }
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-            Optional<AnyStr> part = _part(t->groups.unchecked(k));  SNK_KEEP(part); SNK_CHECK(338);
+            Optional<AnyStr> part = _part(t->groups.unchecked(k));  SNK_CHECK(338);
             if (part != none) {
-                out_.append(*part);
+                out_.append(py::value_of<AnyStr>(part));
             }
-                    SNK_DROP(part);
             // L341: out.append(t.literals[k + 1])
             AnyStr item_3 = py::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k + 1, item_3), 341);
@@ -1203,7 +1167,7 @@ template <class AnyStr> str Match<AnyStr>::repr_()
     Int tmp_1 = py::int_text(a);  SNK_KEEP(tmp_1); SNK_CHECK(360);
     Int tmp_2 = py::int_text(b);  SNK_KEEP(tmp_2); SNK_CHECK(360);
     Optional<AnyStr> _part_1 = _part(0);  SNK_KEEP(_part_1); SNK_CHECK(360);
-    str tmp_3 = str(re::union_repr_(_part_1));  SNK_KEEP(tmp_3); SNK_CHECK(360);
+    str tmp_3 = py::repr_of(_part_1);  SNK_KEEP(tmp_3); SNK_CHECK(360);
     str value_1 = py::format("<re.Match object; span=(", tmp_1, ", ", tmp_2, "), match=",
             tmp_3.slice(0, 50), ">");  SNK_CHECK(360);
     return value_1;
@@ -1408,7 +1372,7 @@ template <class AnyStr> void Pattern<AnyStr>::_counted(bool right)
     if (!right) {
         // L456: raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong;
         //         it has {self.groups}")
-        str tmp_1 = str(repr_text(this->pattern));  SNK_CHECK(456);
+        str tmp_1 = py::repr_of(this->pattern);  SNK_CHECK(456);
         str value_1 = py::format("re: the compiler counted the groups of ", tmp_1,
                 " wrong; it has ", this->groups);  SNK_CHECK(456);
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(value_1)), 456);
@@ -1540,9 +1504,9 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
         }
         if (!and_1)
             break;
-        out_.append(Optional<AnyStr>{py::some,
+        out_.append(py::some_of<AnyStr>(
                 re::_cut<AnyStr>(string, py::fixed_sub<std::int64_t>(last, st->begin),
-                py::fixed_sub<std::int64_t>(st->start, st->begin))});
+                py::fixed_sub<std::int64_t>(st->start, st->begin))));
         // L495: for i in range(self.groups):
         //           if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
         //               out.append(_marked(string, st, i))
@@ -1579,9 +1543,9 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
                 if (and_2) {
                     // L497: out.append(_marked(string, st, i))
                     AnyStr _marked_1 = re::_marked<AnyStr>(string, st, i_big_1);  SNK_CHECK(497);
-                    out_.append(Optional<AnyStr>{py::some, _marked_1});
+                    out_.append(py::some_of<AnyStr>(_marked_1));
                 } else {
-                    out_.append(Optional<AnyStr>{py::nothing});
+                    out_.append(py::none_of<AnyStr>());
                 }
             }
         } else {
@@ -1605,9 +1569,9 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
                 if (and_3) {
                     // L497: out.append(_marked(string, st, i))
                     AnyStr _marked_2 = re::_marked<AnyStr>(string, st, i);  SNK_CHECK(497);
-                    out_.append(Optional<AnyStr>{py::some, _marked_2});
+                    out_.append(py::some_of<AnyStr>(_marked_2));
                 } else {
-                    out_.append(Optional<AnyStr>{py::nothing});
+                    out_.append(py::none_of<AnyStr>());
                 }
             }
         }
@@ -1616,9 +1580,9 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
         st->advance();
     }
             SNK_DROP(maxsplit);
-    out_.append(Optional<AnyStr>{py::some,
+    out_.append(py::some_of<AnyStr>(
             re::_cut<AnyStr>(string, py::fixed_sub<std::int64_t>(last, st->begin),
-            py::fixed_sub<std::int64_t>(st->end, st->begin))});  SNK_DROP(string);
+            py::fixed_sub<std::int64_t>(st->end, st->begin))));  SNK_DROP(string);
     _left(st);
     return out_;
 }
@@ -1736,7 +1700,7 @@ template <class AnyStr> str Pattern<AnyStr>::repr_()
     }
             SNK_ROOTS(this, flags, (str) tmp_1, (str) text, (str) value_1, (str) _flags_text_1);
     // L586: text = repr(self.pattern)[:200]
-    str tmp_1 = str(repr_text(this->pattern));  SNK_KEEP(tmp_1); SNK_CHECK_GC(586);
+    str tmp_1 = py::repr_of(this->pattern);  SNK_KEEP(tmp_1); SNK_CHECK_GC(586);
     str text = tmp_1.slice(0, 200);  SNK_KEEP(text); SNK_GC();
     // L587: return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else
     //         f"re.compile({text})"
@@ -1758,7 +1722,7 @@ namespace snk::re {
 // L192: def _flags_text(flags: int) -> str:
 str _flags_text(Int flags);
 
-template <class AnyStr> bool _is_text(AnyStr s);
+template <class AnyStr> SNK_SMALL bool _is_text(AnyStr s);
 
 template <> inline bool _is_text<str>(str s)
 {
@@ -1770,7 +1734,7 @@ template <> inline bool _is_text<bytes>(bytes s)
     return false;
 }
 
-template <class AnyStr> re::_engine::State* _state_of(re::_engine::Program* program,
+template <class AnyStr> SNK_SMALL re::_engine::State* _state_of(re::_engine::Program* program,
         re::_engine::State* st, AnyStr string, Int pos, Int endpos);
 
 template <> inline re::_engine::State* _state_of<str>(re::_engine::Program* program,
@@ -1831,7 +1795,7 @@ template <> inline re::_engine::State* _state_of<bytes>(re::_engine::Program* pr
     return st;
 }
 
-template <class AnyStr> AnyStr _cut(AnyStr string, std::int64_t a, std::int64_t b);
+template <class AnyStr> SNK_SMALL AnyStr _cut(AnyStr string, std::int64_t a, std::int64_t b);
 
 template <> inline str _cut<str>(str string, std::int64_t a, std::int64_t b)
 {
@@ -1845,7 +1809,7 @@ template <> inline bytes _cut<bytes>(bytes string, std::int64_t a, std::int64_t 
     return string.slice(a, b);
 }
 
-template <class AnyStr> AnyStr _marked(AnyStr string, re::_engine::State* st, Int i);
+template <class AnyStr> SNK_SMALL AnyStr _marked(AnyStr string, re::_engine::State* st, Int i);
 
 template <> inline str _marked<str>(str string, re::_engine::State* st, Int i)
 {
@@ -1893,7 +1857,7 @@ template <> inline bytes _marked<bytes>(bytes string, re::_engine::State* st, In
     return string.slice(0, 0);
 }
 
-template <class AnyStr> Int _place(AnyStr string, std::int64_t at);
+template <class AnyStr> SNK_SMALL Int _place(AnyStr string, std::int64_t at);
 
 template <> inline Int _place<str>(str string, std::int64_t at)
 {
@@ -1911,7 +1875,7 @@ template <> inline Int _place<bytes>(bytes string, std::int64_t at)
     return at;
 }
 
-template <class AnyStr> AnyStr _joined(AnyStr like, list<AnyStr> parts);
+template <class AnyStr> SNK_SMALL AnyStr _joined(AnyStr like, list<AnyStr> parts);
 
 template <> inline str _joined<str>(str like, list<str> parts)
 {
@@ -1931,7 +1895,7 @@ template <> inline bytes _joined<bytes>(bytes like, list<bytes> parts)
     return like.slice(0, 0).join(parts);
 }
 
-template <class AnyStr> str _decoded(AnyStr s);
+template <class AnyStr> SNK_SMALL str _decoded(AnyStr s);
 
 template <> inline str _decoded<str>(str s)
 {
@@ -1945,7 +1909,7 @@ template <> inline str _decoded<bytes>(bytes s)
     return s.decode_latin1();
 }
 
-template <class AnyStr> AnyStr _encoded(AnyStr like, str s);
+template <class AnyStr> SNK_SMALL AnyStr _encoded(AnyStr like, str s);
 
 template <> inline str _encoded<str>(str like, str s)
 {
@@ -2003,7 +1967,7 @@ template <class V> std::pair<str, Int> _oldest(dict<std::pair<str, Int>, V> cach
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("an empty cache"))), 786);
 }
 
-template <class AnyStr> Pattern<AnyStr>* _compile(AnyStr pattern, Int flags);
+template <class AnyStr> SNK_SMALL Pattern<AnyStr>* _compile(AnyStr pattern, Int flags);
 
 template <> inline Pattern<str>* _compile<str>(str pattern, Int flags)
 {

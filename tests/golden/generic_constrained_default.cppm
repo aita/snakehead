@@ -21,7 +21,6 @@ namespace snk::generic_constrained_default {
 
 namespace py = snakehead;
 using py::Optional, py::none;
-using py::operator*;
 
 }  // namespace snk::generic_constrained_default
 
@@ -30,7 +29,7 @@ export namespace snk::generic_constrained_default {
 inline constexpr const char* snk_file_ = "generic_constrained_default.py";
 
 // L3: def dflt[T: (int, float)](a: T, b: T = 0) -> T:
-template <class T> T dflt(T a, T b = 0)
+template <class T> SNK_SMALL T dflt(T a, T b = 0)
 {
     SNK_DEF("dflt", 3, T);
 
@@ -38,9 +37,9 @@ template <class T> T dflt(T a, T b = 0)
 }
 
 // L7: def second[T: (int, str)](a: T, b: T | None = None) -> T:
-template <class T> T second(T a, Optional<T> b = Optional<T>{py::nothing})
+template <class T> SNK_SMALL T second(T a, Optional<T> b = py::none_of<T>())
 {
-    return b == none ? a : *b;
+    return b == none ? a : py::value_of<T>(b);
 }
 
 // L11: def run() -> None:

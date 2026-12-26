@@ -94,8 +94,7 @@ void main()
     SNK_DEF("main", 67, void);
     SNK_ROOTS((list<str>) empty, (Optional<list<str>>) words, (Node*) maybe_node_1,
             (Node*) maybe_node_2, (str) node_text_1, (Node*) maybe_node_3, (Node*) maybe_node_4,
-            (str) node_text_2, (Node*) maybe_node_5, (str) node_text_3, (Node*) maybe_node_6,
-            (str) node_text_4);
+            (Node*) maybe_node_5, (str) node_text_3, (Node*) maybe_node_6);
 
     py::print(generic_union_none_param::opt<Int>(Optional<Int>{py::some, 3}, 4));  SNK_CHECK_GC(68);
     py::print(generic_union_none_param::opt<str>(Optional<str>{py::nothing}, "z"));
@@ -117,42 +116,35 @@ void main()
     py::print(generic_union_none_param::lst<str>(words, "none"));  SNK_CHECK_GC(77);
     py::print(generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            generic_union_none_param::is_or_s(2))), generic_union_none_param::is_or_s(1))),
+            generic_union_none_param::is_or_s(2)), generic_union_none_param::is_or_s(1))),
             generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            generic_union_none_param::is_or_s(0))), generic_union_none_param::is_or_s(5))));
+            generic_union_none_param::is_or_s(0)), generic_union_none_param::is_or_s(5))));
             SNK_CHECK_GC(78);
     py::print(generic_union_none_param::union_text_(
-            py::flat_union<std::variant<Int, str, std::monostate>>(
             generic_union_none_param::first<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            generic_union_none_param::is_or_s(2)))))),
+            generic_union_none_param::is_or_s(2)))),
             generic_union_none_param::union_text_(
-            py::flat_union<std::variant<Int, str, std::monostate>>(
             generic_union_none_param::first<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            generic_union_none_param::is_or_s(0)))))));  SNK_DROP(empty, words); SNK_CHECK_GC(79);
+            generic_union_none_param::is_or_s(0)))));  SNK_DROP(empty, words); SNK_CHECK_GC(79);
     py::print(generic_union_none_param::union_text_(
             generic_union_none_param::later<Optional<Int>>(generic_union_none_param::maybe(1),
-            py::nest_union<Optional<Optional<Int>>>(generic_union_none_param::maybe(5)))),
+            generic_union_none_param::maybe(5))),
             generic_union_none_param::union_text_(
             generic_union_none_param::later<Optional<Int>>(generic_union_none_param::maybe(1),
-            py::nest_union<Optional<Optional<Int>>>(generic_union_none_param::maybe(0)))));
-            SNK_CHECK_GC(80);
+            generic_union_none_param::maybe(0))));  SNK_CHECK_GC(80);
     // L81: print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4),
     //         maybe_node(0))))
     Node* maybe_node_1 = generic_union_none_param::maybe_node(1);
@@ -160,46 +152,39 @@ void main()
     Node* maybe_node_2 = generic_union_none_param::maybe_node(5);
             SNK_KEEP(maybe_node_2); SNK_CHECK(81);
     str node_text_1 = generic_union_none_param::node_text(
-            generic_union_none_param::later<Node*>(maybe_node_1,
-            py::nest_union<Optional<Node*>>(maybe_node_2)));
-            SNK_KEEP(node_text_1); SNK_DROP(maybe_node_1, maybe_node_2); SNK_CHECK_GC(81);
+            generic_union_none_param::later<Node*>(maybe_node_1, maybe_node_2));
+            SNK_KEEP(node_text_1); SNK_DROP(maybe_node_1, maybe_node_2); SNK_CHECK(81);
     Node* maybe_node_3 = generic_union_none_param::maybe_node(4);
             SNK_KEEP(maybe_node_3); SNK_CHECK(81);
     Node* maybe_node_4 = generic_union_none_param::maybe_node(0);
             SNK_KEEP(maybe_node_4); SNK_CHECK(81);
     str node_text_2 = generic_union_none_param::node_text(
-            generic_union_none_param::later<Node*>(maybe_node_3,
-            py::nest_union<Optional<Node*>>(maybe_node_4)));
-            SNK_KEEP(node_text_2); SNK_DROP(maybe_node_3, maybe_node_4); SNK_CHECK_GC(81);
-    py::print(node_text_1, node_text_2);  SNK_DROP(node_text_1, node_text_2); SNK_CHECK_GC(81);
+            generic_union_none_param::later<Node*>(maybe_node_3, maybe_node_4));
+            SNK_DROP(maybe_node_3, maybe_node_4); SNK_CHECK(81);
+    py::print(node_text_1, node_text_2);  SNK_DROP(node_text_1); SNK_CHECK_GC(81);
     // L82: print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
     Node* maybe_node_5 = generic_union_none_param::maybe_node(3);
             SNK_KEEP(maybe_node_5); SNK_CHECK(82);
     str node_text_3 = generic_union_none_param::node_text(
-            py::flat_union<Node*>(generic_union_none_param::first<Node*>(
-            py::nest_union<Optional<Node*>>(maybe_node_5))));
-            SNK_KEEP(node_text_3); SNK_DROP(maybe_node_5); SNK_CHECK_GC(82);
+            generic_union_none_param::first<Node*>(maybe_node_5));
+            SNK_KEEP(node_text_3); SNK_DROP(maybe_node_5); SNK_CHECK(82);
     Node* maybe_node_6 = generic_union_none_param::maybe_node(0);
             SNK_KEEP(maybe_node_6); SNK_CHECK(82);
     str node_text_4 = generic_union_none_param::node_text(
-            py::flat_union<Node*>(generic_union_none_param::first<Node*>(
-            py::nest_union<Optional<Node*>>(maybe_node_6))));
-            SNK_KEEP(node_text_4); SNK_DROP(maybe_node_6); SNK_CHECK_GC(82);
-    py::print(node_text_3, node_text_4);  SNK_DROP(node_text_3, node_text_4); SNK_CHECK_GC(82);
+            generic_union_none_param::first<Node*>(maybe_node_6));
+            SNK_DROP(maybe_node_6); SNK_CHECK(82);
+    py::print(node_text_3, node_text_4);  SNK_DROP(node_text_3); SNK_CHECK_GC(82);
     py::print(generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
-            generic_union_none_param::is_s_or_none(3)),
+            generic_union_none_param::is_s_or_none(3),
             std::variant<Int, str>{std::in_place_index<0>, 0})),
             generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
-            generic_union_none_param::is_s_or_none(1)),
+            generic_union_none_param::is_s_or_none(1),
             std::variant<Int, str>{std::in_place_index<0>, 0})),
             generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
-            py::nest_union<Optional<std::variant<Int, str>>>(
-            generic_union_none_param::is_s_or_none(0)),
+            generic_union_none_param::is_s_or_none(0),
             std::variant<Int, str>{std::in_place_index<1>, "d"})));  SNK_CHECK_GC(83);
 }
 

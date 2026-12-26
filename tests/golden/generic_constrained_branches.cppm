@@ -39,13 +39,13 @@ struct Text : Object {
     S s{};
 
     // L7: def __init__(self, s: S) -> None:
-    void init_(S s);
+    SNK_SMALL void init_(S s);
 
     // L10: def plain(self) -> str:
-    str plain();
+    SNK_SMALL str plain();
 
     // L13: def part(self, a: int) -> S:
-    S part(Int a);
+    SNK_SMALL S part(Int a);
 
     Int code(Int i);
 
@@ -53,13 +53,13 @@ struct Text : Object {
 };
 
 // L7: def __init__(self, s: S) -> None:
-template <class S> void Text<S>::init_(S s)
+template <class S> SNK_SMALL void Text<S>::init_(S s)
 {
     this->s = py::stored<S>(this, s);
 }
 
 // L10: def plain(self) -> str:
-template <class S> str Text<S>::plain()
+template <class S> SNK_SMALL str Text<S>::plain()
 {
     SNK_DEF("plain", 10, str);  SNK_ROOTS(this, (str) decoded_1);
 
@@ -70,7 +70,7 @@ template <class S> str Text<S>::plain()
 }
 
 // L13: def part(self, a: int) -> S:
-template <class S> S Text<S>::part(Int a)
+template <class S> SNK_SMALL S Text<S>::part(Int a)
 {
     SNK_DEF("part", 13, S);  SNK_ROOTS(this, (S) cut_1);
 
@@ -95,7 +95,7 @@ template <> Int Text<str>::code(Int i);
 // L16: def code(self, i: int) -> int:
 template <> Int Text<bytes>::code(Int i);
 
-template <class S> S ends(S s);
+template <class S> SNK_SMALL S ends(S s);
 
 template <> inline str ends<str>(str s)
 {
@@ -120,7 +120,7 @@ template <> inline bytes ends<bytes>(bytes s)
     return cut_1 + cut_2;
 }
 
-template <class S> S cut(S s, Int a, Int b);
+template <class S> SNK_SMALL S cut(S s, Int a, Int b);
 
 template <> inline str cut<str>(str s, Int a, Int b)
 {
@@ -136,7 +136,7 @@ template <> inline bytes cut<bytes>(bytes s, Int a, Int b)
     return s.slice(a, b);
 }
 
-template <class S> str decoded(S s);
+template <class S> SNK_SMALL str decoded(S s);
 
 template <> inline str decoded<str>(str s)
 {
@@ -152,7 +152,7 @@ template <> inline str decoded<bytes>(bytes s)
     return s.decode_latin1();
 }
 
-template <class S> S encoded(S like, str s);
+template <class S> SNK_SMALL S encoded(S like, str s);
 
 template <> inline str encoded<str>(str like, str s)
 {
@@ -170,7 +170,7 @@ template <> inline bytes encoded<bytes>(bytes like, str s)
     return tmp_1;
 }
 
-template <class S> str kind(S s);
+template <class S> SNK_SMALL str kind(S s);
 
 template <> inline str kind<str>(str s)
 {

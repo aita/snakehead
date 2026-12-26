@@ -87,15 +87,15 @@ struct deque : Object {
     void init_(Iterator<T>* iterable = nullptr,
             Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    Optional<Int> maxlen();
+    SNK_SMALL Optional<Int> maxlen();
 
     void _fill_left();
 
     void _fill_right();
 
-    void append(T x);
+    SNK_SMALL void append(T x);
 
-    void appendleft(T x);
+    SNK_SMALL void appendleft(T x);
 
     T pop();
 
@@ -105,15 +105,15 @@ struct deque : Object {
 
     void extendleft(Iterator<T>* iterable);
 
-    list<T> _items();
+    SNK_SMALL list<T> _items();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<T>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZuiter_Zu();
 
     Iterator<T>* _iter_of(deque<T>* other);
 
-    Iterator<T>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZureversed_Zu();
 
     T snk_u_ZuZugetitem_Zu(Int i);
 
@@ -125,13 +125,13 @@ struct deque : Object {
 
     str repr_();
 
-    void clear();
+    SNK_SMALL void clear();
 
     deque<T>* copy();
 
-    deque<T>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL deque<T>* snk_u_ZuZucopy_Zu();
 
-    void reverse();
+    SNK_SMALL void reverse();
 
     void rotate(Int n = 1);
 
@@ -144,11 +144,11 @@ struct deque : Object {
 
     void remove(T value);
 
-    deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
+    SNK_SMALL deque<T>* snk_u_ZuZuiadd_Zu(Iterator<T>* value);
 
     deque<T>* operator+(deque<T>* value);
 
-    deque<T>* operator*(Int value);
+    SNK_SMALL deque<T>* operator*(Int value);
 
     deque<T>* snk_u_ZuZuimul_Zu(Int value);
 
@@ -207,31 +207,31 @@ struct defaultdict : Object {
             str _shown = "<function>");
 
     // L398: def _dict(self) -> dict[K, V]:
-    dict<K, V> _dict();
+    SNK_SMALL dict<K, V> _dict();
 
     // L401: def _as_dict(self) -> dict[K, V]:
-    dict<K, V> _as_dict();
+    SNK_SMALL dict<K, V> _as_dict();
 
     // L404: def __len__(self) -> int:
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L407: def __iter__(self) -> Iterator[K]:
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
     // L410: def __reversed__(self) -> Iterator[K]:
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
     // L413: def __contains__(self, key: K, /) -> bool:
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
     // L416: def __getitem__(self, key: K, /) -> V:
-    V snk_u_ZuZugetitem_Zu(K key);
+    SNK_SMALL V snk_u_ZuZugetitem_Zu(K key);
 
     // L424: def __setitem__(self, key: K, value: V, /) -> None:
-    void snk_u_ZuZusetitem_Zu(K key, V value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(K key, V value);
 
     // L427: def __delitem__(self, key: K, /) -> None:
-    void snk_u_ZuZudelitem_Zu(K key);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(K key);
 
     // L430: def __repr__(self) -> str:
     str repr_();
@@ -241,24 +241,24 @@ struct defaultdict : Object {
     //
     // Pairs are returned in LIFO (last-in, first-out) order.
     // Raises KeyError if the dict is empty.
-    std::pair<K, V> popitem();
+    SNK_SMALL std::pair<K, V> popitem();
 
     // L448: def copy(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
-    defaultdict<K, V>* copy();
+    SNK_SMALL defaultdict<K, V>* copy();
 
     // L452: def __copy__(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
-    defaultdict<K, V>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZucopy_Zu();
 
     // L456: def __eq__(self, other: object) -> bool:
-    bool eq_(defaultdict<K, V>* other);
+    SNK_SMALL bool eq_(defaultdict<K, V>* other);
 
     // L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
     // L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
+    SNK_SMALL defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -302,25 +302,25 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
 }
 
 // L398: def _dict(self) -> dict[K, V]:
-template <class K, class V> dict<K, V> defaultdict<K, V>::_dict()
+template <class K, class V> SNK_SMALL dict<K, V> defaultdict<K, V>::_dict()
 {
     return this->_d;
 }
 
 // L401: def _as_dict(self) -> dict[K, V]:
-template <class K, class V> dict<K, V> defaultdict<K, V>::_as_dict()
+template <class K, class V> SNK_SMALL dict<K, V> defaultdict<K, V>::_as_dict()
 {
     return this->_d;
 }
 
 // L404: def __len__(self) -> int:
-template <class K, class V> Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> SNK_SMALL Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
 {
     return py::len(this->_d);
 }
 
 // L407: def __iter__(self) -> Iterator[K]:
-template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> SNK_SMALL Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
@@ -328,7 +328,7 @@ template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 }
 
 // L410: def __reversed__(self) -> Iterator[K]:
-template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
+template <class K, class V> SNK_SMALL Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
@@ -336,13 +336,13 @@ template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Z
 }
 
 // L413: def __contains__(self, key: K, /) -> bool:
-template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
+template <class K, class V> SNK_SMALL bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
     return this->_d.contains(key);
 }
 
 // L416: def __getitem__(self, key: K, /) -> V:
-template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
+template <class K, class V> SNK_SMALL V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
 
@@ -359,13 +359,13 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 }
 
 // L424: def __setitem__(self, key: K, value: V, /) -> None:
-template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
+template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     this->_d.set(key, value);
 }
 
 // L427: def __delitem__(self, key: K, /) -> None:
-template <class K, class V> void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
+template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
 
@@ -400,7 +400,7 @@ template <class K, class V> str defaultdict<K, V>::repr_()
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
 // Raises KeyError if the dict is empty.
-template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
+template <class K, class V> SNK_SMALL std::pair<K, V> defaultdict<K, V>::popitem()
 {
     SNK_LIB_FRAME(std::pair<K, V>);
 
@@ -411,7 +411,7 @@ template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
 
 // L448: def copy(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
+template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::copy()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -424,7 +424,7 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
 
 // L452: def __copy__(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
+template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -434,13 +434,14 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy
 }
 
 // L456: def __eq__(self, other: object) -> bool:
-template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
+template <class K, class V> SNK_SMALL bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
     return py::py_eq(this->_d, other->_d);
 }
 
 // L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
+template <class K,
+        class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
     SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
@@ -451,7 +452,8 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
 }
 
 // L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
+template <class K,
+        class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
@@ -499,34 +501,34 @@ struct Counter : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(Iterator<K>* iterable = nullptr,
+    SNK_SMALL void init_(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =
             snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
-    dict<K, Int> _dict();
+    SNK_SMALL dict<K, Int> _dict();
 
-    dict<K, Int> _as_dict();
+    SNK_SMALL dict<K, Int> _as_dict();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    Iterator<K>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    Iterator<K>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL Iterator<K>* snk_u_ZuZureversed_Zu();
 
-    bool snk_u_ZuZucontains_Zu(K key);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(K key);
 
-    Int snk_u_ZuZugetitem_Zu(K key);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(K key);
 
-    void snk_u_ZuZusetitem_Zu(K key, Int value);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(K key, Int value);
 
-    void snk_u_ZuZudelitem_Zu(K elem);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(K elem);
 
-    Int total();
+    SNK_SMALL Int total();
 
     list<std::pair<K, Int>> most_common(
             Optional<Int> n = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    Iterator<K>* elements();
+    SNK_SMALL Iterator<K>* elements();
 
     void update(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =
@@ -536,23 +538,23 @@ struct Counter : Object {
             Optional<dict<K, Int>> _mapping =
             snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
-    std::pair<K, Int> popitem();
+    SNK_SMALL std::pair<K, Int> popitem();
 
-    Counter<K>* copy();
+    SNK_SMALL Counter<K>* copy();
 
-    Counter<K>* snk_u_ZuZucopy_Zu();
+    SNK_SMALL Counter<K>* snk_u_ZuZucopy_Zu();
 
     str repr_();
 
-    bool eq_(Counter<K>* other);
+    SNK_SMALL bool eq_(Counter<K>* other);
 
     bool snk_u_ZuZule_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZult_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZuge_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZuge_Zu(Counter<K>* other);
 
-    bool snk_u_ZuZugt_Zu(Counter<K>* other);
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Counter<K>* other);
 
     Counter<K>* operator+(Counter<K>* other);
 

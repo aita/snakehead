@@ -87,7 +87,7 @@ struct Labeler : Object {
     SNK_SMALL void init_(str prefix);
 
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
-    template <class T> std::pair<str, T> tag(T x)
+    template <class T> SNK_SMALL std::pair<str, T> tag(T x)
     {
         SNK_DEF("tag", 100, std::pair<str, T>);
 
@@ -98,7 +98,7 @@ struct Labeler : Object {
     }
 
     // L104: def pick[T](self, xs: list[T], i: int = 0) -> T:
-    template <class T> T pick(list<T> xs, Int i = 0)
+    template <class T> SNK_SMALL T pick(list<T> xs, Int i = 0)
     {
         SNK_DEF("pick", 104, T);
 
@@ -135,7 +135,7 @@ template <class S> S largest(list<S> shapes)
 }
 
 // L42: def describe[S: Shape](s: S) -> str:
-template <class S> str describe(S s)
+template <class S> SNK_SMALL str describe(S s)
 {
     SNK_DEF("describe", 42, str);
 
@@ -158,7 +158,7 @@ template <class N> Int total(list<N> xs)
 }
 
 // L53: def twice[T: (int, str)](x: T) -> T:
-template <class T> T twice(T x)
+template <class T> SNK_SMALL T twice(T x)
 {
     SNK_DEF("twice", 53, T);  SNK_ROOTS(x);
 
@@ -166,7 +166,7 @@ template <class T> T twice(T x)
 }
 
 // L57: def biggest[T: (int, float, str)](a: T, b: T) -> T:
-template <class T> T biggest(T a, T b)
+template <class T> SNK_SMALL T biggest(T a, T b)
 {
     SNK_DEF("biggest", 57, T);
 
@@ -189,7 +189,7 @@ template <class T> list<T> pad(list<T> xs, T fill, Int n = 3)
 }
 
 // L70: def first[T](xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 70, T);
 
@@ -200,7 +200,7 @@ template <class T> T first(list<T> xs)
 }
 
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:
-template <class T, class U> U apply(fn<U(T)> f, T x)
+template <class T, class U> SNK_SMALL U apply(fn<U(T)> f, T x)
 {
     SNK_DEF("apply", 74, U);  SNK_ROOTS(f, (U) result_1);
 

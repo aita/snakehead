@@ -120,7 +120,7 @@ template <class T> T middle(list<T> xs)
 }
 
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:
-template <class T> T of_list(list<T> xs)
+template <class T> SNK_SMALL T of_list(list<T> xs)
 {
     SNK_DEF("of_list", 39, T);  SNK_ROOTS((T) middle_1);
 
@@ -130,7 +130,7 @@ template <class T> T of_list(list<T> xs)
 }
 
 // L43: def of_bound[T: V](xs: list[T]) -> T:
-template <class T> T of_bound(list<T> xs)
+template <class T> SNK_SMALL T of_bound(list<T> xs)
 {
     SNK_DEF("of_bound", 43, T);  SNK_ROOTS((T) middle_1);
 

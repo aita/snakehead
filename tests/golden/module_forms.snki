@@ -34,4 +34,4 @@ class Named: heap
   classvar double: int = (5 op 2)
 def go[R_r](r: R, u: UserId, m: Literal['b', 't.a']) -> str: may raise ValueError, RecursionError; may allocate
 def main() -> None: may raise OverflowError, ValueError, RuntimeError, IndexError, KeyError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface a9b21cfe5e884e49209ae801f9077cbc
+cpp-interface 3d7d7ab31964671997147678421b6249

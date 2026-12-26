@@ -230,7 +230,7 @@ str unquote(str string, str encoding = "utf-8", str errors = "replace");
 // unquote_plus('%7e/abc+def') -> '~/abc def'
 SNK_SMALL str unquote_plus(str string, str encoding = "utf-8", str errors = "replace");
 
-template <class V> str urlencode(dict<str, V> query, bool doseq = false, str safe = "",
+template <class V> SNK_SMALL str urlencode(dict<str, V> query, bool doseq = false, str safe = "",
         Optional<str> encoding = snakehead::Optional<snakehead::str>{snakehead::nothing},
         Optional<str> errors = snakehead::Optional<snakehead::str>{snakehead::nothing});
 

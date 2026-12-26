@@ -210,7 +210,7 @@ struct Options : Object {
 };
 
 // L32: def describe(s: Shape) -> str:
-template <Shape_protocol Shape_s> str describe(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL str describe(Shape_s s)
 {
     SNK_DEF("describe", 32, str);
 

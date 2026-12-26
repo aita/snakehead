@@ -1098,7 +1098,7 @@ list<str> names_b(B* o);
 SNK_SMALL str shape(B* o);
 
 // L183: def y_of(h: HasY) -> str:
-template <HasY_protocol HasY_h> str y_of(HasY_h h)
+template <HasY_protocol HasY_h> SNK_SMALL str y_of(HasY_h h)
 {
     SNK_DEF("y_of", 183, str);
 

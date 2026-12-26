@@ -75,25 +75,25 @@ struct Box : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(list<T> xs);
+    SNK_SMALL void init_(list<T> xs);
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    T snk_u_ZuZugetitem_Zu(Int i);
+    SNK_SMALL T snk_u_ZuZugetitem_Zu(Int i);
 
-    void snk_u_ZuZusetitem_Zu(Int i, T x);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Int i, T x);
 
-    bool snk_u_ZuZucontains_Zu(T x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(T x);
 
-    Iterator<T>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<T>* snk_u_ZuZuiter_Zu();
 
     str repr_();
 
-    Int index(T x);
+    SNK_SMALL Int index(T x);
 
-    Int count(T x);
+    SNK_SMALL Int count(T x);
 
-    bool same(Box<T>* other);
+    SNK_SMALL bool same(Box<T>* other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -127,16 +127,16 @@ struct Table : Object {
     str str_();
 
     // L58: def __init__(self, make: Callable[[], V]) -> None:
-    void init_(fn<V()> make);
+    SNK_SMALL void init_(fn<V()> make);
 
     // L62: def __getitem__(self, k: K) -> V:
-    V snk_u_ZuZugetitem_Zu(K k);
+    SNK_SMALL V snk_u_ZuZugetitem_Zu(K k);
 
     // L67: def __setitem__(self, k: K, v: V) -> None:
-    void snk_u_ZuZusetitem_Zu(K k, V v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(K k, V v);
 
     // L70: def __repr__(self) -> str:
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -148,7 +148,7 @@ template <class K, class V> str Table<K, V>::str_()
 }
 
 // L58: def __init__(self, make: Callable[[], V]) -> None:
-template <class K, class V> void Table<K, V>::init_(fn<V()> make)
+template <class K, class V> SNK_SMALL void Table<K, V>::init_(fn<V()> make)
 {
     SNK_DEF("__init__", 58, void);
 
@@ -157,7 +157,7 @@ template <class K, class V> void Table<K, V>::init_(fn<V()> make)
 }
 
 // L62: def __getitem__(self, k: K) -> V:
-template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
+template <class K, class V> SNK_SMALL V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
 {
     SNK_DEF("__getitem__", 62, V);  SNK_ROOTS(this, k, (V) result_1, (V) item_1);
 
@@ -174,7 +174,7 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
 }
 
 // L67: def __setitem__(self, k: K, v: V) -> None:
-template <class K, class V> void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
+template <class K, class V> SNK_SMALL void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
 {
     SNK_DEF("__setitem__", 67, void);
 
@@ -182,7 +182,7 @@ template <class K, class V> void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
 }
 
 // L70: def __repr__(self) -> str:
-template <class K, class V> str Table<K, V>::repr_()
+template <class K, class V> SNK_SMALL str Table<K, V>::repr_()
 {
     SNK_DEF("__repr__", 70, str);
 
@@ -393,27 +393,13 @@ template <class T> T first(Box<T>* b)
 {
     SNK_DEF("first", 74, T);
 
-    T result = {};
-    bool returning = false;
     T x = py::unset<T>();
-            SNK_ROOTS(b, result, x, (Iterator<T>*) _iter_1, (Iterator<T>*) generator_1);
-    // L75: for x in b:
-    //          return x
-    Iterator<T>* _iter_1 = b->snk_u_ZuZuiter_Zu();
-            SNK_KEEP(_iter_1); SNK_DROP(b); SNK_CHECK_GC(75);
-    Iterator<T>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
-    SNK_TRY {
-        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
-            result = x;  SNK_KEEP(result);
-            returning = true;
-            return;
-        }
-                SNK_KEEP(x);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, x); SNK_CHECK(75);
-    if (returning)
-        return result;  SNK_DROP(result);
+    special_methods_generic::Box_ZuZuiter_Zu<T>* Box_iter_1 =
+            py::make<special_methods_generic::Box_ZuZuiter_Zu<T>>(b);  SNK_ROOTS(x, Box_iter_1);
+    while (Box_iter_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
+        return x;
+    }
+            SNK_DROP(Box_iter_1, x); SNK_CHECK_GC(75);
     // L77: raise ValueError("empty")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty"))), 77);
 }

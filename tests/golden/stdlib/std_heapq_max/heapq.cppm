@@ -49,7 +49,7 @@ export namespace snk::heapq {
 
 // L236: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto max heap, maintaining the heap invariant.
-template <class T> void heappush_max(list<T> heap, T item)
+template <class T> SNK_SMALL void heappush_max(list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
 
@@ -98,7 +98,7 @@ template <class T> T heapreplace_max(list<T> heap, T item)
 //
 // The combined action runs more efficiently than heappush_max() followed by
 // a separate call to heappop_max().
-template <class T> T heappushpop_max(list<T> heap, T item)
+template <class T> SNK_SMALL T heappushpop_max(list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
