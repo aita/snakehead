@@ -1,0 +1,9 @@
+snakehead-interface 1
+module bytes_repeat_store (bytes_repeat_store.py)
+imports snakehead_memoryview
+def show(b: bytearray) -> None: may raise RecursionError; may allocate; escapes b
+def repeats() -> None: may raise ValueError, MemoryError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+def stores() -> None: may raise ValueError, MemoryError, OverflowError, RecursionError, TypeError, ZeroDivisionError; may allocate
+def $init() -> None: may raise ValueError, MemoryError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, ZeroDivisionError; may allocate
+def $start() -> None: may raise ValueError, MemoryError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, ZeroDivisionError; may allocate
+cpp-interface 2aefc5d9c65a0d5c5d856bd3cd12fd60
