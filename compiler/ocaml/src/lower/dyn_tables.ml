@@ -291,9 +291,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s};"
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s%s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone
+            (let rec any (k : cls) = List.exists Hir.is_class_level (generic_of k).methods || (match k.base with Some b -> any b | None -> false) in
+             if any c && not c.value && not (Hir.subclass c Semantic.Exceptions.base_exc) then Printf.sprintf ", false, &snakehead::dyn::class_stands<%s>" cn else "");
         ] in
     let refusals =
       { methods = List.map (fun (me : meth) ->

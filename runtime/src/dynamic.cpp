@@ -5328,8 +5328,12 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         if (native_bound(f)->self.kind() == Kind::Type) {   // str.upper(s)
             const Descriptor* t = native_bound(f)->self.type_value();
             if (const Method* const own = m.name == "_make" && namedtuple_of(t) != nullptr ? nullptr : find_member(t, m.name).method; own != nullptr) {   // C.m(o, ...), C a class of the program
-                if (own->class_level)
-                    return type_error("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Any();
+                if (own->class_level) {   // on the object that stands for the class
+                    const ClassTable* const table = table_of(t);
+                    if (table == nullptr || table->stands == nullptr)
+                        return type_error("a static or class method of this class as a value is not supported in dynamic code yet: name the class"), Any();
+                    return call_bound(Any::of_object(t, table->stands()), own, args, s.npos, s.kw.data(), s.nkw, held);
+                }
                 if (s.npos == 0)
                     return missing_self(t, m.name), Any();
                 if (!instance_of(args[0], t))

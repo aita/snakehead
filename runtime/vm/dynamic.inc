@@ -6926,9 +6926,17 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
             for (const auto& [link, c] : linker.classes)
                 if (const Func* own = c->descp == t && !(c->namedtuple && name == "_make") ? find_method(c, name) : nullptr; own != nullptr) {   // C.m(o, ...), C a class of the program
-                    for (const auto& [m, k] : c->members)
-                        if (k == 6 && m == name)
-                            return throw_text<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
+                    for (const VClass* of = c; of != nullptr; of = base_of(of))
+                        for (const auto& [m, k] : of->members)
+                            if (k == 6 && m == name) {   // a static or class method: on an object of the class, whose fields it does not read
+                                if (is_subtype(t, &BaseException::descriptor))
+                                    return throw_text<TypeError>("a static or class method of an exception class that is a value is not supported in dynamic code yet: name the class"), Word();
+                                list<Word> given;
+                                given.append(wp(new_object(c)));
+                                for (std::uint32_t i = 1; i < n; i++)
+                                    given.append(x[i]);
+                                return dyn_call(own, items_of(given.object()), n, 1, kws);
+                            }
                     if (n - 1 <= kws.size())
                         return throw_text<TypeError>(std::string(own->qualname) + "() missing 1 required positional argument: 'self'"), Word();
                     if (!snakehead::dyn::instance_of(to_any(x[1]), t))

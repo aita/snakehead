@@ -251,7 +251,7 @@ inline const py::dyn::ClassTable snk_dyn_ZstdFile_{&ZstdFile::descriptor, snk_dy
         1, snk_dyn_ZstdFile_methods_, 6, snk_dyn_ZstdFile_attrs_, 3,
         [](Object* o) -> Any* { return &static_cast<ZstdFile*>(o)->dyn_attrs_; },
         snk_dyn_ZstdFile_init_, 5, nullptr, "ZstdFile.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdFile>};
+        &py::dyn::clone_object<ZstdFile>, false, &py::dyn::class_stands<ZstdFile>};
 inline const bool snk_dyn_ZstdFile_registered_ = py::dyn::register_class(&snk_dyn_ZstdFile_);
 
 }  // namespace snk::compression::zstd

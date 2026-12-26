@@ -202,14 +202,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_n_3{"n"};
     static constinit const py::dyn::Site site_n_4{"n"};
     static constinit const py::dyn::Site site_log_3{"log"};
-            SNK_ROOTS((py::stack<Sub>) sub_obj, (Any) last_1, (Tool*) tool_1, (Any) held84,
-                    (Any) held84_2, (Any) held84_3, (Any) tmp_1, (Any) held85, (Any) held85_2,
-                    (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) held86,
-                    (Any) held86_2, (Any) held86_3, (Any) held88, (Any) snk_u, (Any) tmp_2,
-                    (Any) held88_2, (Any) held88_3, (Int) held89, (Any) held89_2, (Any) held89_4,
-                    (Sub*) sub_1, (Any) held90, (Any) held90_2, (Any) snk_u_1, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) held92, (Any) held92_2, (Any) held92_3,
-                    (Any) held92_4, (Any) part_object, (Any) tmp_6);
+            SNK_ROOTS((py::stack<Sub>) sub_obj, (Any) tmp_1, (Any) last_1, (Tool*) tool_1,
+                    (Any) held84, (Any) held84_2, (Any) held84_3, (Any) tmp_2, (Any) held85,
+                    (Any) held85_2, (::snk::_dyn_operator::methodcaller*) methodcaller_1,
+                    (Any) held86, (Any) held86_2, (Any) held86_3, (Any) held88, (Any) snk_u,
+                    (Any) tmp_3, (Any) held88_2, (Any) held88_3, (Int) held89, (Any) held89_2,
+                    (Any) held89_4, (Sub*) sub_1, (Any) held90, (Any) held90_2, (Any) snk_u_1,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) held92, (Any) held92_2,
+                    (Any) held92_3, (Any) held92_4, (Any) part_object, (Any) tmp_7);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     static constinit const py::dyn::Site site_run_hook_1{"run_hook"};
     static constinit const py::dyn::Site site_hook_1{"hook"};
@@ -218,6 +218,11 @@ void snk_h_top()
     dynamic_named_only::t = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_named_only::table = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_named_only::h = py::stored_global<Any>(Any());  SNK_GC();
+    // L55:
+    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(55);
+    dynamic_named_only::snk_u_Zudyncls_ToolZd_shared = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(55);
+    dynamic_named_only::snk_h_set_Zudyncls_ToolZd_shared = true;
 
     dynamic_named_only::count = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     dynamic_named_only::rest = py::stored_global<Any>(
@@ -242,9 +247,9 @@ void snk_h_top()
     Any held84_3 = dynamic_named_only::count;  SNK_KEEP(held84_3);
     py::print_in_turn(held84, held84_2, held84_3);  SNK_CHECK_GC(84);
     // L85: print(getattr(t, "by_str")("new"), t.log)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_named_only::t, py::box(str("by_str"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
-    Any held85 = py::dyn::call(tmp_1, {py::box(str("new"))});  SNK_KEEP(held85); SNK_CHECK_GC(85);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {dynamic_named_only::t, py::box(str("by_str"))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
+    Any held85 = py::dyn::call(tmp_2, {py::box(str("new"))});  SNK_KEEP(held85); SNK_CHECK_GC(85);
     Any held85_2 = py::dyn::is_a<Tool>(dynamic_named_only::t)
             ? py::dyn::as_a<Tool>(dynamic_named_only::t)->log
             : py::dyn::getattr(site_log_2, dynamic_named_only::t);
@@ -269,9 +274,9 @@ void snk_h_top()
             SNK_KEEP(held88); SNK_CHECK(88);
     Any snk_u = py::box(list<Any>{py::box(Int(1)), py::box(Int(3)), py::box(Int(2))});
             SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_2 = py::dyn::getattr(site_key_1, dynamic_named_only::t);
-            SNK_KEEP(tmp_2); SNK_CHECK(88);
-    Any held88_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_2});
+    Any tmp_3 = py::dyn::getattr(site_key_1, dynamic_named_only::t);
+            SNK_KEEP(tmp_3); SNK_CHECK(88);
+    Any held88_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_3});
             SNK_KEEP(held88_2); SNK_CHECK_GC(88);
     Any held88_3 = py::dyn::is_a<Tool>(dynamic_named_only::t)
             ? py::dyn::as_a<Tool>(dynamic_named_only::t)->n
@@ -301,21 +306,21 @@ void snk_h_top()
     py::print_in_turn(held90, held90_2);  SNK_CHECK_GC(90);
     // L91: table = {"h": handler}
     Any snk_u_1 = py::box(str("h"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_3 =
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_named_only::handler>,
             fn<Any(Any)>>(dynamic_named_only::handler,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"handler", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_1, tmp_3});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
-    dynamic_named_only::table = py::stored_global<Any>(tmp_4);  SNK_CHECK(91);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_1, tmp_4});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(91);
+    dynamic_named_only::table = py::stored_global<Any>(tmp_5);  SNK_CHECK(91);
     // L92: print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
-    Any tmp_5 = py::dyn::getitem(dynamic_named_only::table, py::box(str("h")));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(92);
-    Any held92 = py::dyn::call(tmp_5, {py::box(Int(7))});  SNK_KEEP(held92); SNK_CHECK_GC(92);
+    Any tmp_6 = py::dyn::getitem(dynamic_named_only::table, py::box(str("h")));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
+    Any held92 = py::dyn::call(tmp_6, {py::box(Int(7))});  SNK_KEEP(held92); SNK_CHECK_GC(92);
     Any held92_2 = dynamic_named_only::count;  SNK_KEEP(held92_2);
     Any held92_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_named_only::t, py::box(str("never"))});  SNK_KEEP(held92_3); SNK_CHECK_GC(92);
@@ -326,22 +331,22 @@ void snk_h_top()
     if (py::any_is_object<Tool>(dynamic_named_only::t)) {
         Any part_object = dynamic_named_only::t;  SNK_KEEP(part_object);
         // L94: Tool(hook=h)
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("hook"))});
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(94);
-        bool tmp_7 = py::dyn::truth(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(94);
-        if (tmp_7) {
-            Any tmp_8 = py::dyn::getattr(site_hook_1, part_object);  SNK_CHECK(94);
-            dynamic_named_only::h = py::stored_global<Any>(tmp_8);  SNK_CHECK(94);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("hook"))});
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(94);
+        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(94);
+        if (tmp_8) {
+            Any tmp_9 = py::dyn::getattr(site_hook_1, part_object);  SNK_CHECK(94);
+            dynamic_named_only::h = py::stored_global<Any>(tmp_9);  SNK_CHECK(94);
             // L95: print(h())
-            Any tmp_9 = py::dyn::call(dynamic_named_only::h, {});  SNK_CHECK(95);
-            py::print(tmp_9);  SNK_CHECK_GC(95);
+            Any tmp_10 = py::dyn::call(dynamic_named_only::h, {});  SNK_CHECK(95);
+            py::print(tmp_10);  SNK_CHECK_GC(95);
         }
                 SNK_DROP(part_object);
     }
             SNK_DROP(last_1, methodcaller_1, held84_2, held84_3, held84, held85_2, held85);
             SNK_DROP(held86_2, held86_3, held86, held88_2, held88_3, held88, held89_2, held89_4);
             SNK_DROP(held90_2, held90, held92_2, held92_3, held92_4, held92, snk_u, snk_u_1);
-            SNK_DROP(sub_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tool_1); SNK_GC();
+            SNK_DROP(sub_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tool_1); SNK_GC();
 }
 
 // The module's initialisation (dynamic_named_only.py's top): it runs once, at the first import of

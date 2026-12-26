@@ -1114,7 +1114,11 @@ struct ClassTable {
     Any (*clone)(const Object* o) = nullptr;
     // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
     bool asks = false;
+    // the object its static and class methods run on (snakehead::class_object); null: it has none
+    Object* (*stands)() = nullptr;
 };
+template <class T>
+Object* class_stands() { return class_object<T>(); }
 template <class T>
 Any clone_object(const Object* o)
 {

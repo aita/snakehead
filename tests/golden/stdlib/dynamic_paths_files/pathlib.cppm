@@ -893,7 +893,8 @@ inline const py::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dy
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<PurePath>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PurePath>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PurePath>, false,
+        &py::dyn::class_stands<PurePath>};
 inline const bool snk_dyn_PurePath_registered_ = py::dyn::register_class(&snk_dyn_PurePath_);
 
 // the names of class PurePosixPath for dynamic code (snakehead::dyn::ClassTable)
@@ -913,7 +914,8 @@ inline const py::dyn::ClassTable snk_dyn_PurePosixPath_{&PurePosixPath::descript
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<PurePosixPath>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PurePosixPath>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PurePosixPath>, false,
+        &py::dyn::class_stands<PurePosixPath>};
 inline const bool snk_dyn_PurePosixPath_registered_ =
         py::dyn::register_class(&snk_dyn_PurePosixPath_);
 
@@ -934,7 +936,8 @@ inline const py::dyn::ClassTable snk_dyn_PureWindowsPath_{&PureWindowsPath::desc
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<PureWindowsPath>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PureWindowsPath>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PureWindowsPath>, false,
+        &py::dyn::class_stands<PureWindowsPath>};
 inline const bool snk_dyn_PureWindowsPath_registered_ =
         py::dyn::register_class(&snk_dyn_PureWindowsPath_);
 
@@ -1254,7 +1257,8 @@ inline const py::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0, sn
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Path>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<Path>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<Path>, false,
+        &py::dyn::class_stands<Path>};
 inline const bool snk_dyn_Path_registered_ = py::dyn::register_class(&snk_dyn_Path_);
 
 // the names of class PosixPath for dynamic code (snakehead::dyn::ClassTable)
@@ -1274,7 +1278,8 @@ inline const py::dyn::ClassTable snk_dyn_PosixPath_{&PosixPath::descriptor, null
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<PosixPath>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PosixPath>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PosixPath>, false,
+        &py::dyn::class_stands<PosixPath>};
 inline const bool snk_dyn_PosixPath_registered_ = py::dyn::register_class(&snk_dyn_PosixPath_);
 
 // the names of class WindowsPath for dynamic code (snakehead::dyn::ClassTable)
@@ -1294,7 +1299,8 @@ inline const py::dyn::ClassTable snk_dyn_WindowsPath_{&WindowsPath::descriptor, 
          return py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(
         py::dyn::fspath(x), "PathLike | PurePath | str"); }); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<WindowsPath>(), a0_))); },
-        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<WindowsPath>};
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<WindowsPath>, false,
+        &py::dyn::class_stands<WindowsPath>};
 inline const bool snk_dyn_WindowsPath_registered_ = py::dyn::register_class(&snk_dyn_WindowsPath_);
 
 }  // namespace snk::pathlib

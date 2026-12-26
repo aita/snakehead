@@ -33,10 +33,10 @@ struct Value : Object {
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    // L6: def show(self):
+    // L6: def show(self) -> str:
     SNK_SMALL str show();
 
-    // L9: def both(self):
+    // L9: def both(self) -> tuple[str, str]:
     SNK_SMALL std::pair<str, str> both();
 
     // L5: class Value:
@@ -51,10 +51,10 @@ struct Number : Value {
     static const py::Descriptor descriptor;
     str s{};
 
-    // L14: def __init__(self, s):
+    // L14: def __init__(self, s: str) -> None:
     SNK_SMALL void init_(str s);
 
-    // L17: def __str__(self):
+    // L17: def __str__(self) -> str:
     SNK_SMALL str str_() override;
 
     void trace_fields(py::Tracer& t) const;
@@ -65,7 +65,7 @@ struct Named : Value {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L22: def __repr__(self):
+    // L22: def __repr__(self) -> str:
     SNK_SMALL str repr_() override;
 
     void trace_fields(py::Tracer& t) const;

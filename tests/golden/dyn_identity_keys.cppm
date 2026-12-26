@@ -376,7 +376,8 @@ inline const py::dyn::ClassTable snk_dyn_Color_{&Color::descriptor, nullptr, 0, 
         snk_dyn_Color_attrs_, 2, nullptr, snk_dyn_Color_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Color>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>, false,
+        &py::dyn::class_stands<Color>};
 inline const bool snk_dyn_Color_registered_ = py::dyn::register_class(&snk_dyn_Color_);
 
 }  // namespace snk::dyn_identity_keys

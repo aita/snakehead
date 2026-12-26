@@ -65,14 +65,14 @@ g 252
 253 51 class T3(T2, tag="three"):
 g 255
 256 51 class T3(T2, tag="three"):
-g 279
-280 51 class T3(T2, tag="three"):
-g 282
-283 51 class T3(T2, tag="three"):
-g 303
-304 51 class T3(T2, tag="three"):
-g 340
-341 51 class T3(T2, tag="three"):
+g 280
+281 51 class T3(T2, tag="three"):
+g 283
+284 51 class T3(T2, tag="three"):
+g 305
+306 51 class T3(T2, tag="three"):
+g 342
+343 51 class T3(T2, tag="three"):
 file dynamic_init_subclass.impl.cpp dynamic_init_subclass.py
 25 11 def run(self): return "b!"
 31 18 def __init_subclass__(cls):

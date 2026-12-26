@@ -334,7 +334,7 @@ inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
-        &py::dyn::clone_object<S>};
+        &py::dyn::clone_object<S>, false, &py::dyn::class_stands<S>};
 inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
@@ -351,7 +351,7 @@ inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
-        &py::dyn::clone_object<T>};
+        &py::dyn::clone_object<T>, false, &py::dyn::class_stands<T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_generator_kwargs

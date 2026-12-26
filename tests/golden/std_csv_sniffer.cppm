@@ -134,7 +134,7 @@ inline const py::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, 
         snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Pipes>())); }, "Pipes", 0, nullptr, 0,
-        &py::dyn::clone_object<Pipes>};
+        &py::dyn::clone_object<Pipes>, false, &py::dyn::class_stands<Pipes>};
 inline const bool snk_dyn_Pipes_registered_ = py::dyn::register_class(&snk_dyn_Pipes_);
 
 // the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
@@ -146,7 +146,7 @@ inline const py::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nu
         snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Semi>())); }, "Semi", 0, nullptr, 0,
-        &py::dyn::clone_object<Semi>};
+        &py::dyn::clone_object<Semi>, false, &py::dyn::class_stands<Semi>};
 inline const bool snk_dyn_Semi_registered_ = py::dyn::register_class(&snk_dyn_Semi_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)

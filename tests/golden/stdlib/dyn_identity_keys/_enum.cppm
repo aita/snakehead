@@ -126,7 +126,8 @@ inline const py::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_f
         [](Object* o) -> Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Enum>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>, false,
+        &py::dyn::class_stands<Enum>};
 inline const bool snk_dyn_Enum_registered_ = py::dyn::register_class(&snk_dyn_Enum_);
 
 }  // namespace snk::_enum

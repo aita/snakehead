@@ -1543,8 +1543,8 @@ g 289
 290 25 class Plain:
 g 292
 293 25 class Plain:
-g 320
-321 25 class Plain:
+g 321
+322 25 class Plain:
 file dynamic_dataclass_functions.impl.cpp dynamic_dataclass_functions.py
 70 24 P = collections.namedtuple("P", "u v")
 f 71 84 24 _make

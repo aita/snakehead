@@ -323,7 +323,7 @@ inline const py::dyn::ClassTable snk_dyn_Dialect_{&Dialect::descriptor, snk_dyn_
         nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Dialect>())); }, "Dialect", 0, nullptr,
-        0, &py::dyn::clone_object<Dialect>};
+        0, &py::dyn::clone_object<Dialect>, false, &py::dyn::class_stands<Dialect>};
 inline const bool snk_dyn_Dialect_registered_ = py::dyn::register_class(&snk_dyn_Dialect_);
 
 // the names of class excel for dynamic code (snakehead::dyn::ClassTable)
@@ -336,7 +336,7 @@ inline const py::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, 
         snk_dyn_excel_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<excel>())); }, "excel", 0, nullptr, 0,
-        &py::dyn::clone_object<excel>};
+        &py::dyn::clone_object<excel>, false, &py::dyn::class_stands<excel>};
 inline const bool snk_dyn_excel_registered_ = py::dyn::register_class(&snk_dyn_excel_);
 
 // the names of class excel_tab for dynamic code (snakehead::dyn::ClassTable)
@@ -344,7 +344,7 @@ inline const py::dyn::ClassTable snk_dyn_excel_tab_{&excel_tab::descriptor, null
         nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<excel_tab>())); }, "excel_tab", 0,
-        nullptr, 0, &py::dyn::clone_object<excel_tab>};
+        nullptr, 0, &py::dyn::clone_object<excel_tab>, false, &py::dyn::class_stands<excel_tab>};
 inline const bool snk_dyn_excel_tab_registered_ = py::dyn::register_class(&snk_dyn_excel_tab_);
 
 // the names of class unix_dialect for dynamic code (snakehead::dyn::ClassTable)
@@ -358,7 +358,8 @@ inline const py::dyn::ClassTable snk_dyn_unix_dialect_{&unix_dialect::descriptor
         nullptr, 0, snk_dyn_unix_dialect_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<unix_dialect>())); }, "unix_dialect", 0,
-        nullptr, 0, &py::dyn::clone_object<unix_dialect>};
+        nullptr, 0, &py::dyn::clone_object<unix_dialect>, false,
+        &py::dyn::class_stands<unix_dialect>};
 inline const bool snk_dyn_unix_dialect_registered_ =
         py::dyn::register_class(&snk_dyn_unix_dialect_);
 

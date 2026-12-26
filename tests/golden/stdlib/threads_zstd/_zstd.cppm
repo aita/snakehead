@@ -849,7 +849,7 @@ inline const py::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descri
         snk_dyn_ZstdCompressor_attrs_, 3,
         [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->dyn_attrs_; },
         snk_dyn_ZstdCompressor_init_, 3, nullptr, "ZstdCompressor.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<ZstdCompressor>};
+        &py::dyn::clone_object<ZstdCompressor>, false, &py::dyn::class_stands<ZstdCompressor>};
 inline const bool snk_dyn_ZstdCompressor_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdCompressor_);
 

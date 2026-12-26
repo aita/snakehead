@@ -19,240 +19,240 @@ g 511
 512 254 class StrEnum(Enum):
 g 514
 515 254 class StrEnum(Enum):
-g 572
-573 254 class StrEnum(Enum):
-g 575
-576 254 class StrEnum(Enum):
-g 579
-580 254 class StrEnum(Enum):
-g 582
-583 254 class StrEnum(Enum):
-g 585
-586 254 class StrEnum(Enum):
-g 588
-589 254 class StrEnum(Enum):
-g 591
-592 254 class StrEnum(Enum):
-g 594
-595 254 class StrEnum(Enum):
-g 597
-598 254 class StrEnum(Enum):
-g 600
-601 254 class StrEnum(Enum):
-g 603
-604 254 class StrEnum(Enum):
-g 606
-607 254 class StrEnum(Enum):
-g 609
-610 254 class StrEnum(Enum):
-g 612
-613 254 class StrEnum(Enum):
-g 615
-616 254 class StrEnum(Enum):
-g 620
-621 254 class StrEnum(Enum):
-g 623
-624 254 class StrEnum(Enum):
-g 626
-627 254 class StrEnum(Enum):
-g 629
-630 254 class StrEnum(Enum):
-g 632
-633 254 class StrEnum(Enum):
-g 635
-636 254 class StrEnum(Enum):
-g 638
-639 254 class StrEnum(Enum):
-g 641
-642 254 class StrEnum(Enum):
-g 644
-645 254 class StrEnum(Enum):
-g 647
-648 254 class StrEnum(Enum):
-g 650
-651 254 class StrEnum(Enum):
-g 653
-654 254 class StrEnum(Enum):
-g 656
-657 254 class StrEnum(Enum):
-g 659
-660 254 class StrEnum(Enum):
-g 662
-663 254 class StrEnum(Enum):
-g 665
-666 254 class StrEnum(Enum):
-g 668
-669 254 class StrEnum(Enum):
-g 671
-672 254 class StrEnum(Enum):
-g 674
-675 254 class StrEnum(Enum):
-g 677
-678 254 class StrEnum(Enum):
-g 680
-681 254 class StrEnum(Enum):
-g 683
-684 254 class StrEnum(Enum):
-g 686
-687 254 class StrEnum(Enum):
-g 689
-690 254 class StrEnum(Enum):
-g 692
-693 254 class StrEnum(Enum):
-g 695
-696 254 class StrEnum(Enum):
-g 698
-699 254 class StrEnum(Enum):
-g 701
-702 254 class StrEnum(Enum):
-g 704
-705 254 class StrEnum(Enum):
-g 707
-708 254 class StrEnum(Enum):
-g 710
-711 254 class StrEnum(Enum):
-g 713
-714 254 class StrEnum(Enum):
-g 716
-717 254 class StrEnum(Enum):
-g 719
-720 254 class StrEnum(Enum):
-g 722
-723 254 class StrEnum(Enum):
-g 725
-726 254 class StrEnum(Enum):
-g 728
-729 254 class StrEnum(Enum):
-g 731
-732 254 class StrEnum(Enum):
-g 863
-864 254 class StrEnum(Enum):
-g 866
-867 254 class StrEnum(Enum):
-g 870
-871 254 class StrEnum(Enum):
-g 873
-874 254 class StrEnum(Enum):
-g 876
-877 254 class StrEnum(Enum):
-g 879
-880 254 class StrEnum(Enum):
-g 882
-883 254 class StrEnum(Enum):
-g 885
-886 254 class StrEnum(Enum):
-g 888
-889 254 class StrEnum(Enum):
-g 891
-892 254 class StrEnum(Enum):
-g 894
-895 254 class StrEnum(Enum):
-g 897
-898 254 class StrEnum(Enum):
-g 900
-901 254 class StrEnum(Enum):
-g 903
-904 254 class StrEnum(Enum):
-g 906
-907 254 class StrEnum(Enum):
-g 909
-910 254 class StrEnum(Enum):
-g 912
-913 254 class StrEnum(Enum):
-g 915
-916 254 class StrEnum(Enum):
-g 918
-919 254 class StrEnum(Enum):
-g 922
-923 254 class StrEnum(Enum):
-g 926
-927 254 class StrEnum(Enum):
-g 930
-931 254 class StrEnum(Enum):
-g 934
-935 254 class StrEnum(Enum):
-g 938
-939 254 class StrEnum(Enum):
-g 942
-943 254 class StrEnum(Enum):
-g 946
-947 254 class StrEnum(Enum):
-g 950
-951 254 class StrEnum(Enum):
-g 954
-955 254 class StrEnum(Enum):
-g 958
-959 254 class StrEnum(Enum):
-g 962
-963 254 class StrEnum(Enum):
-g 966
-967 254 class StrEnum(Enum):
-g 970
-971 254 class StrEnum(Enum):
-g 974
-975 254 class StrEnum(Enum):
-g 978
-979 254 class StrEnum(Enum):
-g 982
-983 254 class StrEnum(Enum):
-g 986
-987 254 class StrEnum(Enum):
-g 990
-991 254 class StrEnum(Enum):
-g 994
-995 254 class StrEnum(Enum):
-g 998
-999 254 class StrEnum(Enum):
-g 1002
-1003 254 class StrEnum(Enum):
-g 1006
-1007 254 class StrEnum(Enum):
-g 1010
-1011 254 class StrEnum(Enum):
-g 1014
-1015 254 class StrEnum(Enum):
-g 1018
-1019 254 class StrEnum(Enum):
-g 1022
-1023 254 class StrEnum(Enum):
-g 1026
-1027 254 class StrEnum(Enum):
-g 1030
-1031 254 class StrEnum(Enum):
-g 1034
-1035 254 class StrEnum(Enum):
-g 1038
-1039 254 class StrEnum(Enum):
-g 1042
-1043 254 class StrEnum(Enum):
-g 1046
-1047 254 class StrEnum(Enum):
-g 1050
-1051 254 class StrEnum(Enum):
-g 1054
-1055 254 class StrEnum(Enum):
-g 1058
-1059 254 class StrEnum(Enum):
-g 1062
-1063 254 class StrEnum(Enum):
-g 1066
-1067 254 class StrEnum(Enum):
-g 1070
-1071 254 class StrEnum(Enum):
-g 1074
-1075 254 class StrEnum(Enum):
-g 1078
-1079 254 class StrEnum(Enum):
-g 1082
-1083 254 class StrEnum(Enum):
-g 1086
-1087 254 class StrEnum(Enum):
-g 1090
-1091 254 class StrEnum(Enum):
-g 1094
-1095 254 class StrEnum(Enum):
-g 1098
-1099 254 class StrEnum(Enum):
+g 573
+574 254 class StrEnum(Enum):
+g 576
+577 254 class StrEnum(Enum):
+g 580
+581 254 class StrEnum(Enum):
+g 583
+584 254 class StrEnum(Enum):
+g 586
+587 254 class StrEnum(Enum):
+g 589
+590 254 class StrEnum(Enum):
+g 592
+593 254 class StrEnum(Enum):
+g 595
+596 254 class StrEnum(Enum):
+g 598
+599 254 class StrEnum(Enum):
+g 601
+602 254 class StrEnum(Enum):
+g 604
+605 254 class StrEnum(Enum):
+g 607
+608 254 class StrEnum(Enum):
+g 610
+611 254 class StrEnum(Enum):
+g 613
+614 254 class StrEnum(Enum):
+g 616
+617 254 class StrEnum(Enum):
+g 621
+622 254 class StrEnum(Enum):
+g 624
+625 254 class StrEnum(Enum):
+g 627
+628 254 class StrEnum(Enum):
+g 630
+631 254 class StrEnum(Enum):
+g 633
+634 254 class StrEnum(Enum):
+g 636
+637 254 class StrEnum(Enum):
+g 639
+640 254 class StrEnum(Enum):
+g 642
+643 254 class StrEnum(Enum):
+g 645
+646 254 class StrEnum(Enum):
+g 648
+649 254 class StrEnum(Enum):
+g 651
+652 254 class StrEnum(Enum):
+g 654
+655 254 class StrEnum(Enum):
+g 657
+658 254 class StrEnum(Enum):
+g 660
+661 254 class StrEnum(Enum):
+g 663
+664 254 class StrEnum(Enum):
+g 666
+667 254 class StrEnum(Enum):
+g 669
+670 254 class StrEnum(Enum):
+g 672
+673 254 class StrEnum(Enum):
+g 675
+676 254 class StrEnum(Enum):
+g 678
+679 254 class StrEnum(Enum):
+g 681
+682 254 class StrEnum(Enum):
+g 684
+685 254 class StrEnum(Enum):
+g 687
+688 254 class StrEnum(Enum):
+g 690
+691 254 class StrEnum(Enum):
+g 693
+694 254 class StrEnum(Enum):
+g 696
+697 254 class StrEnum(Enum):
+g 699
+700 254 class StrEnum(Enum):
+g 702
+703 254 class StrEnum(Enum):
+g 705
+706 254 class StrEnum(Enum):
+g 708
+709 254 class StrEnum(Enum):
+g 711
+712 254 class StrEnum(Enum):
+g 714
+715 254 class StrEnum(Enum):
+g 717
+718 254 class StrEnum(Enum):
+g 720
+721 254 class StrEnum(Enum):
+g 723
+724 254 class StrEnum(Enum):
+g 726
+727 254 class StrEnum(Enum):
+g 729
+730 254 class StrEnum(Enum):
+g 732
+733 254 class StrEnum(Enum):
+g 865
+866 254 class StrEnum(Enum):
+g 868
+869 254 class StrEnum(Enum):
+g 872
+873 254 class StrEnum(Enum):
+g 875
+876 254 class StrEnum(Enum):
+g 878
+879 254 class StrEnum(Enum):
+g 881
+882 254 class StrEnum(Enum):
+g 884
+885 254 class StrEnum(Enum):
+g 887
+888 254 class StrEnum(Enum):
+g 890
+891 254 class StrEnum(Enum):
+g 893
+894 254 class StrEnum(Enum):
+g 896
+897 254 class StrEnum(Enum):
+g 899
+900 254 class StrEnum(Enum):
+g 902
+903 254 class StrEnum(Enum):
+g 905
+906 254 class StrEnum(Enum):
+g 908
+909 254 class StrEnum(Enum):
+g 911
+912 254 class StrEnum(Enum):
+g 914
+915 254 class StrEnum(Enum):
+g 917
+918 254 class StrEnum(Enum):
+g 920
+921 254 class StrEnum(Enum):
+g 924
+925 254 class StrEnum(Enum):
+g 928
+929 254 class StrEnum(Enum):
+g 932
+933 254 class StrEnum(Enum):
+g 936
+937 254 class StrEnum(Enum):
+g 940
+941 254 class StrEnum(Enum):
+g 944
+945 254 class StrEnum(Enum):
+g 948
+949 254 class StrEnum(Enum):
+g 952
+953 254 class StrEnum(Enum):
+g 956
+957 254 class StrEnum(Enum):
+g 960
+961 254 class StrEnum(Enum):
+g 964
+965 254 class StrEnum(Enum):
+g 968
+969 254 class StrEnum(Enum):
+g 972
+973 254 class StrEnum(Enum):
+g 976
+977 254 class StrEnum(Enum):
+g 980
+981 254 class StrEnum(Enum):
+g 984
+985 254 class StrEnum(Enum):
+g 988
+989 254 class StrEnum(Enum):
+g 992
+993 254 class StrEnum(Enum):
+g 996
+997 254 class StrEnum(Enum):
+g 1000
+1001 254 class StrEnum(Enum):
+g 1004
+1005 254 class StrEnum(Enum):
+g 1008
+1009 254 class StrEnum(Enum):
+g 1012
+1013 254 class StrEnum(Enum):
+g 1016
+1017 254 class StrEnum(Enum):
+g 1020
+1021 254 class StrEnum(Enum):
+g 1024
+1025 254 class StrEnum(Enum):
+g 1028
+1029 254 class StrEnum(Enum):
+g 1032
+1033 254 class StrEnum(Enum):
+g 1036
+1037 254 class StrEnum(Enum):
+g 1040
+1041 254 class StrEnum(Enum):
+g 1044
+1045 254 class StrEnum(Enum):
+g 1048
+1049 254 class StrEnum(Enum):
+g 1052
+1053 254 class StrEnum(Enum):
+g 1056
+1057 254 class StrEnum(Enum):
+g 1060
+1061 254 class StrEnum(Enum):
+g 1064
+1065 254 class StrEnum(Enum):
+g 1068
+1069 254 class StrEnum(Enum):
+g 1072
+1073 254 class StrEnum(Enum):
+g 1076
+1077 254 class StrEnum(Enum):
+g 1080
+1081 254 class StrEnum(Enum):
+g 1084
+1085 254 class StrEnum(Enum):
+g 1088
+1089 254 class StrEnum(Enum):
+g 1092
+1093 254 class StrEnum(Enum):
+g 1096
+1097 254 class StrEnum(Enum):
+g 1100
+1101 254 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 30
 36 13 def __init__(self, member_name_, member_value_):
@@ -553,8 +553,8 @@ file dynamic_import_dataclasses.cppm dynamic_import_dataclasses.py
 51 10 class I(enum.IntEnum): B = 2
 59 11 class S(abc.ABC):
 71 14 class T(S):
-g 187
-188 14 class T(S):
+g 189
+190 14 class T(S):
 file dynamic_import_dataclasses.impl.cpp dynamic_import_dataclasses.py
 34 13 def f(self): ...
 f 35 39 13 f
