@@ -984,7 +984,7 @@ template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
 // A Flag value's name: a member's (the first with that value), or the names of the one-bit
-// members it has in the order of their bits, joined by |, with the bits no member has as a
+// members it has in the order they are defined, joined by |, with the bits no member has as a
 // number (an IntFlag's); empty when it has no member's bit.
 inline std::string flag_name(std::int64_t v, const std::int64_t* values, const char* const* names, int n)
 {
@@ -993,17 +993,15 @@ inline std::string flag_name(std::int64_t v, const std::int64_t* values, const c
             return names[i];
     std::string out;
     std::int64_t rest = v;
-    for (int bit = 0; bit < 63; bit++) {
-        std::int64_t b = std::int64_t{1} << bit;
-        if ((v & b) == 0)
+    // the members of one bit, in the order they are defined, as CPython's (which goes by bit where the values ascend: the
+    // same order); a second name of a bit finds it taken
+    for (int i = 0; i < n; i++) {
+        const std::int64_t b = values[i];
+        if (b <= 0 || (b & (b - 1)) != 0 || (rest & b) == 0)
             continue;
-        for (int i = 0; i < n; i++)
-            if (values[i] == b) {
-                out += out.empty() ? "" : "|";
-                out += names[i];
-                rest &= ~b;
-                break;
-            }
+        out += out.empty() ? "" : "|";
+        out += names[i];
+        rest &= ~b;
     }
     if (rest == v)
         return "";
