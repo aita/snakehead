@@ -52,9 +52,10 @@ let is_machine c f = range c f <> None
 let bodies (p : program) : (param list * stmt list) list =
   let func (f : func) = (f.fsig.params, f.body) :: List.map (fun (_, (g : func)) -> (g.fsig.params, g.body)) f.mono in
   let meth (m : meth) = (m.msig.params, m.mbody) :: List.map (fun (_, (g : meth)) -> (g.msig.params, g.mbody)) m.mmono in
-  let all = List.concat_map func (program_funcs p) @ List.concat_map meth (program_meths p)
-            @ List.concat_map (fun (m : module_) -> match m.main with Some f -> func f | None -> []) p.modules in
-  List.rev (List.fold_left (fun acc (ps, b) -> if b = [] || List.exists (fun (_, c) -> c == b) acc then acc else (ps, b) :: acc) [] all)
+  let funcs = program_funcs p in
+  (* (the entry may be one of them) *)
+  let mains = List.filter_map (fun (m : module_) -> match m.main with Some f when not (List.memq f funcs) -> Some f | _ -> None) p.modules in
+  List.filter (fun (_, b) -> b <> []) (List.concat_map func (funcs @ mains) @ List.concat_map meth (program_meths p))
 
 let mentions text part =
   let n = String.length part in
@@ -292,12 +293,12 @@ let written ~follow (known : place Keys.t) ((params : param list), (body : stmt 
 let inside (a : R.range) (b : R.range) = R.bcmp b.lo a.lo <= 0 && R.bcmp a.hi b.hi <= 0
 let fits = R.in_small
 
-(* A bound that has grown twice goes to the next of these: the constants of the bodies, each less and plus 1, and powers of 2 *)
-let steps bodies =
-  let found = ref (List.map B.pow2 [ 8; 16; 31; 32; 48; 62 ]) in
-  let expr (x : expr) = match x.e with Int n -> found := B.of_int64 n :: !found | _ -> () in
-  List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
-  List.sort_uniq B.compare (List.concat_map (fun n -> let m = B.neg n in [ n; B.pred n; B.succ n; m; B.pred m; B.succ m ]) !found)
+(* From the third round a bound that grows goes to the next of these, and past the last there is none. (Not to the
+   program's constants, which may be thousands: what a clamp brings back is found again by the round down) *)
+let steps = List.sort B.compare (List.concat_map (fun k -> let n = B.pow2 k in [ B.pred n; B.neg n ]) [ 8; 16; 32; 48 ])
+
+(* Fields may still wait for each other, one a round: a chain of them longer than this has no ranges *)
+let most_rounds = 24
 
 let widen steps (old : R.range) (r : R.range) : R.range =
   let up b = match List.find_opt (fun n -> R.bcmp (R.Fin n) b >= 0) steps with Some n -> R.Fin n | None -> R.PosInf in
@@ -318,7 +319,6 @@ let touched (known : place Keys.t) (b : stmt list) =
 
 let solve ~follow (first : place Keys.t) all : place Keys.t =
   let writers = List.filter_map (fun ((_, b) as body) -> match touched first b with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
-  let steps = lazy (steps (List.map fst writers)) in
   (* each body's stores, as long as the places that it names say what they did *)
   let last = List.map (fun (body, names) -> (body, names, ref None)) writers in
   let collect known =
@@ -334,12 +334,25 @@ let solve ~follow (first : place Keys.t) all : place Keys.t =
     let found = collect known in
     let next = Keys.mapi (fun k (p : place) ->
         let q = Keys.find k found in
-        let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen (Lazy.force steps) a b in
+        let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen steps a b in
         let settled = one p.settled q.settled in
         { settled; held = R.hull settled (one p.held q.held) }) known in
     (* (one past the small ints is an int as any other, and what is read of it has no range) *)
     let next = Keys.filter (fun _ p -> fits p.held) next in
-    if Keys.equal ( = ) next known then known else grow (turn + 1) next in
+    if Keys.equal ( = ) next known then known
+    else if turn < most_rounds then grow (turn + 1) next
+    else begin
+      (* what still grows is out, with all that is stored beside a read of it *)
+      let out = Hashtbl.create 16 in
+      let gone k = Hashtbl.mem out k || not (Keys.mem k next) in
+      Keys.iter (fun k p -> if Keys.find_opt k next <> Some p then Hashtbl.replace out k ()) known;
+      let rec spread () =
+        let before = Hashtbl.length out in
+        List.iter (fun (_, names, _) -> if List.exists gone names then List.iter (fun k -> Hashtbl.replace out k ()) names) last;
+        if Hashtbl.length out > before then spread () in
+      spread ();
+      Keys.filter (fun k _ -> not (gone k)) next
+    end in
   let known = grow 0 first in
   (* once down: what the widening gave too much, where the smaller ranges hold too *)
   let less = Keys.map (fun (p : place) -> { p with held = R.hull p.settled p.held }) (collect known) in

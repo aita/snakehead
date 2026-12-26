@@ -560,6 +560,11 @@ class Written:
 # -- the fixed point ---------------------------------------------------------------------------------------------------------
 
 
+# From the third round a bound that grows goes to the next of these, and past the last there is none.
+STEPS = [-(1 << 48), -(1 << 32), -(1 << 16), -(1 << 8), (1 << 8) - 1, (1 << 16) - 1, (1 << 32) - 1, (1 << 48) - 1]
+MOST_ROUNDS = 24  # fields may still wait for each other, one a round
+
+
 def inside(a: Range, b: Range) -> bool:
     """Whether every value of a is one of b."""
     return not less(a.lo, b.lo) and not less(b.hi, a.hi)
@@ -582,7 +587,6 @@ class FieldRanges:
         self.ranges = Ranges(FOLDING.ints)
         self.follow = all(m.name != "threading" for m in self.p.modules)
         self.proven: dict[Key, Kept] = {}
-        self.steps: list[int] = []
         self.writers: list[Writer] = []
         self.first: dict[Key, Kept] = {}
         if self.ranges.ints.big and not self.p.reflects:
@@ -643,7 +647,7 @@ class FieldRanges:
         if k is not None and k in self.first and k not in out:
             out.append(k)
 
-    def touched(self, body: list[Stmt], stores: list[Key], reads: list[Key], ints: dict[int, bool]) -> None:
+    def touched(self, body: list[Stmt], stores: list[Key], reads: list[Key]) -> None:
         for s in body:
             match s.s:
                 case SetField(_, _, c, f) if f.ty == TInt():
@@ -653,20 +657,18 @@ class FieldRanges:
                 case _:
                     pass
             for x in stmt_exprs(s):
-                self.touched_by(x, reads, ints)
+                self.touched_by(x, reads)
             for b in sub_blocks(s):
-                self.touched(b, stores, reads, ints)
+                self.touched(b, stores, reads)
 
-    def touched_by(self, x: Expr, reads: list[Key], ints: dict[int, bool]) -> None:
+    def touched_by(self, x: Expr, reads: list[Key]) -> None:
         match x.e:
             case Field(_, f, c) if f.ty == TInt():
                 self.note(key(c, f), reads)
-            case IntLit(n) if self.ranges.ints.fits(n):
-                ints[n] = True
             case _:
                 pass
         for y in children(x):
-            self.touched_by(y, reads, ints)
+            self.touched_by(y, reads)
 
     def collect(self, known: dict[Key, Kept]) -> dict[Key, Kept]:
         q = self.ranges
@@ -689,13 +691,13 @@ class FieldRanges:
 
     def up(self, b: Bound) -> Bound:
         """The next step from a bound that grew."""
-        for n in self.steps:
+        for n in STEPS:
             if not less(fin(n), b):
                 return fin(n)
         return POS_INF
 
     def down(self, b: Bound) -> Bound:
-        for n in reversed(self.steps):
+        for n in reversed(STEPS):
             if not less(b, fin(n)):
                 return fin(n)
         return NEG_INF
@@ -708,21 +710,29 @@ class FieldRanges:
             return r
         return self.ranges.make(self.down(r.lo) if less(r.lo, a.lo) else a.lo, self.up(r.hi) if less(a.hi, r.hi) else a.hi)
 
+    def without_growing(self, known: dict[Key, Kept], next: dict[Key, Kept]) -> dict[Key, Kept]:
+        """What still grows is out, with all that is stored beside a read of it."""
+        out = {k: True for k, p in known.items() if k not in next or next[k] != p}
+        before = -1
+        while len(out) > before:
+            before = len(out)
+            for w in self.writers:
+                if any(k in out or k not in next for k in w.names):
+                    for k in w.names:
+                        out[k] = True
+        return {k: p for k, p in next.items() if k not in out}
+
     def solve(self) -> None:
         bodies = self.bodies()
         self.candidates(bodies)
         if len(self.first) == 0:
             return
-        ints = {1 << k: True for k in (8, 16, 31, 32, 48, 62)}
         for b in bodies:
             stores: list[Key] = []
             reads: list[Key] = []
-            seen: dict[int, bool] = {}
-            self.touched(b.body, stores, reads, seen)
+            self.touched(b.body, stores, reads)
             if len(stores) > 0:
                 self.writers.append(Writer(b, stores + reads))
-                ints.update(seen)
-        self.steps = sorted({m + d for n in ints for m in (n, -n) for d in (-1, 0, 1)})
         q = self.ranges
         known = self.first
         turn = 0
@@ -736,6 +746,9 @@ class FieldRanges:
                 if q.small(held):
                     next[k] = Kept(settled, held)
             if next == known:
+                break
+            if turn == MOST_ROUNDS:
+                known = self.without_growing(known, next)
                 break
             known = next
             turn += 1

@@ -47,11 +47,12 @@ declares the field, whichever class below makes it. A field that something else 
 The class's table for dynamic code reads such a field and has no way to store into it: were a writer missed there, the program stops with an error instead of
 holding a wrong value. A value that reaches a member from an int of any size is converted with a test as well (`Int::value`).
 
-**The end.** Each round takes every body's stores with the ranges of the round before. From the third on a bound that grows goes to the next of the constants of those
-bodies, each less and plus 1, and 2**8 ... 2**62, and their negatives; a field past the small ints is out, and what is read of it has no range. Then one round down.
-What is used has been checked against every store once more, so neither the widening nor the order is trusted.
+**The end.** Each round takes every body's stores with the ranges of the round before. From the third on a bound that grows goes to the next of 2**8, 2**16, 2**32 and 2**48
+(or its negative), and past the last the field is out: what is read of it has no range. Then one round down, which finds a clamp's own bound again. Fields that wait for each other take a round
+each: after 24 rounds what still grows is out, with all that is stored beside a read of it. What is used has been checked against every store once more, so neither the widening
+nor the order is trusted. `tests/field_ranges_cost_test.py` has the programs that need the most rounds.
 
-**Threads.** Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
+**Threads.** Such a field is loaded and stored as an `int`'s word is, which has 64 bits on every target too: no value is torn. Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
 once. A field that is masked in one store has its range there too, one that a clamp brings back has none.
 
 **Who reads it**: the lowering alone. `@noalloc`, `@noraise`, `--effects` and `--ranges` are as they were, and so is the VM. With an int of a fixed size nothing changes.
