@@ -7206,6 +7206,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetSlice: {
         if (Any text; enum_prim(x[0], true, text))
             return eval(Op::GetSlice, "", {text, x[1], x[2], x[3]});   // (a StrEnum's member's is its str's)
+        if (x[0].is_none())   // (before a bound is looked at)
+            return not_subscriptable(x[0]), Any();
         const Int step = slice_step(x[3]);
         if (raised())
             return Any();

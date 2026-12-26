@@ -1214,17 +1214,49 @@ and sliced_by_ints fs (v : expr) lo hi st (build : expr -> expr -> expr -> expr)
         | None -> mk (Int default) TInt v.loc
         | Some (b : expr) when b.ty = TInt -> b
         | Some b -> any_as_int fs name b (fun b -> dyn "builtin:slice_bound" TAny b.loc [ b; mk (Int default) TInt b.loc ]) in
-      Some (bind_first fs "sliced" v.loc v (fun v ->
+      let raises = match v.e with NotNone (_, Raises _) -> true | _ -> false in   (* (before a bound is converted) *)
+      Some (bind_first ~always:raises fs "sliced" v.loc v (fun v ->
           hold "from" lo (fun lo -> hold "to" hi (fun hi ->
               build v (as_int "from" 0L lo) (as_int "to" (Syntax.Int_mode.max_value ()) hi)))))
 
-(* Whether evaluating [e] raises nothing and changes nothing: a name, a constant, a field of self's, or a slice of them *)
-and quiet_syntax (e : A.expr) = match e.desc with
-  | A.Name _ | A.Constant _ | A.Lambda _ | A.Attribute ({ desc = A.Name "self"; _ }, _) -> true
-  | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> true
-  | A.BinOp (a, (A.Add | A.Sub | A.Mult), b) -> quiet_syntax a && quiet_syntax b
-  | A.Slice (a, b, c) -> List.for_all (Option.fold ~none:true ~some:quiet_syntax) [ a; b; c ]
+(* Whether evaluating [e] raises nothing and runs nothing of the program's, so that it does not matter whether it is
+   evaluated before what stands before it raises: a constant, a name that has a value here, a field of self's that
+   __init__ always sets, a sum of numbers, a slice of them *)
+and is_quiet fs (e : A.expr) = match e.desc with
+  | A.Constant _ | A.Lambda _ -> true
+  | A.Name n -> Names.is_hidden n || surely_bound fs n e.loc
+  | A.Attribute ({ desc = A.Name "self"; _ }, x) ->
+    (match fs.self_cls with
+     | Some c when is_self fs { e with desc = A.Name "self" } && not fs.in_init && find_field c x <> None ->
+       (match find_method c "__init__" with
+        | Some m -> List.mem x (Dynamic.assigned_fields ~surely:true m.mast.body)
+        | None -> false)
+     | _ -> false)
+  | A.UnaryOp (A.USub, { desc = A.Constant (A.Int _ | A.Float _); _ }) -> true
+  | A.BinOp (a, (A.Add | A.Sub | A.Mult), b) ->
+    let number x = is_quiet fs x && (match (check_expr fs x).ty with TInt | TFloat | TBool -> true | _ -> false) in
+    number a && number b
+  | A.Slice (a, b, c) -> List.for_all (Option.fold ~none:true ~some:(is_quiet fs)) [ a; b; c ]
   | _ -> false
+
+(* Whether the local [n] has a value at [at] on every path that a glance at the statements before it shows: a parameter, one
+   assigned above, or the target of the loop around it *)
+and surely_bound fs n (at : A.loc) =
+  let before (l : A.loc) = l.end_line < at.line || (l.end_line = at.line && l.end_col <= at.col) in
+  let around (l : A.loc) = (l.line < at.line || (l.line = at.line && l.col <= at.col)) && not (before l) in
+  let binds (t : A.expr) = List.mem n (W.target_names t) in
+  let rec above (body : A.stmt list) = List.exists (fun (s : A.stmt) ->
+      if before s.sloc then match s.s with
+        | A.Assign (ts, _) -> List.exists binds ts
+        | A.AnnAssign (_, _, Some { desc = A.Name u; _ }, _) when u = Dynamic.unbound_name -> false
+        | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) -> binds t
+        | A.With (items, _) -> List.exists (fun (i : A.withitem) -> Option.fold ~none:false ~some:binds i.optional_vars) items
+        | _ -> false
+      else around s.sloc && (match s.s with
+          | A.For (t, _, inside, _) -> (binds t && List.exists (fun (b : A.stmt) -> around b.sloc) inside) || List.exists above (W.blocks s)
+          | _ -> List.exists above (W.blocks s))) body in
+  fs.comp_state = None && lookup_local fs n <> None && not (Hashtbl.mem (W.handler_names fs.body_ast) n)
+  && (List.mem n fs.param_names || above fs.body_ast)
 
 (* [e] checked, where it is a `T | None` of dynamic code *)
 and none_probe fs (e : A.expr) = match check_expr fs e with x when may_be_none x -> Some x | _ -> None
@@ -1238,11 +1270,15 @@ and none_or_plain : 'a. (unit -> 'a option) -> (unit -> 'a) -> 'a = fun none pla
     | r -> r
     | exception (Syntax.Diag.Error _ as e) -> (match none () with Some r -> r | None -> raise e)
 
+(* [e] held in a hidden local for a place at [at], whose end tells it from those that begin where it does (a[i][j]) *)
+and hold_none fs loc what (at : A.loc) (e : expr) =
+  hold_hidden fs loc (Printf.sprintf "none_%s_%d_%d" what at.end_line at.end_col) at e
+
 (* An index, or a slice's bounds, evaluated into hidden locals: the statements, and the index of those *)
 and held_index fs loc (i : A.expr) =
   let part k (e : A.expr) =
-    if quiet_syntax e then ([], e)
-    else let v, s = hold_hidden fs loc (Printf.sprintf "none_index%d" k) loc (as_bound (check_expr fs e)) in ([ s ], a_name v.vname e.loc) in
+    if is_quiet fs e then ([], e)
+    else let v, s = hold_none fs loc (Printf.sprintf "index%d" k) e.loc (as_bound (check_expr fs e)) in ([ s ], a_name v.vname e.loc) in
   match i.desc with
   | A.Slice (a, b, c) ->
     let one k = function None -> ([], None) | Some e -> let s, e = part k e in (s, Some e) in
@@ -1251,21 +1287,17 @@ and held_index fs loc (i : A.expr) =
   | _ -> part 0 i
 
 (* v[i] and slices *)
-and check_subscript fs loc (v : A.expr) (i : A.expr) =
-  if quiet_syntax i then check_subscript_of fs loc v i
-  else none_or_plain (fun () ->
-      Option.map (fun x ->
-          (* (the index is evaluated before None raises) *)
-          let o, first = hold_hidden fs loc "none_of" loc x in
-          let more, i = held_index fs loc i in
-          let r = check_subscript fs loc (a_name o.vname v.loc) i in
-          let res, last = hold_hidden fs loc "none_item" loc r in
-          mk (Comp ((first :: more) @ [ last ], res)) r.ty loc) (none_probe fs v))
-      (fun () -> check_subscript_of fs loc v i)
+and check_subscript fs loc (v : A.expr) (i : A.expr) = check_subscript_of fs loc (check_expr fs v) i
 
-and check_subscript_of fs loc (v : A.expr) (i : A.expr) =
-  let v = check_expr fs v in
-  if may_be_none v && not (quiet_syntax i) then error loc "this value may be None: test `is not None` first";
+and check_subscript_of fs loc (v : expr) (i : A.expr) =
+  if may_be_none v && not (is_quiet fs i) then begin
+    (* (the index is evaluated before None raises) *)
+    let o, first = hold_none fs loc "of" loc v in
+    let more, i = held_index fs loc i in
+    let r = check_subscript_of fs loc (mk (Local o) v.ty v.loc) i in
+    let res, last = hold_none fs loc "item" loc r in
+    mk (Comp ((first :: more) @ [ last ], res)) r.ty loc
+  end else
   let v = enum_class_value fs (settle (Raises "'NoneType' object is not subscriptable") v) in
   let index what = [ (i, Raises (what ^ " indices must be integers or slices, not NoneType")) ] in
   let uses = match v.ty with
@@ -1300,7 +1332,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
       | _ -> false) in
   if by_any then
     let ty = v.ty in
-    let v = to_any loc v in
+    let raises = match v.e with NotNone (_, Raises _) -> true | _ -> false in
+    bind_first ~always:raises fs "sliced" loc (to_any loc v) @@ fun v ->
     match i.desc with
     | A.Slice (lo, hi, st) ->
       let part = dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st) in
@@ -3587,7 +3620,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
       | A.List _, _, Some (TList _) | A.Tuple _, _, Some (TTuple _) -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_any fs x)) cs in
-  if List.length ops > 1 && List.exists may_be_none xs && List.for_all quiet_syntax (List.tl (List.rev cs)) then
+  if List.length ops > 1 && List.exists may_be_none xs && List.for_all (is_quiet fs) (List.tl (List.rev cs)) then
     (* a < b < c of dynamic code's that may be None, b read twice: a < b and b < c *)
     let pairs = List.mapi (fun i (op, c) -> A.mk (A.Compare ((if i = 0 then a else List.nth cs (i - 1)), [ op ], [ c ])) loc) (List.combine ops cs) in
     check_expr fs (A.mk (A.BoolOp (A.And, pairs)) loc)
@@ -7636,21 +7669,21 @@ and builtin_exception fs loc (c : cls) args kws =
 (* The call of a function that may be None, in dynamic code: the arguments are evaluated before None raises *)
 and none_call fs loc (c : expr) args (kws : A.keyword list) =
   let none = Raises "'NoneType' object is not callable" in
-  if List.for_all quiet_syntax args && List.for_all (fun (k : A.keyword) -> quiet_syntax k.value) kws then call_value fs loc (settle none c) args kws
+  if List.for_all (is_quiet fs) args && List.for_all (fun (k : A.keyword) -> is_quiet fs k.value) kws then call_value fs loc (settle none c) args kws
   else begin
-    let v, first = hold_hidden fs loc "none_called" loc c in
+    let v, first = hold_none fs loc "called" loc c in
     let pre = ref [ first ] in
     let held k (a : A.expr) =
-      if quiet_syntax a then a
-      else let v, s = hold_hidden fs loc (Printf.sprintf "none_argument%d" k) loc (as_bound (check_expr fs a)) in pre := s :: !pre; a_name v.vname a.loc in
+      if is_quiet fs a then a
+      else let v, s = hold_none fs loc (Printf.sprintf "argument%d" k) loc (as_bound (check_expr fs a)) in pre := s :: !pre; a_name v.vname a.loc in
     let args = List.mapi held args in
     let kws = List.mapi (fun i (k : A.keyword) -> { k with value = held (List.length args + i) k.value }) kws in
     let r = call_value fs loc (settle none (mk (Local v) c.ty loc)) args kws in
     if r.ty = TNone then begin
-      let res = new_var (Hidden.part "none_result" loc) TNone in
+      let res = new_var (Hidden.part (Printf.sprintf "none_result_%d_%d" loc.end_line loc.end_col) loc) TNone in
       mk (Comp (List.rev !pre @ [ mk_stmt (ExprStmt r) loc; mk_stmt (Assign (res, mk None_ TNone loc)) loc ], res)) TNone loc
     end else
-      let res, last = hold_hidden fs loc "none_result" loc r in
+      let res, last = hold_none fs loc "result" loc r in
       mk (Comp (List.rev !pre @ [ last ], res)) r.ty loc
   end
 
@@ -7886,9 +7919,17 @@ and cdata_call fs loc (c : expr) (args : A.expr list) kws =
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
-  let b = none_attr b attr in
+  let shown = Option.value (Const_params.written attr) ~default:attr in
+  let none = may_be_none b in
+  let b = none_attr b shown in
+  (* (None has no such method, which is found before the arguments are evaluated) *)
+  if none && not (may_be_none b) && not (List.for_all (is_quiet fs) args && List.for_all (fun (k : A.keyword) -> is_quiet fs k.value) kws) then
+    bind_first ~always:true fs "called_on" loc b (fun b -> method_call_of fs loc f b shown attr args kws)
+  else method_call_of fs loc f b shown attr args kws
+
+and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
   let given = b in
-  let b = attribute_read (as_bound b) attr in
+  let b = attribute_read (as_bound b) shown in
   (* (a copy of a method for a constant the call passes, Const_params: only its own class has it) *)
   let attr = match Const_params.written attr with
     | None -> attr
@@ -12000,18 +12041,22 @@ and none_target fs loc (target : A.expr) op (value : A.expr) =
   match but_none x.ty with
   | Some t when (match t with TInt | TFloat | TStr | TBytes | TTuple _ | TTupleOf _ | TList _ | TByteArray | TDict _ | TSet _ -> true | _ -> false) ->
     let st s = { A.s; sloc = loc } in
-    let before, first = hold_hidden fs loc "none_before" loc x in
+    let at = target.loc in
+    let before, first = hold_none fs loc "before" at x in
     let given = as_bound (check_expr fs ?expected:(match t with TList _ when op = A.Add && list_display value -> Some t | _ -> None) value) in
-    let v, second = hold_hidden fs loc "none_given" value.loc given in
+    let v, second = hold_none fs loc "given" at given in
     let local (v : var) = mk (Local v) v.vty loc in
     (match t with
      | TList _ | TByteArray | TDict _ | TSet _ ->
        let left, _, _ = none_texts ~aug:true op (type_word t) (type_word given.ty) in
-       let held, third = hold_hidden fs loc "none_held" loc (settle (Raises left) (local before)) in
-       Some (first :: second :: third :: check_stmt fs (st (A.AugAssign (a_name held.vname target.loc, op, a_name v.vname value.loc))))
+       let held, third = hold_none fs loc "held" at (settle (Raises left) (local before)) in
+       let changed = check_stmt fs (st (A.AugAssign (a_name held.vname target.loc, op, a_name v.vname value.loc))) in
+       (* (and stored where it was, as CPython does: what gave the value may have bound the target anew) *)
+       let stored = if a_runs_nothing value then [] else check_stmt fs (st (A.Assign ([ target ], a_name held.vname target.loc))) in
+       Some ((first :: second :: third :: changed) @ stored)
      | _ ->
        let r = check_binop ~aug:true fs loc op (local before) (local v) in
-       let r, third = hold_hidden fs loc "none_after" loc r in
+       let r, third = hold_none fs loc "after" at r in
        Some (first :: second :: third :: check_stmt fs (st (A.Assign ([ target ], a_name r.vname target.loc)))))
   | _ -> None
 
@@ -14747,11 +14792,11 @@ and none_place fs loc (target : A.expr) text =
   match target.desc with
   | A.Subscript (c, k) ->
     Option.bind (none_probe fs c) @@ fun x -> begin
-      let hold what (x : expr) = let (v : var), s = hold_hidden fs loc ("none_" ^ what) loc x in (v, s) in
+      let hold what (x : expr) = let (v : var), s = hold_none fs loc what target.loc x in (v, s) in
       let settled (x : expr) before k =
         let v, s = hold "held" (settle (Raises text) x) in
         Some (before @ [ s ], { target with desc = A.Subscript (a_name v.vname c.loc, k) }) in
-      if quiet_syntax k then settled x [] k
+      if is_quiet fs k then settled x [] k
       else
         let v, s = hold "of" x in
         let more, k = held_index fs loc k in
@@ -14764,7 +14809,7 @@ and into_none_place fs loc (target : A.expr) (value : A.expr) store =
   none_or_plain (fun () -> Option.map (into_place fs loc value store) (none_place fs loc target "'NoneType' object does not support item assignment"))
     (fun () -> store fs loc target value)
 and into_place fs loc (value : A.expr) store (pre, (place : A.expr)) =
-  if quiet_syntax value then pre @ store fs loc place value
+  if is_quiet fs value then pre @ store fs loc place value
   else
     (* (the value is evaluated first, for the items' type) *)
     let item = match (match place.desc with A.Subscript (c, _) -> (check_expr fs c).ty | _ -> TNone) with
@@ -14772,7 +14817,7 @@ and into_place fs loc (value : A.expr) store (pre, (place : A.expr)) =
       | TList t -> Some t
       | TDict (_, t) -> Some t
       | _ -> None in
-    let v, first = hold_hidden fs loc "none_value" value.loc (as_bound (check_expr fs ?expected:item value)) in
+    let v, first = hold_none fs loc "value" place.loc (as_bound (check_expr fs ?expected:item value)) in
     (first :: pre) @ store fs loc place (a_name v.vname value.loc)
 
 and assign_item_ fs loc (target : A.expr) (value : A.expr) =

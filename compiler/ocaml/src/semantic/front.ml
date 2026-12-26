@@ -3081,6 +3081,12 @@ let constants_passed ~(project : Project.t) st =
   if !Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Dynamic.late_names
      || not (List.exists looked_for st.order) then false
   else
+    let cyclic (u : unit_) =
+      let seen = Hashtbl.create 8 in
+      let rec leads n = n = u.pyname || (not (Hashtbl.mem seen n) && (Hashtbl.replace seen n (); match Hashtbl.find_opt st.units n with
+          | Some v when not (Stdmods.in_dir v.path) -> List.exists leads v.deps
+          | _ -> false)) in
+      List.exists leads u.deps in
     let units = List.filter_map (fun (u : unit_) ->
       if Stdmods.in_dir u.path then None else
         let imported n =
@@ -3092,7 +3098,8 @@ let constants_passed ~(project : Project.t) st =
         let by_from n = List.exists (fun (s : A.stmt) -> match s.s with
             | A.ImportFrom (_, names, _) -> List.exists (fun (a : A.alias) -> Option.value a.asname ~default:a.aname = n) names
             | _ -> false) u.parsed.body in
-        Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from }) st.order in
+        Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from; cyclic = cyclic u }) st.order in
+    Const_params.find_stores units;
     if Hashtbl.mem st.units "struct" then Const_params.find_struct_fields units;
     (not (!Const_params.off || !Anys.trial)) && Const_params.find units
 

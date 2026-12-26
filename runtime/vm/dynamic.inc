@@ -3018,6 +3018,8 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
     SNAKEHEAD_VM_HOLD(v.p);
     if (Word text; enum_prim(v, true, &text))
         return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
+    if (v.p == nullptr)   // (before a bound is looked at)
+        return throw_text<TypeError>("'NoneType' object is not subscriptable"), Word();
     const Int step = slice_step(st);
     if (raised())
         return Word();
