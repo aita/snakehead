@@ -3233,8 +3233,39 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
     }
 }
 
+// Whether a small int or a str is in the table, by set_seek's own steps: 1 or 0; -1 where an element with the hash is to be
+// asked whether it is equal
+int set_peek(SetObj* s, const Any& key, std::int64_t h)
+{
+    const LockedRead hold(s);
+    const std::uint64_t mask = s->mask;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
+    for (;;) {
+        const SetSlot& e = s->table[static_cast<std::size_t>(j)];
+        if (e.state == 0)
+            return 0;
+        if (e.state == 1 && e.hash == h) {
+            if (two_small(e.key, key)) {
+                if (e.key.int_value().value() == key.int_value().value())
+                    return 1;
+            } else if (e.key.type() == key.type() && e.key.type() == &StrObject::descriptor && e.key.object_unchecked() == key.object_unchecked()) {
+                return 1;
+            } else {
+                return -1;
+            }
+        }
+        if (j < (i + LINEAR_PROBES <= mask ? i + LINEAR_PROBES : i)) {
+            j++;
+        } else {
+            perturb >>= 5;
+            i = j = (i * 5 + 1 + perturb) & mask;
+        }
+    }
+}
 bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
 {
+    if (const int at = set_peek(s, key, h); at >= 0) [[likely]]
+        return at != 0;
     bool there = false;
     set_seek(s, key, h, false, [&](bool found, std::uint64_t, std::int64_t) { there = found; });
     return there;
@@ -4126,11 +4157,12 @@ bool seq_compare(Op op, const Any& a, const Any& b);
 bool order(Op op, const Any& a, const Any& b)
 {
     bool r = false;
-    if (compare(op, a, b, r))
+    const bool sets = a.object() != nullptr && is_set(a) && is_set(b);
+    if (!sets && compare(op, a, b, r))
         return r;
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b)))
         return seq_compare(op, a, b);
-    if (is_set(a) && is_set(b)) {   // subset and superset (CPython's set_richcompare)
+    if (sets) {   // subset and superset (CPython's set_richcompare)
         SetObj *x = set_obj(a), *y = set_obj(b);
         switch (op) {
         case Op::Le: return set_issubset(x, b);
@@ -5779,6 +5811,36 @@ struct Named {
     consteval Named(const char (&t)[N]) : text(t, N - 1), hash(name_hash(std::string_view(t, N - 1))) {}
 };
 
+bool items_here(const Any& a);
+const ListObject<Any>* items_in(const Any& a);
+// The least (or the greatest) of a set, a list or a tuple of small ints alone; false: it has another value, or none
+bool least_int(const Any& of, bool least, Any& out)
+{
+    bool any = false, ints = true;
+    std::int64_t best = 0;
+    const auto take = [&](const Any& v) {
+        if (!is_index(v))
+            return ints = false;
+        const std::int64_t i = v.int_value().value();
+        if (!any || (least ? i < best : i > best))
+            best = i;
+        return any = true;
+    };
+    if (is_set(of)) {
+        set_each(set_obj(of), [&](const Any& k, std::int64_t) { return take(k); });
+    } else if (items_here(of)) {
+        for (const Any& v : items_in(of)->items)
+            if (!take(v))
+                break;
+    } else {
+        return false;
+    }
+    if (!any || !ints)
+        return false;
+    out = Any::of_int(Int(best));
+    return true;
+}
+
 Any builtin(const Spec& s, const Any* x, std::size_t n)
 {
     const std::string_view name = s.name;
@@ -6186,10 +6248,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         list<Any> given;
         for (std::size_t i = 0; npos > 1 && i < npos; i++)
             given.append(x[i]);
+        const Any key = kw("key", Any());
+        if (Any r; npos == 1 && key.is_none() && least_int(x[0], is("min"), r))
+            return r;
         const Any it = npos == 1 ? make_iter(x[0]) : new_iter(given);
         if (raised())
             return Any();
-        const Any key = kw("key", Any());
         Any best, best_key;
         bool any = false;
         const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
