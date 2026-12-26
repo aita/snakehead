@@ -1218,6 +1218,8 @@ value_aug_operator
 value_classes
 value_classes_held
 value_classes_kept
+value_dataclass_own_eq
+value_dataclass_own_eq_keys
 value_operator_keeps
 value_operators
 value_optional_alias

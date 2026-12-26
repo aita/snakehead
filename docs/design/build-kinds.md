@@ -135,7 +135,7 @@ dependencies are not found there (no `$ORIGIN`, [hosts.md](../hosts.md)).
   as the C libraries' sources are ([native-libs.md](native-libs.md)). It is MIT, but has
   musl, squashfuse, zstd, zlib, mimalloc and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, the LGPL's text and where the
   sources are (type2-runtime's release, libfuse's version). The runtime is unchanged, and the program a separate one behind it, not
-  linked with it. usage.md says that whoever distributes the AppImage passes this on.
+  linked with it. packaging.md says that whoever distributes the AppImage passes this on.
 - **The squashfs**: `mksquashfs`, an error that names the package `squashfs-tools` where it is missing. Not appimagetool, which is one more download
   for little; a writer of our own could come later, to pack on Windows and macOS.
 - **Without FUSE** (containers): `app.AppImage --appimage-extract-and-run`, or `APPIMAGE_EXTRACT_AND_RUN=1`. The runtime takes
@@ -151,7 +151,7 @@ libraries are in `Contents/MacOS` too: the program opens them by their path besi
 
 - **A terminal program** has no terminal when Finder starts an `.app`: `terminal=True` with `--pack=app` is an error that says to ship the file.
 - **Signing**: the driver signs ad hoc (`codesign -s -`), libraries first, then the bundle. Another Mac still warns about it. The Developer
-  ID signature and the notarisation are the user's, as commands in usage.md (`codesign --options runtime --timestamp`, `notarytool submit`,
+  ID signature and the notarisation are the user's, as commands in packaging.md (`codesign --options runtime --timestamp`, `notarytool submit`,
   `stapler staple`). The compiler never asks for or holds a certificate or a password.
 - **On Linux** the directory can be written, for a `bundle` with a macOS shvm, but there is no `codesign`: it is left unsigned, with the command
   to run on a Mac. `rcodesign` signs ad hoc on Linux by its documents; not tried, and not proposed as a dependency.

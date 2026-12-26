@@ -11,7 +11,7 @@ the module's statements and gives them.
 from __future__ import annotations
 
 from syntax.ast_map import Mapper, map_block
-from syntax.ast_names import Names, add_all, pattern_names
+from syntax.ast_names import Names, add_all, assigned_names, pattern_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
 from syntax.ctxmgr import is_doc
 from syntax.made import CLASS_ATTR, DEFAULT, made
@@ -64,6 +64,7 @@ from syntax.pyast import (
     UnaryOp,
     While,
     With,
+    YieldFrom,
     name_expr,
 )
 
@@ -82,8 +83,30 @@ BUILT_INS = (
     "abs all any bin callable chr divmod getattr hasattr hash hex id isinstance iter len max min next oct ord pow print "
     "repr round setattr sorted sum"
 ).split(" ")
+# what `max = max` is asked of (own_built_ins)
+OWN_BUILT_INS = (
+    "abs all any ascii bin bool bytearray bytes callable chr dict dir divmod enumerate filter float format frozenset getattr "
+    "hasattr hash hex id input int isinstance issubclass iter len list map max min next object oct open ord pow print range "
+    "repr reversed round set setattr slice sorted str sum tuple type vars zip"
+).split(" ")
+# the special methods that may be given as a class attribute, by how many parameters each has after self; and those that may not
+SPECIAL = [
+    (
+        "str repr len hash bool iter next enter neg pos invert abs int float index reversed trunc floor ceil bytes fspath"
+    ).split(" "),
+    "eq ne lt le gt ge contains getitem delitem format divmod rdivmod".split(" "),
+    ["setitem"],
+    ["exit"],
+]
+BINARY = "add sub mul matmul truediv floordiv mod pow lshift rshift and or xor".split(" ")
+NOT_GIVEN = (
+    "init new post_init getattr getattribute setattr delattr del init_subclass set_name class_getitem get set delete round "
+    "missing copy deepcopy"
+).split(" ")
 BIND_NAME = "_dyn_bind"
 BIND_KEYWORD = "<bind>"
+DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
+FROM_NAME = "<yield from>"
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -502,6 +525,80 @@ class EnumClass:
         return m.call(add, [m.name(class_attr(self.name, MEMBERS)), member])
 
 
+# -- `max = max` at a module's top ------------------------------------------------------------------------------------
+
+
+def own_built_in(s: Stmt) -> str:
+    """max of `max = max`, or ""."""
+    match s.s:
+        case Assign([Expr(e=Name(n))], Expr(e=Name(m))) if n == m and n in OWN_BUILT_INS:
+            return n
+        case _:
+            return ""
+
+
+def own_built_ins(ss: list[Stmt]) -> list[Stmt]:
+    """`max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement."""
+    if all(own_built_in(s) == "" for s in ss):
+        return ss
+    others = [s for s in ss if own_built_in(s) == ""]
+    bound = assigned_names(others)
+    for s in others:
+        match s.s:
+            case ClassDef(name):
+                bound[name] = True
+            case _:
+                pass
+    out: list[Stmt] = []
+    for s in ss:
+        n = own_built_in(s)
+        out.append(s if n == "" or n in bound else Stmt(Simple("Pass"), s.loc))
+    return out
+
+
+# -- special methods given as class attributes ------------------------------------------------------------------------
+
+
+def special_attr(n: str) -> str:
+    return "_snk_special_" + n
+
+
+def special_params(loc: Loc, n: str) -> int:
+    """How many parameters the special method takes after self; -1: any; -2: the name is no special method's."""
+    if len(n) <= 4 or not n.startswith("__") or not n.endswith("__"):
+        return -2
+    m = n[2:-2]
+    if m in NOT_GIVEN:
+        raise SourceError(loc, f"{n} given as a class attribute is not supported yet: write a def")
+    for i, names in enumerate(SPECIAL):
+        if m in names:
+            return i
+    if m == "call":
+        return -1
+    return 1 if m in BINARY or (m[:1] in ["r", "i"] and m[1:] in BINARY) else -2
+
+
+def special_def(loc: Loc, n: str) -> Stmt | None:
+    """A special method given as a class attribute (__eq__ = same, __len__ = lambda self: self.n): the value is held under a
+    second name, and the method is a def that calls it as the object's own."""
+    k = special_params(loc, n)
+    if k == -2:
+        return None
+    m = At(loc)
+    value = m.attribute(m.name("self"), special_attr(n))
+    names = [f"a{i}" for i in range(k)]
+    call = Call(value, [m.name(x) for x in names], [])
+    more: Arg | None = None
+    keywords: Arg | None = None
+    if k < 0:
+        call = Call(value, [m.e(Starred(m.name("a")))], [Keyword(None, m.name("k"), loc)])
+        more, keywords = Arg("a", None, loc), Arg("k", None, loc)
+    params = Arguments([], [Arg(x, None, loc) for x in ["self"] + names], more, [], [], keywords, [])
+    result = m.e(call)
+    body = m.s(ExprStmt(result)) if n in ["__setitem__", "__delitem__"] else m.s(Return(result))
+    return m.s(FunctionDef(n, params, [body], [], None, [], False))
+
+
 # -- built-in functions as values ----------------------------------------------------------------------------------------
 
 
@@ -513,6 +610,7 @@ class BuiltIns:
         add_all(self.bound, known)
         self.used = 0
         self.binds = False
+        self.delegates = False
 
     def params(self, a: Arguments) -> None:
         add_all(self.bound, [x.name for x in a.all_args()])
@@ -584,6 +682,11 @@ class BuiltIns:
             ):
                 self.binds = True
                 return Expr(Call(f, args, kws + [Keyword(BIND_KEYWORD, name_expr(BIND_NAME, x.loc), x.loc)]), x.loc)
+            # `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other
+            case YieldFrom(g):
+                self.delegates = True
+                both = Call(name_expr(FROM_NAME, g.loc), [g, name_expr(DELEGATE_NAME, g.loc)], [])
+                return Expr(YieldFrom(Expr(both, g.loc)), x.loc)
             case _:
                 return x
 
@@ -597,6 +700,8 @@ class BuiltIns:
             out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
+        if self.delegates:
+            out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
         return out
 
 

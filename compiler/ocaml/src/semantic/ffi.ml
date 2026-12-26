@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* snakehead.ffi, tier 1 (decision D6; docs/hosts.md,
+(* snakehead.ffi, tier 1 (decision D6; docs/ffi.md,
    "snakehead.ffi"): a static subset of cffi's API mode. A build file, which CPython runs with
    the real cffi and the compiler only reads,
 

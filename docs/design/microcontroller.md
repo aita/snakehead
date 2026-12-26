@@ -1175,7 +1175,7 @@ sets; calls of function values and methods with keyword arguments and defaults (
 (an object of a class of dynamic code keeps them in one more field, a dict once one is set);
 dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
 
-**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib.md,
+**What library code asked for.** Taking modules of CPython's Lib as dynamic code (docs/stdlib-port.md,
 "The dynamic tier") needed these, which both engines have now:
 
 - **Spread arguments.** A parameter has two more kinds, 3 (`*args`, a tuple) and 4 (`**kwargs`, a
