@@ -5748,7 +5748,9 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
 // object's __iadd__ and the rest, else a op b
 Any inplace(Op o, const Any& a, const Any& b)
 {
-    if (Any r; is_list(a) && o == Op::Add && has_method(b, "__radd__"_site) && binary_dunder_call(o, a, b, r))
+    // (b's __radd__ or __rmul__ first: the number protocol comes before a list's or a bytearray's own += and *=, and before b's __index__)
+    if (Any r; (is_list(a) || is_bytearray(a)) && ((o == Op::Add && has_method(b, "__radd__"_site)) || (o == Op::Mul && has_method(b, "__rmul__"_site)))
+               && binary_dunder_call(o, a, b, r))
         return r;
     if (is_list(a) && o == Op::Add) {   // any iterable
         (void)list_method(a, "extend", &b, 1);
@@ -5756,9 +5758,11 @@ Any inplace(Op o, const Any& a, const Any& b)
     }
     if (is_field_list(a) && o == Op::Mul)
         return (void)change_typed(a, [&](const Any& l) { return inplace(o, l, b); }), a;
-    const Any with = o == Op::Mul && is_bytearray(a) && !has_method(b, "__rmul__"_site) ? indexed(b) : b;
+    const Any with = o == Op::Mul && is_bytearray(a) ? indexed(b) : b;
     if (raised() || bytes_inplace(o, a, with))
         return a;
+    if (o == Op::Add && is_bytearray(a))   // (its __radd__ was asked)
+        return concat_error(a, b), Any();
     if (is_list(a) && o == Op::Mul && (is_intlike(b) || has_method(b, "__index__"_site))) {
         const Any k = indexed(b);
         const std::int64_t times = raised() ? 0 : index_sized(k, false);

@@ -2683,7 +2683,8 @@ Word dyn_inplace(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer(static_cast<DOp>(static_cast<int>(op) + static_cast<int>(DOp::IAdd)), {}, {a, b}))
     const bool list_a = any_kind(a) == A_OBJ && is_any_list(a.p);
-    if (Word r; list_a && op == DOp::Add && dunder(b, "__radd__", &a, 1, &r))
+    // (b's __radd__ or __rmul__ first: the number protocol comes before a list's or a bytearray's own += and *=, and before b's __index__)
+    if (Word r; (list_a || is_field_list(a) || (is_bytes_w(a) && a.p->type != &BytesObject::gc_type)) && (op == DOp::Add || op == DOp::Mul) && dunder(b, op == DOp::Add ? "__radd__" : "__rmul__", &a, 1, &r))
         return r;
     if (list_a && op == DOp::Add) {   // extended by any iterable
         Word args[2] = {a, b};
@@ -2698,13 +2699,16 @@ Word dyn_inplace(DOp op, Word a, Word b)
     if (is_field_list(a) && op == DOp::Mul)
         return (void)change_typed(a, [&](Word l) { return dyn_inplace(op, l, b); }), a;
     if (is_bytes_w(a)) {
-        const Word with = op == DOp::Mul && !has_method(b, "__rmul__") ? indexed(b) : b;
+        const Word with = op == DOp::Mul && (a.p->type != &BytesObject::gc_type || !has_method(b, "__rmul__")) ? indexed(b) : b;
         if (raised() || snakehead::dyn::bytes_inplace(op, to_any(a), to_any(with)))
             return a;
+        if (op == DOp::Add && a.p->type != &BytesObject::gc_type)   // (its __radd__ was asked)
+            return snakehead::dyn::concat_error(to_any(a), to_any(b)), Word();
     }
     if (list_a && op == DOp::Mul && (any_kind(b) == A_INT || any_kind(b) == A_BOOL || has_method(b, "__index__"))) {
         SNAKEHEAD_VM_HOLD(a.p);
-        const Word r = dyn_binary(op, a, b, true);
+        const Word times = indexed(b);
+        const Word r = raised() ? Word() : dyn_binary(op, a, times, true);   // (of an int: a list)
         if (raised())
             return Word();
         list_at<Word>(a.p).set_slice(nullptr, nullptr, Int(1), list_at<Word>(r.p));
