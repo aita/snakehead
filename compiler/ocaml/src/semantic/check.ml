@@ -12858,9 +12858,17 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let st = mk_stmt (If (c, b, o)) loc in
   if orelse = [] && not (dynamic_now ()) then
     Option.iter (fun (key, tested) ->
-        let tested = ref tested in
-        iter_expr (fun (x : expr) -> match x.e with Local v when v.vid = key -> tested := Defassign.Own v | _ -> ()) c;
-        Hashtbl.replace Defassign.covering st.id !tested) (leaves_nothing else_n);
+        let tested = ref tested and name = ref "the value" in
+        let rec path (x : expr) = match x.e with
+          | Local v -> v.vname
+          | Self -> "self"
+          | Field (o, _, f) -> path o ^ "." ^ Syntax.Own_member.unmarked f.fname
+          | NotNone (y, _) | UnionGet (y, _) | NarrowedAs (y, _, _, _) | Widen y -> path y
+          | _ -> "the value" in
+        iter_expr (fun (x : expr) ->
+            (match x.e with Local v when v.vid = key -> tested := Defassign.Own v | _ -> ());
+            if base_key x = Some key then name := path x) c;
+        Hashtbl.replace Defassign.covering st.id (!tested, !name)) (leaves_nothing else_n);
   [ st ]
 
 (* for ... else, while ... else: the else block runs when the loop ends without a break.
