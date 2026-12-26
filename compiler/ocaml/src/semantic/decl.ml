@@ -267,6 +267,9 @@ let init_shape (c : cls) (body : A.stmt list) =
    its block (Check.is_sys_exit) *)
 let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The generators whose result is written Iterable[T], each by its place, as above *)
+let iterable_results : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* The functions and methods whose result is a TypeIs[T], each by its place, as above: the types T is one of, and whether the body is that
    test of its first parameter and no more, so that a call is the test (Check.told) *)
 let type_is : (string * string * A.loc, ty list * bool) Hashtbl.t = Hashtbl.create 8
@@ -461,6 +464,11 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         | _ -> List.iter (List.iter returns) (W.blocks s) in
       if not (dynamic_now ()) then List.iter returns f.body;
       Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
+    (* a generator's `-> Iterable[T]`: an Iterator[T], which next() does not take (Check.iterable_only) *)
+    | Some { desc = A.Subscript ({ desc = A.Name "Iterable"; _ }, t); _ }
+      when Hashtbl.find_opt menv.globals "Iterable" = Some (GTyping "Iterable") && (not (dynamic_now ())) && (not f.is_async) && W.contains_yield f.body ->
+      Hashtbl.replace iterable_results (!Hir.cur_mod, f.fname, loc) ();
+      TIter (ann_ty menv t)
     | Some r -> (match type_is_of menv r with Some t -> type_is_result menv ~is_method loc f t | None -> ann_ty menv r)
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
@@ -700,8 +708,13 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
       (* a module variable, computed by the module's initialisation; an import of one of the
          program's modules, which runs that one's *)
       | _ when W.is_module_var s || W.marker_module s <> None -> ()
+      (* `x: T` alone: the type of the variable that another statement of the top assigns *)
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _)
+        when List.exists (fun (t : A.stmt) -> t != s && t.sloc.line < s.sloc.line && (match t.s with A.AnnAssign ({ desc = A.Name m; _ }, _, _, _) -> m = n | _ -> false)) body ->
+        error s.sloc "Name \"%s\" already defined: its type is written once" n
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) when Hashtbl.mem (W.assigned_names (List.filter (fun t -> t != s) body)) n -> ()
       | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) ->
-        error s.sloc "module variable %s has no value: give it one (%s: T = ...)" n n
+        error s.sloc "module variable %s has no value: give it one (%s: T = ...), here or in a later statement of the module's top" n n
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v || W.float_special v <> None) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
