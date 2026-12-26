@@ -8,6 +8,7 @@
 // else clauses, re-raising, nested handlers and raising calls inside expressions.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module errors;
@@ -48,7 +49,7 @@ struct Scope : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int depth{};
+    std::int64_t depth{};
 
     // L17: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

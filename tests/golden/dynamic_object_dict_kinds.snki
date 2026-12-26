@@ -2,7 +2,7 @@ snakehead-interface 1
 module dynamic_object_dict_kinds (dynamic_object_dict_kinds.py)
 imports _dyn_vars
 class P: heap
-def f(x: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError; may allocate; escapes x
+def f[T](x: T) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError; may allocate; escapes x
 class D: heap dataclass
   field x: Any
   field y: int
@@ -14,7 +14,7 @@ class A: heap
   def setup() -> None: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self; overridden in dynamic_object_dict_kinds.B
 class B(A): heap
   def setup() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
-  def pr() -> Any: may raise RecursionError; noalloc
+  def pr() -> int: noalloc
 class SL: heap
   field a: Any
   def __init__() -> None: may raise RecursionError; noalloc
@@ -23,4 +23,4 @@ class Child(SL): heap
   def __init__() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface e7398666b7eac255116263cd10287765
+cpp-interface c6dd890bbd68163e4bbf7c44e7063062

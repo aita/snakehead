@@ -463,7 +463,10 @@ snakehead::Any over(Word w);
 inline Word to_w(const snakehead::Any& a) { return back(a); }
 template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
-inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
+inline bool is_shared_list(const Object* o)
+{
+    return o->type == &ListObject<snakehead::Any>::gc_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+}
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
 struct Holding {
@@ -631,7 +634,14 @@ struct FieldListW final : ListObject<Word> {
     }
 };
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
-inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || snakehead::dyn::is_lent(o); }
+inline bool is_lent_list(const Object* o)
+{
+    if (!snakehead::dyn::is_lent(o, &ListObject<Word>::gc_type))
+        return false;
+    snakehead::dyn::check_kept(o);   // (every operation on it asks here first)
+    return true;
+}
+inline bool is_any_list(const Object* o) { return o->type == &ListObject<Word>::gc_type || is_lent_list(o); }
 using snakehead::dyn::Given;
 const GcType FieldListW::gc_type = snakehead::heap_type<FieldListW>();
 const Descriptor FieldListW::descriptor = snakehead::detail::runtime_descriptor<FieldListW>("list", Kind::List);
@@ -2571,10 +2581,9 @@ constexpr NativeEntry native_table[] = {
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
-        const Int at = iv(a[1]);
-        if (at != Int(at.clamped()))
-            return raise_text<IndexError>("cannot fit 'int' into an index-sized integer");
-        std::int64_t i = at.value();
+        std::int64_t i = 0;
+        if (!snakehead::detail::index_fits(iv(a[1]), i))
+            return;   // (past 64 bits: raised)
         const std::int64_t len = iv(a[2]).value();
         if (i < 0)
             i += len;
@@ -2899,6 +2908,7 @@ constexpr NativeEntry native_table[] = {
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
     {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
     {"import.path", NV(x) *r = wp(search_path()); NE},
+    {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
@@ -4129,6 +4139,9 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
     }
     case T_ANY:
+        if (direct)   // (one object in both is asked by its __eq__ all the same)
+            if (const int r = dunder_equal(a, b); r >= 0)
+                return r != 0;
         if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
             const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
             if (md.tag != T_TUPLE && md.tag != T_TUPOF)
@@ -4742,7 +4755,8 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o) || snakehead::dyn::is_copy(o);
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || is_lent_list(o)
+        || snakehead::dyn::is_copy(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 
@@ -5075,6 +5089,11 @@ slog::Value log_any(slog::Convert& c, Word w)
         });
     if (is_set_object(o))
         return snakehead::raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), slog::Value();
+    // an Enum's member of dynamic code (stdlib/_enum.py): Color.RED, whatever its __str__ and __repr__
+    if (const VClass* k = script_class(w); k != nullptr && std::ranges::find(k->fields, "_sort_order_") != k->fields.end())
+        if (const auto at = std::ranges::find(k->fields, "_name_"); at != k->fields.end())
+            if (const Word name = fields_of(o)[at - k->fields.begin()]; any_kind(name) == A_OBJ && name.p->type == &StrObject::gc_type)
+                return c.text(std::string(any_type_name(w)) + "." + std::string(as_str(name).view()));
     return log_object(c, {w, nullptr, 0});
 }
 
@@ -5475,8 +5494,12 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
     const char* expected = any_expected(im, cls, what);
     if (narrow)
         snakehead::detail::narrow_any_failed(expected, to_any(w));
-    else
+    else {
+#if SNAKEHEAD_VM_LOADING
+        snakehead::loading::note_hint(expected, any_type_name(w));
+#endif
         snakehead::detail::raise_unbox(to_any(w), expected, where);
+    }
     return false;
 }
 
@@ -6639,6 +6662,9 @@ SNAKEHEAD_COLD void print_before(const Word* regs, std::uint32_t at, const std::
     snakehead::write_text((opC(*ip) & 1) != 0 ? Stream::err : Stream::out, line);
 }
 
+namespace {
+void reflect_vars(Object* o, Word* r);
+}
 #include "dynamic.inc"
 #if SNAKEHEAD_VM_BORDER
 #include "border.inc"
@@ -8803,7 +8829,7 @@ bool foreign_to_typed(Word fn)
 {
     if (!static_cast<FnObj*>(fn.p)->fn->image->loaded || (native_image != nullptr && native_image->loaded))
         return false;
-    throw_text<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
+    throw_refused<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
     return true;
 }
 Word call_typed(Word fn, const Word* args, std::uint32_t n) { return foreign_to_typed(fn) ? Word() : call_value(fn, args, n); }
@@ -9490,6 +9516,35 @@ std::string verify(const std::uint8_t*, std::size_t, const std::string&) { retur
 #endif
 
 }  // namespace snakehead::vm
+
+#if SNAKEHEAD_VM_LOADING
+namespace snakehead::loading {
+namespace {
+std::string& first_refused()
+{
+    static std::string why;
+    return why;
+}
+}  // namespace
+void note_refused(std::string_view why)
+{
+    if (first_refused().empty())
+        first_refused() = why;
+}
+void note_hint(std::string_view type, std::string_view got)
+{
+    note_refused("expected " + std::string(type) + ", got " + std::string(got) + ": a hint says the type, which CPython does not look at");
+}
+str refused()
+{
+    snakehead::dyn::watch_lists();   // (the runner of `snakehead test` asks, before the first test too)
+    snakehead::dyn::check_copies();
+    const str why{std::string_view{first_refused()}};
+    first_refused().clear();
+    return why;
+}
+}  // namespace snakehead::loading
+#endif
 
 #if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
 // importlib of a program compiled to C++ (modules.hpp)

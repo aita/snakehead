@@ -25,20 +25,20 @@ SNK_SMALL Int C::v()
 }
 
 // L22: def f(o):
-Any f(Any o)
+Any f(B* o)
 {
     SNK_DEF("f", 22, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};
-    static constinit const py::dyn::Site site_w_1{"w"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
-    Any tmp_1 = py::dyn::is_exactly_plainly<C>(o) ? py::box(py::dyn::as_a<C>(o)->v())
-            : py::dyn::callmethod(site_v_1, o, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    Any tmp_2 = py::dyn::callmethod(site_w_1, o, {});  SNK_KEEP(tmp_2); SNK_CHECK(23);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("v"))});
+    Int v_1 = o->v();
+            SNK_ROOTS(o, v_1, (Any) tmp_1, (Int) w_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    Any tmp_1 = py::box(v_1);  SNK_KEEP(tmp_1); SNK_GC();
+    Int w_1 = o->w();  SNK_KEEP(w_1); SNK_CHECK(23);
+    Any tmp_2 = py::box(w_1);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("v"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(str("zz")), py::box(Int(1))});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {py::box(o), py::box(str("zz")), py::box(Int(1))});
             SNK_KEEP(tmp_4); SNK_DROP(o); SNK_CHECK_GC(23);
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_4});
 }
@@ -47,21 +47,18 @@ Any f(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (Any) held26, (Any) held26_2, (Any) held26_3);
+    SNK_ROOTS((py::stack<B>) b_obj, (Any) held26, (Any) held26_2, (Int) held26_3);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
 
     // L26: print(f(B()), f(C()), B().w())
-    Any held26 = dynamic_generic_base::f(py::box(py::make<B>()));
-            SNK_KEEP(held26); SNK_CHECK_GC(26);
+    Any held26 = dynamic_generic_base::f(py::make<B>());  SNK_KEEP(held26); SNK_CHECK_GC(26);
 
-    Any held26_2 = dynamic_generic_base::f(py::box(py::make<C>()));
-            SNK_KEEP(held26_2); SNK_CHECK_GC(26);
+    Any held26_2 = dynamic_generic_base::f(py::make<C>());  SNK_KEEP(held26_2); SNK_CHECK(26);
 
-    Any held26_3 = b_obj.make()->w();  SNK_KEEP(held26_3); SNK_CHECK_GC(26);
+    Int held26_3 = b_obj.make()->w();  SNK_KEEP(held26_3); SNK_CHECK_GC(26);
 
-    py::print_in_turn(held26, held26_2, held26_3);
-            SNK_DROP(held26_2, held26_3, held26); SNK_CHECK_GC(26);
+    py::print_in_turn(held26, held26_2, held26_3);  SNK_DROP(held26_2, held26); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_generic_base.py's top): it runs once, at the first import of

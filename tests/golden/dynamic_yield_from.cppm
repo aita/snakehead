@@ -9,6 +9,7 @@
 //         its result comes back.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -31,7 +32,7 @@ export namespace snk::dynamic_yield_from {
 struct It : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L43: def __init__(self):
@@ -65,11 +66,12 @@ struct It2 : It {
 
 inline Any f{};
 inline Any g{};
-inline Any c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
-inline const py::Descriptor* _dyn_c_79_0{};
-inline bool snk_h_set_Zudyn_c_79_0{};
+inline bool snk_h_set_f{};
+inline bool snk_h_set_g{};
+inline const py::Descriptor* c{};
+inline bool snk_h_set_c{};
 
 // L6: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -81,14 +83,14 @@ struct gen final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_append_1{"append"};
     static inline constinit const py::dyn::Site site_append_2{"append"};
+    static inline constinit const py::dyn::Site site_append_3{"append"};
     Any got;
     Any sent_1;
     KeyError* e = nullptr;
-    Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    str tmp_5;
-    Int tmp_4;
+    Int tmp_1;
+    Any tmp_3;
+    str tmp_4;
+    Int tmp_2;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;
@@ -130,8 +132,8 @@ struct outer final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any g;
-    Any snk_h_from_it;
     Any r;
+    Any snk_h_from_it;
     Any tmp_1;
     bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
@@ -191,10 +193,9 @@ struct flat final : Generator<Any, Any, Any> {
     Any x;
     Any y;
     Any _dyn_y_89_8;
-    Any tmp_1;
     bool or_1;
-    bool tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
+    bool tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     dynamic_yield_from::flat* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -230,13 +231,11 @@ struct two final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any x;
-    Any a;
     Any b;
+    Any a;
     Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    bool tmp_4;
+    bool tmp_2;
     dynamic_yield_from::flat* inner_1 = nullptr;
     Generator<Any, Any, Any>* inner_2 = nullptr;
 
@@ -265,7 +264,6 @@ struct three final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any returned_1;
-    Any tmp_1;
     dynamic_yield_from::two* inner_1 = nullptr;
 
     explicit three(Any x);
@@ -357,7 +355,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
     py::trace(tracer, g);
-    py::trace(tracer, c);
     py::trace(tracer, _dyn_f_67_0);
 }
 
@@ -374,9 +371,7 @@ void snk_h_start();
 
 // the names of class It for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_It_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<It*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<It*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<It*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_It_methods_[] = {
     {"__init__", nullptr, 0,

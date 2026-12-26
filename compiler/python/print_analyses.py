@@ -91,6 +91,9 @@ class CppPrinter:
             kept = self.fields.proven[at]
             module, name, field = at
             self.out.append(f"field {module}.{name}.{field}: {bounds(kept.settled)}; {bounds(kept.held)}")
+        for at in sorted(self.fields.counters):
+            module, name, field = at
+            self.out.append(f"counter {module}.{name}.{field}: {bounds(self.fields.counters[at])}")
 
     def expr(self, x: Expr, codes: list[str]) -> None:
         """Two hexadecimal digits: a bit for each answer."""

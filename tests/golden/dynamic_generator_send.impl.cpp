@@ -34,22 +34,8 @@ bool echo::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L7: x = yield 1
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 7);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        x = tmp_1;
-        // L7: x = yield 1
-        tmp_2 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 7);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        y = tmp_2;
+        x = py::dyn::unbound();
+        y = py::dyn::unbound();
         // L7: x = yield 1
         out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
         state = 1;
@@ -126,8 +112,8 @@ void main()
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_send_3{"send"};
     static constinit const py::dyn::Site site_send_4{"send"};
-    Any g = py::dyn::unbound();  SNK_CHECK(15);
-    Any h = py::dyn::unbound();  SNK_CHECK(15);
+    Any g = py::dyn::unbound();
+    Any h = py::dyn::unbound();
             SNK_ROOTS(g, h, (str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) v,
                     (dynamic_generator_send::echo*) echo_1, (Any) held33, (Any) held33_2,
                     (Int) sum_of_comp, (Any) ZuZu38_13, (dynamic_generator_send::echo*) echo_2);
@@ -224,8 +210,6 @@ void echo::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
 }
 
 SNK_GENERATOR_TABLES(echo, "echo");

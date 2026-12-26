@@ -9,10 +9,12 @@ class Shared:
         self.clamped = 0
         self.masked = 1
         self.fixed = 2**62 - 1
+        self.turns = 0
 
     def run(self, n: int) -> None:
         for _ in range(n):
             with self.lock:
+                self.turns += 1
                 self.clamped += 7
                 if self.clamped > 100:
                     self.clamped = 0
@@ -25,4 +27,4 @@ for t in ts:
     t.start()
 for t in ts:
     t.join()
-print(s.clamped, s.masked, s.fixed, s.fixed + 1)
+print(s.clamped, s.masked, s.fixed, s.fixed + 1, s.turns)

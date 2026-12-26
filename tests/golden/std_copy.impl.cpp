@@ -200,7 +200,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();
+    ::snk::copy::snk_h_init();  SNK_GC();
 }
 
 // The module's initialisation (std_copy.py's top): it runs once, at the first import of the module
