@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -2352,10 +2351,7 @@ Any lambda_closure_180::operator()()
     // L203: I.from_bytes(bytes(range(1, 30)))
     Any tmp_1 = py::dyn::method_there(site_from_bytes_1, dynamic_bytes_errors::I);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(203);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 1; elt < 30; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(1, 30, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(203);
     Any tmp_3 = py::dyn::callmethod(site_from_bytes_2, tmp_1, {py::box(tmp_2)});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(203);
@@ -2371,10 +2367,7 @@ Any lambda_closure_181::operator()()
     // L204: I.from_bytes(bytes(range(200, 230)), "little", signed=True)
     Any tmp_1 = py::dyn::method_there(site_from_bytes_1, dynamic_bytes_errors::I);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(204);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 200; elt < 230; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(200, 230, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_CHECK_GC(204);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "from_bytes/signed",
             {tmp_1, py::box(tmp_2), py::box(str("little")), py::box(true)});

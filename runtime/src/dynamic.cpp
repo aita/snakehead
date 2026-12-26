@@ -7627,6 +7627,20 @@ Iterator<Any>* iterate(const Any& it)
     return dyn_iter(it);
 }
 
+list<Int> range_list(Int from, Int to, std::int64_t step)
+{
+    if (!from.is_small() || !to.is_small() || range_count(from.value(), to.value(), step) > 0x200000000000000) [[unlikely]] {   // (2 ** 60 bytes, 8 an item)
+        Int count;
+        if (!floordiv(to - from + (step > 0 ? Int(step) - Int(1) : Int(step) + Int(1)), Int(step), count))
+            return list<Int>();
+        if (count > Int(INT64_MAX))
+            return raise_text<OverflowError>("Python int too large to convert to C ssize_t", 44), list<Int>();
+        if (count > Int(0x200000000000000))
+            return snakehead::raise(exception_with<MemoryError>()), list<Int>();
+    }
+    return snakehead::range_list(from, to, step);
+}
+
 Loop loop(Any v)
 {
     Loop l;

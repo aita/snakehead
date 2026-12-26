@@ -306,6 +306,24 @@ by copying. A copy that anything else can see is a wrong program. So:
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 
+### `for` over a value of unknown type
+
+`for x in v` is a `snakehead::dyn::Loop` in the function's frame, and `loop.next(x)` each step. A list, a tuple, a set and
+a range are read by place, as they are at that step (a list that grows is walked to its new end, a set whose size changed
+is CPython's RuntimeError); anything else by the iterator that `iter(v)` gives. A generator with a `yield` in the loop's
+body keeps an iterator object in its own.
+
+### Sets
+
+A slot of a set's table is 24 bytes, so that a new set's 8 slots are an object of the collector's small sizes. Where the
+elements that share a hash are small ints or the same str, a search, `<=`, `-` and `&` ask none of the program's code. The
+order of the elements is CPython's.
+
+### `list(range(...))`
+
+One call, `snakehead::range_list`, or `snakehead::dyn::range_list`, which raises first what CPython raises for more than a list
+can hold. The analyses, and the VM, have it as the loop it is.
+
 ### A test of the class where the compiler knows the few
 
 `lower/known_classes.ml`, on the C++ path. At `x.step(k)`, `x.link` or `x.link = v` of an `Any`, the classes of the program that are the first of their

@@ -50,11 +50,9 @@ void attempt(Int k, Int a)
                     (list<Int>) snk_u_4, (list<Int>) comp_2, (Int) x_3, (std::pair<Int, Int>) t,
                     (Int) item_3, (str) tmp_8, (str) tmp_9, (str) tmp_10, (str) snk_u_5,
                     (str) tmp_11, (str) snk_u_6, (str) tmp_12, (str) tmp_13, (str) tmp_14,
-                    (Int) tmp_15, (Optional<Int>) x, (list<Int>) comp_3,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_2, (list<Int>) comp_4,
-                    (py::RangeLoop<false>) i_range_1_2, (Int) i_3, (std::pair<Int, Int>) tmp_16,
-                    (Int) tmp_17, (Int) value_4, (Int) tmp_18, (Int) count44_20, (Int) counted44_20,
-                    (py::shadow::ErasedWide) held);
+                    (Int) tmp_15, (Optional<Int>) x, (list<Int>) comp_3, (list<Int>) comp_4,
+                    (std::pair<Int, Int>) tmp_16, (Int) tmp_17, (Int) value_4, (Int) tmp_18,
+                    (Int) count44_20, (Int) counted44_20, (py::shadow::ErasedWide) held);
     if (k == 0) {
         py::print(py::list_sum(xs));  SNK_CHECK_GC(7);
     } else if (k == 1) {
@@ -167,32 +165,8 @@ void attempt(Int k, Int a)
                 py::floordiv(value_2, 3.0), py::mod(value_3, 3.0));  SNK_GC();
     } else if (k == 17) {
         // L41: print([i for i in range(a, a + 3)], [i for i in range(a + 5, a, -2)])
-        list<Int> comp_3;  SNK_KEEP(comp_3);
-        Int i_from_1 = a;
-        Int i_to_1 = a + 3;
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        {
-            Int i_2;  SNK_KEEP(i_2);
-            for (; i_range_1.next(i_2); ) {
-                        SNK_KEEP(i_2); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(41);
-                comp_3.append(i_2);
-            }
-                    SNK_GC();
-        }
-        list<Int> comp_4;  SNK_KEEP(comp_4);
-        Int i_from_1_2 = a + 5;
-        Int i_to_1_2 = a;
-        py::RangeLoop<false> i_range_1_2 = py::RangeLoop<false>(i_from_1_2, i_to_1_2, -2);
-                SNK_KEEP(i_range_1_2); SNK_GC();
-        {
-            Int i_3;  SNK_KEEP(i_3);
-            for (; i_range_1_2.next(i_3); ) {
-                        SNK_KEEP(i_3); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(41);
-                comp_4.append(i_3);
-            }
-                    SNK_GC();
-        }
+        list<Int> comp_3 = py::range_list(a, a + 3, 1);  SNK_KEEP(comp_3); SNK_GC();
+        list<Int> comp_4 = py::range_list(a + 5, a, -2);  SNK_KEEP(comp_4); SNK_GC();
         py::print(comp_3, comp_4);  SNK_DROP(comp_3, comp_4); SNK_CHECK_GC(41);
     } else if (k == 18) {
         // L42: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a <<

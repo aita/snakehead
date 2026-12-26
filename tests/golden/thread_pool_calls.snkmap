@@ -2240,49 +2240,49 @@ l 344 345
 l 359 363
 l 364 365
 371 55 for _ in ex.map(note, ["x", "y"], range(5, 9)):
-l 389 392
-l 393 394
-395 57 print(sorted(table.items()))
-398 58 results = ex.map(item, [0, 1, 2, 0])
-407 59 try:
-411 60 for x in results:
-413 61 print(x)
-l 408 416
-417 63 print("IndexError:", e)
-l 417 418
-419 64 by = {ex.submit(nap, n): n for n in range(4)}
-436 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
-l 445 454
-l 455 456
-l 439 457
-l 458 464
-466 66 pending = set(by)
-468 67 seen: list[int] = []
-469 68 while pending:
-471 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
-480 70 for f in done:
-485 71 seen.append(f.result())
-490 72 both = cf.wait(by)
-494 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
-501 74 try:
-503 75 ex.submit(nap, 20).result(timeout=0.001)
-l 502 509
-510 77 print(type(e).__name__)
-l 510 511
-l 283 512
-513 78 try:
-515 79 ex.submit(nap, 1)
-l 514 519
-521 81 print(e)
-l 520 523
-525 82 print(Pooled(2).run())
-529 83 left = ThreadPoolExecutor(1)
-532 84 for i in range(3):
-537 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
-f 210 558 48 main
-561 6 import concurrent.futures as cf
-567 10 table: dict[int, str] = {}
-f 562 569 1 <module>
-573 6 import concurrent.futures as cf
-589 48 def main() -> None:
-594 89 main()
+l 385 388
+l 389 390
+391 57 print(sorted(table.items()))
+394 58 results = ex.map(item, [0, 1, 2, 0])
+403 59 try:
+407 60 for x in results:
+409 61 print(x)
+l 404 412
+413 63 print("IndexError:", e)
+l 413 414
+415 64 by = {ex.submit(nap, n): n for n in range(4)}
+432 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
+l 441 450
+l 451 452
+l 435 453
+l 454 460
+462 66 pending = set(by)
+464 67 seen: list[int] = []
+465 68 while pending:
+467 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+476 70 for f in done:
+481 71 seen.append(f.result())
+486 72 both = cf.wait(by)
+490 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
+497 74 try:
+499 75 ex.submit(nap, 20).result(timeout=0.001)
+l 498 505
+506 77 print(type(e).__name__)
+l 506 507
+l 283 508
+509 78 try:
+511 79 ex.submit(nap, 1)
+l 510 515
+517 81 print(e)
+l 516 519
+521 82 print(Pooled(2).run())
+525 83 left = ThreadPoolExecutor(1)
+528 84 for i in range(3):
+533 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+f 210 554 48 main
+557 6 import concurrent.futures as cf
+563 10 table: dict[int, str] = {}
+f 558 565 1 <module>
+569 6 import concurrent.futures as cf
+585 48 def main() -> None:
+590 89 main()

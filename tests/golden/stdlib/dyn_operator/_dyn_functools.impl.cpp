@@ -28,7 +28,7 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::TypeError, py::str;
+using py::Any, py::TypeError, py::str;
 
 // L16: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial)
@@ -39,7 +39,7 @@ Any reduce(Any function, Any iterable, Any initial)
     Any value = py::dyn::unbound();
     Any element = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element, (Any) tmp_1,
-                    (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
+                    (Any) _dyn_element_28_4, (py::dyn::Loop) loop_1);
     // L16: _missing
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
@@ -83,13 +83,12 @@ Any reduce(Any function, Any iterable, Any initial)
     } else {
         value = initial;  SNK_KEEP(value);
     }
+            SNK_DROP(initial, iterable, tmp_1);
     Any _dyn_element_28_4;  SNK_KEEP(_dyn_element_28_4);
     // L28: for element in it:
     //          value = function(value, element)
-    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
-            SNK_DROP(initial, it, iterable, tmp_1); SNK_CHECK(28);
-    Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_element_28_4)) {  SNK_KEEP(_dyn_element_28_4);
+    py::dyn::Loop loop_1 = py::dyn::loop(it);  SNK_KEEP(loop_1); SNK_DROP(it); SNK_CHECK(28);
+    while (loop_1.next(_dyn_element_28_4)) {  SNK_KEEP(_dyn_element_28_4);
         element = _dyn_element_28_4;  SNK_KEEP(element);
         value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(29);
     }

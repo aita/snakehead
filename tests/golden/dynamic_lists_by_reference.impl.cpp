@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_lists_by_reference {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::fn, py::list, py::str;
+using py::Any, py::Int, py::fn, py::list, py::str;
 
 // (object.__str__: its __repr__)
 str C::str_()
@@ -141,38 +141,35 @@ Any back_closure_3::operator()(Any l)
     //      )
     list<Any> comp;
     Any v;
-            SNK_ROOTS(l, comp, v, (Any) tmp_1, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (Any) tmp_14);
+            SNK_ROOTS(l, comp, v, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {l});  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(89);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(89);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(89);
+    while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(89);
         comp.append(v);  SNK_CHECK(89);
     }
-            SNK_KEEP(v); SNK_CHECK(89);
-    Any tmp_3 = py::box(comp);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sum", {l});  SNK_KEEP(tmp_4); SNK_CHECK_GC(90);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "max", {l});  SNK_KEEP(tmp_5); SNK_CHECK_GC(91);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {l});  SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
-    Any tmp_7 = py::dyn::add(l, py::box(list<Any>{py::box(Int(1))}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(93);
-    Any tmp_8 = py::dyn::add(py::box(list<Any>{py::box(Int(0))}), l);
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(94);
-    Any tmp_9 = py::dyn::mul(l, py::box(Int(2)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(95);
-    Any tmp_10 = py::dyn::getslice(l, py::box(Int(1)), py::box(Int(3)), Any());
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(96);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(tmp_11); SNK_CHECK_GC(97);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "enumerate", {l});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(98);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list", {tmp_12});
-            SNK_KEEP(tmp_13); SNK_DROP(generator_1, l, comp, v, tmp_1, tmp_12, tmp_2);
-            SNK_CHECK_GC(98);
-    Any tmp_14 = py::dyn::getslice(tmp_13, Any(), py::box(Int(2)), Any());
-            SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(98);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_3,
+            SNK_KEEP(v); SNK_CHECK_GC(89);
+    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum", {l});  SNK_KEEP(tmp_3); SNK_CHECK_GC(90);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "max", {l});  SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {l});  SNK_KEEP(tmp_5); SNK_CHECK_GC(92);
+    Any tmp_6 = py::dyn::add(l, py::box(list<Any>{py::box(Int(1))}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(93);
+    Any tmp_7 = py::dyn::add(py::box(list<Any>{py::box(Int(0))}), l);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(94);
+    Any tmp_8 = py::dyn::mul(l, py::box(Int(2)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(95);
+    Any tmp_9 = py::dyn::getslice(l, py::box(Int(1)), py::box(Int(3)), Any());
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(96);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(tmp_10); SNK_CHECK_GC(97);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "enumerate", {l});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(98);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "list", {tmp_11});
+            SNK_KEEP(tmp_12); SNK_DROP(l, loop_1, comp, v, tmp_1, tmp_11); SNK_CHECK_GC(98);
+    Any tmp_13 = py::dyn::getslice(tmp_12, Any(), py::box(Int(2)), Any());
+            SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK_GC(98);
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_2,
+            tmp_3,
             tmp_4,
             tmp_5,
             tmp_6,
@@ -180,8 +177,7 @@ Any back_closure_3::operator()(Any l)
             tmp_8,
             tmp_9,
             tmp_10,
-            tmp_11,
-            tmp_14});
+            tmp_13});
 }
 
 void clear_closure_4::operator()(list<Int> l)

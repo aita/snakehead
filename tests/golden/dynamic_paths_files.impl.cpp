@@ -39,8 +39,8 @@ import zlib;
 namespace snk::dynamic_paths_files {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::RuntimeError,
-        py::StopIteration, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Optional, py::RuntimeError, py::StopIteration, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_paths_files.py";
 
@@ -242,8 +242,7 @@ Any lambda_closure_9::operator()()
     list<Any> comp;
     bool part_running = false;
             SNK_ROOTS(comp, (Any) e, (Any) tmp_1, (Any) tmp_2, (Optional<str>) tmp_3,
-                    (::snk::os::ScandirIterator*) scandir_1, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_1, (Any) tmp_6);
+                    (::snk::os::ScandirIterator*) scandir_1, (py::dyn::Loop) loop_1, (Any) tmp_5);
     SNK_TRY {
         Any e;  SNK_KEEP(e);
         // L18: sorted(e.name for e in os.scandir(p))
@@ -259,18 +258,16 @@ Any lambda_closure_9::operator()()
                 [](const auto& x) {
                  return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
-                SNK_KEEP(scandir_1); SNK_CHECK_GC(18);
-        Iterator<Any>* tmp_4 = py::dyn::iterate(
-                py::dyn::run(py::dyn::Op(43), "", {py::box(scandir_1)}));
-                SNK_KEEP(tmp_4); SNK_DROP(scandir_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
-        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
-        while (generator_1->next(e)) {  SNK_KEEP(e); SNK_GC_POLL(18);
+                SNK_KEEP(scandir_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
+        py::dyn::Loop loop_1 = py::dyn::loop(py::box(scandir_1));
+                SNK_KEEP(loop_1); SNK_DROP(scandir_1); SNK_CHECK_GC(18);
+        while (loop_1.next(e)) {  SNK_KEEP(e); SNK_GC_POLL(18);
             part_running = true;
             // L18: sorted(e.name for e in os.scandir(p))
-            Any tmp_5 = py::dyn::getattr(site_name_1, e);  SNK_CHECK(18);
-            comp.append(tmp_5);  SNK_CHECK(18);
+            Any tmp_4 = py::dyn::getattr(site_name_1, e);  SNK_CHECK(18);
+            comp.append(tmp_4);  SNK_CHECK(18);
         }
-                SNK_DROP(generator_1, e); SNK_CHECK(18);
+                SNK_DROP(loop_1, e); SNK_CHECK_GC(18);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             // L18: sorted(e.name for e in os.scandir(p))
@@ -281,9 +278,9 @@ Any lambda_closure_9::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 18);
     } SNK_END_TRY
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
-            SNK_KEEP(tmp_6); SNK_DROP(comp); SNK_CHECK_GC(18);
-    return tmp_6;
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
+            SNK_KEEP(tmp_5); SNK_DROP(comp); SNK_CHECK_GC(18);
+    return tmp_5;
 }
 
 Any lambda_closure_10::operator()()

@@ -24,22 +24,22 @@ f 26 35 5 notes
 75 23 print(notes(e))
 77 24 note(e, "n2")
 80 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
-103 26 try:
-104 27 note(KeyError("k"), 5)
-l 104 106
-107 28 except TypeError as e:
-110 29 print(e)
-l 108 112
-113 28 except TypeError as e:
-l 113 114
-l 107 115
-116 30 try:
-118 31 notes(ValueError())[0].x
-l 117 123
-124 32 except AttributeError as e:
-127 33 print(e)
-l 125 129
-130 32 except AttributeError as e:
-l 130 131
-l 124 132
-f 39 133 19 main
+101 26 try:
+102 27 note(KeyError("k"), 5)
+l 102 104
+105 28 except TypeError as e:
+108 29 print(e)
+l 106 110
+111 28 except TypeError as e:
+l 111 112
+l 105 113
+114 30 try:
+116 31 notes(ValueError())[0].x
+l 115 121
+122 32 except AttributeError as e:
+125 33 print(e)
+l 123 127
+128 32 except AttributeError as e:
+l 128 129
+l 122 130
+f 39 131 19 main

@@ -417,10 +417,7 @@ void snk_h_top()
     loops_within_bounds::screen = py::stored_global<bytearray>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(109);
     // L110: print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 64; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 64, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(110);
     Int pixels_1 = loops_within_bounds::pixels(loops_within_bounds::screen, tmp_2, -2, 8, 196608,
             70000, 8, 1, 300);  SNK_KEEP(pixels_1); SNK_DROP(tmp_2); SNK_CHECK(110);
@@ -429,10 +426,7 @@ void snk_h_top()
     //           pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61),
     //         screen.hex()
     //       )
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 0; elt_2 < 64; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(0, 64, 1);  SNK_KEEP(comp_2); SNK_GC();
     bytes tmp_3 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(112);
     Int pixels_2 = loops_within_bounds::pixels(loops_within_bounds::screen, tmp_3, -2, 8,
             std::int64_t{4611686018427387895}, std::int64_t{576460752303423488}, 8, 1,

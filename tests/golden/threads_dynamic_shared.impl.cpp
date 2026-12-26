@@ -23,7 +23,7 @@ import threading;
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_shared.py";
 
@@ -375,50 +375,45 @@ void step(Any out_)
     static constinit const py::dyn::Site site_append_1{"append"};
     Int n = 0;
     Any x;
-            SNK_ROOTS(out_, n, x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) item76_8, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_2, (Any) i,
-                    (Any) attribute_of_5);
+            SNK_ROOTS(out_, n, x, (py::dyn::Loop) loop_1, (Any) item76_8, (py::dyn::Loop) loop_2,
+                    (Any) i, (Any) attribute_of_5);
     // L74: for x in NUMBERS:
     //          n += int(x) >= 0
-    Iterator<Any>* tmp_1 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {py::load_global(threads_dynamic_shared::NUMBERS)}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(74);
+    py::dyn::Loop loop_1 = py::dyn::loop(py::load_global(threads_dynamic_shared::NUMBERS));
+            SNK_KEEP(loop_1); SNK_CHECK_GC(74);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(74);
         // L75: n += int(x) >= 0
-        Int tmp_2 = py::dyn::whole_of(x);  SNK_CHECK(75);
-        n = py::own::add<1>(n, Int(tmp_2 >= 0));  SNK_KEEP(n);
+        Int tmp_1 = py::dyn::whole_of(x);  SNK_CHECK(75);
+        n = py::own::add<1>(n, Int(tmp_1 >= 0));  SNK_KEEP(n);
     }
-            SNK_KEEP(x); SNK_CHECK(74);
+            SNK_KEEP(x); SNK_DROP(loop_1); SNK_CHECK_GC(74);
     Any item76_8;  SNK_KEEP(item76_8);
     // L76: for i, x in COUNTED:
     //          n += i >= 1 << 70 and int(x) >= 0
-    Iterator<Any>* tmp_3 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {py::load_global(threads_dynamic_shared::COUNTED)}));
-            SNK_KEEP(tmp_3); SNK_DROP(generator_1, tmp_1); SNK_CHECK_GC(76);
-    Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2); SNK_DROP(tmp_3);
-    while (generator_2->next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
+    py::dyn::Loop loop_2 = py::dyn::loop(py::load_global(threads_dynamic_shared::COUNTED));
+            SNK_KEEP(loop_2); SNK_CHECK_GC(76);
+    while (loop_2.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         // L76: for i, x in COUNTED:
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));
                 SNK_CHECK(76);
         Any i = values_1.first;  SNK_KEEP(i);
         x = values_1.second;  SNK_KEEP(x);
         // L77: n += i >= 1 << 70 and int(x) >= 0
-        bool tmp_4 =
+        bool tmp_2 =
                 py::dyn::ge(i,
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())));  SNK_DROP(i); SNK_CHECK(77);
-        bool and_1 = tmp_4;
+        bool and_1 = tmp_2;
         if (and_1) {
-            Int tmp_5 = py::dyn::whole_of(x);  SNK_CHECK(77);
-            and_1 = tmp_5 >= 0;
+            Int tmp_3 = py::dyn::whole_of(x);  SNK_CHECK(77);
+            and_1 = tmp_3 >= 0;
         }
         n = py::own::add<1>(n, Int(and_1));  SNK_KEEP(n);
     }
-            SNK_DROP(generator_2, item76_8, x); SNK_CHECK(76);
+            SNK_DROP(loop_2, item76_8, x); SNK_CHECK_GC(76);
     // L78: out.append(n > 0 or n == 0)
     Any attribute_of_5 = py::dyn::method_held(site_append_1, out_);
             SNK_KEEP(attribute_of_5); SNK_DROP(out_); SNK_CHECK(78);

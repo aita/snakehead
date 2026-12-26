@@ -1798,6 +1798,9 @@ void setslice(Any o, Any from, Any to, Any step, Any v);
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);
 
+// list(range(from, to, step)): more than a list can hold is the error CPython gives, before the first is made
+SNAKEHEAD_RAISES list<Int> range_list(Int from, Int to, std::int64_t step);
+
 // `for x in v`: loop(v) is iter(v) and each next() a step of it, with no iterator object where v is a list, a tuple,
 // a set or a range, which are read as they are at each step
 class Loop {

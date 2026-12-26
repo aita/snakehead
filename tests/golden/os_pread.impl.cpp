@@ -9,7 +9,6 @@
 // Windows neither CPython nor Snakehead has them, and the program says so.)
 module;
 
-#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -212,10 +211,7 @@ void main()
     os_pread::shown("negative offset", lambda_closure_9{fd});  SNK_CHECK(36);
     os_pread::shown("write at a negative offset", lambda_closure_10{fd});  SNK_CHECK(37);
     // L38: big = bytes(range(256)) * 4096
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(38);
     bytes value_1 = tmp_1 * 4096;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     bytes big = value_1;  SNK_KEEP(big); SNK_DROP(value_1);

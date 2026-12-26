@@ -19,7 +19,7 @@ import collections;
 namespace snk::dynamic_bare_hints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_bare_hints.py";
 
@@ -167,18 +167,17 @@ Any numbered(Any s, tuple_of<Any> t)
     Any i = py::dyn::unbound();
     Any x = py::dyn::unbound();
             SNK_ROOTS(s, t, i, x, (Any) out_, (Int) count67_16, (Any) counted67_16, (Any) tmp_1,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held);
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
     Any out_ = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(out_); SNK_CHECK_GC(66);
     Int count67_16 = 0;  SNK_KEEP(count67_16);
     Any counted67_16;  SNK_KEEP(counted67_16);
     // L67: for i, x in enumerate(sorted(s)):
     //          out[i] = x
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {s});  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(s, tmp_1); SNK_CHECK_GC(67);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(counted67_16)) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {s});
+            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(67);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(67);
+    while (loop_1.next(counted67_16)) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
         auto held = std::pair<Any, Any>{py::box(count67_16), counted67_16};  SNK_KEEP(held);
         auto& [_dyn_i_67_4, _dyn_x_67_4] = held;
         count67_16 += 1;  SNK_KEEP(count67_16);
@@ -186,7 +185,7 @@ Any numbered(Any s, tuple_of<Any> t)
         x = _dyn_x_67_4;  SNK_KEEP(x);
         py::dyn::setitem(out_, i, x);  SNK_CHECK(68);
     }
-            SNK_DROP(generator_1, i, counted67_16, x); SNK_CHECK(67);
+            SNK_DROP(i, loop_1, counted67_16, x); SNK_CHECK_GC(67);
     py::dyn::setitem(out_, py::box(str("t")), py::box(t));  SNK_DROP(t); SNK_CHECK_GC(69);
     return out_;
 }

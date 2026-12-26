@@ -299,97 +299,97 @@ file bytes_words.cppm bytes_words.py
 file bytes_words.impl.cpp bytes_words.py
 26 67 def __init__(self) -> None:
 31 68 self.data = bytes(range(16))
-37 69 self.n = 0
-f 27 38 67 __init__
-41 71 def step(self) -> int:
-45 72 self.n += 1
-47 73 self.data = bytes(range(16, 32))
-53 74 return self.n
-f 42 54 71 step
-57 7 def total(data: bytes) -> tuple[int, int, int]:
-61 8 a = b = c = 0
-68 9 for i in range(0, len(data) - 3, 4):
-73 10 a = (a + struct.unpack_from("<I", data, i)[0]) & 0xFFFFFFFF
-78 11 b = (b + int.from_bytes(data[i : i + 4], "little")) & 0xFFFFFFFF
-81 12 c = (c + int.from_bytes(data[i : i + 4], "big", signed=True)) & 0xFFFFFFFF
-85 13 return a, b, c
-f 58 86 7 total
-89 16 def past_the_end(data: bytes) -> int:
-93 18 n = 0
-99 19 for i in range(0, len(data) + 2):
-103 20 try:
-105 21 n += struct.unpack_from("<H", data, i)[0]
-l 104 117
-118 23 print(i, e)
-l 118 119
-122 24 return n
-f 90 123 16 past_the_end
-126 27 def at(data: bytes, i: int) -> None:
-134 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
-154 29 int.from_bytes(data[i : i + 1], "big"), int.from_bytes(data[i + 2 : i + 5], "little")]
-161 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
-162 29 int.from_bytes(data[i : i + 1], "big"), int.from_bytes(data[i + 2 : i + 5], "little")]
-169 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
-171 30 try:
-173 31 out.append(struct.unpack_from("<iH", data, i)[1])
-186 32 out.append(struct.unpack_from("<iH", data, i)[-2])
-199 33 out.append(struct.unpack_from(">Q", data, i)[0])
-211 34 print(struct.unpack_from("2s?d", data, i)[0], end=" ")
-l 172 223
-225 36 print(e, end=" ")
-l 224 227
-228 37 print(i, out)
-f 127 229 27 at
-232 40 def add(out: bytearray, n: int) -> None:
-239 41 for i in range(0, len(out) - 3, 4):
-246 42 struct.pack_into("<I", out, i, (struct.unpack_from("<I", out, i)[0] + n) & 0xFFFFFFFF)
-f 233 270 40 add
-273 45 def put(out: bytearray, i: int, v: int) -> None:
-284 47 for write in range(6):
-287 48 try:
-288 49 if write == 0:
-290 50 struct.pack_into("<I", out, i, v)
-320 51 elif write == 1:
-322 52 struct.pack_into(">h", out, i, v)
-354 53 elif write == 2:
-356 54 struct.pack_into("<Hq", out, i, 7, v)
-395 55 elif write == 3:
-397 56 struct.pack_into("<bQ", out, i, -1, v)
-439 57 elif write == 4:
-441 58 struct.pack_into("<HxB", out, i, 513, v)
-471 60 struct.pack_into("<3sdf", out, i, b"abcd", 0.5, v)
-l 288 501
-502 62 print(write, e)
-l 502 503
-504 63 print(write, out.hex())
-f 274 507 45 put
-510 77 def rebound() -> None:
-519 78 o = Order()
-522 80 print(struct.unpack_from("<H", o.data, o.step())[0], struct.unpack_from("<H", o.data, o.step())[0])
-554 81 data = b"\x01\x02\x03\x04"
-557 82 print(struct.unpack_from("<H", data, (data := b"\x09\x08\x07\x06\x05").index(8))[0], len(data))
-f 511 576 77 rebound
-579 85 def by_steps(stop: int) -> list[int]:
-583 86 return [i for i in range(stop - 9, stop, 4)]
-f 580 596 85 by_steps
-599 89 def main() -> None:
-604 90 data = bytes(i * 37 % 256 for i in range(64))
-616 91 print(total(data), total(b""), total(data[:7]))
-623 92 print(past_the_end(data[:6]))
-627 93 for i in [0, 1, 50, 56, 60, 61, 63, 64, 65, -1, -4, -8, -9, -64, -65, 2**62, -(2**62)]:
-652 94 at(data, i)
-655 95 at(b"\xff" * 16, 0)
-656 96 buffer = bytearray(data)
-657 97 add(buffer, 1)
-658 98 add(buffer, 0xFFFFFFFF)
-659 99 print(buffer == data)
-660 100 for i in [0, 3, 8, 30, 40, -15, -40, -41, 2**62]:
-677 101 for v in [0, 1, -1, 32767, 32768, 2**32 - 1, 2**32, 2**63, 2**64 - 1, 2**64]:
-693 102 put(bytearray(b"\xee" * 40), i, v)
-699 103 rebound()
-702 104 print(by_steps(2**62), by_steps(2**63 - 1), by_steps(-(2**63) + 9), by_steps(len(data) - 3))
-f 600 715 89 main
-718 4 import struct
-724 107 main()
-f 719 725 1 <module>
-729 4 import struct
+34 69 self.n = 0
+f 27 35 67 __init__
+38 71 def step(self) -> int:
+42 72 self.n += 1
+44 73 self.data = bytes(range(16, 32))
+47 74 return self.n
+f 39 48 71 step
+51 7 def total(data: bytes) -> tuple[int, int, int]:
+55 8 a = b = c = 0
+62 9 for i in range(0, len(data) - 3, 4):
+67 10 a = (a + struct.unpack_from("<I", data, i)[0]) & 0xFFFFFFFF
+72 11 b = (b + int.from_bytes(data[i : i + 4], "little")) & 0xFFFFFFFF
+75 12 c = (c + int.from_bytes(data[i : i + 4], "big", signed=True)) & 0xFFFFFFFF
+79 13 return a, b, c
+f 52 80 7 total
+83 16 def past_the_end(data: bytes) -> int:
+87 18 n = 0
+93 19 for i in range(0, len(data) + 2):
+97 20 try:
+99 21 n += struct.unpack_from("<H", data, i)[0]
+l 98 111
+112 23 print(i, e)
+l 112 113
+116 24 return n
+f 84 117 16 past_the_end
+120 27 def at(data: bytes, i: int) -> None:
+128 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
+148 29 int.from_bytes(data[i : i + 1], "big"), int.from_bytes(data[i + 2 : i + 5], "little")]
+155 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
+156 29 int.from_bytes(data[i : i + 1], "big"), int.from_bytes(data[i + 2 : i + 5], "little")]
+163 28 out = [int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big", signed=True),
+165 30 try:
+167 31 out.append(struct.unpack_from("<iH", data, i)[1])
+180 32 out.append(struct.unpack_from("<iH", data, i)[-2])
+193 33 out.append(struct.unpack_from(">Q", data, i)[0])
+205 34 print(struct.unpack_from("2s?d", data, i)[0], end=" ")
+l 166 217
+219 36 print(e, end=" ")
+l 218 221
+222 37 print(i, out)
+f 121 223 27 at
+226 40 def add(out: bytearray, n: int) -> None:
+233 41 for i in range(0, len(out) - 3, 4):
+240 42 struct.pack_into("<I", out, i, (struct.unpack_from("<I", out, i)[0] + n) & 0xFFFFFFFF)
+f 227 264 40 add
+267 45 def put(out: bytearray, i: int, v: int) -> None:
+278 47 for write in range(6):
+281 48 try:
+282 49 if write == 0:
+284 50 struct.pack_into("<I", out, i, v)
+314 51 elif write == 1:
+316 52 struct.pack_into(">h", out, i, v)
+348 53 elif write == 2:
+350 54 struct.pack_into("<Hq", out, i, 7, v)
+389 55 elif write == 3:
+391 56 struct.pack_into("<bQ", out, i, -1, v)
+433 57 elif write == 4:
+435 58 struct.pack_into("<HxB", out, i, 513, v)
+465 60 struct.pack_into("<3sdf", out, i, b"abcd", 0.5, v)
+l 282 495
+496 62 print(write, e)
+l 496 497
+498 63 print(write, out.hex())
+f 268 501 45 put
+504 77 def rebound() -> None:
+513 78 o = Order()
+516 80 print(struct.unpack_from("<H", o.data, o.step())[0], struct.unpack_from("<H", o.data, o.step())[0])
+548 81 data = b"\x01\x02\x03\x04"
+551 82 print(struct.unpack_from("<H", data, (data := b"\x09\x08\x07\x06\x05").index(8))[0], len(data))
+f 505 570 77 rebound
+573 85 def by_steps(stop: int) -> list[int]:
+577 86 return [i for i in range(stop - 9, stop, 4)]
+f 574 590 85 by_steps
+593 89 def main() -> None:
+598 90 data = bytes(i * 37 % 256 for i in range(64))
+610 91 print(total(data), total(b""), total(data[:7]))
+617 92 print(past_the_end(data[:6]))
+621 93 for i in [0, 1, 50, 56, 60, 61, 63, 64, 65, -1, -4, -8, -9, -64, -65, 2**62, -(2**62)]:
+646 94 at(data, i)
+649 95 at(b"\xff" * 16, 0)
+650 96 buffer = bytearray(data)
+651 97 add(buffer, 1)
+652 98 add(buffer, 0xFFFFFFFF)
+653 99 print(buffer == data)
+654 100 for i in [0, 3, 8, 30, 40, -15, -40, -41, 2**62]:
+671 101 for v in [0, 1, -1, 32767, 32768, 2**32 - 1, 2**32, 2**63, 2**64 - 1, 2**64]:
+687 102 put(bytearray(b"\xee" * 40), i, v)
+693 103 rebound()
+696 104 print(by_steps(2**62), by_steps(2**63 - 1), by_steps(-(2**63) + 9), by_steps(len(data) - 3))
+f 594 709 89 main
+712 4 import struct
+718 107 main()
+f 713 719 1 <module>
+723 4 import struct
