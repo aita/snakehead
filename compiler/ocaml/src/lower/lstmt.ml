@@ -1334,9 +1334,9 @@ and lguard fx sx (s : stmt) =
       let t = match m.ty with
         (* (a base's `-> Self`: the base's type, which the body reads as the manager's: Check.check_with) *)
         | TClass c when mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls ->
-          cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
-        | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
-        | _ -> cty enter.msig.ret in
+          ret_cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
+        | TClass c -> ret_cty (Semantic.Types.member_ty c enter.msig.ret)
+        | _ -> ret_cty enter.msig.ret in
       let name, into_global = match v with
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)

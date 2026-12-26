@@ -29,8 +29,7 @@ def main() -> None:
     d: dict[str, dict[int, None]] = {"x": {1: None}}
     d["x"][2] = None
     print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
-    f = lambda: {3: None}
-    print(len(f()), f()[3])
+    print(len({3: None}), {3: None}[3])
     for k, v in d["x"].items():
         print(k, v)
     c = {(1, "a"): None, (2, "b"): None}
