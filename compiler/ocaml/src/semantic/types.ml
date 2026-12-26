@@ -1399,6 +1399,7 @@ let note_reach op (args : expr list) =
     | _ -> (
       match (op, args) with
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
       | ("getattr" | "builtin:getattr"), _ -> note Any_read
       | ("setattr" | "builtin:setattr"), _ -> note Any_set

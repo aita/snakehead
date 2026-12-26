@@ -29,27 +29,38 @@ SNK_SMALL Any C::go(Any n)
 }
 
 // L13: def ho(self, n):
-SNK_SMALL std::pair<str, Int> D::ho(Int n)
+SNK_SMALL Any D::ho(Any n)
 {
-    SNK_DEF("ho", 13, std::pair<str, Int>);
+    SNK_DEF("ho", 13, Any);  SNK_ROOTS(this, n, (Any) call_1);
 
     // L14: return call(self, n)
-    std::pair<str, Int> call_1 = dynamic_top_lambdas::call(this, n);  SNK_CHECK(14);
+    Any call_1 = dynamic_top_lambdas::call(py::box(this), n);
+            SNK_KEEP(call_1); SNK_DROP(n); SNK_CHECK_GC(14);
     return call_1;
 }
 
 // L16: def last(self, n):
-SNK_SMALL std::pair<str, Int> D::last(Int n)
+SNK_SMALL Any D::last(Any n)
 {
-    return {"D", n};
+    SNK_DEF("last", 16, Any);
+
+    return py::box(std::pair<Any, Any>{py::box(str("D")), n});
 }
 
 // L20: def call(o, n):
-SNK_SMALL std::pair<str, Int> call(D* o, Int n)
+SNK_SMALL Any call(Any o, Any n)
 {
-    SNK_DEF("call", 20, std::pair<str, Int>);
+    SNK_DEF("call", 20, Any);
 
-    return o->last(n + 1);
+    static constinit const py::dyn::Site site_last_1{"last"};
+    static constinit const py::dyn::Site site_last_2{"last"};
+            SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
+    // L21: return o.last(n + 1)
+    Any tmp_1 = py::dyn::method_there(site_last_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_2 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_DROP(n); SNK_CHECK_GC(21);
+    Any tmp_3 = py::dyn::is_exactly_plainly<D>(tmp_1) ? py::dyn::as_a<D>(tmp_1)->last(tmp_2)
+            : py::dyn::callmethod(site_last_2, tmp_1, {tmp_2});  SNK_KEEP(tmp_2); SNK_CHECK(21);
+    return tmp_3;
 }
 
 Any lambda_closure_0::operator()()
@@ -65,52 +76,30 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
-
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) ho_1);
 
     // L24: D().ho(0)
-    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return py::box(ho_1);
-}
 
-Any lambda_closure_2::operator()()
-{
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Any) go_1);
-
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-
-    // L24: C().go(0)
-    Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_KEEP(go_1); SNK_CHECK_GC(24);
-    return go_1;
-}
-
-Any lambda_closure_3::operator()()
-{
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
-
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-
-    // L24: D().ho(0)
-    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return py::box(ho_1);
+    Any ho_1 = py::make<D>()->ho(py::box(Int(0)));  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
+    return ho_1;
 }
 
 // dynamic_top_lambdas.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) t_item_1);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) _dyn_t_24_0_item_1);
+
+    dynamic_top_lambdas::t = py::stored_global<Any>(Any());  SNK_GC();
 
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
-
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -118,14 +107,16 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
 
-        for (Any t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
-            dynamic_top_lambdas::t = t_item_1;  SNK_POLL(24);
+        for (Any _dyn_t_24_0_item_1 : held) {  SNK_KEEP(_dyn_t_24_0_item_1); SNK_GC();
+            dynamic_top_lambdas::_dyn_t_24_0 = _dyn_t_24_0_item_1;  SNK_POLL(24);
 
 
-            dynamic_top_lambdas::snk_h_set_t = true;
+            dynamic_top_lambdas::snk_h_set_Zudyn_t_24_0 = true;
+
+            Any _dyn_t_24_0_1 = dynamic_top_lambdas::_dyn_t_24_0;
+            dynamic_top_lambdas::t = py::stored_global<Any>(_dyn_t_24_0_1);
             // L25: print(t())
-            Any t_1 = dynamic_top_lambdas::t;
-            Any tmp_3 = py::dyn::call(t_1, {});  SNK_CHECK(25);
+            Any tmp_3 = py::dyn::call(dynamic_top_lambdas::t, {});  SNK_CHECK(25);
             py::print(tmp_3);  SNK_CHECK(25);
         }
     }
@@ -151,12 +142,12 @@ void snk_h_init()
     }
 }
 
-// L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
+// L0: from typing import Any class C:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_top_lambdas::snk_h_init();  SNK_CHECK(24);
+    dynamic_top_lambdas::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -178,9 +169,5 @@ SNK_CLASS_TABLES(D, "D", "__main__");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_2::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_top_lambdas
