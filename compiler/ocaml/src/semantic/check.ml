@@ -5302,7 +5302,28 @@ and module_var fs (v : var) =
   v.vglobal <> None
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
 
+(* print(a, *xs, b, sep=s, end=e): the texts of the values joined, printed as one; dynamic code's values are all evaluated first,
+   [str(x) for x in [a, *xs, b]], typed code's as they come, [str(a), *[str(x) for x in xs], str(b)] *)
+and print_starred fs loc args (kws : A.keyword list) =
+  let own = List.filter (fun (k : A.keyword) -> k.arg <> Some "sep") kws in
+  let sep = match List.filter (fun (k : A.keyword) -> k.arg = Some "sep") kws with
+    | [] | [ { value = { desc = A.Constant A.None_; _ }; _ } ] -> A.mk (A.Constant (A.Str " ")) loc
+    | [ { value = { desc = A.Constant (A.Str _) | A.Name _; _ } as v; _ } ] -> v
+    | { value; _ } :: _ -> error value.loc "print()'s sep= is a literal or a variable beside *xs here: assign it to a variable first" in
+  let texts (e : A.expr) =
+    let x = Hidden.part "shown" e.loc in
+    A.mk (A.ListComp (a_call "str" [ a_name x e.loc ] e.loc, [ { A.target = a_name x e.loc; iter = e; ifs = [] } ])) e.loc in
+  let joined =
+    if dynamic_now () then texts (A.mk (A.List args) loc)
+    else match args with
+      | [ { desc = A.Starred xs; _ } ] -> texts xs
+      | _ -> A.mk (A.List (List.map (fun (a : A.expr) -> match a.desc with
+          | A.Starred xs -> { a with desc = A.Starred (texts xs) }
+          | _ -> a_call "str" [ a ] a.loc) args)) loc in
+  builtin_print fs loc [ A.mk (A.Call (A.mk (A.Attribute (sep, "join")) loc, [ joined ], [])) loc ] own
+
 and builtin_print fs loc args (kws : A.keyword list) =
+  if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args then print_starred fs loc args kws else
   match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with
       | A.Attribute ({ desc = A.Name "sys"; _ }, ("stderr" | "stdout")) -> false | _ -> true)) kws with
   | Some k -> print_to_file fs loc k.value args kws
