@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
-Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4.
-Steps 1 to 4 are built; section 7 is the order of the steps.
+**Status: built**, steps 1 to 4 of section 7 (2026-12-26, for 0.4). Decided on 2026-12-09, and the tags `untyped` and
+`unchecked-any` (sections 2.7 and 2.8) on 2026-12-25.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md

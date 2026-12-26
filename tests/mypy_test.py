@@ -69,7 +69,7 @@ def main() -> int:
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
-        ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
+        ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
         # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
         ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS), ROOT, []),
