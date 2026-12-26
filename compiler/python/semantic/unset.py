@@ -368,7 +368,8 @@ class ProtocolReads:
                     for m in proto.methods:
                         if (m.is_property or m.user_property) and find_method(c, m.name) is None and bit_owner(c, m.name) is not None:
                             what = f"{c.name}'s attribute {m.name}, which may not be set, as the property of the Protocol {proto.name}"
-                            raise SourceError(self.places[i], f"{what} is not supported yet: set it on every path of __init__")
+                            fix = "set it on every path of __init__, or give the class a property of that name"
+                            raise SourceError(self.places[i], f"{what} is not supported yet: {fix}")
                 case _:
                     pass
 
