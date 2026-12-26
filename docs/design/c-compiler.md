@@ -48,47 +48,28 @@ expressions to MIR. C has what mini-C++ leaves out: pointer arithmetic, `goto`, 
 It is written in Python within Snakehead's subset, so it runs under CPython too, where its parser and preprocessor serve
 other tools. In size about 15,000 to 25,000 lines (an estimate; chibicc, a small C11 compiler, has about ten thousand).
 
-### `goto`, and jumps in MIR (proposed)
+### `goto`, and jumps in MIR
 
-C programs use `goto`, so the front end reads it. **It ends there: MIR has no jump to anywhere.** Instead of the
-experiment's graph of blocks, MIR's control flow is nested, with named labels that are only ever *left*:
+C programs use `goto`, so the front end reads it. MIR may have jumps (the owner, 2026-12-26: they are to be avoided only where that gains
+enough). **Proposed: MIR stays the graph of blocks it is in the experiment**, and a `goto` is a branch like any other.
 
-```
-block %done (i32) {            // leaving it: go on after it, with a value
-    loop %next (%i: i32 = 0) { // naming a loop: its next round, with new values
-        if %found { br %done %i }
-        br_if %more %next %j
-    }
-    ...
-}
-```
+The other way was control flow that is nested, with named labels that are only ever left, as Lisp's `block` and `return-from` or
+WebAssembly's `block`, `loop` and `br`:
 
-This is Lisp's `block` and `return-from`, and WebAssembly's `block`, `loop` and `br`: the same idea twice. Lisp's `tagbody` with
-`go` is the one to leave out, being `goto` again.
-
-| | A graph of blocks (the experiment) | Nested, left by name |
+| | A graph of blocks | Nested, left by name |
 |---|---|---|
-| Python, mini-C++ | their nesting is taken apart | kept as it is |
-| WebAssembly, SPIR-V, shaders | the nesting is found again | written down directly |
-| Native code | as it is | flattened in one walk |
-| Which value is seen where | dominators are computed | by nesting |
-| Interpreter, verifier, proofs | over a graph | by recursion over a tree |
-| Inlining a function | its returns become jumps | its body is a `block`, a `return` leaves it |
-| Threading jumps, merging equal tails | easy | harder; left to the machine code's level, which has jumps |
+| WebAssembly, SPIR-V, shaders | the nesting is found again: a walk of 150 lines, which exists | written down directly |
+| Native code; threading jumps, merging equal tails | as it is | flattened first; those two are harder |
+| Interpreter, verifier, proofs | over a graph | by recursion over a tree, simpler |
+| C's `goto`, a generator that goes on inside a loop | a branch | the front end finds a nesting; a jump into a loop costs a variable and a test |
 
-**How C's `goto` goes away.** The front end makes the graph of one function and nests it, by the walk that the experiment's WebAssembly
-writer has already (about 150 lines, "Beyond Relooper"):
+What nesting gains is mostly had already: HIR above MIR is nested, and so is mini-C++, which is where readable output, the analyses
+and the proofs are today. For the rest one walk does it, once for all back ends that need it.
 
-- forward, out of loops or to a common end (`goto fail;`): leaving a `block`. No code is copied and no variable is added;
-- backward (`goto retry;`): a `loop`;
-- `switch`, falling through included: nested blocks and a branch by table;
-- into the middle of a loop from outside (Duff's device, some state machines): the one case that nesting cannot say. A variable
-  holds the place to go to, and a `loop` with a branch by table goes there. It costs a test, and is rare.
+**One rule keeps that walk simple:** a back end that needs nesting asks for a graph whose loops have one entry. The pass that makes one
+exists too (100 lines: a variable holds the place to go to); only a jump into the middle of a loop needs it.
 
-A generator that goes on inside a loop is the last case too: it stays a construct of its own, which each back end lowers.
-
-**To be tried before it is fixed:** the experiment's library, its random programs and two passes on the nested form, compared in
-size and time. Written as C, leaving two loops at once is still a forward `goto`, as C has no `break` with a name.
+If proofs over MIR are begun and the graph turns out to be what makes them hard, the question is opened again.
 
 ## 4. Steps
 
@@ -106,6 +87,5 @@ and C4 stay after the native backend. 0.4 has none of it.
 
 ## 5. Open
 
-1. Whether MIR's control flow becomes nested, as section 3 proposes.
-2. Where the headers of the C library come from for a target when nothing is installed, and their licences.
-3. Whether today's `cdef()` reader is then replaced by this front end, or stays for cffi's `...` forms.
+1. Where the headers of the C library come from for a target when nothing is installed, and their licences.
+2. Whether today's `cdef()` reader is then replaced by this front end, or stays for cffi's `...` forms.
