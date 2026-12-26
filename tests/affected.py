@@ -187,7 +187,7 @@ SUITES = [
 ]
 
 ALWAYS_LEFT = ("the module form, GCC, MSVC and WebAssembly; the release profile, the sanitizers, --stress, --all-threads, "
-               "--store-entry, --poison-freed, --assert-ranges and --no-opt")
+               "--store-entry, --assert-ranges and --no-opt")
 # files whose change no test sees, or that are the CI's own
 NO_TEST = re.compile(r"(\.github/|\.gitignore$|LICENSE|bench/|backend/|runtime/bench/|tools/(bench_drafts|buildbench|jobs_bench|rtti_bench)|.*\.opam$)")
 

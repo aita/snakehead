@@ -54,7 +54,7 @@ struct Log : Object {
     static const py::Descriptor descriptor;
     Int hashes{};
     Int eqs{};
-    Int fail_at{};
+    std::int64_t fail_at{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();

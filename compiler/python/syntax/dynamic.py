@@ -29,6 +29,7 @@ from syntax.dynamic_classes import (
     special_attr,
     special_def,
 )
+from syntax.dynamic_forms import CachedProperties, UnionAliases
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -67,6 +68,7 @@ from syntax.pyast import (
     Nonlocal,
     Raise,
     Return,
+    Set,
     SetComp,
     Simple,
     SourceError,
@@ -857,6 +859,57 @@ def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
     return out
 
 
+def slots_of(c: ClassDef) -> list[Stmt]:
+    """A class's __slots__, which is an attribute, as a statement of its own too: without the names that say nothing of a
+    store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is not set yet."""
+    stored: Names = {}
+    for s in c.body:
+        match s.s:
+            case FunctionDef() as f:
+                add_all(stored, assigned_fields(False, f.body))
+            case _:
+                pass
+    out: list[Stmt] = []
+    for s in c.body:
+        match s.s:
+            case Assign([Expr(e=Name("__slots__")) as t], v):
+                out.extend(slot_statements(s, t, v, stored))
+            case AnnAssign(Expr(e=Name("__slots__")) as t, _, value, _) if value is not None:
+                out.extend(slot_statements(s, t, value, stored))
+            case _:
+                pass
+    return out
+
+
+def slot_statements(s: Stmt, t: Expr, v: Expr, stored: Names) -> list[Stmt]:
+    match v.e:
+        case Tuple(xs) | List(xs) | Set(xs):
+            names = xs
+        case _:
+            names = [v]
+    if any(text_is(x, "__dict__") for x in names):
+        return []
+    names = [x for x in names if not text_is(x, "__weakref__")]
+    out = [Stmt(Assign([t], Expr(Tuple(names), v.loc)), s.loc)]
+    for x in names:
+        match x.e:
+            case Constant("str", text):
+                n = text.decode("utf-8", "replace")
+                if n not in stored and not n.startswith("__"):
+                    out.append(Stmt(AnnAssign(name_expr(n, x.loc), any_type(x.loc), None, True), s.loc))
+            case _:
+                pass
+    return out
+
+
+def text_is(x: Expr, name: str) -> bool:
+    match x.e:
+        case Constant("str", text):
+            return text == name.encode("utf-8")
+        case _:
+            return False
+
+
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
@@ -876,6 +929,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
+                rest = slots_of(c) + rest
                 for n, _, loc in attrs:
                     for t in rest:
                         if defines_before(t, n, loc):
@@ -968,11 +1022,13 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
     return False
 
 
-def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
-    """`known`: the variables a REPL's program has beside those it assigns."""
+def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
+    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns."""
     given, tuples = named_tuples(ss)
-    built_ins = BuiltIns(known)
-    body = built_ins.module(base_inits(Enums().module(own_built_ins(given))))
+    built_ins = BuiltIns(known, std)
+    plain = CachedProperties().module(given)
+    plain = UnionAliases(plain).module(plain)
+    body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
     whole = class_attrs(defaults.block([], body, False))
     declared = known + [n for n in to_declare([], whole) if n not in known]

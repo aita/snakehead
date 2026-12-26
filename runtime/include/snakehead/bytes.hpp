@@ -147,7 +147,7 @@ public:
 
     Int find(ByteView part, Bound start = nullptr, Bound end = nullptr) const
     {
-        return detail::bytes_find(self().view(), part.view(), start, end);
+        return Int::fit(detail::bytes_find(self().view(), part.view(), start, end));
     }
     SNAKEHEAD_INLINE Int find(Int value, Bound start = nullptr, Bound end = nullptr) const
     {
@@ -155,7 +155,7 @@ public:
         if (!detail::byte_fits(value, b)) [[unlikely]]
             return 0;
         const char c = static_cast<char>(b);
-        return detail::bytes_find(self().view(), std::string_view(&c, 1), start, end);
+        return Int::fit(detail::bytes_find(self().view(), std::string_view(&c, 1), start, end));
     }
     SNAKEHEAD_INLINE Int index(ByteView part, Bound start = nullptr, Bound end = nullptr) const { return found(find(part, start, end)); }
     SNAKEHEAD_INLINE Int index(Int value, Bound start = nullptr, Bound end = nullptr) const
@@ -165,7 +165,7 @@ public:
     }
     Int count(ByteView part, Bound start = nullptr, Bound end = nullptr) const
     {
-        return detail::bytes_count(self().view(), part.view(), start, end);
+        return Int::fit(detail::bytes_count(self().view(), part.view(), start, end));
     }
     SNAKEHEAD_INLINE Int count(Int value, Bound start = nullptr, Bound end = nullptr) const
     {
@@ -173,7 +173,7 @@ public:
         if (!detail::byte_fits(value, b)) [[unlikely]]
             return 0;
         const char c = static_cast<char>(b);
-        return detail::bytes_count(self().view(), std::string_view(&c, 1), start, end);
+        return Int::fit(detail::bytes_count(self().view(), std::string_view(&c, 1), start, end));
     }
     bool startswith(ByteView part, Bound start = nullptr, Bound end = nullptr) const
     {
@@ -1056,8 +1056,8 @@ std::string to_text(const bytearray& b);
 inline std::string repr_text(const bytes& b) { return to_text(b); }
 inline std::string repr_text(const bytearray& b) { return to_text(b); }
 
-// hash(b) as CPython's (SipHash-1-3 of the bytes under PYTHONHASHSEED=0), and a bytes as a dict
-// key or set element
+// hash(b) as CPython's (SipHash-1-3 of the bytes with the process's secret), and a bytes as a dict
+// key (snk_hash_key_bytes, as a str) or set element
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view().compare(b.view()) == 0; }
@@ -1098,8 +1098,8 @@ inline str unicode_error_reason(const UnicodeError* e)
 {
     return str::of_object(static_cast<StrObject*>(detail::unicode_error(e)->reason_));
 }
-inline Int unicode_error_start(const UnicodeError* e) { return detail::unicode_error(e)->start_; }
-inline Int unicode_error_end(const UnicodeError* e) { return detail::unicode_error(e)->end_; }
+inline Int unicode_error_start(const UnicodeError* e) { return Int::fit(detail::unicode_error(e)->start_); }
+inline Int unicode_error_end(const UnicodeError* e) { return Int::fit(detail::unicode_error(e)->end_); }
 inline bytes unicode_error_decode_object(const UnicodeError* e)
 {
     return bytes::of_object(static_cast<BytesObject*>(detail::unicode_error(e)->object_));

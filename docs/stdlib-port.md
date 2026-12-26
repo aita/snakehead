@@ -238,7 +238,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`runtime/vm/system.py`), a native per function.
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
   pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
-  there (clang, GCC and Emscripten; not MSVC), without the precompiled header, which clang takes
+  there (in the header form), without the precompiled header, which clang takes
   only at the optimisation it was made with: `re` is then 2.8 times CPython's time instead of 8, and a
   program's first build takes about 4 seconds more.
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly

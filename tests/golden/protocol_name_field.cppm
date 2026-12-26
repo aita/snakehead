@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_name_field;
@@ -132,8 +133,8 @@ struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<snk_h_type_Shape> Shape{};
-    Int Shape_of{};
-    Int Size{};
+    std::int64_t Shape_of{};
+    std::int64_t Size{};
 
     // L22: def __init__(self, s: Shape) -> None:
     SNK_SMALL void init_(snk_h_type_Shape* s);
