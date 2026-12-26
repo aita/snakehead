@@ -9084,6 +9084,7 @@ and generic_ref fs loc (fn : func) pts r =
     | t -> map_ty subst t in
   let ret = subst fn.fsig.ret in
   if not (equal_ty ret r) then mismatch ();
+  Type_args.note tys;   (* as a call does: the effects read which classes a T may be *)
   mk (GenericRef (fn, tys)) (TFunc (pts, ret)) loc
 
 (* key=None of sort(), sorted(), min() and max(): no key, as CPython takes it *)
