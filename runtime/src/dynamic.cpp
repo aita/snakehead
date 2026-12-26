@@ -5439,7 +5439,8 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
         }
         if (unknown.size() != 0)
             return type_error("Got unexpected field names: " + text(list_any(unknown), false)), true;
-        const Any made = t->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
+        const ClassTable* const own = table_of(n.type());   // (a class below the one with the fields)
+        const Any made = (own != nullptr && own->make != nullptr ? own : t)->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
         out = made;
         return true;
     }

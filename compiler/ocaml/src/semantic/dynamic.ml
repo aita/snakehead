@@ -649,7 +649,22 @@ let named_tuples (body : A.stmt list) =
         { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some "collections", rest, 0)) }
       | _ -> s) body in
   let body = List.map (fun s ->
-      let s = Option.value (made_tuple (is_namedtuple_call ~names:!makers) s) ~default:s in
+      let callee = is_namedtuple_call ~names:!makers in
+      let s = match s.A.s with
+        (* class P(namedtuple("P", "x y")): the fields and its own body in one class *)
+        | A.ClassDef ({ bases = [ { desc = A.Call (f, _ :: args, kws); loc } ]; _ } as c) when callee f ->
+          let call = A.mk (A.Call (f, A.mk (A.Constant (A.Str c.cname)) loc :: args, kws)) loc in
+          (match made_tuple callee { s with s = A.Assign ([ A.mk (A.Name c.cname) loc ], call) } with
+           | Some { s = A.ClassDef made; _ } ->
+             let no_slots (b : A.stmt) = match b.s with
+               | A.Assign ([ { desc = A.Name "__slots__"; _ } ], { desc = A.Tuple [] | A.List []; _ }) | A.Pass -> false | _ -> true in
+             let fields = List.mapi (fun i (b : A.stmt) -> { b with sloc = { b.sloc with col = b.sloc.col + i + 1 } }) (List.filter no_slots made.cbody) in
+             { s with s = A.ClassDef { c with bases = made.bases; cbody = (match List.filter no_slots c.cbody with
+                 | [] when fields = [] -> made.cbody
+                 | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: body -> doc :: fields @ body
+                 | body -> fields @ body) } }
+           | _ -> s)
+        | _ -> Option.value (made_tuple callee s) ~default:s in
       match s.A.s with
       | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
         if n = made_base then any := true;
