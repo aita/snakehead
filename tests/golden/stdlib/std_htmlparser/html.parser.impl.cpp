@@ -201,39 +201,7 @@ void HTMLParser::goahead(bool end)
     while (i < py::small(n)) {
         Int j;  SNK_KEEP(j);
         ::snk::re::Match<str>* match;
-        // L258: if self.convert_charrefs and not self.cdata_elem:
-        //           j = rawdata.find('<', i)
-        //           if j < 0:
-        //               # if we can't find the next <, either we are at the end
-        //               # or there's more text incoming.  If the latter is True,
-        //               # we can't pass the text to handle_data in case we have
-        //               # a charref cut in half at end.  Try to determine if
-        //               # this is the case before proceeding by looking for an
-        //               # & near the end and see if it's followed by a space or ;.
-        //               amppos = rawdata.rfind('&', max(i, n-34))
-        //               if (amppos >= 0 and
-        //                   not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
-        //                   break  # wait till we get all the text
-        //               j = n
-        //       else:
-        //           match = self.interesting.search(rawdata, i)  # < or &
-        //           if match:
-        //               j = match.start()
-        //           else:
-        //               if self.cdata_elem:
-        //                   break
-        //               j = n
-        bool and_1 = this->convert_charrefs;
-        if (and_1) {
-            bool and_2 = this->cdata_elem != none;
-            if (and_2) {
-                SNK_REQUIRE(py::holds_member<0>(this->cdata_elem,
-                        "field 'cdata_elem' of 'HTMLParser'", "str", "str|NoneType"), 258);
-                and_2 = py::len(*this->cdata_elem) != 0;
-            }
-            and_1 = !and_2;
-        }
-        if (and_1) {
+        if (this->convert_charrefs && !py::truthy(this->cdata_elem)) {
             j = rawdata.find("<", i);  SNK_KEEP(j);
             if (j < 0) {
                 Int amppos = rawdata.rfind("&", py::max_of<Int>(i, n - 34));  SNK_KEEP(amppos);
@@ -262,14 +230,8 @@ void HTMLParser::goahead(bool end)
                 j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
                         SNK_KEEP(j); SNK_CHECK(275);
             } else {
-                // L277: if self.cdata_elem:
-                //           break
-                if (this->cdata_elem != none) {
-                    SNK_REQUIRE(py::holds_member<0>(this->cdata_elem,
-                            "field 'cdata_elem' of 'HTMLParser'", "str", "str|NoneType"), 277);
-                    if (py::len(*this->cdata_elem) != 0) {
-                        break;
-                    }
+                if (py::truthy(this->cdata_elem)) {
+                    break;
                 }
                 j = py::small(n);  SNK_KEEP(j);
             }

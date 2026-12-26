@@ -59,9 +59,6 @@ void Piles::push(D* d, Int i)
         SNK_RAISE(py::exception_with<Exception>(py::box(str("big"))), 10);
     }
     d->next = top;
-    // L12: self.piles[i] = d
-    SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object does not support item assignment"),
-            12);
     list<D*> part_none_held_12_21 = py::not_none(this->piles);
     SNK_REQUIRE(part_none_held_12_21.put(i, d), 12);
 }
@@ -81,9 +78,6 @@ D* Piles::pop(Int i)
         SNK_RAISE(py::exception_with<Exception>(py::box(str("empty"))), 15);
     }
     D* part_none_value_16_21 = top->next;
-    // L16: self.piles[i] = top.next
-    SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object does not support item assignment"),
-            16);
     list<D*> part_none_held_16_21 = py::not_none(this->piles);
     SNK_REQUIRE(part_none_held_16_21.put(i, part_none_value_16_21), 16);
     top->next = nullptr;
@@ -113,8 +107,6 @@ std::pair<Int, bool> Piles::go()
     SNK_REQUIRE((*this->piles).item(1, item_1), 23);
     SNK_REQUIRE(py::not_none_attr_ok(item_1, "n"), 23);  SNK_GC_WITH(this, item_1);
     Int tmp_1 = py::not_none(item_1)->n;
-    SNK_REQUIRE(py::holds_member<0>(this->piles, "field 'piles' of 'Piles'", "list",
-            "list|NoneType"), 23);
     D* item_2 = nullptr;
     SNK_REQUIRE((*this->piles).item(2, item_2), 23);  SNK_GC_WITH(this, tmp_1, item_2);
     return {tmp_1, item_2 == none};
@@ -133,11 +125,7 @@ SNK_SMALL Int Late::go()
 
     this->v = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>()});
             SNK_GC();
-    // L29: self.v.append(3)
-    SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 29);
     (*this->v).append(3);  SNK_GC();
-    // L30: return len(self.v)
-    SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 30);
     return py::len(*this->v);
 }
 
@@ -192,9 +180,8 @@ std::pair<Int, Int> Cells::fill()
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) snk_u, (Int) tmp_1, (Optional<Int>) item_1,
-                    (Optional<Int>) part_none_left, (Optional<Int>) item_2,
-                    (Optional<Int>) part_none_right, (Int) value_1);
+                    (Int) tmp_1, (Optional<Int>) item_1, (Optional<Int>) part_none_left,
+                    (Optional<Int>) item_2, (Optional<Int>) part_none_right, (Int) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -215,11 +202,7 @@ std::pair<Int, Int> Cells::fill()
     }
     this->rows = py::stored<Optional<dict<str, list<Int>>>>(this,
             Optional<dict<str, list<Int>>>{py::some, dict<str, list<Int>>()});  SNK_GC();
-    // L39: self.rows["a"] = [1]
-    list<Int> snk_u = list<Int>{1};  SNK_KEEP(snk_u);
-    SNK_REQUIRE(py::holds_member<0>(this->rows, "field 'rows' of 'Cells'", "dict", "dict|NoneType"),
-            39);
-    (*this->rows).set("a", snk_u);  SNK_GC();
+    (*this->rows).set("a", list<Int>{1});  SNK_GC();
     // L40: return len(self.cells), self.cells[1] + self.cells[2]
     Int tmp_1 = py::len(this->cells);  SNK_KEEP(tmp_1);
     Optional<Int> item_1{};
@@ -240,7 +223,7 @@ std::pair<Int, Int> Cells::fill()
     }
     SNK_REQUIRE(py::not_none_or(part_none_right,
             "unsupported operand type(s) for +: 'int' and 'NoneType'"), 40);
-            SNK_DROP(item_1, item_2, part_none_left, snk_u); SNK_GC();
+            SNK_DROP(item_1, item_2, part_none_left); SNK_GC();
     Int part_none_right_result = value_1 + py::not_none(part_none_right);
     Int part_none_left_result = part_none_right_result;
     return {tmp_1, part_none_left_result};

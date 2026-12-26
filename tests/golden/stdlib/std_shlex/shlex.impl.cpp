@@ -339,11 +339,10 @@ Optional<str> shlex::get_token()
     Any spec = py::dyn::unbound();
     Any newfile = py::dyn::unbound();
     Any newstream = py::dyn::unbound();
-            SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (str) tmp_2, (Any) tmp_3,
-                    (Optional<str>) tmp_4, (Optional<str>) read_token_1,
-                    (Optional<str>) read_token_2, (std::pair<Any, Any>) values_1,
-                    (Optional<str>) get_token_1, (Optional<str>) get_token_2, (str) tmp_14,
-                    (Any) tmp_15, (Optional<str>) tmp_16);
+            SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (str) tmp_2, (Optional<str>) tmp_3,
+                    (Optional<str>) read_token_1, (Optional<str>) read_token_2,
+                    (Optional<str>) get_token_1, (Optional<str>) get_token_2, (str) tmp_11,
+                    (Optional<str>) tmp_12);
     // L146: if self.pushback:
     //           tok = self.pushback.pop(0)
     //           if self.debug >= 1:
@@ -360,12 +359,9 @@ Optional<str> shlex::get_token()
             py::print("shlex: popping token " + tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(149);
         }
         // L150: return tok
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-                {tok, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
-        Optional<str> tmp_4 = py::dyn::to_union<Optional<str>>(tmp_3, "str | None");
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
-        return tmp_4;
+        Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tok, "str | None");
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
+        return tmp_3;
     }
     // L152: raw = self.read_token()
     Optional<str> read_token_1 = read_token();  SNK_KEEP(read_token_1); SNK_CHECK(152);
@@ -379,8 +375,8 @@ Optional<str> shlex::get_token()
         //               self.push_source(newstream, newfile)
         //           raw = self.get_token()
         while (true) {  SNK_GC();
-            bool tmp_5 = py::dyn::eq(raw, this->source);  SNK_CHECK(155);
-            if (!tmp_5)
+            bool tmp_4 = py::dyn::eq(raw, this->source);  SNK_CHECK(155);
+            if (!tmp_4)
                 break;  SNK_POLL(155);
             // L156: spec = self.sourcehook(self.read_token())
             Optional<str> read_token_2 = read_token();  SNK_KEEP(read_token_2); SNK_CHECK(156);
@@ -389,20 +385,17 @@ Optional<str> shlex::get_token()
             // L157: if spec:
             //           (newfile, newstream) = spec
             //           self.push_source(newstream, newfile)
-            bool tmp_6 = py::dyn::truth(spec);  SNK_CHECK(157);
-            if (tmp_6) {
+            bool tmp_5 = py::dyn::truth(spec);  SNK_CHECK(157);
+            if (tmp_5) {
                 // L158: (newfile, newstream) = spec
                 std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(spec, 2));
-                        SNK_KEEP(values_1); SNK_CHECK(158);
+                        SNK_CHECK(158);
                 newfile = values_1.first;  SNK_KEEP(newfile);
                 newstream = values_1.second;  SNK_KEEP(newstream);
                 // L159: self.push_source(newstream, newfile)
-                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
-                        {newfile, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                        py::box(&py::none_type)});  SNK_DROP(values_1); SNK_CHECK(159);
-                Optional<str> tmp_8 = py::dyn::to_union<Optional<str>>(tmp_7, "str | None");
+                Optional<str> tmp_6 = py::dyn::to_union<Optional<str>>(newfile, "str | None");
                         SNK_CHECK(159);
-                push_source(newstream, tmp_8);  SNK_CHECK(159);
+                push_source(newstream, tmp_6);  SNK_CHECK(159);
             }
             // L160: raw = self.get_token()
             Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(160);
@@ -418,23 +411,20 @@ Optional<str> shlex::get_token()
     //               self.pop_source()
     //               raw = self.get_token()
     while (true) {  SNK_GC();
-        bool tmp_9 = py::dyn::eq(raw, this->eof);  SNK_CHECK(162);
-        if (!tmp_9)
+        bool tmp_7 = py::dyn::eq(raw, this->eof);  SNK_CHECK(162);
+        if (!tmp_7)
             break;  SNK_POLL(162);
         // L163: if not self.filestack:
         //           return self.eof
         //       else:
         //           self.pop_source()
         //           raw = self.get_token()
-        bool tmp_10 = py::dyn::truth(this->filestack);  SNK_CHECK(163);
-        if (!tmp_10) {
+        bool tmp_8 = py::dyn::truth(this->filestack);  SNK_CHECK(163);
+        if (!tmp_8) {
             // L164: return self.eof
-            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
-                    {this->eof, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                    py::box(&py::none_type)});  SNK_CHECK(164);
-            Optional<str> tmp_12 = py::dyn::to_union<Optional<str>>(tmp_11, "str | None");
+            Optional<str> tmp_9 = py::dyn::to_union<Optional<str>>(this->eof, "str | None");
                     SNK_CHECK(164);
-            return tmp_12;
+            return tmp_9;
         } else {
             pop_source();  SNK_CHECK(166);
             // L167: raw = self.get_token()
@@ -448,25 +438,21 @@ Optional<str> shlex::get_token()
         //           print("shlex: token=" + repr(raw))
         //       else:
         //           print("shlex: token=EOF")
-        bool tmp_13 = py::dyn::ne(raw, this->eof);  SNK_CHECK(170);
-        if (tmp_13) {
+        bool tmp_10 = py::dyn::ne(raw, this->eof);  SNK_CHECK(170);
+        if (tmp_10) {
             // L171: print("shlex: token=" + repr(raw))
-            str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {raw}));
-                    SNK_KEEP(tmp_14); SNK_CHECK_GC(171);
-            py::print("shlex: token=" + tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(171);
+            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {raw}));
+                    SNK_KEEP(tmp_11); SNK_CHECK_GC(171);
+            py::print("shlex: token=" + tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(171);
         } else {
             py::print("shlex: token=EOF");  SNK_GC();
         }
     }
+            SNK_DROP(newfile, newstream, read_token_1, spec, tok);
     // L174: return raw
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "union",
-            {raw, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});
-            SNK_KEEP(tmp_15); SNK_DROP(newfile, newstream, raw, read_token_1, spec, tok);
-            SNK_CHECK_GC(174);
-    Optional<str> tmp_16 = py::dyn::to_union<Optional<str>>(tmp_15, "str | None");
-            SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
-    return tmp_16;
+    Optional<str> tmp_12 = py::dyn::to_union<Optional<str>>(raw, "str | None");
+            SNK_KEEP(tmp_12); SNK_DROP(raw); SNK_CHECK_GC(174);
+    return tmp_12;
 }
 
 // L176: def read_token(self) -> str | None:
@@ -1782,13 +1768,10 @@ Optional<str> shlex::read_token()
             py::print("shlex: raw token=EOF");
         }
     }
+            SNK_DROP(escapedstate, nextchar, quoted);
     // L320: return result
-    Any tmp_69 = py::dyn::run(py::dyn::Op(49), "union",
-            {result, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});
-            SNK_DROP(escapedstate, nextchar, quoted, result); SNK_CHECK(320);
-    Optional<str> tmp_70 = py::dyn::to_union<Optional<str>>(tmp_69, "str | None");  SNK_CHECK(320);
-    return tmp_70;
+    Optional<str> tmp_69 = py::dyn::to_union<Optional<str>>(result, "str | None");  SNK_CHECK(320);
+    return tmp_69;
 }
 
 // L322: def sourcehook(self, newfile: Any) -> Any:
@@ -1812,23 +1795,19 @@ str shlex::error_leader(Optional<str> infile, Optional<Int> lineno)
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, infile, lineno);
 
     if (infile == none) {
-        // L329: infile = self.infile
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {this->infile, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_CHECK(329);
-        infile = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
+        infile = py::dyn::to_union<Optional<str>>(this->infile, "str | None");
                 SNK_KEEP(infile); SNK_CHECK(329);
     }
     if (lineno == none) {
         lineno = Optional<Int>{py::some, this->lineno};  SNK_KEEP(lineno);
     }
     // L332: return "\"%s\", line %d: " % (infile, lineno)
-    Any tmp_2 = py::dyn::mod(py::box(str("\"%s\", line %d: ")),
+    Any tmp_1 = py::dyn::mod(py::box(str("\"%s\", line %d: ")),
             py::box(
             std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, infile),
             py::box(*lineno)}));  SNK_CHECK(332);
-    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(332);
-    return tmp_3;
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(332);
+    return tmp_2;
 }
 
 // L334: def __iter__(self):

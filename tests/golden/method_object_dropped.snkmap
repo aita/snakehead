@@ -29,7 +29,7 @@ f 77 82 26 grown
 95 32 h = Holder()
 97 33 h.node = Node(h, "a")
 100 34 print(h.node.leave())
-104 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 86 112 31 main
-115 38 main()
-f 116 120 1 <module>
+103 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 86 111 31 main
+114 38 main()
+f 115 119 1 <module>

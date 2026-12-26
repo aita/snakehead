@@ -46,17 +46,7 @@ void main()
     py::print(s->v, s->nxt == none);  SNK_DROP(s); SNK_CHECK_GC(40);
     Holder<double>* h = py::init(holder_obj.make(), py::init(py::make<Box<double>>(), 2.5));
             SNK_KEEP(h); SNK_GC();
-    // L42: print(h.b is None, h.b.v if h.b is not None else 0.0)
-    bool snk_u_1 = h->b == none;
-    double value_1;
-    if (h->b != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(h->b, "v"), 42);
-        value_1 = py::not_none(h->b)->v;
-    } else {
-        value_1 = 0.0;
-    }
-            SNK_DROP(h);
-    py::print(snk_u_1, value_1);  SNK_GC();
+    py::print(h->b == none, h->b != none ? py::not_none(h->b)->v : 0.0);  SNK_DROP(h); SNK_GC();
 }
 
 }  // namespace snk::generic_optional_param

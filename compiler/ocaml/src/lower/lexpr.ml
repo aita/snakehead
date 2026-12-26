@@ -2228,6 +2228,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (test pre (C.Call (C.Id "snakehead::fits_int", [ whole ])), C.Call (C.Id ("static_cast<" ^ raw_int () ^ ">"), [ c ]), KRaw)
   | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
+    if Semantic.Proven_reads.proven e then let pre, c, _ = lexpr_k fx sx x in (pre, held_value x.ty k c, int_k e) else
     let pre, c = operand x in
     let holds = match open_optional x.ty with
       | Some t -> C.Call (C.Id ("snakehead::holds_value<" ^ cty t ^ ">"), [ c; field_where x; narrow_expected e.ty ])
@@ -2245,6 +2246,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     (test pre (C.Call (C.Id ("snakehead::union_holds<" ^ cty e.ty ^ ">"), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
      C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
+  | NotNone (x, _) when Semantic.Proven_reads.proven e ->
+    let pre, c, _ = lexpr_k fx sx x in
+    (pre, C.Call (C.Id "snakehead::not_none", [ c ]), int_k e)
   | NotNone (x, use) ->
     (* None again: read for its attribute a or to store it, CPython's AttributeError; passed on, a TypeError *)
     let pre, c = operand x in
@@ -2485,6 +2489,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
           | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
           | _ -> x) xs
+    (* an Any as a union: to_union tries each member and raises the same TypeError, so the test before it (Types.dyn_to), which the VM
+       needs, says nothing more; but a Protocol is a wrapper there, which no Any is read as *)
+    | Builtin { bk = DynTo (TUnion ts, _); _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, y :: _, _); _ } ]
+      when not (List.exists (function TClass c -> is_protocol c | _ -> false) ts) -> [ y ]
     | _ -> args in
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well

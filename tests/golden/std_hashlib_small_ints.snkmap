@@ -2358,38 +2358,38 @@ l 175 178
 197 112 return self
 201 114 def _snk_packed(self, data: bytes) -> bytes:
 206 115 return b"" if self._compressor is None else self._compressor.compress(data)
-218 117 def _snk_rest(self) -> bytes:
-224 118 c = self._compressor
-227 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-247 122 def mode(self) -> str:
-252 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
-261 125 def seek(self, offset: int, whence: int = 0) -> int:
-266 126 return self._snk_reading().seek(offset, whence)
-274 128 def flush(self, mode: int = 1) -> None:
-288 129 """Flush remaining data to the underlying stream.
-291 139 c = self._compressor
-292 140 if c is None:
-293 141 return
-296 142 self._check_not_closed()
-297 143 if mode != 1 and mode != 2:
-300 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-308 145 if c.last_mode == mode:
-313 146 return
-316 147 self._fp.write(c.flush(mode))
-321 148 self._fp.flush()
-325 56 class ZstdFile(CompressedFile):
-340 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-347 166 """Open a Zstandard compressed file in binary or text mode.
-350 194 text = check_text(mode, encoding, errors, newline, '"')
-357 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-362 196 if text:
-365 197 return as_text(binary, encoding, errors, newline)
+217 117 def _snk_rest(self) -> bytes:
+223 118 c = self._compressor
+226 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
+246 122 def mode(self) -> str:
+251 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
+260 125 def seek(self, offset: int, whence: int = 0) -> int:
+265 126 return self._snk_reading().seek(offset, whence)
+273 128 def flush(self, mode: int = 1) -> None:
+287 129 """Flush remaining data to the underlying stream.
+290 139 c = self._compressor
+291 140 if c is None:
+292 141 return
+295 142 self._check_not_closed()
+296 143 if mode != 1 and mode != 2:
+299 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+307 145 if c.last_mode == mode:
+312 146 return
+315 147 self._fp.write(c.flush(mode))
+320 148 self._fp.flush()
+324 56 class ZstdFile(CompressedFile):
+339 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+346 166 """Open a Zstandard compressed file in binary or text mode.
+349 194 text = check_text(mode, encoding, errors, newline, '"')
+356 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+361 196 if text:
+364 197 return as_text(binary, encoding, errors, newline)
 375 198 return binary
-386 14 import io
-390 18 from _zstd import (
-391 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-392 0 
-397 14 import io
+382 14 import io
+386 18 from _zstd import (
+387 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+388 0 
+393 14 import io
 file std_hashlib_small_ints.cppm std_hashlib_small_ints.py
 file std_hashlib_small_ints.impl.cpp std_hashlib_small_ints.py
 33 7 def main() -> None:

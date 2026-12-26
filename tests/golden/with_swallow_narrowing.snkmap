@@ -37,9 +37,9 @@ f 79 108 33 asserted
 l 118 123
 125 40 with Guard(True):
 127 43 return "none" if x.n is None else str(x.n)
-f 112 136 39 field
-139 46 raised(None)
-144 47 raised(3)
-146 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
-f 140 157 1 <module>
-161 46 raised(None)
+f 112 135 39 field
+138 46 raised(None)
+143 47 raised(3)
+145 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
+f 139 156 1 <module>
+160 46 raised(None)

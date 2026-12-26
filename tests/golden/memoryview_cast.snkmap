@@ -19,29 +19,29 @@ file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
 81 35 def __eq__(self, other: object) -> bool:
 83 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
 88 40 def indices(self, length: int, /) -> tuple[int, int, int]:
-93 42 step = 1 if self._step is None else self._step
-102 43 if length < 0:
-104 44 raise ValueError("length should not be negative")
-107 45 if step == 0:
-109 46 raise ValueError("slice step cannot be zero")
-111 47 lower = -1 if step < 0 else 0
-112 48 upper = length - 1 if step < 0 else length
-113 49 start = self._start
-115 50 if start is None:
-116 51 first = upper if step < 0 else lower
-117 52 elif start < 0:
-118 53 first = max(start + length, lower)
-120 55 first = min(start, upper)
-122 56 stop = self._stop
-124 57 if stop is None:
-125 58 last = lower if step < 0 else upper
-126 59 elif stop < 0:
-127 60 last = max(stop + length, lower)
-129 62 last = min(stop, upper)
-131 63 return first, last, step
-136 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
-140 67 first, last, step = self.indices(length)
-141 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
+92 42 step = 1 if self._step is None else self._step
+93 43 if length < 0:
+95 44 raise ValueError("length should not be negative")
+98 45 if step == 0:
+100 46 raise ValueError("slice step cannot be zero")
+102 47 lower = -1 if step < 0 else 0
+103 48 upper = length - 1 if step < 0 else length
+104 49 start = self._start
+106 50 if start is None:
+107 51 first = upper if step < 0 else lower
+108 52 elif start < 0:
+109 53 first = max(start + length, lower)
+111 55 first = min(start, upper)
+113 56 stop = self._stop
+115 57 if stop is None:
+116 58 last = lower if step < 0 else upper
+117 59 elif stop < 0:
+118 60 last = max(stop + length, lower)
+120 62 last = min(stop, upper)
+122 63 return first, last, step
+127 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
+131 67 first, last, step = self.indices(length)
+132 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file snakehead_memoryview.cppm ../../stdlib/snakehead_memoryview.py
 72 91 class Export:
 93 111 class Memory:

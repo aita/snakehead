@@ -55,8 +55,6 @@ bool K::eq_(K* other)
     if (this->n == none) {
         return py::decline();
     }
-    // L28: return self.n == other.n
-    SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'K'", "int", "int|NoneType"), 28);
     return Optional<Int>{py::some, *this->n} == other->n;
 }
 

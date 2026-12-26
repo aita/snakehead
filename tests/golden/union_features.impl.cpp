@@ -41,13 +41,10 @@ SNK_SMALL void Node::init_(str name)
 // L21: def describe(self) -> str:
 SNK_SMALL str Node::describe()
 {
-    SNK_DEF("describe", 21, str);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("describe", 21, str);  SNK_ROOTS(this);
 
     if (this->next != none) {
-        // L23: return self.name + "->" + self.next.name
-        str tmp_1 = this->name;  SNK_KEEP(tmp_1);
-        SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);
-        return py::format(tmp_1, "->", py::not_none(this->next)->name);
+        return py::format(this->name, "->", py::not_none(this->next)->name);
     }
     return this->name + "->end";
 }
@@ -59,15 +56,10 @@ SNK_SMALL str Node::value_text()
 
     if (this->value.index() == 0) {
         // L28: return "int " + str(self.value + 1)
-        SNK_REQUIRE(py::holds_member<0>(this->value, "field 'value' of 'Node'", "int",
-                "int|str|NoneType"), 28);
         str value_1 = py::format("int ", *std::get_if<0>(&this->value) + 1);
                 SNK_KEEP(value_1); SNK_CHECK_GC(28);
         return value_1;
     } else if (this->value.index() == 1) {
-        // L30: return "str " + self.value.upper()
-        SNK_REQUIRE(py::holds_member<1>(this->value, "field 'value' of 'Node'", "str",
-                "int|str|NoneType"), 30);
         return "str " + (*std::get_if<1>(&this->value)).upper();
     }
     return "nothing";
@@ -185,16 +177,9 @@ void main()
     str value_text_3 = py::init(py::make<Node>(), "c")->value_text();  SNK_CHECK(74);
     py::print(value_text_1, value_text_2, value_text_3);
             SNK_DROP(value_text_1, value_text_2); SNK_CHECK_GC(74);
-    // L75: if a.next is not None and a.next.value is not None:
-    //          print("next has", a.next.value)
-    if (a->next != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(a->next, "value"), 75);
-        if (py::not_none(a->next)->value != none) {
-            // L76: print("next has", a.next.value)
-            SNK_REQUIRE(py::not_none_attr_ok(a->next, "value"), 76);
-            py::print("next has", union_features::union_text_(py::not_none(a->next)->value));
-                    SNK_CHECK_GC(76);
-        }
+    if (a->next != none && py::not_none(a->next)->value != none) {
+        py::print("next has", union_features::union_text_(py::not_none(a->next)->value));
+                SNK_CHECK_GC(76);
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
     str first_word_1 = union_features::first_word(a);  SNK_KEEP(first_word_1); SNK_CHECK(77);

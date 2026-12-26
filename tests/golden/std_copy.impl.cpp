@@ -97,52 +97,34 @@ void main()
     Node* b = py::init(py::make<Node>(), "b", list<str>{"y"});
     a->next = b;
     b->next = a;
-            SNK_ROOTS(a, b, (Any) copy_1, (Node*) s, (str) snk_u, (list<str>) snk_u_1,
-                    (str) snk_u_2, (list<str>) snk_u_3, (Optional<str>) value_1, (Any) deepcopy_1,
-                    (Node*) d, (Node*) value_2, (Leaf*) leaf_1, (Any) deepcopy_2, (Leaf*) leaf,
-                    (Any) copy_2, (Counted*) tmp_1, (Int) snk_u_4, (Any) deepcopy_3,
-                    (Counted*) tmp_2, (Int) snk_u_5, (Frozen*) f, (Any) deepcopy_4, (Frozen*) g,
-                    (Any) copy_3, (Frozen*) tmp_3, (list<Int>) numbers, (Any) tmp_4, (Any) copy_4,
-                    (list<Int>) more, (Any) deepcopy_5, (Int) tmp_5, (Any) copy_5, (str) tmp_6);
+            SNK_ROOTS(a, b, (Any) copy_1, (Node*) s, (Any) deepcopy_1, (Node*) d, (Node*) value_1,
+                    (Leaf*) leaf_1, (Any) deepcopy_2, (Leaf*) leaf, (Any) copy_2, (Counted*) tmp_1,
+                    (Int) snk_u, (Any) deepcopy_3, (Counted*) tmp_2, (Int) snk_u_1, (Frozen*) f,
+                    (Any) deepcopy_4, (Frozen*) g, (Any) copy_3, (Frozen*) tmp_3,
+                    (list<Int>) numbers, (Any) tmp_4, (Any) copy_4, (list<Int>) more,
+                    (Any) deepcopy_5, (Int) tmp_5, (Any) copy_5, (str) tmp_6);
     // L51: s = copy.copy(a)
     Any copy_1 = ::snk::copy::copy(py::box(a));  SNK_KEEP(copy_1); SNK_CHECK_GC(51);
     Node* s = py::dyn::to_object<Node>(copy_1, false);  SNK_KEEP(s); SNK_CHECK_GC(51);
     s->tags.append("shared");
     s->name = py::stored<str>(s, "s");
-    // L54: print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None,
-    //         s.color, s.at)
-    str snk_u = a->name;  SNK_KEEP(snk_u);
-    list<str> snk_u_1 = a->tags;  SNK_KEEP(snk_u_1);
-    str snk_u_2 = s->name;  SNK_KEEP(snk_u_2);
-    list<str> snk_u_3 = s->tags;  SNK_KEEP(snk_u_3);
-    Optional<str> value_1;  SNK_KEEP(value_1);
-    if (s->next != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(s->next, "name"), 54);
-        value_1 = Optional<str>{py::some, py::not_none(s->next)->name};  SNK_KEEP(value_1);
-    } else {
-        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
-    }
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, std_copy::union_text_(value_1), s->color, s->at);
-            SNK_CHECK_GC(54);
+    py::print(a->name, a->tags, s->name, s->tags,
+            std_copy::union_text_(s->next != none
+            ? Optional<str>{py::some, py::not_none(s->next)->name} : Optional<str>{py::nothing}),
+            s->color, s->at);  SNK_CHECK_GC(54);
     // L55: d = copy.deepcopy(a)
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(a), Any());
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(55);
     Node* d = py::dyn::to_object<Node>(deepcopy_1, false);  SNK_KEEP(d); SNK_CHECK_GC(55);
     d->tags.append("own");
     if (d->next != none) {
-        // L58: d.next.name = "b2"
-        SNK_REQUIRE(py::not_none_store_ok(d->next, "name"), 58);  SNK_GC();
         py::not_none(d->next)->name = py::stored<str>(py::not_none(d->next), "b2");
-        // L59: if d.next.next is not None:
-        //          d.next.next.name = "the copy itself"
-        SNK_REQUIRE(py::not_none_attr_ok(d->next, "next"), 59);
         if (py::not_none(d->next)->next != none) {
             // L60: d.next.next.name = "the copy itself"
-            SNK_REQUIRE(py::not_none_attr_ok(d->next, "next"), 60);
-            Node* value_2 = py::not_none(d->next)->next;  SNK_KEEP(value_2);
-            SNK_REQUIRE(py::not_none_store_ok(value_2, "name"), 60);  SNK_GC();
-            py::not_none(value_2)->name = py::stored<str>(py::not_none(value_2), "the copy itself");
-                    SNK_DROP(value_2);
+            Node* value_1 = py::not_none(d->next)->next;  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::not_none_store_ok(value_1, "name"), 60);  SNK_GC();
+            py::not_none(value_1)->name = py::stored<str>(py::not_none(value_1), "the copy itself");
+                    SNK_DROP(value_1);
         }
     }
     py::print(a->tags, d->tags, b->name, d->name, d->color, d->at);  SNK_CHECK_GC(61);
@@ -157,13 +139,13 @@ void main()
     Any copy_2 = ::snk::copy::copy(py::box(py::init(py::make<Counted>(), 1)));
             SNK_KEEP(copy_2); SNK_CHECK_GC(64);
     Counted* tmp_1 = py::dyn::to_object<Counted>(copy_2, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-    Int snk_u_4 = tmp_1->n;  SNK_KEEP(snk_u_4);
+    Int snk_u = tmp_1->n;  SNK_KEEP(snk_u);
     Any deepcopy_3 = ::snk::copy::deepcopy(py::box(py::init(py::make<Counted>(), 1)), Any());
             SNK_KEEP(deepcopy_3); SNK_CHECK_GC(64);
     Counted* tmp_2 = py::dyn::to_object<Counted>(deepcopy_3, false);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
-    Int snk_u_5 = tmp_2->n;  SNK_KEEP(snk_u_5);
-    py::print(snk_u_4, snk_u_5);  SNK_CHECK_GC(64);
+    Int snk_u_1 = tmp_2->n;  SNK_KEEP(snk_u_1);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(64);
     Frozen* f = py::init_rooted(py::make<Frozen>(), 1, list<str>{"x"});  SNK_KEEP(f); SNK_GC();
     // L66: g = copy.deepcopy(f)
     Any deepcopy_4 = ::snk::copy::deepcopy(py::box(f), Any());
@@ -182,8 +164,7 @@ void main()
             [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
             SNK_KEEP(more); SNK_DROP(a, b, copy_1, copy_2, copy_3, copy_4, d, deepcopy_1);
             SNK_DROP(deepcopy_2, deepcopy_3, deepcopy_4, f, g, leaf, leaf_1, s);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(value_1); SNK_CHECK_GC(70);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(70);
     more.sort(false);  SNK_GC();
     // L72: print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
     Any deepcopy_5 = ::snk::copy::deepcopy(py::box(Int(4)), Any());

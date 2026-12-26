@@ -207,7 +207,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
     needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
   | ToFloat ({ e = Widen ({ ty = TFixed k; _ } as y); _ }) when past_int k -> needs_pre y   (* the u64 itself, rounded once *)
-  | _ when Effects.op_tested x || Effects.result_tested x -> true   (* tested where it is (Lexpr.tested_read, tested_result) *)
+  | _ when (Effects.op_tested x && not (Proven_reads.proven x)) || Effects.result_tested x -> true   (* tested where it is (Lexpr.tested_read, tested_result) *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
   | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a

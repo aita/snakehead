@@ -731,16 +731,12 @@ template <class T> SNK_SMALL str CompletedProcess<T>::repr_()
     str shown = value_1;  SNK_KEEP(shown);
     if (this->_stdout != none) {
         // L198: shown += f", stdout={self._stdout!r}"
-        SNK_REQUIRE(py::holds_value<T>(this->_stdout, "field '_stdout' of 'CompletedProcess'", "T"),
-                198);
         str tmp_1 = py::repr_of(py::value_of<T>(this->_stdout));  SNK_KEEP(tmp_1); SNK_CHECK(198);
         shown = py::own::append(shown, shown_room, py::format(", stdout=", tmp_1));
                 SNK_KEEP(shown); SNK_DROP(tmp_1);
     }
     if (this->_stderr != none) {
         // L200: shown += f", stderr={self._stderr!r}"
-        SNK_REQUIRE(py::holds_value<T>(this->_stderr, "field '_stderr' of 'CompletedProcess'", "T"),
-                200);
         str tmp_2 = py::repr_of(py::value_of<T>(this->_stderr));  SNK_KEEP(tmp_2); SNK_CHECK(200);
         shown = py::own::append(shown, shown_room, py::format(", stderr=", tmp_2));
                 SNK_KEEP(shown); SNK_DROP(tmp_2);
@@ -1405,19 +1401,13 @@ template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->_out != none) {
-        // L594: self._out.close()
-        SNK_REQUIRE(py::not_none_attr_ok(this->_out, "close"), 594);
         py::not_none(this->_out)->close();  SNK_CHECK(594);
     }
     if (this->_err != none) {
-        // L596: self._err.close()
-        SNK_REQUIRE(py::not_none_attr_ok(this->_err, "close"), 596);
         py::not_none(this->_err)->close();  SNK_CHECK(596);
     }
     SNK_TRY {
         if (this->_in != none) {
-            // L599: self._in.close()
-            SNK_REQUIRE(py::not_none_attr_ok(this->_in, "close"), 599);
             py::not_none(this->_in)->close();  SNK_CHECK(599);
         }
     } SNK_FINALLY {
@@ -1457,8 +1447,6 @@ template <class T> void Popen<T>::_close_in()
 
     SNK_TRY {
         if (this->_in != none) {
-            // L621: self._in.close()
-            SNK_REQUIRE(py::not_none_attr_ok(this->_in, "close"), 621);
             py::not_none(this->_in)->close();  SNK_CHECK(621);
         }
     } SNK_EXCEPT(BrokenPipeError) {
@@ -1528,7 +1516,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         //           if not data:
         //               self._close_in()
         if (this->_in != none) {
-            SNK_REQUIRE(py::not_none_attr_ok(this->_in, "closed"), 642);
             bool closed_1 = py::not_none(this->_in)->closed();  SNK_CHECK(642);
             if (!closed_1) {
                 SNK_TRY {
@@ -1552,7 +1539,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         // L654: if self._in is not None and not self._in.closed and self._input:
         //           into = self._in.fileno()
         if (this->_in != none) {
-            SNK_REQUIRE(py::not_none_attr_ok(this->_in, "closed"), 654);
             bool closed_2 = py::not_none(this->_in)->closed();  SNK_CHECK(654);
             if (!closed_2 && py::len(this->_input) != 0) {
                 // L655: into = self._in.fileno()
@@ -1563,7 +1549,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         // L656: if self._out is not None and not self._out.closed:
         //           out = self._out.fileno()
         if (this->_out != none) {
-            SNK_REQUIRE(py::not_none_attr_ok(this->_out, "closed"), 656);
             bool closed_3 = py::not_none(this->_out)->closed();  SNK_CHECK(656);
             if (!closed_3) {
                 // L657: out = self._out.fileno()
@@ -1574,7 +1559,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         // L658: if self._err is not None and not self._err.closed:
         //           err = self._err.fileno()
         if (this->_err != none) {
-            SNK_REQUIRE(py::not_none_attr_ok(this->_err, "closed"), 658);
             bool closed_4 = py::not_none(this->_err)->closed();  SNK_CHECK(658);
             if (!closed_4) {
                 // L659: err = self._err.fileno()
@@ -1639,8 +1623,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
             if (py::len(part) != 0) {
                 this->_outs.append(part);
             } else if (this->_out != none) {
-                // L688: self._out.close()
-                SNK_REQUIRE(py::not_none_attr_ok(this->_out, "close"), 688);
                 py::not_none(this->_out)->close();  SNK_CHECK(688);
             }
         }
@@ -1649,8 +1631,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
             if (py::len(part) != 0) {
                 this->_errs.append(part);
             } else if (this->_err != none) {
-                // L694: self._err.close()
-                SNK_REQUIRE(py::not_none_attr_ok(this->_err, "close"), 694);
                 py::not_none(this->_err)->close();  SNK_CHECK(694);
             }
         }

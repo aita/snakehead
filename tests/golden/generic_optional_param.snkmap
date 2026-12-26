@@ -32,5 +32,5 @@ file generic_optional_param.impl.cpp generic_optional_param.py
 45 39 s = Node("a")
 46 40 print(s.v, s.nxt is None)
 47 41 h = Holder(Box(2.5))
-50 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 22 60 35 main
+49 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 22 50 35 main

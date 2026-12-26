@@ -5128,24 +5128,24 @@ l 709 719
 938 149 if not isinstance(option, str):
 939 150 return None
 946 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-955 152 self.item_separator, self.key_separator).encode(o)
-956 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-959 152 self.item_separator, self.key_separator).encode(o)
-960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-964 154 def encode(self, o: Any) -> str:
-969 155 """Return a JSON string representation of a Python data structure.
-971 162 text = self._snk_plain(o)
-972 163 if text is None:
-974 164 text = ''.join(self._snk_chunks(o))
-981 165 return text
-986 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-992 181 def _snk_chunks(self, o):
-998 182 writer = _Writer(self)
-1004 183 writer.value(o, 0)
-1009 184 return writer.out
-1015 19 from json._encode import PlainEncoder, float_text
-1018 0 
-1023 19 from json._encode import PlainEncoder, float_text
+952 152 self.item_separator, self.key_separator).encode(o)
+953 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+956 152 self.item_separator, self.key_separator).encode(o)
+957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+961 154 def encode(self, o: Any) -> str:
+966 155 """Return a JSON string representation of a Python data structure.
+968 162 text = self._snk_plain(o)
+969 163 if text is None:
+971 164 text = ''.join(self._snk_chunks(o))
+978 165 return text
+983 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+989 181 def _snk_chunks(self, o):
+995 182 writer = _Writer(self)
+1001 183 writer.value(o, 0)
+1006 184 return writer.out
+1012 19 from json._encode import PlainEncoder, float_text
+1015 0 
+1020 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -6091,75 +6091,75 @@ l 2327 2334
 2697 1042 p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE != 0, 0)
 2701 1043 state.flags = fix_flags(istext, state.flags)
 2705 1045 if source.next is not None:
-2707 1046 assert source.next == ")"
-2713 1047 raise source.error("unbalanced parenthesis")
-2718 1049 for g in state.grouprefpos:
-2722 1050 if g >= state.groups():
-2724 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
-2736 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
-2753 1054 if flags & SRE_FLAG_DEBUG != 0:
-2754 1055 p.dump()
-2757 1057 return p
-2765 1060 def parse_template(source: str, istext: bool, groups: int,
-2774 1066 s = Tokenizer(source, istext)
-2776 1067 literals: list[str] = []
-2777 1068 indices: list[int] = []
-2778 1069 literal: list[str] = []
-2779 1070 while True:
-2780 1071 this = s.get()
-2781 1072 if this is None:
-2782 1073 break   # end of replacement string
-2787 1074 if this[0] != "\\":
-2790 1075 literal.append(this)
-2791 1076 continue
-2795 1077 c = this[1]
-2798 1078 index = -1
-2799 1079 pos = 0
-2800 1080 if c == "g":
-2803 1081 if not s.match("<"):
-2806 1082 raise s.error("missing <")
-2810 1083 name = s.getuntil(">", "group name")
-2811 1084 pos = len(name) + 1
-2812 1085 if not (name.isdecimal() and name.isascii()):
-2813 1086 s.checkgroupname(name, 1)
-2814 1087 index = groupindex.get(name, -1)
-2815 1088 if index < 0:
-2817 1089 raise IndexError(f"unknown group name {name!r}")
-2821 1091 index = _group_number(s, name)
-2824 1092 elif c == "0":
-2825 1093 if s.next_in(OCTDIGITS):
-2827 1094 this += s.take()
-2830 1095 if s.next_in(OCTDIGITS):
-2832 1096 this += s.take()
-2838 1097 literal.append(chr(int(this[1:], 8) & 0xff))
-2844 1098 elif c in DIGITS:
-2845 1099 isoctal = False
-2846 1100 if s.next_in(DIGITS):
-2848 1101 this += s.take()
-2858 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
-2863 1103 this += s.take()
-2866 1104 isoctal = True
-2867 1105 value = int(this[1:], 8)
-2871 1106 if value > 0o377:
-2873 1107 raise _octal_error(s, this)
-2878 1108 literal.append(chr(value))
-2884 1109 if not isoctal:
-2885 1110 index = int(this[1:])
-2889 1111 pos = len(this) - 1
-2892 1113 char = _escape_char(c)
-2893 1114 if char >= 0:
-2895 1115 this = chr(char)
-2897 1116 elif c in ASCIILETTERS:
-2899 1117 raise s.error("bad escape " + this, len(this))
-2903 1118 literal.append(this)
-2906 1119 if index >= 0:
-2907 1120 if index > groups:
-2909 1121 raise s.error(f"invalid group reference {index}", pos)
-2915 1122 literals.append("".join(literal))
-2916 1123 literal.clear()
-2917 1124 indices.append(index)
-2921 1125 literals.append("".join(literal))
-2922 1126 return literals, indices
+2706 1046 assert source.next == ")"
+2710 1047 raise source.error("unbalanced parenthesis")
+2715 1049 for g in state.grouprefpos:
+2719 1050 if g >= state.groups():
+2721 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
+2733 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
+2750 1054 if flags & SRE_FLAG_DEBUG != 0:
+2751 1055 p.dump()
+2754 1057 return p
+2762 1060 def parse_template(source: str, istext: bool, groups: int,
+2771 1066 s = Tokenizer(source, istext)
+2773 1067 literals: list[str] = []
+2774 1068 indices: list[int] = []
+2775 1069 literal: list[str] = []
+2776 1070 while True:
+2777 1071 this = s.get()
+2778 1072 if this is None:
+2779 1073 break   # end of replacement string
+2784 1074 if this[0] != "\\":
+2787 1075 literal.append(this)
+2788 1076 continue
+2792 1077 c = this[1]
+2795 1078 index = -1
+2796 1079 pos = 0
+2797 1080 if c == "g":
+2800 1081 if not s.match("<"):
+2803 1082 raise s.error("missing <")
+2807 1083 name = s.getuntil(">", "group name")
+2808 1084 pos = len(name) + 1
+2809 1085 if not (name.isdecimal() and name.isascii()):
+2810 1086 s.checkgroupname(name, 1)
+2811 1087 index = groupindex.get(name, -1)
+2812 1088 if index < 0:
+2814 1089 raise IndexError(f"unknown group name {name!r}")
+2818 1091 index = _group_number(s, name)
+2821 1092 elif c == "0":
+2822 1093 if s.next_in(OCTDIGITS):
+2824 1094 this += s.take()
+2827 1095 if s.next_in(OCTDIGITS):
+2829 1096 this += s.take()
+2835 1097 literal.append(chr(int(this[1:], 8) & 0xff))
+2841 1098 elif c in DIGITS:
+2842 1099 isoctal = False
+2843 1100 if s.next_in(DIGITS):
+2845 1101 this += s.take()
+2855 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
+2860 1103 this += s.take()
+2863 1104 isoctal = True
+2864 1105 value = int(this[1:], 8)
+2868 1106 if value > 0o377:
+2870 1107 raise _octal_error(s, this)
+2875 1108 literal.append(chr(value))
+2881 1109 if not isoctal:
+2882 1110 index = int(this[1:])
+2886 1111 pos = len(this) - 1
+2889 1113 char = _escape_char(c)
+2890 1114 if char >= 0:
+2892 1115 this = chr(char)
+2894 1116 elif c in ASCIILETTERS:
+2896 1117 raise s.error("bad escape " + this, len(this))
+2900 1118 literal.append(this)
+2903 1119 if index >= 0:
+2904 1120 if index > groups:
+2906 1121 raise s.error(f"invalid group reference {index}", pos)
+2912 1122 literals.append("".join(literal))
+2913 1123 literal.clear()
+2914 1124 indices.append(index)
+2918 1125 literals.append("".join(literal))
+2919 1126 return literals, indices
 file re._compiler.cppm ../../stdlib/re/_compiler.py
 63 517 class _Prefix:
 78 680 class _Dis:
@@ -8067,25 +8067,25 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 2750 1659 return True
 2752 1660 st.reset()
 2753 1661 if program.run is not None:
-2755 1662 ptr = _after_run(st, program.run, ptr)
-2759 1663 continue
-2762 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
-2767 1667 st.ptr = ptr
-2770 1668 if _match(st, node, True):
-2772 1669 return True
-2774 1670 st.must_advance = False
-2775 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-2777 1672 st.start = end
-2778 1673 st.ptr = end
-2779 1674 return False
-2781 1675 while ptr < end:
-2782 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
-2784 1677 st.reset()
-2785 1678 st.start = ptr
-2786 1679 st.ptr = ptr
-2789 1680 if _match(st, node, False):
-2791 1681 return True
-2794 1682 return False
+2754 1662 ptr = _after_run(st, program.run, ptr)
+2756 1663 continue
+2759 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
+2764 1667 st.ptr = ptr
+2767 1668 if _match(st, node, True):
+2769 1669 return True
+2771 1670 st.must_advance = False
+2772 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+2774 1672 st.start = end
+2775 1673 st.ptr = end
+2776 1674 return False
+2778 1675 while ptr < end:
+2779 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
+2781 1677 st.reset()
+2782 1678 st.start = ptr
+2783 1679 st.ptr = ptr
+2786 1680 if _match(st, node, False):
+2788 1681 return True
+2791 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
 355 204 class _Template[AnyStr: (str, bytes)]:
 369 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
@@ -11321,242 +11321,243 @@ file logging.impl.cpp ../../stdlib/logging/__init__.py
 265 128 "message": record.message}
 267 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
 269 128 "message": record.message}
-272 129 if self.usesTime():
-275 130 values["asctime"] = self.formatTime(record, self.datefmt)
-286 131 s = self._fmt % values
-291 132 if record.exc_text:
-297 133 if s[-1:] != "\n":
-301 134 s = s + "\n"
-304 135 s = s + record.exc_text
-310 136 return s
-315 145 def __init__(self, level: Any = NOTSET) -> None:
-320 146 self.level = _checkLevel(level)
-322 147 self.formatter: Any = None
-326 149 def setLevel(self, level: Any) -> None:
-331 150 self.level = _checkLevel(level)
-336 152 def setFormatter(self, fmt: Any) -> None:
-338 153 self.formatter = fmt
-342 155 def format(self, record: Any) -> str:
-347 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
-350 157 return fmt.format(record)
-360 159 def emit(self, record: Any) -> None:
-365 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
-370 162 def handle(self, record: Any) -> None:
-374 163 self.emit(record)
-378 165 def handleError(self, record: Any, error: Exception) -> None:
-386 167 print("--- Logging error ---", file=sys.stderr)
-388 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-400 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-411 175 def __init__(self, stream: Any = None) -> None:
-415 176 super().__init__()
-416 177 self.stream = stream
-420 179 def emit(self, record: Any) -> None:
-426 180 try:
-429 181 msg = self.format(record)
-431 182 if self.stream is None:
-432 183 print(msg, file=sys.stderr)
-435 185 self.stream.write(msg + "\n")
-l 428 440
-441 187 self.handleError(record, e)
-l 441 442
-446 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-450 207 self.name = name
-452 208 self.level = _checkLevel(level)
-454 209 self.parent: Any = None
-455 210 self.propagate = True
-456 211 self.handlers: list[Any] = []
-457 212 self.disabled = False
-461 214 def setLevel(self, level: Any) -> None:
-466 215 self.level = _checkLevel(level)
-471 217 def getEffectiveLevel(self) -> int:
-479 218 logger: Any = self
-480 219 while logger is not None:
-483 220 if logger.level:
-489 221 return logger.level
-495 222 logger = logger.parent
-498 223 return NOTSET
-502 225 def isEnabledFor(self, level: int) -> bool:
-508 226 if self.disabled or _disable[0] >= level:
-517 227 return False
-520 228 return level >= self.getEffectiveLevel()
-525 230 def addHandler(self, hdlr: Any) -> None:
-531 231 if hdlr not in self.handlers:
-535 232 self.handlers.append(hdlr)
-540 234 def removeHandler(self, hdlr: Any) -> None:
-548 235 if hdlr in self.handlers:
-552 236 self.handlers.remove(hdlr)
-557 238 def hasHandlers(self) -> bool:
-564 239 c: Any = self
-565 240 while c is not None:
-568 241 if c.handlers:
-572 242 return True
-576 243 if not c.propagate:
-580 244 break
-582 245 c = c.parent
-585 246 return False
-589 248 def getChild(self, suffix: str) -> Any:
-595 249 if self is not root:
-600 250 suffix = self.name + "." + suffix
-606 251 return getLogger(suffix)
-612 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-616 254 exc_text = ""
-635 255 for key in kwargs:
-650 256 if key == "exc_info":
-656 257 if kwargs[key]:
-660 258 exc_text = traceback.format_exc().rstrip("\n")
-666 259 if exc_text == "NoneType: None":
-668 260 exc_text = ""
-677 261 elif key in ("extra", "stack_info", "stacklevel"):
-689 262 raise NotImplementedError("logging: " + key + "= is not supported")
-697 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-709 265 record = LogRecord(self.name, level, msg, args, exc_text)
-714 266 self.handle(record)
-718 268 def handle(self, record: Any) -> None:
-732 269 if self.disabled:
-742 270 return
-744 271 c: Any = self
-745 272 found = 0
-746 273 while c is not None:
-752 274 for hdlr in c.handlers:
-759 275 found += 1
-762 276 if record.levelno >= hdlr.level:
-770 277 hdlr.handle(record)
-781 278 c = c.parent if c.propagate else None
-797 280 if found == 0 and record.levelno >= WARNING:
-807 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-834 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-840 285 if self.isEnabledFor(DEBUG):
-842 286 self._log(DEBUG, msg, args, kwargs)
-848 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-854 290 if self.isEnabledFor(INFO):
-856 291 self._log(INFO, msg, args, kwargs)
-862 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-868 295 if self.isEnabledFor(WARNING):
-870 296 self._log(WARNING, msg, args, kwargs)
-875 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-882 299 self.warning(msg, *args, **kwargs)
-893 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-899 303 if self.isEnabledFor(ERROR):
-901 304 self._log(ERROR, msg, args, kwargs)
-907 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-913 308 if "exc_info" not in kwargs:
-914 309 kwargs["exc_info"] = True
-917 310 self.error(msg, *args, **kwargs)
-928 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-934 314 if self.isEnabledFor(CRITICAL):
-936 315 self._log(CRITICAL, msg, args, kwargs)
-941 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-948 318 self.critical(msg, *args, **kwargs)
-958 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-962 321 if not isinstance(level, int):
-964 322 raise TypeError("level must be an integer")
-968 323 if self.isEnabledFor(level):
-970 324 self._log(level, msg, args, kwargs)
-976 46 def getLevelName(level: Any) -> Any:
-982 48 if level in _names:
-986 49 return _names[level]
-991 50 if level in _levels:
-995 51 return _levels[level]
-999 52 return "Level %s" % level
-1005 55 def addLevelName(level: int, levelName: str) -> None:
-1009 57 _names[level] = levelName
-1010 58 _levels[levelName] = level
-1018 61 def _checkLevel(level: Any) -> int:
-1022 62 if isinstance(level, int):
-1024 63 return level
-1027 64 if isinstance(level, str):
-1030 65 if level not in _levels:
-1034 66 raise ValueError("Unknown level: %r" % level)
-1038 67 return _levels[level]
-1043 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-1054 331 def getLogger(name: str | None = None) -> Logger:
-1069 332 """Return a logger with the specified name (the root logger without one)."""
-1077 333 if name is None or name == "" or name == root.name:
-1095 334 return root
-1102 335 if name in _loggers:
-1106 336 return _loggers[name]
-1115 337 logger = Logger(name)
-1120 338 _loggers[name] = logger
-1124 340 logger.parent = root
-1130 341 i = name.rfind(".")
-1137 342 while i > 0:
-1142 343 above = name[:i]
-1159 344 if above in _loggers:
-1164 345 logger.parent = _loggers[above]
-1174 346 break
-1177 347 i = name.rfind(".", 0, i)
-1181 348 prefix = name + "."
-1187 349 for other in _loggers:
-1194 350 child = _loggers[other]
-1203 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1222 352 child.parent = logger
-1233 353 return logger
-1239 356 def disable(level: int = CRITICAL) -> None:
-1243 358 _disable[0] = level
-1247 361 def basicConfig(**kwargs: Any) -> None:
-1259 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1271 364 if "force" in kwargs and kwargs["force"]:
-1277 365 root.handlers.clear()
-1285 366 for key in kwargs:
-1290 367 if key in ("filename", "filemode", "encoding", "errors"):
-1307 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1316 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1332 370 raise ValueError("Unrecognised argument(s): " + key)
-1346 371 if root.handlers:
-1353 372 return
-1355 373 if "handlers" in kwargs and "stream" in kwargs:
-1358 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1365 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1387 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1409 377 for h in handlers:
-1416 378 if h.formatter is None:
-1419 379 h.setFormatter(fmt)
-1425 380 root.addHandler(h)
-1433 381 if "level" in kwargs:
-1435 382 root.setLevel(kwargs["level"])
-1455 385 def _ready() -> Any:
-1462 387 if not root.handlers:
-1469 388 basicConfig()
-1472 389 return root
-1482 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1490 393 _ready().debug(msg, *args, **kwargs)
-1500 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1508 397 _ready().info(msg, *args, **kwargs)
-1518 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1526 401 _ready().warning(msg, *args, **kwargs)
-1536 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1544 405 _ready().warning(msg, *args, **kwargs)
-1554 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1562 409 _ready().error(msg, *args, **kwargs)
-1572 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1580 413 _ready().exception(msg, *args, **kwargs)
-1590 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1598 417 _ready().critical(msg, *args, **kwargs)
-1608 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1616 421 _ready().log(level, msg, *args, **kwargs)
-1626 19 import datetime
-1632 21 import traceback
-1633 0 
-1642 29 CRITICAL: int = 50
-1643 30 FATAL: int = 50
-1644 31 ERROR: int = 40
-1645 32 WARNING: int = 30
-1646 33 WARN: int = 30
-1647 34 INFO: int = 20
-1648 35 DEBUG: int = 10
-1649 36 NOTSET: int = 0
-1651 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1657 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1667 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1675 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1681 139 _defaultFormatter = Formatter()
-1686 145 def __init__(self, level: Any = NOTSET) -> None:
-1689 200 _disable = [0]
-1691 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1695 327 root = Logger("root", WARNING)
-1700 328 _loggers: dict[str, Any] = {}
-1703 356 def disable(level: int = CRITICAL) -> None:
-1710 19 import datetime
+270 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+275 129 if self.usesTime():
+278 130 values["asctime"] = self.formatTime(record, self.datefmt)
+285 131 s = self._fmt % values
+290 132 if record.exc_text:
+296 133 if s[-1:] != "\n":
+300 134 s = s + "\n"
+303 135 s = s + record.exc_text
+309 136 return s
+314 145 def __init__(self, level: Any = NOTSET) -> None:
+319 146 self.level = _checkLevel(level)
+321 147 self.formatter: Any = None
+325 149 def setLevel(self, level: Any) -> None:
+330 150 self.level = _checkLevel(level)
+335 152 def setFormatter(self, fmt: Any) -> None:
+337 153 self.formatter = fmt
+341 155 def format(self, record: Any) -> str:
+346 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
+349 157 return fmt.format(record)
+359 159 def emit(self, record: Any) -> None:
+364 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
+369 162 def handle(self, record: Any) -> None:
+373 163 self.emit(record)
+377 165 def handleError(self, record: Any, error: Exception) -> None:
+385 167 print("--- Logging error ---", file=sys.stderr)
+387 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
+399 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
+410 175 def __init__(self, stream: Any = None) -> None:
+414 176 super().__init__()
+415 177 self.stream = stream
+419 179 def emit(self, record: Any) -> None:
+425 180 try:
+428 181 msg = self.format(record)
+430 182 if self.stream is None:
+431 183 print(msg, file=sys.stderr)
+434 185 self.stream.write(msg + "\n")
+l 427 439
+440 187 self.handleError(record, e)
+l 440 441
+445 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+449 207 self.name = name
+451 208 self.level = _checkLevel(level)
+453 209 self.parent: Any = None
+454 210 self.propagate = True
+455 211 self.handlers: list[Any] = []
+456 212 self.disabled = False
+460 214 def setLevel(self, level: Any) -> None:
+465 215 self.level = _checkLevel(level)
+470 217 def getEffectiveLevel(self) -> int:
+478 218 logger: Any = self
+479 219 while logger is not None:
+482 220 if logger.level:
+488 221 return logger.level
+494 222 logger = logger.parent
+497 223 return NOTSET
+501 225 def isEnabledFor(self, level: int) -> bool:
+507 226 if self.disabled or _disable[0] >= level:
+516 227 return False
+519 228 return level >= self.getEffectiveLevel()
+524 230 def addHandler(self, hdlr: Any) -> None:
+530 231 if hdlr not in self.handlers:
+534 232 self.handlers.append(hdlr)
+539 234 def removeHandler(self, hdlr: Any) -> None:
+547 235 if hdlr in self.handlers:
+551 236 self.handlers.remove(hdlr)
+556 238 def hasHandlers(self) -> bool:
+563 239 c: Any = self
+564 240 while c is not None:
+567 241 if c.handlers:
+571 242 return True
+575 243 if not c.propagate:
+579 244 break
+581 245 c = c.parent
+584 246 return False
+588 248 def getChild(self, suffix: str) -> Any:
+594 249 if self is not root:
+599 250 suffix = self.name + "." + suffix
+605 251 return getLogger(suffix)
+611 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+615 254 exc_text = ""
+634 255 for key in kwargs:
+649 256 if key == "exc_info":
+655 257 if kwargs[key]:
+659 258 exc_text = traceback.format_exc().rstrip("\n")
+665 259 if exc_text == "NoneType: None":
+667 260 exc_text = ""
+676 261 elif key in ("extra", "stack_info", "stacklevel"):
+688 262 raise NotImplementedError("logging: " + key + "= is not supported")
+696 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+708 265 record = LogRecord(self.name, level, msg, args, exc_text)
+713 266 self.handle(record)
+717 268 def handle(self, record: Any) -> None:
+731 269 if self.disabled:
+741 270 return
+743 271 c: Any = self
+744 272 found = 0
+745 273 while c is not None:
+751 274 for hdlr in c.handlers:
+758 275 found += 1
+761 276 if record.levelno >= hdlr.level:
+769 277 hdlr.handle(record)
+780 278 c = c.parent if c.propagate else None
+796 280 if found == 0 and record.levelno >= WARNING:
+806 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+833 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+839 285 if self.isEnabledFor(DEBUG):
+841 286 self._log(DEBUG, msg, args, kwargs)
+847 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+853 290 if self.isEnabledFor(INFO):
+855 291 self._log(INFO, msg, args, kwargs)
+861 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+867 295 if self.isEnabledFor(WARNING):
+869 296 self._log(WARNING, msg, args, kwargs)
+874 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+881 299 self.warning(msg, *args, **kwargs)
+892 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+898 303 if self.isEnabledFor(ERROR):
+900 304 self._log(ERROR, msg, args, kwargs)
+906 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+912 308 if "exc_info" not in kwargs:
+913 309 kwargs["exc_info"] = True
+916 310 self.error(msg, *args, **kwargs)
+927 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+933 314 if self.isEnabledFor(CRITICAL):
+935 315 self._log(CRITICAL, msg, args, kwargs)
+940 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+947 318 self.critical(msg, *args, **kwargs)
+957 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+961 321 if not isinstance(level, int):
+963 322 raise TypeError("level must be an integer")
+967 323 if self.isEnabledFor(level):
+969 324 self._log(level, msg, args, kwargs)
+975 46 def getLevelName(level: Any) -> Any:
+981 48 if level in _names:
+985 49 return _names[level]
+990 50 if level in _levels:
+994 51 return _levels[level]
+998 52 return "Level %s" % level
+1004 55 def addLevelName(level: int, levelName: str) -> None:
+1008 57 _names[level] = levelName
+1009 58 _levels[levelName] = level
+1017 61 def _checkLevel(level: Any) -> int:
+1021 62 if isinstance(level, int):
+1023 63 return level
+1026 64 if isinstance(level, str):
+1029 65 if level not in _levels:
+1033 66 raise ValueError("Unknown level: %r" % level)
+1037 67 return _levels[level]
+1042 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1053 331 def getLogger(name: str | None = None) -> Logger:
+1068 332 """Return a logger with the specified name (the root logger without one)."""
+1076 333 if name is None or name == "" or name == root.name:
+1094 334 return root
+1101 335 if name in _loggers:
+1105 336 return _loggers[name]
+1114 337 logger = Logger(name)
+1119 338 _loggers[name] = logger
+1123 340 logger.parent = root
+1129 341 i = name.rfind(".")
+1136 342 while i > 0:
+1141 343 above = name[:i]
+1158 344 if above in _loggers:
+1163 345 logger.parent = _loggers[above]
+1173 346 break
+1176 347 i = name.rfind(".", 0, i)
+1180 348 prefix = name + "."
+1186 349 for other in _loggers:
+1193 350 child = _loggers[other]
+1202 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1221 352 child.parent = logger
+1232 353 return logger
+1238 356 def disable(level: int = CRITICAL) -> None:
+1242 358 _disable[0] = level
+1246 361 def basicConfig(**kwargs: Any) -> None:
+1258 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1270 364 if "force" in kwargs and kwargs["force"]:
+1276 365 root.handlers.clear()
+1284 366 for key in kwargs:
+1289 367 if key in ("filename", "filemode", "encoding", "errors"):
+1306 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1315 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1331 370 raise ValueError("Unrecognised argument(s): " + key)
+1345 371 if root.handlers:
+1352 372 return
+1354 373 if "handlers" in kwargs and "stream" in kwargs:
+1357 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1364 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1386 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1401 377 for h in handlers:
+1408 378 if h.formatter is None:
+1411 379 h.setFormatter(fmt)
+1417 380 root.addHandler(h)
+1425 381 if "level" in kwargs:
+1427 382 root.setLevel(kwargs["level"])
+1447 385 def _ready() -> Any:
+1454 387 if not root.handlers:
+1461 388 basicConfig()
+1464 389 return root
+1474 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+1482 393 _ready().debug(msg, *args, **kwargs)
+1492 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+1500 397 _ready().info(msg, *args, **kwargs)
+1510 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+1518 401 _ready().warning(msg, *args, **kwargs)
+1528 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+1536 405 _ready().warning(msg, *args, **kwargs)
+1546 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+1554 409 _ready().error(msg, *args, **kwargs)
+1564 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+1572 413 _ready().exception(msg, *args, **kwargs)
+1582 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+1590 417 _ready().critical(msg, *args, **kwargs)
+1600 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1608 421 _ready().log(level, msg, *args, **kwargs)
+1618 19 import datetime
+1624 21 import traceback
+1625 0 
+1634 29 CRITICAL: int = 50
+1635 30 FATAL: int = 50
+1636 31 ERROR: int = 40
+1637 32 WARNING: int = 30
+1638 33 WARN: int = 30
+1639 34 INFO: int = 20
+1640 35 DEBUG: int = 10
+1641 36 NOTSET: int = 0
+1643 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+1649 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+1659 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+1667 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+1673 139 _defaultFormatter = Formatter()
+1678 145 def __init__(self, level: Any = NOTSET) -> None:
+1681 200 _disable = [0]
+1683 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+1687 327 root = Logger("root", WARNING)
+1692 328 _loggers: dict[str, Any] = {}
+1695 356 def disable(level: int = CRITICAL) -> None:
+1702 19 import datetime
 file struct_.cppm ../../stdlib/struct.py
 file struct_.impl.cpp ../../stdlib/struct.py
 54 115 _AS_INT = 0  # its __index__()
@@ -11612,88 +11613,88 @@ f 48 62 7 t
 64 11 t("mk", lambda: os.makedirs(p))
 f 65 76 11 <lambda>
 78 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-f 79 96 12 <lambda>
-f 99 118 12 <lambda>
-120 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-f 121 139 15 <lambda>
-f 142 151 15 <lambda>
-153 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-f 154 181 16 <lambda>
-183 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-f 184 212 17 <lambda>
-214 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-f 215 234 18 <lambda>
-l 248 274
-l 275 283
-f 237 287 18 <lambda>
-289 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-f 290 316 19 <lambda>
-f 319 336 19 <lambda>
-338 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-f 339 350 20 <lambda>
-f 353 379 20 <lambda>
-f 382 392 20 <lambda>
-f 395 408 20 <lambda>
-410 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-f 411 422 21 <lambda>
-f 425 442 21 <lambda>
-445 5 def g(p):
-452 6 out = []
-471 7 def t(n, f):
-473 11 t("mk", lambda: os.makedirs(p))
-g 478
-479 11 t("mk", lambda: os.makedirs(p))
-482 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 487
-488 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 495
-496 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-499 13 q = os.path.join(p, "a.txt")
-510 14 with open(q, "w") as f: f.write("k=1\n")
-l 523 527
-529 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 534
-535 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 542
-543 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-546 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-g 551
-552 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-555 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-g 560
-561 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-565 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 570
-571 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 578
-579 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-583 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 588
-589 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 596
-597 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-602 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 607
-608 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 615
-616 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 623
-624 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 631
-632 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-635 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 640
-641 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 648
-649 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-655 22 return out
-f 446 656 5 g
-659 2 """Files and directories by paths of no known type."""
-670 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-681 0 
-682 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-684 4 d = tempfile.mkdtemp()
-689 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
-721 24 os.rmdir(d)
-f 660 727 1 <module>
-731 2 """Files and directories by paths of no known type."""
+f 79 92 12 <lambda>
+f 95 111 12 <lambda>
+113 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+f 114 129 15 <lambda>
+f 132 141 15 <lambda>
+143 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+f 144 171 16 <lambda>
+173 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+f 174 202 17 <lambda>
+204 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+f 205 221 18 <lambda>
+l 235 258
+l 259 267
+f 224 271 18 <lambda>
+273 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+f 274 300 19 <lambda>
+f 303 320 19 <lambda>
+322 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+f 323 334 20 <lambda>
+f 337 360 20 <lambda>
+f 363 373 20 <lambda>
+f 376 389 20 <lambda>
+391 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+f 392 403 21 <lambda>
+f 406 419 21 <lambda>
+422 5 def g(p):
+429 6 out = []
+448 7 def t(n, f):
+450 11 t("mk", lambda: os.makedirs(p))
+g 455
+456 11 t("mk", lambda: os.makedirs(p))
+459 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 464
+465 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 472
+473 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+476 13 q = os.path.join(p, "a.txt")
+487 14 with open(q, "w") as f: f.write("k=1\n")
+l 500 504
+506 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 511
+512 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 519
+520 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+523 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+g 528
+529 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+532 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+g 537
+538 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+542 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 547
+548 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 555
+556 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+560 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 565
+566 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 573
+574 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+579 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 584
+585 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 592
+593 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 600
+601 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 608
+609 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+612 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 617
+618 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 625
+626 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+632 22 return out
+f 423 633 5 g
+636 2 """Files and directories by paths of no known type."""
+647 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+658 0 
+659 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+661 4 d = tempfile.mkdtemp()
+666 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
+695 24 os.rmdir(d)
+f 637 701 1 <module>
+705 2 """Files and directories by paths of no known type."""

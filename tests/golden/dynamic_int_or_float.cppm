@@ -162,8 +162,6 @@ template <> inline void one<Int>(Int v)
     b->w = py::stored<std::variant<double, Int>>(b,
             std::variant<double, Int>{std::in_place_index<1>, v});
     // L56: print(b, b.w, isinstance(back(v), int))
-    // L56: print(b, b.w, isinstance(back(v), int))
-    SNK_REQUIRE(py::holds_member<1>(b->w, "field 'w' of 'Box'", "int", "float|int"), 56);
     Int print_arg1_2 = *std::get_if<1>(&b->w);  SNK_KEEP(print_arg1_2); SNK_GC();
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<1>, v}).index() == 1;
@@ -323,8 +321,6 @@ template <> inline void one<double>(double v)
     b->w = py::stored<std::variant<double, Int>>(b,
             std::variant<double, Int>{std::in_place_index<0>, v});
     // L56: print(b, b.w, isinstance(back(v), int))
-    // L56: print(b, b.w, isinstance(back(v), int))
-    SNK_REQUIRE(py::holds_member<0>(b->w, "field 'w' of 'Box'", "float", "float|int"), 56);
     double print_arg1_2 = *std::get_if<0>(&b->w);  SNK_GC();
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<0>, v}).index() == 1;

@@ -1,0 +1,175 @@
+snakehead-sourcemap 1
+file field_none_tested_again.cppm field_none_tested_again.py
+26 6 class Box:
+55 135 class Loud:
+85 82 def walk(b: Box) -> Iterator[int]:
+126 93 def lose() -> None:
+file field_none_tested_again.impl.cpp field_none_tested_again.py
+27 7 def __init__(self) -> None:
+29 8 self.items: list[int] | None = None
+30 9 self.name: str | None = None
+31 10 self.next: Box | None = None
+35 12 def clear(self) -> None:
+37 13 self.items = None
+38 14 self.next = None
+42 16 def add(self, x: int) -> int:
+46 17 if self.items is None:
+47 18 self.items = [x]
+50 20 self.items.append(x)
+51 21 if len(self.items) > 3:
+52 22 self.items = self.items[1:]
+56 23 self.items.append(len(self.items))
+62 24 return len(self.items) + self.items[0]
+f 43 66 16 add
+69 26 def total(self) -> int:
+73 27 if self.items is None:
+74 28 return 0
+76 29 n = 0
+79 30 for i in range(len(self.items)):
+94 31 n += self.items[i]
+105 32 while len(self.items) > 5:
+106 33 self.items.pop()
+109 34 return n
+f 70 110 26 total
+113 36 def chain(self) -> int:
+117 37 if self.next is None or self.next.items is None:
+118 38 return -1
+121 39 return len(self.next.items) + (0 if self.next.name is None else len(self.next.name))
+f 114 135 36 chain
+138 41 def both(self) -> str:
+140 42 return self.name + self.name if self.name is not None and len(self.name) < 5 else "-"
+g 144
+150 136 def __init__(self, b: Box) -> None:
+152 137 self.b = b
+156 139 def __eq__(self, other: object) -> bool:
+158 140 self.b.items = None
+159 141 return True
+163 143 def __len__(self) -> int:
+165 144 self.b.items = None
+166 145 return 1
+170 147 def __str__(self) -> str:
+172 148 self.b.items = None
+173 149 return "loud"
+186 86 yield len(b.items)
+c 180 203 82 walk
+216 83 if b.items is not None:
+218 84 yield len(b.items)
+229 85 try:
+237 88 print("TypeError")
+239 89 yield -1
+c 207 255 82 walk
+290 54 def drop(b: Box) -> None:
+292 55 b.items = None
+296 58 def after_call(b: Box) -> int:
+302 59 if b.items is not None:
+303 60 n = len(b.items)
+304 61 b.clear()
+305 62 try:
+307 63 return n + len(b.items)
+l 306 311
+313 65 print("TypeError")
+314 66 return -n
+l 312 316
+317 62 try:
+320 67 return 0
+f 297 321 58 after_call
+324 70 def by_other(a: Box, b: Box) -> int:
+330 72 if a.items is not None:
+331 73 drop(b)
+332 74 try:
+334 75 return len(a.items)
+l 333 338
+340 77 print("TypeError")
+341 78 return -1
+l 339 343
+344 74 try:
+347 79 return 0
+f 325 348 70 by_other
+350 93 def lose() -> None:
+352 94 b.items = None
+356 92 def nested(b: Box) -> int:
+362 93 def lose() -> None:
+364 96 if b.items is not None:
+365 97 n = len(b.items)
+366 98 lose()
+367 99 try:
+369 100 return n + len(b.items)
+l 368 373
+375 102 print("TypeError")
+376 103 return -n
+l 374 378
+379 99 try:
+382 104 return 0
+f 357 383 92 nested
+386 107 def in_loop(b: Box) -> int:
+390 108 n = 0
+391 109 if b.items is not None:
+392 110 for i in range(3):
+395 111 try:
+397 112 n += len(b.items)
+l 396 400
+401 114 print("TypeError", i)
+l 401 402
+403 115 if i == 1:
+404 116 drop(b)
+409 117 return n
+f 387 410 107 in_loop
+413 120 def by_except(b: Box, x: int) -> int:
+419 121 if b.items is not None:
+420 122 try:
+421 123 if x == 0:
+422 124 drop(b)
+425 125 return 10 // x + len(b.items)
+l 421 432
+434 127 try:
+436 128 return len(b.items)
+l 435 440
+442 130 print("TypeError")
+443 131 return -1
+l 441 445
+446 127 try:
+l 433 448
+449 122 try:
+452 132 return 0
+f 414 453 120 by_except
+456 152 def by_operator(b: Box, k: int) -> int:
+462 153 x = Loud(b)
+464 154 if b.items is not None:
+465 155 n = len(b.items)
+466 156 if k == 0:
+467 157 n += x == x
+468 158 elif k == 1:
+470 159 n += 1 if x else 0
+473 160 elif k == 2:
+475 161 n += len(f"{x}")
+477 162 elif k == 3:
+478 163 n += [x].count(Loud(b))
+481 164 try:
+483 165 return n + len(b.items)
+l 482 487
+489 167 print("TypeError", k)
+490 168 return -n
+l 488 492
+493 164 try:
+496 169 return 0
+f 457 497 152 by_operator
+500 172 def full() -> Box:
+504 173 b = Box()
+505 174 b.items = [1, 2, 3]
+507 175 return b
+f 501 508 172 full
+511 47 b = Box()
+517 48 print([b.add(i) for i in range(6)], b.total(), b.chain(), b.both())
+533 49 b.name = "ab"
+535 50 b.next = b
+537 51 print(b.chain(), b.both())
+543 178 print(after_call(full()), nested(full()), in_loop(full()), by_except(full(), 0), by_except(full(), 2))
+557 179 f = full()
+560 180 print(by_other(f, f), by_other(full(), full()))
+568 181 f = full()
+570 182 for x in walk(f):
+575 183 print(x)
+577 184 f.items = None
+583 185 print([by_operator(full(), k) for k in range(5)])
+f 512 594 1 <module>
+598 47 b = Box()

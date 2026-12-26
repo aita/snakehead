@@ -480,14 +480,11 @@ void main()
     }
     py::print(n);  SNK_CHECK_GC(159);
     if (h->maybe != none) {
-        // L161: h.maybe += [5]
-        SNK_REQUIRE(py::not_none_ok(h->maybe, "field 'maybe' of 'Holder'", "Bag"), 161);  SNK_GC();
         Bag* aug_item161_8 = py::not_none(h->maybe);  SNK_KEEP(aug_item161_8);
         aug_item161_8 = aug_item161_8->snk_u_ZuZuiadd_Zu(list<Int>{5});
                 SNK_KEEP(aug_item161_8); SNK_CHECK(161);
         h->maybe = aug_item161_8;  SNK_DROP(aug_item161_8);
         // L162: print(len(h.maybe))
-        SNK_REQUIRE(py::not_none_ok(h->maybe, "field 'maybe' of 'Holder'", "Bag"), 162);  SNK_GC();
         Int tmp_6 = py::len_result(py::not_none(h->maybe)->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(162);
         py::print(tmp_6);  SNK_CHECK_GC(162);

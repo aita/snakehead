@@ -190,7 +190,6 @@ SNK_SMALL bytes BZ2File::_snk_packed(bytes data)
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 100);
         bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(100);
         value_1 = compress_1;  SNK_KEEP(value_1);
     }
@@ -207,7 +206,6 @@ SNK_SMALL bytes BZ2File::_snk_rest()
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 103);
         bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(103);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }

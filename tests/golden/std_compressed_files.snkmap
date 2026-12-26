@@ -2552,25 +2552,25 @@ l 102 103
 180 97 return self
 184 99 def _snk_packed(self, data: bytes) -> bytes:
 189 100 return b"" if self._compressor is None else self._compressor.compress(data)
-201 102 def _snk_rest(self) -> bytes:
-206 103 return b"" if self._compressor is None else self._compressor.flush()
-223 105 def readline(self, size: int | None = -1) -> bytes:
-227 112 if size is None:
-229 113 raise TypeError("Integer argument expected")
-232 114 return super().readline(size)
-243 116 def readlines(self, size: int | None = -1) -> list[bytes]:
-247 123 if size is None:
-249 124 raise TypeError("Integer argument expected")
-252 125 return super().readlines(size)
-276 138 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
-283 158 text = check_text(mode, encoding, errors, newline, "'")
-287 159 file = BZ2File(filename, mode.replace("t", ""), compresslevel=compresslevel)
-289 160 if text:
-291 161 return as_text(file, encoding, errors, newline)
-296 162 return file
-300 16 import io
-303 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-308 16 import io
+200 102 def _snk_rest(self) -> bytes:
+205 103 return b"" if self._compressor is None else self._compressor.flush()
+221 105 def readline(self, size: int | None = -1) -> bytes:
+225 112 if size is None:
+227 113 raise TypeError("Integer argument expected")
+230 114 return super().readline(size)
+241 116 def readlines(self, size: int | None = -1) -> list[bytes]:
+245 123 if size is None:
+247 124 raise TypeError("Integer argument expected")
+250 125 return super().readlines(size)
+274 138 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
+281 158 text = check_text(mode, encoding, errors, newline, "'")
+285 159 file = BZ2File(filename, mode.replace("t", ""), compresslevel=compresslevel)
+287 160 if text:
+289 161 return as_text(file, encoding, errors, newline)
+294 162 return file
+298 16 import io
+301 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+306 16 import io
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 g 136
@@ -3957,104 +3957,104 @@ l 468 471
 505 278 def fileobj(self) -> _BinaryBase | None:
 507 279 return None if self._closed else self._fp
 512 282 def mtime(self) -> int | None:
-517 284 return None if self._gzip is None else self._gzip.last_mtime
-528 286 def _write_header(self, compresslevel: int, mtime: float | None) -> None:
-536 289 try:
-538 290 name = os.path.basename(self._name).removesuffix(".gz").encode("latin-1")
-l 537 544
-545 292 name = b""
-l 545 546
-548 293 seconds = int(time.time()) if mtime is None else int(mtime)
-557 294 if not 0 <= seconds <= 0xFFFFFFFF:
-559 295 raise struct.error("'L' format requires 0 <= number <= 4294967295")
-562 296 effort = b"\2" if compresslevel == 9 else b"\4" if compresslevel == 1 else b"\0"
-568 297 self._fp.write(b"".join([b"\037\213\010", b"\10" if name else b"\0", seconds.to_bytes(4, "little"), effort, b"\xff",
-581 300 def _snk_packed(self, data: bytes) -> bytes:
-585 301 self._waiting.append(data)
-586 302 self._waits += len(data)
-588 303 return self._pack_waiting() if self._waits >= GzipFile._ENOUGH else b""
-599 305 def _pack_waiting(self) -> bytes:
-603 306 if self._deflate is None or not self._waits:
-604 307 return b""
-606 308 data = b"".join(self._waiting)
-607 309 self._waiting = []
-608 310 self._waits = 0
-609 311 self._crc = zlib.crc32(data, self._crc)
-611 312 return self._deflate.compress(data)
-617 314 def _snk_rest(self) -> bytes:
-623 315 packed = self._pack_waiting()
-625 316 end = b"" if self._deflate is None else self._deflate.flush()
-636 317 return b"".join([packed, end, self._crc.to_bytes(4, "little"), (self._written & 0xFFFFFFFF).to_bytes(4, "little")])
-646 319 def _check_read(self, caller: str) -> None:
-650 320 self._check_not_closed()
-651 321 if self._writes:
-653 322 raise OSError(EBADF, caller + "() on write-only GzipFile object")
-659 324 def write(self, data: bytes) -> int:
-663 325 self._check_not_closed()
-664 326 if not self._writes:
-666 327 raise OSError(EBADF, "write() on read-only GzipFile object")
-670 328 return super().write(data)
-676 330 def read(self, size: int | None = -1) -> bytes:
-680 331 self._check_read("read")
-682 332 return super().read(size)
-691 334 def read1(self, size: int | None = -1) -> bytes:
-695 338 self._check_read("read1")
-697 339 return super().read1(size)
-702 341 def peek(self, n: int = -1, /) -> bytes:
-706 342 self._check_read("peek")
-708 343 return super().peek(n)
-713 345 def flush(self, zlib_mode: int = 2) -> None:
-725 346 self._check_not_closed()
-728 347 if self._deflate is not None:
-730 349 self._fp.write(self._pack_waiting() + self._deflate.flush(zlib_mode))
-737 350 self._fp.flush()
-746 352 def fileno(self) -> int:
-750 358 if self._closed:
-752 359 raise AttributeError("'NoneType' object has no attribute 'fileno'")
-756 360 return self._fp.fileno()
-763 362 def rewind(self) -> None:
-767 365 if self._writes:
-769 366 raise OSError("Can't rewind in write mode")
-771 367 self.seek(0)
-775 369 def readable(self) -> bool:
-777 370 return not self._writes
-781 372 def writable(self) -> bool:
-783 373 return self._writes
-787 375 def seekable(self) -> bool:
-789 376 return True
-793 378 def seek(self, offset: int, whence: int = 0) -> int:
-797 379 self._check_not_closed()
-798 380 if self._gzip is not None:
-800 381 return self._gzip.seek(offset, whence)
-805 382 if whence == 1:
-806 383 offset += self._written
-807 384 elif whence != 0:
-809 385 raise ValueError("Seek from end not supported")
-812 386 if offset < self._written:
-814 387 raise OSError("Negative seek in write mode")
-816 388 while self._written < offset:
-818 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
-822 390 return self._written
-826 179 class GzipFile(CompressedFile):
-837 33 def _number(data: bytes) -> int:
-842 35 return int.from_bytes(data, "little")
-869 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
-876 422 text = check_text(mode, encoding, errors, newline, "'")
-880 423 kind = mode.replace("t", "")
-882 424 if isinstance(filename, _BinaryBase):
-883 425 file = GzipFile(None, kind, compresslevel, filename)
-889 427 file = GzipFile(filename, kind, compresslevel)
-898 428 if text:
-900 429 return as_text(file, encoding, errors, newline)
-906 430 return file
-910 17 import io
-915 18 import os
-916 19 import struct
-917 21 import zlib
-918 22 from errno import EBADF
-920 26 from _gzip import BadGzipFile, compress, decompress
-921 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
-926 17 import io
+514 284 return None if self._gzip is None else self._gzip.last_mtime
+518 286 def _write_header(self, compresslevel: int, mtime: float | None) -> None:
+526 289 try:
+528 290 name = os.path.basename(self._name).removesuffix(".gz").encode("latin-1")
+l 527 534
+535 292 name = b""
+l 535 536
+538 293 seconds = int(time.time()) if mtime is None else int(mtime)
+547 294 if not 0 <= seconds <= 0xFFFFFFFF:
+549 295 raise struct.error("'L' format requires 0 <= number <= 4294967295")
+552 296 effort = b"\2" if compresslevel == 9 else b"\4" if compresslevel == 1 else b"\0"
+558 297 self._fp.write(b"".join([b"\037\213\010", b"\10" if name else b"\0", seconds.to_bytes(4, "little"), effort, b"\xff",
+571 300 def _snk_packed(self, data: bytes) -> bytes:
+575 301 self._waiting.append(data)
+576 302 self._waits += len(data)
+578 303 return self._pack_waiting() if self._waits >= GzipFile._ENOUGH else b""
+589 305 def _pack_waiting(self) -> bytes:
+593 306 if self._deflate is None or not self._waits:
+594 307 return b""
+596 308 data = b"".join(self._waiting)
+597 309 self._waiting = []
+598 310 self._waits = 0
+599 311 self._crc = zlib.crc32(data, self._crc)
+601 312 return self._deflate.compress(data)
+607 314 def _snk_rest(self) -> bytes:
+613 315 packed = self._pack_waiting()
+615 316 end = b"" if self._deflate is None else self._deflate.flush()
+625 317 return b"".join([packed, end, self._crc.to_bytes(4, "little"), (self._written & 0xFFFFFFFF).to_bytes(4, "little")])
+635 319 def _check_read(self, caller: str) -> None:
+639 320 self._check_not_closed()
+640 321 if self._writes:
+642 322 raise OSError(EBADF, caller + "() on write-only GzipFile object")
+648 324 def write(self, data: bytes) -> int:
+652 325 self._check_not_closed()
+653 326 if not self._writes:
+655 327 raise OSError(EBADF, "write() on read-only GzipFile object")
+659 328 return super().write(data)
+665 330 def read(self, size: int | None = -1) -> bytes:
+669 331 self._check_read("read")
+671 332 return super().read(size)
+680 334 def read1(self, size: int | None = -1) -> bytes:
+684 338 self._check_read("read1")
+686 339 return super().read1(size)
+691 341 def peek(self, n: int = -1, /) -> bytes:
+695 342 self._check_read("peek")
+697 343 return super().peek(n)
+702 345 def flush(self, zlib_mode: int = 2) -> None:
+714 346 self._check_not_closed()
+717 347 if self._deflate is not None:
+719 349 self._fp.write(self._pack_waiting() + self._deflate.flush(zlib_mode))
+726 350 self._fp.flush()
+735 352 def fileno(self) -> int:
+739 358 if self._closed:
+741 359 raise AttributeError("'NoneType' object has no attribute 'fileno'")
+745 360 return self._fp.fileno()
+752 362 def rewind(self) -> None:
+756 365 if self._writes:
+758 366 raise OSError("Can't rewind in write mode")
+760 367 self.seek(0)
+764 369 def readable(self) -> bool:
+766 370 return not self._writes
+770 372 def writable(self) -> bool:
+772 373 return self._writes
+776 375 def seekable(self) -> bool:
+778 376 return True
+782 378 def seek(self, offset: int, whence: int = 0) -> int:
+786 379 self._check_not_closed()
+787 380 if self._gzip is not None:
+789 381 return self._gzip.seek(offset, whence)
+793 382 if whence == 1:
+794 383 offset += self._written
+795 384 elif whence != 0:
+797 385 raise ValueError("Seek from end not supported")
+800 386 if offset < self._written:
+802 387 raise OSError("Negative seek in write mode")
+804 388 while self._written < offset:
+806 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
+810 390 return self._written
+814 179 class GzipFile(CompressedFile):
+825 33 def _number(data: bytes) -> int:
+830 35 return int.from_bytes(data, "little")
+857 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
+864 422 text = check_text(mode, encoding, errors, newline, "'")
+868 423 kind = mode.replace("t", "")
+870 424 if isinstance(filename, _BinaryBase):
+871 425 file = GzipFile(None, kind, compresslevel, filename)
+877 427 file = GzipFile(filename, kind, compresslevel)
+886 428 if text:
+888 429 return as_text(file, encoding, errors, newline)
+894 430 return file
+898 17 import io
+903 18 import os
+904 19 import struct
+905 21 import zlib
+906 22 from errno import EBADF
+908 26 from _gzip import BadGzipFile, compress, decompress
+909 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
+914 17 import io
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 122 213 class LZMACompressor:
@@ -4322,20 +4322,20 @@ l 220 223
 246 153 return self
 250 155 def _snk_packed(self, data: bytes) -> bytes:
 255 156 return b"" if self._compressor is None else self._compressor.compress(data)
-267 158 def _snk_rest(self) -> bytes:
-272 159 return b"" if self._compressor is None else self._compressor.flush()
-287 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
-295 177 """Open an LZMA-compressed file in binary or text mode.
-298 199 text = check_text(mode, encoding, errors, newline, "'")
-305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
-310 201 if text:
-313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-346 21 import io
+266 158 def _snk_rest(self) -> bytes:
+271 159 return b"" if self._compressor is None else self._compressor.flush()
+285 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
+293 177 """Open an LZMA-compressed file in binary or text mode.
+296 199 text = check_text(mode, encoding, errors, newline, "'")
+303 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
+308 201 if text:
+311 202 return as_text(file, encoding, errors, newline)
+322 203 return file
+329 21 import io
+333 25 from _lzma import (
+334 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+335 0 
+340 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
@@ -5776,38 +5776,38 @@ l 175 178
 197 112 return self
 201 114 def _snk_packed(self, data: bytes) -> bytes:
 206 115 return b"" if self._compressor is None else self._compressor.compress(data)
-218 117 def _snk_rest(self) -> bytes:
-224 118 c = self._compressor
-227 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-247 122 def mode(self) -> str:
-252 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
-261 125 def seek(self, offset: int, whence: int = 0) -> int:
-266 126 return self._snk_reading().seek(offset, whence)
-274 128 def flush(self, mode: int = 1) -> None:
-288 129 """Flush remaining data to the underlying stream.
-291 139 c = self._compressor
-292 140 if c is None:
-293 141 return
-296 142 self._check_not_closed()
-297 143 if mode != 1 and mode != 2:
-300 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-308 145 if c.last_mode == mode:
-313 146 return
-316 147 self._fp.write(c.flush(mode))
-321 148 self._fp.flush()
-325 56 class ZstdFile(CompressedFile):
-340 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-347 166 """Open a Zstandard compressed file in binary or text mode.
-350 194 text = check_text(mode, encoding, errors, newline, '"')
-357 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-362 196 if text:
-365 197 return as_text(binary, encoding, errors, newline)
+217 117 def _snk_rest(self) -> bytes:
+223 118 c = self._compressor
+226 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
+246 122 def mode(self) -> str:
+251 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
+260 125 def seek(self, offset: int, whence: int = 0) -> int:
+265 126 return self._snk_reading().seek(offset, whence)
+273 128 def flush(self, mode: int = 1) -> None:
+287 129 """Flush remaining data to the underlying stream.
+290 139 c = self._compressor
+291 140 if c is None:
+292 141 return
+295 142 self._check_not_closed()
+296 143 if mode != 1 and mode != 2:
+299 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+307 145 if c.last_mode == mode:
+312 146 return
+315 147 self._fp.write(c.flush(mode))
+320 148 self._fp.flush()
+324 56 class ZstdFile(CompressedFile):
+339 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+346 166 """Open a Zstandard compressed file in binary or text mode.
+349 194 text = check_text(mode, encoding, errors, newline, '"')
+356 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+361 196 if text:
+364 197 return as_text(binary, encoding, errors, newline)
 375 198 return binary
-386 14 import io
-390 18 from _zstd import (
-391 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-392 0 
-397 14 import io
+382 14 import io
+386 18 from _zstd import (
+387 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+388 0 
+393 14 import io
 file std_compressed_files.cppm std_compressed_files.py
 61 43 print(shown(lambda: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))), shown(lambda: str(f.read(-2))))
 85 46 print(f.closed, shown(lambda: str(f.read(1))), shown(lambda: str(f.tell())))

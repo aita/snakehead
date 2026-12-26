@@ -1151,16 +1151,16 @@ f 104 119 35 get
 131 41 self.a.d = self.a.d + 2
 142 42 self.a.y = self.a.y + "u"
 148 43 if self.b is not None:
-150 44 self.b.y = "t"
-154 45 self.b.d = self.b.d + 1
-170 46 return self.a.y + self.b.y + str(self.b.d)
-192 47 return self.a.y
-f 123 194 38 change
-197 4 import io
-212 17 d: int = 7
-215 73 h = Holder(Late(4), Late(1))
-220 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
-233 75 print(Holder(Late(1), None).change())
-238 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
-f 198 247 1 <module>
-251 4 import io
+149 44 self.b.y = "t"
+152 45 self.b.d = self.b.d + 1
+166 46 return self.a.y + self.b.y + str(self.b.d)
+186 47 return self.a.y
+f 123 188 38 change
+191 4 import io
+206 17 d: int = 7
+209 73 h = Holder(Late(4), Late(1))
+214 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
+227 75 print(Holder(Late(1), None).change())
+232 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
+f 192 241 1 <module>
+245 4 import io

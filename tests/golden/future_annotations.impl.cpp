@@ -96,8 +96,6 @@ Node* Node::add(Int value)
             SNK_KEEP(child); SNK_DROP(value); SNK_GC();
     this->children.append(child);  SNK_CHECK(20);
     if (this->tree != none) {
-        // L22: self.tree.grew()
-        SNK_REQUIRE(py::not_none_attr_ok(this->tree, "grew"), 22);
         py::not_none(this->tree)->grew();
     }
     return child;

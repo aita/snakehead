@@ -153,7 +153,7 @@ l 243 244
 247 142 big: Largest[Item] = Largest()
 249 143 print(big.offer(Item(3)) is None)
 251 144 old = big.offer(Item(5))
-254 145 print(old.n if old is not None else 0, big.best.n if big.best is not None else 0, len(big.seen))
-f 124 263 109 main
-266 148 main()
-f 267 271 1 <module>
+252 145 print(old.n if old is not None else 0, big.best.n if big.best is not None else 0, len(big.seen))
+f 124 255 109 main
+258 148 main()
+f 259 263 1 <module>

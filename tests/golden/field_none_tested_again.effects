@@ -1,0 +1,22 @@
+Box.__init__: noraise; noalloc
+Box.clear: noraise; noalloc
+Box.add: may raise TypeError, IndexError; may allocate: line 18 allocates a list
+Box.total: may raise TypeError; may allocate: line 31 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+Box.chain: may raise AttributeError, TypeError; noalloc
+Box.both: may raise TypeError; may allocate: line 42 allocates a str
+drop: noraise; noalloc
+after_call: may raise TypeError; noalloc
+by_other: noraise; noalloc
+walk: may raise TypeError; may allocate: line 82 is a generator, whose call allocates its frame
+nested: may raise TypeError; may allocate: line 93 makes a function value, which allocates
+in_loop: noraise; noalloc
+by_except: may raise TypeError; noalloc
+Loud.__init__: noraise; noalloc
+Loud.__eq__: noraise; noalloc
+Loud.__len__: noraise; noalloc
+Loud.__str__: noraise; noalloc
+by_operator: may raise TypeError, ValueError; may allocate: line 153 allocates a Loud object (it escapes: stored in a literal at line 163)
+full: noraise; may allocate: line 173 allocates a Box object (its field items is a list[int] | None)
+$init: may raise TypeError, IndexError, AttributeError, NameError, ValueError; may allocate: line 47 allocates a Box object (its field items is a list[int] | None)
+$start: may raise TypeError, IndexError, AttributeError, NameError, ValueError; may allocate: line 47 calls $init, which allocates a Box object (its field items is a list[int] | None) (line 47)
+lose (line 93): noraise; noalloc

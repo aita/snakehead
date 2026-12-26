@@ -2747,9 +2747,6 @@ bool _search(State* st)
                 }
                 st->reset();
                 if (program->run != none) {
-                    // L1662: ptr = _after_run(st, program.run, ptr)
-                    SNK_REQUIRE(py::not_none_ok(program->run, "field 'run' of 'Program'", "_Node"),
-                            1662);
                     ptr = _engine::_after_run(st, py::not_none(program->run), ptr);
                             SNK_CHECK(1662);
                     continue;

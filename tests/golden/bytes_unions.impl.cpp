@@ -36,9 +36,6 @@ SNK_SMALL Int Box::size()
         return -1;
     }
     if (this->v.index() == 1) {
-        // L12: return len(self.v)
-        SNK_REQUIRE(py::holds_member<1>(this->v, "field 'v' of 'Box'", "str", "bytes|str|NoneType"),
-                12);
         return py::len(*std::get_if<1>(&this->v));
     }
     // L13: return len(self.v) * 10

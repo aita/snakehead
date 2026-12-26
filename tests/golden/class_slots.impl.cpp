@@ -157,9 +157,8 @@ void main()
             (py::stack<Square>) square_obj, (py::stack<Node<Int>>) node_obj, (py::stack<D>) d_obj,
             (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (P*) p, (Q*) q_1, (Q*) q_2,
             (str) print_arg2, (Free*) free_1, (str) print_arg3, (One*) one_1,
-            (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Node<Int>*) n, (Int) snk_u,
-            (Optional<Int>) value_1, (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3,
-            (Int) print_arg2_2);
+            (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Node<Int>*) n,
+            (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3, (Int) print_arg2_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
@@ -193,17 +192,10 @@ void main()
             print_arg6);  SNK_DROP(p, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_KEEP(n); SNK_GC();
-    // L99: print(n.value, n.next.value if n.next is not None else None)
-    Int snk_u = n->value;  SNK_KEEP(snk_u);
-    Optional<Int> value_1;  SNK_KEEP(value_1);
-    if (n->next != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(n->next, "value"), 99);
-        value_1 = Optional<Int>{py::some, py::not_none(n->next)->value};  SNK_KEEP(value_1);
-    } else {
-        value_1 = Optional<Int>{py::nothing};  SNK_KEEP(value_1);
-    }
-            SNK_DROP(n);
-    py::print(snk_u, class_slots::union_text_(value_1));  SNK_DROP(value_1); SNK_CHECK_GC(99);
+    py::print(n->value,
+            class_slots::union_text_(n->next != none
+            ? Optional<Int>{py::some, py::not_none(n->next)->value} : Optional<Int>{py::nothing}));
+            SNK_DROP(n); SNK_CHECK_GC(99);
     // L100: print(D(1, "b"), D(1, "b") == D(1, "b"))
     D* print_arg0 = py::init_rooted(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
     bool print_arg1_2 = py::init_rooted(d_obj_1.make(), 1,

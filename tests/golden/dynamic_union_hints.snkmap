@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file dynamic_union_hints.cppm dynamic_union_hints.py
+30 6 class C:
+42 11 class D(C):
+53 16 class Holder:
+g 118
+119 16 class Holder:
+g 131
+132 16 class Holder:
+g 186
+187 16 class Holder:
+g 190
+191 16 class Holder:
+file dynamic_union_hints.impl.cpp dynamic_union_hints.py
+29 7 def __repr__(self):
+31 8 return "C()"
+35 12 def __repr__(self):
+37 13 return "D()"
+41 17 def __init__(self, k, v):
+46 18 self.items: list[Any] | None = v if k == 0 else None
+66 19 self.count: int | None = v if k == 1 else None
+76 20 self.size: float | None = v if k == 2 else None
+86 21 self.name: str | int = v if k == 3 else 0
+96 22 self.table: dict[str, Any] | list[Any] = v if k == 4 else []
+110 23 self.thing: C | str | None = v if k == 5 else None
+122 24 self.pair: tuple[Any, ...] | None = v if k == 6 else None
+133 25 self.raw: bytes | bool | None = v if k == 7 else None
+f 42 144 17 __init__
+147 27 def held(self, k):
+153 28 return [self.items, self.count, self.size, self.name, self.table, self.thing, self.pair, self.raw][k]
+f 148 165 27 held
+168 31 def values(k):
+178 32 return [
+190 33 [None, [1, "x"], []], [None, 3, 2**70], [None, 1.5], ["s", 3], [{"k": 1}, [1]], [C(), D(), "s", None], [(1, 2), (), None], [b"b", True, None],
+192 32 return [
+193 33 [None, [1, "x"], []], [None, 3, 2**70], [None, 1.5], ["s", 3], [{"k": 1}, [1]], [C(), D(), "s", None], [(1, 2), (), None], [b"b", True, None],
+195 32 return [
+f 169 206 31 values
+209 37 def item(h: list[Any] | None):
+213 38 return h
+f 210 214 37 item
+217 41 def number(x: int | str | None):
+221 42 return x
+f 218 222 41 number
+225 0 
+239 45 for k in range(8):
+248 46 for v in values(k):
+259 47 print(k, type(v).__name__, repr(Holder(k, v).held(k)))
+279 48 for v in values(0):
+289 49 print(repr(item(v)))
+297 48 for v in values(0):
+298 50 for v in [None, 3, "s", 2**70]:
+313 51 print(repr(number(v)))
+f 226 323 1 <module>
+327 0 

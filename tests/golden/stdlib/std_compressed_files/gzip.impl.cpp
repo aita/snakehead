@@ -511,17 +511,7 @@ SNK_SMALL ::snk::io::BinaryBase_* GzipFile::fileobj()
 // Last modification time read from stream, or None
 SNK_SMALL Optional<Int> GzipFile::mtime()
 {
-    SNK_LIB_FRAME(Optional<Int>);
-
-    // L284: return None if self._gzip is None else self._gzip.last_mtime
-    Optional<Int> value_1;
-    if (this->_gzip == none) {
-        value_1 = Optional<Int>{py::nothing};
-    } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_gzip, "last_mtime"), 284);
-        value_1 = py::not_none(this->_gzip)->last_mtime;
-    }
-    return value_1;
+    return this->_gzip == none ? Optional<Int>{py::nothing} : py::not_none(this->_gzip)->last_mtime;
 }
 
 // L286: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
@@ -626,7 +616,6 @@ bytes GzipFile::_snk_rest()
     if (this->_deflate == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_deflate, "flush"), 316);
         bytes flush_1 = py::not_none(this->_deflate)->flush(4);  SNK_CHECK(316);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }
@@ -797,7 +786,6 @@ Int GzipFile::seek(Int offset, Int whence)
     _check_not_closed();  SNK_CHECK(379);  SNK_ROOTS(this, offset, whence, (Int) seek_1);
     if (this->_gzip != none) {
         // L381: return self._gzip.seek(offset, whence)
-        SNK_REQUIRE(py::not_none_attr_ok(this->_gzip, "seek"), 381);
         Int seek_1 = py::not_none(this->_gzip)->seek(offset, whence);
                 SNK_KEEP(seek_1); SNK_CHECK_GC(381);
         return seek_1;

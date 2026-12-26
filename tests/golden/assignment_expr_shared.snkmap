@@ -45,72 +45,72 @@ f 223 237 38 cells
 240 62 def deep(n: Node | None) -> int:
 244 63 total = 0
 245 64 if n is not None and n.next is not None:
-247 65 total += n.next.v
-251 66 while (n := n.next) is not None:
-255 67 total += n.v
-258 68 return total
-f 241 259 62 deep
-262 71 def strings(words: list[str]) -> str:
-266 72 out = ""
-267 73 for w in words:
-270 74 out += (t := w + "!") + t
-275 75 if len(out := out + "-") > 12:
-279 76 out = (keep := out)[1:] + keep
-282 77 break
-285 78 return out
-f 263 286 71 strings
-289 81 def big(n: int) -> int:
-293 82 x = 1
-296 83 while (x := x * 7) < 10**30:
-305 84 n -= 1
-307 85 y = x
-309 86 y += (x := y + 1)
-311 87 return y - x + n
-f 290 312 81 big
-315 90 def bounds(xs: list[int]) -> int:
-319 91 t = 0
-320 92 for i in range(len(xs)):
-328 93 t += xs[i]
-331 94 if (i := i + 1) < len(xs):
-333 95 t += xs[i] * 10
-338 96 n = len(xs)
-339 97 j = 0
-340 98 while j < n:
-342 99 t += xs[j] if (n := n - 1) > j else 0
-344 100 j += 1
-351 101 if j < 3 and (j := 7) > 5:
-354 102 try:
-356 103 t += xs[j]
-l 355 359
-361 105 print(e, j)
-l 360 363
-366 106 return t
-f 316 367 90 bounds
-370 109 def held() -> None:
-374 110 a = Node(1)
-376 111 print(a.v + (a := Node(2)).v + a.v)
-388 112 nodes = [a, (a := Node(3, Node(4))), a]
-392 113 print([n.v for n in nodes], [n.next is None for n in nodes])
-402 114 xs = [Node(5)]
-404 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
-410 116 print([n.v for n in ys])
-416 117 names = {"a": a}
-418 118 names[str(a.v)] = (a := Node(8))
-424 119 print([(k, n.v) for k, n in names.items()], a.v)
-f 371 433 109 held
-436 122 def main() -> None:
-444 123 held()
-446 124 print(use_global(3), use_global(0), count)
-450 125 s = cells(2)
-452 126 print(s(), s())
-456 127 print(list(chain(Node(1, Node(2, Node(100))))))
-468 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
-474 129 print(strings(["ab", "cd", "ef"]))
-477 130 print(big(50))
-480 131 print(bounds([1, 2, 3, 4]), bounds([5]))
-f 437 484 122 main
-487 19 cur: Node | None = None
-490 20 count: int = 0
-495 19 cur: Node | None = None
-514 122 def main() -> None:
-519 135 main()
+246 65 total += n.next.v
+249 66 while (n := n.next) is not None:
+253 67 total += n.v
+256 68 return total
+f 241 257 62 deep
+260 71 def strings(words: list[str]) -> str:
+264 72 out = ""
+265 73 for w in words:
+268 74 out += (t := w + "!") + t
+273 75 if len(out := out + "-") > 12:
+277 76 out = (keep := out)[1:] + keep
+280 77 break
+283 78 return out
+f 261 284 71 strings
+287 81 def big(n: int) -> int:
+291 82 x = 1
+294 83 while (x := x * 7) < 10**30:
+303 84 n -= 1
+305 85 y = x
+307 86 y += (x := y + 1)
+309 87 return y - x + n
+f 288 310 81 big
+313 90 def bounds(xs: list[int]) -> int:
+317 91 t = 0
+318 92 for i in range(len(xs)):
+326 93 t += xs[i]
+329 94 if (i := i + 1) < len(xs):
+331 95 t += xs[i] * 10
+336 96 n = len(xs)
+337 97 j = 0
+338 98 while j < n:
+340 99 t += xs[j] if (n := n - 1) > j else 0
+342 100 j += 1
+349 101 if j < 3 and (j := 7) > 5:
+352 102 try:
+354 103 t += xs[j]
+l 353 357
+359 105 print(e, j)
+l 358 361
+364 106 return t
+f 314 365 90 bounds
+368 109 def held() -> None:
+372 110 a = Node(1)
+374 111 print(a.v + (a := Node(2)).v + a.v)
+386 112 nodes = [a, (a := Node(3, Node(4))), a]
+390 113 print([n.v for n in nodes], [n.next is None for n in nodes])
+400 114 xs = [Node(5)]
+402 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
+408 116 print([n.v for n in ys])
+414 117 names = {"a": a}
+416 118 names[str(a.v)] = (a := Node(8))
+422 119 print([(k, n.v) for k, n in names.items()], a.v)
+f 369 431 109 held
+434 122 def main() -> None:
+442 123 held()
+444 124 print(use_global(3), use_global(0), count)
+448 125 s = cells(2)
+450 126 print(s(), s())
+454 127 print(list(chain(Node(1, Node(2, Node(100))))))
+466 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
+472 129 print(strings(["ab", "cd", "ef"]))
+475 130 print(big(50))
+478 131 print(bounds([1, 2, 3, 4]), bounds([5]))
+f 435 482 122 main
+485 19 cur: Node | None = None
+488 20 count: int = 0
+493 19 cur: Node | None = None
+512 122 def main() -> None:
+517 135 main()

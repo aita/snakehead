@@ -268,13 +268,11 @@ list<Int> rest(K* k)
     } else {
         list<Int> comp;  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
-        SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
-                SNK_GC();
         Iterator<Int>* generator_1 = py::not_none(k->kept);  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(20);
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_CHECK(20);
+                SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(20);
         value_1 = comp;  SNK_KEEP(value_1);
     }
     return value_1;

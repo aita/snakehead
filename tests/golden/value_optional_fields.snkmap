@@ -17,7 +17,7 @@ g 88
 94 29 def describe(m: Mem) -> str:
 98 30 if m.base is None:
 99 31 return "no base"
-102 32 return "base " + str(m.base.num)
+103 32 return "base " + str(m.base.num)
 f 95 106 29 describe
 109 35 def main() -> None:
 114 36 m = Mem(Reg(3), 8)

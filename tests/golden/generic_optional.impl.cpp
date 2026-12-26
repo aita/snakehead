@@ -136,7 +136,7 @@ void garbage()
         Obj* p = o->peer;
         t += o->v - (p != none ? p->v : Int(0));  SNK_KEEP(t);
     }
-            SNK_DROP(o);
+            SNK_DROP(o, v);
     for (Held<Eq*>* h : held) {  SNK_KEEP(h); SNK_POLL(255);
         auto held_2 = h->pair;  SNK_KEEP(held_2);
         auto& [a, b] = held_2;
@@ -145,14 +145,12 @@ void garbage()
         SNK_REQUIRE(h->more.item(0, item_1), 257);
         Eq* c = item_1;  SNK_KEEP(c);
         if (h->value != none && a != none && c != none) {  SNK_GC();
-            // L259: t += h.value.v + a.v + c.v + b
-            SNK_REQUIRE(py::not_none_attr_ok(h->value, "v"), 259);
             t += py::own::add<1>(py::own::add<1>(py::not_none(h->value)->v + a->v, c->v), b);
                     SNK_KEEP(t);
         }
                 SNK_DROP(c);
     }
-            SNK_DROP(held, v);
+            SNK_DROP(held);
     py::print("garbage", t);  SNK_CHECK_GC(260);
 }
 

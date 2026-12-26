@@ -57,8 +57,6 @@ void main()
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
     if (h->item != none) {
-        // L25: print(h.item.name)
-        SNK_REQUIRE(py::not_none_attr_ok(h->item, "name"), 25);
         py::print(py::not_none(h->item)->name);  SNK_CHECK_GC(25);
         h->clear();
         SNK_TRY {
@@ -71,8 +69,6 @@ void main()
     }
     h->item = py::init(py::make<Item>(), "b");
     if (h->item != none) {
-        // L33: print(h.item.describe())
-        SNK_REQUIRE(py::not_none_attr_ok(h->item, "describe"), 33);
         py::print(py::not_none(h->item)->describe());  SNK_CHECK_GC(33);
         h->clear();
         SNK_TRY {

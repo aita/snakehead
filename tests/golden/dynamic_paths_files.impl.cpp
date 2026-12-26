@@ -77,64 +77,54 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 12, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3);
+    SNK_DEF("<lambda>", 12, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
 
     // L12: os.path.isdir(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     bool isdir_1 = ::snk::posixpath::isdir(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
-            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(12);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2));
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(12);
     return py::box(isdir_1);
 }
 
 Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 12, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Optional<str>) tmp_3, (list<str>) listdir_1, (Any) tmp_4);
+    SNK_ROOTS((Any) tmp_1, (Optional<str>) tmp_2, (list<str>) listdir_1, (Any) tmp_3);
 
     // L12: os.listdir(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     list<str> listdir_1 = ::snk::os::listdir(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2));
             SNK_KEEP(listdir_1); SNK_CHECK_GC(12);
-    Any tmp_4 = py::dyn::box_list(listdir_1, "list[str]");
-            SNK_KEEP(tmp_4); SNK_DROP(listdir_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(12);
-    return tmp_4;
+    Any tmp_3 = py::dyn::box_list(listdir_1, "list[str]");
+            SNK_KEEP(tmp_3); SNK_DROP(listdir_1, tmp_1, tmp_2); SNK_CHECK_GC(12);
+    return tmp_3;
 }
 
 Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3, (Int) getsize_1);
+    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2, (Int) getsize_1);
 
     // L15: os.path.getsize(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     Int getsize_1 = ::snk::posixpath::getsize(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
-            SNK_KEEP(getsize_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(15);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2));
+            SNK_KEEP(getsize_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(15);
     return py::box(getsize_1);
 }
 
@@ -214,22 +204,19 @@ Any lambda_closure_7::operator()()
 Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 18, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3,
+    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2,
             (::snk::snakehead_osbase::stat_result*) stat_1);
 
     // L18: os.stat(p).st_size > 0
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
     ::snk::snakehead_osbase::stat_result* stat_1 =
             ::snk::snakehead_osbase::stat(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3), true);
-            SNK_KEEP(stat_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2), true);
+            SNK_KEEP(stat_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
     return py::box(stat_1->st_size > 0);
 }
 
@@ -241,34 +228,31 @@ Any lambda_closure_9::operator()()
     // L18: sorted(e.name for e in os.scandir(p))
     list<Any> comp;
     bool part_running = false;
-            SNK_ROOTS(comp, (Any) e, (Any) tmp_1, (Any) tmp_2, (Optional<str>) tmp_3,
-                    (::snk::os::ScandirIterator*) scandir_1, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_1, (Any) tmp_6);
+            SNK_ROOTS(comp, (Any) e, (Any) tmp_1, (Optional<str>) tmp_2,
+                    (::snk::os::ScandirIterator*) scandir_1, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_5);
     SNK_TRY {
         Any e;  SNK_KEEP(e);
         // L18: sorted(e.name for e in os.scandir(p))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_1, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         ::snk::os::ScandirIterator* scandir_1 =
                 ::snk::os::scandir(std::visit(
                 [](const auto& x) {
                  return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
+                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2));
                 SNK_KEEP(scandir_1); SNK_CHECK_GC(18);
-        Iterator<Any>* tmp_4 = py::dyn::iterate(
+        Iterator<Any>* tmp_3 = py::dyn::iterate(
                 py::dyn::run(py::dyn::Op(43), "", {py::box(scandir_1)}));
-                SNK_KEEP(tmp_4); SNK_DROP(scandir_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
-        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
+                SNK_KEEP(tmp_3); SNK_DROP(scandir_1, tmp_1, tmp_2); SNK_CHECK_GC(18);
+        Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
         while (generator_1->next(e)) {  SNK_KEEP(e); SNK_GC_POLL(18);
             part_running = true;
             // L18: sorted(e.name for e in os.scandir(p))
-            Any tmp_5 = py::dyn::getattr(site_name_1, e);  SNK_CHECK(18);
-            comp.append(tmp_5);  SNK_CHECK(18);
+            Any tmp_4 = py::dyn::getattr(site_name_1, e);  SNK_CHECK(18);
+            comp.append(tmp_4);  SNK_CHECK(18);
         }
                 SNK_DROP(generator_1, e); SNK_CHECK(18);
     } SNK_EXCEPT(StopIteration, part_stop) {
@@ -281,9 +265,9 @@ Any lambda_closure_9::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 18);
     } SNK_END_TRY
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
-            SNK_KEEP(tmp_6); SNK_DROP(comp); SNK_CHECK_GC(18);
-    return tmp_6;
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
+            SNK_KEEP(tmp_5); SNK_DROP(comp); SNK_CHECK_GC(18);
+    return tmp_5;
 }
 
 Any lambda_closure_10::operator()()
@@ -353,7 +337,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
     SNK_ROOTS((Any) tmp_1, (str) tmp_2, (std::variant<::snk::snakehead_files::PathLike*, str>) path,
-            (Any) tmp_3, (Any) tmp_4, (Optional<str>) tmp_5,
+            (Any) tmp_3, (Optional<str>) tmp_4,
             (std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>) start);
 
     // L20: os.path.relpath(p, d)
@@ -364,16 +348,13 @@ Any lambda_closure_13::operator()()
             SNK_KEEP(path);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "fspath", {dynamic_paths_files::d});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_3, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    Optional<str> tmp_5 = py::dyn::to_union<Optional<str>>(tmp_4, "str | None");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
+    Optional<str> tmp_4 = py::dyn::to_union<Optional<str>>(tmp_3, "str | None");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
     std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> start =
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_5);
-            SNK_KEEP(start); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_GC();
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_4);
+            SNK_KEEP(start); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_GC();
     str relpath_1 = ::snk::os::path::relpath(path, start);  SNK_DROP(path, start); SNK_CHECK(20);
     return py::box(relpath_1);
 }
@@ -423,21 +404,17 @@ Any lambda_closure_16::operator()()
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3);
+    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
 
     // L21: os.path.exists(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("int | str")), py::box(&py::int_type),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
     bool exists_1 = ::snk::posixpath::exists(
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
-            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(21);
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2));
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(21);
     return py::box(exists_1);
 }
 
@@ -661,9 +638,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) mkdtemp_1, (Any) tmp_1, (str) tmp_2,
             (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1, (Any) g_1,
-            (Any) tmp_3, (Any) tmp_4, (std::variant<::snk::pathlib::PurePath*, str>) tmp_5,
-            (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_6, (Any) g_2, (Any) tmp_7,
-            (str) tmp_8);
+            (Any) tmp_3, (std::variant<::snk::pathlib::PurePath*, str>) tmp_4,
+            (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_5, (Any) g_2, (Any) tmp_6,
+            (str) tmp_7);
 
     ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::io::snk_h_init();
@@ -700,30 +677,27 @@ void snk_h_top()
     py::print(g_1);  SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "fspath", {dynamic_paths_files::d});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_3, py::box(str("PurePath | str")), py::box(&::snk::pathlib::PurePath::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
-    std::variant<::snk::pathlib::PurePath*, str> tmp_5 =
-            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_4,
-            "PurePath | str");  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
+    std::variant<::snk::pathlib::PurePath*, str> tmp_4 =
+            py::dyn::to_union<std::variant<::snk::pathlib::PurePath*, str>>(tmp_3,
+            "PurePath | str");  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
     ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_5)});
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_4)});
             SNK_KEEP(path_1); SNK_CHECK_GC(23);
     Any snk_u = py::box(path_1);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_6 = py::dyn::truediv(snk_u, py::box(str("y")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-    Any g_2 = dynamic_paths_files::g(tmp_6);  SNK_KEEP(g_2); SNK_CHECK(23);
+    Any tmp_5 = py::dyn::truediv(snk_u, py::box(str("y")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
+    Any g_2 = dynamic_paths_files::g(tmp_5);  SNK_KEEP(g_2); SNK_CHECK(23);
     py::print(g_2);  SNK_CHECK_GC(23);
     // L24: os.rmdir(d)
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "fspath", {dynamic_paths_files::d});
-            SNK_KEEP(tmp_7); SNK_DROP(a, g_1, g_2, join_1, mkdtemp_1, path_1, snk_u, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(24);
-    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(24);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "fspath", {dynamic_paths_files::d});
+            SNK_KEEP(tmp_6); SNK_DROP(a, g_1, g_2, join_1, mkdtemp_1, path_1, snk_u, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(24);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(24);
     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            tmp_8});  SNK_CHECK(24);
+            tmp_7});  SNK_CHECK(24);
 }
 
 // The module's initialisation (dynamic_paths_files.py's top): it runs once, at the first import of

@@ -75,13 +75,11 @@ Int snk_u_TreeZpNode::total()
     Int t = this->value;  SNK_ROOTS(this, t, (Int) total_1, (Int) total_2);
     if (this->left != none) {
         // L23: t += self.left.total()
-        SNK_REQUIRE(py::not_none_attr_ok(this->left, "total"), 23);
         Int total_1 = py::not_none(this->left)->total();  SNK_KEEP(total_1); SNK_CHECK_GC(23);
         t += total_1;  SNK_KEEP(t);
     }
     if (this->right != none) {
         // L25: t += self.right.total()
-        SNK_REQUIRE(py::not_none_attr_ok(this->right, "total"), 25);
         Int total_2 = py::not_none(this->right)->total();  SNK_KEEP(total_2); SNK_CHECK_GC(25);
         t += total_2;  SNK_KEEP(t);
     }
@@ -293,8 +291,6 @@ snk_u_TreeZpNode* Tree::add(Int v)
         SNK_RAISE(tree_error_1, 39);
     }
     this->root = this->make(v);  SNK_DROP(v); SNK_GC();
-    // L41: return self.root
-    SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
     return py::not_none(this->root);
 }
 

@@ -128,7 +128,6 @@ str field(Node* x)
     if (x->n == none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::holds_member<0>(x->n, "field 'n' of 'Node'", "int", "int|NoneType"), 43);
         str tmp_1 = py::to_str(*x->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }

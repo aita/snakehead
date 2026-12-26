@@ -129,21 +129,16 @@ Any A::snk_h_own_4_note_A(Any text)
 // L23: def maybe(self, x):
 Optional<Int> A::maybe(double x)
 {
-    SNK_LIB_DEF(Optional<Int>);
-    SNK_ROOTS(this, (Any) own_5_maybe_A_1, (Any) tmp_1, (Optional<Int>) tmp_2);
+    SNK_LIB_DEF(Optional<Int>);  SNK_ROOTS(this, (Any) own_5_maybe_A_1, (Optional<Int>) tmp_1);
 
     // L23: def maybe(self, x):
     //          return int(x * 2) if x > 1 else None
 
     Any own_5_maybe_A_1 = snk_h_own_5_maybe_A(py::box(x));
             SNK_KEEP(own_5_maybe_A_1); SNK_CHECK_GC(23);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {own_5_maybe_A_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(own_5_maybe_A_1, "int | None");
             SNK_KEEP(tmp_1); SNK_DROP(own_5_maybe_A_1); SNK_CHECK_GC(23);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L23: def maybe(self, x):
@@ -458,14 +453,10 @@ SNK_SMALL Optional<Int> X::off()
 
     // L102: def off(self):
     //           return None
-    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);
-            SNK_ROOTS(this, own_3_off_X_1, (Any) tmp_1, (Optional<Int>) tmp_2);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {own_3_off_X_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_1); SNK_DROP(own_3_off_X_1); SNK_CHECK_GC(102);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
-    return tmp_2;
+    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);  SNK_ROOTS((Optional<Int>) tmp_1);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(own_3_off_X_1, "int | None");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+    return tmp_1;
 }
 
 // L102: def off(self):
