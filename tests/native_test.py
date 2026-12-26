@@ -85,16 +85,22 @@ for row in sqlite3.connect(":memory:").execute("select 6 * 7"):
         print([v for v in row if isinstance(v, int)], zlib.crc32(b"both"))
 '''
 # what is no handle of the library's in a module's private field: an error, not a crash
-HANDLES = '''import sqlite3
+HANDLES = '''# snakehead: dynamic
+import sqlite3
 import zlib
 from typing import Any
 
 
+def put(stream: Any, connection: Any, handle: Any) -> None:
+    """(of objects no class is known of: a store into a private field of a standard class is refused)"""
+    stream._stream = handle
+    connection._handle = handle
+
+
 def tried(handle: Any) -> None:
     c = zlib.compressobj()
-    c._stream = handle
     con = sqlite3.connect(":memory:")
-    con._handle = handle
+    put(c, con, handle)
     for step in range(5):
         try:
             if step == 0:

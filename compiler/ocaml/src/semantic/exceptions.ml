@@ -63,7 +63,7 @@ let frozen_instance_error = builtin_class "FrozenInstanceError" (Some attribute_
 let runtime_error = find "RuntimeError"
 
 (* cffi's ffi.error, by the name of the runtime's class: `ffi.error` of a generated module reads it
-   (docs/hosts.md, "ffi.dlopen"). *)
+   (docs/ffi.md, "ffi.dlopen"). *)
 let ffi_error = builtin_class "FfiError" (Some exc)
 
 (* The classes the verified interpreter numbers (formal/theories/Syntax.v's builtin_bases):
