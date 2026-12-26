@@ -22,7 +22,7 @@ using py::Int, py::Object;
 
 export namespace snk::field_counters {
 
-// L6: class Tally:
+// L8: class Tally:
 struct Tally : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -41,34 +41,34 @@ struct Tally : Object {
     Int summed{};
     std::int64_t fixed{};
 
-    // L9: def __init__(self) -> None:
+    // L11: def __init__(self) -> None:
     void init_();
 
-    // L24: def step(self) -> None:
+    // L26: def step(self) -> None:
     virtual void step();
 
-    // L41: def reset(self) -> None:
+    // L43: def reset(self) -> None:
     SNK_SMALL void reset();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L46: class More(Tally):
+// L48: class More(Tally):
 struct More : Tally {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t own{};
 
-    // L47: def __init__(self) -> None:
+    // L49: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L52: def step(self) -> None:
+    // L54: def step(self) -> None:
     SNK_SMALL void step() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L81: class Node:
+// L83: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -76,26 +76,26 @@ struct Node : Object {
     py::member<Node> left{};
     std::int64_t visits{};
 
-    // L84: def __init__(self, left: Node | None) -> None:
+    // L86: def __init__(self, left: Node | None) -> None:
     SNK_SMALL void init_(Node* left);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: def show(t: Tally) -> None:
+// L61: def show(t: Tally) -> None:
 SNK_SMALL void show(Tally* t);
 
-// L63: def uses(t: Tally) -> None:
+// L65: def uses(t: Tally) -> None:
 // What is read of a counter, where the result leaves 62 or 64 bits too.
 void uses(Tally* t);
 
-// L77: def give(t: Tally, n: int) -> None:
+// L79: def give(t: Tally, n: int) -> None:
 SNK_SMALL void give(Tally* t, Int n);
 
-// L89: def visit(n: Node | None) -> int:
+// L91: def visit(n: Node | None) -> int:
 Int visit(Node* n);
 
-// L112: lambda:
+// L115: lambda:
 struct lambda_closure_0 {
     Tally* t;
     Int operator()();
@@ -103,7 +103,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L97: def main() -> None:
+// L100: def main() -> None:
 void main();
 
 // field_counters.py's top, which the initialisation runs.
@@ -113,7 +113,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L120: main()
+// L123: main()
 void snk_h_start();
 
 }  // namespace snk::field_counters
