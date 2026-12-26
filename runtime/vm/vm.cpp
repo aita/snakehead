@@ -4693,8 +4693,8 @@ const char* any_type_name(Word w)
             name = enum_box_name(e);
             return name.c_str();
         }
-        if (is_typebox(w) && snakehead::dyn::type_of_value(to_any(w)) != &snakehead::type_type)
-            return "NotImplementedType";
+        if (is_typebox(w))
+            return type_short_name(snakehead::dyn::type_of_value(to_any(w)));
         return is_bound_method(w.p) ? "method" : type_short_name(descriptor_of(w.p));
     }
     return "?";
@@ -5234,8 +5234,9 @@ bool any_equal(Word a, Word b)
             return false;
         return any_equal(ea != nullptr ? va : a, eb != nullptr ? vb : b);
     }
-    if (is_typebox(a) || is_typebox(b))   // type objects: the same class
-        return same_typebox(a, b);
+    if (is_typebox(a) || is_typebox(b))   // type objects: the same class, or unions of the same types
+        return is_typebox(a) && is_typebox(b)
+               && snakehead::dyn::type_identity(reinterpret_cast<const Descriptor*>(fields_of(a.p)[0].p)) == snakehead::dyn::type_identity(reinterpret_cast<const Descriptor*>(fields_of(b.p)[0].p));
     if (is_namedtuple_w(a) || is_namedtuple_w(b)) {   // a tuple too, unless its class has an __eq__ of its own
         auto own = [](Word w) { return is_namedtuple_w(w) && find_method(class_of(w.p), "__eq__") != nullptr; };
         const Word s = as_tuple_w(a), t = as_tuple_w(b);

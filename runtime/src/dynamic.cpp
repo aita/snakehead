@@ -230,9 +230,7 @@ const char* type_name(const Any& a)
     case Kind::Int: return "int";
     case Kind::Float: return "float";
     case Kind::Type:
-        if (a.type_value() == &not_implemented)
-            return "NotImplementedType";
-        [[fallthrough]];
+        return type_short_name(type_of_value(a));
     default: return type_short_name(a.type());
     }
 }
@@ -307,7 +305,7 @@ bool compare(Op op, const Any& a, const Any& b, bool& out)
     // (an object beside a type may have an __eq__)
     if ((a.kind() == Kind::Type || b.kind() == Kind::Type) && a.object() == nullptr && b.object() == nullptr && (op == Op::Eq || op == Op::Ne)) {
         // type objects: the same class (a class has no metaclass here: == is `is`)
-        const bool same = a.kind() == b.kind() && a.type_value() == b.type_value();
+        const bool same = a.kind() == b.kind() && type_identity(a.type_value()) == type_identity(b.type_value());
         out = (op == Op::Eq) == same;
         return true;
     }
@@ -1345,7 +1343,12 @@ void no_setter(const Any& a, std::string_view name)
 void property_set(Object*, const Any&) { fatal(Fatal::host_contract, "a property's set called"); }
 
 void not_callable(const Any& a) { return type_error(quoted(a) + " object is not callable"); }
-void not_subscriptable(const Any& a) { return type_error(quoted(a) + " object is not subscriptable"); }
+void not_subscriptable(const Any& a)
+{
+    if (a.kind() == Kind::Type)
+        return type_error("type '" + type_attr_name(a.type_value()).text() + "' is not subscriptable");
+    return type_error(quoted(a) + " object is not subscriptable");
+}
 void no_item_assignment(const Any& a) { return type_error(quoted(a) + " object does not support item assignment"); }
 void no_slice(const Any& a, SliceUse use, bool keys)
 {
@@ -2766,7 +2769,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
     case Kind::Float: *out = detail::word_bits == 32 && !std::isnan(a.float_value()) ? detail::hash_double_32(a.float_value()) : snk_hash_double(a.float_value()); return true;
     case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
-    case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
+    case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(type_identity(a.type_value())) >> 4)); return true;
     default: break;
     }
     if (by_identity(a)) {
@@ -5779,6 +5782,9 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
         const list<Any> out = times > 0 ? list<Any>::repeated(items, times, static_cast<std::uint64_t>(items.size().value() * times)) : list<Any>();
         return is_list(l) ? list_any(out) : tuple_any(out);
     }
+    if (o == Op::Or)
+        if (const Descriptor* const t = type_union(a, b); t != nullptr || raised())
+            return raised() ? Any() : Any::of_type(t);
     return binary_error(o, a, b, in), Any();
 }
 
@@ -7008,10 +7014,132 @@ const Descriptor* builtin_type(std::string_view name)
     return nullptr;
 }
 
+namespace {
+
+const Descriptor union_type{"Union", nullptr, nullptr, "typing", type_id("typing", "Union"), Kind::Class};
+const Descriptor alias_type{"GenericAlias", nullptr, nullptr, "types", type_id("types", "GenericAlias"), Kind::Class};
+
+struct TypeUnion {
+    const Descriptor* form;
+    const Descriptor* first;   // the first made of the same types
+    std::vector<const Descriptor*> members;
+};
+// The unions made so far; a job's thread makes them too
+struct TypeUnions {
+    std::vector<std::unique_ptr<TypeUnion>> made;
+    snakehead::os::mutex making;
+};
+TypeUnions& type_unions()
+{
+    static TypeUnions all;
+    return all;
+}
+const TypeUnion* union_of(const Descriptor* t)
+{
+    if ((t->flags & DescFlags::type_form) == 0)
+        return nullptr;
+    TypeUnions& all = type_unions();
+    const std::lock_guard<snakehead::os::mutex> hold(all.making);
+    for (const auto& u : all.made)
+        if (u->form == t)
+            return u.get();
+    return nullptr;
+}
+
+// a type as an argument of a union or in brackets: None and a TypeVar too; null for another value
+const Descriptor* type_argument(const Any& a)
+{
+    if (a.is_none())
+        return &none_type;
+    if (a.kind() == Kind::Type)
+        return a.type_value() == &not_implemented || a.type_value() == &omitted ? nullptr : a.type_value();
+    const Descriptor* const d = a.type();
+    if (d != nullptr && d->module != nullptr && std::strcmp(d->module, "typing") == 0 && type_short_name(d) == std::string_view("TypeVar")) {
+        const str text(any_repr_text(a));
+        return raised() ? nullptr : type_form(text);
+    }
+    return nullptr;
+}
+
+// ... and its text there
+std::string type_argument_text(const Descriptor* d)
+{
+    if (d == &none_type)
+        return "None";
+    if ((d->flags & DescFlags::type_form) != 0)
+        return d->name;
+    const bool builtin = d->module == nullptr || std::strcmp(d->module, "builtins") == 0;
+    return (builtin ? "" : std::string(d->module) + ".") + type_qual_name(d);
+}
+
+}  // namespace
+
+const Descriptor* type_identity(const Descriptor* t)
+{
+    const TypeUnion* const u = union_of(t);
+    return u != nullptr ? u->first : t;
+}
+
+const Descriptor* type_union(const Any& a, const Any& b)
+{
+    if (a.is_none() && b.is_none())
+        return nullptr;
+    std::vector<const Descriptor*> members;
+    for (const Any* const x : {&a, &b}) {
+        const Descriptor* const t = type_argument(*x);
+        if (t == nullptr)
+            return nullptr;
+        const TypeUnion* const inner = union_of(t);
+        for (const Descriptor* const k : inner != nullptr ? inner->members : std::vector<const Descriptor*>{t})
+            if (std::find(members.begin(), members.end(), k) == members.end())
+                members.push_back(k);
+    }
+    if (members.size() == 1)
+        return members[0];
+    std::string text;
+    for (const Descriptor* const k : members)
+        text += (text.empty() ? "" : " | ") + type_argument_text(k);
+    const Descriptor* const form = type_form(str(text));
+    TypeUnions& all = type_unions();
+    const std::lock_guard<snakehead::os::mutex> hold(all.making);
+    const Descriptor* first = form;
+    for (const auto& u : all.made) {
+        if (u->form == form)
+            return form;
+        if (first == form && u->members.size() == members.size()
+            && std::all_of(members.begin(), members.end(), [&](const Descriptor* k) { return std::find(u->members.begin(), u->members.end(), k) != u->members.end(); }))
+            first = u->first;
+    }
+    all.made.push_back(std::make_unique<TypeUnion>(TypeUnion{form, first, std::move(members)}));
+    return form;
+}
+
+const Descriptor* type_subscript(const Any& a, const std::vector<Any>& args)
+{
+    static constexpr std::string_view generics[] = {"list", "dict", "set", "frozenset", "tuple", "type"};
+    if (a.kind() != Kind::Type)
+        return nullptr;
+    const Descriptor* const t = a.type_value();
+    if (std::none_of(std::begin(generics), std::end(generics), [&](std::string_view n) { return builtin_type(n) == t; }))
+        return nullptr;
+    std::string text;
+    for (const Any& x : args) {
+        const Descriptor* const k = type_argument(x);
+        if (k == nullptr)
+            return nullptr;
+        text += (text.empty() ? "" : ", ") + type_argument_text(k);
+    }
+    return type_form(str(std::string(type_short_name(t)) + "[" + (args.empty() ? "()" : text) + "]"));
+}
+
 const Descriptor* type_of_value(const Any& a)
 {
-    if (a.kind() == Kind::Type)
-        return a.type_value() == &not_implemented ? &not_implemented_type : &type_type;
+    if (a.kind() == Kind::Type) {
+        const Descriptor* const t = a.type_value();
+        if (t == &not_implemented)
+            return &not_implemented_type;
+        return (t->flags & DescFlags::type_form) == 0 || t == &omitted ? &type_type : union_of(t) != nullptr ? &union_type : &alias_type;
+    }
     const Descriptor* d = a.type();
     if (known(a) || d == nullptr || d->module == nullptr || std::string_view(d->module) == "builtins")
         if (const Descriptor* t = builtin_type(type_name(a)))
@@ -7060,6 +7188,15 @@ bool instance_of(const Any& a, const Descriptor* t)
         return true;
     if (t == &PlainObject::descriptor)
         return true;
+    if ((t->flags & DescFlags::type_form) != 0 && t != &not_implemented) {
+        const TypeUnion* const u = union_of(t);
+        if (u == nullptr)
+            return type_error("isinstance() argument 2 cannot be a parameterized generic"), false;
+        for (const Descriptor* const k : u->members)
+            if (instance_of(a, k) || raised())
+                return !raised();
+        return false;
+    }
     const Descriptor* d = type_of_value(a);
     if (d == t || (d == &bool_type && t == &int_type) || (t == &tuple_type && is_tuple(a)))
         return true;
@@ -7102,6 +7239,15 @@ bool divmod_takes(const Any& a, const Any& b)
 
 bool subclass_of(const Descriptor* d, const Descriptor* t)
 {
+    if ((t->flags & DescFlags::type_form) != 0 && t != &not_implemented) {
+        const TypeUnion* const u = union_of(t);
+        if (u == nullptr)
+            return type_error("issubclass() argument 2 cannot be a parameterized generic"), false;
+        for (const Descriptor* const k : u->members)
+            if (subclass_of(d, k) || raised())
+                return !raised();
+        return false;
+    }
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
         return true;
     // the classes that CPython derives from a built-in type (instance_of)
@@ -7861,6 +8007,16 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (dunder(x[0], "__getitem__"_site, x + 1, 1, r))
             return r;
+        if (x[0].kind() == Kind::Type) {
+            std::vector<Any> args{x[1]};
+            if (is_tuple(x[1])) {
+                args.clear();
+                for (const Any& item : list_of(x[1]))
+                    args.push_back(item);
+            }
+            if (const Descriptor* const t = type_subscript(x[0], args); t != nullptr || raised())
+                return raised() ? Any() : Any::of_type(t);
+        }
         return not_subscriptable(x[0]), Any();
     case Op::SetItem:
         if (is_list(x[0])) {

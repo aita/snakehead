@@ -1776,6 +1776,12 @@ Iterator<Any>* iterate(const Any& it);
 const Descriptor* builtin_type(std::string_view name);
 // type(a): a class's own type object, a built-in type's by its name
 const Descriptor* type_of_value(const Any& a);
+// int | None and list[int] as values: a type object of the text, a type form (str.hpp). type_union: a | b, null where one
+// of them is no type (None is one beside a type). type_subscript: a[args] of a built-in container's type, null for another.
+const Descriptor* type_union(const Any& a, const Any& b);
+const Descriptor* type_subscript(const Any& a, const std::vector<Any>& args);
+// What == and hash() of a type object go by: one for the unions of the same types, whatever their order
+const Descriptor* type_identity(const Descriptor* t);
 // NotImplemented: a type object of its own, which the operators' dispatch looks for in what a
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined` (errors.hpp), which the dispatch clears before a call and reads after it.

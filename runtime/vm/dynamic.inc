@@ -809,7 +809,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         return true;
     }
     if (is_typebox(o)) {   // a type object: by its class
-        *out = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(fields_of(o)[0].p) >> 4);
+        *out = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(snakehead::dyn::type_identity(reinterpret_cast<const Descriptor*>(fields_of(o)[0].p))) >> 4);
         return true;
     }
     if (const EnumBox* e = enum_box(w)) {   // Enum.__hash__: its name's; an IntEnum's or a StrEnum's value's
@@ -2683,6 +2683,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
             return dyn_binary(op, first ? a : times, first ? times : b, inplace);
         }
     }
+    if (op == DOp::Or)
+        if (const Descriptor* const t = snakehead::dyn::type_union(x, y); t != nullptr || raised())
+            return raised() ? Word() : box_type(t);
     return snakehead::dyn::binary_error(op, x, y, inplace), Word();
 }
 
@@ -3023,6 +3026,16 @@ constexpr snakehead::dyn::BytesHost bytes_host{
 Word dyn_getitem(Word v, Word key)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
+    if (is_typebox(v)) {
+        std::vector<snakehead::Any> args;
+        if (is_tuple_w(key))
+            for (std::int64_t i = 0; i < tuple_size(key.p); i++)
+                args.push_back(to_any(fields_of(key.p)[i]));
+        else
+            args.push_back(to_any(key));
+        if (const Descriptor* const t = snakehead::dyn::type_subscript(to_any(v), args); t != nullptr || raised())
+            return raised() ? Word() : box_type(t);
+    }
     if (Word members; enum_members(v, &members))
         return dyn_getitem(members, key);
     const bool of_program = script_class(v) != nullptr;
