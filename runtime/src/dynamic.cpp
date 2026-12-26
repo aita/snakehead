@@ -5142,6 +5142,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
             return raised() ? Any() : r;
         return type_error(std::string(name) + "() of " + (name == "send" ? "this" : "a") + " generator by dynamic code is not supported yet"), Any();
     }
+    if (is_bound(self) && !name.starts_with("__"))   // (CPython asks the method's function)
+        return raise_built(FaultKind::AttributeError, [&] { return "'function' object has no attribute '" + std::string(name) + "'"; }), Any();
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         return not_yet(std::string("a method of a '") + type_name(self) + "'"), Any();
     return attribute_error(self, name), Any();
