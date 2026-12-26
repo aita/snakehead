@@ -3625,6 +3625,9 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
     }
     case T_ANY:
+        if (direct)   // (one object in both is asked by its __eq__ all the same)
+            if (const int r = dunder_equal(a, b); r >= 0)
+                return r != 0;
         if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
             const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
             if (md.tag != T_TUPLE && md.tag != T_TUPOF)
