@@ -150,11 +150,29 @@ CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional 
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
 REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
+WRITTEN_ITERABLE = "an Iterable is written, and inference gives the Iterator it is"
 WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/override_more_forms.py::Node.visit": WIDER_OVERRIDE,
+    "tests/cases/override_more_forms.py::Node.size": WIDER_OVERRIDE,
+    "tests/cases/override_more_forms.py::Total.visit": WIDER_OVERRIDE,
+    "tests/cases/override_more_forms.py::Total.size": WIDER_OVERRIDE,
+    "tests/cases/override_more_forms.py::Total.text": WIDER_OVERRIDE,
+    "tests/cases/override_more_forms.py::Loud.size": WIDER_OVERRIDE,
+    "tests/cases/typing_checker_rules.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/typing_checker_rules.py::stop": NEVER_RETURNS,
+    "tests/cases/typing_checker_rules.py::types": NARROWED_UNIONS,
+    "tests/cases/module_var_narrowed.py::put": "a call that gives None alone",
+    "tests/cases/module_var_declared.py": INIT_CALLED_LATER,
+    "tests/cases/generator_iterable.py::Tree.__init__": PARTIAL_TYPES,
+    "tests/cases/generator_iterable.py::Tree.walk": RECURSION,
+    "tests/cases/generator_iterable.py::lines": WRITTEN_ITERABLE,
+    "tests/cases/generator_iterable.py::pairs": WRITTEN_ITERABLE,
+    "tests/cases/generator_iterable.py::total": WRITTEN_ITERABLE,
+    "tests/cases/generator_iterable.py::none": WRITTEN_ITERABLE,
     "tests/cases/dataclass_post_init_fields.py::Post.__post_init__": POST_INIT,
     "tests/cases/dataclass_post_init_fields.py::Branches.__post_init__": POST_INIT,
     "tests/cases/dataclass_post_init_fields.py::ByMethod.__post_init__": POST_INIT,

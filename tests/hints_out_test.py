@@ -119,8 +119,8 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
-        "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
-        "cases/typevar_generics"), TYPING_VALUE),
+        "cases/empty_constructors", "cases/features_generics_unions", "cases/literals", "cases/nested_classes",
+        "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "corpus/dunder_raises": "functools.total_ordering",
