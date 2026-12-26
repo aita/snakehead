@@ -90,7 +90,8 @@ def visit(n: Node | None) -> int:
     seen = 0
     while n is not None:
         n.visits += 1
-        n, seen = n.left, seen + n.visits
+        seen += n.visits
+        n = n.left
     return seen
 
 
@@ -109,7 +110,7 @@ def main() -> None:
     t.step()
     t.reset()
     show(t)
-    count = lambda: t.up + t.down
+    count: Callable[[], int] = lambda: t.up + t.down
     t.up += 1
     print(count())
     tail = Node(None)
