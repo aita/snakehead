@@ -1,0 +1,50 @@
+snakehead-interface 1
+module dyn_typed_none (dyn_typed_none.py)
+imports _enum
+class Animal: heap
+  field n: str
+  def __init__(n: str) -> None: noalloc; escapes n
+  def speak() -> str: noalloc
+class Level(_enum.IntEnum): heap
+class Zoo: heap
+  field o: dict[str, Animal | None]
+  field d: dict[str, Animal]
+  field ol: list[Animal | None]
+  field l: list[Animal]
+  field t: dict[str, tuple[Animal | None, int]]
+  field oo: dict[str, dict[str, Animal | None]]
+  field i: dict[str, int | None]
+  field s: dict[str, str | None]
+  field keys: dict[Animal, int]
+  field dl: dict[str, list[Animal]]
+  field dt: dict[str, tuple[Animal, int]]
+  field dd: dict[str, dict[str, Animal]]
+  field a: Animal
+  field tu: tuple[Animal, int]
+  field many: dict[str, tuple[int, ...]]
+  field manys: list[tuple[int, ...]]
+  field ints: dict[str, int]
+  field li: list[int]
+  field di: dict[str, dict[str, int]]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def ro() -> str: may raise KeyError, RecursionError; noalloc
+  def rt() -> str: may raise KeyError, RecursionError; noalloc
+  def roo() -> str: may raise KeyError, RecursionError; noalloc
+  def ri() -> int: may raise KeyError, RecursionError; may allocate
+  def rs() -> int: may raise KeyError, RecursionError; noalloc
+  def read() -> str: may raise KeyError, IndexError, RecursionError; may allocate
+  def rdi() -> int: may raise KeyError, RecursionError; may allocate
+def take(d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noalloc
+def keep(z: Zoo, d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noalloc; escapes d
+def take_o(d: dict[str, Animal | None]) -> int: noalloc
+def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None: may raise RecursionError; may allocate; escapes d
+def take_l(d: list[Animal]) -> str: may raise IndexError, RecursionError; noalloc
+def keep_l(z: Zoo, d: list[Animal]) -> str: may raise IndexError, RecursionError; noalloc; escapes d
+def put(d: Any, k: Any, v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, k, v
+def nothing() -> None: noalloc
+def anys(x: Any) -> Any: may raise RecursionError; may allocate; escapes x
+def ior(d: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, x
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 7d797e5aa0b66d3c9c0c254d50cf7e71

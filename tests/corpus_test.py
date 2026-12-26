@@ -877,6 +877,13 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     ),
     # None and other values that a hint does not have, by dynamic code into what typed code holds (docs/differences.md)
     "dyn_typed_none": (
+        "many ((1, 2), {'k': (1, 2)})\n"
+        "many of a list refused\n"
+        "many of another refused\n"
+        "many in a list, of a list refused\n"
+        "member of an IntEnum refused\n"
+        "member in a list refused\n"
+        "given with a bool refused\n"
         "d refused\n"
         "d update refused\n"
         "d update kw refused\n"
@@ -934,6 +941,13 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "kept plain (None, 'none')\n"
         "kept same (None, 'none')\n"
         "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
+        "many ((1, 2), {'k': (1, 2)})\n"
+        "many of a list [1]\n"
+        "many of another ('s',)\n"
+        "many in a list, of a list [1]\n"
+        "member of an IntEnum 3\n"
+        "member in a list 3\n"
+        "given with a bool {'a': True}\n"
         "d refused\n"
         "d update refused\n"
         "d update kw refused\n"

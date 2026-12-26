@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "dyn_typed_none.py"
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::dyn_typed_none::snk_h_start, argc, argv, &snk_module_, 175);
+    return snakehead::run_main(snk::dyn_typed_none::snk_h_start, argc, argv, &snk_module_, 192);
 }
