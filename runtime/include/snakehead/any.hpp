@@ -136,7 +136,7 @@ public:
     }
 #endif
 
-    friend bool operator==(const Any& a, none_t) { return a.is_none(); }
+    friend inline bool operator==(const Any& a, none_t) { return a.is_none(); }
 
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
