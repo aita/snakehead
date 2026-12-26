@@ -1,0 +1,117 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 124 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 142 given = yield value
+59 125 """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
+69 126 given = None
+70 127 thrown = None
+71 128 while True:
+72 129 try:
+73 130 if thrown is not None:
+74 131 if not hasattr(it, "throw"):
+86 132 raise thrown
+96 133 value = it.throw(thrown)
+103 134 elif given is None:
+104 135 value = next(it)
+112 137 value = it.send(given)
+l 73 120
+122 139 return stop.value
+l 121 124
+125 129 try:
+129 140 thrown = None
+132 141 try:
+141 144 if hasattr(it, "close"):
+145 145 it.close()
+148 146 raise
+152 141 try:
+156 148 thrown = e
+file dynamic_spread_order.cppm dynamic_spread_order.py
+32 24 class M:
+44 51 class Items:
+63 52 def __iter__(self):
+111 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+181 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+g 212
+213 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+g 227
+228 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+file dynamic_spread_order.impl.cpp dynamic_spread_order.py
+29 25 def only(self, *a, end=""):
+38 26 return ",".join(list(a)) + end
+f 30 46 25 only
+58 53 yield from ("i", "j")
+c 52 90 52 Items___iter__
+c 94 172 52 Items___iter__
+219 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+c 213 243 65 _genexpr_65_62_gen
+c 247 279 65 _genexpr_65_62_gen
+317 52 def __iter__(self):
+f 318 322 52 __iter__
+325 6 def only(*a, end=""):
+334 7 return ",".join(list(a)) + end
+f 326 342 6 only
+345 10 def both(*a, end="", **k):
+357 11 return ",".join(list(a)) + end + str(k)
+f 346 368 10 both
+371 14 def grow(xs, x):
+376 15 xs.append(x)
+378 16 return "g" + x
+f 372 380 14 grow
+383 19 def put(d, k):
+388 20 d[k] = len(d)
+391 21 return str(len(d))
+f 384 394 19 put
+397 40 def of_value(f):
+403 41 return f(*names, end=grow(names, "x"))
+f 398 411 40 of_value
+414 44 def of_object(o):
+420 45 return o.only(*names, end=grow(names, "y"))
+f 415 428 44 of_object
+431 56 def say(x):
+436 57 print("say", type(x).__name__ if x != "e" else x)
+446 58 return x
+f 432 447 56 say
+450 61 def call(xs):
+456 62 return only(*say(xs), end=say("e"))
+g 462
+463 62 return only(*say(xs), end=say("e"))
+f 451 475 61 call
+477 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+f 478 482 65 _genexpr_65_62
+484 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+f 485 491 70 <lambda>
+494 0 
+519 29 names = ["up"]
+522 30 d = {"z": 1}
+525 31 m = M()
+527 32 print(only(*names, end=grow(names, "p")), names)
+g 533
+534 32 print(only(*names, end=grow(names, "p")), names)
+548 33 print(only("x", *names, end=grow(names, "q")), names)
+g 554
+555 33 print(only("x", *names, end=grow(names, "q")), names)
+571 34 print(only(*names, *names, end=grow(names, "r")), names)
+g 577
+578 34 print(only(*names, *names, end=grow(names, "r")), names)
+595 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
+g 604
+605 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
+624 36 print(both(*names, **d, end=put(d, "y")), d)
+g 633
+634 36 print(both(*names, **d, end=put(d, "y")), d)
+650 37 print(m.only(*names, end=grow(names, "w")), names)
+662 48 print(of_value(only), of_value(m.only), of_object(m), names)
+g 668
+669 48 print(of_value(only), of_value(m.only), of_object(m), names)
+692 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+720 66 try:
+722 67 print(call(xs))
+l 721 724
+725 69 print("TypeError")
+l 725 726
+730 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+g 736
+737 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+f 495 751 1 <module>
+755 0 

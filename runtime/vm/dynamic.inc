@@ -4037,6 +4037,8 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
 // the dict of those by keyword
 bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
 
+Word spread_display(std::string_view name, const Word* x, std::uint32_t n);
+
 // The arguments of a spread call after `first` (its callee or object, first[0], when nfirst is 1) in
 // one list, positional then by keyword (their names into kws, which the dict, an argument, holds)
 Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Names& kws)
@@ -4044,9 +4046,14 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     list<Word> all;
     if (nfirst != 0)
         all.append(first[0]);
-    const std::int64_t n = list_size(x[0].p);
+    // (f(*xs, k=v)'s xs, any iterable)
+    const Word given = any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &ListObject<Word>::gc_type ? x[0] : spread_display("list*1", x, 1);
+    if (raised())
+        return all.object();
+    SNAKEHEAD_VM_HOLD(given.p);
+    const std::int64_t n = list_size(given.p);
     for (std::int64_t i = 0; i < n; i++)
-        all.append(any_of_element(x[0].p, i));
+        all.append(any_of_element(given.p, i));
     Word named = x[1];
     SNAKEHEAD_VM_OWN(own_mapping, named);
     SNAKEHEAD_VM_HOLD(named.p);
@@ -4387,6 +4394,8 @@ Word dyn_callmethod(Word* args, std::uint32_t n, std::string_view spec)
     if (spreads(spec)) {
         Names names;
         Object* all = spread_args(args, 1, args + 1, names);
+        if (raised())
+            return Word();
         return dyn_callmethod_kw(items_of(all), static_cast<std::uint32_t>(list_size(all)), spec.substr(0, spec.size() - 2), names);
     }
     std::string_view name = spec, kwtext;
@@ -5716,6 +5725,8 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     if (spreads(spec)) {
         Names names;
         Object* all = spread_args(nullptr, 0, x, names);
+        if (raised())
+            return Word();
         return dyn_builtin_kw(spec.substr(0, spec.size() - 2), items_of(all), static_cast<std::uint32_t>(list_size(all)), names);
     }
     std::string_view name = spec, kwtext;
@@ -6651,6 +6662,8 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         Names kws;
         if (spreads(name)) {
             Object* all = spread_args(x, 1, x + 1, kws);
+            if (raised())
+                return Word();
             x = items_of(all);
             n = static_cast<std::uint32_t>(list_size(all));
         } else if (const auto slash = name.find('/'); slash != std::string_view::npos)

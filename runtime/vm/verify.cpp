@@ -1482,8 +1482,8 @@ struct Verifier {
     }
     void spread(std::uint32_t reg) const
     {
-        const Val &xs = at(reg), &kw = at(reg + 1);
-        need(xs.k == V_REF && xs.t == s_list_any && kw.k == V_KWARGS, "a spread call without its list and its dict");
+        want_any(reg);   // (the positional ones' list, or f(*xs, k=v)'s xs, which spread_args takes the items of)
+        need(at(reg + 1).k == V_KWARGS, "a spread call without its dict");
     }
 
     Val dynamic(std::uint32_t w, std::uint32_t b, std::uint32_t c, bool two)

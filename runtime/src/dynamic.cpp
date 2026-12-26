@@ -4399,12 +4399,17 @@ const Any* items_of(const list<Any>& l) { return static_cast<ListObject<Any>*>(l
 
 bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
 
+Any spread_display(std::string_view name, const Any* x, std::size_t n);
+
 // the arguments of a spread call, positional then by keyword, into all; its Spec
 Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
 {
     Spec s;
     s.name = spec.substr(0, spec.size() - 2);
-    for (const Any& a : list_of(x[0]))
+    const Any given = x[0].type() == list_desc() ? x[0] : spread_display("list*1", x, 1);   // (f(*xs, k=v)'s xs, any iterable)
+    if (raised())
+        return {};
+    for (const Any& a : list_of(given))
         all.append(a);
     s.npos = static_cast<std::size_t>(all.size().value());
     if (raised())
