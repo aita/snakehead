@@ -66,6 +66,8 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
+    "dyn_typed_none_sets",   # a typed set is a set of dynamic code on the VM, which takes any element, as CPython's (docs/design/typed-tables.md)
+    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
 }
 
 

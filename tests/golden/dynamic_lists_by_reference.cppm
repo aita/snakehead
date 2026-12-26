@@ -338,7 +338,7 @@ inline const py::dyn::Field snk_dyn_T_fields_[] = {
         [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<snk_h_type_T*>(o)->os,
         "list[C | None]"); }, [](Object* o,
         const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C | None]",
+        [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*, true>(v, "list[C | None]",
         [](const Any& x) -> C* { return py::dyn::to_object<C>(x, true); }); });
         if (py::raised()) return; static_cast<snk_h_type_T*>(o)->os = py::stored<list<C*>>(o, x); },
         false, [](Object* o, Object* set,

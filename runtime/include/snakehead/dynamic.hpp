@@ -455,8 +455,56 @@ template <bool OrNone = false, class T>
 Any box_list(const list<T>& xs, const char* text);
 template <class T>
 struct HeldText;
-template <class C>
-Any box_table(Object* of);   // a typed dict, set or frozenset, by reference (below)
+// A hint's type where the C++ type does not say it all: Maybe<C*> is an object or None (C | None), where a C* alone is an
+// object. A dict's keys and values, a set's elements and a tuple's items of these
+template <class T>
+struct Maybe;
+template <class H>
+struct Hint {
+    using type = H;                     // what C++ holds
+    static constexpr std::uint64_t nones = 0;   // another number for each arrangement of what may be None in it; 0: nothing may
+};
+template <class H>
+using Stored = typename Hint<H>::type;
+constexpr std::uint64_t nones_of(std::initializer_list<std::uint64_t> parts)
+{
+    std::uint64_t n = 0, at = 1;
+    for (const std::uint64_t p : parts)
+        n = n * 1000003 + (p == 0 ? 0 : p * 31 + at), at++;
+    return n;
+}
+template <class T>
+struct Hint<Maybe<T>> {
+    using type = T;
+    static constexpr std::uint64_t nones = 1;
+};
+template <class K, class V>
+struct Hint<dict<K, V>> {
+    using type = dict<Stored<K>, Stored<V>>;
+    static constexpr std::uint64_t nones = nones_of({Hint<K>::nones, Hint<V>::nones});
+};
+template <class T>
+struct Hint<set<T>> {
+    using type = set<Stored<T>>;
+    static constexpr std::uint64_t nones = nones_of({Hint<T>::nones});
+};
+template <class T>
+struct Hint<frozenset<T>> {
+    using type = frozenset<Stored<T>>;
+    static constexpr std::uint64_t nones = nones_of({Hint<T>::nones});
+};
+template <class... Ts>
+struct Hint<std::tuple<Ts...>> {
+    using type = std::tuple<Stored<Ts>...>;
+    static constexpr std::uint64_t nones = nones_of({Hint<Ts>::nones...});
+};
+template <class A, class B>
+struct Hint<std::pair<A, B>> {
+    using type = std::pair<Stored<A>, Stored<B>>;
+    static constexpr std::uint64_t nones = nones_of({Hint<A>::nones, Hint<B>::nones});
+};
+template <class H>
+Any box_table(Object* of);   // a typed dict, set or frozenset, by reference (below); H: its hint
 namespace boxing {
 template <class T>
 struct Boxed {
@@ -537,6 +585,17 @@ struct Boxed<std::variant<Ts...>> {
 }  // namespace boxing
 template <class T>
 Any boxed(const T& x) { return boxing::Boxed<T>::of(x); }
+// ... x of the hint H
+template <class H>
+Any boxed_as(const Stored<H>& x)
+{
+    if constexpr (Hint<H>::nones == 0)
+        return boxed(x);
+    else if constexpr (requires { x.object(); x.size(); })
+        return x.object() == nullptr ? Any() : box_table<H>(x.object());
+    else
+        return boxed(x);
+}
 // A list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
 template <class T>
 bool item_from(const Any& x, list<T>& out);
@@ -668,6 +727,10 @@ struct HeldText<std::variant<Ts...>> {
     }
 };
 template <class T>
+struct HeldText<Maybe<T>> {
+    static std::string of() { return HeldText<T>::of() += " | None"; }
+};
+template <class T>
 struct HeldText<list<T>> {
     static std::string of()
     {
@@ -724,6 +787,7 @@ struct HeldText<frozenset<T>> {
 // How one is read and changed. A place is an entry's of a dict, a slot's of a set, in the order that iteration has.
 struct TableKind {
     const Descriptor* type;   // DictObject<K, V>'s, SetObject<T>'s
+    std::uint64_t nones;      // Hint::nones: a dict[str, C] and a dict[str, C | None] are of one C++ type
     std::int64_t (*size)(Object* of);
     std::int64_t (*places)(Object* of);
     bool (*entry)(Object* of, std::int64_t at, Any* key, Any* value);   // what is at the place; false: nothing
@@ -746,7 +810,7 @@ struct TypedTable final : Object {
 };
 Any typed_table(TableOf what, Object* of, const TableKind* kind, const char* text);
 // that table where one of the type is expected, or null; a dict of dynamic code that became one too
-Object* table_of_type(const Any& a, const Descriptor* type);
+Object* table_of_type(const Any& a, const Descriptor* type, std::uint64_t nones);
 
 // An Any as a key that is equal to it: 1 with `out`, 0 where none of the type is, -1 where only == tells
 template <class K>
@@ -801,39 +865,47 @@ template <class K>
 int key_as(const Any& x, K& out) { return KeyOf<K>::of(x, out); }
 
 // An Any as a value that a typed table holds, of exactly its type; false: it is of another. (It may raise: a dict in it that
-// other typed code holds as another type.)
-template <class T>
-bool held_as(const Any& x, T& out);
+// other typed code holds as another type.) None is an object of a class only where the hint says so
+template <class H>
+bool held_as(const Any& x, Stored<H>& out);
 template <class T>
 struct HeldAs {
     static bool of(const Any& x, T& out)
     {
         if constexpr (std::is_same_v<T, Any>)
             return out = x, true;
-        else if constexpr (std::is_pointer_v<T>)
-            return item_as<true>(x, out);
         else if constexpr (ItemOfAny<T>)
             return item_as<false>(x, out);
         else
             return false;
     }
 };
+template <class T>
+struct HeldAs<Maybe<T>> {
+    static bool of(const Any& x, T& out)
+    {
+        if constexpr (std::is_pointer_v<T>)
+            return item_as<true>(x, out);
+        else
+            return x.is_none() ? (out = T::of_object(nullptr), true) : HeldAs<T>::of(x, out);
+    }
+};
 template <class... Ts>
 struct HeldAs<std::tuple<Ts...>> {
-    static bool of(const Any& x, std::tuple<Ts...>& out)
+    static bool of(const Any& x, std::tuple<Stored<Ts>...>& out)
     {
         if (!is_any_tuple(x))
             return false;
         const list<Any> xs = items_given(x);
         std::int64_t i = 0;
-        return xs.size() == Int(static_cast<std::int64_t>(sizeof...(Ts))) && std::apply([&](auto&... ys) { return (held_as(xs[Int(i++)], ys) && ...); }, out);
+        return xs.size() == Int(static_cast<std::int64_t>(sizeof...(Ts))) && std::apply([&](auto&... ys) { return (held_as<Ts>(xs[Int(i++)], ys) && ...); }, out);
     }
 };
 template <class A, class B>
 struct HeldAs<std::pair<A, B>> {
-    static bool of(const Any& x, std::pair<A, B>& out)
+    static bool of(const Any& x, std::pair<Stored<A>, Stored<B>>& out)
     {
-        std::tuple<A, B> both{};
+        std::tuple<Stored<A>, Stored<B>> both{};
         if (!HeldAs<std::tuple<A, B>>::of(x, both))
             return false;
         out = {std::get<0>(both), std::get<1>(both)};
@@ -843,22 +915,24 @@ struct HeldAs<std::pair<A, B>> {
 template <class K, class V>
     requires (!(std::is_same_v<K, str> && std::is_same_v<V, Any>))
 struct HeldAs<dict<K, V>> {
-    static bool of(const Any& x, dict<K, V>& out);
+    static bool of(const Any& x, Stored<dict<K, V>>& out);
 };
 template <class T>
 struct HeldAs<set<T>> {
-    static bool of(const Any& x, set<T>& out);
+    static bool of(const Any& x, set<Stored<T>>& out);
 };
-template <class T>
-bool held_as(const Any& x, T& out) { return HeldAs<T>::of(x, out); }
+template <class H>
+bool held_as(const Any& x, Stored<H>& out) { return HeldAs<H>::of(x, out); }
 // (given to the table: a list in it is lent as one that is stored)
-template <class T>
-bool held_item(const Any& x, T& out);
+template <class H>
+bool held_item(const Any& x, Stored<H>& out);
 
 template <class C>
 struct TableAs;
-template <class K, class V>
-struct TableAs<dict<K, V>> {
+template <class HK, class HV>
+struct TableAs<dict<HK, HV>> {
+    using K = Stored<HK>;
+    using V = Stored<HV>;
     using Object_ = DictObject<K, V>;
     static constexpr TableOf what = TableOf::Dict;
     static Object_* at(Object* of) { return static_cast<Object_*>(of); }
@@ -876,9 +950,9 @@ struct TableAs<dict<K, V>> {
             e.emplace(x.key, x.value);
         }
         if (key != nullptr)
-            *key = boxed(e->first);
+            *key = boxed_as<HK>(e->first);
         if (value != nullptr)
-            *value = boxed(e->second);
+            *value = boxed_as<HV>(e->second);
         return true;
     }
     static int find(Object* of, const Any& key, Any* value)
@@ -888,7 +962,7 @@ struct TableAs<dict<K, V>> {
             return r;
         const std::optional<V> v = dict<K, V>::of_object(at(of)).found(k);
         if (v && value != nullptr)
-            *value = boxed(*v);
+            *value = boxed_as<HV>(*v);
         return v ? 1 : 0;
     }
     static constexpr int (*slot)(Object*, std::int64_t, std::int64_t*) = nullptr;
@@ -896,13 +970,13 @@ struct TableAs<dict<K, V>> {
     {
         K k{};
         V v{};
-        return held_as(key, k) && held_as(value, v);
+        return held_as<HK>(key, k) && held_as<HV>(value, v);
     }
     static void put(Object* of, const Any& key, const Any& value)
     {
         K k{};
         V v{};
-        if (held_item(key, k) && held_item(value, v) && !raised())
+        if (held_item<HK>(key, k) && held_item<HV>(value, v) && !raised())
             dict<K, V>::of_object(at(of)).set(k, v);
     }
     static bool take(Object* of, const Any& key, Any* value)
@@ -912,14 +986,15 @@ struct TableAs<dict<K, V>> {
             return false;
         const auto taken = dict<K, V>::of_object(at(of)).taken(k);
         if (taken)
-            *value = boxed(*taken);
+            *value = boxed_as<HV>(*taken);
         return taken.has_value();
     }
     static void clear(Object* of) { dict<K, V>::of_object(at(of)).clear(); }
     static constexpr bool (*change)(Object*, char, const Any&) = nullptr;
 };
-template <class S, class T>
+template <class S, class H>
 struct SetAs {
+    using T = Stored<H>;
     using Object_ = SetObject<T>;
     static Object_* at(Object* of) { return static_cast<Object_*>(of); }
     static std::int64_t size(Object* of) { return S::of_object(at(of)).size().value(); }
@@ -935,7 +1010,7 @@ struct SetAs {
             x.emplace(t.entries[static_cast<std::size_t>(t.slots[static_cast<std::size_t>(i)].at)].key);
         }
         if (key != nullptr)
-            *key = boxed(*x);
+            *key = boxed_as<H>(*x);
         return true;
     }
     static int find(Object* of, const Any& key, Any*)
@@ -957,12 +1032,12 @@ struct SetAs {
     static bool fits(const Any& key, const Any&)
     {
         T k{};
-        return held_as(key, k);
+        return held_as<H>(key, k);
     }
     static void put(Object* of, const Any& key, const Any&)
     {
         T k{};
-        if (held_item(key, k) && !raised())
+        if (held_item<H>(key, k) && !raised())
             set<T>::of_object(at(of)).add(k);
     }
     static bool take(Object* of, const Any& key, Any*)
@@ -980,15 +1055,15 @@ struct SetAs {
     static bool change(Object* of, char op, const Any& other);
 };
 template <class T>
-struct TableAs<set<T>> : SetAs<set<T>, T> {
+struct TableAs<set<T>> : SetAs<set<Stored<T>>, T> {
     static constexpr TableOf what = TableOf::Set;
 };
 template <class T>
-struct TableAs<frozenset<T>> : SetAs<frozenset<T>, T> {
+struct TableAs<frozenset<T>> : SetAs<frozenset<Stored<T>>, T> {
     static constexpr TableOf what = TableOf::Frozenset;
 };
 template <class C>
-inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
+inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, Hint<C>::nones, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
                                          &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change};
 template <class C>
 Any box_table(Object* of)
@@ -1005,6 +1080,16 @@ Object* typed_list(const Any& a)
     const auto* f = static_cast<FieldList*>(a.object());
     return f->kind->type == &ListObject<T>::descriptor ? f->of : nullptr;
 }
+// ... where the hint's items may be None, or may not: a list[C] and a list[C | None] are of one C++ type
+template <class T, bool OrNone = false>
+Object* typed_list_as(const Any& a)
+{
+    Object* const of = typed_list<T>(a);
+    if constexpr (std::is_pointer_v<T>)
+        return of != nullptr && static_cast<FieldList*>(a.object())->kind == &list_kind<OrNone, T> ? of : nullptr;
+    else
+        return of;
+}
 template <class T>
 bool item_from(const Any& x, list<T>& out)
 {
@@ -1016,7 +1101,7 @@ bool item_from(const Any& x, list<T>& out)
     } else {
         if (!any_is_list(x))
             return false;
-        if (Object* const same = typed_list<T>(x); same != nullptr) {
+        if (Object* const same = typed_list_as<T>(x); same != nullptr) {
             out = list<T>::of_object(static_cast<ListObject<T>*>(same));
             return true;
         }
@@ -1194,7 +1279,7 @@ auto given(const Any& a, F&& f)
     return typed;
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
-template <class T, class F>
+template <class T, bool OrNone, class F>
 list<T> to_list_by(const Any& a, const char* type, F convert);
 // repr(a) of a dict of any key, a set, a dict view or a range into out (errors.cpp's report of an
 // exception's args); false for any other value
@@ -1338,12 +1423,12 @@ struct FieldFormatter {
 // a, b = v: the tuple eval(Op::Unpack) gives, as the pair or the items the C++ holds
 std::pair<Any, Any> as_pair(const Any& a);
 Any item(const Any& a, std::int64_t i);
-template <class T, class F>
+template <class T, bool OrNone = false, class F>
 list<T> to_list_by(const Any& a, const char* type, F convert)
 {
     if (!any_is_list(a))
         return expected(a, type), unfilled<list<T>>();
-    if (Object* const same = typed_list<T>(a); same != nullptr)
+    if (Object* const same = typed_list_as<T, OrNone>(a); same != nullptr)
         return list<T>::of_object(static_cast<ListObject<T>*>(same));
     list<T> out;
     for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()))) {
@@ -1386,10 +1471,10 @@ template <class T>
 void lend_all(const Any& a, const T& typed, Given how);
 template <class T>
 bool same_item(const Any& a, const T&);
-template <class K, class V, class FK, class FV>
+template <class K, class V, class H = dict<K, V>, class FK, class FV>
 dict<K, V> to_dict_by(const Any& a, const char* type, Given how, FK key, FV value)
 {
-    if (Object* const same = table_of_type(a, &DictObject<K, V>::descriptor); same != nullptr)
+    if (Object* const same = table_of_type(a, &DictObject<K, V>::descriptor, Hint<H>::nones); same != nullptr)
         return dict<K, V>::of_object(static_cast<DictObject<K, V>*>(same));
     for (;;) {
         list<Any> items;
@@ -1412,17 +1497,17 @@ dict<K, V> to_dict_by(const Any& a, const char* type, Given how, FK key, FV valu
             if (raised())
                 return unfilled<dict<K, V>>();
         }
-        if (how == Given::Read || become(a, boxed(out), items, same))
+        if (how == Given::Read || become(a, boxed_as<H>(out), items, same))
             return out;
         if (raised())
             return unfilled<dict<K, V>>();
     }
 }
-template <class S, class T, class F>
+template <class S, class T, class H = S, class F>
 S to_set_by(const Any& a, const char* type, Given how, F convert)
 {
     constexpr bool frozen = std::is_same_v<S, frozenset<T>>;
-    if (Object* const same = table_of_type(a, &SetObject<T>::descriptor); same != nullptr && (a.type() == &TypedTable::frozenset_type) == frozen)
+    if (Object* const same = table_of_type(a, &SetObject<T>::descriptor, Hint<H>::nones); same != nullptr && (a.type() == &TypedTable::frozenset_type) == frozen)
         return S::of_object(static_cast<SetObject<T>*>(same));
     for (;;) {
         list<Any> items;
@@ -1453,33 +1538,36 @@ S to_set_by(const Any& a, const char* type, Given how, F convert)
         }
         if constexpr (frozen)
             return frozenset<T>(o);
-        else if (how == Given::Read || become(a, boxed(out), items, same))
+        else if (how == Given::Read || become(a, boxed_as<H>(out), items, same))
             return out;
         if (raised())
             return unfilled<S>();
     }
 }
 
-template <class T>
-bool held_item(const Any& x, T& out)
+template <class H>
+bool held_item(const Any& x, Stored<H>& out)
 {
-    if (!held_as(x, out))
+    if (!held_as<H>(x, out))
         return false;
     lend_all(x, out, Given::Keep);
     return true;
 }
-template <class T>
-T held_value(const Any& x)
+template <class H>
+Stored<H> held_value(const Any& x)
 {
-    T out{};
-    (void)held_as(x, out);
+    Stored<H> out{};
+    (void)held_as<H>(x, out);
     return out;
 }
-template <class K, class V>
-    requires (!(std::is_same_v<K, str> && std::is_same_v<V, Any>))
-bool HeldAs<dict<K, V>>::of(const Any& x, dict<K, V>& out)
+template <class HK, class HV>
+    requires (!(std::is_same_v<HK, str> && std::is_same_v<HV, Any>))
+bool HeldAs<dict<HK, HV>>::of(const Any& x, Stored<dict<HK, HV>>& out)
 {
-    if (Object* const same = table_of_type(x, &DictObject<K, V>::descriptor); same != nullptr)
+    using K = Stored<HK>;
+    using V = Stored<HV>;
+    using H = dict<HK, HV>;
+    if (Object* const same = table_of_type(x, &DictObject<K, V>::descriptor, Hint<H>::nones); same != nullptr)
         return out = dict<K, V>::of_object(static_cast<DictObject<K, V>*>(same)), true;
     list<Any> items;
     if (!dict_given(x, items))
@@ -1487,31 +1575,32 @@ bool HeldAs<dict<K, V>>::of(const Any& x, dict<K, V>& out)
     for (std::int64_t i = 0; i < items.size().value(); i += 2) {
         K k{};
         V v{};
-        if (!held_as(items[Int(i)], k) || !held_as(items[Int(i + 1)], v))
+        if (!held_as<HK>(items[Int(i)], k) || !held_as<HV>(items[Int(i + 1)], v))
             return false;
     }
-    static const std::string text = HeldText<dict<K, V>>::of();
-    out = to_dict_by<K, V>(x, text.c_str(), Given::Keep, held_value<K>, held_value<V>);
+    static const std::string text = HeldText<H>::of();
+    out = to_dict_by<K, V, H>(x, text.c_str(), Given::Keep, held_value<HK>, held_value<HV>);
     return true;
 }
-template <class T>
-bool HeldAs<set<T>>::of(const Any& x, set<T>& out)
+template <class H>
+bool HeldAs<set<H>>::of(const Any& x, set<Stored<H>>& out)
 {
-    if (Object* const same = x.type() == &TypedTable::frozenset_type ? nullptr : table_of_type(x, &SetObject<T>::descriptor); same != nullptr)
+    using T = Stored<H>;
+    if (Object* const same = x.type() == &TypedTable::frozenset_type ? nullptr : table_of_type(x, &SetObject<T>::descriptor, Hint<set<H>>::nones); same != nullptr)
         return out = set<T>::of_object(static_cast<SetObject<T>*>(same)), true;
     list<Any> items;
     std::vector<SlotGiven> slots;
     if (!set_given(x, false, items, slots))
         return false;
     for (const Any& i : items)
-        if (T k{}; !held_as(i, k))
+        if (T k{}; !held_as<H>(i, k))
             return false;
-    static const std::string text = HeldText<set<T>>::of();
-    out = to_set_by<set<T>, T>(x, text.c_str(), Given::Keep, held_value<T>);
+    static const std::string text = HeldText<set<H>>::of();
+    out = to_set_by<set<T>, T, set<H>>(x, text.c_str(), Given::Keep, held_value<H>);
     return true;
 }
-template <class S, class T>
-bool SetAs<S, T>::change(Object* of, char op, const Any& other)
+template <class S, class H>
+bool SetAs<S, H>::change(Object* of, char op, const Any& other)
 {
     list<Any> items;
     std::vector<SlotGiven> slots;
@@ -1519,15 +1608,15 @@ bool SetAs<S, T>::change(Object* of, char op, const Any& other)
     if (frozen && !set_given(other, true, items, slots))
         return false;
     for (const Any& i : items)
-        if (T k{}; !held_as(i, k))
+        if (T k{}; !held_as<H>(i, k))
             return false;
     set<T> from;
-    if (Object* const same = table_of_type(other, &SetObject<T>::descriptor); same != nullptr)
+    if (Object* const same = table_of_type(other, &SetObject<T>::descriptor, Hint<set<H>>::nones); same != nullptr)
         from = set<T>::of_object(at(same));
     else if (frozen)
-        from = set<T>::of_object(to_set_by<frozenset<T>, T>(other, "", Given::Read, held_value<T>).object());
+        from = set<T>::of_object(to_set_by<frozenset<T>, T, frozenset<H>>(other, "", Given::Read, held_value<H>).object());
     else
-        from = to_set_by<set<T>, T>(other, "", Given::Read, held_value<T>);
+        from = to_set_by<set<T>, T, set<H>>(other, "", Given::Read, held_value<H>);
     const set<T> s = set<T>::of_object(at(of));
     switch (op) {
     case '|': s |= from; break;
