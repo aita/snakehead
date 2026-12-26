@@ -3929,7 +3929,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, false, has_method(v, name) || class_attr(c, name) != nullptr);
     }
 #if SNAKEHEAD_VM_LOADING
-    if (is_typebox(v) || script_class(v) != nullptr)   // (CPython's takes it, but where the class has __slots__)
+    if (is_typebox(v) || script_class(v) != nullptr || (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype()))   // (CPython's takes it, but where the class has __slots__)
         snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + any_type_name(v) + "', which keeps its attributes in fixed places");
 #endif
     return snakehead::dyn::attribute_error(to_any(v), name);

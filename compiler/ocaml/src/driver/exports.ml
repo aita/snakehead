@@ -21,6 +21,7 @@ let kind (t : Front.export_target) =
   match t with
   | Module m -> ('m', m)
   | Unnamed -> ('x', "it is private, and no test file has its name")
+  | Unseen -> ('x', "")
   | Defined (m, x) ->
     (* (by both: the checker boxes what the made module reads, and the lowering writes it) *)
     let boxed t = Lowering.Dyn_conv.box_text t "x" <> None && Semantic.Types.boxed_in_dynamic t in

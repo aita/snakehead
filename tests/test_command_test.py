@@ -178,6 +178,53 @@ def compare_traps(mode: str, output: str, want: list[tuple[str, str, str]]) -> N
     check(all(f in output.splitlines() for f in TRAP_FILES), f"{mode}: a file is not named")
 
 
+# What CPython's dir() has of each kind of thing, asked for by its name in a test of its own, and by that test's negation: it is
+# there or refused, never missed
+NAMES = ROOT / "tests" / "names"
+THINGS = {"object": "app.Plain(1)", "type": "app.Plain", "function": "app.push", "method": "app.Plain(1).push", "module": "app", "exception": "app.Bad(1)", "exception_type": "app.Bad",
+          "dataclass": "app.Data()", "dataclass_type": "app.Data", "enum": "app.Color.RED", "enum_type": "app.Color"}
+ASK = """
+import sys
+sys.path.insert(0, ".")
+import app
+for kind, thing in %r.items():
+    x = eval(thing)
+    for name in sorted(set(dir(x)) | (set(dir(type(x))) if isinstance(x, type) else set())):
+        print(kind, name)
+"""
+
+
+def names(snakehead: Path, tmp: Path, mode: str, options: list[str]) -> None:
+    here = tmp / f"names_{mode}"
+    shutil.copytree(NAMES, here, ignore=shutil.ignore_patterns("build", "__pycache__"))
+    r = subprocess.run([sys.executable, "-B", "-c", ASK % THINGS], cwd=here, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    if r.returncode != 0:
+        sys.exit(f"CPython: tests/names: {r.stderr}")
+    asked = [line.split() for line in r.stdout.splitlines()]
+    text = "import app\n"
+    for i, (kind, name) in enumerate(asked):
+        for word, claim in (("has", ""), ("has_not", "not ")):
+            text += f"\n\ndef test_{word}_{i}():\n    assert {claim}hasattr({THINGS[kind]}, {name!r})\n"
+        # (one that is not asked for, but read)
+        if not name.startswith("__"):
+            text += f"\n\ndef test_reads_{i}():\n    try:\n        getattr({THINGS[kind]}, {name!r})\n    except AttributeError:\n        raise AssertionError from None\n"
+    for thing in ("app.push", "app.Plain(1)", "app.Plain", "app", "local"):
+        text += f"\n\ndef test_sets_{thing.replace('.', '_').replace('(1)', '_object')}():\n    f = {thing}\n    try:\n        f.calls = 0\n    except AttributeError:\n        raise AssertionError from None\n"
+    text += "\n\ndef local():\n    pass\n\n\ndef test_has_no_such_name():\n    assert not hasattr(app.Plain(1), 'nope') and not hasattr(app, 'nope') and not hasattr(app.push, 'nope')\n"
+    text += "\n\ndef test_has_name_that_is_not_there():\n    assert hasattr(app.Plain(1), 'name') or hasattr(app.Plain(1), 'args')\n"
+    (here / "test_names.py").write_text(text, encoding="utf-8")
+    code, output = run(snakehead, here, "app.py", *options)
+    got = {m[2]: m[1] for m in re.finditer(r"^(ok|FAILED|refused) +(\w+)", output, re.MULTILINE)}
+    check(len(got) == text.count("\ndef test_"), f"{mode}: names: {len(got)} verdicts\n{output[-1500:]}")
+    if not got:
+        return
+    for i, (kind, name) in enumerate(asked):
+        check(got.get(f"test_has_{i}") in ("ok", "refused") and got.get(f"test_reads_{i}", "ok") in ("ok", "refused") and got.get(f"test_has_not_{i}") in ("FAILED", "refused"),
+              f"{mode}: {name} of a {kind}: {got.get(f'test_has_{i}')}, {got.get(f'test_reads_{i}')}, {got.get(f'test_has_not_{i}')} by its negation")
+    check(all(v in ("ok", "refused") for n, v in got.items() if n.startswith("test_sets_")), f"{mode}: {[(n, v) for n, v in got.items() if n.startswith('test_sets_')]}")
+    check(got.get("test_has_no_such_name") == "ok" and got.get("test_has_name_that_is_not_there") == "FAILED", f"{mode}: names that nothing has")
+
+
 Verdicts = dict[str, tuple[str, str]]
 
 
@@ -261,6 +308,12 @@ def main() -> int:
             shutil.copy(HERE / "tests" / "test_good.py", good)
             print(f"{mode}: {'as CPython, or refused' if len(failures) == before else 'FAILED'} (a changed test: {took:.2f} s)")
 
+        for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
+            before = len(failures)
+            names(snakehead, Path(tmp), mode, [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev)
+            print(f"{mode}: the names of CPython's dir(): {'there, or refused' if len(failures) == before else 'FAILED'}")
+        table = subprocess.run([sys.executable, str(ROOT / "tools" / "absent_names.py"), "--check"], capture_output=True, text=True, timeout=60)
+        check(table.returncode == 0, table.stdout)
         traps = Path(tmp) / "traps"
         shutil.copytree(TRAPS, traps, ignore=shutil.ignore_patterns("build", "__pycache__"))
         (traps / "build").mkdir()
@@ -286,6 +339,10 @@ def main() -> int:
             raises.write_text("import app\n")
             code, output = run(snakehead, traps, "app.py", str(raises), *options)
             check(code == 5, f"{mode}: no tests: exit status {code}\n{output}")
+            raises.write_text("def test_x(:\n    pass\n")
+            code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), *options)
+            check(code == 2 and "Interrupted: 1 error during collection, so no test of tests/test_state.py ran" in output and "SyntaxError: " in output and "test_raises.py, line 1" in output,
+                  f"{mode}: a file that does not parse: {code}\n{output}")
             raises.unlink()
             # a process that ends: what ran then, and no silence on the rest
             (traps / "tests" / "test_ends.py").write_text("import sys\nimport app\n\n\ndef test_ends():\n    app.leave()\n\n\ndef test_after():\n    pass\n")
@@ -298,15 +355,15 @@ def main() -> int:
             print(f"{mode}: the traps: {'as pytest, or refused' if len(failures) == before else 'FAILED'}")
 
         # errors before a build
-        def error(what: str, *arguments: str) -> None:
+        def error(what: str, *arguments: str, status: int = 1) -> None:
             code, output = run(snakehead, here, *arguments)
-            check(code == 1 and what in output, f"{' '.join(arguments)}: {code}, not {what!r}\n{output}")
+            check(code == status and what in output, f"{' '.join(arguments)}: {code}, not {what!r}\n{output}")
 
-        error("no test file tests/none.py", "app.py", "tests/none.py")
+        error("no test file tests/none.py", "app.py", "tests/none.py", status=4)
         error("none.py: No such file or directory", "none.py")
         (here / "empty").mkdir()
         (here / "empty" / "one.py").write_text("X = 1\n")
-        error("no test files (test_*.py, *_test.py) beside empty/one.py or below", "empty/one.py")
+        error("no test files (test_*.py, *_test.py) beside empty/one.py or below", "empty/one.py", status=5)
         both = "\n\ndef never(a, b):\n    return a + b\n\n\nclass Idle:\n    def wait(self, n):\n        return n\n"
         (here / "inv.py").write_text((HERE / "inv.py").read_text() + both)
         error("a test may call them: their types cannot be inferred, so they need written hints: never (./inv.py:", "app.py", "--native")

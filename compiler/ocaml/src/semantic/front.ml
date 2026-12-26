@@ -565,6 +565,7 @@ let own_of_loaded m = match !loaded with
    have none ([shown] false). For the image (Vmgen); lifetime: until the next program is loaded. *)
 type export_target = Defined of string * string  (** the C++ module's name, the definition's *) | Module of string
                    | Unnamed  (** a private name that no test file mentions, in a program built for its tests *)
+                   | Unseen  (** a name that the module's top binds to something that is of no use to others here: an import of a standard module's, an alias *)
 type export = { of_module : string; in_cpp : string; shown : bool; binds : (string * export_target * int) list  (** each with the line that binds it *) }
 let exports : export list ref = ref []
 
@@ -3322,6 +3323,31 @@ and load_program_once ~again ~project source : program =
             else match t with
               | Def (m, x) -> (n, Defined ((Hashtbl.find st.units m).cname, x), l.line) :: acc
               | Mod m -> (n, Module m, l.line) :: acc) u.names [] in
+        (* (CPython's module has every name that its top binds, whatever it stands for) *)
+        let rest =
+          if !Context.test_names = None || !loaded <> None then [] else
+            let there = own @ bound and out = ref [] in
+            let add n (l : A.loc) = if plain n && not (List.exists (fun (k, _, _) -> k = n) there || List.exists (fun (k, _, _) -> k = n) !out) then out := (n, Unseen, l.line) :: !out in
+            let rec target (e : A.expr) = match e.desc with
+              | A.Name n -> add n e.loc
+              | A.Tuple es | A.List es -> List.iter target es
+              | A.Starred e -> target e
+              | _ -> () in
+            let rec stmt (s : A.stmt) =
+              (match s.s with
+               | A.Import l -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname))) s.sloc) l
+               | A.ImportFrom (m, l, _) -> if m <> Some "__future__" then List.iter (fun (a : A.alias) -> if a.aname <> "*" then add (Option.value a.asname ~default:a.aname) s.sloc) l
+                 else List.iter (fun (a : A.alias) -> add a.aname s.sloc) l
+               | A.FunctionDef f -> add f.fname s.sloc
+               | A.ClassDef c -> add c.cname s.sloc
+               | A.Assign (ts, _) -> List.iter target ts
+               | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> target t
+               | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter target i.optional_vars) items
+               | _ -> ());
+              match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
+            List.iter stmt u.parsed.body;
+            !out in
+        let bound = bound @ rest in
         Some { of_module = (if u == root && !loaded = None then "__main__" else u.pyname); in_cpp = u.cname; shown; binds = if shown then List.sort compare (own @ bound) else [] }) st.order;
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
