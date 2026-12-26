@@ -5473,10 +5473,9 @@ and builtin_next fs ?(float = false) loc args kws =
     | [ g; d ] -> (g, Some d)
     | _ -> error loc "next() takes a generator and maybe a default" in
   match g.desc with
-  | A.GeneratorExp _ when dynamic_now () ->
-    error g.loc "next() of a generator expression is not supported in a module of dynamic code yet: write a for loop with a break"
-  | A.GeneratorExp (x, gens) -> next_of_genexp fs ~float loc g x gens d
+  | A.GeneratorExp (x, gens) when not (dynamic_now ()) -> next_of_genexp fs ~float loc g x gens d
   | _ ->
+  (match g.desc with A.GeneratorExp _ -> Hashtbl.replace used_up (!cur_mod, g.loc) () | _ -> ());   (* (dynamic code's: a generator that no one else has) *)
   let g' = check_expr fs g in
   match (g'.ty, d) with
   | TClass c, None when Dunders.find g'.ty "__next__" <> None ->
