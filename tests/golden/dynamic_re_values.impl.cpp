@@ -40,7 +40,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
             (str) tmp_5);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(7);
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L7: r = f(*a)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
@@ -263,15 +263,18 @@ Any lambda_closure_15::operator()()
     SNK_DEF("<lambda>", 19, Any);
 
     static constinit const py::dyn::Site site_sub_1{"sub"};
-            SNK_ROOTS((Any) compile_1, (Any) tmp_1);
+    static constinit const py::dyn::Site site_sub_2{"sub"};
+            SNK_ROOTS((Any) compile_1, (Any) tmp_1, (Any) tmp_2);
     // L19: re.compile(b"a").sub(b"x", bytearray(b"aba"))
     Any compile_1 = ::snk::_dyn_re::compile(py::box(py::bytes_literal<"a">()), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(19);
-    Any tmp_1 = py::dyn::callmethod(site_sub_1, compile_1,
+    Any tmp_1 = py::dyn::method_there(site_sub_1, compile_1);
+            SNK_KEEP(tmp_1); SNK_DROP(compile_1); SNK_CHECK(19);
+    Any tmp_2 = py::dyn::callmethod(site_sub_2, tmp_1,
             {py::box(py::bytes_literal<"x">()),
             py::box(bytearray::of_view(py::bytes_literal<"aba">()))});
-            SNK_KEEP(tmp_1); SNK_DROP(compile_1); SNK_CHECK_GC(19);
-    return tmp_1;
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+    return tmp_2;
 }
 
 Any lambda_closure_16::operator()()
@@ -507,8 +510,6 @@ void snk_h_top()
                     (std::variant<bytes, str, std::monostate>) print_arg3, (str) print_text0);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    dynamic_re_values::p = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_re_values::m = py::stored_global<Any>(Any());  SNK_GC();
     // L4: p = re.compile(r"(?P<a>\w)(\d)?")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("(?P<a>\\w)(\\d)?")), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(4);

@@ -72,13 +72,13 @@ l 139 148
 149 46 except TypeError as e:
 151 47 print("TypeError")
 l 150 152
-155 46 except TypeError as e:
-l 153 157
-l 149 158
-f 61 161 3 main
-164 50 def pick():
-168 51 print("pick")
-169 52 return 0
-f 165 170 50 pick
-173 74 main()
-f 174 178 1 <module>
+153 46 except TypeError as e:
+l 153 154
+l 149 155
+f 61 158 3 main
+161 50 def pick():
+165 51 print("pick")
+166 52 return 0
+f 162 167 50 pick
+170 74 main()
+f 171 175 1 <module>

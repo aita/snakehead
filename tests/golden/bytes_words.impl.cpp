@@ -42,7 +42,7 @@ Int Order::step()
 {
     SNK_DEF("step", 71, Int);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Order.n");
     // L73: self.data = bytes(range(16, 32))
     list<Int> comp;  SNK_ROOTS(this, comp, (bytes) tmp_1);
     for (std::int64_t elt = 16; elt < 32; elt++) {  SNK_GC();
@@ -50,7 +50,7 @@ Int Order::step()
     }
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(73);
     this->data = py::stored<bytes>(this, tmp_1);
-    return this->n;
+    return py::small(this->n);
 }
 
 // L7: def total(data: bytes) -> tuple[int, int, int]:

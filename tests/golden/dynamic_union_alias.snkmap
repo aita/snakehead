@@ -16,10 +16,10 @@ f 54 58 18 g
 f 62 66 20 k
 69 0 
 80 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
-95 13 print(h(1), h("a"), h(None), h(1.5))
-101 19 print(g(B()), g(D()), g(3))
-106 21 print(k(1, 2), k("a", None))
-111 22 FLAGS = 1 | 2
-112 23 print(FLAGS)
-f 70 113 1 <module>
-117 0 
+97 13 print(h(1), h("a"), h(None), h(1.5))
+103 19 print(g(B()), g(D()), g(3))
+108 21 print(k(1, 2), k("a", None))
+113 22 FLAGS = 1 | 2
+114 23 print(FLAGS)
+f 70 115 1 <module>
+119 0 

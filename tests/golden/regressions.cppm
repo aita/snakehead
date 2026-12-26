@@ -97,7 +97,7 @@ struct Later : Object {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int depth{};
+    std::int64_t depth{};
 
     // L109: def __init__(self) -> None:
     SNK_SMALL void init_();

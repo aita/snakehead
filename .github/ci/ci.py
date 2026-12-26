@@ -263,6 +263,8 @@ JOBS = [
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    # the tests' programs without their hints: every one on the VM, and some compiled, others in each run
+    Job("hints-out", TURN[1], LLVM, [py("tests/hints_out_test.py", "--native", "60")]),
     Job("vm-asan", NIGHT, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
     corpus("clang-stress", TURN[0], LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal

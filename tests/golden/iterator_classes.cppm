@@ -8,6 +8,7 @@
 // Classes with a __next__: loops, next() with and without a default, iterator arguments.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -60,7 +61,7 @@ struct Doubled;
 struct Count : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int i{};
+    std::int64_t i{};
     Int stop{};
 
     SNK_SMALL void init_(Int stop);

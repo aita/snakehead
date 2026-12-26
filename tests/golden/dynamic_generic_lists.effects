@@ -73,7 +73,7 @@ randrange: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivis
 $init: may raise ValueError, IndexError; may allocate: line 624 allocates a _Shared object (it escapes: stored in a module variable at line 624)
 [../../stdlib/_dyn_bisect.py]
 [../../stdlib/_dyn_random.py]
-choice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
+choice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 runs a dynamic operation, which may do anything
 $init: may raise ValueError, IndexError; may allocate: line 12 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 624) (line 624)
 [dynamic_generic_lists.py]
 D.__init__: may raise IndexError; may allocate: line 5 allocates a Random object (it escapes: stored in a field at line 5)

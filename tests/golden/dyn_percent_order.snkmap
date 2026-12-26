@@ -25,30 +25,30 @@ f 49 59 19 __repr__
 69 48 print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
 f 63 87 47 f
 90 0 
-102 4 g = 65
-103 5 shown = 0
-105 26 a = A(0)
-106 27 b = A(1)
-108 28 print("%s %s %s" % (a, g, [b]))
-117 29 print("%s %s %d" % (a, g, g))
-122 30 print("%s %d" % (a, a.n))
-127 31 print("%s %s" % (a, a.n))
-132 32 print("%s%% %r %s" % (a, b, g))
-138 33 print("%5s|%-5.2s|%s" % (a, b, g + 1))
-146 34 print("%100s %s" % (a, g))
-151 35 print("%.100s %s" % (a, g))
-156 36 print("%+s %05s %s" % (a, b, g))
-163 37 print("%s %s %s" % (a, b, a))
-168 38 print("%s %x %s" % (g, g, a))
-172 39 t = (a, g, b)
-176 40 print("%s %s %s" % t, g)
-181 41 print("%s %*d %s" % (a, 5, g, g))
-185 42 fmt = "%s %s"
-187 43 print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
-195 44 print("%s: %s" % ([a, b], g), shown)
-203 51 f("é", 2)
-205 52 f(2.5, {"a": (1, "b")})
-215 53 f(b"x", True)
-217 54 f((1, 2), "z")
-f 91 219 1 <module>
-223 0 
+95 4 g = 65
+96 5 shown = 0
+98 26 a = A(0)
+99 27 b = A(1)
+109 28 print("%s %s %s" % (a, g, [b]))
+118 29 print("%s %s %d" % (a, g, g))
+123 30 print("%s %d" % (a, a.n))
+128 31 print("%s %s" % (a, a.n))
+133 32 print("%s%% %r %s" % (a, b, g))
+139 33 print("%5s|%-5.2s|%s" % (a, b, g + 1))
+147 34 print("%100s %s" % (a, g))
+152 35 print("%.100s %s" % (a, g))
+157 36 print("%+s %05s %s" % (a, b, g))
+164 37 print("%s %s %s" % (a, b, a))
+169 38 print("%s %x %s" % (g, g, a))
+173 39 t = (a, g, b)
+177 40 print("%s %s %s" % t, g)
+182 41 print("%s %*d %s" % (a, 5, g, g))
+186 42 fmt = "%s %s"
+188 43 print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
+196 44 print("%s: %s" % ([a, b], g), shown)
+204 51 f("é", 2)
+206 52 f(2.5, {"a": (1, "b")})
+216 53 f(b"x", True)
+218 54 f((1, 2), "z")
+f 91 220 1 <module>
+224 0 

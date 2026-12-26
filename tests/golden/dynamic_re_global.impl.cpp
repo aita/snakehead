@@ -52,7 +52,7 @@ void snk_h_top()
                     (Any) tmp_1, (Any) held12, (Any) held12_2);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_re_global::rx = py::stored_global<Any>(py::dyn::unbound());
     dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
     // L10: print(get().findall("aabca"), get().sub("x", "aabca"))
     Any get_1 = dynamic_re_global::get();  SNK_KEEP(get_1); SNK_CHECK(10);

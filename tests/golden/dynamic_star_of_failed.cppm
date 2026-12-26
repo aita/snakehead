@@ -18,14 +18,14 @@ import snakehead;
 namespace snk::dynamic_star_of_failed {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::str;
 
 }  // namespace snk::dynamic_star_of_failed
 
 export namespace snk::dynamic_star_of_failed {
 
 // L6: def parts(s):
-Any parts(Any s);
+Any parts(str s);
 
 // dynamic_star_of_failed.py's top, which the initialisation runs.
 void snk_h_top();

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -53,7 +54,7 @@ struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -100,7 +101,7 @@ struct Holder : Object {
     py::member<Shown> s{};
     py::member<Shown> o{};
     std::variant<Shown*, Int> u{};
-    Int n{};
+    std::int64_t n{};
 
     // L30: def __init__(self) -> None:
     SNK_SMALL void init_();

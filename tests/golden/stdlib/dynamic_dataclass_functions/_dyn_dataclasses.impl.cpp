@@ -78,8 +78,7 @@ Any _names(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    Any found = py::dyn::unbound();  SNK_CHECK(28);
-            SNK_ROOTS_IN(py::ctx(), obj, found, (Any) value_1);
+    Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), obj, found, (Any) value_1);
     // L29: if isinstance(obj, type):
     //          return None
     bool tmp_1 =
@@ -123,7 +122,7 @@ Any fields(Any class_or_instance)
 {
     SNK_LIB_FRAME(Any);
 
-    Any found = py::dyn::unbound();  SNK_CHECK(42);
+    Any found = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), class_or_instance, found, (list<Any>) comp, (Int) i_from_1,
                     (Int) tmp_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (Any) tmp_2, (Any) tmp_3, (Field*) field_1, (Any) tmp_4, (Any) tmp_5,
@@ -184,10 +183,10 @@ Any _asdict_inner(Any obj, Any dict_factory)
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_items_3{"items"};
-    Any names = py::dyn::unbound();  SNK_CHECK(54);
-    Any result = py::dyn::unbound();  SNK_CHECK(54);
-    Any k = py::dyn::unbound();  SNK_CHECK(54);
-    Any v = py::dyn::unbound();  SNK_CHECK(54);
+    Any names = py::dyn::unbound();
+    Any result = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any v = py::dyn::unbound();
             SNK_ROOTS(obj, dict_factory, names, result, k, v, (Any) tmp_2, (Any) comp, (Any) name,
                     (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) tmp_5,
                     (list<Any>) comp_2, (Any) name_2, (Iterator<Any>*) tmp_7,
@@ -522,10 +521,10 @@ Any _astuple_inner(Any obj, Any tuple_factory)
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_items_3{"items"};
-    Any names = py::dyn::unbound();  SNK_CHECK(95);
-    Any result = py::dyn::unbound();  SNK_CHECK(95);
-    Any k = py::dyn::unbound();  SNK_CHECK(95);
-    Any v = py::dyn::unbound();  SNK_CHECK(95);
+    Any names = py::dyn::unbound();
+    Any result = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any v = py::dyn::unbound();
             SNK_ROOTS(obj, tuple_factory, names, result, k, v, (list<Any>) comp, (Any) name,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_6,
                     (Any) tmp_8, (list<Any>) comp_2, (Any) v_2, (Iterator<Any>*) tmp_9,
@@ -836,7 +835,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
                     (Any) tmp_14, (Any) tmp_15);
 
     Any changes = py::box(_dyn_changes);  SNK_KEEP(changes);
-    Any f = py::dyn::unbound();  SNK_KEEP(f); SNK_CHECK(133);
+    Any f = py::dyn::unbound();  SNK_KEEP(f);
     // L137: if _names(obj) is None:
     //           raise TypeError("replace() should be called on dataclass instances")
     Any _names_1 = _dyn_dataclasses::_names(obj);  SNK_KEEP(_names_1); SNK_CHECK(137);
@@ -928,11 +927,13 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
 // ../../stdlib/_dyn_dataclasses.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
-    ::snk::copy::snk_h_init();  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
-    _dyn_dataclasses::snk_u_Zudyndef_asdictZd_dict_factory = py::stored_global<Any>(Any());
-    _dyn_dataclasses::snk_u_Zudyndef_astupleZd_tuple_factory = py::stored_global<Any>(Any());
+    ::snk::copy::snk_h_init();
+    _dyn_dataclasses::snk_u_Zudyndef_asdictZd_dict_factory =
+            py::stored_global<Any>(py::dyn::unbound());
+    _dyn_dataclasses::snk_u_Zudyndef_astupleZd_tuple_factory =
+            py::stored_global<Any>(py::dyn::unbound());
 
     // L80: dict
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});

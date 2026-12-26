@@ -1,0 +1,110 @@
+dynamic_none.py:6: def noisy(v: int) -> int
+dynamic_none.py:11: def said(text: str) -> str
+dynamic_none.py:17: def Vec.__init__(self, x: Any) -> None
+dynamic_none.py:20: def Vec.__add__(self, other: Any) -> Vec
+dynamic_none.py:23: def Vec.__radd__(self, other: Any) -> Vec
+dynamic_none.py:34: def Item.__init__(self, w: int) -> None
+dynamic_none.py:36: self.owner: Item | None
+dynamic_none.py:38: def Item.heavy(self, than: int) -> bool
+dynamic_none.py:44: self.xs: list[int] | None
+dynamic_none.py:45: self.d: dict[str, int] | None
+dynamic_none.py:46: self.n: int | None
+dynamic_none.py:47: self.m: int | None
+dynamic_none.py:48: self.s: str | None
+dynamic_none.py:49: self.pt: tuple[int, int] | None
+dynamic_none.py:50: self.f: float | None
+dynamic_none.py:51: self.item: Item | None
+dynamic_none.py:52: self.call: Callable[[Any], Any] | None
+dynamic_none.py:53: self.vec: Vec | None
+dynamic_none.py:54: self.b: bytes | None
+dynamic_none.py:56: def Box.fill(self) -> None
+dynamic_none.py:69: def Box.e0(self) -> None
+dynamic_none.py:72: def Box.e1(self) -> None
+dynamic_none.py:75: def Box.e2(self) -> None
+dynamic_none.py:78: def Box.e3(self) -> None
+dynamic_none.py:81: def Box.e4(self) -> None
+dynamic_none.py:84: def Box.e5(self) -> None
+dynamic_none.py:87: def Box.e6(self) -> None
+dynamic_none.py:90: def Box.e7(self) -> None
+dynamic_none.py:93: def Box.e8(self) -> None
+dynamic_none.py:96: def Box.e9(self) -> None
+dynamic_none.py:99: def Box.e10(self) -> None
+dynamic_none.py:102: def Box.e11(self) -> None
+dynamic_none.py:105: def Box.e12(self) -> None
+dynamic_none.py:108: def Box.e13(self) -> None
+dynamic_none.py:111: def Box.e14(self) -> None
+dynamic_none.py:114: def Box.e15(self) -> None
+dynamic_none.py:117: def Box.e16(self) -> None
+dynamic_none.py:120: def Box.e17(self) -> None
+dynamic_none.py:123: def Box.e18(self) -> None
+dynamic_none.py:126: def Box.e19(self) -> None
+dynamic_none.py:129: def Box.e20(self) -> None
+dynamic_none.py:132: def Box.e21(self) -> None
+dynamic_none.py:135: def Box.e22(self) -> None
+dynamic_none.py:138: def Box.e23(self) -> None
+dynamic_none.py:141: def Box.e24(self) -> None
+dynamic_none.py:144: def Box.e25(self) -> None
+dynamic_none.py:147: def Box.e26(self) -> None
+dynamic_none.py:150: def Box.e27(self) -> None
+dynamic_none.py:153: def Box.e28(self) -> None
+dynamic_none.py:156: def Box.e29(self) -> None
+dynamic_none.py:159: def Box.e30(self) -> None
+dynamic_none.py:162: def Box.e31(self) -> None
+dynamic_none.py:165: def Box.e32(self) -> None
+dynamic_none.py:168: def Box.e33(self) -> None
+dynamic_none.py:171: def Box.e34(self) -> None
+dynamic_none.py:174: def Box.e35(self) -> None
+dynamic_none.py:177: def Box.e36(self) -> None
+dynamic_none.py:180: def Box.e37(self) -> None
+dynamic_none.py:183: def Box.e38(self) -> None
+dynamic_none.py:186: def Box.e39(self) -> None
+dynamic_none.py:189: def Box.e40(self) -> None
+dynamic_none.py:192: def Box.e41(self) -> None
+dynamic_none.py:195: def Box.e42(self) -> None
+dynamic_none.py:198: def Box.e43(self) -> None
+dynamic_none.py:201: def Box.e44(self) -> None
+dynamic_none.py:204: def Box.e45(self) -> None
+dynamic_none.py:207: def Box.e46(self) -> None
+dynamic_none.py:210: def Box.e47(self) -> None
+dynamic_none.py:213: def Box.e48(self) -> None
+dynamic_none.py:216: def Box.e49(self) -> None
+dynamic_none.py:219: def Box.e50(self) -> None
+dynamic_none.py:222: def Box.e51(self) -> None
+dynamic_none.py:225: def Box.e52(self) -> None
+dynamic_none.py:228: def Box.e53(self) -> None
+dynamic_none.py:231: def Box.e54(self) -> None
+dynamic_none.py:234: def Box.e55(self) -> None
+dynamic_none.py:237: def Box.e56(self) -> None
+dynamic_none.py:240: def Box.e57(self) -> None
+dynamic_none.py:243: def Box.e58(self) -> None
+dynamic_none.py:246: def Box.e59(self) -> None
+dynamic_none.py:249: def Box.e60(self) -> None
+dynamic_none.py:252: def Box.s0(self) -> None
+dynamic_none.py:256: def Box.s1(self) -> None
+dynamic_none.py:260: def Box.s2(self) -> None
+dynamic_none.py:264: def Box.s3(self) -> None
+dynamic_none.py:268: def Box.s4(self) -> None
+dynamic_none.py:272: def Box.s5(self) -> None
+dynamic_none.py:276: def Box.s6(self) -> None
+dynamic_none.py:280: def Box.s7(self) -> None
+dynamic_none.py:284: def Box.s8(self) -> None
+dynamic_none.py:288: def Box.s9(self) -> None
+dynamic_none.py:292: def Box.s10(self) -> None
+dynamic_none.py:296: def Box.s11(self) -> None
+dynamic_none.py:300: def Box.s12(self) -> None
+dynamic_none.py:304: def Box.s13(self) -> None
+dynamic_none.py:308: def Box.s14(self) -> None
+dynamic_none.py:312: def Box.s15(self) -> None
+dynamic_none.py:316: def Box.s16(self) -> None
+dynamic_none.py:320: def Box.s17(self) -> None
+dynamic_none.py:324: def Box.s18(self) -> None
+dynamic_none.py:328: def Box.s19(self) -> None
+dynamic_none.py:332: def Box.s20(self) -> None
+dynamic_none.py:336: def Box.s21(self) -> None
+dynamic_none.py:340: def Box.s22(self) -> None
+dynamic_none.py:344: def Box.s23(self) -> None
+dynamic_none.py:348: def Box.loop(self) -> None
+dynamic_none.py:354: def Box.show(self) -> None
+dynamic_none.py:368: def tried(name: str, f: Callable[[], Any]) -> None
+dynamic_none.py:376: def run(box: Box) -> None
+dynamic_none.py: 213 names without hints: 94 are Any (parameters 6 of 13, results 87 of 182, locals 0 of 3, fields 1 of 14, module variables 0 of 1), 2 hold Any items

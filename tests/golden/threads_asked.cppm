@@ -14,6 +14,7 @@
 // start) ask at each operation.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -54,7 +55,7 @@ struct Box : Object {
     dict<Int, Int> table{};
     dict<Int, Cell*> cells{};
     bool stop{};
-    Int count{};
+    std::int64_t count{};
     py::member<::snk::threading::Event> began{};
 
     // L16: def __init__(self) -> None:
