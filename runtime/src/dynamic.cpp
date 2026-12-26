@@ -1798,6 +1798,13 @@ const Descriptor NativeBound::descriptor = detail::runtime_descriptor<NativeBoun
 
 bool is_native_bound(const Any& a) { return a.type() == &NativeBound::descriptor; }
 NativeBound* native_bound(const Any& a) { return static_cast<NativeBound*>(a.object()); }
+Any native_bound_to(const Any& self, const Any& name)
+{
+    NativeBound* const b = make<NativeBound>();
+    b->self = stored_new(b, self);
+    b->name = stored_new(b, name);
+    return Any::of_object(&NativeBound::descriptor, b);
+}
 
 // a method of an object: what o.m gives (CPython's bound method)
 struct BoundObj : Object {
@@ -5874,6 +5881,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         return Any::of_int(h);
     }
+    if (is("method_held"))   // (dynamic.hpp's, where the place has no Site)
+        return has_table(x[0]) || x[0].kind() == Kind::Type ? run(Op::GetAttr, str_of(x[1]).view(), {x[0]}) : native_bound_to(x[0], x[1]);
     if (is("tuple_of"))   // a list that nothing else has, made a tuple
         return is_list(x[0]) ? tuple_any(list_of(x[0])) : tuple_any(values_of(x[0]));
     if (is("list") || is("tuple")) {
@@ -7702,6 +7711,13 @@ Any getattr_of(const Site& s, Any o)
             if (const Any x = load_global(*a->global); !is_func(x)) [[likely]]
                 return x;
     return getattr_by_answer(s, o);
+}
+
+Any method_held_of(const Site& s, Any o)
+{
+    if (has_table(o) || o.kind() == Kind::Type)
+        return getattr_of(s, o);
+    return native_bound_to(o, of_str(str::of_literal(s.name, s.size)));
 }
 
 void setattr_of(const Site& s, Any o, Any v)

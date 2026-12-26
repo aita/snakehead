@@ -3204,1794 +3204,6 @@ void diff_bytes::snk_h_release()
     hexc_1 = nullptr;
 }
 
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
-_line_iterator::_line_iterator(Any diff_lines_iterator) : diff_lines_iterator(diff_lines_iterator)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool _line_iterator::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lines = tmp_1;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_lines = tmp_2;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_blanks_pending = tmp_3;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        num_blanks_to_yield = tmp_4;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        s = tmp_5;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_6;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_7;
-        lines = py::box(list<Any>());
-        num_lines = py::box(list<Any>{py::box(Int(0)), py::box(Int(0))});
-        // L1457: num_blanks_pending, num_blanks_to_yield = 0, 0
-        values_1 = std::pair<Any, Any>{py::box(Int(0)), py::box(Int(0))};
-        num_blanks_pending = values_1.first;
-        num_blanks_to_yield = values_1.second;
-        while (true) {
-            // L1462: while len(lines) < 4:
-            //            lines.append(next(diff_lines_iterator, 'X'))
-            while (true) {
-                tmp_8 = py::dyn::len(lines);  SNK_LEAVE_PASS();
-                if (!(tmp_8 < 4))
-                    break;
-                // L1463: lines.append(next(diff_lines_iterator, 'X'))
-                tmp_9 = py::dyn::run(py::dyn::Op(42), "", {diff_lines_iterator, py::box(str("X"))});
-                        SNK_LEAVE_PASS();
-                py::dyn::callmethod(site_append_1, lines, {tmp_9});  SNK_LEAVE_PASS();
-            }
-            // L1464: s = ''.join([line[0] for line in lines])
-            snk_h_comp_1464_20 = list<str>();
-            tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
-                    SNK_LEAVE_PASS();
-            generator_1 = tmp_10;
-            while (generator_1->next(snk_h_v_line_1464_20)) {
-                tmp_11 = py::dyn::getitem(snk_h_v_line_1464_20, py::box(Int(0)));  SNK_LEAVE_PASS();
-                tmp_12 = py::dyn::to_str(tmp_11);  SNK_LEAVE_PASS();
-                snk_h_comp_1464_20.append(tmp_12);
-            }
-                    SNK_LEAVE_PASS();
-            s = py::box(str("").join(snk_h_comp_1464_20));
-            // L1465: if s.startswith('X'):
-            //            # When no more lines, pump out any remaining blank lines so the
-            //            # corresponding add/delete lines get a matching blank line so
-            //            # all line pairs get yielded at the next level.
-            //            num_blanks_to_yield = num_blanks_pending
-            //        elif s.startswith('-?+?'):
-            //            # simple intraline change
-            //            yield _make_line(lines,'?',0,num_lines),
-            //         _make_line(lines,'?',1,num_lines), True
-            //            continue
-            //        elif s.startswith('--++'):
-            //            # in delete block, add block coming: we do NOT want to get
-            //            # caught up on blank lines yet, just process the delete line
-            //            num_blanks_pending -= 1
-            //            yield _make_line(lines,'-',0,num_lines), None, True
-            //            continue
-            //        elif s.startswith(('--?+', '--+', '- ')):
-            //            # in delete block and see an intraline change or unchanged line
-            //            # coming: yield the delete line and then blanks
-            //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
-            //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
-            //        elif s.startswith('-+?'):
-            //            # intraline change
-            //            yield _make_line(lines,None,0,num_lines),
-            //         _make_line(lines,'?',1,num_lines), True
-            //            continue
-            //        elif s.startswith('-?+'):
-            //            # intraline change
-            //            yield _make_line(lines,'?',0,num_lines),
-            //         _make_line(lines,None,1,num_lines), True
-            //            continue
-            //        elif s.startswith('-'):
-            //            # delete FROM line
-            //            num_blanks_pending -= 1
-            //            yield _make_line(lines,'-',0,num_lines), None, True
-            //            continue
-            //        elif s.startswith('+--'):
-            //            # in add block, delete block coming: we do NOT want to get
-            //            # caught up on blank lines yet, just process the add line
-            //            num_blanks_pending += 1
-            //            yield None, _make_line(lines,'+',1,num_lines), True
-            //            continue
-            //        elif s.startswith(('+ ', '+-')):
-            //            # will be leaving an add block: yield blanks then add line
-            //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
-            //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
-            //        elif s.startswith('+'):
-            //            # inside an add block, yield the add line
-            //            num_blanks_pending += 1
-            //            yield None, _make_line(lines,'+',1,num_lines), True
-            //            continue
-            //        elif s.startswith(' '):
-            //            # unchanged text, yield it to both sides
-            //            yield
-            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-            //            continue
-            tmp_13 = py::dyn::callmethod(site_startswith_1, s, {py::box(str("X"))});
-                    SNK_LEAVE_PASS();
-            tmp_14 = py::dyn::truth(tmp_13);  SNK_LEAVE_PASS();
-            if (tmp_14) {
-                num_blanks_to_yield = num_blanks_pending;
-            } else {
-                // L1470: elif s.startswith('-?+?'):
-                //            # simple intraline change
-                //            yield _make_line(lines,'?',0,num_lines),
-                //         _make_line(lines,'?',1,num_lines), True
-                //            continue
-                //        elif s.startswith('--++'):
-                //            # in delete block, add block coming: we do NOT want to get
-                //            # caught up on blank lines yet, just process the delete line
-                //            num_blanks_pending -= 1
-                //            yield _make_line(lines,'-',0,num_lines), None, True
-                //            continue
-                //        elif s.startswith(('--?+', '--+', '- ')):
-                //            # in delete block and see an intraline change or unchanged line
-                //            # coming: yield the delete line and then blanks
-                //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
-                //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
-                //        elif s.startswith('-+?'):
-                //            # intraline change
-                //            yield _make_line(lines,None,0,num_lines),
-                //         _make_line(lines,'?',1,num_lines), True
-                //            continue
-                //        elif s.startswith('-?+'):
-                //            # intraline change
-                //            yield _make_line(lines,'?',0,num_lines),
-                //         _make_line(lines,None,1,num_lines), True
-                //            continue
-                //        elif s.startswith('-'):
-                //            # delete FROM line
-                //            num_blanks_pending -= 1
-                //            yield _make_line(lines,'-',0,num_lines), None, True
-                //            continue
-                //        elif s.startswith('+--'):
-                //            # in add block, delete block coming: we do NOT want to get
-                //            # caught up on blank lines yet, just process the add line
-                //            num_blanks_pending += 1
-                //            yield None, _make_line(lines,'+',1,num_lines), True
-                //            continue
-                //        elif s.startswith(('+ ', '+-')):
-                //            # will be leaving an add block: yield blanks then add line
-                //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
-                //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
-                //        elif s.startswith('+'):
-                //            # inside an add block, yield the add line
-                //            num_blanks_pending += 1
-                //            yield None, _make_line(lines,'+',1,num_lines), True
-                //            continue
-                //        elif s.startswith(' '):
-                //            # unchanged text, yield it to both sides
-                //            yield
-                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                //            continue
-                tmp_15 = py::dyn::callmethod(site_startswith_2, s, {py::box(str("-?+?"))});
-                        SNK_LEAVE_PASS();
-                tmp_16 = py::dyn::truth(tmp_15);  SNK_LEAVE_PASS();
-                if (tmp_16) {
-                    // L1472: yield _make_line(lines,'?',0,num_lines),
-                    //         _make_line(lines,'?',1,num_lines), True
-                    _make_line_1 = difflib::_make_line(lines, py::box(str("?")), py::box(Int(0)),
-                            num_lines);  SNK_LEAVE_PASS();
-                    _make_line_2 = difflib::_make_line(lines, py::box(str("?")), py::box(Int(1)),
-                            num_lines);  SNK_LEAVE_PASS();
-                    out =
-                            py::box(std::tuple<Any, Any, Any>{_make_line_1, _make_line_2,
-                            py::box(true)});  SNK_KEEP(out);
-                    state = 1;
-                    return true;
-                case 1:;  SNK_LEAVE_PASS();
-                    continue;
-                } else {
-                    // L1474: elif s.startswith('--++'):
-                    //            # in delete block, add block coming: we do NOT want to get
-                    //            # caught up on blank lines yet, just process the delete line
-                    //            num_blanks_pending -= 1
-                    //            yield _make_line(lines,'-',0,num_lines), None, True
-                    //            continue
-                    //        elif s.startswith(('--?+', '--+', '- ')):
-                    //            # in delete block and see an intraline change or unchanged line
-                    //            # coming: yield the delete line and then blanks
-                    //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
-                    //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
-                    //        elif s.startswith('-+?'):
-                    //            # intraline change
-                    //            yield _make_line(lines,None,0,num_lines),
-                    //         _make_line(lines,'?',1,num_lines), True
-                    //            continue
-                    //        elif s.startswith('-?+'):
-                    //            # intraline change
-                    //            yield _make_line(lines,'?',0,num_lines),
-                    //         _make_line(lines,None,1,num_lines), True
-                    //            continue
-                    //        elif s.startswith('-'):
-                    //            # delete FROM line
-                    //            num_blanks_pending -= 1
-                    //            yield _make_line(lines,'-',0,num_lines), None, True
-                    //            continue
-                    //        elif s.startswith('+--'):
-                    //            # in add block, delete block coming: we do NOT want to get
-                    //            # caught up on blank lines yet, just process the add line
-                    //            num_blanks_pending += 1
-                    //            yield None, _make_line(lines,'+',1,num_lines), True
-                    //            continue
-                    //        elif s.startswith(('+ ', '+-')):
-                    //            # will be leaving an add block: yield blanks then add line
-                    //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
-                    //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
-                    //        elif s.startswith('+'):
-                    //            # inside an add block, yield the add line
-                    //            num_blanks_pending += 1
-                    //            yield None, _make_line(lines,'+',1,num_lines), True
-                    //            continue
-                    //        elif s.startswith(' '):
-                    //            # unchanged text, yield it to both sides
-                    //            yield
-                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                    //            continue
-                    tmp_17 = py::dyn::callmethod(site_startswith_3, s, {py::box(str("--++"))});
-                            SNK_LEAVE_PASS();
-                    tmp_18 = py::dyn::truth(tmp_17);  SNK_LEAVE_PASS();
-                    if (tmp_18) {
-                        // L1477: num_blanks_pending -= 1
-                        tmp_19 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
-                                SNK_LEAVE_PASS();
-                        num_blanks_pending = tmp_19;
-                        // L1478: yield _make_line(lines,'-',0,num_lines), None, True
-                        _make_line_3 = difflib::_make_line(lines, py::box(str("-")),
-                                py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
-                        out =
-                                py::box(std::tuple<Any, Any, Any>{_make_line_3, Any(),
-                                py::box(true)});  SNK_KEEP(out);
-                        state = 2;
-                        return true;
-                    case 2:;  SNK_LEAVE_PASS();
-                        continue;
-                    } else {
-                        // L1480: elif s.startswith(('--?+', '--+', '- ')):
-                        //            # in delete block and see an intraline change or unchanged
-                        //         line
-                        //            # coming: yield the delete line and then blanks
-                        //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
-                        //            num_blanks_to_yield,num_blanks_pending =
-                        //         num_blanks_pending-1,0
-                        //        elif s.startswith('-+?'):
-                        //            # intraline change
-                        //            yield _make_line(lines,None,0,num_lines),
-                        //         _make_line(lines,'?',1,num_lines), True
-                        //            continue
-                        //        elif s.startswith('-?+'):
-                        //            # intraline change
-                        //            yield _make_line(lines,'?',0,num_lines),
-                        //         _make_line(lines,None,1,num_lines), True
-                        //            continue
-                        //        elif s.startswith('-'):
-                        //            # delete FROM line
-                        //            num_blanks_pending -= 1
-                        //            yield _make_line(lines,'-',0,num_lines), None, True
-                        //            continue
-                        //        elif s.startswith('+--'):
-                        //            # in add block, delete block coming: we do NOT want to get
-                        //            # caught up on blank lines yet, just process the add line
-                        //            num_blanks_pending += 1
-                        //            yield None, _make_line(lines,'+',1,num_lines), True
-                        //            continue
-                        //        elif s.startswith(('+ ', '+-')):
-                        //            # will be leaving an add block: yield blanks then add line
-                        //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
-                        //            num_blanks_to_yield,num_blanks_pending =
-                        //         num_blanks_pending+1,0
-                        //        elif s.startswith('+'):
-                        //            # inside an add block, yield the add line
-                        //            num_blanks_pending += 1
-                        //            yield None, _make_line(lines,'+',1,num_lines), True
-                        //            continue
-                        //        elif s.startswith(' '):
-                        //            # unchanged text, yield it to both sides
-                        //            yield
-                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                        //            continue
-                        tmp_20 = py::dyn::callmethod(site_startswith_4, s,
-                                {
-                                py::box(std::tuple<Any, Any, Any>{py::box(str("--?+")),
-                                py::box(str("--+")), py::box(str("- "))})});  SNK_LEAVE_PASS();
-                        tmp_21 = py::dyn::truth(tmp_20);  SNK_LEAVE_PASS();
-                        if (tmp_21) {
-                            // L1483: from_line,to_line = _make_line(lines,'-',0,num_lines), None
-                            _make_line_4 = difflib::_make_line(lines, py::box(str("-")),
-                                    py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
-                            values_2 = std::pair<Any, Any>{_make_line_4, Any()};
-                            from_line = values_2.first;
-                            to_line = values_2.second;
-                            // L1484: num_blanks_to_yield,num_blanks_pending =
-                            //         num_blanks_pending-1,0
-                            tmp_22 = py::dyn::sub(num_blanks_pending, py::box(Int(1)));
-                                    SNK_LEAVE_PASS();
-                            values_3 = std::pair<Any, Any>{tmp_22, py::box(Int(0))};
-                            num_blanks_to_yield = values_3.first;
-                            num_blanks_pending = values_3.second;
-                        } else {
-                            // L1485: elif s.startswith('-+?'):
-                            //            # intraline change
-                            //            yield _make_line(lines,None,0,num_lines),
-                            //         _make_line(lines,'?',1,num_lines), True
-                            //            continue
-                            //        elif s.startswith('-?+'):
-                            //            # intraline change
-                            //            yield _make_line(lines,'?',0,num_lines),
-                            //         _make_line(lines,None,1,num_lines), True
-                            //            continue
-                            //        elif s.startswith('-'):
-                            //            # delete FROM line
-                            //            num_blanks_pending -= 1
-                            //            yield _make_line(lines,'-',0,num_lines), None, True
-                            //            continue
-                            //        elif s.startswith('+--'):
-                            //            # in add block, delete block coming: we do NOT want to get
-                            //            # caught up on blank lines yet, just process the add line
-                            //            num_blanks_pending += 1
-                            //            yield None, _make_line(lines,'+',1,num_lines), True
-                            //            continue
-                            //        elif s.startswith(('+ ', '+-')):
-                            //            # will be leaving an add block: yield blanks then add line
-                            //            from_line, to_line = None,
-                            //         _make_line(lines,'+',1,num_lines)
-                            //            num_blanks_to_yield,num_blanks_pending =
-                            //         num_blanks_pending+1,0
-                            //        elif s.startswith('+'):
-                            //            # inside an add block, yield the add line
-                            //            num_blanks_pending += 1
-                            //            yield None, _make_line(lines,'+',1,num_lines), True
-                            //            continue
-                            //        elif s.startswith(' '):
-                            //            # unchanged text, yield it to both sides
-                            //            yield
-                            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                            //            continue
-                            tmp_23 = py::dyn::callmethod(site_startswith_5, s,
-                                    {py::box(str("-+?"))});  SNK_LEAVE_PASS();
-                            tmp_24 = py::dyn::truth(tmp_23);  SNK_LEAVE_PASS();
-                            if (tmp_24) {
-                                // L1487: yield _make_line(lines,None,0,num_lines),
-                                //         _make_line(lines,'?',1,num_lines), True
-                                _make_line_5 = difflib::_make_line(lines, Any(), py::box(Int(0)),
-                                        num_lines);  SNK_LEAVE_PASS();
-                                _make_line_6 = difflib::_make_line(lines, py::box(str("?")),
-                                        py::box(Int(1)), num_lines);  SNK_LEAVE_PASS();
-                                out =
-                                        py::box(std::tuple<Any, Any, Any>{_make_line_5,
-                                        _make_line_6, py::box(true)});  SNK_KEEP(out);
-                                state = 3;
-                                return true;
-                            case 3:;  SNK_LEAVE_PASS();
-                                continue;
-                            } else {
-                                // L1489: elif s.startswith('-?+'):
-                                //            # intraline change
-                                //            yield _make_line(lines,'?',0,num_lines),
-                                //         _make_line(lines,None,1,num_lines), True
-                                //            continue
-                                //        elif s.startswith('-'):
-                                //            # delete FROM line
-                                //            num_blanks_pending -= 1
-                                //            yield _make_line(lines,'-',0,num_lines), None, True
-                                //            continue
-                                //        elif s.startswith('+--'):
-                                //            # in add block, delete block coming: we do NOT want to
-                                //         get
-                                //            # caught up on blank lines yet, just process the add
-                                //         line
-                                //            num_blanks_pending += 1
-                                //            yield None, _make_line(lines,'+',1,num_lines), True
-                                //            continue
-                                //        elif s.startswith(('+ ', '+-')):
-                                //            # will be leaving an add block: yield blanks then add
-                                //         line
-                                //            from_line, to_line = None,
-                                //         _make_line(lines,'+',1,num_lines)
-                                //            num_blanks_to_yield,num_blanks_pending =
-                                //         num_blanks_pending+1,0
-                                //        elif s.startswith('+'):
-                                //            # inside an add block, yield the add line
-                                //            num_blanks_pending += 1
-                                //            yield None, _make_line(lines,'+',1,num_lines), True
-                                //            continue
-                                //        elif s.startswith(' '):
-                                //            # unchanged text, yield it to both sides
-                                //            yield
-                                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                //            continue
-                                tmp_25 = py::dyn::callmethod(site_startswith_6, s,
-                                        {py::box(str("-?+"))});  SNK_LEAVE_PASS();
-                                tmp_26 = py::dyn::truth(tmp_25);  SNK_LEAVE_PASS();
-                                if (tmp_26) {
-                                    // L1491: yield _make_line(lines,'?',0,num_lines),
-                                    //         _make_line(lines,None,1,num_lines), True
-                                    _make_line_7 = difflib::_make_line(lines, py::box(str("?")),
-                                            py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
-                                    _make_line_8 = difflib::_make_line(lines, Any(),
-                                            py::box(Int(1)), num_lines);  SNK_LEAVE_PASS();
-                                    out =
-                                            py::box(std::tuple<Any, Any, Any>{_make_line_7,
-                                            _make_line_8, py::box(true)});  SNK_KEEP(out);
-                                    state = 4;
-                                    return true;
-                                case 4:;  SNK_LEAVE_PASS();
-                                    continue;
-                                } else {
-                                    // L1493: elif s.startswith('-'):
-                                    //            # delete FROM line
-                                    //            num_blanks_pending -= 1
-                                    //            yield _make_line(lines,'-',0,num_lines), None,
-                                    //         True
-                                    //            continue
-                                    //        elif s.startswith('+--'):
-                                    //            # in add block, delete block coming: we do NOT
-                                    //         want to get
-                                    //            # caught up on blank lines yet, just process the
-                                    //         add line
-                                    //            num_blanks_pending += 1
-                                    //            yield None, _make_line(lines,'+',1,num_lines),
-                                    //         True
-                                    //            continue
-                                    //        elif s.startswith(('+ ', '+-')):
-                                    //            # will be leaving an add block: yield blanks then
-                                    //         add line
-                                    //            from_line, to_line = None,
-                                    //         _make_line(lines,'+',1,num_lines)
-                                    //            num_blanks_to_yield,num_blanks_pending =
-                                    //         num_blanks_pending+1,0
-                                    //        elif s.startswith('+'):
-                                    //            # inside an add block, yield the add line
-                                    //            num_blanks_pending += 1
-                                    //            yield None, _make_line(lines,'+',1,num_lines),
-                                    //         True
-                                    //            continue
-                                    //        elif s.startswith(' '):
-                                    //            # unchanged text, yield it to both sides
-                                    //            yield
-                                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                    //            continue
-                                    tmp_27 = py::dyn::callmethod(site_startswith_7, s,
-                                            {py::box(str("-"))});  SNK_LEAVE_PASS();
-                                    tmp_28 = py::dyn::truth(tmp_27);  SNK_LEAVE_PASS();
-                                    if (tmp_28) {
-                                        // L1495: num_blanks_pending -= 1
-                                        tmp_29 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
-                                                SNK_LEAVE_PASS();
-                                        num_blanks_pending = tmp_29;
-                                        // L1496: yield _make_line(lines,'-',0,num_lines), None,
-                                        //         True
-                                        _make_line_9 = difflib::_make_line(lines, py::box(str("-")),
-                                                py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
-                                        out =
-                                                py::box(std::tuple<Any, Any, Any>{_make_line_9,
-                                                Any(), py::box(true)});  SNK_KEEP(out);
-                                        state = 5;
-                                        return true;
-                                    case 5:;  SNK_LEAVE_PASS();
-                                        continue;
-                                    } else {
-                                        // L1498: elif s.startswith('+--'):
-                                        //            # in add block, delete block coming: we do NOT
-                                        //         want to get
-                                        //            # caught up on blank lines yet, just process
-                                        //         the add line
-                                        //            num_blanks_pending += 1
-                                        //            yield None, _make_line(lines,'+',1,num_lines),
-                                        //         True
-                                        //            continue
-                                        //        elif s.startswith(('+ ', '+-')):
-                                        //            # will be leaving an add block: yield blanks
-                                        //         then add line
-                                        //            from_line, to_line = None,
-                                        //         _make_line(lines,'+',1,num_lines)
-                                        //            num_blanks_to_yield,num_blanks_pending =
-                                        //         num_blanks_pending+1,0
-                                        //        elif s.startswith('+'):
-                                        //            # inside an add block, yield the add line
-                                        //            num_blanks_pending += 1
-                                        //            yield None, _make_line(lines,'+',1,num_lines),
-                                        //         True
-                                        //            continue
-                                        //        elif s.startswith(' '):
-                                        //            # unchanged text, yield it to both sides
-                                        //            yield
-                                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                        //            continue
-                                        tmp_30 = py::dyn::callmethod(site_startswith_8, s,
-                                                {py::box(str("+--"))});  SNK_LEAVE_PASS();
-                                        tmp_31 = py::dyn::truth(tmp_30);  SNK_LEAVE_PASS();
-                                        if (tmp_31) {
-                                            // L1501: num_blanks_pending += 1
-                                            tmp_32 = py::dyn::iadd(num_blanks_pending,
-                                                    py::box(Int(1)));  SNK_LEAVE_PASS();
-                                            num_blanks_pending = tmp_32;
-                                            // L1502: yield None, _make_line(lines,'+',1,num_lines),
-                                            //         True
-                                            tmp_33 = Any();
-                                            _make_line_10 = difflib::_make_line(lines,
-                                                    py::box(str("+")), py::box(Int(1)), num_lines);
-                                                    SNK_LEAVE_PASS();
-                                            out =
-                                                    py::box(std::tuple<Any, Any, Any>{tmp_33,
-                                                    _make_line_10, py::box(true)});  SNK_KEEP(out);
-                                            state = 6;
-                                            return true;
-                                        case 6:;  SNK_LEAVE_PASS();
-                                            continue;
-                                        } else {
-                                            // L1504: elif s.startswith(('+ ', '+-')):
-                                            //            # will be leaving an add block: yield
-                                            //         blanks then add line
-                                            //            from_line, to_line = None,
-                                            //         _make_line(lines,'+',1,num_lines)
-                                            //            num_blanks_to_yield,num_blanks_pending =
-                                            //         num_blanks_pending+1,0
-                                            //        elif s.startswith('+'):
-                                            //            # inside an add block, yield the add line
-                                            //            num_blanks_pending += 1
-                                            //            yield None,
-                                            //         _make_line(lines,'+',1,num_lines), True
-                                            //            continue
-                                            //        elif s.startswith(' '):
-                                            //            # unchanged text, yield it to both sides
-                                            //            yield
-                                            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                            //            continue
-                                            tmp_34 = py::dyn::callmethod(site_startswith_9, s,
-                                                    {
-                                                    py::box(std::pair<Any, Any>{py::box(str("+ ")),
-                                                    py::box(str("+-"))})});  SNK_LEAVE_PASS();
-                                            tmp_35 = py::dyn::truth(tmp_34);  SNK_LEAVE_PASS();
-                                            if (tmp_35) {
-                                                // L1506: from_line, to_line = None,
-                                                //         _make_line(lines,'+',1,num_lines)
-                                                tmp_36 = Any();
-                                                _make_line_11 = difflib::_make_line(lines,
-                                                        py::box(str("+")), py::box(Int(1)),
-                                                        num_lines);  SNK_LEAVE_PASS();
-                                                values_4 = std::pair<Any, Any>{tmp_36,
-                                                        _make_line_11};
-                                                from_line = values_4.first;
-                                                to_line = values_4.second;
-                                                // L1507: num_blanks_to_yield,num_blanks_pending =
-                                                //         num_blanks_pending+1,0
-                                                tmp_37 = py::dyn::add(num_blanks_pending,
-                                                        py::box(Int(1)));  SNK_LEAVE_PASS();
-                                                values_5 = std::pair<Any, Any>{tmp_37,
-                                                        py::box(Int(0))};
-                                                num_blanks_to_yield = values_5.first;
-                                                num_blanks_pending = values_5.second;
-                                            } else {
-                                                // L1508: elif s.startswith('+'):
-                                                //            # inside an add block, yield the add
-                                                //         line
-                                                //            num_blanks_pending += 1
-                                                //            yield None,
-                                                //         _make_line(lines,'+',1,num_lines), True
-                                                //            continue
-                                                //        elif s.startswith(' '):
-                                                //            # unchanged text, yield it to both
-                                                //         sides
-                                                //            yield
-                                                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                //            continue
-                                                tmp_38 = py::dyn::callmethod(site_startswith_10, s,
-                                                        {py::box(str("+"))});  SNK_LEAVE_PASS();
-                                                tmp_39 = py::dyn::truth(tmp_38);  SNK_LEAVE_PASS();
-                                                if (tmp_39) {
-                                                    // L1510: num_blanks_pending += 1
-                                                    tmp_40 = py::dyn::iadd(num_blanks_pending,
-                                                            py::box(Int(1)));  SNK_LEAVE_PASS();
-                                                    num_blanks_pending = tmp_40;
-                                                    // L1511: yield None,
-                                                    //         _make_line(lines,'+',1,num_lines),
-                                                    //         True
-                                                    tmp_41 = Any();
-                                                    _make_line_12 = difflib::_make_line(lines,
-                                                            py::box(str("+")), py::box(Int(1)),
-                                                            num_lines);  SNK_LEAVE_PASS();
-                                                    out =
-                                                            py::box(std::tuple<Any, Any, Any>{
-                                                            tmp_41, _make_line_12, py::box(true)});
-                                                            SNK_KEEP(out);
-                                                    state = 7;
-                                                    return true;
-                                                case 7:;  SNK_LEAVE_PASS();
-                                                    continue;
-                                                } else {
-                                                    // L1513: elif s.startswith(' '):
-                                                    //            # unchanged text, yield it to both
-                                                    //         sides
-                                                    //            yield
-                                                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                    //            continue
-                                                    tmp_42 = py::dyn::callmethod(site_startswith_11,
-                                                            s, {py::box(str(" "))});
-                                                            SNK_LEAVE_PASS();
-                                                    tmp_43 = py::dyn::truth(tmp_42);
-                                                            SNK_LEAVE_PASS();
-                                                    if (tmp_43) {
-                                                        // L1515: yield
-                                                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                        tmp_44 = py::dyn::run(py::dyn::Op(44), "",
-                                                                {lines, Any(), Any(), Any()});
-                                                                SNK_LEAVE_PASS();
-                                                        _make_line_13 =
-                                                                difflib::_make_line(tmp_44, Any(),
-                                                                py::box(Int(0)), num_lines);
-                                                                SNK_LEAVE_PASS();
-                                                        _make_line_14 =
-                                                                difflib::_make_line(lines, Any(),
-                                                                py::box(Int(1)), num_lines);
-                                                                SNK_LEAVE_PASS();
-                                                        out =
-                                                                py::box(std::tuple<Any, Any, Any>{
-                                                                _make_line_13, _make_line_14,
-                                                                py::box(false)});  SNK_KEEP(out);
-                                                        state = 8;
-                                                        return true;
-                                                    case 8:;  SNK_LEAVE_PASS();
-                                                        continue;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            // L1519: while(num_blanks_to_yield < 0):
-            //            num_blanks_to_yield += 1
-            //            yield None,('','\n'),True
-            while (true) {
-                tmp_45 = py::dyn::lt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
-                if (!tmp_45)
-                    break;
-                // L1520: num_blanks_to_yield += 1
-                tmp_46 = py::dyn::iadd(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
-                num_blanks_to_yield = tmp_46;
-                // L1521: yield None,('','\n'),True
-                out =
-                        py::box(std::tuple<Any, Any, Any>{Any(),
-                        py::box(std::pair<Any, Any>{py::box(str("")), py::box(str("\n"))}),
-                        py::box(true)});  SNK_KEEP(out);
-                state = 9;
-                return true;
-            case 9:;  SNK_LEAVE_PASS();
-            }
-            // L1522: while(num_blanks_to_yield > 0):
-            //            num_blanks_to_yield -= 1
-            //            yield ('','\n'),None,True
-            while (true) {
-                tmp_47 = py::dyn::gt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
-                if (!tmp_47)
-                    break;
-                // L1523: num_blanks_to_yield -= 1
-                tmp_48 = py::dyn::isub(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
-                num_blanks_to_yield = tmp_48;
-                // L1524: yield ('','\n'),None,True
-                out =
-                        py::box(std::tuple<Any, Any, Any>{
-                        py::box(std::pair<Any, Any>{py::box(str("")), py::box(str("\n"))}), Any(),
-                        py::box(true)});  SNK_KEEP(out);
-                state = 10;
-                return true;
-            case 10:;  SNK_LEAVE_PASS();
-            }
-            // L1525: if s.startswith('X'):
-            //            return
-            //        else:
-            //            yield from_line,to_line,True
-            tmp_49 = py::dyn::callmethod(site_startswith_12, s, {py::box(str("X"))});
-                    SNK_LEAVE_PASS();
-            tmp_50 = py::dyn::truth(tmp_49);  SNK_LEAVE_PASS();
-            if (tmp_50) {
-                state = -1;
-                return false;
-            } else {
-                // L1528: yield from_line,to_line,True
-                tmp_51 = py::dyn::bound(from_line, "from_line");  SNK_LEAVE_PASS();
-                tmp_52 = py::dyn::bound(to_line, "to_line");  SNK_LEAVE_PASS();
-                out = py::box(std::tuple<Any, Any, Any>{tmp_51, tmp_52, py::box(true)});
-                        SNK_KEEP(out);
-                state = 11;
-                return true;
-            case 11:;  SNK_LEAVE_PASS();
-            }
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _line_iterator::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _line_iterator::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-_line_pair_iterator::_line_pair_iterator(Any line_iterator) : line_iterator(line_iterator) {}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool _line_pair_iterator::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_10, (std::tuple<Any, Any, Any>) values_2);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromlines = tmp_1;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tolines = tmp_2;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_3;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_4;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        found_diff = tmp_5;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        fromDiff = tmp_6;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_diff = tmp_7;
-        // L1540: fromlines,tolines=[],[]
-        values_1 = std::pair<Any, Any>{py::box(list<Any>()), py::box(list<Any>())};
-        fromlines = values_1.first;
-        tolines = values_1.second;
-        while (true) {
-            // L1543: while (len(fromlines)==0 or len(tolines)==0):
-            //            try:
-            //                from_line, to_line, found_diff = next(line_iterator)
-            //            except StopIteration:
-            //                return
-            //            if from_line is not None:
-            //                fromlines.append((from_line,found_diff))
-            //            if to_line is not None:
-            //                tolines.append((to_line,found_diff))
-            while (true) {
-                tmp_8 = py::dyn::len(fromlines);  SNK_LEAVE_PASS();
-                or_1 = tmp_8 == 0;
-                if (!or_1) {
-                    tmp_9 = py::dyn::len(tolines);  SNK_LEAVE_PASS();
-                    or_1 = tmp_9 == 0;
-                }
-                if (!or_1)
-                    break;
-                SNK_TRY {
-                    {
-                        // L1545: from_line, to_line, found_diff = next(line_iterator)
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(42), "", {line_iterator});
-                                SNK_KEEP(tmp_10);
-                        if (py::raised())
-                            return;
-                        std::tuple<Any, Any, Any> values_2 =
-                                [](const Any& t) { return std::tuple<Any, Any, Any>{
-                                py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
-                                }(py::dyn::unpacked(tmp_10, 3));  SNK_KEEP(values_2);
-                        if (py::raised())
-                            return;
-                        from_line = std::get<0>(values_2);
-                        to_line = std::get<1>(values_2);
-                        found_diff = std::get<2>(values_2);
-                    }
-                } SNK_EXCEPT(StopIteration) {
-                    returning = true;
-                } SNK_END_GUARD  SNK_LEAVE_PASS();
-                if (returning) {
-                    state = -1;
-                    return false;
-                }
-                if (!from_line.is_none()) {
-                    py::dyn::callmethod(site_append_1, fromlines,
-                            {py::box(std::pair<Any, Any>{from_line, found_diff})});
-                            SNK_LEAVE_PASS();
-                }
-                if (!to_line.is_none()) {
-                    py::dyn::callmethod(site_append_2, tolines,
-                            {py::box(std::pair<Any, Any>{to_line, found_diff})});  SNK_LEAVE_PASS();
-                }
-            }
-            // L1553: from_line, fromDiff = fromlines.pop(0)
-            tmp_11 = py::dyn::callmethod(site_pop_1, fromlines, {py::box(Int(0))});
-                    SNK_LEAVE_PASS();
-            values_3 = py::dyn::as_pair(py::dyn::unpacked(tmp_11, 2));  SNK_LEAVE_PASS();
-            from_line = values_3.first;
-            fromDiff = values_3.second;
-            // L1554: to_line, to_diff = tolines.pop(0)
-            tmp_12 = py::dyn::callmethod(site_pop_2, tolines, {py::box(Int(0))});  SNK_LEAVE_PASS();
-            values_4 = py::dyn::as_pair(py::dyn::unpacked(tmp_12, 2));  SNK_LEAVE_PASS();
-            to_line = values_4.first;
-            to_diff = values_4.second;
-            // L1555: yield (from_line,to_line,fromDiff or to_diff)
-            snk_h_boolop_1555_33 = fromDiff;
-            tmp_13 = py::dyn::truth(snk_h_boolop_1555_33);  SNK_LEAVE_PASS();
-            if (!tmp_13) {
-                snk_h_boolop_1555_33 = to_diff;
-            }
-            out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, snk_h_boolop_1555_33});
-                    SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _line_pair_iterator::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _line_pair_iterator::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-_mdiff::_mdiff(Any fromlines, Any tolines, Any context, Any linejunk, Any charjunk)
-    : fromlines(fromlines),
-      tolines(tolines),
-      context(context),
-      linejunk(linejunk),
-      charjunk(charjunk)
-{
-}
-
-// L1599: for: the body, to its next yield (false when it ends)
-bool _mdiff::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_from_1599_8)) {
-            // L1599: yield from line_pair_iterator
-            out = _dyn_from_1599_8;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// L1634: try (except): the body, to its next yield (false when it ends)
-bool _mdiff::body_2(Any& out)
-{
-    switch (tstate_2) {
-    case 0:
-        // L1635: while(lines_to_write):
-        //            from_line, to_line, found_diff = next(line_pair_iterator)
-        //            # If another change within the context, extend the context
-        //            if found_diff:
-        //                lines_to_write = context-1
-        //            else:
-        //                lines_to_write -= 1
-        //            yield from_line, to_line, found_diff
-        while (true) {
-            tmp_27 = py::dyn::truth(lines_to_write);
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            if (!tmp_27)
-                break;
-            // L1636: from_line, to_line, found_diff = next(line_pair_iterator)
-            tmp_28 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            values_3 =
-                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_28, 3));
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            from_line = std::get<0>(values_3);
-            to_line = std::get<1>(values_3);
-            found_diff = std::get<2>(values_3);
-            // L1638: if found_diff:
-            //            lines_to_write = context-1
-            //        else:
-            //            lines_to_write -= 1
-            tmp_29 = py::dyn::truth(found_diff);
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            if (tmp_29) {
-                // L1639: lines_to_write = context-1
-                tmp_30 = py::dyn::sub(context, py::box(Int(1)));
-                if (py::raised()) {
-                    tstate_2 = 0;
-                    return false;
-                }
-                lines_to_write = tmp_30;
-            } else {
-                // L1641: lines_to_write -= 1
-                tmp_31 = py::dyn::isub(lines_to_write, py::box(Int(1)));
-                if (py::raised()) {
-                    tstate_2 = 0;
-                    return false;
-                }
-                lines_to_write = tmp_31;
-            }
-            // L1642: yield from_line, to_line, found_diff
-            out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff});
-            tstate_2 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-        }
-    }
-    tstate_2 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool _mdiff::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_17, (std::tuple<Any, Any, Any>) values_2);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        diff_lines_iterator = tmp_1;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line_pair_iterator = tmp_2;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        lines_to_write = tmp_3;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        index = tmp_4;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        contextLines = tmp_5;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        found_diff = tmp_6;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        from_line = tmp_7;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        to_line = tmp_8;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i = tmp_9;
-        // L1559: IS_CHARACTER_JUNK
-        tmp_10 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
-        tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_10}));
-                SNK_LEAVE_PASS();
-        if (tmp_11) {
-            charjunk = difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
-        }
-        // L1593: diff_lines_iterator = ndiff(fromlines,tolines,linejunk,charjunk)
-        ndiff_1 = difflib::ndiff(fromlines, tolines, linejunk, charjunk);
-        diff_lines_iterator = py::dyn::from_iterator(ndiff_1);
-
-        line_pair_iterator = py::dyn::from_iterator(
-                py::make<difflib::_line_pair_iterator>(
-                py::dyn::from_iterator(py::make<difflib::_line_iterator>(diff_lines_iterator))));
-        if (context.is_none()) {
-            // L1599: yield from line_pair_iterator
-            tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {line_pair_iterator}));
-                    SNK_LEAVE_PASS();
-            generator_1 = tmp_12;
-        case 1:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 1;
-                return true;
-            }
-                    SNK_LEAVE_PASS();
-        } else {
-            // L1603: context += 1
-            tmp_13 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-            context = tmp_13;
-            lines_to_write = py::box(Int(0));
-            while (true) {
-                // L1609: index, contextLines = 0, [None]*(context)
-                tmp_15 = py::box(Int(0));
-                tmp_14 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
-                values_1 = std::pair<Any, Any>{tmp_15, tmp_14};
-                index = values_1.first;
-                contextLines = values_1.second;
-                found_diff = py::box(false);
-                // L1611: while(found_diff is False):
-                //            try:
-                //                from_line, to_line, found_diff = next(line_pair_iterator)
-                //            except StopIteration:
-                //                return
-                //            i = index % context
-                //            contextLines[i] = (from_line, to_line, found_diff)
-                //            index += 1
-                while (true) {
-                    tmp_16 =
-                            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                            {found_diff, py::box(false)}));  SNK_LEAVE_PASS();
-                    if (!tmp_16)
-                        break;
-                    SNK_TRY {
-                        {
-                            // L1613: from_line, to_line, found_diff = next(line_pair_iterator)
-                            Any tmp_17 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
-                                    SNK_KEEP(tmp_17);
-                            if (py::raised())
-                                return;
-                            std::tuple<Any, Any, Any> values_2 =
-                                    [](const Any& t) { return std::tuple<Any, Any, Any>{
-                                    py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
-                                    }(py::dyn::unpacked(tmp_17, 3));  SNK_KEEP(values_2);
-                            if (py::raised())
-                                return;
-                            from_line = std::get<0>(values_2);
-                            to_line = std::get<1>(values_2);
-                            found_diff = std::get<2>(values_2);
-                        }
-                    } SNK_EXCEPT(StopIteration) {
-                        returning = true;
-                    } SNK_END_GUARD  SNK_LEAVE_PASS();
-                    if (returning) {
-                        state = -1;
-                        return false;
-                    }
-                    // L1616: i = index % context
-                    tmp_18 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_18;
-                    py::dyn::setitem(contextLines, i,
-                            py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff}));
-                            SNK_LEAVE_PASS();
-                    // L1618: index += 1
-                    tmp_19 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_19;
-                }
-                // L1621: if index > context:
-                //            yield None, None, None
-                //            lines_to_write = context
-                //        else:
-                //            lines_to_write = index
-                //            index = 0
-                tmp_20 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
-                if (tmp_20) {
-                    // L1622: yield None, None, None
-                    out = py::box(std::tuple<Any, Any, Any>{Any(), Any(), Any()});  SNK_KEEP(out);
-                    state = 2;
-                    return true;
-                case 2:;  SNK_LEAVE_PASS();
-                    lines_to_write = context;
-                } else {
-                    lines_to_write = index;
-                    index = py::box(Int(0));
-                }
-                // L1627: while(lines_to_write):
-                //            i = index % context
-                //            index += 1
-                //            yield contextLines[i]
-                //            lines_to_write -= 1
-                while (true) {
-                    tmp_21 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
-                    if (!tmp_21)
-                        break;
-                    // L1628: i = index % context
-                    tmp_22 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_22;
-                    // L1629: index += 1
-                    tmp_23 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_23;
-                    // L1630: yield contextLines[i]
-                    tmp_24 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
-                    out = tmp_24;  SNK_KEEP(out);
-                    state = 3;
-                    return true;
-                case 3:;  SNK_LEAVE_PASS();
-                    // L1631: lines_to_write -= 1
-                    tmp_25 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    lines_to_write = tmp_25;
-                }
-                // L1633: lines_to_write = context-1
-                tmp_26 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-                lines_to_write = tmp_26;
-                // L1634: try:
-            case 4:;
-                if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
-                    state = 4;
-                    return true;
-                }
-                if (py::raised_is<StopIteration>()) {
-                    // L1643: except StopIteration:
-                    py::generator_handle(this, py::take_raised(), hprev_2);
-                    state = -1;
-                    return false;
-                    py::generator_unhandle(this, hprev_2);
-                } else {  SNK_LEAVE_PASS();
-                }
-            }
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _mdiff::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _mdiff::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void _mdiff::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-    hexc_2 = nullptr;
-    hprev_2 = nullptr;
-}
-
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
-restore::restore(Any delta, Int which) : delta(delta), which(which) {}
-
-// L2108: for: the body, to its next yield (false when it ends)
-bool restore::body_1(str& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_line_2108_4)) {
-            line = _dyn_line_2108_4;
-            // L2109: if line[:2] in prefixes:
-            //            yield line[2:]
-            tmp_8 = py::dyn::run(py::dyn::Op(44), "", {line, Any(), py::box(Int(2)), Any()});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_8, prefixes}));
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (tmp_9) {
-                // L2110: yield line[2:]
-                tmp_10 = py::dyn::run(py::dyn::Op(44), "", {line, py::box(Int(2)), Any(), Any()});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                tmp_11 = py::dyn::to_str(tmp_10);
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                out = tmp_11;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool restore::snk_h_step(str& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_4, (Any) tmp_6);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        tag = tmp_1;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        prefixes = tmp_2;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        line = tmp_3;
-        SNK_TRY {
-            {
-                // L2103: tag = {1: "- ", 2: "+ "}[int(which)]
-                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                        {py::box(Int(1)), py::box(str("- ")), py::box(Int(2)), py::box(str("+ "))});
-                        SNK_KEEP(tmp_4);
-                if (py::raised())
-                    return;
-                Any tmp_5 = py::dyn::getitem(tmp_4, py::box(which));
-                if (py::raised())
-                    return;
-                tag = tmp_5;
-            }
-        } SNK_EXCEPT(KeyError) {
-            // L2105: raise ValueError('unknown delta choice (must be 1 or 2): %r'
-            //                           % which) from None
-            Any tmp_6 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
-                    py::box(which));  SNK_KEEP(tmp_6);
-            if (py::raised())
-                return;
-            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_6), nullptr));
-        } SNK_END_GUARD  SNK_LEAVE_PASS();
-        prefixes = py::box(std::pair<Any, Any>{py::box(str("  ")), tag});
-        // L2108: for line in delta:
-        tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_7;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool restore::snk_h_next(str& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool restore::next(str& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void restore::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
 Differ_Zudump::Differ_Zudump(Differ* self, Any tag, Any x, Any lo, Any hi)
     : self(self),
       tag(tag),
@@ -6658,6 +4870,1842 @@ void Differ_compare::snk_h_release()
     this->exc_ = nullptr;
     hexc_1 = nullptr;
     hexc_2 = nullptr;
+}
+
+ndiff::ndiff(Any a, Any b, Any linejunk, Any charjunk)
+    : a(a),
+      b(b),
+      linejunk(linejunk),
+      charjunk(charjunk)
+{
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool ndiff::snk_h_step(str& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L1382: yield from Differ(linejunk, charjunk).compare(a, b)
+        inner_1 = py::make<difflib::Differ_compare>(
+                py::init(py::make<Differ>(), linejunk, charjunk), a, b);
+    case 1:;
+        if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+            state = 1;
+            return true;
+        }
+                SNK_KEEP(out); SNK_LEAVE_PASS();
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool ndiff::snk_h_next(str& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool ndiff::next(str& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+}  // namespace snk::difflib
+
+namespace snk::difflib {
+
+_line_iterator::_line_iterator(Any diff_lines_iterator) : diff_lines_iterator(diff_lines_iterator)
+{
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool _line_iterator::snk_h_step(Any& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        lines = tmp_1;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        num_lines = tmp_2;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        num_blanks_pending = tmp_3;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        num_blanks_to_yield = tmp_4;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        s = tmp_5;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        from_line = tmp_6;
+        // L1446: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from a
+        //        differencing iterator, processes them and yields them.  When it can
+        //        it yields both a "from" and a "to" line, otherwise it will yield one
+        //        or the other.  In addition to yielding the lines of from/to text, a
+        //        boolean flag is yielded to indicate if the text line(s) have
+        //        differences in them.
+        //        """
+        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        to_line = tmp_7;
+        lines = py::box(list<Any>());
+        num_lines = py::box(list<Any>{py::box(Int(0)), py::box(Int(0))});
+        // L1457: num_blanks_pending, num_blanks_to_yield = 0, 0
+        values_1 = std::pair<Any, Any>{py::box(Int(0)), py::box(Int(0))};
+        num_blanks_pending = values_1.first;
+        num_blanks_to_yield = values_1.second;
+        while (true) {
+            // L1462: while len(lines) < 4:
+            //            lines.append(next(diff_lines_iterator, 'X'))
+            while (true) {
+                tmp_8 = py::dyn::len(lines);  SNK_LEAVE_PASS();
+                if (!(tmp_8 < 4))
+                    break;
+                // L1463: lines.append(next(diff_lines_iterator, 'X'))
+                tmp_9 = py::dyn::run(py::dyn::Op(42), "", {diff_lines_iterator, py::box(str("X"))});
+                        SNK_LEAVE_PASS();
+                py::dyn::callmethod(site_append_1, lines, {tmp_9});  SNK_LEAVE_PASS();
+            }
+            // L1464: s = ''.join([line[0] for line in lines])
+            snk_h_comp_1464_20 = list<str>();
+            tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
+                    SNK_LEAVE_PASS();
+            generator_1 = tmp_10;
+            while (generator_1->next(snk_h_v_line_1464_20)) {
+                tmp_11 = py::dyn::getitem(snk_h_v_line_1464_20, py::box(Int(0)));  SNK_LEAVE_PASS();
+                tmp_12 = py::dyn::to_str(tmp_11);  SNK_LEAVE_PASS();
+                snk_h_comp_1464_20.append(tmp_12);
+            }
+                    SNK_LEAVE_PASS();
+            s = py::box(str("").join(snk_h_comp_1464_20));
+            // L1465: if s.startswith('X'):
+            //            # When no more lines, pump out any remaining blank lines so the
+            //            # corresponding add/delete lines get a matching blank line so
+            //            # all line pairs get yielded at the next level.
+            //            num_blanks_to_yield = num_blanks_pending
+            //        elif s.startswith('-?+?'):
+            //            # simple intraline change
+            //            yield _make_line(lines,'?',0,num_lines),
+            //         _make_line(lines,'?',1,num_lines), True
+            //            continue
+            //        elif s.startswith('--++'):
+            //            # in delete block, add block coming: we do NOT want to get
+            //            # caught up on blank lines yet, just process the delete line
+            //            num_blanks_pending -= 1
+            //            yield _make_line(lines,'-',0,num_lines), None, True
+            //            continue
+            //        elif s.startswith(('--?+', '--+', '- ')):
+            //            # in delete block and see an intraline change or unchanged line
+            //            # coming: yield the delete line and then blanks
+            //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
+            //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
+            //        elif s.startswith('-+?'):
+            //            # intraline change
+            //            yield _make_line(lines,None,0,num_lines),
+            //         _make_line(lines,'?',1,num_lines), True
+            //            continue
+            //        elif s.startswith('-?+'):
+            //            # intraline change
+            //            yield _make_line(lines,'?',0,num_lines),
+            //         _make_line(lines,None,1,num_lines), True
+            //            continue
+            //        elif s.startswith('-'):
+            //            # delete FROM line
+            //            num_blanks_pending -= 1
+            //            yield _make_line(lines,'-',0,num_lines), None, True
+            //            continue
+            //        elif s.startswith('+--'):
+            //            # in add block, delete block coming: we do NOT want to get
+            //            # caught up on blank lines yet, just process the add line
+            //            num_blanks_pending += 1
+            //            yield None, _make_line(lines,'+',1,num_lines), True
+            //            continue
+            //        elif s.startswith(('+ ', '+-')):
+            //            # will be leaving an add block: yield blanks then add line
+            //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
+            //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
+            //        elif s.startswith('+'):
+            //            # inside an add block, yield the add line
+            //            num_blanks_pending += 1
+            //            yield None, _make_line(lines,'+',1,num_lines), True
+            //            continue
+            //        elif s.startswith(' '):
+            //            # unchanged text, yield it to both sides
+            //            yield
+            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+            //            continue
+            tmp_13 = py::dyn::callmethod(site_startswith_1, s, {py::box(str("X"))});
+                    SNK_LEAVE_PASS();
+            tmp_14 = py::dyn::truth(tmp_13);  SNK_LEAVE_PASS();
+            if (tmp_14) {
+                num_blanks_to_yield = num_blanks_pending;
+            } else {
+                // L1470: elif s.startswith('-?+?'):
+                //            # simple intraline change
+                //            yield _make_line(lines,'?',0,num_lines),
+                //         _make_line(lines,'?',1,num_lines), True
+                //            continue
+                //        elif s.startswith('--++'):
+                //            # in delete block, add block coming: we do NOT want to get
+                //            # caught up on blank lines yet, just process the delete line
+                //            num_blanks_pending -= 1
+                //            yield _make_line(lines,'-',0,num_lines), None, True
+                //            continue
+                //        elif s.startswith(('--?+', '--+', '- ')):
+                //            # in delete block and see an intraline change or unchanged line
+                //            # coming: yield the delete line and then blanks
+                //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
+                //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
+                //        elif s.startswith('-+?'):
+                //            # intraline change
+                //            yield _make_line(lines,None,0,num_lines),
+                //         _make_line(lines,'?',1,num_lines), True
+                //            continue
+                //        elif s.startswith('-?+'):
+                //            # intraline change
+                //            yield _make_line(lines,'?',0,num_lines),
+                //         _make_line(lines,None,1,num_lines), True
+                //            continue
+                //        elif s.startswith('-'):
+                //            # delete FROM line
+                //            num_blanks_pending -= 1
+                //            yield _make_line(lines,'-',0,num_lines), None, True
+                //            continue
+                //        elif s.startswith('+--'):
+                //            # in add block, delete block coming: we do NOT want to get
+                //            # caught up on blank lines yet, just process the add line
+                //            num_blanks_pending += 1
+                //            yield None, _make_line(lines,'+',1,num_lines), True
+                //            continue
+                //        elif s.startswith(('+ ', '+-')):
+                //            # will be leaving an add block: yield blanks then add line
+                //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
+                //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
+                //        elif s.startswith('+'):
+                //            # inside an add block, yield the add line
+                //            num_blanks_pending += 1
+                //            yield None, _make_line(lines,'+',1,num_lines), True
+                //            continue
+                //        elif s.startswith(' '):
+                //            # unchanged text, yield it to both sides
+                //            yield
+                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                //            continue
+                tmp_15 = py::dyn::callmethod(site_startswith_2, s, {py::box(str("-?+?"))});
+                        SNK_LEAVE_PASS();
+                tmp_16 = py::dyn::truth(tmp_15);  SNK_LEAVE_PASS();
+                if (tmp_16) {
+                    // L1472: yield _make_line(lines,'?',0,num_lines),
+                    //         _make_line(lines,'?',1,num_lines), True
+                    _make_line_1 = difflib::_make_line(lines, py::box(str("?")), py::box(Int(0)),
+                            num_lines);  SNK_LEAVE_PASS();
+                    _make_line_2 = difflib::_make_line(lines, py::box(str("?")), py::box(Int(1)),
+                            num_lines);  SNK_LEAVE_PASS();
+                    out =
+                            py::box(std::tuple<Any, Any, Any>{_make_line_1, _make_line_2,
+                            py::box(true)});  SNK_KEEP(out);
+                    state = 1;
+                    return true;
+                case 1:;  SNK_LEAVE_PASS();
+                    continue;
+                } else {
+                    // L1474: elif s.startswith('--++'):
+                    //            # in delete block, add block coming: we do NOT want to get
+                    //            # caught up on blank lines yet, just process the delete line
+                    //            num_blanks_pending -= 1
+                    //            yield _make_line(lines,'-',0,num_lines), None, True
+                    //            continue
+                    //        elif s.startswith(('--?+', '--+', '- ')):
+                    //            # in delete block and see an intraline change or unchanged line
+                    //            # coming: yield the delete line and then blanks
+                    //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
+                    //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
+                    //        elif s.startswith('-+?'):
+                    //            # intraline change
+                    //            yield _make_line(lines,None,0,num_lines),
+                    //         _make_line(lines,'?',1,num_lines), True
+                    //            continue
+                    //        elif s.startswith('-?+'):
+                    //            # intraline change
+                    //            yield _make_line(lines,'?',0,num_lines),
+                    //         _make_line(lines,None,1,num_lines), True
+                    //            continue
+                    //        elif s.startswith('-'):
+                    //            # delete FROM line
+                    //            num_blanks_pending -= 1
+                    //            yield _make_line(lines,'-',0,num_lines), None, True
+                    //            continue
+                    //        elif s.startswith('+--'):
+                    //            # in add block, delete block coming: we do NOT want to get
+                    //            # caught up on blank lines yet, just process the add line
+                    //            num_blanks_pending += 1
+                    //            yield None, _make_line(lines,'+',1,num_lines), True
+                    //            continue
+                    //        elif s.startswith(('+ ', '+-')):
+                    //            # will be leaving an add block: yield blanks then add line
+                    //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
+                    //            num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
+                    //        elif s.startswith('+'):
+                    //            # inside an add block, yield the add line
+                    //            num_blanks_pending += 1
+                    //            yield None, _make_line(lines,'+',1,num_lines), True
+                    //            continue
+                    //        elif s.startswith(' '):
+                    //            # unchanged text, yield it to both sides
+                    //            yield
+                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                    //            continue
+                    tmp_17 = py::dyn::callmethod(site_startswith_3, s, {py::box(str("--++"))});
+                            SNK_LEAVE_PASS();
+                    tmp_18 = py::dyn::truth(tmp_17);  SNK_LEAVE_PASS();
+                    if (tmp_18) {
+                        // L1477: num_blanks_pending -= 1
+                        tmp_19 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
+                                SNK_LEAVE_PASS();
+                        num_blanks_pending = tmp_19;
+                        // L1478: yield _make_line(lines,'-',0,num_lines), None, True
+                        _make_line_3 = difflib::_make_line(lines, py::box(str("-")),
+                                py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
+                        out =
+                                py::box(std::tuple<Any, Any, Any>{_make_line_3, Any(),
+                                py::box(true)});  SNK_KEEP(out);
+                        state = 2;
+                        return true;
+                    case 2:;  SNK_LEAVE_PASS();
+                        continue;
+                    } else {
+                        // L1480: elif s.startswith(('--?+', '--+', '- ')):
+                        //            # in delete block and see an intraline change or unchanged
+                        //         line
+                        //            # coming: yield the delete line and then blanks
+                        //            from_line,to_line = _make_line(lines,'-',0,num_lines), None
+                        //            num_blanks_to_yield,num_blanks_pending =
+                        //         num_blanks_pending-1,0
+                        //        elif s.startswith('-+?'):
+                        //            # intraline change
+                        //            yield _make_line(lines,None,0,num_lines),
+                        //         _make_line(lines,'?',1,num_lines), True
+                        //            continue
+                        //        elif s.startswith('-?+'):
+                        //            # intraline change
+                        //            yield _make_line(lines,'?',0,num_lines),
+                        //         _make_line(lines,None,1,num_lines), True
+                        //            continue
+                        //        elif s.startswith('-'):
+                        //            # delete FROM line
+                        //            num_blanks_pending -= 1
+                        //            yield _make_line(lines,'-',0,num_lines), None, True
+                        //            continue
+                        //        elif s.startswith('+--'):
+                        //            # in add block, delete block coming: we do NOT want to get
+                        //            # caught up on blank lines yet, just process the add line
+                        //            num_blanks_pending += 1
+                        //            yield None, _make_line(lines,'+',1,num_lines), True
+                        //            continue
+                        //        elif s.startswith(('+ ', '+-')):
+                        //            # will be leaving an add block: yield blanks then add line
+                        //            from_line, to_line = None, _make_line(lines,'+',1,num_lines)
+                        //            num_blanks_to_yield,num_blanks_pending =
+                        //         num_blanks_pending+1,0
+                        //        elif s.startswith('+'):
+                        //            # inside an add block, yield the add line
+                        //            num_blanks_pending += 1
+                        //            yield None, _make_line(lines,'+',1,num_lines), True
+                        //            continue
+                        //        elif s.startswith(' '):
+                        //            # unchanged text, yield it to both sides
+                        //            yield
+                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                        //            continue
+                        tmp_20 = py::dyn::callmethod(site_startswith_4, s,
+                                {
+                                py::box(std::tuple<Any, Any, Any>{py::box(str("--?+")),
+                                py::box(str("--+")), py::box(str("- "))})});  SNK_LEAVE_PASS();
+                        tmp_21 = py::dyn::truth(tmp_20);  SNK_LEAVE_PASS();
+                        if (tmp_21) {
+                            // L1483: from_line,to_line = _make_line(lines,'-',0,num_lines), None
+                            _make_line_4 = difflib::_make_line(lines, py::box(str("-")),
+                                    py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
+                            values_2 = std::pair<Any, Any>{_make_line_4, Any()};
+                            from_line = values_2.first;
+                            to_line = values_2.second;
+                            // L1484: num_blanks_to_yield,num_blanks_pending =
+                            //         num_blanks_pending-1,0
+                            tmp_22 = py::dyn::sub(num_blanks_pending, py::box(Int(1)));
+                                    SNK_LEAVE_PASS();
+                            values_3 = std::pair<Any, Any>{tmp_22, py::box(Int(0))};
+                            num_blanks_to_yield = values_3.first;
+                            num_blanks_pending = values_3.second;
+                        } else {
+                            // L1485: elif s.startswith('-+?'):
+                            //            # intraline change
+                            //            yield _make_line(lines,None,0,num_lines),
+                            //         _make_line(lines,'?',1,num_lines), True
+                            //            continue
+                            //        elif s.startswith('-?+'):
+                            //            # intraline change
+                            //            yield _make_line(lines,'?',0,num_lines),
+                            //         _make_line(lines,None,1,num_lines), True
+                            //            continue
+                            //        elif s.startswith('-'):
+                            //            # delete FROM line
+                            //            num_blanks_pending -= 1
+                            //            yield _make_line(lines,'-',0,num_lines), None, True
+                            //            continue
+                            //        elif s.startswith('+--'):
+                            //            # in add block, delete block coming: we do NOT want to get
+                            //            # caught up on blank lines yet, just process the add line
+                            //            num_blanks_pending += 1
+                            //            yield None, _make_line(lines,'+',1,num_lines), True
+                            //            continue
+                            //        elif s.startswith(('+ ', '+-')):
+                            //            # will be leaving an add block: yield blanks then add line
+                            //            from_line, to_line = None,
+                            //         _make_line(lines,'+',1,num_lines)
+                            //            num_blanks_to_yield,num_blanks_pending =
+                            //         num_blanks_pending+1,0
+                            //        elif s.startswith('+'):
+                            //            # inside an add block, yield the add line
+                            //            num_blanks_pending += 1
+                            //            yield None, _make_line(lines,'+',1,num_lines), True
+                            //            continue
+                            //        elif s.startswith(' '):
+                            //            # unchanged text, yield it to both sides
+                            //            yield
+                            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                            //            continue
+                            tmp_23 = py::dyn::callmethod(site_startswith_5, s,
+                                    {py::box(str("-+?"))});  SNK_LEAVE_PASS();
+                            tmp_24 = py::dyn::truth(tmp_23);  SNK_LEAVE_PASS();
+                            if (tmp_24) {
+                                // L1487: yield _make_line(lines,None,0,num_lines),
+                                //         _make_line(lines,'?',1,num_lines), True
+                                _make_line_5 = difflib::_make_line(lines, Any(), py::box(Int(0)),
+                                        num_lines);  SNK_LEAVE_PASS();
+                                _make_line_6 = difflib::_make_line(lines, py::box(str("?")),
+                                        py::box(Int(1)), num_lines);  SNK_LEAVE_PASS();
+                                out =
+                                        py::box(std::tuple<Any, Any, Any>{_make_line_5,
+                                        _make_line_6, py::box(true)});  SNK_KEEP(out);
+                                state = 3;
+                                return true;
+                            case 3:;  SNK_LEAVE_PASS();
+                                continue;
+                            } else {
+                                // L1489: elif s.startswith('-?+'):
+                                //            # intraline change
+                                //            yield _make_line(lines,'?',0,num_lines),
+                                //         _make_line(lines,None,1,num_lines), True
+                                //            continue
+                                //        elif s.startswith('-'):
+                                //            # delete FROM line
+                                //            num_blanks_pending -= 1
+                                //            yield _make_line(lines,'-',0,num_lines), None, True
+                                //            continue
+                                //        elif s.startswith('+--'):
+                                //            # in add block, delete block coming: we do NOT want to
+                                //         get
+                                //            # caught up on blank lines yet, just process the add
+                                //         line
+                                //            num_blanks_pending += 1
+                                //            yield None, _make_line(lines,'+',1,num_lines), True
+                                //            continue
+                                //        elif s.startswith(('+ ', '+-')):
+                                //            # will be leaving an add block: yield blanks then add
+                                //         line
+                                //            from_line, to_line = None,
+                                //         _make_line(lines,'+',1,num_lines)
+                                //            num_blanks_to_yield,num_blanks_pending =
+                                //         num_blanks_pending+1,0
+                                //        elif s.startswith('+'):
+                                //            # inside an add block, yield the add line
+                                //            num_blanks_pending += 1
+                                //            yield None, _make_line(lines,'+',1,num_lines), True
+                                //            continue
+                                //        elif s.startswith(' '):
+                                //            # unchanged text, yield it to both sides
+                                //            yield
+                                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                //            continue
+                                tmp_25 = py::dyn::callmethod(site_startswith_6, s,
+                                        {py::box(str("-?+"))});  SNK_LEAVE_PASS();
+                                tmp_26 = py::dyn::truth(tmp_25);  SNK_LEAVE_PASS();
+                                if (tmp_26) {
+                                    // L1491: yield _make_line(lines,'?',0,num_lines),
+                                    //         _make_line(lines,None,1,num_lines), True
+                                    _make_line_7 = difflib::_make_line(lines, py::box(str("?")),
+                                            py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
+                                    _make_line_8 = difflib::_make_line(lines, Any(),
+                                            py::box(Int(1)), num_lines);  SNK_LEAVE_PASS();
+                                    out =
+                                            py::box(std::tuple<Any, Any, Any>{_make_line_7,
+                                            _make_line_8, py::box(true)});  SNK_KEEP(out);
+                                    state = 4;
+                                    return true;
+                                case 4:;  SNK_LEAVE_PASS();
+                                    continue;
+                                } else {
+                                    // L1493: elif s.startswith('-'):
+                                    //            # delete FROM line
+                                    //            num_blanks_pending -= 1
+                                    //            yield _make_line(lines,'-',0,num_lines), None,
+                                    //         True
+                                    //            continue
+                                    //        elif s.startswith('+--'):
+                                    //            # in add block, delete block coming: we do NOT
+                                    //         want to get
+                                    //            # caught up on blank lines yet, just process the
+                                    //         add line
+                                    //            num_blanks_pending += 1
+                                    //            yield None, _make_line(lines,'+',1,num_lines),
+                                    //         True
+                                    //            continue
+                                    //        elif s.startswith(('+ ', '+-')):
+                                    //            # will be leaving an add block: yield blanks then
+                                    //         add line
+                                    //            from_line, to_line = None,
+                                    //         _make_line(lines,'+',1,num_lines)
+                                    //            num_blanks_to_yield,num_blanks_pending =
+                                    //         num_blanks_pending+1,0
+                                    //        elif s.startswith('+'):
+                                    //            # inside an add block, yield the add line
+                                    //            num_blanks_pending += 1
+                                    //            yield None, _make_line(lines,'+',1,num_lines),
+                                    //         True
+                                    //            continue
+                                    //        elif s.startswith(' '):
+                                    //            # unchanged text, yield it to both sides
+                                    //            yield
+                                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                    //            continue
+                                    tmp_27 = py::dyn::callmethod(site_startswith_7, s,
+                                            {py::box(str("-"))});  SNK_LEAVE_PASS();
+                                    tmp_28 = py::dyn::truth(tmp_27);  SNK_LEAVE_PASS();
+                                    if (tmp_28) {
+                                        // L1495: num_blanks_pending -= 1
+                                        tmp_29 = py::dyn::isub(num_blanks_pending, py::box(Int(1)));
+                                                SNK_LEAVE_PASS();
+                                        num_blanks_pending = tmp_29;
+                                        // L1496: yield _make_line(lines,'-',0,num_lines), None,
+                                        //         True
+                                        _make_line_9 = difflib::_make_line(lines, py::box(str("-")),
+                                                py::box(Int(0)), num_lines);  SNK_LEAVE_PASS();
+                                        out =
+                                                py::box(std::tuple<Any, Any, Any>{_make_line_9,
+                                                Any(), py::box(true)});  SNK_KEEP(out);
+                                        state = 5;
+                                        return true;
+                                    case 5:;  SNK_LEAVE_PASS();
+                                        continue;
+                                    } else {
+                                        // L1498: elif s.startswith('+--'):
+                                        //            # in add block, delete block coming: we do NOT
+                                        //         want to get
+                                        //            # caught up on blank lines yet, just process
+                                        //         the add line
+                                        //            num_blanks_pending += 1
+                                        //            yield None, _make_line(lines,'+',1,num_lines),
+                                        //         True
+                                        //            continue
+                                        //        elif s.startswith(('+ ', '+-')):
+                                        //            # will be leaving an add block: yield blanks
+                                        //         then add line
+                                        //            from_line, to_line = None,
+                                        //         _make_line(lines,'+',1,num_lines)
+                                        //            num_blanks_to_yield,num_blanks_pending =
+                                        //         num_blanks_pending+1,0
+                                        //        elif s.startswith('+'):
+                                        //            # inside an add block, yield the add line
+                                        //            num_blanks_pending += 1
+                                        //            yield None, _make_line(lines,'+',1,num_lines),
+                                        //         True
+                                        //            continue
+                                        //        elif s.startswith(' '):
+                                        //            # unchanged text, yield it to both sides
+                                        //            yield
+                                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                        //            continue
+                                        tmp_30 = py::dyn::callmethod(site_startswith_8, s,
+                                                {py::box(str("+--"))});  SNK_LEAVE_PASS();
+                                        tmp_31 = py::dyn::truth(tmp_30);  SNK_LEAVE_PASS();
+                                        if (tmp_31) {
+                                            // L1501: num_blanks_pending += 1
+                                            tmp_32 = py::dyn::iadd(num_blanks_pending,
+                                                    py::box(Int(1)));  SNK_LEAVE_PASS();
+                                            num_blanks_pending = tmp_32;
+                                            // L1502: yield None, _make_line(lines,'+',1,num_lines),
+                                            //         True
+                                            tmp_33 = Any();
+                                            _make_line_10 = difflib::_make_line(lines,
+                                                    py::box(str("+")), py::box(Int(1)), num_lines);
+                                                    SNK_LEAVE_PASS();
+                                            out =
+                                                    py::box(std::tuple<Any, Any, Any>{tmp_33,
+                                                    _make_line_10, py::box(true)});  SNK_KEEP(out);
+                                            state = 6;
+                                            return true;
+                                        case 6:;  SNK_LEAVE_PASS();
+                                            continue;
+                                        } else {
+                                            // L1504: elif s.startswith(('+ ', '+-')):
+                                            //            # will be leaving an add block: yield
+                                            //         blanks then add line
+                                            //            from_line, to_line = None,
+                                            //         _make_line(lines,'+',1,num_lines)
+                                            //            num_blanks_to_yield,num_blanks_pending =
+                                            //         num_blanks_pending+1,0
+                                            //        elif s.startswith('+'):
+                                            //            # inside an add block, yield the add line
+                                            //            num_blanks_pending += 1
+                                            //            yield None,
+                                            //         _make_line(lines,'+',1,num_lines), True
+                                            //            continue
+                                            //        elif s.startswith(' '):
+                                            //            # unchanged text, yield it to both sides
+                                            //            yield
+                                            //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                            //            continue
+                                            tmp_34 = py::dyn::callmethod(site_startswith_9, s,
+                                                    {
+                                                    py::box(std::pair<Any, Any>{py::box(str("+ ")),
+                                                    py::box(str("+-"))})});  SNK_LEAVE_PASS();
+                                            tmp_35 = py::dyn::truth(tmp_34);  SNK_LEAVE_PASS();
+                                            if (tmp_35) {
+                                                // L1506: from_line, to_line = None,
+                                                //         _make_line(lines,'+',1,num_lines)
+                                                tmp_36 = Any();
+                                                _make_line_11 = difflib::_make_line(lines,
+                                                        py::box(str("+")), py::box(Int(1)),
+                                                        num_lines);  SNK_LEAVE_PASS();
+                                                values_4 = std::pair<Any, Any>{tmp_36,
+                                                        _make_line_11};
+                                                from_line = values_4.first;
+                                                to_line = values_4.second;
+                                                // L1507: num_blanks_to_yield,num_blanks_pending =
+                                                //         num_blanks_pending+1,0
+                                                tmp_37 = py::dyn::add(num_blanks_pending,
+                                                        py::box(Int(1)));  SNK_LEAVE_PASS();
+                                                values_5 = std::pair<Any, Any>{tmp_37,
+                                                        py::box(Int(0))};
+                                                num_blanks_to_yield = values_5.first;
+                                                num_blanks_pending = values_5.second;
+                                            } else {
+                                                // L1508: elif s.startswith('+'):
+                                                //            # inside an add block, yield the add
+                                                //         line
+                                                //            num_blanks_pending += 1
+                                                //            yield None,
+                                                //         _make_line(lines,'+',1,num_lines), True
+                                                //            continue
+                                                //        elif s.startswith(' '):
+                                                //            # unchanged text, yield it to both
+                                                //         sides
+                                                //            yield
+                                                //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                                //            continue
+                                                tmp_38 = py::dyn::callmethod(site_startswith_10, s,
+                                                        {py::box(str("+"))});  SNK_LEAVE_PASS();
+                                                tmp_39 = py::dyn::truth(tmp_38);  SNK_LEAVE_PASS();
+                                                if (tmp_39) {
+                                                    // L1510: num_blanks_pending += 1
+                                                    tmp_40 = py::dyn::iadd(num_blanks_pending,
+                                                            py::box(Int(1)));  SNK_LEAVE_PASS();
+                                                    num_blanks_pending = tmp_40;
+                                                    // L1511: yield None,
+                                                    //         _make_line(lines,'+',1,num_lines),
+                                                    //         True
+                                                    tmp_41 = Any();
+                                                    _make_line_12 = difflib::_make_line(lines,
+                                                            py::box(str("+")), py::box(Int(1)),
+                                                            num_lines);  SNK_LEAVE_PASS();
+                                                    out =
+                                                            py::box(std::tuple<Any, Any, Any>{
+                                                            tmp_41, _make_line_12, py::box(true)});
+                                                            SNK_KEEP(out);
+                                                    state = 7;
+                                                    return true;
+                                                case 7:;  SNK_LEAVE_PASS();
+                                                    continue;
+                                                } else {
+                                                    // L1513: elif s.startswith(' '):
+                                                    //            # unchanged text, yield it to both
+                                                    //         sides
+                                                    //            yield
+                                                    //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                                    //            continue
+                                                    tmp_42 = py::dyn::callmethod(site_startswith_11,
+                                                            s, {py::box(str(" "))});
+                                                            SNK_LEAVE_PASS();
+                                                    tmp_43 = py::dyn::truth(tmp_42);
+                                                            SNK_LEAVE_PASS();
+                                                    if (tmp_43) {
+                                                        // L1515: yield
+                                                        //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
+                                                        tmp_44 = py::dyn::run(py::dyn::Op(44), "",
+                                                                {lines, Any(), Any(), Any()});
+                                                                SNK_LEAVE_PASS();
+                                                        _make_line_13 =
+                                                                difflib::_make_line(tmp_44, Any(),
+                                                                py::box(Int(0)), num_lines);
+                                                                SNK_LEAVE_PASS();
+                                                        _make_line_14 =
+                                                                difflib::_make_line(lines, Any(),
+                                                                py::box(Int(1)), num_lines);
+                                                                SNK_LEAVE_PASS();
+                                                        out =
+                                                                py::box(std::tuple<Any, Any, Any>{
+                                                                _make_line_13, _make_line_14,
+                                                                py::box(false)});  SNK_KEEP(out);
+                                                        state = 8;
+                                                        return true;
+                                                    case 8:;  SNK_LEAVE_PASS();
+                                                        continue;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // L1519: while(num_blanks_to_yield < 0):
+            //            num_blanks_to_yield += 1
+            //            yield None,('','\n'),True
+            while (true) {
+                tmp_45 = py::dyn::lt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
+                if (!tmp_45)
+                    break;
+                // L1520: num_blanks_to_yield += 1
+                tmp_46 = py::dyn::iadd(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
+                num_blanks_to_yield = tmp_46;
+                // L1521: yield None,('','\n'),True
+                out =
+                        py::box(std::tuple<Any, Any, Any>{Any(),
+                        py::box(std::pair<Any, Any>{py::box(str("")), py::box(str("\n"))}),
+                        py::box(true)});  SNK_KEEP(out);
+                state = 9;
+                return true;
+            case 9:;  SNK_LEAVE_PASS();
+            }
+            // L1522: while(num_blanks_to_yield > 0):
+            //            num_blanks_to_yield -= 1
+            //            yield ('','\n'),None,True
+            while (true) {
+                tmp_47 = py::dyn::gt(num_blanks_to_yield, py::box(Int(0)));  SNK_LEAVE_PASS();
+                if (!tmp_47)
+                    break;
+                // L1523: num_blanks_to_yield -= 1
+                tmp_48 = py::dyn::isub(num_blanks_to_yield, py::box(Int(1)));  SNK_LEAVE_PASS();
+                num_blanks_to_yield = tmp_48;
+                // L1524: yield ('','\n'),None,True
+                out =
+                        py::box(std::tuple<Any, Any, Any>{
+                        py::box(std::pair<Any, Any>{py::box(str("")), py::box(str("\n"))}), Any(),
+                        py::box(true)});  SNK_KEEP(out);
+                state = 10;
+                return true;
+            case 10:;  SNK_LEAVE_PASS();
+            }
+            // L1525: if s.startswith('X'):
+            //            return
+            //        else:
+            //            yield from_line,to_line,True
+            tmp_49 = py::dyn::callmethod(site_startswith_12, s, {py::box(str("X"))});
+                    SNK_LEAVE_PASS();
+            tmp_50 = py::dyn::truth(tmp_49);  SNK_LEAVE_PASS();
+            if (tmp_50) {
+                state = -1;
+                return false;
+            } else {
+                // L1528: yield from_line,to_line,True
+                tmp_51 = py::dyn::bound(from_line, "from_line");  SNK_LEAVE_PASS();
+                tmp_52 = py::dyn::bound(to_line, "to_line");  SNK_LEAVE_PASS();
+                out = py::box(std::tuple<Any, Any, Any>{tmp_51, tmp_52, py::box(true)});
+                        SNK_KEEP(out);
+                state = 11;
+                return true;
+            case 11:;  SNK_LEAVE_PASS();
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool _line_iterator::snk_h_next(Any& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool _line_iterator::next(Any& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+_line_pair_iterator::_line_pair_iterator(Any line_iterator) : line_iterator(line_iterator) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool _line_pair_iterator::snk_h_step(Any& out)
+{
+    const int resume = state;
+    state = py::running_state;
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_10, (std::tuple<Any, Any, Any>) values_2);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        fromlines = tmp_1;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        tolines = tmp_2;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        from_line = tmp_3;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        to_line = tmp_4;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        found_diff = tmp_5;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        fromDiff = tmp_6;
+        // L1532: """Yields from/to lines of text with a change indication.
+        //
+        //        This function is an iterator.  It itself pulls lines from the line
+        //        iterator.  Its difference from that iterator is that this function
+        //        always yields a pair of from/to text lines (with the change
+        //        indication).  If necessary it will collect single from/to lines
+        //        until it has a matching pair from/to pair to yield.
+        //        """
+        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        to_diff = tmp_7;
+        // L1540: fromlines,tolines=[],[]
+        values_1 = std::pair<Any, Any>{py::box(list<Any>()), py::box(list<Any>())};
+        fromlines = values_1.first;
+        tolines = values_1.second;
+        while (true) {
+            // L1543: while (len(fromlines)==0 or len(tolines)==0):
+            //            try:
+            //                from_line, to_line, found_diff = next(line_iterator)
+            //            except StopIteration:
+            //                return
+            //            if from_line is not None:
+            //                fromlines.append((from_line,found_diff))
+            //            if to_line is not None:
+            //                tolines.append((to_line,found_diff))
+            while (true) {
+                tmp_8 = py::dyn::len(fromlines);  SNK_LEAVE_PASS();
+                or_1 = tmp_8 == 0;
+                if (!or_1) {
+                    tmp_9 = py::dyn::len(tolines);  SNK_LEAVE_PASS();
+                    or_1 = tmp_9 == 0;
+                }
+                if (!or_1)
+                    break;
+                SNK_TRY {
+                    {
+                        // L1545: from_line, to_line, found_diff = next(line_iterator)
+                        Any tmp_10 = py::dyn::run(py::dyn::Op(42), "", {line_iterator});
+                                SNK_KEEP(tmp_10);
+                        if (py::raised())
+                            return;
+                        std::tuple<Any, Any, Any> values_2 =
+                                [](const Any& t) { return std::tuple<Any, Any, Any>{
+                                py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                                }(py::dyn::unpacked(tmp_10, 3));  SNK_KEEP(values_2);
+                        if (py::raised())
+                            return;
+                        from_line = std::get<0>(values_2);
+                        to_line = std::get<1>(values_2);
+                        found_diff = std::get<2>(values_2);
+                    }
+                } SNK_EXCEPT(StopIteration) {
+                    returning = true;
+                } SNK_END_GUARD  SNK_LEAVE_PASS();
+                if (returning) {
+                    state = -1;
+                    return false;
+                }
+                if (!from_line.is_none()) {
+                    py::dyn::callmethod(site_append_1, fromlines,
+                            {py::box(std::pair<Any, Any>{from_line, found_diff})});
+                            SNK_LEAVE_PASS();
+                }
+                if (!to_line.is_none()) {
+                    py::dyn::callmethod(site_append_2, tolines,
+                            {py::box(std::pair<Any, Any>{to_line, found_diff})});  SNK_LEAVE_PASS();
+                }
+            }
+            // L1553: from_line, fromDiff = fromlines.pop(0)
+            tmp_11 = py::dyn::callmethod(site_pop_1, fromlines, {py::box(Int(0))});
+                    SNK_LEAVE_PASS();
+            values_3 = py::dyn::as_pair(py::dyn::unpacked(tmp_11, 2));  SNK_LEAVE_PASS();
+            from_line = values_3.first;
+            fromDiff = values_3.second;
+            // L1554: to_line, to_diff = tolines.pop(0)
+            tmp_12 = py::dyn::callmethod(site_pop_2, tolines, {py::box(Int(0))});  SNK_LEAVE_PASS();
+            values_4 = py::dyn::as_pair(py::dyn::unpacked(tmp_12, 2));  SNK_LEAVE_PASS();
+            to_line = values_4.first;
+            to_diff = values_4.second;
+            // L1555: yield (from_line,to_line,fromDiff or to_diff)
+            snk_h_boolop_1555_33 = fromDiff;
+            tmp_13 = py::dyn::truth(snk_h_boolop_1555_33);  SNK_LEAVE_PASS();
+            if (!tmp_13) {
+                snk_h_boolop_1555_33 = to_diff;
+            }
+            out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, snk_h_boolop_1555_33});
+                    SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool _line_pair_iterator::snk_h_next(Any& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool _line_pair_iterator::next(Any& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+_mdiff::_mdiff(Any fromlines, Any tolines, Any context, Any linejunk, Any charjunk)
+    : fromlines(fromlines),
+      tolines(tolines),
+      context(context),
+      linejunk(linejunk),
+      charjunk(charjunk)
+{
+}
+
+// L1599: for: the body, to its next yield (false when it ends)
+bool _mdiff::body_1(Any& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(_dyn_from_1599_8)) {
+            // L1599: yield from line_pair_iterator
+            out = _dyn_from_1599_8;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L1634: try (except): the body, to its next yield (false when it ends)
+bool _mdiff::body_2(Any& out)
+{
+    switch (tstate_2) {
+    case 0:
+        // L1635: while(lines_to_write):
+        //            from_line, to_line, found_diff = next(line_pair_iterator)
+        //            # If another change within the context, extend the context
+        //            if found_diff:
+        //                lines_to_write = context-1
+        //            else:
+        //                lines_to_write -= 1
+        //            yield from_line, to_line, found_diff
+        while (true) {
+            tmp_27 = py::dyn::truth(lines_to_write);
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            if (!tmp_27)
+                break;
+            // L1636: from_line, to_line, found_diff = next(line_pair_iterator)
+            tmp_28 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            values_3 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_28, 3));
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            from_line = std::get<0>(values_3);
+            to_line = std::get<1>(values_3);
+            found_diff = std::get<2>(values_3);
+            // L1638: if found_diff:
+            //            lines_to_write = context-1
+            //        else:
+            //            lines_to_write -= 1
+            tmp_29 = py::dyn::truth(found_diff);
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+            if (tmp_29) {
+                // L1639: lines_to_write = context-1
+                tmp_30 = py::dyn::sub(context, py::box(Int(1)));
+                if (py::raised()) {
+                    tstate_2 = 0;
+                    return false;
+                }
+                lines_to_write = tmp_30;
+            } else {
+                // L1641: lines_to_write -= 1
+                tmp_31 = py::dyn::isub(lines_to_write, py::box(Int(1)));
+                if (py::raised()) {
+                    tstate_2 = 0;
+                    return false;
+                }
+                lines_to_write = tmp_31;
+            }
+            // L1642: yield from_line, to_line, found_diff
+            out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff});
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+        }
+    }
+    tstate_2 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool _mdiff::snk_h_step(Any& out)
+{
+    const int resume = state;
+    state = py::running_state;
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_17, (std::tuple<Any, Any, Any>) values_2);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        diff_lines_iterator = tmp_1;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        line_pair_iterator = tmp_2;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        lines_to_write = tmp_3;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_4 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        index = tmp_4;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_5 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        contextLines = tmp_5;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_6 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        found_diff = tmp_6;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_7 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        from_line = tmp_7;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_8 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        to_line = tmp_8;
+        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
+        //
+        //        Arguments:
+        //        fromlines -- list of text lines to compared to tolines
+        //        tolines -- list of text lines to be compared to fromlines
+        //        context -- number of context lines to display on each side of difference,
+        //                   if None, all from/to text lines will be generated.
+        //        linejunk -- passed on to ndiff (see ndiff documentation)
+        //        charjunk -- passed on to ndiff (see ndiff documentation)
+        //
+        //        This function returns an iterator which returns a tuple:
+        //        (from line tuple, to line tuple, boolean flag)
+        //
+        //        from/to line tuple -- (line num, line text)
+        //            line num -- integer or None (to indicate a context separation)
+        //            line text -- original line text with following markers inserted:
+        //                '\0+' -- marks start of added text
+        //                '\0-' -- marks start of deleted text
+        //                '\0^' -- marks start of changed text
+        //                '\1' -- marks end of added/deleted/changed text
+        //
+        //        boolean flag -- None indicates context separation, True indicates
+        //            either "from" or "to" line contains a change, otherwise False.
+        //
+        //        This function/iterator was originally developed to generate side by side
+        //        file difference for making HTML pages (see HtmlDiff class for example
+        //        usage).
+        //
+        //        Note, this function utilizes the ndiff function to generate the side by
+        //        side difference markup.  Optional ndiff arguments may be passed to this
+        //        function and they in turn will be passed to ndiff.
+        //        """
+        tmp_9 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        i = tmp_9;
+        // L1559: IS_CHARACTER_JUNK
+        tmp_10 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_LEAVE_PASS();
+        tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {charjunk, tmp_10}));
+                SNK_LEAVE_PASS();
+        if (tmp_11) {
+            charjunk = difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
+        }
+        diff_lines_iterator = py::dyn::from_iterator(
+                py::make<difflib::ndiff>(fromlines, tolines, linejunk, charjunk));
+
+        line_pair_iterator = py::dyn::from_iterator(
+                py::make<difflib::_line_pair_iterator>(
+                py::dyn::from_iterator(py::make<difflib::_line_iterator>(diff_lines_iterator))));
+        if (context.is_none()) {
+            // L1599: yield from line_pair_iterator
+            tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {line_pair_iterator}));
+                    SNK_LEAVE_PASS();
+            generator_1 = tmp_12;
+        case 1:;
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                state = 1;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+        } else {
+            // L1603: context += 1
+            tmp_13 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+            context = tmp_13;
+            lines_to_write = py::box(Int(0));
+            while (true) {
+                // L1609: index, contextLines = 0, [None]*(context)
+                tmp_15 = py::box(Int(0));
+                tmp_14 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
+                values_1 = std::pair<Any, Any>{tmp_15, tmp_14};
+                index = values_1.first;
+                contextLines = values_1.second;
+                found_diff = py::box(false);
+                // L1611: while(found_diff is False):
+                //            try:
+                //                from_line, to_line, found_diff = next(line_pair_iterator)
+                //            except StopIteration:
+                //                return
+                //            i = index % context
+                //            contextLines[i] = (from_line, to_line, found_diff)
+                //            index += 1
+                while (true) {
+                    tmp_16 =
+                            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+                            {found_diff, py::box(false)}));  SNK_LEAVE_PASS();
+                    if (!tmp_16)
+                        break;
+                    SNK_TRY {
+                        {
+                            // L1613: from_line, to_line, found_diff = next(line_pair_iterator)
+                            Any tmp_17 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+                                    SNK_KEEP(tmp_17);
+                            if (py::raised())
+                                return;
+                            std::tuple<Any, Any, Any> values_2 =
+                                    [](const Any& t) { return std::tuple<Any, Any, Any>{
+                                    py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                                    }(py::dyn::unpacked(tmp_17, 3));  SNK_KEEP(values_2);
+                            if (py::raised())
+                                return;
+                            from_line = std::get<0>(values_2);
+                            to_line = std::get<1>(values_2);
+                            found_diff = std::get<2>(values_2);
+                        }
+                    } SNK_EXCEPT(StopIteration) {
+                        returning = true;
+                    } SNK_END_GUARD  SNK_LEAVE_PASS();
+                    if (returning) {
+                        state = -1;
+                        return false;
+                    }
+                    // L1616: i = index % context
+                    tmp_18 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_18;
+                    py::dyn::setitem(contextLines, i,
+                            py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff}));
+                            SNK_LEAVE_PASS();
+                    // L1618: index += 1
+                    tmp_19 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_19;
+                }
+                // L1621: if index > context:
+                //            yield None, None, None
+                //            lines_to_write = context
+                //        else:
+                //            lines_to_write = index
+                //            index = 0
+                tmp_20 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
+                if (tmp_20) {
+                    // L1622: yield None, None, None
+                    out = py::box(std::tuple<Any, Any, Any>{Any(), Any(), Any()});  SNK_KEEP(out);
+                    state = 2;
+                    return true;
+                case 2:;  SNK_LEAVE_PASS();
+                    lines_to_write = context;
+                } else {
+                    lines_to_write = index;
+                    index = py::box(Int(0));
+                }
+                // L1627: while(lines_to_write):
+                //            i = index % context
+                //            index += 1
+                //            yield contextLines[i]
+                //            lines_to_write -= 1
+                while (true) {
+                    tmp_21 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
+                    if (!tmp_21)
+                        break;
+                    // L1628: i = index % context
+                    tmp_22 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_22;
+                    // L1629: index += 1
+                    tmp_23 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_23;
+                    // L1630: yield contextLines[i]
+                    tmp_24 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
+                    out = tmp_24;  SNK_KEEP(out);
+                    state = 3;
+                    return true;
+                case 3:;  SNK_LEAVE_PASS();
+                    // L1631: lines_to_write -= 1
+                    tmp_25 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    lines_to_write = tmp_25;
+                }
+                // L1633: lines_to_write = context-1
+                tmp_26 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+                lines_to_write = tmp_26;
+                // L1634: try:
+            case 4:;
+                if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+                    state = 4;
+                    return true;
+                }
+                if (py::raised_is<StopIteration>()) {
+                    // L1643: except StopIteration:
+                    py::generator_handle(this, py::take_raised(), hprev_2);
+                    state = -1;
+                    return false;
+                    py::generator_unhandle(this, hprev_2);
+                } else {  SNK_LEAVE_PASS();
+                }
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool _mdiff::snk_h_next(Any& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool _mdiff::next(Any& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void _mdiff::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hexc_2 = nullptr;
+    hprev_2 = nullptr;
+}
+
+}  // namespace snk::difflib
+
+namespace snk::difflib {
+
+restore::restore(Any delta, Int which) : delta(delta), which(which) {}
+
+// L2108: for: the body, to its next yield (false when it ends)
+bool restore::body_1(str& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(_dyn_line_2108_4)) {
+            line = _dyn_line_2108_4;
+            // L2109: if line[:2] in prefixes:
+            //            yield line[2:]
+            tmp_8 = py::dyn::run(py::dyn::Op(44), "", {line, Any(), py::box(Int(2)), Any()});
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_8, prefixes}));
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (tmp_9) {
+                // L2110: yield line[2:]
+                tmp_10 = py::dyn::run(py::dyn::Op(44), "", {line, py::box(Int(2)), Any(), Any()});
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                tmp_11 = py::dyn::to_str(tmp_10);
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                out = tmp_11;
+                tstate_1 = 1;
+                return true;
+            case 1:;
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool restore::snk_h_step(str& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_4, (Any) tmp_6);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        // L2081: r"""
+        //        Generate one of the two sequences that generated a delta.
+        //
+        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
+        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
+        //        prefixes.
+        //
+        //        Examples:
+        //
+        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
+        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
+        //        >>> diff = list(diff)
+        //        >>> print(''.join(restore(diff, 1)), end="")
+        //        one
+        //        two
+        //        three
+        //        >>> print(''.join(restore(diff, 2)), end="")
+        //        ore
+        //        tree
+        //        emu
+        //        """
+        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        tag = tmp_1;
+        // L2081: r"""
+        //        Generate one of the two sequences that generated a delta.
+        //
+        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
+        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
+        //        prefixes.
+        //
+        //        Examples:
+        //
+        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
+        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
+        //        >>> diff = list(diff)
+        //        >>> print(''.join(restore(diff, 1)), end="")
+        //        one
+        //        two
+        //        three
+        //        >>> print(''.join(restore(diff, 2)), end="")
+        //        ore
+        //        tree
+        //        emu
+        //        """
+        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        prefixes = tmp_2;
+        // L2081: r"""
+        //        Generate one of the two sequences that generated a delta.
+        //
+        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
+        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
+        //        prefixes.
+        //
+        //        Examples:
+        //
+        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
+        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
+        //        >>> diff = list(diff)
+        //        >>> print(''.join(restore(diff, 1)), end="")
+        //        one
+        //        two
+        //        three
+        //        >>> print(''.join(restore(diff, 2)), end="")
+        //        ore
+        //        tree
+        //        emu
+        //        """
+        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
+        line = tmp_3;
+        SNK_TRY {
+            {
+                // L2103: tag = {1: "- ", 2: "+ "}[int(which)]
+                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                        {py::box(Int(1)), py::box(str("- ")), py::box(Int(2)), py::box(str("+ "))});
+                        SNK_KEEP(tmp_4);
+                if (py::raised())
+                    return;
+                Any tmp_5 = py::dyn::getitem(tmp_4, py::box(which));
+                if (py::raised())
+                    return;
+                tag = tmp_5;
+            }
+        } SNK_EXCEPT(KeyError) {
+            // L2105: raise ValueError('unknown delta choice (must be 1 or 2): %r'
+            //                           % which) from None
+            Any tmp_6 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
+                    py::box(which));  SNK_KEEP(tmp_6);
+            if (py::raised())
+                return;
+            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_6), nullptr));
+        } SNK_END_GUARD  SNK_LEAVE_PASS();
+        prefixes = py::box(std::pair<Any, Any>{py::box(str("  ")), tag});
+        // L2108: for line in delta:
+        tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_7;
+    case 1:;
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+            state = 1;
+            return true;
+        }
+                SNK_LEAVE_PASS();
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool restore::snk_h_next(str& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool restore::next(str& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void restore::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 HtmlDiff_Zuline_wrapper::HtmlDiff_Zuline_wrapper(HtmlDiff* self, Any diffs)
@@ -9950,55 +9998,6 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
             SNK_KEEP(_dyn_arg_1317_4); SNK_CHECK(1317);
 }
 
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
-// L1347: def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) ->
-//         Iterator[str]:
-// Compare `a` and `b` (lists of strings); return a `Differ`-style delta.
-//
-// Optional keyword parameters `linejunk` and `charjunk` are for filter
-// functions, or can be None:
-//
-// - linejunk: A function that should accept a single string argument and
-// return true iff the string is junk.  The default is None, and is
-// recommended; the underlying SequenceMatcher class has an adaptive
-// notion of "noise" lines.
-//
-// - charjunk: A function that accepts a character (string of length
-// 1), and returns true iff the character is junk. The default is
-// the module-level function IS_CHARACTER_JUNK, which filters out
-// whitespace characters (a blank or tab; note: it's a bad idea to
-// include newline in this!).
-//
-// Tools/scripts/ndiff.py is a command-line front-end to this function.
-//
-// Example:
-//
-// >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-// ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-// >>> print(''.join(diff), end="")
-// - one
-// ?  ^
-// + ore
-// ?  ^
-// - two
-// - three
-// ?  -
-// + tree
-// + emu
-SNK_SMALL Iterator<str>* ndiff(Any a, Any b, Any linejunk, Any charjunk)
-{
-    SNK_ROOTS_IN(py::ctx(), a, b, linejunk, charjunk);
-
-    return py::init(py::make<Differ>(), linejunk, charjunk)->compare(a, b);
-}
-
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
 // L1384: def _marker_runs(markers):
 Any _marker_runs(Any markers)
 {
@@ -10830,220 +10829,6 @@ const py::GcType diff_bytes::gc_type{sizeof(diff_bytes), &py::trace_object<diff_
 const py::Descriptor diff_bytes::descriptor{"diff_bytes", nullptr, &diff_bytes::gc_type, nullptr, 0,
         py::Kind::Class, 0, py::object_offset_of<diff_bytes>};
 
-void _line_iterator::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->diff_lines_iterator);
-    py::trace(t, this->lines);
-    py::trace(t, this->num_lines);
-    py::trace(t, this->num_blanks_pending);
-    py::trace(t, this->num_blanks_to_yield);
-    py::trace(t, this->s);
-    py::trace(t, this->from_line);
-    py::trace(t, this->to_line);
-    py::trace(t, this->snk_h_v_line_1464_20);
-    py::trace(t, this->snk_h_comp_1464_20);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->tmp_14);
-    py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_16);
-    py::trace(t, this->tmp_17);
-    py::trace(t, this->tmp_18);
-    py::trace(t, this->tmp_20);
-    py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->tmp_24);
-    py::trace(t, this->tmp_25);
-    py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_27);
-    py::trace(t, this->tmp_28);
-    py::trace(t, this->tmp_30);
-    py::trace(t, this->tmp_31);
-    py::trace(t, this->tmp_34);
-    py::trace(t, this->tmp_35);
-    py::trace(t, this->tmp_38);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->tmp_42);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->tmp_44);
-    py::trace(t, this->_make_line_13);
-    py::trace(t, this->_make_line_14);
-    py::trace(t, this->tmp_40);
-    py::trace(t, this->tmp_41);
-    py::trace(t, this->_make_line_12);
-    py::trace(t, this->tmp_36);
-    py::trace(t, this->_make_line_11);
-    py::trace(t, this->values_4);
-    py::trace(t, this->tmp_37);
-    py::trace(t, this->values_5);
-    py::trace(t, this->tmp_32);
-    py::trace(t, this->tmp_33);
-    py::trace(t, this->_make_line_10);
-    py::trace(t, this->tmp_29);
-    py::trace(t, this->_make_line_9);
-    py::trace(t, this->_make_line_7);
-    py::trace(t, this->_make_line_8);
-    py::trace(t, this->_make_line_5);
-    py::trace(t, this->_make_line_6);
-    py::trace(t, this->_make_line_4);
-    py::trace(t, this->values_2);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->values_3);
-    py::trace(t, this->tmp_19);
-    py::trace(t, this->_make_line_3);
-    py::trace(t, this->_make_line_1);
-    py::trace(t, this->_make_line_2);
-    py::trace(t, this->tmp_45);
-    py::trace(t, this->tmp_46);
-    py::trace(t, this->tmp_47);
-    py::trace(t, this->tmp_48);
-    py::trace(t, this->tmp_49);
-    py::trace(t, this->tmp_50);
-    py::trace(t, this->tmp_51);
-    py::trace(t, this->tmp_52);
-}
-
-SNK_GENERATOR_TABLES(_line_iterator, "_line_iterator");
-
-void _line_pair_iterator::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->line_iterator);
-    py::trace(t, this->fromlines);
-    py::trace(t, this->tolines);
-    py::trace(t, this->from_line);
-    py::trace(t, this->to_line);
-    py::trace(t, this->found_diff);
-    py::trace(t, this->fromDiff);
-    py::trace(t, this->to_diff);
-    py::trace(t, this->snk_h_boolop_1555_33);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->or_1);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->values_3);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->values_4);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->returning);
-}
-
-SNK_GENERATOR_TABLES(_line_pair_iterator, "_line_pair_iterator");
-
-void _mdiff::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->fromlines);
-    py::trace(t, this->tolines);
-    py::trace(t, this->context);
-    py::trace(t, this->linejunk);
-    py::trace(t, this->charjunk);
-    py::trace(t, this->diff_lines_iterator);
-    py::trace(t, this->line_pair_iterator);
-    py::trace(t, this->lines_to_write);
-    py::trace(t, this->index);
-    py::trace(t, this->contextLines);
-    py::trace(t, this->found_diff);
-    py::trace(t, this->from_line);
-    py::trace(t, this->to_line);
-    py::trace(t, this->i);
-    py::trace(t, this->_dyn_from_1599_8);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->ndiff_1);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_14);
-    py::trace(t, this->values_1);
-    py::trace(t, this->tmp_16);
-    py::trace(t, this->tmp_18);
-    py::trace(t, this->tmp_19);
-    py::trace(t, this->tmp_20);
-    py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->tmp_24);
-    py::trace(t, this->tmp_25);
-    py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_27);
-    py::trace(t, this->tmp_28);
-    py::trace(t, this->values_3);
-    py::trace(t, this->tmp_29);
-    py::trace(t, this->tmp_31);
-    py::trace(t, this->tmp_30);
-    py::trace(t, this->returning);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-    py::trace(t, this->tstate_2);
-    py::trace(t, this->hexc_2);
-    py::trace(t, this->hprev_2);
-}
-
-const py::GcType _mdiff::gc_type{sizeof(_mdiff), &py::trace_object<_mdiff>, nullptr, true, 0,
-        &_mdiff::descriptor, nullptr, false, nullptr, &py::keep_suspended<_mdiff>};
-const py::Descriptor _mdiff::descriptor{"_mdiff", nullptr, &_mdiff::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<_mdiff>};
-
-void restore::trace_fields(py::Tracer& t) const
-{
-    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->delta);
-    py::trace(t, this->which);
-    py::trace(t, this->tag);
-    py::trace(t, this->prefixes);
-    py::trace(t, this->line);
-    py::trace(t, this->_dyn_line_2108_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-}
-
-const py::GcType restore::gc_type{sizeof(restore), &py::trace_object<restore>, nullptr, true, 0,
-        &restore::descriptor, nullptr, false, nullptr, &py::keep_suspended<restore>};
-const py::Descriptor restore::descriptor{"restore", nullptr, &restore::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<restore>};
-
 void Differ_Zudump::trace_fields(py::Tracer& t) const
 {
     Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
@@ -11372,6 +11157,234 @@ const py::GcType Differ_compare::gc_type{sizeof(Differ_compare), &py::trace_obje
         &py::keep_suspended<Differ_compare>};
 const py::Descriptor Differ_compare::descriptor{"Differ_compare", nullptr, &Differ_compare::gc_type,
         nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Differ_compare>};
+
+void ndiff::trace_fields(py::Tracer& t) const
+{
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->linejunk);
+    py::trace(t, this->charjunk);
+    py::trace(t, this->inner_1);
+}
+
+const py::GcType ndiff::gc_type{sizeof(ndiff), &py::trace_object<ndiff>, nullptr, true, 0,
+        &ndiff::descriptor, nullptr, false, nullptr, &py::keep_suspended<ndiff>};
+const py::Descriptor ndiff::descriptor{"ndiff", nullptr, &ndiff::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<ndiff>};
+
+void _line_iterator::trace_fields(py::Tracer& t) const
+{
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->diff_lines_iterator);
+    py::trace(t, this->lines);
+    py::trace(t, this->num_lines);
+    py::trace(t, this->num_blanks_pending);
+    py::trace(t, this->num_blanks_to_yield);
+    py::trace(t, this->s);
+    py::trace(t, this->from_line);
+    py::trace(t, this->to_line);
+    py::trace(t, this->snk_h_v_line_1464_20);
+    py::trace(t, this->snk_h_comp_1464_20);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_21);
+    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_24);
+    py::trace(t, this->tmp_25);
+    py::trace(t, this->tmp_26);
+    py::trace(t, this->tmp_27);
+    py::trace(t, this->tmp_28);
+    py::trace(t, this->tmp_30);
+    py::trace(t, this->tmp_31);
+    py::trace(t, this->tmp_34);
+    py::trace(t, this->tmp_35);
+    py::trace(t, this->tmp_38);
+    py::trace(t, this->tmp_39);
+    py::trace(t, this->tmp_42);
+    py::trace(t, this->tmp_43);
+    py::trace(t, this->tmp_44);
+    py::trace(t, this->_make_line_13);
+    py::trace(t, this->_make_line_14);
+    py::trace(t, this->tmp_40);
+    py::trace(t, this->tmp_41);
+    py::trace(t, this->_make_line_12);
+    py::trace(t, this->tmp_36);
+    py::trace(t, this->_make_line_11);
+    py::trace(t, this->values_4);
+    py::trace(t, this->tmp_37);
+    py::trace(t, this->values_5);
+    py::trace(t, this->tmp_32);
+    py::trace(t, this->tmp_33);
+    py::trace(t, this->_make_line_10);
+    py::trace(t, this->tmp_29);
+    py::trace(t, this->_make_line_9);
+    py::trace(t, this->_make_line_7);
+    py::trace(t, this->_make_line_8);
+    py::trace(t, this->_make_line_5);
+    py::trace(t, this->_make_line_6);
+    py::trace(t, this->_make_line_4);
+    py::trace(t, this->values_2);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->values_3);
+    py::trace(t, this->tmp_19);
+    py::trace(t, this->_make_line_3);
+    py::trace(t, this->_make_line_1);
+    py::trace(t, this->_make_line_2);
+    py::trace(t, this->tmp_45);
+    py::trace(t, this->tmp_46);
+    py::trace(t, this->tmp_47);
+    py::trace(t, this->tmp_48);
+    py::trace(t, this->tmp_49);
+    py::trace(t, this->tmp_50);
+    py::trace(t, this->tmp_51);
+    py::trace(t, this->tmp_52);
+}
+
+SNK_GENERATOR_TABLES(_line_iterator, "_line_iterator");
+
+void _line_pair_iterator::trace_fields(py::Tracer& t) const
+{
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->line_iterator);
+    py::trace(t, this->fromlines);
+    py::trace(t, this->tolines);
+    py::trace(t, this->from_line);
+    py::trace(t, this->to_line);
+    py::trace(t, this->found_diff);
+    py::trace(t, this->fromDiff);
+    py::trace(t, this->to_diff);
+    py::trace(t, this->snk_h_boolop_1555_33);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->or_1);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->values_3);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->values_4);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->returning);
+}
+
+SNK_GENERATOR_TABLES(_line_pair_iterator, "_line_pair_iterator");
+
+void _mdiff::trace_fields(py::Tracer& t) const
+{
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->fromlines);
+    py::trace(t, this->tolines);
+    py::trace(t, this->context);
+    py::trace(t, this->linejunk);
+    py::trace(t, this->charjunk);
+    py::trace(t, this->diff_lines_iterator);
+    py::trace(t, this->line_pair_iterator);
+    py::trace(t, this->lines_to_write);
+    py::trace(t, this->index);
+    py::trace(t, this->contextLines);
+    py::trace(t, this->found_diff);
+    py::trace(t, this->from_line);
+    py::trace(t, this->to_line);
+    py::trace(t, this->i);
+    py::trace(t, this->_dyn_from_1599_8);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_15);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->values_1);
+    py::trace(t, this->tmp_16);
+    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_19);
+    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_21);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_24);
+    py::trace(t, this->tmp_25);
+    py::trace(t, this->tmp_26);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_27);
+    py::trace(t, this->tmp_28);
+    py::trace(t, this->values_3);
+    py::trace(t, this->tmp_29);
+    py::trace(t, this->tmp_31);
+    py::trace(t, this->tmp_30);
+    py::trace(t, this->returning);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->hprev_2);
+}
+
+const py::GcType _mdiff::gc_type{sizeof(_mdiff), &py::trace_object<_mdiff>, nullptr, true, 0,
+        &_mdiff::descriptor, nullptr, false, nullptr, &py::keep_suspended<_mdiff>};
+const py::Descriptor _mdiff::descriptor{"_mdiff", nullptr, &_mdiff::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<_mdiff>};
+
+void restore::trace_fields(py::Tracer& t) const
+{
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->delta);
+    py::trace(t, this->which);
+    py::trace(t, this->tag);
+    py::trace(t, this->prefixes);
+    py::trace(t, this->line);
+    py::trace(t, this->_dyn_line_2108_4);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_8);
+    py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+}
+
+const py::GcType restore::gc_type{sizeof(restore), &py::trace_object<restore>, nullptr, true, 0,
+        &restore::descriptor, nullptr, false, nullptr, &py::keep_suspended<restore>};
+const py::Descriptor restore::descriptor{"restore", nullptr, &restore::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<restore>};
 
 void HtmlDiff_Zuline_wrapper::trace_fields(py::Tracer& t) const
 {

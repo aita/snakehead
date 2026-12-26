@@ -927,6 +927,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
+      Dynamic.note_bases ast.body;
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();

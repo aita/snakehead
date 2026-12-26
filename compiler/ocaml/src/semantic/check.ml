@@ -2584,6 +2584,9 @@ and field_access fs loc (b : expr) attr =
       let narrower = find_method c ("_snk_narrow_" ^ attr) in
       match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some _ when stored_over fs b c attr -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+      | Some m when not (dynamic_now ()) && own_value_over c attr && not (is_class_object fs b) && not (is_class_level m)
+                    && (not (is_property m) || Dynamic.is_class_stored attr) ->
+        error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be read from typed code yet: call it" c.cname attr
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -7666,7 +7669,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None ->
     exception_method fs loc b c attr args kws
   | TClass c when stored_over fs b c attr -> stored_call fs loc b attr args kws
-  | TClass c when not (dynamic_now ()) && Hashtbl.mem Types.dynamic_mods c.cmod && Dynamic.is_stored attr -> typed_stored_call fs loc f b c attr args kws
+  | TClass c when not (dynamic_now ()) && find_method c attr <> None && own_value_over c attr -> typed_stored_call fs loc f b c attr args kws
   | TClass c -> object_method_call fs loc f b c attr args kws
   | TList t when attr = "append" -> (
     match simple_args fs loc attr [] kws 0, args with
@@ -7788,7 +7791,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
 (* Whether o.attr of an object of [c] is looked up as it runs, though the class has the method: where dynamic code of the
    program stores that name (Dynamic.stored), the object, or a class below, may have another value for it *)
 and stored_over fs (b : expr) (c : cls) attr =
-  dynamic_now () && Dynamic.is_stored attr
+  dynamic_now () && own_value_over c attr
   && (match find_method c attr with Some m -> not (is_property m) || Dynamic.is_class_stored attr | None -> false)
   && unboxable b.ty = None && not (is_class_object fs b)
 
@@ -7817,7 +7820,7 @@ and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
     for_dynamic (fun () ->
         let x = dyn ("callmethod:" ^ attr) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) xs) in
         if own.ty = TNone || own.ty = TAny then x else dyn_to loc ~target:own.ty x)
-  | Call (Method _, _, _) when not (Stdmods.is_std_module c.cmod) && not !Dynamic.late_names ->
+  | Call (Method _, _, _) when not !Dynamic.late_names ->
     error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called this way from typed code yet (give every argument, by position)" c.cname attr
   | _ -> own
 
@@ -7833,7 +7836,9 @@ and stored_call fs loc (b : expr) attr args kws =
     let k = Hashtbl.length fs.vars in
     let f = new_var (Hidden.attribute_of k) TAny in
     Hashtbl.replace fs.vars f.vname f;
-    let held = mk_stmt (Assign (f, dyn ("getattr:" ^ attr) TAny loc [ b ])) loc in
+    (* (of a value of the runtime's own, a list or a generator, its method by the name) *)
+    let looked_up = if b.ty = TAny then dyn "builtin:method_held" TAny loc [ b; mk (Str attr) TStr loc ] else dyn ("getattr:" ^ attr) TAny loc [ b ] in
+    let held = mk_stmt (Assign (f, looked_up)) loc in
     let call = call_of_any fs loc (mk (Local f) TAny loc) args kws in
     let r = new_var (Hidden.attribute_value k) TAny in
     Hashtbl.replace fs.vars r.vname r;

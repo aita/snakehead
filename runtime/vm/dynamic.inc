@@ -5802,6 +5802,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                   + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given"), false;
         return true;
     };
+    if (name == "method_held") {   // o.m of a call o.m(...), before its arguments: any other value than a class's has it looked up at the call
+        const std::string_view m = as_str(x[1]).view();
+        bool has_attributes = script_class(x[0]) != nullptr || is_typebox(x[0]);
+#if SNAKEHEAD_VM_LOADING
+        has_attributes = has_attributes || is_module(x[0]);
+#endif
+        return has_attributes ? dyn_getattr(x[0], m) : new_native_bound(x[0], m);
+    }
     if (name == "tuple_of")   // a list that nothing else has, made a tuple
         name = "tuple";
     if (name == "list" || name == "tuple") {
