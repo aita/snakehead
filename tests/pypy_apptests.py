@@ -16,7 +16,7 @@ CPython 3.14 runs the same program first: a test that does not pass there (it is
 behaviour, or needs pytest), or uses __pypy__, is not counted. The rest run as tests/cpython_survey.py
 runs CPython's own tests, whose machinery this shares: the reason of an error is noted, the statement
 dropped and the program run again. So a test is one of `same`, `part`, `differs` (something runs and
-gives another result, and nothing says so) or `rejected`.
+gives another result, and nothing says so, or the engine dies with no message) or `rejected`.
 
 tests/pypy_apptests_vm.status (and _cpp) holds what each gives (tests/ratchet.py);
 docs/pypy-apptests.md has the table and the causes.
@@ -239,6 +239,9 @@ def run(u: survey.Unit, engines: list[survey.Engine], cpython: survey.Engine, wo
         if got["status"] == "differs" and not any(x["kind"] == "result" for x in reasons):
             got["status"] = "part" if reasons else "same"
         got["reasons"] = reasons
+        # (a program that dies without a word, a crash of the engine, is the worst a test gives)
+        if any(x["kind"] == "run" and not x["why"] for x in reasons):
+            got["status"] = "differs"
     return r
 
 
@@ -292,6 +295,8 @@ def main() -> int:
     only = [x for x in args.only.split(",") if x]
     found, broken = units(only)
     found = args.shard.of(found)
+    if "vm" in args.engine.split(","):  # (shvm, or what of it is out of date)
+        subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
     engines = [survey.Engine(e) for e in args.engine.split(",")]
     cpython = survey.Engine("cpython")
     results: list[dict[str, object]] = []

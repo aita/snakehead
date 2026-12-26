@@ -10,7 +10,7 @@ CPython 3.14.6.
 
 ```
 python tests/pypy_apptests.py                      # the register VM, held against tests/pypy_apptests_vm.status
-python tests/pypy_apptests.py --engine cpp         # the C++ path
+python tests/pypy_apptests.py --engine cpp         # the C++ path, held against tests/pypy_apptests_cpp.status
 python tests/pypy_apptests.py --update             # enter what the run gives
 python tests/pypy_apptests.py --show apptest_list.py::test_eq   # the program made of a test
 python tests/pypy_apptests.py --markdown           # the table below
@@ -22,14 +22,80 @@ not pass its program (it is of PyPy's own behaviour, or needs pytest), or where 
 refused, the rest runs as under CPython), `rejected` or `differs`, as in
 [cpython-survey.md](cpython-survey.md), whose machinery the tool shares.
 
-## Last run (2026-12-26, register VM)
+## Last run (2026-12-26)
 
-1245 tests: 243 same, 286 part, 26 differs, 543 rejected, 147 not counted. The C++ path has no run yet.
+| | same | part | differs | rejected | not counted |
+|---|--:|--:|--:|--:|--:|
+| register VM | 243 | 286 | 28 | 541 | 147 |
+| C++ path (clang 18) | 242 | 269 | 21 | 566 | 147 |
+
+A test whose program the engine dies on, with no message, counts as `differs`. The C++ run takes
+about 8 minutes on 4 cores, the VM's a little over one.
+
+## Where the C++ path differs from the VM
+
+Each program begins with `# snakehead: dynamic` unless it is typed.
+
+**A `dict` whose values are `None`** does not compile, typed or dynamic, once `len()` is taken:
+
+```python
+d = {1: None}
+print(len(d))  # C++: dict.hpp: error: cannot form a reference to 'void'
+```
+
+**`x *= n`** of a list by an object with `__rmul__` and `__index__`: C++ repeats the list, the VM
+dies with a segmentation fault.
+
+```python
+class N:
+    def __rmul__(self, other):
+        return 42
+
+    def __index__(self):
+        return 3
+
+
+x = [2]
+x *= N()
+print(x)  # CPython: 42; C++: [2, 2, 2]; VM: segmentation fault
+```
+
+**A generator of lambdas over its own loop variable** does not compile; the VM dies:
+
+```python
+g = (lambda: x for x in range(3))
+print(next(g)())  # CPython: 0; VM: segmentation fault; C++: does not compile
+```
+
+**`(a): int` in a function** does not compile ("no viable conversion from 'Int' to 'Any'"), where the
+VM prints 0 (below).
+
+**`throw()` with an instance and a value** raises the instance on the C++ path:
+
+```python
+def gen():
+    yield 1
+
+
+g = gen()
+next(g)
+try:
+    g.throw(NameError("Error"), "error")  # CPython and the VM: TypeError; C++: NameError
+except TypeError:
+    print("TypeError")
+except NameError:
+    print("NameError")
+```
+
+**Attributes of functions, methods, generators and built-ins** (`f.__defaults__`, `g.gi_frame`,
+`m.__doc__`, `hasattr(f, ...)`) do not run on the C++ path, and say so. This is most of the tests
+that are `part` or `rejected` there and not on the VM. So the VM's wrong `hasattr` below is a refusal
+on C++, and its `__qualname__` likewise.
 
 ## Wrong results that nothing announces
 
 Each program below begins with `# snakehead: dynamic` unless it says otherwise. Found through the
-26 tests that differ, and reduced by hand.
+tests that differ on the register VM, and reduced by hand.
 
 **`tee` of a `tee` iterator** (typed code too, both paths):
 
@@ -123,7 +189,7 @@ print("abc".encode("utf-8\udce2\udc80\udc9d"))  # CPython: UnicodeEncodeError; S
   values" and "argument after **", `'type' object is not subscriptable` for `int[int]`), or a
   refusal at run time that says it is one (`C.m(1)` of an int, `throw()` of a class as a value).
 
-## By file
+## By file, on the register VM
 
 | file | tests | same | part | differs | rejected | not counted |
 |---|--:|--:|--:|--:|--:|--:|
@@ -139,7 +205,7 @@ print("abc".encode("utf-8\udce2\udc80\udc9d"))  # CPython: UnicodeEncodeError; S
 | interpreter/test/apptest_extcall.py | 5 | 1 | 1 | 3 | 0 | 0 |
 | interpreter/test/apptest_function.py | 93 | 12 | 17 | 8 | 45 | 11 |
 | interpreter/test/apptest_generator.py | 67 | 30 | 4 | 2 | 31 | 0 |
-| interpreter/test/apptest_nestedscope.py | 18 | 5 | 5 | 0 | 8 | 0 |
+| interpreter/test/apptest_nestedscope.py | 18 | 5 | 5 | 1 | 7 | 0 |
 | interpreter/test/apptest_pycode.py | 5 | 0 | 1 | 0 | 3 | 1 |
 | interpreter/test/apptest_pyframe.py | 64 | 0 | 14 | 0 | 29 | 21 |
 | interpreter/test/apptest_raise.py | 54 | 11 | 15 | 0 | 25 | 3 |
@@ -176,6 +242,5 @@ print("abc".encode("utf-8\udce2\udc80\udc9d"))  # CPython: UnicodeEncodeError; S
 | objspace/std/test/apptest_userobject.py | 24 | 0 | 10 | 0 | 14 | 0 |
 | objspace/test/apptest_binop_overriding.py | 1 | 0 | 1 | 0 | 0 | 0 |
 | objspace/test/apptest_descriptor.py | 9 | 0 | 2 | 0 | 6 | 1 |
-| objspace/test/apptest_descroperation.py | 55 | 4 | 22 | 1 | 23 | 5 |
-| **total** | 1245 | 243 | 286 | 26 | 543 | 147 |
-1098 tests against pypy_apptests_vm.status: 0 otherwise than it says
+| objspace/test/apptest_descroperation.py | 55 | 4 | 22 | 2 | 22 | 5 |
+| **total** | 1245 | 243 | 286 | 28 | 541 | 147 |

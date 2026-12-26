@@ -245,7 +245,7 @@ python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.
 python tests/typing_suite.py [--update]             # the conformance tests of python/typing through check, held against
                                                     # tests/typing_suite.status (docs/typing-conformance.md)
 python tests/pypy_apptests.py [--update]           # PyPy's app-level tests, one a program, as dynamic code, held against
-                                                    # tests/pypy_apptests_vm.status (docs/pypy-apptests.md)
+                                                    # tests/pypy_apptests_vm.status, --engine cpp against _cpp.status (docs/pypy-apptests.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
