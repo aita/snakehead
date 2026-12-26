@@ -142,8 +142,10 @@ users, as any change of a class's layout does. In the dev profile the classes ar
 - `tests/cases/value_classes_kept.py`: a class for each use that needs an object. Each was forced to be a value, with a compiler changed
   for that: the stores, `is`, `in` and keys of a class without an `__eq__`, a Protocol, `isinstance()` of an `Any` and a subclass are then refused
   by the checker, so a gap in the walk there ends in the first check's program. The silent ones are the containers of a class with an
-  `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each prints another line or
-  raises. `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
+  `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each takes another object
+  with equal fields for the same one, and prints another line. `tests/formal_test.py` does this at each run (`snakehead-formal interp --hold CLASS`). `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
 - `tests/cases/value_classes_held.py`: what holds one.
+- `tests/formal_test.py --corpus`: the verified checks and the interpreter on each program with its classes held by value
+  (`snakehead-formal check --values`, `interp --values`).
 - `tests/checks/values`: the report of the three. Their golden files are written with `--values`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.

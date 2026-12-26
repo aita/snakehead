@@ -31,7 +31,10 @@ In none of them may
   output and exit status (built with `snakehead build`).
 
 Each program the rewrites of the HIR change (compiler/ocaml/src/opt) is checked once more as a build compiles it
-(snakehead-formal's --opt), and the interpreter must do with it what it does with the program as written.
+(snakehead-formal's --opt), and the interpreter must do with it what it does with the program as written. So is each with
+ordinary classes that a build holds by value (docs/design/value-classes.md; --values, and with the rewrites too): the same
+checks, and the interpreter, which gives a value no identity. Their control: a class that must stay an object, held by value
+all the same (--hold), must be refused or make the program print something else.
 
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
 snakehead-formal does not take must be one the compiler rejects too, and no program may get worse than
@@ -582,7 +585,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs)
+    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -594,7 +597,33 @@ def controls(exe: Path, update: bool) -> int:
             print(f"FAIL {program.name}: check {' '.join(options)} passes (exit {r.returncode})\n{r.stdout}{r.stderr}")
             failed += 1
     if not failed:
-        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type")
+        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
+    return failed
+
+
+# Of tests/cases/value_classes_kept.py: the classes of which a value shows nothing (one that is a value as it is, one kept without
+# need, and those with a field that is no value), and those that are not of the shape, which --hold cannot force
+NOTHING_SHOWN = {"Holds", "Typed", "Made", "Text"}
+NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
+
+
+def held_against(exe: Path) -> int:
+    """The control of the classes held by value: each class that must stay an object, held by value all the same, is refused by
+    the second check or makes the interpreter print something else."""
+    f = ROOT / "tests" / "cases" / "value_classes_kept.py"
+    plain = interp(exe, f)
+    nothing = set()
+    failed = 0
+    for c in re.findall(r"^class (\w+)", f.read_text(encoding="utf-8"), re.M):
+        r = interp(exe, f, "--hold", c)
+        if r.returncode not in (0, 1) or "Fatal error" in r.stderr:
+            print(f"FAIL {f.name}: interp --hold {c} (exit {r.returncode})\n{r.stdout}{r.stderr}")
+            failed += 1
+        elif (r.stdout, r.returncode) == (plain.stdout, plain.returncode):
+            nothing.add(c)
+    if plain.returncode != 0 or nothing != NOTHING_SHOWN | NOT_OF_THE_SHAPE:
+        print(f"FAIL {f.name}: held by value, these classes show nothing: {', '.join(sorted(nothing))} (NOTHING_SHOWN, NOT_OF_THE_SHAPE)")
+        failed += 1
     return failed
 
 
@@ -613,30 +642,41 @@ def told(stderr: str) -> str:
 
 
 def rewritten(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess.CompletedProcess | None) -> tuple[Counter[str], str]:
-    """The program as a build compiles it, its HIR rewritten (compiler/ocaml/src/opt): the same checks hold of it, and
+    """The program with its HIR rewritten (compiler/ocaml/src/opt), and with its classes held by value where a build does so."""
+    n, out = as_built(snakehead, exe, python, f, plain, "rewritten", "--opt")
+    held, said = as_built(snakehead, exe, python, f, plain, "by_value", "--values")
+    n, out = n + held, out + said
+    if held["by_value"]:   # both, which is what a build compiles
+        both, said = as_built(snakehead, exe, python, f, plain, "by_value_rewritten", "--values", "--opt")
+        n, out = n + both, out + said
+    return n, out
+
+
+def as_built(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess.CompletedProcess | None, what: str, *options: str) -> tuple[Counter[str], str]:
+    """The program as a build changes it ([options]; counted as [what]): the same checks hold of it, and
     the verified interpreter does with it what it does without ([plain], its run where it ran), or what CPython
     does where it did not."""
     at = f.relative_to(ROOT).as_posix()
     n: Counter[str] = Counter()
-    r = formal(exe, "check", f, None, "--opt")
-    if r.stdout == "rewritten: 0 places\n" and r.returncode == 0:
+    r = formal(exe, "check", f, None, *options)
+    if r.returncode == 0 and re.fullmatch(r"(?:held by value: .*\n)?rewritten: 0 places\n|held by value: 0 classes\n", r.stdout):
         return n, ""
-    n["rewritten"] = 1
+    n[what] = 1
     if died(r) or r.returncode != 0 or any(w in r.stdout for w in BROKEN):
         n["failed"] += 1
-        return n, f"FAIL {at} rewritten (exit {r.returncode})\n{r.stderr}{r.stdout}"
+        return n, f"FAIL {at} {' '.join(options)} (exit {r.returncode})\n{r.stderr}{r.stdout}"
     if plain is None:
         return n, ""
-    i = interp(exe, f, "--opt")
+    i = interp(exe, f, *options)
     if "out of time" in i.stderr:
         return n, ""
     if i.returncode == 2 and "Fatal error: exception" not in i.stderr:
         n["rewritten_not_run"] = 1
-        return n, f"NOTE {at}: rewritten, no longer run by the interpreter: {told(i.stderr)}\n"
-    n["rewritten_runs"] = 1
+        return n, f"NOTE {at}: {' '.join(options)}, no longer run by the interpreter: {told(i.stderr)}\n"
+    n[what + "_runs"] = 1
     if (i.stdout, i.returncode, told(i.stderr)) != (plain.stdout, plain.returncode, told(plain.stderr)) and oracle(i, python, f, snakehead)[1] is not None:
         n["failed"] += 1
-        return n, (f"FAIL {at}: the rewrites change what the program does\nrewritten (exit {i.returncode}):\n{i.stdout}{i.stderr}"
+        return n, (f"FAIL {at}: {' '.join(options)} changes what the program does\nso changed (exit {i.returncode}):\n{i.stdout}{i.stderr}"
                    f"as written (exit {plain.returncode}):\n{plain.stdout}{plain.stderr}")
     return n, ""
 
@@ -1011,6 +1051,11 @@ def main() -> int:
             failed += 1
         print(f"rewritten (src/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
+        print(f"held by value: {n['by_value']} programs with ordinary classes that a build holds so checked again, {n['by_value_runs']} run by the "
+              f"interpreter; {n['by_value_rewritten']} of them with the rewrites too, {n['by_value_rewritten_runs']} run")
+        if n["by_value"] < 50:
+            print("FAIL fewer than 50 programs have classes held by value")
+            failed += 1
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")
         if args.reasons:

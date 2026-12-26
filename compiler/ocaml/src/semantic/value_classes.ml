@@ -18,6 +18,9 @@ let enabled = ref false
 (* SNAKEHEAD_VALUE_CLASSES: off, or check (the tests'): a second check that fails is the compiler's fault *)
 let setting () = Sys.getenv_opt "SNAKEHEAD_VALUE_CLASSES"
 
+(* A control (snakehead-formal --hold): classes of the right shape held by value whatever the walk says of them *)
+let forced : string list ref = ref []
+
 (* A module's tree, and its names *)
 type unit_ = { cname : string; ast : A.module_ }
 
@@ -373,7 +376,15 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
     settle ();
     Hashtbl.iter (fun k (c, loc) -> say k loc (Value (fst (layout c)))) live
   end;
-  Hashtbl.fold (fun k ((c : cls), _) acc -> if List.memq c !frozen then acc else k :: acc) live [] |> List.sort compare
+  let held = Hashtbl.fold (fun k ((c : cls), _) acc -> if List.memq c !frozen then acc else k :: acc) live [] in
+  let against = List.concat_map (fun (u : unit_) ->
+      List.filter_map (fun (s : A.stmt) -> match s.s with
+          | A.ClassDef c when mine u && List.mem c.cname !forced && Result.is_ok (shape c) -> Some (u.cname, c.cname)
+          | _ -> None) u.ast.body) units in
+  List.sort_uniq compare (against @ held)
+
+(* How many classes, frozen dataclasses among them, are values by this *)
+let count () = List.length (List.filter (function _, _, Value _ -> true | _ -> false) !report)
 
 (* Why no class is looked at, where that is so: for the report *)
 let off = ref None
