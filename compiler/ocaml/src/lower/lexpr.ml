@@ -2485,6 +2485,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       self :: List.mapi (fun i (x : expr) -> match Semantic.Cpp_shape.exit_argument i x with
           | Some (Pointer y) when (List.nth m.msig.params i).pty = TAny -> y
           | _ -> x) xs
+    (* an Any as a union: to_union tries each member and raises the same TypeError, so the test before it (Types.dyn_to), which the VM
+       needs, says nothing more; but a Protocol is a wrapper there, which no Any is read as *)
+    | Builtin { bk = DynTo (TUnion ts, _); _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, y :: _, _); _ } ]
+      when not (List.exists (function TClass c -> is_protocol c | _ -> false) ts) -> [ y ]
     | _ -> args in
   let pre, recv, kargs = lcall_args fx sx callee args order in
   (* a program's exception class made with k positional arguments: they are its args as well
