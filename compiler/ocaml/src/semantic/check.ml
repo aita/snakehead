@@ -4604,12 +4604,54 @@ and star_held fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
     Some (first :: List.concat_map snd pairs, [ { star with desc = A.Starred xs } ], List.map fst pairs)
   | _ -> None
 
+(* add = xs.append, a statement of a function's own body, where [xs] is a list, a dict, a set or a text and every other use
+   of [add] is a call after it: the object is held, and each call is of its method. (Its methods cannot be replaced.)
+   A statement that holds the object, for that one *)
+and bound_method fs (st : A.stmt) = match st.s with
+  | A.Assign ([ { desc = A.Name n; loc } ], { desc = A.Attribute (o, attr); _ })
+    when types_looked_for () && Whose.is_built_in attr && not (String.starts_with ~prefix:"__" attr) && fs.comp_state = None
+         && List.memq st fs.body_ast && not (match !top_scope with Some t -> t == fs | None -> false)
+         && not (List.mem n fs.param_names || Hashtbl.mem fs.cells n) && called_only n st fs.body_ast ->
+    (match (try Anys.tried (fun () -> Anys.unreached (fun () -> (as_bound (check_expr fs o)).ty)) with Syntax.Diag.Error _ -> TAny) with
+     | TList _ | TDict _ | TSet _ | TByteArray | TStr | TBytes ->
+       let held = "_dyn_self_" ^ n in
+       fs.bound_methods <- (n, (held, attr)) :: List.remove_assoc n fs.bound_methods;
+       Hashtbl.replace fs.local_names held ();
+       Some { st with s = A.Assign ([ a_name held loc ], o) }
+     | _ -> None)
+  | _ -> None
+
+and method_of_bound fs (f : A.expr) n =
+  let held, attr = List.assoc n fs.bound_methods in
+  { f with desc = A.Attribute (a_name held f.loc, attr) }
+
+(* Whether [body] uses the name [n] only to call it, outside its nested functions and after [def], which alone binds it *)
+and called_only n (def : A.stmt) body =
+  let after (l : A.loc) = (l.line, l.col) > (def.sloc.end_line, def.sloc.end_col) in
+  let rec expr (e : A.expr) = match e.desc with
+    | A.Name x -> x <> n && x <> "locals"
+    | A.Call ({ desc = A.Name x; loc }, args, kws) when x = n -> after loc && List.for_all expr args && List.for_all (fun (k : A.keyword) -> expr k.value) kws
+    | A.Lambda _ | A.GeneratorExp _ -> not (W.exists_expr (fun x -> x.desc = A.Name n) e)   (* (a function of its own) *)
+    | _ -> List.for_all expr (W.children e) in
+  let used = W.exists_expr (fun x -> x.desc = A.Name n) in
+  let rec names (s : A.stmt) = match s.s with
+    | A.FunctionDef f -> List.exists names f.body || List.exists used (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults @ f.decorators)
+    | A.ClassDef c -> List.exists names c.cbody || List.exists used (c.bases @ c.cdecorators)
+    | _ -> List.exists used (W.own_exprs s) || List.exists (List.exists names) (W.blocks s) in
+  let rec stmt (s : A.stmt) = s == def || match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> not (names s)
+    | A.Delete ts -> not (List.exists used ts)
+    | _ -> List.for_all expr (W.own_exprs s) && List.for_all (List.for_all stmt) (W.blocks s) in
+  not (Hashtbl.mem (W.assigned_names (List.filter (fun s -> s != def) body)) n) &&
+  List.for_all stmt body
+
 and check_any_call fs ?expected loc (f : A.expr) args kws : expr =
   match star_before_keywords fs ?expected loc f args kws with
   | Some r -> r
   | None ->
   if dynamic_now () then mark_used_up f args;
   match f.desc with
+  | A.Name n when List.mem_assoc n fs.bound_methods -> check_any_call fs ?expected loc (method_of_bound fs f n) args kws
   (* a Thread's target and args= (Syntax.Threads) *)
   | A.Name n when String.starts_with ~prefix:"$thread_call" n ->
     (try check_call_ fs ?expected loc f args kws
@@ -11842,7 +11884,12 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | None, Some cs when st == cs.cs_append -> if cs.cs_hinted then into_ Hinted (fun () -> comp_append fs cs loc) else comp_append fs cs loc
   | None, _ ->
   deleted_assign fs st;
+  match bound_method fs st with
+  | Some held -> check_stmt fs held
+  | None ->
   match st.s with
+  | A.Expr ({ desc = A.Call ({ desc = A.Name n; _ } as f, args, kws); _ } as e) when List.mem_assoc n fs.bound_methods ->
+    check_stmt_ fs { st with s = A.Expr { e with desc = A.Call (method_of_bound fs f n, args, kws) } }
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr { desc = A.Constant A.Ellipsis; _ } -> one Pass   (* (`def f(self): ...` gives None, as one of pass) *)
   | A.Expr ({ desc = A.Call (f, args, kws); _ } as e) when W.is_super_init st -> (
@@ -15755,7 +15802,7 @@ and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (
   let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; cells; vars; scoped = []; unbound = []; narrowed = []; seen = None; loops = 0;
     in_finally = None; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
-    comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] } in
+    comp_state = None; uses_self = false; nonlocals = []; bound_methods = []; local_funcs = [] } in
   (* a parameter is this scope's: its cell is made at the start (Decls), so it is boxed now (a
      generator's parameter is left to the def, which rejects sharing one: Box) *)
   List.iter (fun p -> if gen_elt = None && Hashtbl.mem cells p.pname then p.pvar.boxed <- true) params;

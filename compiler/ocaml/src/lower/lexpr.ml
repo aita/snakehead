@@ -1974,6 +1974,15 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
           C.s (C.If (guard, p @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, c))) ], []))) (List.tl lowered) in
       (p0 @ (C.s (C.Decl ("bool", t, C.Eq c0)) :: rest), C.Id t, KNone)
     end
+  (* a byte of an Any that is a bytes or a bytearray (Typed_loops): read by one step *)
+  | IfExp ({ e = Call (Builtin { bk = AnyIs TBytes; _ }, [ ({ e = Local _; _ } as x) ], _); _ },
+           { e = Index (({ e = Call (Builtin { bk = AnyGet TBytes; _ }, _, _); _ } as l), i); _ },
+           { e = Index ({ e = Call (Builtin { bk = AnyGet TByteArray; _ }, _, _); _ }, _); _ }) when asked fx l = None ->
+    let pre, xs = seq_k fx sx [ (x, "", false); (i, "", false) ] in
+    let (cx, _), (ci, _) = (List.nth xs 0, List.nth xs 1) in
+    let t = fresh_temp fx "item" in
+    (pre @ [ C.s (C.Decl ("snakehead::Int", t, C.Brace [])); require_stmt fx sx (C.Call (C.Dot (C.Call (C.Id "snakehead::Octets", [ cx ]), "item"), [ ci; C.Id t ])) ],
+     C.Id t, KInt)
   | IfExp (c, a, b) ->
     let pc, cc = lexpr fx sx c in
     let pa, ca, ka = lexpr_k fx sx ~text a and pb, cb, kb = lexpr_k fx sx ~text b in

@@ -461,6 +461,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const 
         return detail::raise_unbox(a, "bytearray", where), bytearray{};
     return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
 }
+// An Any that is known to be a bytes or a bytearray, for its items
+class Octets {
+public:
+    SNAKEHEAD_INLINE explicit Octets(const Any& a) : any_(a) {}
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
+    {
+        if (any_is_bytes(any_)) [[likely]]
+            return bytes::of_object(static_cast<BytesObject*>(any_.object())).item(index, out);
+        return bytearray::of_object(static_cast<ByteArrayObject*>(any_.object())).item(index, out);
+    }
+
+private:
+    const Any& any_;
+};
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
 {
     if (!any_is_tuple(a)) [[unlikely]]

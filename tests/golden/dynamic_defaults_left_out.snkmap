@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file dynamic_defaults_left_out.cppm dynamic_defaults_left_out.py
+32 5 class Vec:
+g 82
+83 5 class Vec:
+g 87
+88 5 class Vec:
+file dynamic_defaults_left_out.impl.cpp dynamic_defaults_left_out.py
+30 6 def __init__(self, size=0, fill=None):
+35 7 self.items = [fill] * size
+f 31 38 6 __init__
+41 9 def grow(self, by=2, fill=None):
+46 10 self.items = self.items + [fill] * by
+54 11 return len(self.items)
+f 42 56 9 grow
+59 14 def make(n=3, label="v", flag=None, other=()):
+70 15 return [label, n, flag, other]
+f 60 71 14 make
+74 18 def main():
+95 19 a = Vec()
+98 20 b = Vec(2)
+100 21 c = Vec(3, "x")
+102 22 d = Vec(fill=1)
+106 23 print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"), c.items)
+116 24 print(make(), make(1), make(None), make(label=None), make(2, "w", 0), make(flag=False), make(other=None))
+157 25 fs = [Vec, make]
+g 165
+166 25 fs = [Vec, make]
+175 26 print(len(fs[0]().items), len(fs[0](4).items), fs[1](), fs[1](7, flag=1))
+f 75 198 18 main
+201 0 
+208 14 def make(n=3, label="v", flag=None, other=()):
+211 29 main()
+f 202 212 1 <module>
+216 0 

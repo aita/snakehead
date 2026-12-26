@@ -2366,7 +2366,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     Any value = py::dyn::unbound();  SNK_KEEP(value);
 
     // L780: ()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(780);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(780);
     bool tmp_2 = py::dyn::is_same(other, tmp_1);  SNK_CHECK(780);
     if (tmp_2) {
         other = _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other;  SNK_KEEP(other);

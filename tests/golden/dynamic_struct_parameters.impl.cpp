@@ -35,7 +35,7 @@ Any M::acc2(bytes d, str fmt, Any got)
             (Any) tmp_3, (Any) tmp_4);
 
     // L54: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
     bool tmp_2 = py::dyn::is_same(got, tmp_1);  SNK_CHECK_GC(54);
     if (tmp_2) {
         // L54: {}
@@ -297,7 +297,7 @@ Any acc(bytes d, str fmt, Any got)
                     (Any) snk_u, (Any) tmp_4);
     // L44: []
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     bool tmp_2 = py::dyn::is_same(got, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(44);
     if (tmp_2) {
         // L44: []
@@ -333,7 +333,7 @@ SNK_SMALL Any kk(bytes d, str fmt, Any k)
     SNK_DEF("kk", 51, Any);  SNK_ROOTS(d, fmt, k, (Any) tmp_1, (tuple_of<Any>) unpack_from_1);
 
     // L51: t()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     bool tmp_2 = py::dyn::is_same(k, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
     if (tmp_2) {
         // L51: t()
@@ -390,12 +390,12 @@ void snk_h_top()
 
     dynamic_struct_parameters::snk_h_set_Zudyndef_accZd_got = true;
     // L47: print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any acc_1 = dynamic_struct_parameters::acc(dynamic_struct_parameters::D, "<h", tmp_1);
             SNK_KEEP(acc_1); SNK_CHECK(47);
     Any held47 = py::dyn::run(py::dyn::Op(49), "list", {acc_1});
             SNK_KEEP(held47); SNK_CHECK_GC(47);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
+    Any tmp_2 = py::dyn::left_out();  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
     Any acc_2 = dynamic_struct_parameters::acc(dynamic_struct_parameters::D, "<b", tmp_2);
             SNK_KEEP(acc_2); SNK_CHECK(47);
     Any held47_2 = py::dyn::run(py::dyn::Op(49), "list", {acc_2});
@@ -410,28 +410,28 @@ void snk_h_top()
     dynamic_struct_parameters::snk_u_Zudyndef_kkZd_k = py::stored_global<Int>(t_1);  SNK_CHECK(51);
     dynamic_struct_parameters::snk_h_set_Zudyndef_kkZd_k = true;
     // L52: print(kk(D, "<h"), kk(D, "<b"))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
+    Any tmp_3 = py::dyn::left_out();  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     Any held52 = dynamic_struct_parameters::kk(dynamic_struct_parameters::D, "<h", tmp_3);
             SNK_KEEP(held52); SNK_CHECK(52);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
+    Any tmp_4 = py::dyn::left_out();  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
     Any held52_2 = dynamic_struct_parameters::kk(dynamic_struct_parameters::D, "<b", tmp_4);
             SNK_KEEP(held52_2); SNK_CHECK(52);
     py::print_in_turn(held52, held52_2);  SNK_CHECK_GC(52);
     // L54: {}
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+            SNK_KEEP(tmp_5); SNK_DROP(acc_1, acc_2, acc_3, e_1, held16_2, held16, held42_2, held42);
+            SNK_DROP(held47_2, held47_3, held47, held52_2, held52, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(tmp_4); SNK_CHECK_GC(54);
     dynamic_struct_parameters::snk_u_Zudyndef_MZd_acc2Zd_got = py::stored_global<Any>(tmp_5);
-            SNK_CHECK(54);
+            SNK_DROP(tmp_5); SNK_CHECK(54);
     dynamic_struct_parameters::snk_h_set_Zudyndef_MZd_acc2Zd_got = true;
     // L57: print(M().acc2(D, "<h"), M().acc2(D, "<b"))
     M* self_1 = m_obj.make();  SNK_KEEP(self_1); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(57);
+    Any tmp_6 = py::dyn::left_out();  SNK_KEEP(tmp_6); SNK_CHECK_GC(57);
     Any held57 = self_1->acc2(dynamic_struct_parameters::D, "<h", tmp_6);
-            SNK_KEEP(held57); SNK_CHECK(57);
+            SNK_KEEP(held57); SNK_DROP(self_1, tmp_6); SNK_CHECK(57);
     M* self_2 = m_obj_1.make();  SNK_KEEP(self_2); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "omitted", {});
-            SNK_KEEP(tmp_7); SNK_DROP(acc_1, acc_2, acc_3, e_1, self_1, held16_2, held16, held42_2);
-            SNK_DROP(held42, held47_2, held47_3, held47, held52_2, held52, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(57);
+    Any tmp_7 = py::dyn::left_out();  SNK_KEEP(tmp_7); SNK_CHECK_GC(57);
     Any held57_2 = self_2->acc2(dynamic_struct_parameters::D, "<b", tmp_7);
             SNK_KEEP(held57_2); SNK_DROP(self_2, tmp_7); SNK_CHECK(57);
     py::print_in_turn(held57, held57_2);  SNK_DROP(held57_2, held57); SNK_CHECK_GC(57);

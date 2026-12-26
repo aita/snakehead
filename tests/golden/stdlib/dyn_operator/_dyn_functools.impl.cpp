@@ -42,7 +42,7 @@ Any reduce(Any function, Any iterable, Any initial)
                     (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
     // L16: _missing
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
+    Any tmp_1 = py::dyn::left_out();  SNK_KEEP(tmp_1); SNK_CHECK(16);
     bool tmp_2 = py::dyn::is_same(initial, tmp_1);  SNK_CHECK(16);
     if (tmp_2) {
         // L16: _missing

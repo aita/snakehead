@@ -364,6 +364,8 @@ type fscope = {
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
   mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
   mutable nonlocals : string list;  (** a closure's `nonlocal` names *)
+  mutable bound_methods : (string * (string * string)) list;
+      (** a local that names a method of a built-in object (add = xs.append): the local that holds the object, the method *)
   mutable local_funcs : (int * param list) list;  (** nested functions with defaults: their variable, parameters *)
 }
 

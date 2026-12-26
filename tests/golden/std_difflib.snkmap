@@ -536,455 +536,451 @@ l 4026 4033
 4652 405 def _longest(self, alo, ahi, blo, bhi):
 4662 406 "find_longest_match() as a tuple"
 4677 407 a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
-4709 408 besti, bestj, bestsize = alo, blo, 0
-4714 412 j2len = {}
-4715 413 nothing = []
-4716 414 for i in range(alo, ahi):
-4730 417 j2lenget = j2len.get
-4731 418 newj2len = {}
-4743 419 for j in b2j.get(a[i], nothing):
-4754 421 if j < blo:
-4756 422 continue
-4760 423 if j >= bhi:
-4762 424 break
-4765 425 k = newj2len[j] = j2lenget(j-1, 0) + 1
-4774 426 if k > bestsize:
-4777 427 besti, bestj, bestsize = i-k+1, j-k+1, k
-4792 428 j2len = newj2len
-4796 434 while besti > alo and bestj > blo and \
-4820 435 not isbjunk(b[bestj-1]) and \
-4840 436 a[besti-1] == b[bestj-1]:
-4867 437 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-4880 434 while besti > alo and bestj > blo and \
-4898 435 not isbjunk(b[bestj-1]) and \
-4906 436 a[besti-1] == b[bestj-1]:
-4917 437 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-4927 438 while besti+bestsize < ahi and bestj+bestsize < bhi and \
-4946 439 not isbjunk(b[bestj+bestsize]) and \
-4966 440 a[besti+bestsize] == b[bestj+bestsize]:
-4993 441 bestsize += 1
-4995 438 while besti+bestsize < ahi and bestj+bestsize < bhi and \
-5011 439 not isbjunk(b[bestj+bestsize]) and \
-5019 440 a[besti+bestsize] == b[bestj+bestsize]:
-5029 441 bestsize += 1
-5034 450 while besti > alo and bestj > blo and \
-5058 451 isbjunk(b[bestj-1]) and \
-5078 452 a[besti-1] == b[bestj-1]:
-5105 453 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-5118 450 while besti > alo and bestj > blo and \
-5136 451 isbjunk(b[bestj-1]) and \
-5144 452 a[besti-1] == b[bestj-1]:
-5155 453 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-5168 454 while besti+bestsize < ahi and bestj+bestsize < bhi and \
-5187 455 isbjunk(b[bestj+bestsize]) and \
-5207 456 a[besti+bestsize] == b[bestj+bestsize]:
-5234 457 bestsize = bestsize + 1
-5236 454 while besti+bestsize < ahi and bestj+bestsize < bhi and \
-5252 455 isbjunk(b[bestj+bestsize]) and \
-5260 456 a[besti+bestsize] == b[bestj+bestsize]:
-5270 457 bestsize = bestsize + 1
-5275 459 return besti, bestj, bestsize
-5279 461 def get_matching_blocks(self) -> list[Match]:
-5296 462 """Return list of triples describing matching subsequences.
-5329 480 if self.matching_blocks is not None:
-5333 481 return self.matching_blocks
-5343 482 la, lb = len(self.a), len(self.b)
-5351 490 queue = [(0, la, 0, lb)]
-5356 491 matching_blocks = []
-5369 492 while queue:
-5374 493 alo, ahi, blo, bhi = queue.pop()
-5383 494 i, j, k = x = self._longest(alo, ahi, blo, bhi)
-5399 498 if k:   # if k is 0, there was no matching block
-5401 499 matching_blocks.append(x)
-5404 500 if alo < i and blo < j:
-5408 501 queue.append((alo, i, blo, j))
-5415 502 if i+k < ahi and j+k < bhi:
-5422 503 queue.append((i+k, ahi, j+k, bhi))
-5433 504 matching_blocks.sort()
-5435 509 i1 = j1 = k1 = 0
-5440 510 non_adjacent = []
-5456 511 for i2, j2, k2 in matching_blocks:
-5480 513 if i1 + k1 == i2 and j1 + k1 == j2:
-5489 517 k1 += k2
-5493 522 if k1:
-5495 523 non_adjacent.append((i1, j1, k1))
-5499 524 i1, j1, k1 = i2, j2, k2
-5509 525 if k1:
-5511 526 non_adjacent.append((i1, j1, k1))
-5515 528 non_adjacent.append( (la, lb, 0) )
-5517 529 self.matching_blocks = [Match(i, j, k) for i, j, k in non_adjacent]
-5539 530 return self.matching_blocks
-5576 532 def get_opcodes(self) -> list[tuple[str, int, int, int, int]]:
-5583 561 return self._opcodes()
-5600 563 def _opcodes(self):
-5609 564 if self.opcodes is not None:
-5624 565 return self.opcodes
-5627 566 i = j = 0
-5629 567 self.opcodes = answer = []
-5652 568 for ai, bj, size in self.get_matching_blocks():
-5665 574 tag = ''
-5672 575 if i < ai and j < bj:
-5679 576 tag = 'replace'
-5685 577 elif i < ai:
-5687 578 tag = 'delete'
-5691 579 elif j < bj:
-5693 580 tag = 'insert'
-5699 581 if tag:
-5701 582 answer.append( (tag, i, ai, j, bj) )
-5706 583 i, j = ai+size, bj+size
-5713 586 if size:
-5715 587 answer.append( ('equal', ai, i, bj, j) )
-5721 588 return answer
-5725 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
-5731 640 def ratio(self) -> float:
-5735 641 """Return a measure of the sequences' similarity (float in [0,1]).
-5738 662 matches = sum(triple[-1] for triple in self.get_matching_blocks())
-l 5745 5755
-l 5756 5763
-5768 663 return _calculate_ratio(matches, len(self.a) + len(self.b))
-5777 665 def quick_ratio(self) -> float:
-5787 666 """Return an upper bound on ratio() relatively quickly.
-5803 675 if self.fullbcount is None:
-5806 676 self.fullbcount = fullbcount = {}
-5813 677 for elt in self.b:
-5819 678 fullbcount[elt] = fullbcount.get(elt, 0) + 1
-5826 679 fullbcount = self.fullbcount
-5828 682 avail = {}
-5830 683 availhas, matches = avail.__contains__, 0
-5843 684 for elt in self.a:
-5852 685 if availhas(elt):
-5855 686 numb = avail[elt]
-5857 688 numb = fullbcount.get(elt, 0)
-5861 689 avail[elt] = numb - 1
-5865 690 if numb > 0:
-5867 691 matches = matches + 1
-5873 692 return _calculate_ratio(matches, len(self.a) + len(self.b))
-5882 694 def real_quick_ratio(self) -> float:
-5886 695 """Return an upper bound on ratio() very quickly.
-5890 701 la, lb = len(self.a), len(self.b)
-5898 704 return _calculate_ratio(min(la, lb), la + lb)
-5922 851 def __init__(self, linejunk: Any = None, charjunk: Any = None) -> None:
-5924 871 self.linejunk = linejunk
-5925 872 self.charjunk = charjunk
-5929 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
-5935 915 def _dump(self, tag, x, lo, hi):
-5941 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-5947 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-5953 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-5972 1038 def _qformat(self, aline, bline, atags, btags):
-5988 1749 def __init__(self, tabsize: int = 8, wrapcolumn: int | None = None, linejunk: Any = None,
-5992 1761 self._tabsize = tabsize
-5993 1762 self._wrapcolumn = wrapcolumn
-5995 1763 self._linejunk = linejunk
-5996 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
-g 6003
-6004 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
-6027 1767 def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
-6046 1786 return _charrefs((self._file_template % dict(
-6048 1787 styles=self._styles,
-6049 1788 legend=self._legend,
-6050 1789 table=self.make_table(fromlines, tolines, fromdesc, todesc,
-6052 1786 return _charrefs((self._file_template % dict(
-6053 1789 table=self.make_table(fromlines, tolines, fromdesc, todesc,
-6054 1786 return _charrefs((self._file_template % dict(
-6055 1787 styles=self._styles,
-6056 1788 legend=self._legend,
-6059 1786 return _charrefs((self._file_template % dict(
-6074 1794 def _tab_newline_replace(self,fromlines,tolines):
-6078 1804 def expand_tabs(line):
-6079 1813 fromlines = [expand_tabs(line) for line in fromlines]
-6095 1814 tolines = [expand_tabs(line) for line in tolines]
-6108 1815 return fromlines,tolines
-6112 1817 def _split_line(self,data_list,line_num,text):
-6120 1818 """Builds list of text lines by splitting text lines at wrap point
-6134 1827 if not line_num:
-6136 1828 data_list.append((line_num,text))
-6138 1829 return
-6142 1832 size = len(text)
-6144 1833 max = self._wrapcolumn
-6148 1834 if (size <= max) or ((size -(text.count('\0')*3)) <= max):
-6160 1835 data_list.append((line_num,text))
-6162 1836 return
-6165 1840 i = 0
-6166 1841 n = 0
-6167 1842 mark = ''
-6168 1843 while n < max and i < size:
-6185 1844 if text[i] == '\0':
-6198 1845 i += 1
-6200 1846 mark = text[i]
-6213 1847 i += 1
-6221 1848 elif text[i] == '\1':
-6234 1849 i += 1
-6235 1850 mark = ''
-6237 1852 i += 1
-6238 1853 n += 1
-6242 1843 while n < max and i < size:
-6274 1844 if text[i] == '\0':
-6278 1845 i += 1
-6279 1846 mark = text[i]
-6280 1847 i += 1
-6288 1848 elif text[i] == '\1':
-6292 1849 i += 1
-6293 1850 mark = ''
-6295 1852 i += 1
-6296 1853 n += 1
-6303 1856 line1 = text[:i]
-6304 1857 line2 = text[i:]
-6310 1862 if mark:
-6312 1863 line1 = line1 + '\1'
-6314 1864 line2 = '\0' + mark + line2
-6320 1867 data_list.append((line_num,line1))
-6323 1870 self._split_line(data_list,'>',line2)
-6328 1872 def _line_wrapper(self,diffs):
-6334 1900 def _collect_lines(self,diffs):
-6347 1901 """Collects mdiff output into separate lists
-6360 1907 fromlist,tolist,flaglist = [],[],[]
-6377 1909 for fromdata,todata,flag in diffs:
-6389 1910 try:
-6391 1912 fromlist.append(self._format_line(0,flag,*fromdata))
-6403 1913 tolist.append(self._format_line(1,flag,*todata))
-l 6390 6415
-6416 1916 fromlist.append(None)
-6417 1917 tolist.append(None)
-l 6416 6418
-6419 1918 flaglist.append(flag)
-6423 1919 return fromlist,tolist,flaglist
-6427 1921 def _format_line(self,side,flag,linenum,text):
-6437 1922 """Returns HTML markup of "from" / "to" text lines
-6441 1929 try:
-6443 1930 linenum = '%d' % linenum
-6446 1931 id = ' id="%s%s"' % (self._prefix[side],linenum)
-l 6442 6455
-6456 1934 id = ''
-l 6456 6457
-6459 1936 text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
-6467 1939 text = text.replace(' ','&nbsp;').rstrip()
-6472 1942 % (id,linenum,text)
-6475 1941 return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \
-6481 1942 % (id,linenum,text)
-6485 1944 def _make_prefix(self):
-6490 1945 """Create unique anchor prefixes"""
-6493 1949 fromprefix = "from%d_" % HtmlDiff._default_prefix
-6496 1950 toprefix = "to%d_" % HtmlDiff._default_prefix
-6500 1951 HtmlDiff._default_prefix += 1
-6504 1953 self._prefix = [fromprefix,toprefix]
-6509 1955 def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
-6514 1956 """Makes list of "next" links"""
-6531 1959 toprefix = self._prefix[1]
-6535 1962 next_id = ['']*len(flaglist)
-6540 1963 next_href = ['']*len(flaglist)
-6545 1964 num_chg, in_change = 0, False
-6549 1965 last = 0
-6550 1966 for i,flag in enumerate(flaglist):
-6594 1967 if flag:
-6609 1968 if not in_change:
-6611 1969 in_change = True
-6612 1970 last = i
-6614 1974 i = max([0,i-numlines])
-6619 1975 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
-6622 1978 num_chg += 1
-6626 1979 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
-6631 1982 in_change = False
-6646 1984 if not flaglist:
-6648 1985 flaglist = [False]
-6649 1986 next_id = ['']
-6650 1987 next_href = ['']
-6651 1988 last = 0
-6657 1989 if context:
-6659 1990 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
-6663 1991 tolist = fromlist
-6665 1993 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
-6674 1995 if not flaglist[0]:
-6678 1996 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
-6683 1998 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
-6687 2000 return fromlist,tolist,flaglist,next_href,next_id
-6693 2002 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
-6709 2004 """Returns HTML table of side by side comparison with change highlights
-6733 2022 self._make_prefix()
-6736 2026 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
-6743 2029 if context:
-6744 2030 context_lines = numlines
-6746 2032 context_lines = None
-6748 2033 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
-6750 2034 charjunk=self._charjunk)
-6754 2037 if self._wrapcolumn:
-6757 2038 diffs = self._line_wrapper(diffs)
-6762 2041 fromlist,tolist,flaglist = self._collect_lines(diffs)
-6773 2044 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
-6785 2047 s = []
-6786 2048 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
-6797 2050 for i in range(len(flaglist)):
-6822 2051 if flaglist[i] is None:
-6826 2054 if i > 0:
-6828 2055 s.append('        </tbody>        \n        <tbody>\n')
-6835 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6840 2058 next_href[i],tolist[i]))
-6841 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6844 2058 next_href[i],tolist[i]))
-6846 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6852 2059 if fromdesc or todesc:
-6858 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-6862 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-6866 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-6867 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-6868 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-6869 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-6871 2066 header_row = ''
-6878 2068 table = self._table_template % dict(
-6880 2069 data_rows=''.join(s),
-6882 2068 table = self._table_template % dict(
-6883 2069 data_rows=''.join(s),
-6884 2071 prefix=self._prefix[1])
-6886 2068 table = self._table_template % dict(
-6888 2071 prefix=self._prefix[1])
-6893 2068 table = self._table_template % dict(
-6900 2073 return table.replace('\0+','<span class="diff_add">'). \
-6922 1804 def expand_tabs(line):
-6933 1806 line = line.replace(' ','\0')
-6937 1808 line = line.expandtabs(self._tabsize)
-6940 1811 line = line.replace(' ','\t')
-6943 1812 return line.replace('\0',' ').rstrip('\n')
-6955 78 def _calculate_ratio(matches, length):
-6961 79 if length:
-6964 80 return 2.0 * matches / length
-6969 81 return 1.0
-6978 707 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
-6990 708 """Use SequenceMatcher to return list of the best "good enough" matches.
-6999 736 if not n >  0:
-7001 737 raise ValueError("n must be > 0: %r" % (n,))
-7004 738 if not 0.0 <= cutoff <= 1.0:
-7006 739 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-7009 740 result = []
-7011 741 s = SequenceMatcher()
-7015 742 s.set_seq2(word)
-7025 743 for x in possibilities:
-7030 744 s.set_seq1(x)
-7037 745 if s.real_quick_ratio() >= cutoff and \
-7043 746 s.quick_ratio() >= cutoff and \
-7050 747 s.ratio() >= cutoff:
-7058 748 result.append((s.ratio(), x))
-7074 751 result = sorted(result, reverse=True)[:n]
-7077 753 return [x for score, x in result]
-7101 756 def _keep_original_ws(s, tag_s):
-7110 758 return ''.join(
-7116 760 for c, tag_c in zip(s, tag_s)
-7120 758 return ''.join(
-7121 760 for c, tag_c in zip(s, tag_s)
-7122 758 return ''.join(
-7126 759 c if tag_c == " " and c.isspace() else tag_c
-7134 758 return ''.join(
-7135 759 c if tag_c == " " and c.isspace() else tag_c
-l 7115 7138
-7139 758 return ''.join(
-l 7139 7145
-7164 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-7168 1096 if pat is None:
-7169 1098 return line.strip() in '#'
-7172 1101 return pat(line) is not None
-7190 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-7192 1119 return ch in ws
-7200 1126 def _format_range_unified(start, stop):
-7204 1127 'Convert range to the "ed" format'
-7208 1129 beginning = start + 1     # lines start numbering with one
-7209 1130 length = stop - start
-7212 1131 if length == 1:
-7215 1132 return '{}'.format(beginning)
-7221 1133 if not length:
-7223 1134 beginning -= 1        # empty ranges begin at line just before the range
-7227 1135 return '{},{}'.format(beginning, length)
-7235 1210 def _format_range_context(start, stop):
-7239 1211 'Convert range to the "ed" format'
-7243 1213 beginning = start + 1     # lines start numbering with one
-7244 1214 length = stop - start
-7247 1215 if not length:
-7249 1216 beginning -= 1        # empty ranges begin at line just before the range
-7254 1217 if length <= 1:
-7257 1218 return '{}'.format(beginning)
-7262 1219 return '{},{}'.format(beginning, beginning + length - 1)
-7273 1298 def _check_types(a, b, *args):
-7286 1305 if a and not isinstance(a[0], str):
-7296 1307 (type(a[0]).__name__, a[0]))
-7299 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
-7304 1307 (type(a[0]).__name__, a[0]))
-7311 1308 if b and not isinstance(b[0], str):
-7317 1310 (type(b[0]).__name__, b[0]))
-7320 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
-7325 1310 (type(b[0]).__name__, b[0]))
-7329 1311 if isinstance(a, str):
-7332 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7333 1313 type(a).__name__)
-7335 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7336 1313 type(a).__name__)
-7337 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7339 1314 if isinstance(b, str):
-7342 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7344 1316 type(b).__name__)
-7346 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7347 1316 type(b).__name__)
-7348 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7354 1317 for arg in args:
-7359 1318 if not isinstance(arg, str):
-7361 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
-7371 1384 def _marker_runs(markers):
-7376 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-7382 1386 runs = []
-7383 1387 i = 0
-7392 1388 while i < len(markers):
-7397 1389 begin = i
-7398 1390 mark = markers[i]
-7399 1391 i += 1
-7404 1392 if mark in '+-^':
-7408 1393 while i < len(markers) and markers[i] == mark:
-7419 1394 i += 1
-7421 1395 runs.append((mark, (begin, i)))
-7427 1396 return runs
-7431 1399 def _make_line(lines, format_key, side, num_lines):
-7439 1400 """Returns line of text with user's change markup and line formatting.
-7452 1415 num_lines[side] += 1
-7457 1418 if format_key is None:
-7459 1419 return (num_lines[side],lines.pop(0)[2:])
-7484 1421 if format_key == '?':
-7487 1422 text, markers = lines.pop(0), lines.pop(0)
-7494 1424 sub_info = _marker_runs(markers)
-7498 1427 for key,(begin,end) in reversed(sub_info):
-7513 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-7527 1429 text = text[2:]
-7531 1432 text = lines.pop(0)[2:]
-7537 1435 if not text:
-7539 1436 text = ' '
-7542 1438 text = '\0' + format_key + text + '\1'
-7550 1442 return (num_lines[side],text)
-7556 1713 def _charrefs(text, charset):
-7562 1714 "text with what charset cannot hold as character references"
-7569 1715 name = charset.lower().replace('_', '-')
-7574 1716 if name in ('utf-8', 'utf8'):
-7581 1717 return text
-7589 1718 if name in ('us-ascii', 'ascii'):
-7596 1719 limit = 0x80
-7602 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-7617 1721 limit = 0x100
-7620 1723 raise LookupError(f"unknown encoding: {charset}")
-7627 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-7658 0 
-7674 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7678 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7682 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7685 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7692
-7693 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7697 1559 charjunk=IS_CHARACTER_JUNK):
-g 7704
-7705 1559 charjunk=IS_CHARACTER_JUNK):
-7710 1648 _file_template = """
-7715 1668 _styles = """
-7720 1686 _table_template = """
-7725 1696 _legend = """
-7730 1743 _file_template = _file_template
-7732 1744 _styles = _styles
-7733 1745 _table_template = _table_template
-7735 1746 _legend = _legend
-7736 1747 _default_prefix = 0
-7741 0 
+4707 408 besti, bestj, bestsize = alo, blo, 0
+4712 412 j2len = {}
+4713 413 nothing = []
+4714 414 for i in range(alo, ahi):
+4728 417 j2lenget = j2len.get
+4729 418 newj2len = {}
+4741 419 for j in b2j.get(a[i], nothing):
+4752 421 if j < blo:
+4754 422 continue
+4758 423 if j >= bhi:
+4760 424 break
+4763 425 k = newj2len[j] = j2lenget(j-1, 0) + 1
+4772 426 if k > bestsize:
+4775 427 besti, bestj, bestsize = i-k+1, j-k+1, k
+4790 428 j2len = newj2len
+4794 434 while besti > alo and bestj > blo and \
+4818 435 not isbjunk(b[bestj-1]) and \
+4834 437 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+4847 434 while besti > alo and bestj > blo and \
+4865 435 not isbjunk(b[bestj-1]) and \
+4873 436 a[besti-1] == b[bestj-1]:
+4884 437 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+4894 438 while besti+bestsize < ahi and bestj+bestsize < bhi and \
+4913 439 not isbjunk(b[bestj+bestsize]) and \
+4930 441 bestsize += 1
+4932 438 while besti+bestsize < ahi and bestj+bestsize < bhi and \
+4948 439 not isbjunk(b[bestj+bestsize]) and \
+4956 440 a[besti+bestsize] == b[bestj+bestsize]:
+4966 441 bestsize += 1
+4971 450 while besti > alo and bestj > blo and \
+4995 451 isbjunk(b[bestj-1]) and \
+5011 453 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+5024 450 while besti > alo and bestj > blo and \
+5042 451 isbjunk(b[bestj-1]) and \
+5050 452 a[besti-1] == b[bestj-1]:
+5061 453 besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+5074 454 while besti+bestsize < ahi and bestj+bestsize < bhi and \
+5093 455 isbjunk(b[bestj+bestsize]) and \
+5110 457 bestsize = bestsize + 1
+5112 454 while besti+bestsize < ahi and bestj+bestsize < bhi and \
+5128 455 isbjunk(b[bestj+bestsize]) and \
+5136 456 a[besti+bestsize] == b[bestj+bestsize]:
+5146 457 bestsize = bestsize + 1
+5151 459 return besti, bestj, bestsize
+5155 461 def get_matching_blocks(self) -> list[Match]:
+5172 462 """Return list of triples describing matching subsequences.
+5205 480 if self.matching_blocks is not None:
+5209 481 return self.matching_blocks
+5219 482 la, lb = len(self.a), len(self.b)
+5227 490 queue = [(0, la, 0, lb)]
+5232 491 matching_blocks = []
+5245 492 while queue:
+5250 493 alo, ahi, blo, bhi = queue.pop()
+5259 494 i, j, k = x = self._longest(alo, ahi, blo, bhi)
+5275 498 if k:   # if k is 0, there was no matching block
+5277 499 matching_blocks.append(x)
+5280 500 if alo < i and blo < j:
+5284 501 queue.append((alo, i, blo, j))
+5291 502 if i+k < ahi and j+k < bhi:
+5298 503 queue.append((i+k, ahi, j+k, bhi))
+5309 504 matching_blocks.sort()
+5311 509 i1 = j1 = k1 = 0
+5316 510 non_adjacent = []
+5332 511 for i2, j2, k2 in matching_blocks:
+5356 513 if i1 + k1 == i2 and j1 + k1 == j2:
+5365 517 k1 += k2
+5369 522 if k1:
+5371 523 non_adjacent.append((i1, j1, k1))
+5375 524 i1, j1, k1 = i2, j2, k2
+5385 525 if k1:
+5387 526 non_adjacent.append((i1, j1, k1))
+5391 528 non_adjacent.append( (la, lb, 0) )
+5393 529 self.matching_blocks = [Match(i, j, k) for i, j, k in non_adjacent]
+5415 530 return self.matching_blocks
+5452 532 def get_opcodes(self) -> list[tuple[str, int, int, int, int]]:
+5459 561 return self._opcodes()
+5476 563 def _opcodes(self):
+5485 564 if self.opcodes is not None:
+5500 565 return self.opcodes
+5503 566 i = j = 0
+5505 567 self.opcodes = answer = []
+5528 568 for ai, bj, size in self.get_matching_blocks():
+5541 574 tag = ''
+5548 575 if i < ai and j < bj:
+5555 576 tag = 'replace'
+5561 577 elif i < ai:
+5563 578 tag = 'delete'
+5567 579 elif j < bj:
+5569 580 tag = 'insert'
+5575 581 if tag:
+5577 582 answer.append( (tag, i, ai, j, bj) )
+5582 583 i, j = ai+size, bj+size
+5589 586 if size:
+5591 587 answer.append( ('equal', ai, i, bj, j) )
+5597 588 return answer
+5601 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+5607 640 def ratio(self) -> float:
+5611 641 """Return a measure of the sequences' similarity (float in [0,1]).
+5614 662 matches = sum(triple[-1] for triple in self.get_matching_blocks())
+l 5621 5631
+l 5632 5639
+5644 663 return _calculate_ratio(matches, len(self.a) + len(self.b))
+5653 665 def quick_ratio(self) -> float:
+5663 666 """Return an upper bound on ratio() relatively quickly.
+5679 675 if self.fullbcount is None:
+5682 676 self.fullbcount = fullbcount = {}
+5689 677 for elt in self.b:
+5695 678 fullbcount[elt] = fullbcount.get(elt, 0) + 1
+5702 679 fullbcount = self.fullbcount
+5704 682 avail = {}
+5706 683 availhas, matches = avail.__contains__, 0
+5719 684 for elt in self.a:
+5728 685 if availhas(elt):
+5731 686 numb = avail[elt]
+5733 688 numb = fullbcount.get(elt, 0)
+5737 689 avail[elt] = numb - 1
+5741 690 if numb > 0:
+5743 691 matches = matches + 1
+5749 692 return _calculate_ratio(matches, len(self.a) + len(self.b))
+5758 694 def real_quick_ratio(self) -> float:
+5762 695 """Return an upper bound on ratio() very quickly.
+5766 701 la, lb = len(self.a), len(self.b)
+5774 704 return _calculate_ratio(min(la, lb), la + lb)
+5798 851 def __init__(self, linejunk: Any = None, charjunk: Any = None) -> None:
+5800 871 self.linejunk = linejunk
+5801 872 self.charjunk = charjunk
+5805 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
+5811 915 def _dump(self, tag, x, lo, hi):
+5817 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+5823 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+5829 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+5848 1038 def _qformat(self, aline, bline, atags, btags):
+5864 1749 def __init__(self, tabsize: int = 8, wrapcolumn: int | None = None, linejunk: Any = None,
+5868 1761 self._tabsize = tabsize
+5869 1762 self._wrapcolumn = wrapcolumn
+5871 1763 self._linejunk = linejunk
+5872 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+g 5879
+5880 1765 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+5903 1767 def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
+5922 1786 return _charrefs((self._file_template % dict(
+5924 1787 styles=self._styles,
+5925 1788 legend=self._legend,
+5926 1789 table=self.make_table(fromlines, tolines, fromdesc, todesc,
+5928 1786 return _charrefs((self._file_template % dict(
+5929 1789 table=self.make_table(fromlines, tolines, fromdesc, todesc,
+5930 1786 return _charrefs((self._file_template % dict(
+5931 1787 styles=self._styles,
+5932 1788 legend=self._legend,
+5935 1786 return _charrefs((self._file_template % dict(
+5950 1794 def _tab_newline_replace(self,fromlines,tolines):
+5954 1804 def expand_tabs(line):
+5955 1813 fromlines = [expand_tabs(line) for line in fromlines]
+5971 1814 tolines = [expand_tabs(line) for line in tolines]
+5984 1815 return fromlines,tolines
+5988 1817 def _split_line(self,data_list,line_num,text):
+5996 1818 """Builds list of text lines by splitting text lines at wrap point
+6009 1827 if not line_num:
+6011 1828 data_list.append((line_num,text))
+6013 1829 return
+6017 1832 size = len(text)
+6019 1833 max = self._wrapcolumn
+6023 1834 if (size <= max) or ((size -(text.count('\0')*3)) <= max):
+6035 1835 data_list.append((line_num,text))
+6037 1836 return
+6040 1840 i = 0
+6041 1841 n = 0
+6042 1842 mark = ''
+6043 1843 while n < max and i < size:
+6060 1844 if text[i] == '\0':
+6063 1845 i += 1
+6065 1846 mark = text[i]
+6068 1847 i += 1
+6076 1848 elif text[i] == '\1':
+6079 1849 i += 1
+6080 1850 mark = ''
+6082 1852 i += 1
+6083 1853 n += 1
+6087 1843 while n < max and i < size:
+6119 1844 if text[i] == '\0':
+6123 1845 i += 1
+6124 1846 mark = text[i]
+6125 1847 i += 1
+6133 1848 elif text[i] == '\1':
+6137 1849 i += 1
+6138 1850 mark = ''
+6140 1852 i += 1
+6141 1853 n += 1
+6148 1856 line1 = text[:i]
+6149 1857 line2 = text[i:]
+6155 1862 if mark:
+6157 1863 line1 = line1 + '\1'
+6159 1864 line2 = '\0' + mark + line2
+6165 1867 data_list.append((line_num,line1))
+6168 1870 self._split_line(data_list,'>',line2)
+6173 1872 def _line_wrapper(self,diffs):
+6179 1900 def _collect_lines(self,diffs):
+6192 1901 """Collects mdiff output into separate lists
+6205 1907 fromlist,tolist,flaglist = [],[],[]
+6222 1909 for fromdata,todata,flag in diffs:
+6234 1910 try:
+6236 1912 fromlist.append(self._format_line(0,flag,*fromdata))
+6248 1913 tolist.append(self._format_line(1,flag,*todata))
+l 6235 6260
+6261 1916 fromlist.append(None)
+6262 1917 tolist.append(None)
+l 6261 6263
+6264 1918 flaglist.append(flag)
+6268 1919 return fromlist,tolist,flaglist
+6272 1921 def _format_line(self,side,flag,linenum,text):
+6282 1922 """Returns HTML markup of "from" / "to" text lines
+6286 1929 try:
+6288 1930 linenum = '%d' % linenum
+6291 1931 id = ' id="%s%s"' % (self._prefix[side],linenum)
+l 6287 6300
+6301 1934 id = ''
+l 6301 6302
+6304 1936 text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
+6312 1939 text = text.replace(' ','&nbsp;').rstrip()
+6317 1942 % (id,linenum,text)
+6320 1941 return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \
+6326 1942 % (id,linenum,text)
+6330 1944 def _make_prefix(self):
+6335 1945 """Create unique anchor prefixes"""
+6338 1949 fromprefix = "from%d_" % HtmlDiff._default_prefix
+6341 1950 toprefix = "to%d_" % HtmlDiff._default_prefix
+6345 1951 HtmlDiff._default_prefix += 1
+6349 1953 self._prefix = [fromprefix,toprefix]
+6354 1955 def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
+6359 1956 """Makes list of "next" links"""
+6376 1959 toprefix = self._prefix[1]
+6380 1962 next_id = ['']*len(flaglist)
+6385 1963 next_href = ['']*len(flaglist)
+6390 1964 num_chg, in_change = 0, False
+6394 1965 last = 0
+6395 1966 for i,flag in enumerate(flaglist):
+6439 1967 if flag:
+6454 1968 if not in_change:
+6456 1969 in_change = True
+6457 1970 last = i
+6459 1974 i = max([0,i-numlines])
+6464 1975 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
+6467 1978 num_chg += 1
+6471 1979 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
+6476 1982 in_change = False
+6491 1984 if not flaglist:
+6493 1985 flaglist = [False]
+6494 1986 next_id = ['']
+6495 1987 next_href = ['']
+6496 1988 last = 0
+6502 1989 if context:
+6504 1990 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
+6508 1991 tolist = fromlist
+6510 1993 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
+6519 1995 if not flaglist[0]:
+6523 1996 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
+6528 1998 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
+6532 2000 return fromlist,tolist,flaglist,next_href,next_id
+6538 2002 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
+6554 2004 """Returns HTML table of side by side comparison with change highlights
+6578 2022 self._make_prefix()
+6581 2026 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
+6588 2029 if context:
+6589 2030 context_lines = numlines
+6591 2032 context_lines = None
+6593 2033 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
+6595 2034 charjunk=self._charjunk)
+6599 2037 if self._wrapcolumn:
+6602 2038 diffs = self._line_wrapper(diffs)
+6607 2041 fromlist,tolist,flaglist = self._collect_lines(diffs)
+6618 2044 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
+6630 2047 s = []
+6631 2048 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
+6642 2050 for i in range(len(flaglist)):
+6667 2051 if flaglist[i] is None:
+6671 2054 if i > 0:
+6673 2055 s.append('        </tbody>        \n        <tbody>\n')
+6680 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6685 2058 next_href[i],tolist[i]))
+6686 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6689 2058 next_href[i],tolist[i]))
+6691 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6697 2059 if fromdesc or todesc:
+6703 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+6707 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+6711 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+6712 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+6713 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+6714 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+6716 2066 header_row = ''
+6723 2068 table = self._table_template % dict(
+6725 2069 data_rows=''.join(s),
+6727 2068 table = self._table_template % dict(
+6728 2069 data_rows=''.join(s),
+6729 2071 prefix=self._prefix[1])
+6731 2068 table = self._table_template % dict(
+6733 2071 prefix=self._prefix[1])
+6738 2068 table = self._table_template % dict(
+6745 2073 return table.replace('\0+','<span class="diff_add">'). \
+6767 1804 def expand_tabs(line):
+6778 1806 line = line.replace(' ','\0')
+6782 1808 line = line.expandtabs(self._tabsize)
+6785 1811 line = line.replace(' ','\t')
+6788 1812 return line.replace('\0',' ').rstrip('\n')
+6800 78 def _calculate_ratio(matches, length):
+6806 79 if length:
+6809 80 return 2.0 * matches / length
+6814 81 return 1.0
+6823 707 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
+6835 708 """Use SequenceMatcher to return list of the best "good enough" matches.
+6844 736 if not n >  0:
+6846 737 raise ValueError("n must be > 0: %r" % (n,))
+6849 738 if not 0.0 <= cutoff <= 1.0:
+6851 739 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+6854 740 result = []
+6856 741 s = SequenceMatcher()
+6860 742 s.set_seq2(word)
+6870 743 for x in possibilities:
+6875 744 s.set_seq1(x)
+6882 745 if s.real_quick_ratio() >= cutoff and \
+6888 746 s.quick_ratio() >= cutoff and \
+6895 747 s.ratio() >= cutoff:
+6903 748 result.append((s.ratio(), x))
+6919 751 result = sorted(result, reverse=True)[:n]
+6922 753 return [x for score, x in result]
+6946 756 def _keep_original_ws(s, tag_s):
+6955 758 return ''.join(
+6961 760 for c, tag_c in zip(s, tag_s)
+6965 758 return ''.join(
+6966 760 for c, tag_c in zip(s, tag_s)
+6967 758 return ''.join(
+6971 759 c if tag_c == " " and c.isspace() else tag_c
+6979 758 return ''.join(
+6980 759 c if tag_c == " " and c.isspace() else tag_c
+l 6960 6983
+6984 758 return ''.join(
+l 6984 6990
+7009 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+7013 1096 if pat is None:
+7014 1098 return line.strip() in '#'
+7017 1101 return pat(line) is not None
+7035 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+7037 1119 return ch in ws
+7045 1126 def _format_range_unified(start, stop):
+7049 1127 'Convert range to the "ed" format'
+7053 1129 beginning = start + 1     # lines start numbering with one
+7054 1130 length = stop - start
+7057 1131 if length == 1:
+7060 1132 return '{}'.format(beginning)
+7066 1133 if not length:
+7068 1134 beginning -= 1        # empty ranges begin at line just before the range
+7072 1135 return '{},{}'.format(beginning, length)
+7080 1210 def _format_range_context(start, stop):
+7084 1211 'Convert range to the "ed" format'
+7088 1213 beginning = start + 1     # lines start numbering with one
+7089 1214 length = stop - start
+7092 1215 if not length:
+7094 1216 beginning -= 1        # empty ranges begin at line just before the range
+7099 1217 if length <= 1:
+7102 1218 return '{}'.format(beginning)
+7107 1219 return '{},{}'.format(beginning, beginning + length - 1)
+7118 1298 def _check_types(a, b, *args):
+7131 1305 if a and not isinstance(a[0], str):
+7141 1307 (type(a[0]).__name__, a[0]))
+7144 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
+7149 1307 (type(a[0]).__name__, a[0]))
+7156 1308 if b and not isinstance(b[0], str):
+7162 1310 (type(b[0]).__name__, b[0]))
+7165 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
+7170 1310 (type(b[0]).__name__, b[0]))
+7174 1311 if isinstance(a, str):
+7177 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7178 1313 type(a).__name__)
+7180 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7181 1313 type(a).__name__)
+7182 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7184 1314 if isinstance(b, str):
+7187 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7189 1316 type(b).__name__)
+7191 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7192 1316 type(b).__name__)
+7193 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7199 1317 for arg in args:
+7204 1318 if not isinstance(arg, str):
+7206 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
+7216 1384 def _marker_runs(markers):
+7221 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
+7227 1386 runs = []
+7228 1387 i = 0
+7237 1388 while i < len(markers):
+7242 1389 begin = i
+7243 1390 mark = markers[i]
+7244 1391 i += 1
+7249 1392 if mark in '+-^':
+7253 1393 while i < len(markers) and markers[i] == mark:
+7264 1394 i += 1
+7266 1395 runs.append((mark, (begin, i)))
+7272 1396 return runs
+7276 1399 def _make_line(lines, format_key, side, num_lines):
+7284 1400 """Returns line of text with user's change markup and line formatting.
+7297 1415 num_lines[side] += 1
+7302 1418 if format_key is None:
+7304 1419 return (num_lines[side],lines.pop(0)[2:])
+7329 1421 if format_key == '?':
+7332 1422 text, markers = lines.pop(0), lines.pop(0)
+7339 1424 sub_info = _marker_runs(markers)
+7343 1427 for key,(begin,end) in reversed(sub_info):
+7358 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+7372 1429 text = text[2:]
+7376 1432 text = lines.pop(0)[2:]
+7382 1435 if not text:
+7384 1436 text = ' '
+7387 1438 text = '\0' + format_key + text + '\1'
+7395 1442 return (num_lines[side],text)
+7401 1713 def _charrefs(text, charset):
+7407 1714 "text with what charset cannot hold as character references"
+7414 1715 name = charset.lower().replace('_', '-')
+7419 1716 if name in ('utf-8', 'utf8'):
+7426 1717 return text
+7434 1718 if name in ('us-ascii', 'ascii'):
+7441 1719 limit = 0x80
+7447 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+7462 1721 limit = 0x100
+7465 1723 raise LookupError(f"unknown encoding: {charset}")
+7472 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+7503 0 
+7519 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7523 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7527 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7530 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7537
+7538 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7542 1559 charjunk=IS_CHARACTER_JUNK):
+g 7549
+7550 1559 charjunk=IS_CHARACTER_JUNK):
+7555 1648 _file_template = """
+7560 1668 _styles = """
+7565 1686 _table_template = """
+7570 1696 _legend = """
+7575 1743 _file_template = _file_template
+7577 1744 _styles = _styles
+7578 1745 _table_template = _table_template
+7580 1746 _legend = _legend
+7581 1747 _default_prefix = 0
+7586 0 
 file std_difflib.cppm std_difflib.py
 0 30 main()
 file std_difflib.impl.cpp std_difflib.py

@@ -144,7 +144,7 @@ SNK_SMALL Any local(Any xs)
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
+    Any tmp_2 = py::dyn::left_out();  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, xs, tmp_2);  SNK_CHECK(63);
     return reduce_1;
 }
@@ -232,7 +232,7 @@ Any lambda_closure_7::operator()()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     Any iterable = py::box(list<Any>());  SNK_KEEP(iterable); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
+    Any tmp_2 = py::dyn::left_out();  SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, iterable, tmp_2);  SNK_CHECK(69);
     return reduce_1;
 }
@@ -251,7 +251,7 @@ Any lambda_closure_8::operator()()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     Any iterable = py::box(Int(5));  SNK_KEEP(iterable); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
+    Any tmp_2 = py::dyn::left_out();  SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, iterable, tmp_2);  SNK_CHECK(69);
     return reduce_1;
 }
@@ -662,7 +662,7 @@ void snk_h_top()
             SNK_KEEP(tmp_30); SNK_CHECK_GC(68);
     Any iterable = py::box(list<Any>{py::box(Int(3)), py::box(Int(9)), py::box(Int(2))});
             SNK_KEEP(iterable); SNK_GC();
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_31); SNK_CHECK_GC(68);
+    Any tmp_31 = py::dyn::left_out();  SNK_KEEP(tmp_31); SNK_CHECK_GC(68);
     Any held68 = ::snk::_dyn_functools::reduce(tmp_30, iterable, tmp_31);
             SNK_KEEP(held68); SNK_CHECK(68);
     Any tmp_32 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_6{}),
@@ -673,7 +673,7 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_32); SNK_CHECK_GC(68);
     Any iterable_1 = py::box(std::pair<Any, Any>{py::box(1.5), py::box(Int(2))});
             SNK_KEEP(iterable_1); SNK_GC();
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_33); SNK_CHECK_GC(68);
+    Any tmp_33 = py::dyn::left_out();  SNK_KEEP(tmp_33); SNK_CHECK_GC(68);
     Any held68_2 = ::snk::_dyn_functools::reduce(tmp_32, iterable_1, tmp_33);
             SNK_KEEP(held68_2); SNK_CHECK(68);
     Any tmp_34 =
@@ -689,7 +689,7 @@ void snk_h_top()
     Any tmp_36 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(2))});
             SNK_KEEP(tmp_36); SNK_CHECK_GC(68);
     Any iterable_2 = py::box(list<Any>{tmp_35, tmp_36});  SNK_KEEP(iterable_2); SNK_GC();
-    Any tmp_37 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_37); SNK_CHECK_GC(68);
+    Any tmp_37 = py::dyn::left_out();  SNK_KEEP(tmp_37); SNK_CHECK_GC(68);
     Any held68_3 = ::snk::_dyn_functools::reduce(tmp_34, iterable_2, tmp_37);
             SNK_KEEP(held68_3); SNK_CHECK(68);
     Any tmp_38 =
@@ -750,7 +750,7 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_43); SNK_CHECK_GC(74);
     Any iterable_3 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(iterable_3); SNK_GC();
-    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_44); SNK_CHECK_GC(74);
+    Any tmp_44 = py::dyn::left_out();  SNK_KEEP(tmp_44); SNK_CHECK_GC(74);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_43, iterable_3, tmp_44);
             SNK_KEEP(reduce_1); SNK_CHECK(74);
     Int tmp_45 = py::dyn::to_int(reduce_1);  SNK_KEEP(tmp_45); SNK_CHECK(74);
@@ -785,7 +785,7 @@ void snk_h_top()
             SNK_KEEP(tmp_47); SNK_CHECK_GC(78);
     Any iterable_4 = py::box(list<Any>{py::box(Int(4)), py::box(Int(2)), py::box(Int(8))});
             SNK_KEEP(iterable_4); SNK_GC();
-    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_48); SNK_CHECK_GC(78);
+    Any tmp_48 = py::dyn::left_out();  SNK_KEEP(tmp_48); SNK_CHECK_GC(78);
     Any held78 = ::snk::_dyn_functools::reduce(tmp_47, iterable_4, tmp_48);
             SNK_KEEP(held78); SNK_CHECK(78);
 

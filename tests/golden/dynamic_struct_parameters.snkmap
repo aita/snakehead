@@ -231,6 +231,6 @@ f 332 350 51 kk
 409 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
 413 52 print(kk(D, "<h"), kk(D, "<b"))
 421 54 def acc2(self, d, fmt, *, got={}):
-426 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
+429 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
 f 354 438 1 <module>
 442 4 import struct
