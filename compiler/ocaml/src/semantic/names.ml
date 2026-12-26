@@ -63,7 +63,8 @@ let escape_prefix = "snk_u_"
 (* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
    follows a letter or digit stays, any other (a leading one, the second and later of a run) is
    "Zu", a '$' (in the name of a variable the compiler makes beside a function: Dynamic.default_var) is
-   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp" and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp", the "<" and ">" of one
+   defined inside a function (`f.<locals>.C`: Syntax.Local_classes) are "Zl" and "Zg", and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
    Z, "Zu" as an underscore, "Zd" as a '$' and anything else as itself. *)
 let spell s =
   let b = Buffer.create (String.length s + 4) in
@@ -74,6 +75,8 @@ let spell s =
       | '_' -> Buffer.add_string b "Zu"
       | '$' -> Buffer.add_string b "Zd"
       | '.' -> Buffer.add_string b "Zp"
+      | '<' -> Buffer.add_string b "Zl"
+      | '>' -> Buffer.add_string b "Zg"
       | c -> Buffer.add_char b c) s;
   Buffer.contents b
 

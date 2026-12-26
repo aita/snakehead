@@ -930,8 +930,8 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
-        (* the classes defined inside classes (Syntax.Nested) *)
-        let ast = Syntax.Nested.module_ ast in
+        (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
+        let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
         if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
           (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
           Pools.check ~dynamic:false ast.body

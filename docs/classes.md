@@ -662,6 +662,18 @@ dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic
   class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
   the method's own; one name for the class and something else in the body; a class inside a function.
 
+## Classes defined inside functions
+
+`def f(): class C: ...` (`compiler/ocaml/src/syntax/local_classes.ml`; `tests/cases/local_classes.py`, `dynamic_local_classes.py`), in
+functions, methods and functions of functions, in typed and in dynamic code. The class becomes one of the module, right before what holds
+the function, by the name CPython calls it: `__qualname__` is `f.<locals>.C`.
+
+CPython makes a new class each time the statement runs; here it is one for all the calls, so `is` and `isinstance` take the classes of two
+calls for the same ([differences.md](differences.md)). A class of which more could be seen is an error at compile time: one that reads a
+variable of the function, whose body computes a value (`xs = []`, a call; a dataclass's `field()` may), or whose own attributes the
+function stores (`C.n += 1`). So are: a class in an `if`, a loop, a `with` or a `try` of the function; an Enum, a NamedTuple, a TypedDict or a Protocol; type parameters; a
+class inside the class; a base that the module defines after the function; and the class's name used for anything else in the function.
+
 ## Runtime type information
 
 C++ RTTI is off (`-fno-rtti`, `/GR-`; SPEC.md 6). Snakehead's runtime type information is the

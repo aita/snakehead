@@ -81,11 +81,12 @@ def reserved(name: str) -> bool:
 
 def spell(s: str) -> str:
     """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`; a $ is
-    "Zd", and a . (of a class defined inside another, `A.B`) "Zp"."""
+    "Zd", a . (of a class defined inside another, `A.B`) "Zp", and the < and > of `f.<locals>.C` "Zl" and "Zg"."""
+    marks = {"Z": "ZZ", "$": "Zd", ".": "Zp", "<": "Zl", ">": "Zg"}
     out: list[str] = []
     last = "_"
     for c in s:
-        out.append("ZZ" if c == "Z" else "Zd" if c == "$" else "Zp" if c == "." else "Zu" if c == "_" and last == "_" else c)
+        out.append(marks[c] if c in marks else "Zu" if c == "_" and last == "_" else c)
         last = c
     return "".join(out)
 

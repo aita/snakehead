@@ -623,7 +623,7 @@ let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
 let callee_name = function
   | Func f | Generic (f, _) -> f.name
   | Method m | GenericMethod (m, _) | Super m -> m.mname
-  | Ctor (c, _) -> String.lowercase_ascii c.cname
+  | Ctor (c, _) -> String.lowercase_ascii (Syntax.Nested.in_function c.cname)
   | Builtin _ -> "tmp"
 
 (* A method's C++ name: the dunder methods the runtime calls by fixed names, operators (a C++ operator takes one
@@ -855,7 +855,7 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
     let store = match Hashtbl.find_opt fx.frames k with
       | Some s -> s
       | None ->
-        let s = fresh_plain fx (String.lowercase_ascii c.cname ^ "_obj") in
+        let s = fresh_plain fx (String.lowercase_ascii (Syntax.Nested.in_function c.cname) ^ "_obj") in
         Hashtbl.replace fx.frames k s;
         fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("snakehead::stack<" ^ n ^ ">", s, C.NoInit)) ];
         s in
