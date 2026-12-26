@@ -51,7 +51,7 @@ void Base::wait() {}
 // L84: def wait(self) -> None:
 SNK_SMALL void Above::wait()
 {
-    SNK_DEF("wait", 84, void);
+    SNK_DEF("wait", 84, void);  SNK_ROOTS(this);
 
     Waits::wait();  SNK_CHECK_GC(85);
 }

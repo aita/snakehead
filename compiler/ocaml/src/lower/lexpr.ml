@@ -419,7 +419,7 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
-  | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TInt)
+  | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
@@ -1210,7 +1210,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
-  | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn ("builtin:index_of" | "builtin:delegates"); _ }, _, _); _ } ] -> true | _ -> false) ->
+  | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
   | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)

@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::StopIteration;
+using py::Any, py::BaseException, py::Generator, py::Iterator, py::StopIteration;
 
 }  // namespace snk::_dyn_builtins
 
@@ -35,26 +35,42 @@ struct delegate_ final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_throw_1{"throw"};
+    static inline constinit const py::dyn::Site site_module_1{"__module__"};
     static inline constinit const py::dyn::Site site_send_1{"send"};
+    static inline constinit const py::dyn::Site site_throw_1{"throw"};
+    static inline constinit const py::dyn::Site site_send_2{"send"};
     static inline constinit const py::dyn::Site site_close_1{"close"};
     Any it;
+    Any value;
     Any given;
     Any thrown;
-    Any value;
+    Any _dyn_value_127_8;
     StopIteration* stop = nullptr;
     BaseException* e = nullptr;
-    Any tmp_8;
-    bool tmp_9;
+    Any tmp_1;
+    Any tmp_2;
+    bool tmp_3;
+    bool and_1;
+    Any tmp_4;
+    bool tmp_5;
+    Iterator<Any>* tmp_6 = nullptr;
+    Any tmp_14;
+    bool tmp_15;
     bool returning = false;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
-    BaseException* hprev_1 = nullptr;
+    int tstate_2 = 0;
+    BaseException* hexc_2 = nullptr;
+    BaseException* hprev_2 = nullptr;
 
     explicit delegate_(Any it);
 
-    // L141: try (except): the body, to its next yield (false when it ends)
+    // L127: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
+
+    // L147: try (except): the body, to its next yield (false when it ends)
+    bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);

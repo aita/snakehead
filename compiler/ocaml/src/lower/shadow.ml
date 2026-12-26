@@ -332,9 +332,14 @@ let mentions x s =
   m > 0 && at 0
 
 (* The members of the class of the method being lowered (frame): the C++ writes one of the object's own as its
-   name alone (`left`, `step()`), which is a use of `this` *)
+   name alone (`left`, `step()`), or a base's by the class (`A::step()`, super().step()), which is a use of `this` *)
 let members : (string, unit) Hashtbl.t = Hashtbl.create 16
-let of_this s = Hashtbl.length members > 0 && Hashtbl.mem members s
+let of_this s =
+  Hashtbl.length members > 0
+  && (Hashtbl.mem members s
+      || (match String.rindex_opt s ':' with
+          | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
+          | _ -> false))
 
 let rec uses x (e : C.expr) =
   match e with
@@ -986,13 +991,20 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let clear name = C.s (C.ExprS (root (index name) (C.Call (C.Id "snakehead::Int", [])))) in
       let rebound (e : C.expr) =
         let acc = ref [] in
+        let add b = match Hashtbl.find_opt bound b with
+          | Some v when slotted v && not (List.mem v !acc) -> acc := v :: !acc
+          | _ -> () in
         let rec go (e : C.expr) = match e with
-          | C.Bin (op, C.Id b, r) when assigns op ->
-            (match Hashtbl.find_opt bound b with
-             | Some v when slotted v && not (List.mem v !acc) -> acc := v :: !acc
-             | _ -> ());
-            go r
-          | C.Call (g, xs) -> go g; List.iter go xs
+          | C.Bin (op, C.Id b, r) when assigns op -> add b; go r
+          (* an exclusive local's new value, its old one given back (integers.md section 7) *)
+          | C.Call (C.Id "snakehead::replace", C.Id b :: rest) -> add b; List.iter go rest
+          | C.Call (g, xs) ->
+            go g;
+            List.iter go xs;
+            (* a result written into the last argument, as [outs] *)
+            (match g, List.rev xs with
+             | (C.Id f | C.Dot (_, f)), (C.Id b | C.Un ("&", C.Id b)) :: _ when Hashtbl.mem result_last (bare f) || reads_item f -> add b
+             | _ -> ())
           | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c

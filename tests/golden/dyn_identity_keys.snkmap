@@ -48,13 +48,13 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 170 51 members[member._name_] = member
 173 52 return member
 177 55 def _auto_(members):
-187 56 """auto(): one more than the largest value so far."""
-192 57 values = []
-198 58 for m in members.values():
-206 59 if not isinstance(m._value_, (int, float)):
-216 60 raise TypeError("unable to sort non-numeric values")
-220 61 values.append(m._value_)
-227 62 return max(values) + 1 if values else 1
+186 56 """auto(): one more than the largest value so far."""
+191 57 values = []
+197 58 for m in members.values():
+205 59 if not isinstance(m._value_, (int, float)):
+211 60 raise TypeError("unable to sort non-numeric values")
+215 61 values.append(m._value_)
+222 62 return max(values) + 1 if values else 1
 file dyn_identity_keys.cppm dyn_identity_keys.py
 29 10 class Node:
 42 15 class Leaf(Node):

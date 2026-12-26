@@ -23,8 +23,6 @@
 open Syntax
 module A = Ast
 
-let marker = "# snakehead: dynamic"
-
 (* Files that are dynamic code without the marker: the REPL's program (compiler/ocaml/src/cli/repl.ml) *)
 let forced : string list ref = ref []
 
@@ -51,13 +49,8 @@ let rec lacks_hints (body : A.stmt list) =
       | A.ClassDef c -> lacks_hints c.cbody
       | _ -> false) body
 
-(* The marker on a line of its own among the first ten. *)
-let is_dynamic_source (src : string) =
-  let rec scan n = function
-    | [] -> false
-    | _ when n >= 10 -> false
-    | l :: rest -> String.trim l = marker || scan (n + 1) rest in
-  scan 0 (String.split_on_char '\n' src)
+(* `dynamic` in the comment at the file's top *)
+let is_dynamic_source = Options.is_dynamic
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
@@ -535,6 +528,10 @@ let has_genexp (m : A.module_) =
         | _ -> List.exists (List.exists s) (Ast_walk.blocks x)) in
   List.exists s m.body
 
+(* Where a class of dynamic code gives an attribute its value, which is a variable of the module by then: by the file, the class and
+   the name (Decl.private_clashes) *)
+let attr_places : (string * string * string, A.loc) Hashtbl.t = Hashtbl.create 16
+
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
    (dynamic.inc, class_attr), so that a subclass's own value is read. *)
@@ -829,6 +826,21 @@ let enums (body : A.stmt list) =
         | _ -> [ s ]) body
   end
 
+(* `max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement *)
+let own_built_ins (body : A.stmt list) =
+  let named = [ "abs"; "all"; "any"; "ascii"; "bin"; "bool"; "bytearray"; "bytes"; "callable"; "chr"; "dict"; "dir"; "divmod"; "enumerate"; "filter";
+                "float"; "format"; "frozenset"; "getattr"; "hasattr"; "hash"; "hex"; "id"; "input"; "int"; "isinstance"; "issubclass"; "iter"; "len";
+                "list"; "map"; "max"; "min"; "next"; "object"; "oct"; "open"; "ord"; "pow"; "print"; "range"; "repr"; "reversed"; "round"; "set";
+                "setattr"; "slice"; "sorted"; "str"; "sum"; "tuple"; "type"; "vars"; "zip" ] in
+  let own (s : A.stmt) = match s.s with
+    | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when n = m && List.mem n named -> Some n
+    | _ -> None in
+  if List.for_all (fun s -> own s = None) body then body
+  else
+    let assigned = Ast_walk.assigned_names (List.filter (fun s -> own s = None) body) in
+    let bound n = Hashtbl.mem assigned n || List.exists (fun s -> own s = None && Ast_walk.def_name s = Some n) body in
+    List.map (fun s -> match own s with Some n when not (bound n) -> { s with A.s = A.Pass } | _ -> s) body
+
 (* A special method given as a class attribute (__eq__ = same, __len__ = lambda self: self.n): the value is held under a second
    name, and the method is a def that calls it as the object's own (so that a function gets the object, and a built-in does not):
 
@@ -889,6 +901,8 @@ let class_attrs (body : A.stmt list) =
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
         (fun stmts -> stmts @ inner s.sloc c) @@
+        let file = !Syntax.Diag.file in
+        Hashtbl.filter_map_inplace (fun (f, k, _) loc -> if f = file && k = c.cname then None else Some loc) attr_places;
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -922,6 +936,7 @@ let class_attrs (body : A.stmt list) =
                   | A.Name x when List.mem x !seen && List.mem e.loc own -> { e with desc = A.Name (class_attr_global c.cname x) }
                   | _ -> e) v in
               seen := n :: !seen;
+              Hashtbl.replace attr_places (file, c.cname, n) sloc;
               (n, v, sloc)) attrs in
           let set n v sloc = { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc } in
           { s with s = A.ClassDef { c with cbody } }
@@ -1318,7 +1333,7 @@ let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it 
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
 let from_name = "<yield from>"
-let iterator_name = "<iter>"
+let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
 let as_generator_name = "<as_generator>"
 
@@ -1381,7 +1396,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums body)) in
+  let body, built_in = built_in_values ~known (base_inits (enums (own_built_ins body))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

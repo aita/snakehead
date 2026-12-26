@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file dynamic_return_print.cppm dynamic_return_print.py
+28 5 class S:
+46 11 class T:
+g 96
+97 11 class T:
+g 99
+100 11 class T:
+g 102
+103 11 class T:
+g 115
+116 11 class T:
+g 118
+119 11 class T:
+file dynamic_return_print.impl.cpp dynamic_return_print.py
+26 6 def __setitem__(self, k, v): return print("s", k)
+f 27 32 6 __setitem__
+35 7 def __delitem__(self, k): return print(k, "deleted", k)
+f 36 41 7 __delitem__
+44 8 def say(self, k): return print("say", k, sep=": ")
+f 45 52 8 say
+55 12 def __str__(self): return "T!"
+61 13 def __repr__(self): return "T?"
+67 16 def f(k): return print("f", k)
+f 68 78 16 f
+81 19 def g(k):
+90 20 x = print("g", k, T())
+95 21 if k: return print("g", k, T())
+104 22 return x, [print(k, k)], x is None
+f 82 108 19 g
+111 0 
+123 25 s = S()
+124 26 for k in [1, "a", T(), [T(), 2]]:
+136 27 s[k] = k
+140 28 del s[k]
+144 29 print(s.say(k), f(k), s.__setitem__(k, k))
+160 30 print(g(1), g(T()), g(0))
+f 112 166 1 <module>
+170 0 

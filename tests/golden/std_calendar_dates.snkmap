@@ -1611,30 +1611,37 @@ l 2012 2024
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 124 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 142 given = yield value
-57 125 """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
-60 126 given = None
-61 127 thrown = None
-62 128 while True:
-63 129 try:
-64 130 if thrown is not None:
-65 131 if not hasattr(it, "throw"):
-77 132 raise thrown
-87 133 value = it.throw(thrown)
-94 134 elif given is None:
-95 135 value = next(it)
-103 137 value = it.send(given)
-l 64 111
-113 139 return stop.value
-l 112 115
-116 129 try:
-120 140 thrown = None
-123 141 try:
-132 144 if hasattr(it, "close"):
-136 145 it.close()
-139 146 raise
-143 141 try:
-147 148 thrown = e
+34 127 for value in it:
+36 128 given = yield value
+45 129 if given is not None:
+46 130 it.send(given)  # (CPython's AttributeError)
+68 148 given = yield value
+91 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 127 for value in it:
+122 131 return None
+126 132 given = None
+127 133 thrown = None
+128 134 while True:
+129 135 try:
+130 136 if thrown is not None:
+131 137 if not hasattr(it, "throw"):
+143 138 raise thrown
+153 139 value = it.throw(thrown)
+160 140 elif given is None:
+161 141 value = next(it)
+169 143 value = it.send(given)
+l 130 177
+179 145 return stop.value
+l 178 181
+182 135 try:
+186 146 thrown = None
+189 147 try:
+198 150 if hasattr(it, "close"):
+202 151 it.close()
+205 152 raise
+209 147 try:
+213 154 thrown = e
 file calendar.cppm ../../stdlib/calendar.py
 217 42 class IllegalMonthError(ValueError):
 232 50 class IllegalWeekdayError(ValueError):

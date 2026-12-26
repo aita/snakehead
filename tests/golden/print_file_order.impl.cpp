@@ -37,7 +37,7 @@ SNK_SMALL void W::init_(str name)
 // L10: def write(self, s: str) -> int:
 SNK_SMALL Int W::write(str s)
 {
-    SNK_DEF("write", 10, Int);  SNK_ROOTS(s);
+    SNK_DEF("write", 10, Int);  SNK_ROOTS(this, s);
 
     ::snk::os::write(1, py::bytes_literal<"">());  SNK_CHECK_GC(11);
     return py::len(s);

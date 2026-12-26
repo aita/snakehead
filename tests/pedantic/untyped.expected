@@ -1,0 +1,91 @@
+$ (no option)
+exit 0
+
+$ --pedantic
+tests/pedantic/untyped.py:13:9: error: no type found: the field tag of Shape is an Any: on line 76, expected int | None, got str [untyped]
+  hint: write its type, `self.tag: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:23:19: error: no type found: the parameter x of put is an Any, and 1 more name with it: on line 24, expected str, got int [untyped]
+  hint: write its type, `x: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:27:1: error: no type found: the result of pick is an Any, and 2 more names with it: on line 30, cannot infer one type for the result of pick: int here, str before [untyped]
+  hint: write its type, `-> T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:40:1: error: no type found: the result of apply is an Any, and 4 more names with it: on line 40, cannot infer one signature for apply: it is called with (untyped.twice, int, int); (untyped.twice, str, str), and no type parameters express them [untyped]
+  hint: write its type, `-> T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:49:9: error: unchecked Any: an Any value must be narrowed before reading its attribute real [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:53:1: error: no type found: nothing calls uncalled, so its parameters have no type [untyped]
+  hint: write its hints, or remove it
+tests/pedantic/untyped.py:58:1: error: no type found: nothing calls uncalled_too, so its result has no type [untyped]
+  hint: write its hints, or remove it
+tests/pedantic/untyped.py:68:5: error: no type found: data in main is an Any: on line 68, what `json.loads("[1, 2]")` gives has no type known when compiling [untyped]
+  hint: write its type, `data: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:72:5: error: no type found: shapes in main is an Any, and 3 more names with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
+  hint: write its type, `shapes: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:88:9: error: no type found: e in main is an Any: it may be unbound where it is read (an except clause's name, or one that a function reads) [untyped]
+  hint: use the name e for one thing: another in the except clause, or a value given to it on every path
+tests/pedantic/untyped.py:93:26: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+exit 1
+
+$ --pedantic --untyped-warnings=warn
+tests/pedantic/untyped.py:13:9: warning: no type found: the field tag of Shape is an Any: on line 76, expected int | None, got str [untyped]
+  hint: write its type, `self.tag: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:23:19: warning: no type found: the parameter x of put is an Any, and 1 more name with it: on line 24, expected str, got int [untyped]
+  hint: write its type, `x: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:27:1: warning: no type found: the result of pick is an Any, and 2 more names with it: on line 30, cannot infer one type for the result of pick: int here, str before [untyped]
+  hint: write its type, `-> T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:40:1: warning: no type found: the result of apply is an Any, and 4 more names with it: on line 40, cannot infer one signature for apply: it is called with (untyped.twice, int, int); (untyped.twice, str, str), and no type parameters express them [untyped]
+  hint: write its type, `-> T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:53:1: warning: no type found: nothing calls uncalled, so its parameters have no type [untyped]
+  hint: write its hints, or remove it
+tests/pedantic/untyped.py:58:1: warning: no type found: nothing calls uncalled_too, so its result has no type [untyped]
+  hint: write its hints, or remove it
+tests/pedantic/untyped.py:68:5: warning: no type found: data in main is an Any: on line 68, what `json.loads("[1, 2]")` gives has no type known when compiling [untyped]
+  hint: write its type, `data: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:72:5: warning: no type found: shapes in main is an Any, and 3 more names with it: on line 72, the items of `{"a": s, "b": 1}` have no one type known when compiling [untyped]
+  hint: write its type, `shapes: T`, or Any for T where any value is meant
+tests/pedantic/untyped.py:88:9: warning: no type found: e in main is an Any: it may be unbound where it is read (an except clause's name, or one that a function reads) [untyped]
+  hint: use the name e for one thing: another in the except clause, or a value given to it on every path
+tests/pedantic/untyped.py:49:9: error: unchecked Any: an Any value must be narrowed before reading its attribute real [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:93:26: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+exit 1
+
+$ --pedantic --untyped-warnings=off
+tests/pedantic/untyped.py:16:40: error: unchecked Any: an Any value must be narrowed before arithmetic [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:24:9: error: unchecked Any: an Any value must be narrowed before calling its method append [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:41:12: error: unchecked Any: an Any value must be narrowed before calling it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:45:12: error: unchecked Any: an Any value must be narrowed before arithmetic [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:49:9: error: unchecked Any: an Any value must be narrowed before reading its attribute real [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:66:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:66:14: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:66:17: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:69:11: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:73:9: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:74:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:83:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:85:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:85:28: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:93:26: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+exit 1

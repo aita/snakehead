@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
-Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4. Nothing of
-it is built yet; section 7 is the order of the steps.
+Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4.
+Steps 1 to 4 are built; section 7 is the order of the steps.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -82,11 +82,11 @@ Snakehead, always. The list is complete for the 3.14 branch: every call that emi
 `_PyTokenizer_warn_invalid_escape_sequence` and `_PyTokenizer_parser_warn` in
 `Parser/tokenizer/helpers.c` and `Parser/lexer/lexer.c`).
 
-Today, `snakehead check` runs CPython's `ast` on the file to compare trees, so CPython's own
-warning text is printed for the lexical ones (SW1 to SW3) and the build goes on (`ok`); with
-`--no-ast-compare`, or wherever no CPython is run, nothing is said at all.
+**Built.** The lexer rejects SW1 to SW3, and `cpython_warnings.ml`, a pass over each module's tree before the
+checker, the rest: in a function that nothing calls too. The column "Before" says what the compiler of early
+December did. A t-string is rejected as a whole, so its rows say so instead.
 
-| # | CPython 3.14 message | Example | Where CPython emits it | Snakehead today |
+| # | CPython 3.14 message | Example | Where CPython emits it | Before |
 |---|---|---|---|---|
 | SW1 | `"\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.` (str, bytes, f-string; also `\{` / `\}` in an f-string's literal part) | `"\d+"` | `Parser/string_parser.c`, tokenizer for f-strings | **accepted**: `compiler/ocaml/src/syntax/lexer.ml` keeps the backslash; only the ast comparison's CPython prints the warning |
 | SW2 | `"\777" is an invalid octal escape sequence. ...` (an octal escape above `\377`) | `"\777"` | `Parser/string_parser.c` | **accepted** likewise (the lexer takes up to three octal digits; bytes keep the low 8 bits) |
@@ -99,8 +99,9 @@ warning text is printed for the lexical ones (SW1 to SW3) and the build goes on 
 | SW9 | `'set' object is not subscriptable; perhaps you missed a comma?` (`None`, `...`, an int, float, complex, set or frozenset constant, a set display or comprehension, a generator expression, a t-string, a lambda) | `{1, 2}[0]` | `check_subscripter` | **error** already: "indexing a set[int] is not supported yet". Message as above |
 | SW10 | `list indices must be integers or slices, not tuple; perhaps you missed a comma?` (a str, bytes, tuple or list literal, comprehension or f-string indexed by a literal of another type) | `[[1, 2] [3, 4]]` | `check_index` | **error** already: "a list index must be an int". Message as above |
 
-So the work is: SW1 to SW3 in the lexer (new errors), SW5 and SW8 to SW10 give CPython's text
-and its "perhaps" hint (they are errors already, by other routes), SW4, SW6 and SW7 stay.
+Each error has CPython's text and "(a SyntaxWarning in CPython)". SW1 and SW2 leave out "Such sequences will
+not work in the future", as here they do not work now. One error more than CPython warns of: a `return` in a loop
+inside a `finally` (SPEC.md 7.1).
 
 ### 2.1 Certain run-time failure
 
@@ -134,7 +135,7 @@ and its "perhaps" hint (they are errors already, by other routes), SW4, SW6 and 
 | B13 | **A str literal that looks like an f-string** (`{name}` of a local in scope) | `print("total: {total}")` | ruff RUF027 | **accepted** | medium | **W** |
 | B14 | Return value of a non-`Pure` call dropped | `parse(line)` | gcc `warn_unused_result` | **accepted** | high | **N** |
 | B15 | **Loop `else` with no `break` in the loop** (it always runs) | `for x in xs: ... else: done()` | pylint W0120 | **accepted** | none | **P** |
-| B16 | **A method defined twice in one class** | two `def m(self)` | ruff F811; pylint E0102 | **accepted by the checker, then clang fails** (tried: "class member cannot be redeclared" in the generated C++): a bug to fix as an **error always**, whatever pedantic decides | none | error (a fix), not a tag |
+| B16 | **A method defined twice in one class** | two `def m(self)` | ruff F811; pylint E0102 | **error** (built: "m is defined twice in class A", with the first one's line) | none | error (a fix), not a tag |
 
 ### 2.3 Dead or unused code
 
@@ -147,9 +148,9 @@ and its "perhaps" hint (they are errors already, by other routes), SW4, SW6 and 
 | C5 | Unused parameter | `def f(a, b): return a` | gcc `-Wunused-parameter`; OCaml 27 | **accepted** | high (overrides, callbacks) | **N** |
 | C6 | **Unused private function, method or class** (`_name` never referenced in its module) | `def _helper(): ...` | gcc `-Wunused-function`; OCaml 32 | **accepted** | low | **W**, under `never-called` |
 | C7 | **Unannotated function never called** (D7) | section 3 | — | **warn**, plain | — | **W**, own tag |
-| C8 | **A `# snakehead: ignore[tag]` that silences nothing** | `x = 1  # snakehead: ignore[unused]` | mypy `warn_unused_ignores`; Pyright `reportUnnecessaryTypeIgnoreComment` | **accepted** | none | **P** |
-| C9 | **An unknown tag in `# snakehead: ignore[...]`** | `ignore[cpython-dif]` | mypy `ignore-without-code` (in spirit) | **accepted** (`Diag.ignored_on` silences nothing and says nothing) | none | **error always** |
-| C10 | A module-level function or class defined twice (the later wins, as in CPython) | two `def g()` | ruff F811; Pyright `reportRedeclaration` | **accepted** (tried: runs, prints the second's result) | none outside `@overload` | **P**, tag `unused` (the first is dead) |
+| C8 | **A `# snakehead: ignore[tag]` that silences nothing** | `x = 1  # snakehead: ignore[unused]` | mypy `warn_unused_ignores`; Pyright `reportUnnecessaryTypeIgnoreComment` | built: `unused-ignore` | none | **P** |
+| C9 | **An unknown tag in `# snakehead: ignore[...]`** | `ignore[cpython-dif]` | mypy `ignore-without-code` (in spirit) | **error** (built: `Ignores.note`) | none | **error always** |
+| C10 | A module-level function or class defined twice (the later wins, as in CPython) | two `def g()` | ruff F811; Pyright `reportRedeclaration` | **error** already ("g is defined twice in this module") | none outside `@overload` | **P**, tag `unused` (the first is dead) |
 
 ### 2.4 Type looseness
 
@@ -219,8 +220,15 @@ such code asks for, so nothing is said by default. For a program that means to h
   that left it open (what `check --dynamic --show-inferred` knows). One report for a cause, with the number
   of names that follow from it, not one for each name.
 - **What is not:** an `Any` that the program wrote itself (its declaration is fine, D8 stays "not now"; its use is 2.8's), the modules of `stdlib/` and installed
-  packages, and a function that nothing calls (`never-called` has it).
-- **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line.
+  packages.
+- **A function without hints that no call is seen of** has one report, at its `def`: else `--pedantic` would pass code whose
+  types nobody knows. It says "nothing calls f" and "or remove it" only where the name is nowhere else in the program
+  and no name is computed; in any other case (a callback, a decorator's inner function, `getattr(b, "do_" + name)`) it says
+  that the compiler does not see what calls f, and asks for hints. What is done with its names, and what other functions get
+  from it alone, is not reported again. `never-called` is for typed code.
+- `__exit__(self, a, b, c)` needs no hints: the language gives its parameters their types.
+- **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line. The comment says "I know that
+  this is an Any", as the hint does: what is done with the name is then `unchecked-any`'s (2.8).
 - In typed code nothing changes: a name whose type is not found is an error there without any option.
 - R3 holds: the option changes no generated code and no inference.
 
@@ -245,17 +253,35 @@ def port(config: Any) -> int:
 - **Refused** on a value whose type is `Any`: an attribute, a call, an index, an operator and a comparison, a loop, a
   condition, printing or formatting it, and passing, returning or storing it where another type is expected.
 - **Allowed:** binding it to a name, passing it on as an `Any`, putting it in a container of them, `is None`, and what
-  tells its type: `isinstance()`, a `match`'s class pattern, `narrow(T, x)`.
+  tells its type: `isinstance()`, a `match`'s pattern, `narrow(T, x)`.
 - **A hint with no arguments** (`items: list`, dynamic code alone) is an `Any` that the program wrote, like
   `list[Any]`: declaring it is fine and `untyped` says nothing of it; an item of it is an `Any` to test before use.
   Where inference gives it a type (`list[int]`), there is no `Any` left to report.
+- **A pattern is a test**, one of a literal too: `case {"type": "a", "v": int(v)}`, `case "a"`, `case 1 | 2`. A comparison with a
+  literal cannot go wrong for want of a type, and JSON with a tag is read so. After it the value has the literal's type.
+- **A test of several types counts, and all of them must fit what is done.** Typed code leaves `x` an `Any` after
+  `isinstance(x, (int, str))`; here `print(x)` and `x == 1` are fine after it, and `x + 1`, `x.upper()` and `n: int = x` are not. An
+  attribute must be one of each of the types, an operator defined for each. Arithmetic on an `int` or a `float` gives one of
+  the two again. `object` in the test makes it none. The items of a tested `dict`, `list`, `tuple` or `set` are `Any`s still.
+- **How long a test holds:** until the name may be bound again on some way to the place: by an assignment, a `:=`, a loop.
+  A `def` starts without it, and so does a `lambda` whose name is bound more than once in the function. As in typed code, a test
+  of `self.x` or of a module variable holds over a call, though the call may set it: then the program raises where it reads one.
+- **The library** gets no more than the program's own functions: passing an `Any` is free where the parameter is an `Any`, an
+  `object` or a plain `T` that is only passed on (`json.dumps(x)`, `copy.copy(x)`, `operator.is_(x, y)`), and needs a test where the function works
+  with it (`functools.reduce(x, xs)`, `itertools.chain(x, x)`, `Counter(x)`).
+- **What a `defaultdict`, a `Counter` or an `OrderedDict` gives is an `Any` in dynamic code**, whatever hint the name has: `narrow(int, c["a"])`.
+  **A limit:** `d: defaultdict[str, list[int]] = defaultdict(list)` says the type, and should count; dynamic code does not read it yet.
 - **`typing.cast` is no way out**: it checks nothing under CPython, so a wrong one could not be found (SPEC.md 3.1). The
   message names `isinstance()` and `narrow()`.
 - **Every `Any` counts that reaches an operation**: a parameter's, a library function's (`json.loads`), an item of a
   `dict[str, Any]`. For one that inference left open, `untyped` has reported the cause already, so its uses are not
   reported again. With both tags a program holds no operation that is looked up while it runs, apart from what an ignore
   comment lets through.
-- **Not reported:** `stdlib/` and installed packages. **The escape:** `# snakehead: ignore[unchecked-any]` on the line.
+- **One report for an expression**, of the first operation: `x["a"]["b"] + 1` is an indexing of `x`; what follows from it is not
+  reported.
+- **Not reported:** `stdlib/` and installed packages, and the methods that the compiler writes for a dataclass or a `NamedTuple`.
+- **The escape:** `# snakehead: ignore[unchecked-any]` on the line that the report names. In an expression over several lines that
+  is the line where the operand starts, not the last one.
 
 ## 3. The never-called unannotated function
 
@@ -268,7 +294,8 @@ bug. Against: it does not change what the program does; in a library shared by s
 programs it is normal, and the fix (hints on every parameter) is the burden inference exists to
 remove; the C and OCaml analogues apply to private functions only. The tag gets
 `--never-called-warnings=error|warn|off`, `# snakehead: ignore[never-called]` on the `def`
-line, and the once-per-build grouping. C6 (an unused `_private` annotated function) joins the
+line. Each function has a warning of its own: one for a build would name the first alone, and the others would be left out
+of the program without a word. C6 (an unused `_private` annotated function) joins the
 same tag, as "functions nothing calls".
 
 ## 4. Options, tags and ignore comments
@@ -326,6 +353,23 @@ same tag, as "functions nothing calls".
   command line wins over it.
 - **Python package**: nothing (the support package does not run the compiler).
 
+### 4.4 As built
+
+- The compiler knows a tag from the step on that builds its first check; until then its name is an unknown tag, as an
+  option or an ignore of it would do nothing without a word.
+- A tag's own mode in `warnings(...)` wins over `--pedantic` on the command line too: the option asks for the preset, and
+  the project file says what the preset is less there.
+- What follows from an `Any` that the program wrote is not reported by `untyped`: else the escape of 2.7 would only move
+  the report to the next name.
+- `unchecked-any` reads the operations off the checked program: each operation on an `Any` is a node of its own there, and what
+  typed code allows is none. So it is no side effect of the checker and needs no list of what is refused, only the words for
+  each operation, which `tests/pedantic_test.py` holds against typed code's errors. Where a program is refused typed code names the first
+  operation of `config["port"] + 1`; so does this.
+- `narrow(T, x)` takes a class by its name; `narrow(list[int], x)` is refused.
+- The options raise a tag in the program's own modules only. In installed packages and `stdlib/` it keeps its default, whatever
+  `--pedantic` or its own option says, but that an option may turn it off there too.
+- An ignore is judged (C8) only where its tag is not off and its code was checked, in the program's own modules.
+
 ## 5. Decisions
 
 | Q | Question | Decision |
@@ -360,12 +404,12 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 
 | Step | Content | Size | Depends on |
 |---|---|---|---|
-| 1 | **SyntaxWarnings as errors**: SW1–SW3 in `compiler/ocaml/src/syntax/lexer.ml` (invalid escape, invalid octal escape, number followed by a keyword) with CPython's text; SW5, SW8–SW10 given CPython's message and "perhaps" hint in the checker; rejects for SW1–SW10 and the CPython cross-check | M | — |
-| 2 | **B16**: a method defined twice in a class is a compile error (today clang fails) | S | — |
-| 3 | **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
-| 3a | **`untyped`** (2.7) | M | 3 |
-| 3b | **`unchecked-any`** (2.8) | S to M | 3, 3a |
-| 4 | **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
+| 1 | (built) **SyntaxWarnings as errors**: SW1–SW3 in `compiler/ocaml/src/syntax/lexer.ml` (invalid escape, invalid octal escape, number followed by a keyword) with CPython's text; SW5, SW8–SW10 given CPython's message and "perhaps" hint in the checker; rejects for SW1–SW10 and the CPython cross-check | M | — |
+| 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
+| 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
+| 3a | (built) **`untyped`** (2.7) | M | 3 |
+| 3b | (built) **`unchecked-any`** (2.8) | S to M | 3, 3a |
+| 4 | (built, but for C6) **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
 | 5 | **`unused-value`** (B1, B2, B3): the statement's type and `Levels` in `Check` | S | 3 |
 | 6 | **`unreachable`** (C1 from `Defassign`; A8 handler order) | M | 3 |
 | 7 | **`suspicious`** (B4, B5, B6, B7, B9, B15): syntactic checks in the checker | M | 3 |

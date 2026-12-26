@@ -187,7 +187,7 @@ SNK_SMALL Any A::snk_h_own_4_size_A()
 // L32: def count(self, n, step=1, more=0):
 SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 {
-    SNK_DEF("count", 32, Any);  SNK_ROOTS((Any) own_5_count_A_1, (Any) tmp_1);
+    SNK_DEF("count", 32, Any);  SNK_ROOTS(this, (Any) own_5_count_A_1, (Any) tmp_1);
 
     // L33: return super().count(n, step, more) + 100
     Any own_5_count_A_1 = A::snk_h_own_5_count_A(n, step, more);

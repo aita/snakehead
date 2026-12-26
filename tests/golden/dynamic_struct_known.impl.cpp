@@ -177,7 +177,7 @@ Int Reader::next(Any d)
 // L119: def f2(self, d):
 SNK_SMALL Any K::f2(Any d)
 {
-    SNK_DEF("f2", 119, Any);  SNK_ROOTS(d, (Any) ov200_h_1, (Any) f_1, (Any) ov200_named_1);
+    SNK_DEF("f2", 119, Any);  SNK_ROOTS(this, d, (Any) ov200_h_1, (Any) f_1, (Any) ov200_named_1);
 
     // L120: return super().h(d, "<hhI"), super().f(d), super().named("FMT")
     Any ov200_h_1 = H::snk_h_ov200_h(d, py::box(str("<hhI")));

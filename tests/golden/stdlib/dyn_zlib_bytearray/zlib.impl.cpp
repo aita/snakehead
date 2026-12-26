@@ -103,7 +103,7 @@ SNK_SMALL bytes Compress_::flush(Int mode)
 // Return a copy of the compression object.
 SNK_SMALL Compress_* Compress_::copy()
 {
-    SNK_LIB_FRAME(Compress_*);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Compress_*);
 
     Any reply = py::zlib::copy(this->_stream);  SNK_CHECK(204);
     zlib::_check(reply);  SNK_CHECK(205);
