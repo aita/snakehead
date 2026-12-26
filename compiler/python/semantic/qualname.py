@@ -29,7 +29,8 @@ def in_expr(x: Expr, out: list[int]) -> None:
 
 def written(f: Func | Meth) -> str:
     """Its name in the source: a decorated function's own (Syntax.Decorate)."""
-    return f.name if f.traceback_name is None else f.traceback_name
+    own = f.traceback_name
+    return f.name if own is None else own
 
 
 def qualnames(m: Module, out: dict[int, str]) -> None:
