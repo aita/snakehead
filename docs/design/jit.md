@@ -131,7 +131,9 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 | `DEQ`, `DNE`; `EQT_SAME`, `NET_SAME` for typed objects | `equal_fast`: a class without `__eq__` and `__ne__` in it and its bases, no dataclass, named tuple or exception | two numbers; None; two strs; both of the cell's first class or None, then of any of its classes (`EQ_MORE`, `NE_MORE`) | `h_dyn`, `h_eqt`, which fill the cell |
 | `LSETW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
 | `LAPPENDW` | nothing | the same, and room | `h_append` |
-| `UNBOX_TYPE`, `ANYIS_TYPE` | the type of the image's table when the code is made | the object's type is that one | `h_unbox`, `h_more` |
+| `UNBOX_TYPE`, `ANYIS_TYPE` | the type of the image's table when the code is made | the object's type is that one; of a class then one of the cell's (`UNBOX_MORE`, `ANYIS_MORE`) | `h_unbox`, `h_anyis`, `h_more` |
+| `UNBOX_CELL`, `ANYIS_CELL` | `any_unbox` where it gave the object itself and its type alone says so (`by_type`: a typed list neither lent nor a copy, a typed dict, a function, an object of a class); `any_isinstance` of a class, a list or a dict, its answer beside the type | the object's type | `h_unbox`, `h_anyis` |
+| `UNBOX_CELL` of `method_there` | the object's class has the method, whose name is the constant loaded right before | the object's class | `h_method_there` |
 | `GETFC`, `SETFS` | the object's class, by `h_getfc` and `h_setfs` | the class, as above (`GETFC_MORE`, `SETFS_MORE`), and the field's bit | the same helper |
 | `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats (`DAND` to `DSHR`: ints alone); the result fits | `h_dyn` |
 | `DIS`, `DISNOT` | `h_is_any`: the program's classes but for named tuples | one side is None, a bool or missing, or both are the same such word; both of the cell's classes (`EQ_MORE`, `NE_MORE`) | `h_is_any` |
@@ -319,6 +321,18 @@ the bounds' and goes to the list; the interpreter does the same. fannkuch: 386 -
 (`omitted`) was an object made anew each time, found by its name among the builtins: it is one object, which compiled code loads as it does a constant.
 `type(a) is type(b)` was `h_dyn`'s and is `h_is_any`'s. `[x] * n` asked for an operator method by its name eight times before it
 multiplied the list. Left as they are: calls of function values where more than four functions come by, a tenth of its calls, by `h_fill`.
+
+**Fields of a list or None** (2026-12-26). The compiler came to know that Permute's `self._v` is a `list[int]` or None, where it was a list of `Any`s,
+and the VM was the slower for it: each use of the field is an `UNBOX` that only `any_unbox` did, 64% of the instructions. It makes the text of its error only
+where there is one now, and what the type of the object decides is in a cell. `==` of two `Any`s that the compiler knows for no more, or of strs, is `DEQ`'s; two strs
+of one length are compared by their first eight bytes there, which is all there is of most.
+
+| million instructions | before | now |
+|---|---|---|
+| Permute, 100 | 958 | 297 |
+| Queens, 100 | 507 | 184 |
+| Json, 10 | 914 | 321 |
+| CD, 20 | 498 | 418 |
 
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
