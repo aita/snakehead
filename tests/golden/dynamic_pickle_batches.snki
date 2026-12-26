@@ -1,8 +1,0 @@
-snakehead-interface 1
-module dynamic_pickle_batches (dynamic_pickle_batches.py)
-imports binascii pickle
-def values() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, MemoryError, KeyboardInterrupt; may allocate
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, MemoryError, KeyboardInterrupt, StopIteration, BaseException, EOFError; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, LookupError, MemoryError, KeyboardInterrupt, BaseException, EOFError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, LookupError, MemoryError, KeyboardInterrupt, BaseException, EOFError; may allocate
-cpp-interface 0a9ebd061c005bdd15b1c02548e5f631
