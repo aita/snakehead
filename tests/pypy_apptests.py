@@ -3,6 +3,7 @@
 
     python tests/pypy_apptests.py [-j N] [--engine vm,cpp] [--only FILE[::TEST],...] [--shard K/N]
                                   [--update] [--json FILE] [--markdown]
+                                  [--skip-unfetched]     (a failed fetch passes, and says so)
     python tests/pypy_apptests.py --show FILE::TEST        (its program)
 
 The files are apptest_*.py of the directories DIRS names, of github.com/pypy/pypy (MIT) at the commit
@@ -272,9 +273,17 @@ def main() -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--show")
+    ap.add_argument("--skip-unfetched", action="store_true")
     shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/pypy_apptests.py")
+    try:
+        fetch()
+    except subprocess.CalledProcessError as failed:
+        if not args.skip_unfetched:
+            raise
+        print(f"tests/pypy_apptests.py: SKIPPED, the fetch failed: {failed}", file=sys.stderr)
+        return 0
     if args.show:
         found, _ = units([args.show])
         for u in found:

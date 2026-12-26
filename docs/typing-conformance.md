@@ -57,26 +57,46 @@ print(C().m() + 1)
 CPython raises `TypeError`. The register VM prints `1`; the C++ path writes C++ that clang does not
 compile. With `-> list[int]` the VM ends with no message.
 
-### Accepted, no value of another type
+### Every accepted line
 
-| lines | what |
-|--:|---|
-| 12 | `assert_type` with another type than the value's: it is not compared (by design) |
-| 10 | a declaration CPython refuses when the program runs (`TypeVar("X", str)`, `covariant=True, contravariant=True`, `Generic[T, T]`, a NamedTuple field `_y`): the program compiles and runs |
-| 3 | a `Final` name assigned again: runs as in CPython |
-| 3 | `__x` as a positional-only parameter of the old form, passed by keyword |
-| 2 | a write to a `ReadOnly` key of a TypedDict (no TypedDict passes for one of another value type) |
-| 2 | a field of a TypedDict declared again with another type (likewise) |
-| 2 | a `str` where `LiteralString` is wanted |
-| 2 | `__init__` with a `self` of other type arguments |
-| 2 | a Protocol's method against one whose parameters are positional-only or keyword-only: see below |
-| 1 | `bound=TypedDict` |
-| 1 | a single `@overload` |
-| 1 | a `NoReturn` function that can end: the run stops with `AssertionError` |
-| 1 | the hole above |
+The 42 lines, each read and, where it says what a run does, run. **hole**: a value can have another
+type than the checker says. **run**: no wrong type, but the program runs where CPython raises.
+**decided**: a documented rule of Snakehead's ([types.md](types.md): `assert_type` and `ReadOnly`
+are a type checker's question, a `LiteralString` is a str). **harmless**: no value of another type,
+for the reason given; no rule says it should be accepted. The `mypy` column says whether mypy 2.5.0
+`--strict` reports the line (for a group, any line of it): SPEC.md has the compiler never laxer than
+that, so each "yes" is a place where it is, whatever the class.
 
-One of these runs where CPython fails, silently: a method with keyword-only parameters passes for a
-Protocol's positional ones.
+| file: lines | n | class | mypy | what |
+|---|--:|---|---|---|
+| protocols_explicit: 134 | 1 | hole | yes | the class inherits a Protocol method with a `...` body (above) |
+| protocols_definition: 287 | 1 | run | yes | keyword-only parameters pass for positional ones (below) |
+| directives_assert_type: 27, 28, 29, 30, 33 | 5 | decided | yes | `assert_type` of another type |
+| enums_behaviors: 27, 31 | 2 | decided | yes | `assert_type` |
+| generics_scoping: 15, 19 | 2 | decided | yes | `assert_type` |
+| tuples_type_compat: 126, 129 | 2 | decided | yes | `assert_type` |
+| enums_expansion: 56 | 1 | decided | no | `assert_type` |
+| typeddicts_readonly: 24, 36 | 2 | decided | yes | a write to a `ReadOnly` key; no TypedDict passes for one of another value type |
+| literals_literalstring: 119, 133 | 2 | decided | no | a `str` where `LiteralString` is wanted |
+| generics_base_class: 68 | 1 | harmless | yes | `Generic[T, T]`; CPython raises `TypeError` when the class is made |
+| generics_basic: 49 | 1 | harmless | yes | a TypeVar of one constraint; CPython raises |
+| generics_paramspec_variance: 100, 101, 102 | 3 | harmless | yes | ParamSpec variance flags that exclude each other; CPython raises |
+| generics_syntax_infer_variance: 15, 17 | 2 | harmless | yes | `infer_variance` with a variance; CPython raises |
+| generics_upper_bound: 57 | 1 | harmless | yes | constraints and a bound; CPython raises |
+| generics_variance: 14 | 1 | harmless | yes | covariant and contravariant; CPython raises |
+| namedtuples_define_class: 77 | 1 | harmless | yes | a NamedTuple field `_y`; CPython raises |
+| typeddicts_usage: 40 | 1 | harmless | yes | `bound=TypedDict`, on a TypeVar nothing uses |
+| overloads_definitions: 15 | 1 | harmless | yes | a single `@overload` that agrees with its function (one that does not is refused) |
+| qualifiers_final_annotation: 71, 155 | 2 | harmless | yes | a `Final` name assigned again: the run is CPython's |
+| qualifiers_final_annotation: 184 | 1 | harmless | yes | an artifact of the tool: the checker refuses this at the `import *` two lines above, which the tool then takes out |
+| typeddicts_inheritance: 54, 65 | 2 | harmless | yes | a field declared again with another type: the two TypedDicts do not pass for each other |
+| historical_positional: 18 | 1 | harmless | yes | `__x` (the old positional-only form) passed by keyword: CPython takes it too |
+| historical_positional: 26, 54 | 2 | harmless | no | `__x` after an ordinary parameter |
+| constructors_call_init: 56, 107 | 2 | harmless | no | `__init__` with a `self` of other type arguments: the fields are checked against the arguments given |
+| protocols_definition: 288 | 1 | harmless | no | positional-only parameters: a call by keyword through the Protocol is refused where it is |
+| specialtypes_never: 19 | 1 | harmless | yes | a `NoReturn` function that can end: the run stops there with `AssertionError` |
+
+The keyword-only case, which runs where CPython fails, silently:
 
 ```python
 from typing import Protocol
