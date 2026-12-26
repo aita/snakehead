@@ -573,6 +573,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
   members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
   written out, which is CPython's TypeError.
+- A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
+  it has no `cr_await`, `cr_code`, `cr_frame` and `cr_running` ([concurrency.md](concurrency.md)).
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
 - An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
   `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
