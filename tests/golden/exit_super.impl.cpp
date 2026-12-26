@@ -75,7 +75,7 @@ SNK_SMALL bool F::exit_(const py::Descriptor* a, BaseException* b, py::Traceback
 {
     SNK_DEF("__exit__", 37, bool);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     C::exit_(nullptr, nullptr, nullptr);  SNK_CHECK_GC(43);
     py::print("F", a == none, c == none);  SNK_GC();
     // L45: return super().__exit__(a, b, c)
@@ -92,7 +92,7 @@ bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceba
     Any a = py::box(a_given);
     Any b = py::box(static_cast<const Object*>(b_given));
     Any c = py::box(static_cast<const Object*>(c_given));
-            SNK_ROOTS(b, (py::stack<A>) a_obj, (ValueError*) print_arg1, (str) print_text1,
+            SNK_ROOTS(this, b, (py::stack<A>) a_obj, (ValueError*) print_arg1, (str) print_text1,
                     (py::shadow::ErasedWide) held);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     if (py::any_is_object<ValueError>(b)) {
@@ -149,7 +149,7 @@ bool Typed::exit_(BaseException* b)
 // L86: def close(self) -> None:
 SNK_SMALL void Closing::close()
 {
-    SNK_DEF("close", 86, void);  SNK_ROOTS((ValueError*) b);
+    SNK_DEF("close", 86, void);  SNK_ROOTS(this, (ValueError*) b);
 
     Typed::exit_(nullptr);  SNK_CHECK_GC(87);
     // L88: super().__exit__(ValueError, ValueError(5), made("tb"))
@@ -161,7 +161,7 @@ SNK_SMALL void Closing::close()
 // L92: def close(self) -> bool:
 bool ClosingObjects::close()
 {
-    SNK_DEF("close", 92, bool);
+    SNK_DEF("close", 92, bool);  SNK_ROOTS(this);
 
     A::exit_(none, none, none);  SNK_CHECK_GC(93);
     // L94: return super().__exit__(KeyError, KeyError(6), None)

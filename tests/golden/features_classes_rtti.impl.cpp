@@ -81,7 +81,7 @@ SNK_SMALL double Circle::area()
 // L35: def describe(self) -> str:
 SNK_SMALL str Circle::describe()
 {
-    SNK_DEF("describe", 35, str);  SNK_ROOTS((str) describe_1);
+    SNK_DEF("describe", 35, str);  SNK_ROOTS(this, (str) describe_1);
 
     // L36: return "C:" + super().describe()
     str describe_1 = Shape::describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(36);

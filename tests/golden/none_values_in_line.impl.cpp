@@ -32,7 +32,7 @@ void Base::note()
 // L11: def note(self):
 void Sub::note()
 {
-    SNK_DEF("note", 11, void);  SNK_ROOTS((Any) none_12_15, (Any) none_12_31);
+    SNK_DEF("note", 11, void);  SNK_ROOTS(this, (Any) none_12_15, (Any) none_12_31);
 
     // L12: print([super().note(), super().note()])
     Base::note();  SNK_CHECK_GC(12);

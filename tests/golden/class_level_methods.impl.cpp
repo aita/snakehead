@@ -349,7 +349,7 @@ Shape* Shape::snk_h_new_0_Shape_0()
 // L84: def kind(cls) -> str:
 SNK_SMALL str Square::kind()
 {
-    SNK_DEF("kind", 84, str);
+    SNK_DEF("kind", 84, str);  SNK_ROOTS(this);
 
     return py::format("square<", Shape::kind(), ">");
 }

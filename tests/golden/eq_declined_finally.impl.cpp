@@ -171,7 +171,7 @@ SNK_SMALL bool Branch::eq_(K* other)
 {
     SNK_DEF("__eq__", 76, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(other);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     if (py::is<Branch>(other) && static_cast<Branch*>(other)->n == Optional<Int>{py::some, 7}) {
         // L78: super().__eq__(other)
         bool _eq_1 = K::eq_(static_cast<Branch*>(other));  SNK_CHECK_GC(78);

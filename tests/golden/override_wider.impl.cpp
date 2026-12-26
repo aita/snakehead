@@ -108,7 +108,7 @@ str Square::label(str sep)
 // L43: def label(self, sep: str = "=", end: str = ".") -> str:
 str Square::snk_h_own_5_label_Square(str sep, str end)
 {
-    SNK_DEF("label", 43, str);  SNK_ROOTS(end, (str) label_1);
+    SNK_DEF("label", 43, str);  SNK_ROOTS(this, end, (str) label_1);
 
     // L44: return super().label(sep) + end
     str label_1 = Shape::label(sep);  SNK_KEEP(label_1); SNK_CHECK_GC(44);
@@ -198,7 +198,7 @@ str Square::snk_h_dflt_own_5_label_Square(Int mask, str sep, str end)
 // L57: def grown(self, k: int, twice: bool = False) -> "Square":
 Square* Tile::snk_h_own_5_grown_Square(Int k, bool twice)
 {
-    SNK_DEF("grown", 57, Square*);  SNK_ROOTS(k);
+    SNK_DEF("grown", 57, Square*);  SNK_ROOTS(this, k);
 
     py::print("tile");  SNK_GC();
     // L59: return super().grown(k + 1, twice)

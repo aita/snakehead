@@ -97,7 +97,7 @@ bool Below::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     Any c = py::box(static_cast<const Object*>(c_given));
     py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::shaded(b_arg);
-            SNK_ROOTS(a, c, b, (fn<Any()>) f, (list<str>) comp, (list<str>) junk);
+            SNK_ROOTS(this, a, c, b, (fn<Any()>) f, (list<str>) comp, (list<str>) junk);
     exit_object_parameters::show(a);  SNK_CHECK_GC(33);
     fn<Any()> f = lambda_closure_0{b};  SNK_KEEP(f);
     exit_object_parameters::show(f());  SNK_DROP(f); SNK_CHECK_GC(35);

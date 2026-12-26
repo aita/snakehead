@@ -125,7 +125,7 @@ void main()
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7);
+                    (Any) _dyn_kw_70_12, (Any) tmp_6);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -166,15 +166,13 @@ void main()
                             kw = _dyn_kw_70_12;  SNK_KEEP(kw);
                             SNK_TRY {
                                 // L72: c(*args, **kw)
-                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
                                         SNK_KEEP(tmp_6); SNK_CHECK(72);
-                                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                                        SNK_KEEP(tmp_7); SNK_CHECK(72);
-                                py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_6, tmp_7});
-                                        SNK_DROP(tmp_6, tmp_7); SNK_CHECK(72);
+                                py::dyn::run(py::dyn::Op(37), "/*", {c, args, tmp_6});
+                                        SNK_DROP(tmp_6); SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
-                                Any tmp_8 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
-                                py::print(tmp_8, args, kw, "ok");  SNK_CHECK(73);
+                                Any tmp_7 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
+                                py::print(tmp_7, args, kw, "ok");  SNK_CHECK(73);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L75: print(c.__name__, args, kw, e)
                                 Any print_arg0 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(75);

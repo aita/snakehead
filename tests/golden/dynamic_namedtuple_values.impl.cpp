@@ -100,7 +100,7 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("tryit", 32, Any);
     SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (str) tmp_5);
+            (str) tmp_4);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -108,19 +108,17 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any r;  SNK_KEEP(r);
     SNK_TRY {
         // L34: r = f(*a, **k)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(34);
-        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+        r = tmp_2;  SNK_KEEP(r); SNK_DROP(tmp_2);
     } SNK_EXCEPT(Exception, e) {
         // L36: r = (type(e).__name__, str(e))
-        Any tmp_4 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_4); SNK_GC();
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-        r = py::box(std::pair<Any, Any>{tmp_4, py::box(tmp_5)});
-                SNK_KEEP(r); SNK_DROP(tmp_4, tmp_5); SNK_GC();
+        Any tmp_3 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_3); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+        r = py::box(std::pair<Any, Any>{tmp_3, py::box(tmp_4)});
+                SNK_KEEP(r); SNK_DROP(tmp_3, tmp_4); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(_dyn_a, _dyn_k, a, f, k); SNK_PASS();
     py::print(r);  SNK_CHECK_GC(37);
     return r;

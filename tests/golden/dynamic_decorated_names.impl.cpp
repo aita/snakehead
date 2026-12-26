@@ -38,7 +38,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                     (Int) snk_u_Zudyn_ZuZu11_12_big_1, (str) tmp_3, (Any) tmp_4, (str) tmp_5,
                     (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
                     (str) tmp_12, (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19);
+                    (Any) tmp_17, (Any) tmp_18);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     Any _ = py::dyn::unbound();  SNK_KEEP(_); SNK_CHECK(11);
@@ -111,13 +111,11 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         }
     }
     // L13: return f(*a, **k)
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(13);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_17, tmp_18});
-            SNK_KEEP(tmp_19); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_17, tmp_18);
-            SNK_CHECK_GC(13);
-    return tmp_19;
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_17});
+            SNK_KEEP(tmp_18); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_17); SNK_CHECK_GC(13);
+    return tmp_18;
 }
 
 Any deco_closure_1::operator()(Any f)

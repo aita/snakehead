@@ -66,7 +66,7 @@ SNK_SMALL Any V::exit_(Any t, Any v, Any tb)
 {
     SNK_DEF("__exit__", 23, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(t, v, tb);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, t, v, tb);
     py::print("V");  SNK_GC();
     // L25: return super().__exit__(t, v, tb)
     Any _exit_1 = W::exit_(t, v, tb);  SNK_CHECK(25);
