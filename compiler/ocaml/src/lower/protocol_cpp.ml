@@ -39,7 +39,7 @@ let lower_protocol src (p : cls) : C.decl list =
   let refs = List.map (fun f -> C.MField (field_ty f.fty ^ "&", fname f, C.NoInit)) p.fields
              @ List.map (fun f -> C.MField ("snakehead::SetBit", Semantic.Names.join (fname f) "set_", C.NoInit)) checked in
   let bit_fns = List.concat_map (fun f ->
-      [ C.MBlank; C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() const { return %s_set_; }" (fname f) (fname f)) ]) checked in
+      [ C.MBlank; C.MText (Printf.sprintf "snakehead::SetBit %s() const { return %s; }" (Semantic.Names.join (fname f) "set_bit_") (Semantic.Names.join (fname f) "set_")) ]) checked in
   let ctor =
     if p.fields = [] then []
     else
@@ -73,10 +73,11 @@ let lower_protocol src (p : cls) : C.decl list =
      for the field, the wrapped object's for an erased value, none otherwise *)
   let attr_fns = List.concat_map (fun f ->
       let n = fname f in
+      let bit = Semantic.Names.join n "set_bit_" in
       (* a line each: the source map counts the lines of the C++ it writes *)
       let text = Printf.sprintf
-                 "// %s.%s of a T that conforms, with its set bit where T's object may not have set it (item 6)\ntemplate <class T>\ninline auto %s(T o)\n{\n    using F = std::remove_reference_t<decltype(o->%s)>;\n    if constexpr (requires { o->%s_set_bit_(); })\n        return snakehead::ProtoField<F>{&o->%s, o->%s_set_bit_()};\n    else\n        return snakehead::ProtoField<F>{&o->%s, snakehead::SetBit{}};\n}"
-                 p.cname f.fname (attr_fn p f) n n n n n in
+                 "// %s.%s of a T that conforms, with its set bit where T's object may not have set it (item 6)\ntemplate <class T>\ninline auto %s(T o)\n{\n    using F = std::remove_reference_t<decltype(o->%s)>;\n    if constexpr (requires { o->%s(); })\n        return snakehead::ProtoField<F>{&o->%s, o->%s()};\n    else\n        return snakehead::ProtoField<F>{&o->%s, snakehead::SetBit{}};\n}"
+                 p.cname f.fname (attr_fn p f) n bit n bit n in
       List.map (fun l -> C.DText l) (String.split_on_char '
 ' text) @ [ C.DBlank ]) checked in
   let property_fns = List.concat_map (fun (me : meth) ->

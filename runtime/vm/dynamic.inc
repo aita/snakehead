@@ -3665,7 +3665,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
     } else if (const VClass* c = script_class(v)) {
         of_class(c);
         for (std::size_t i = 0; i < c->fields.size(); i++)
-            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && read_field(v.p, static_cast<std::uint32_t>(i), &w))
+            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && !c->fields[i].starts_with("_snk_") && read_field(v.p, static_cast<std::uint32_t>(i), &w))
                 add(c->fields[i], false);
         if (const int a = field_of(c, "<attrs>"); a >= 0 && fields_of(v.p)[a].p != nullptr)
             for (const str& k : dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).keys())
@@ -6431,7 +6431,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         dict<str, Word> d;
         const Word made = wp(d.object());
         for (std::size_t i = 0; i < c->fields.size(); i++)
-            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
+            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && !c->fields[i].starts_with("_snk_") && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
                 const Word held = box_field(w, c->image, c->field_types[i]);
                 if (raised())
                     return Word();

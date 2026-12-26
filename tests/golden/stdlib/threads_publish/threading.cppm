@@ -98,7 +98,7 @@ inline constexpr py::Member Lock_members_[] =
         {16, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Lock_by_name_[] = {0, 2, 1};
 inline constexpr py::TypeTable Lock_table_{reflect_pool_, Lock_members_, Lock_by_name_, 3, nullptr,
-        nullptr, nullptr, 0, nullptr, 0, 0};
+        nullptr, nullptr, 0, nullptr, 0, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

@@ -6526,6 +6526,7 @@ and attr_builtin_const fs loc n (args : A.expr list) =
   let plain_obj () = if not (plain_read x) then error o.loc "%s() is supported on a name or a field yet" n in
   let optional = match x.ty with TOptional _ -> true | _ -> false in
   ensure_fields fs.menv c ~reader:fs;
+  let attr = seen_of c attr in
   (* a field may not be set yet (item 6): HasField tests it, where it can be unset (the
      lowering knows, Hir.has_field_static); otherwise it is True, or x is not None *)
   let field = if has_class_value c attr then None else find_field c attr in
@@ -9414,7 +9415,10 @@ and formatted loc pre parts =
    list, a tuple or a str, or a key of a dict: an int where the key is digits, as CPython
    reads it, a str otherwise). *)
 and format_lookup fs loc (x : expr) = function
-  | `Attr a -> widen (field_access fs loc (unwiden x) a)
+  | `Attr a ->
+    let x = unwiden x in
+    let a = match x.ty with TClass c | TOptional (TClass c) -> ensure_fields fs.menv c ~reader:fs; seen_of c a | _ -> a in
+    widen (field_access fs loc x a)
   | `Key k ->
     let x = unwiden x in
     let index = if String.for_all (fun c -> c >= '0' && c <= '9') k then int_of_string_opt k else None in
@@ -11074,8 +11078,7 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
    class has not is not there for it, and the name with the mark of the program's own (Syntax.Own_member) finds none. [made]: names
    that the compiler writes into the program's code itself *)
 and seen_name fs (base : A.expr) attr =
-  let made = [ "_as_dict"; "_shown"; "_whole"; "_several"; "_findall_texts"; "_findall_groups"; "_split_texts"; "_taken" ] in
-  if not (W.is_private attr) || Stdmods.in_std_module () || not (Hashtbl.mem (Lazy.force Decl.ours_somewhere) attr) || List.mem attr made then attr
+  if not (may_be_ours attr) then attr
   else
     let c = match base.desc with
       | A.Name n when lookup_local fs n = None -> (match global_of fs n with Some (GClass c) -> Some c | _ -> None)
@@ -11084,8 +11087,17 @@ and seen_name fs (base : A.expr) attr =
       | Some _ -> c
       | None -> (match (check_expr_ fs base).ty with TClass c | TOptional (TClass c) -> ensure_fields fs.menv c ~reader:fs; Some c | _ -> None) in
     match c with
-    | Some c when has_ours c attr -> attr ^ Syntax.Own_member.mark
+    | Some c -> seen_of c attr
     | _ -> attr
+
+and may_be_ours attr =
+  let made = [ "_as_dict"; "_shown"; "_whole"; "_several"; "_findall_texts"; "_findall_groups"; "_split_texts"; "_taken" ] in
+  W.is_private attr && not (Stdmods.in_std_module ()) && Hashtbl.mem (Lazy.force Decl.ours_somewhere) attr && not (List.mem attr made)
+
+(* The same of an object of class [c], the name a text of the program (getattr's, a format field's) *)
+and seen_of c attr =
+  let attr = if Stdmods.in_std_module () then attr else Syntax.Own_member.own attr in
+  if may_be_ours attr && has_ours c attr then attr ^ Syntax.Own_member.mark else attr
 
 and seen_targets fs (st : A.stmt) : A.stmt =
   let rec target (t : A.expr) = match t.desc with

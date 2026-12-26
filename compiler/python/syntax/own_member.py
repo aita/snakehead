@@ -10,12 +10,23 @@ from syntax.pyast import (
     AnnAssign,
     Assign,
     Attribute,
+    AugAssign,
+    Await,
     Call,
     Case,
     ClassDef,
     Constant,
+    DictComp,
     Expr,
+    ExprDesc,
+    ExprStmt,
+    For,
     FunctionDef,
+    GeneratorExp,
+    If,
+    Lambda,
+    List,
+    ListComp,
     Match,
     MatchAs,
     MatchClass,
@@ -26,9 +37,15 @@ from syntax.pyast import (
     MatchStar,
     MatchValue,
     Name,
+    NamedExpr,
     Pattern,
     PatternDesc,
+    SetComp,
+    Starred,
     Stmt,
+    Tuple,
+    Yield,
+    YieldFrom,
 )
 
 MARK = "$own\ue000"
@@ -70,13 +87,6 @@ class Own:
             case _:
                 return x
 
-    def name(self, x: Expr) -> Expr:
-        match x.e:
-            case Name(n) if n in self.names:
-                return Expr(Name(self.own(n)), x.loc)
-            case _:
-                return x
-
     def pattern(self, p: Pattern) -> Pattern:
         return Pattern(self.pattern_desc(p.p), p.loc)
 
@@ -98,25 +108,6 @@ class Own:
             case MatchValue() | MatchSingleton() | MatchStar():
                 return p
 
-    def member(self, s: Stmt) -> Stmt:
-        """A statement of a class's body: its names are members."""
-        names = Mapper(self.name)
-        match s.s:
-            case FunctionDef() as f:
-                d = FunctionDef(self.own(f.name), f.args, f.body, names.exprs(f.decorators), f.returns, f.type_params, f.is_async)
-                return Stmt(d, s.loc)
-            case Assign([Expr(e=Name("__slots__" | "__match_args__"))] as ts, v):
-                return Stmt(Assign(ts, Mapper(self.text).expr(v)), s.loc)
-            case Assign(ts, v):
-                return Stmt(Assign(names.exprs(ts), names.expr(v)), s.loc)
-            case AnnAssign(t, a, value, simple):
-                return Stmt(AnnAssign(self.name(t), a, names.optional(value), simple), s.loc)
-            case _:
-                return map_blocks(self.members, s)
-
-    def members(self, ss: list[Stmt]) -> list[Stmt]:
-        return [self.member(s) for s in ss]
-
     def classes(self, ss: list[Stmt]) -> list[Stmt]:
         """The classes in the statements, and the names in their class patterns."""
         return [self.in_classes(s) for s in ss]
@@ -124,7 +115,7 @@ class Own:
     def in_classes(self, s: Stmt) -> Stmt:
         match s.s:
             case ClassDef() as c:
-                body = self.members(self.classes(c.body))
+                body = Body(self).members(self.classes(c.body))
                 return Stmt(ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params), s.loc)
             case FunctionDef() as f:
                 d = FunctionDef(f.name, f.args, self.classes(f.body), f.decorators, f.returns, f.type_params, f.is_async)
@@ -133,6 +124,90 @@ class Own:
                 return Stmt(Match(x, [Case(self.pattern(c.pattern), c.guard, self.classes(c.body)) for c in cases]), s.loc)
             case _:
                 return map_blocks(self.classes, s)
+
+
+class Scoped(Mapper):
+    """A map over what is evaluated in the scope itself: not into a lambda or a comprehension (Nested.expr)."""
+
+    def desc(self, e: ExprDesc) -> ExprDesc:
+        match e:
+            case Lambda() | ListComp() | SetComp() | DictComp() | GeneratorExp() | NamedExpr() | Yield() | YieldFrom() | Await():
+                return e
+            case _:
+                return super().desc(e)
+
+
+class Body:
+    """A class's body: the names it binds are members, and one read there is the member once a statement before has bound it."""
+
+    def __init__(self, own: Own) -> None:
+        self.own = own
+        self.bound: list[str] = []
+        self.reads = Scoped(self.name)
+        self.texts = Mapper(own.text)
+
+    def name(self, x: Expr) -> Expr:
+        match x.e:
+            case Name(n) if n in self.bound:
+                return Expr(Name(self.own.own(n)), x.loc)
+            case _:
+                return x
+
+    def bind(self, n: str) -> None:
+        if n in self.own.names and n not in self.bound:
+            self.bound.append(n)
+
+    def target(self, x: Expr) -> Expr:
+        match x.e:
+            case Name(n):
+                self.bind(n)
+                return Expr(Name(self.own.own(n)), x.loc)
+            case Tuple(xs):
+                return Expr(Tuple([self.target(t) for t in xs]), x.loc)
+            case List(xs):
+                return Expr(List([self.target(t) for t in xs]), x.loc)
+            case Starred(t):
+                return Expr(Starred(self.target(t)), x.loc)
+            case _:
+                return self.reads.expr(x)
+
+    def members(self, ss: list[Stmt]) -> list[Stmt]:
+        return [self.member(s) for s in ss]
+
+    def member(self, s: Stmt) -> Stmt:
+        read = self.reads
+        match s.s:
+            case FunctionDef() as f:
+                decorators = read.exprs(f.decorators)
+                args = read.arguments(f.args)
+                self.bind(f.name)
+                return Stmt(FunctionDef(self.own.own(f.name), args, f.body, decorators, f.returns, f.type_params, f.is_async), s.loc)
+            case Assign([Expr(e=Name("__slots__" | "__match_args__"))] as ts, v):
+                return Stmt(Assign(ts, self.texts.expr(v)), s.loc)
+            case Assign(ts, v):
+                value = read.expr(v)
+                return Stmt(Assign([self.target(t) for t in ts], value), s.loc)
+            case AugAssign(t, op, v):
+                value = read.expr(v)
+                return Stmt(AugAssign(self.target(t), op, value), s.loc)
+            case AnnAssign(Expr(e=Name(n)) as t, a, None, simple):
+                return Stmt(AnnAssign(Expr(Name(self.own.own(n)), t.loc), a, None, simple), s.loc)
+            case AnnAssign(t, a, Expr() as v, simple):
+                value = read.expr(v)
+                return Stmt(AnnAssign(self.target(t), a, value, simple), s.loc)
+            case ExprStmt(x):
+                return Stmt(ExprStmt(read.expr(x)), s.loc)
+            case If(c, body, orelse):
+                test = read.expr(c)
+                body = self.members(body)
+                return Stmt(If(test, body, self.members(orelse)), s.loc)
+            case For(t, over, body, orelse):
+                over = read.expr(over)
+                t = self.target(t)
+                body = self.members(body)
+                return Stmt(For(t, over, body, self.members(orelse)), s.loc)
+            case _:
+                return map_blocks(self.members, s)
 
 
 def module(body: list[Stmt], names: list[str]) -> list[Stmt]:

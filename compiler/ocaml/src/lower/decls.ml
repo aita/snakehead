@@ -1359,8 +1359,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             let order, index = match Semantic.Unset.order_index c n with
               | Some k -> ("static_cast<std::int32_t>(reinterpret_cast<const char*>(this->fields_order_.words) - reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(this)))", k)
               | None -> ("-1", 0) in
-            [ C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() { return {&fields_set_%s, this, %s, %d, %d, %d}; }   // read through a Protocol (item 6)"
-                         (Semantic.Names.cpp n) (if words = 1 then "" else Printf.sprintf "[%d]" (i / 64)) order index (i mod 64)
+            [ C.MText (Printf.sprintf "snakehead::SetBit %s() { return {&fields_set_%s, this, %s, %d, %d, %d}; }   // read through a Protocol (item 6)"
+                         (Semantic.Names.join (Semantic.Names.cpp n) "set_bit_") (if words = 1 then "" else Printf.sprintf "[%d]" (i / 64)) order index (i mod 64)
                          (if is_defaultable c n then Hir.default_words c else 0)) ]
           else []) c.maybe_unset)
     end in

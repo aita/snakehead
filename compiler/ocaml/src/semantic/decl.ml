@@ -1726,6 +1726,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
+        let f = if td then Syntax.Own_member.unmarked f else f in   (* (a key, which is text) *)
         if d <> None then error s.sloc "%s" (if td then "a TypedDict's key has no default" else "a Protocol's attribute has no value: declare its type only");
         let req, ann = match ann.desc with
           | A.Subscript ({ desc = A.Name ("Required" | "NotRequired" as w); _ }, t)

@@ -508,17 +508,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class (on an object of it works), a static or class method overriding another kind, either in
     a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
-- **A name that is private to our own standard library** (built, 2026-12-26, for 0.4; `tests/corpus/own_private_names.py`, `own_private_names_dynamic.py`,
-  `own_private_names_threads.py`). `random.Random` here has an `_index` that CPython's has not, so in a class below it
+- **A name that is private to our own standard library** (built, 2026-12-26, for 0.4; `tests/corpus/own_private_names.py`, `own_private_places.py`, their
+  dynamic copies, `own_private_names_threads.py`, `tests/modules/ownnames`). `random.Random` here has an `_index` that CPython's has not, so in a class below it
   `self._index = 3` must be a member of its own. `semantic/private_names.ml` lists those names by class (`tools/private_names.py`
   writes it). Where a class of the program gives itself one of them (`Decl.private_clashes`), the name is noted, the rest of the
   program is checked to meet the others, and the program is loaded again: `syntax/own_member.ml` then spells the name with a mark
   in the program's own modules, right after `Mangle`, and never in `stdlib/`. So all that follows sees two names. A person sees the
   one that was written: in messages, tracebacks, reprs, `fields()`, `vars()`, `__match_args__`, a dataclass's keyword
-  arguments; and it is the text by which `getattr()` finds the member. In the C++ it is `_index_`. Every class of such a program has the marked name;
+  arguments; and it is the text by which `getattr()` and a format field (`"{0._index}"`) find the member. In a class's body a name read is the
+  member once a statement before has bound it, and the module's until then. A module's name, a TypedDict's key and a class defined in
+  another keep the name as written. In the C++ it is `_index_`. Every class of such a program has the marked name;
   a class whose member of that name comes from a class above it where the name is CPython's too, or a host's, finds that one (`Hir.member_of`).
   Our private members are not there for a program: `random.Random()._index` is "has no attribute" in typed code and an `AttributeError`
-  in dynamic code. But eight that the compiler writes into a program's own code can still be read in typed code, by a program that
+  in dynamic code, `hasattr()` and `getattr()` with a constant name and a format field see none, and `vars()` leaves them out.
+  One is still seen: of a `GzipFile` in dynamic code, compiled to C++, `hasattr(f, "_fp")` is True, since our `LZMAFile` and `BZ2File`, which
+  have a `_fp` in CPython too, keep it in the same base class. But eight that the compiler writes into a program's own code can still be read in typed code, by a program that
   names them: `_as_dict`, `_shown`, `_whole`, `_several`, `_findall_texts`, `_findall_groups`, `_split_texts` and `_taken`.
   A program without such a pair is loaded once, as ever. A module loaded at run time makes no pair (its classes derive only from its
   own); it finds the program's members by the names as written (`tests/loading/own_names_app.py`).

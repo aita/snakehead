@@ -6858,6 +6858,9 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
+        // (not a private one of a standard module's that CPython's class has not)
+        if (c->fields[i].starts_with('<') || c->fields[i].starts_with("_snk_"))
+            return;
         const Word v = raised() ? Word() : box_field(fields_of(o)[i], c->image, c->field_types[i]);
         if (!raised())
             dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);

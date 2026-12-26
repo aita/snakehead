@@ -56,22 +56,41 @@ let rec pattern (p : A.pattern) : A.pattern =
         | A.MatchOr ps -> A.MatchOr (List.map pattern ps)
         | (A.MatchValue _ | A.MatchSingleton _ | A.MatchStar _) as d -> d) }
 
-(* The body of a class: its names are members *)
-let rec member (s : A.stmt) : A.stmt =
-  let name (e : A.expr) = match e.desc with A.Name n -> { e with desc = A.Name (own n) } | _ -> e in
-  let read = Ctxmgr.map_expr name in
+(* The statements of a class's body: the names it binds are members. A name read there is one of them once a statement before has
+   bound it, and until then the module's; a lambda and a comprehension are scopes of their own, which see no member (Nested.expr) *)
+let rec members (body : A.stmt list) : A.stmt list =
+  let bound = Hashtbl.create 4 in
+  let bind n = if Hashtbl.mem names n then Hashtbl.replace bound n () in
+  let read e = if Hashtbl.length bound = 0 then e else Nested.expr (Hashtbl.fold (fun n () ns -> (n, own n) :: ns) bound []) e in
+  let rec target (e : A.expr) = match e.desc with
+    | A.Name n -> bind n; { e with desc = A.Name (own n) }
+    | A.Tuple ts -> { e with desc = A.Tuple (List.map target ts) }
+    | A.List ts -> { e with desc = A.List (List.map target ts) }
+    | A.Starred t -> { e with desc = A.Starred (target t) }
+    | _ -> read e in
   let text = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with A.Constant (A.Str n) -> { e with desc = A.Constant (A.Str (own n)) } | _ -> e) in
-  match s.s with
-  | A.FunctionDef f -> { s with s = A.FunctionDef { f with fname = own f.fname; decorators = List.map read f.decorators } }
-  | A.Assign ([ { desc = A.Name ("__slots__" | "__match_args__"); _ } ] as ts, v) -> { s with s = A.Assign (ts, text v) }
-  | A.Assign (ts, v) -> { s with s = A.Assign (List.map read ts, read v) }
-  | A.AnnAssign (t, a, v, simple) -> { s with s = A.AnnAssign (name t, a, Option.map read v, simple) }
-  | _ -> Ast_walk.map_blocks (List.map member) s
+  let rec member (s : A.stmt) : A.stmt =
+    match s.s with
+    | A.FunctionDef f ->
+      let decorators = List.map read f.decorators in
+      let fargs = { f.fargs with defaults = List.map read f.fargs.defaults; kw_defaults = List.map (Option.map read) f.fargs.kw_defaults } in
+      bind f.fname;
+      { s with s = A.FunctionDef { f with fname = own f.fname; decorators; fargs } }
+    | A.Assign ([ { desc = A.Name ("__slots__" | "__match_args__"); _ } ] as ts, v) -> { s with s = A.Assign (ts, text v) }
+    | A.Assign (ts, v) -> let v = read v in { s with s = A.Assign (List.map target ts, v) }
+    | A.AugAssign (t, op, v) -> let v = read v in { s with s = A.AugAssign (target t, op, v) }
+    | A.AnnAssign (({ desc = A.Name n; _ } as t), a, None, simple) -> { s with s = A.AnnAssign ({ t with desc = A.Name (own n) }, a, None, simple) }
+    | A.AnnAssign (t, a, Some v, simple) -> let v = read v in { s with s = A.AnnAssign (target t, a, Some v, simple) }
+    | A.Expr e -> { s with s = A.Expr (read e) }
+    | A.If (c, a, b) -> let c = read c in let a = List.map member a in { s with s = A.If (c, a, List.map member b) }
+    | A.For (t, it, a, b) -> let it = read it in let t = target t in let a = List.map member a in { s with s = A.For (t, it, a, List.map member b) }
+    | _ -> Ast_walk.map_blocks (List.map member) s in
+  List.map member body
 
 (* The classes in a statement, and the names in its class patterns *)
-and classes (s : A.stmt) : A.stmt =
+let rec classes (s : A.stmt) : A.stmt =
   match s.s with
-  | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (fun s -> member (classes s)) c.cbody } }
+  | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = members (List.map classes c.cbody) } }
   | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map classes f.body } }
   | A.Match (x, cases) ->
     { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; mbody = List.map classes c.mbody }) cases) }

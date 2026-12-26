@@ -1406,6 +1406,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
     let rec walk m prefix = function
       | [] -> None
       | x :: tail ->
+        let x = Syntax.Own_member.unmarked x in   (* (a module's name is no member) *)
         let here = prefix ^ "." ^ x in
         let found =
           match find_file st m with
@@ -1459,6 +1460,7 @@ and inner_key (u : unit_) ((v : unit_), x) loc = if v == u then x else bind_key 
 and inner_of st ((v : unit_), x) b : (unit_ * string) option =
   match Hashtbl.find_opt v.defs x with
   | Some { s = A.ClassDef c; _ } ->
+    let b = Syntax.Own_member.unmarked b in   (* (a class of the module by now, whose name has no mark) *)
     let full = x ^ "." ^ b in
     if Hashtbl.mem v.defs full then Some (v, full)
     else if List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody then None
@@ -3086,8 +3088,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Anys.coarse := !runs > 30;
     Typed_loops.dropped := false;
     match load_program_once ~again ~project source with
-    | _ when !Syntax.Own_member.found -> go true
-    | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> go true
+    (* (what was one name for a field and a method are two in the next) *)
+    | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
+    | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
     | _ when !Typed_loops.dropped -> go again
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)

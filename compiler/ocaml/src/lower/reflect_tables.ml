@@ -361,9 +361,11 @@ let class_decls (c : cls) : C.decl list =
     let refs names = List.filter_map (fun n -> Option.map (fun (d, i) -> Printf.sprintf "{%d, %d}" d i) (ref_of n)) names in
     let annotated = if List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) then List.map (fun (f : field) -> f.fname) (dc_fields (Option.get (List.find_opt (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c)))) else [] in
     let fields_n, fields_decl = arr "snakehead::MemberRef" (Semantic.Names.join p "fields_") (refs annotated) in
-    let order = vars_order c in
+    (* (vars() has none of a standard module's own private fields) *)
+    let shown n = not (Hir.has_ours c n || String.starts_with ~prefix:"_snk_" n) in
+    let order = List.filter shown (vars_order c) in
     let rec all_fields (k : cls) = (match k.base with Some b when has_table b -> all_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
-    let ordered = List.sort compare order = List.sort compare (all_fields c) && List.length (refs order) = List.length order in
+    let ordered = List.sort compare order = List.sort compare (List.filter shown (all_fields c)) && List.length (refs order) = List.length order in
     let vars_n, vars_decl = arr "snakehead::MemberRef" (Semantic.Names.join p "vars_") (if ordered then refs order else []) in
     let is_dc = List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) in
     let rec slots (k : cls) = k.dslots || (match k.base with Some b -> slots b | None -> false) in
