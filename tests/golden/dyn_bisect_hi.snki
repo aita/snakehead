@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dyn_bisect_hi (dyn_bisect_hi.py)
+imports bisect
+def main() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
+cpp-interface e4a76abf56418d30243a47f454bb979c
