@@ -3116,12 +3116,12 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Syntax.Diag.file := file in
   let finish p =
     never_called ();
-    let left_out = !Infer.dynamic_notes @ (match !unreached_now with
+    let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
         | None -> []
         | Some found -> List.concat_map (fun (m : module_) ->
             match Hashtbl.find_opt Log_calls.places m.mod_name, Hashtbl.find_opt mod_files m.mod_name with
             | Some (_, _, path), Some display when Project.own_module path ->
-              List.map (fun (loc, name) -> (display, loc, name)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
+              List.map (fun (loc, name) -> (display, loc, name, true)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
             | _ -> []) p.modules) in
     let reported = Untyped.warn ~left_out p in
     Unchecked.warn ~reported p;

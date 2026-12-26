@@ -3,7 +3,8 @@
 tests/pedantic/DIR/NAME.py with its own snakehead.build, is checked without an option, with --pedantic, and with
 --pedantic and the options of each of its lines `# pedantic_test: OPTIONS`. NAME.expected holds what each run prints
 on stderr and its exit status. Then the generated C++ and the hints that inference finds must be the same whatever the
-options say, as long as nothing is an error, and wrong options and project files must be refused.
+options say, as long as nothing is an error, and wrong options and project files must be refused. The programs of
+tests/pedantic/marked.txt must have the reports that their lines are marked with, and no other.
 
     python tests/pedantic_test.py [--snakehead PATH] [--update]
 """
@@ -35,7 +36,6 @@ REFUSED = [
     "xs[0] + 1", "xs[0].a", "xs[0]()", "d['k'] + 1", "d['k']['j']", "[q + 1 for q in xs]", "[q for q in x]", "json.loads(s)['a']", "x.a.b", "x[0][1]",
     "print(xs)", "print(d)", "print([x])", "print({'a': x})", "print((1, x))", "str(xs)", "f'{xs}'", "sorted(xs)", "max(xs)", "sum(xs)", "all(xs)", "xs.index(1)",
     "xs.count(1)", "xs.remove(1)", "xs.sort()", "xs == xs", "d == d", "xs < xs", "(1, x) == (1, x)", "1 in xs", "set(xs)",
-    "match x:\n        case 1: pass\n        case _: pass", "match x:\n        case {'a': 1}: pass\n        case _: pass",
     "if x is not None:\n        x + 1", "if isinstance(x, dict):\n        x['k'] + 1", "if isinstance(x, list):\n        for q in x: q.a",
     "if isinstance(x, dict):\n        print(x)", "if isinstance(x, int):\n        x = xs[0]\n        x + 1",
 ]
@@ -47,6 +47,12 @@ ALLOWED = [
     "match x:\n        case int(): pass\n        case C(): pass\n        case None: pass\n        case _: pass",
     "match x:\n        case [a, *b]: pass\n        case {'a': a}: pass\n        case _: pass",
     "if isinstance(x, int):\n        x + 1", "if isinstance(x, dict):\n        x['k']\n        len(x)", "if not isinstance(x, dict):\n        return None\n    x['k']",
+]
+# Allowed in dynamic code alone, where a pattern is a test, a literal's too, and a test of several types counts
+DYNAMIC_ONLY = [
+    "match x:\n        case 1: x + 1\n        case _: pass", "match x:\n        case {'a': 1}: pass\n        case _: pass",
+    "match x:\n        case 'a' | 'b': x.upper()\n        case _: pass", "if isinstance(x, (int, float)):\n        x + 1 > 2",
+    "if isinstance(x, (int, str)):\n        print(x)", "if isinstance(x, (list, tuple)):\n        x[0]\n        len(x)",
 ]
 PROGRAM = """from __future__ import annotations
 import copy
@@ -82,6 +88,36 @@ if __name__ == "__main__":
     main()
 """
 
+MARKED = CASES / "marked.txt"
+MARKED_HEAD = """# snakehead: dynamic
+from __future__ import annotations
+from typing import Any
+import json
+from snakehead.types import narrow
+
+
+class C:
+    def __init__(self, v: int) -> None:
+        self.v: int = v
+
+    def m(self) -> int:
+        return 1
+
+
+def ti(n: int) -> None:
+    pass
+
+
+def tis(n: int | str) -> None:
+    pass
+
+
+def ta(n: Any) -> None:
+    pass
+
+
+"""
+
 # A project file, options, and what the error says
 WRONG = [
     ('warnings(always_raise="error")', [], "there is no warning tag always_raise: warnings(...) takes cpython_diff, "),
@@ -110,6 +146,30 @@ def outputs(snakehead: Path, case: Path) -> str:
         said = r.stderr.replace(f"{ROOT.as_posix()}/", "").replace("/./", "/")
         out.append(f"$ {' '.join(options) or '(no option)'}\n{said}exit {r.returncode}\n")
     return "\n".join(out)
+
+
+def marked(snakehead: Path, tmp: str, case: str) -> str | None:
+    """What is wrong with the reports of a program of marked.txt."""
+    head, body = case.split("\n", 1)
+    name, *how = head.split()
+    source = body if "raw" in how else MARKED_HEAD + body
+    path = Path(tmp) / f"marked_{name}.py"
+    path.write_text(source, encoding="utf-8")
+    r = run(snakehead, "check", "--no-ast-compare", str(path), *([] if "none" in how else ["--pedantic"]))
+    left = [(int(m[1]), m[2]) for m in re.finditer(rf"^{re.escape(str(path))}:(\d+):\d+: (.*(?:error|warning).*)$", r.stderr, re.M)]
+    if r.returncode != 0 and not left:
+        return f"{name}: exit {r.returncode}\n{r.stderr}"
+    wrong = []
+    for number, line in enumerate(source.split("\n"), 1):
+        for want in line.split("#! ", 1)[1].split(" && ") if "#! " in line else []:
+            tag, _, text = want.partition(" ")
+            hit = next((g for g in left if g[0] == number and (tag == "error" or f"[{tag}]" in g[1]) and text in g[1]), None)
+            if hit is None:
+                wrong.append(f"no report of `{want}` on line {number}: {line.strip()}")
+            else:
+                left.remove(hit)
+    wrong += [f"line {number}: {text}" for number, text in left]
+    return "\n  ".join([f"marked.txt, {name}:", *wrong]) if wrong else None
 
 
 def generated(snakehead: Path, case: Path, options: list[str]) -> dict[str, bytes] | str:
@@ -157,10 +217,12 @@ def main() -> int:
             if r.returncode == 0 or error not in r.stderr:
                 print(f"FAIL {text!r} {options}: expected an error with {error!r}, got (exit {r.returncode})\n{r.stderr}")
                 failed += 1
-        def operation(job: tuple[int, str, bool]) -> str | None:
+        def operation(job: tuple[int, str, bool, bool]) -> str | None:
             """What is wrong with the answer for an operation, in typed code and in dynamic code with the option."""
-            k, code, allowed = job
+            k, code, allowed, in_typed = job
             for mark, options in (("# typed", []), ("# snakehead: dynamic", ["--unchecked-any-warnings=error"])):
+                if not (options or in_typed):
+                    continue
                 path = Path(tmp) / f"op{k}.py"
                 path.write_text(f"{mark}\n" + PROGRAM.replace("{code}", code), encoding="utf-8")
                 (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
@@ -171,20 +233,21 @@ def main() -> int:
                 text = "an Any value must be narrowed before "
                 if not options:
                     typed = r.stderr
-                elif text in typed and text not in r.stderr and "the Any values in " not in r.stderr:
+                elif in_typed and text in typed and text not in r.stderr and "the Any values in " not in r.stderr:
                     return f"{code!r}: typed code says\n{typed}and dynamic code\n{r.stderr}"
             return None
 
         (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
-        operations = [(k, code, k >= len(REFUSED)) for k, code in enumerate(REFUSED + ALLOWED)]
+        operations = [(k, code, k >= len(REFUSED), k < len(REFUSED + ALLOWED)) for k, code in enumerate(REFUSED + ALLOWED + DYNAMIC_ONLY)]
+        programs = re.split(r"^=== ", MARKED.read_text(encoding="utf-8"), flags=re.M)[1:]
         with ThreadPoolExecutor(4) as pool:
-            for wrong in pool.map(operation, operations):
+            for wrong in [*pool.map(operation, operations), *pool.map(lambda c: marked(args.snakehead, tmp, c), programs)]:
                 if wrong is not None:
                     print(f"FAIL {wrong}")
                     failed += 1
     if args.update:
         print(f"updated {CASES}")
-    total = 2 * len(cases) + len(WRONG) + len(operations)
+    total = 2 * len(cases) + len(WRONG) + len(operations) + len(programs)
     print(f"{total - failed} of {total} checks of --pedantic as expected")
     return 1 if failed else 0
 

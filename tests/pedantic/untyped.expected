@@ -24,6 +24,8 @@ tests/pedantic/untyped.py:88:9: error: no type found: e in main is an Any: it ma
   hint: use the name e for one thing: another in the except clause, or a value given to it on every path
 tests/pedantic/untyped.py:93:26: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
 $ --pedantic --untyped-warnings=warn
@@ -49,6 +51,8 @@ tests/pedantic/untyped.py:49:9: error: unchecked Any: an Any value must be narro
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:93:26: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
 $ --pedantic --untyped-warnings=off
@@ -73,8 +77,6 @@ tests/pedantic/untyped.py:69:11: error: unchecked Any: an Any value must be narr
 tests/pedantic/untyped.py:73:9: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:74:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/untyped.py:78:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:83:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types

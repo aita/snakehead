@@ -221,9 +221,14 @@ such code asks for, so nothing is said by default. For a program that means to h
   of names that follow from it, not one for each name.
 - **What is not:** an `Any` that the program wrote itself (its declaration is fine, D8 stays "not now"; its use is 2.8's), the modules of `stdlib/` and installed
   packages.
-- **A function without hints that nothing calls** has one report, at its `def` ("nothing calls f, so its parameters have no
-  type"): else `--pedantic` would pass code whose types nobody knows. `never-called` is for typed code.
-- **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line.
+- **A function without hints that no call is seen of** has one report, at its `def`: else `--pedantic` would pass code whose
+  types nobody knows. It says "nothing calls f" and "or remove it" only where the name is nowhere else in the program
+  and no name is computed; in any other case (a callback, a decorator's inner function, `getattr(b, "do_" + name)`) it says
+  that the compiler does not see what calls f, and asks for hints. What is done with its names, and what other functions get
+  from it alone, is not reported again. `never-called` is for typed code.
+- `__exit__(self, a, b, c)` needs no hints: the language gives its parameters their types.
+- **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line. The comment says "I know that
+  this is an Any", as the hint does: what is done with the name is then `unchecked-any`'s (2.8).
 - In typed code nothing changes: a name whose type is not found is an error there without any option.
 - R3 holds: the option changes no generated code and no inference.
 
@@ -248,14 +253,31 @@ def port(config: Any) -> int:
 - **Refused** on a value whose type is `Any`: an attribute, a call, an index, an operator and a comparison, a loop, a
   condition, printing or formatting it, and passing, returning or storing it where another type is expected.
 - **Allowed:** binding it to a name, passing it on as an `Any`, putting it in a container of them, `is None`, and what
-  tells its type: `isinstance()`, a `match`'s class pattern, `narrow(T, x)`.
+  tells its type: `isinstance()`, a `match`'s pattern, `narrow(T, x)`.
+- **A pattern is a test**, one of a literal too: `case {"type": "a", "v": int(v)}`, `case "a"`, `case 1 | 2`. A comparison with a
+  literal cannot go wrong for want of a type, and JSON with a tag is read so. After it the value has the literal's type.
+- **A test of several types counts, and all of them must fit what is done.** Typed code leaves `x` an `Any` after
+  `isinstance(x, (int, str))`; here `print(x)` and `x == 1` are fine after it, and `x + 1`, `x.upper()` and `n: int = x` are not. An
+  attribute must be one of each of the types, an operator defined for each. Arithmetic on an `int` or a `float` gives one of
+  the two again. `object` in the test makes it none. The items of a tested `dict`, `list`, `tuple` or `set` are `Any`s still.
+- **How long a test holds:** until the name may be bound again on some way to the place: by an assignment, a `:=`, a loop.
+  A `def` starts without it, and so does a `lambda` whose name is bound more than once in the function. As in typed code, a test
+  of `self.x` or of a module variable holds over a call, though the call may set it: then the program raises where it reads one.
+- **The library** gets no more than the program's own functions: passing an `Any` is free where the parameter is an `Any`, an
+  `object` or a plain `T` that is only passed on (`json.dumps(x)`, `copy.copy(x)`, `operator.is_(x, y)`), and needs a test where the function works
+  with it (`functools.reduce(x, xs)`, `itertools.chain(x, x)`, `Counter(x)`).
+- **What a `defaultdict`, a `Counter` or an `OrderedDict` gives is an `Any` in dynamic code**, whatever hint the name has: `narrow(int, c["a"])`.
 - **`typing.cast` is no way out**: it checks nothing under CPython, so a wrong one could not be found (SPEC.md 3.1). The
   message names `isinstance()` and `narrow()`.
 - **Every `Any` counts that reaches an operation**: a parameter's, a library function's (`json.loads`), an item of a
   `dict[str, Any]`. For one that inference left open, `untyped` has reported the cause already, so its uses are not
   reported again. With both tags a program holds no operation that is looked up while it runs, apart from what an ignore
   comment lets through.
-- **Not reported:** `stdlib/` and installed packages. **The escape:** `# snakehead: ignore[unchecked-any]` on the line.
+- **One report for an expression**, of the first operation: `x["a"]["b"] + 1` is an indexing of `x`; what follows from it is not
+  reported.
+- **Not reported:** `stdlib/` and installed packages, and the methods that the compiler writes for a dataclass or a `NamedTuple`.
+- **The escape:** `# snakehead: ignore[unchecked-any]` on the line that the report names. In an expression over several lines that
+  is the line where the operand starts, not the last one.
 
 ## 3. The never-called unannotated function
 

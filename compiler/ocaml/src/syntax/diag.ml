@@ -111,7 +111,16 @@ let mode_named = function "error" -> Some As_error | "warn" -> Some Warn | "off"
 let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
 
 (* No warning at all, whatever the project says (the tests' tools) *)
-let all_off () = command.modes <- List.map (fun k -> (k.tag, Off)) kinds
+let quiet = ref false
+let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
+
+(* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
+let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
+let remark ~file (loc : Ast.loc) text =
+  if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
+    Hashtbl.replace remarked (file, loc) ();
+    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+  end
 
 (* A command-line option of the warnings, set: --pedantic, --no-pedantic, and for each tag
    --no-NAME-warnings and --NAME-warnings=error|warn|off. false: not one. *)
@@ -144,7 +153,8 @@ let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
       if mode_in !file tag <> Off then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
-        if not (List.mem w !warnings) then warnings := w :: !warnings
+        (* (each once: take_warnings) *)
+        warnings := w :: !warnings
       end) fmt
 
 (* `# snakehead: ignore[TAG, ...]` on a line silences the warnings of those tags there: one of these for each
@@ -154,9 +164,9 @@ let warn ?once tag loc ~hint fmt =
 type ignore_ = { itag : tag; at : Ast.loc; own : bool; within : (int * int) option }
 let ignores : (string, ignore_ list) Hashtbl.t = Hashtbl.create 8
 
-let ignored_by (w : warning) =
-  List.filter (fun i -> i.itag = w.wtag && i.at.line = w.wloc.line)
-    (Option.value (Hashtbl.find_opt ignores w.wfile) ~default:[])
+let ignores_at file tag (loc : Ast.loc) =
+  List.filter (fun i -> i.itag = tag && i.at.line = loc.line) (Option.value (Hashtbl.find_opt ignores file) ~default:[])
+let ignored_by (w : warning) = ignores_at w.wfile w.wtag w.wloc
 
 let format_warning ~severity (w : warning) =
   let where = if w.wloc = Ast.no_loc then w.wfile else Printf.sprintf "%s:%d:%d" w.wfile w.wloc.line (w.wloc.col + 1) in
@@ -199,7 +209,11 @@ let unused_ignores judged ws =
 
 (* The warnings given, as they are to be shown: each once, in the order of their places *)
 let take_warnings ~judged ~default =
-  let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
+  let ws = List.rev_map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
+  let seen = Hashtbl.create 64 in
+  let ws = List.rev (List.filter (fun w ->
+      let key = (w.wfile, w.wloc, w.wtag, w.what, w.hint, w.once) in
+      not (Hashtbl.mem seen key) && (Hashtbl.replace seen key (); true)) ws) in
   (* a copy's (Ast.copied) once, at the place in the file *)
   let ws = List.fold_left (fun acc w ->
       let at = { w with wloc = Ast.written w.wloc } in

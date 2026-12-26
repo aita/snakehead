@@ -128,7 +128,16 @@ let short_error msg =
       let rec at i = if i + n > String.length msg then msg else if String.sub msg i n = advice then String.sub msg 0 i else at (i + 1) in
       at 0) msg [ "; add a hint"; "; add hints"; ": add a hint" ]
 
-(* [left_out]: the functions of dynamic modules that nothing calls and that are not compiled: file, place, name *)
+(* The calls that find a function by a name computed while the program runs *)
+let by_name (e : A.expr) = match e.desc with
+  | A.Call ({ desc = (A.Name ("getattr" | "methodcaller" | "attrgetter") | A.Attribute (_, ("methodcaller" | "attrgetter"))) as f; _ }, args, _) ->
+    let n = match f, args with A.Name "getattr", _ :: n :: _ -> Some n | A.Name "getattr", _ -> None | _, n :: _ -> Some n | _ -> None in
+    (match n with Some { desc = A.Constant _; _ } | None -> false | Some _ -> true)
+  | A.Call ({ desc = A.Name ("globals" | "locals" | "vars" | "eval" | "exec"); _ }, _, _) -> true
+  | _ -> false
+
+(* [left_out]: the functions of dynamic modules that nothing calls and that are not compiled: file, place, name; true
+   where the whole program is seen and nothing that runs has the name (Unreached) *)
 let add_warnings ~left_out (p : program) =
   let own = sources p in
   let given, places, hints, functions = read_trees (List.map snd own) in
@@ -167,6 +176,26 @@ let add_warnings ~left_out (p : program) =
         | A.ClassDef c -> List.iter (stmt (Some c.cname) fns) c.cbody
         | _ -> List.iter (List.iter (stmt cls fns)) (W.blocks s) in
       List.iter (stmt None []) src.tree.body) own;
+  (* every expression of the program's own modules, and the names that they hold *)
+  let all_exprs = lazy (
+    let rec exprs (s : A.stmt) =
+      List.concat_map every (W.own_exprs s) @ List.concat_map (List.concat_map exprs) (W.blocks s)
+      @ (match s.s with
+          | A.FunctionDef f -> List.concat_map every (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) @ List.concat_map exprs f.body
+          | A.ClassDef c -> List.concat_map every (c.bases @ c.cdecorators) @ List.concat_map exprs c.cbody
+          | _ -> []) in
+    List.concat_map (fun (_, src) -> List.concat_map exprs src.tree.A.body) own) in
+  let mentioned = lazy (
+    let names = Hashtbl.create 64 in
+    List.iter (fun (e : A.expr) -> match e.desc with
+        | A.Name n | A.Attribute (_, n) | A.Constant (A.Str n) -> Hashtbl.replace names n ()
+        | _ -> ()) (Lazy.force all_exprs);
+    names) in
+  let computed = lazy (List.exists by_name (Lazy.force all_exprs)) in
+  (* whether nothing can call a function, as far as the program says: its name is nowhere *)
+  let surely_uncalled (fn : Anys.fn) =
+    fn.f.decorators = [] && not (Lazy.force computed) && not (Hashtbl.mem (Lazy.force mentioned) fn.f.fname)
+    && not (String.starts_with ~prefix:"__" fn.f.fname) in
   let function_at path l = List.find_opt (fun ((_, fn) : source * Anys.fn) -> fn.path = path && Anys.at fn.sloc = l) functions in
   let mem r = Hashtbl.mem Anys.reached r in
   (* a function that nothing calls, not even an operation on an Any: one report for it *)
@@ -177,6 +206,12 @@ let add_warnings ~left_out (p : program) =
       let n = match fn.f.fname, fn.cls with "__init__", Some c -> c | n, _ -> n in
       (match k with Some Anys.No_call_seen -> true | Some (Anys.Stopped (_, _, m)) -> m = "is never called" | _ -> false)
       && not (mem (Called n) || mem (Read n) || mem (Value n) || mem Everything) in
+  (* (what is passed to __exit__ has the types that the language gives it) *)
+  let exit_parameter key = match key with
+    | Anys.Local (path, l, n) -> (match function_at path l with
+        | Some (_, fn) -> List.mem fn.f.fname [ "__exit__"; "__aexit__" ] && fn.cls <> None && List.exists (fun (x : A.arg) -> x.name = n) (params fn.f)
+        | None -> false)
+    | _ -> false in
   let open_ : (Anys.key, found) Hashtbl.t = Hashtbl.create 64 in
   List.iter (fun ((m : module_), src) ->
       List.iter (fun (n : Anys_report.name) ->
@@ -187,7 +222,7 @@ let add_warnings ~left_out (p : program) =
             | Field -> Anys.Field n.name
             | Global -> Anys.Global (src.path, n.name) in
           match Hashtbl.find_opt places key with
-          | Some place when Types.mentions_any n.ty && not (Hashtbl.mem hints key) && not (n.owner <> None && uncalled src.path l) ->
+          | Some place when Types.mentions_any n.ty && not (Hashtbl.mem hints key) && not (n.owner <> None && uncalled src.path l) && not (exit_parameter key) ->
             let within = match function_at src.path l with Some (_, fn) -> fn.f.fname | None -> "" in
             Hashtbl.replace open_ key { key; n; file = src.display; place; within }
           | _ -> ()) (Anys_report.names p m.mod_name)) own;
@@ -331,8 +366,43 @@ let add_warnings ~left_out (p : program) =
         | _ -> f.n.name ^ ": T" in
       Printf.sprintf "write its type, `%s`, or Any for T where any value is meant" written in
   let file = !Syntax.Diag.file in
+  (* the functions that nothing calls: their types would be anyone's guess *)
+  let kept = List.filter_map (fun ((src : source), (fn : Anys.fn)) ->
+      if uncalled src.path (Anys.at fn.sloc) && Anys.params fn <> [] && not (List.mem fn.f.fname [ "__exit__"; "__aexit__" ]) then
+        Some (src.display, fn.sloc, (match fn.cls with Some c -> c ^ "." ^ fn.f.fname | None -> fn.f.fname), false)
+      else None) functions in
+  let ignored display loc = Syntax.Diag.ignores_at display Syntax.Diag.Untyped loc <> [] in
+  let uncalled_ones = List.map (fun (display, loc, name, sure) ->
+      let fn = Option.map snd (List.find_opt (fun ((src : source), (fn : Anys.fn)) -> src.display = display && fn.sloc = loc) functions) in
+      (display, loc, name, sure || (match fn with Some fn -> surely_uncalled fn | None -> false), fn)) (left_out @ kept) in
+  let uncalled_ones = List.filter (fun (d, l, _, sure, _) -> sure || not (List.exists (fun (d', l', _, sure, _) -> d = d' && l = l' && sure) uncalled_ones)) uncalled_ones in
+  let uncalled_ones = List.sort_uniq (fun (d, l, n, s, _) (d', l', n', s', _) -> compare (d, l, n, s) (d', l', n', s')) uncalled_ones in
+  List.iter (fun (display, loc, name, sure, fn) ->
+      Syntax.Diag.file := display;
+      Syntax.Diag.warn Syntax.Diag.Untyped loc ~hint:(if sure then "write its hints, or remove it" else "write its hints") "%s, so %s"
+        (if sure then "nothing calls " ^ name else "the compiler does not see what calls " ^ name)
+        (match fn with
+         | Some fn when Anys.params fn = [] -> "its result has no type"
+         | _ -> "its parameters have no type")) uncalled_ones;
+  (* the names of such a function without a hint are reported with it, and so is what it alone gives other functions *)
+  let of_uncalled k = match k with
+    | Anys.Local (path, l, _) when Hashtbl.find_opt hints k <> Some true ->
+      (match function_at path l with
+       | Some (src, fn) -> List.exists (fun (d, loc, _, _, _) -> d = src.display && loc = fn.sloc && not (ignored d loc)) uncalled_ones
+       | None -> false)
+    | _ -> false in
+  let from_uncalled = function
+    | Unseen n ->
+      let fns = List.filter (fun ((_, fn) : source * Anys.fn) -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) functions in
+      fns <> [] && List.for_all (fun ((src : source), (fn : Anys.fn)) -> List.exists (fun (d, loc, _, _, _) -> d = src.display && loc = fn.sloc && not (ignored d loc)) uncalled_ones) fns
+    | _ -> false in
+  (* the causes whose report an ignore comment silences: "I know that this is an Any", so that what is done with it is
+     unchecked-any's, as with a hint that says so *)
+  let silenced : (cause, unit) Hashtbl.t = Hashtbl.create 4 in
+  let cause_of : (Anys.key, cause) Hashtbl.t = Hashtbl.create 64 in
   List.iter (fun c ->
       let names = List.sort by_place (Hashtbl.find_all groups c) in
+      List.iter (fun f -> Hashtbl.replace cause_of f.key c) names;
       (* the first of those that the cause itself opens, not of those that follow from them *)
       let direct f = match c, Hashtbl.find_opt Anys.causes f.key with
         | Error (file, l, msg), Some (Stopped (file', l', m)) -> file = file' && l = l' && short_error m = msg
@@ -343,58 +413,78 @@ let add_warnings ~left_out (p : program) =
         | _ -> true in
       let f = match List.find_opt direct names with Some f -> f | None -> List.hd names in
       let more = List.length names - 1 in
-      Syntax.Diag.file := f.file;
-      Syntax.Diag.warn Syntax.Diag.Untyped f.place
-        ~hint:(hint f c)
-        "%s %s%s: %s" (shown f)
-        (if f.n.ty = TAny then "is an Any" else "holds Anys")
-        (if more = 0 then "" else Printf.sprintf ", and %d more name%s with it" more (if more = 1 then "" else "s"))
-        (why f c)) (List.rev !order);
-  (* the functions that nothing calls: their types would be anyone's guess *)
-  let kept = List.filter_map (fun ((src : source), (fn : Anys.fn)) ->
-      if uncalled src.path (Anys.at fn.sloc) && Anys.params fn <> [] then
-        Some (src.display, fn.sloc, match fn.cls with Some c -> c ^ "." ^ fn.f.fname | None -> fn.f.fname)
-      else None) functions in
-  List.iter (fun (display, loc, name) ->
-      Syntax.Diag.file := display;
-      Syntax.Diag.warn Syntax.Diag.Untyped loc ~hint:"write its hints, or remove it" "nothing calls %s, so %s" name
-        (match List.find_opt (fun ((src : source), (fn : Anys.fn)) -> src.display = display && fn.sloc = loc) functions with
-         | Some (_, fn) when Anys.params fn = [] -> "its result has no type"
-         | _ -> "its parameters have no type"))
-    (List.sort_uniq compare (left_out @ kept));
+      (* (where nothing named is at the cause, the cause's own place) *)
+      let display, place = match c with
+        | (Error (file, l, _) | Value (file, l, _, _)) when l <> A.no_loc && not (List.exists direct names) -> (file, l)
+        | _ -> (f.file, f.place) in
+      if from_uncalled c then ()
+      else begin
+        if ignored display place then Hashtbl.replace silenced c ();
+        Syntax.Diag.file := display;
+        Syntax.Diag.warn Syntax.Diag.Untyped place
+          ~hint:(hint f c)
+          "%s %s%s: %s" (shown f)
+          (if f.n.ty = TAny then "is an Any" else "holds Anys")
+          (if more = 0 then "" else Printf.sprintf ", and %d more name%s with it" more (if more = 1 then "" else "s"))
+          (why { f with file = display } c)
+      end) (List.rev !order);
   Syntax.Diag.file := file;
+  let contains (a : A.loc) (b : A.loc) = (a.line, a.col) <= (b.line, b.col) && (b.end_line, b.end_col) <= (a.end_line, a.end_col) in
   (* whether the value of the expression at a place comes from one of the names reported, or is what such a report names *)
   fun display (l : A.loc) ->
-    Syntax.Diag.mode_in display Syntax.Diag.Untyped <> Off && begin
-    Hashtbl.fold (fun c _ found -> found || match c with Value (file, at, _, _) -> file = display && at = l | _ -> false) groups false
-    || match List.find_opt (fun src -> src.display = display) (List.map snd own) with
+    Syntax.Diag.mode_in display Syntax.Diag.Untyped <> Off
+    && match List.find_opt (fun src -> src.display = display) (List.map snd own) with
     | None -> false
     | Some src ->
       match Anys.find src.path None [] src.tree.body l with
       | None -> false
       | Some (s, fns) ->
-        let all = List.concat_map every (W.own_exprs s) in
+        let own_exprs = W.own_exprs s in
+        let all = List.concat_map every own_exprs in
+        let here = List.find_opt (fun (e : A.expr) -> contains e.loc l) own_exprs in
         (* a comprehension's variable: from what it goes over *)
         let over = List.concat_map (fun (e : A.expr) -> match e.desc with
             | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
               List.concat_map (fun (g : A.comprehension) -> List.map (fun n -> (n, g.iter)) (W.target_names g.target)) gs
+            (* a lambda's parameters: from what it is given with (sorted(xs, key=lambda x: ...)) *)
+            | A.Call (_, args, kws) ->
+              List.concat_map (fun (a : A.expr) -> match a.desc with
+                  | A.Lambda (ps, _) -> List.map (fun (x : A.arg) -> (x.name, e)) (ps.posonlyargs @ ps.args)
+                  | _ -> []) (args @ List.map (fun (k : A.keyword) -> k.value) kws)
             | _ -> []) all in
-        let is_reported k = is_open k && (match answer k with Written -> false | _ -> true) in
+        let is_reported k =
+          of_uncalled k
+          || is_open k && (match Hashtbl.find_opt cause_of k with Some c -> not (Hashtbl.mem silenced c) | None -> answer k <> Written) in
         let rec from depth (e : A.expr) =
           depth < 20 && match e.desc with
           | A.Name n when List.mem_assoc n over -> from (depth + 1) (List.assoc n over)
-          | A.Name n -> is_reported (name_key src.path fns n)
+          | A.Name n -> is_reported (name_key src.path fns n) || decorated depth n
           | A.Attribute (o, x) -> is_reported (Anys.attribute src.path fns o x) || from (depth + 1) o
           | A.Subscript (o, _) -> from (depth + 1) o
           | A.Call ({ desc = (A.Name n | A.Attribute (_, n)) as f; _ }, args, _) ->
             List.exists (fun (_, fn) -> List.exists is_reported (Anys.result fn)) (Hashtbl.find_all called n)
+            || decorated depth n
             || (match f with A.Attribute (o, _) -> from (depth + 1) o | _ -> not (Hashtbl.mem called n) && List.exists (from (depth + 1)) args)
           | A.Constant _ | A.Lambda _ | A.Compare _ -> false
-          | _ -> List.exists (from (depth + 1)) (W.children e) in
-        match List.find_opt (fun (e : A.expr) -> e.loc = l) all with
+          | _ -> List.exists (from (depth + 1)) (W.children e)
+        (* a function that is what its decorator gives *)
+        and decorated depth n =
+          List.exists (fun ((_, fn) : source * Anys.fn) -> List.exists (from (depth + 1)) fn.f.decorators
+                                                           || List.exists (fun (d : A.expr) -> match d.desc with
+                                                               | A.Name n | A.Attribute (_, n) -> List.exists (fun (_, fn) -> List.exists is_reported (Anys.result fn)) (Hashtbl.find_all called n)
+                                                               | _ -> false) fn.f.decorators) (Hashtbl.find_all called n) in
+        (* inside the expression that a report is about *)
+        Hashtbl.fold (fun c _ found -> found || match c with
+            | (Value (file, at, _, _) | Error (file, at, _)) when file = display && not (Hashtbl.mem silenced c) ->
+              contains at l || (match c, here with Error _, Some e -> contains e.loc at | _ -> false)
+            | _ -> false) groups false
+        (* what a loop goes over, where its variable is reported *)
+        || (match s.s with
+            | A.For (t, it, _, _) -> it.loc = l && List.exists (fun n -> is_reported (name_key src.path fns n)) (W.target_names t)
+            | _ -> false)
+        || match List.find_opt (fun (e : A.expr) -> e.loc = l) all with
         | Some e -> from 0 e
         | None -> false
-    end
 
 (* What it gives says of a place whether the Any there was reported *)
 let warn ~left_out p = if Syntax.Diag.anywhere Syntax.Diag.Untyped then add_warnings ~left_out p else fun _ _ -> false

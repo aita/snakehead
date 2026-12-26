@@ -139,7 +139,6 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
     functions
   with Open -> out
 
-(* [ast] of [path] without those functions that lack a hint: one with all of them has nothing to look for *)
 (* The functions that [without] leaves out of a module's tree, with their names *)
 let left_out found path (ast : A.module_) =
   let rec stmts cls body = List.concat_map (stmt cls) body
@@ -151,6 +150,7 @@ let left_out found path (ast : A.module_) =
     | _ -> List.concat_map (stmts cls) (W.blocks s) in
   stmts None ast.body
 
+(* [ast] of [path] without those functions that lack a hint: one with all of them has nothing to look for *)
 let without found path (ast : A.module_) : A.module_ =
   if Hashtbl.length found = 0 then ast
   else begin

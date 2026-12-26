@@ -1,15 +1,15 @@
 (* SPDX-License-Identifier: MIT *)
-(* Where a module's tree has tested the type of a name (x, self.a) with isinstance() or a class pattern on every way
-   to a place: for Unchecked. The checker gives such a name its type in most cases; in dynamic code it leaves an Any
-   what was tested to be a dict (whose keys may be of any type), a tuple, a set or one of several types. *)
+(* Which types a module's tree has tested a name for (x, self.a), with isinstance() or a pattern, on every way to a
+   place: for Unchecked. The checker gives such a name its type in most cases; in dynamic code it leaves an Any what was
+   tested to be a dict (whose keys may be of any type), a tuple, a set or one of several types. *)
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module Names = Map.Make (String)
 
-(* A name tested: to be a container, by its type's name, whose items are Anys still; "" for another type *)
-type known = string Names.t
-
-let containers = [ "dict"; "list"; "tuple"; "set"; "frozenset" ]
+(* The types that a value may be of, by the names the program has for them ("int", "Point", "None"); "?" for one
+   that is written otherwise (a tuple held in a name). The items of a container are Anys still. *)
+type types = string list
+type known = types Names.t
 
 let rec path (e : A.expr) = match e.desc with
   | A.Name n -> Some n
@@ -17,151 +17,290 @@ let rec path (e : A.expr) = match e.desc with
   | A.NamedExpr (t, _) -> path t
   | _ -> None
 
-let both a b = Names.merge (fun _ x y -> match x, y with Some x, Some y -> Some (if x = "" then y else x) | _ -> None) a b
-let either a b = Names.union (fun _ x y -> Some (if y = "" then x else y)) a b
-
-(* The type that a test names *)
-let rec container (t : A.expr) = match t.desc with
-  | A.Name n -> if List.mem n containers then n else ""
-  | A.Tuple ts -> List.fold_left (fun found t -> if found <> "" then found else container t) "" ts
-  | A.BinOp (a, A.BitOr, b) -> let c = container a in if c <> "" then c else container b
-  | _ -> ""
-
-(* What a condition says where it holds, and where it does not *)
-let rec says (e : A.expr) : known * known =
-  let none = Names.empty in
-  match e.desc with
-  | A.Call ({ desc = A.Name "isinstance"; _ }, [ _; { desc = A.Name "object"; _ } ], _) -> (none, none)
-  | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], _) ->
-    ((match path x with Some p -> Names.singleton p (container t) | None -> none), none)
-  | A.UnaryOp (A.Not, x) -> let yes, no = says x in (no, yes)
-  | A.BoolOp (A.And, xs) ->
-    let all = List.map says xs in
-    (List.fold_left (fun k (y, _) -> either k y) none all,
-     match all with (_, n) :: rest -> List.fold_left (fun k (_, n) -> both k n) n rest | [] -> none)
-  | A.BoolOp (A.Or, xs) ->
-    let all = List.map says xs in
-    ((match all with (y, _) :: rest -> List.fold_left (fun k (y, _) -> both k y) y rest | [] -> none),
-     List.fold_left (fun k (_, n) -> either k n) none all)
-  | _ -> (none, none)
+let find e k = Option.bind (path e) (fun p -> Names.find_opt p k)
+let set p (ts : types) k = Names.add p (List.sort_uniq compare ts) k
+let both a b = Names.merge (fun _ x y -> match x, y with Some x, Some y -> Some (List.sort_uniq compare (x @ y)) | _ -> None) a b
+(* (None: the place is not reached) *)
+let join a b = match a, b with Some a, Some b -> Some (both a b) | None, k | k, None -> k
 
 (* Without what an assignment to [p] makes unknown: it and its attributes *)
 let forget p known = Names.filter (fun n _ -> n <> p && not (String.starts_with ~prefix:(p ^ ".") n)) known
-let rec bound (t : A.expr) = match t.desc with
+let give t (ts : types option) k = match path t with
+  | None -> k
+  | Some p -> let k = forget p k in (match ts with Some ts -> set p ts k | None -> k)
+
+(* The types that a test names; None: it says nothing (object is every value's) *)
+let rec named (t : A.expr) : types option = match t.desc with
+  | A.Name ("object" | "Any") -> None
+  | A.Name n -> Some [ n ]
+  | A.Constant A.None_ -> Some [ "None" ]
+  | A.Tuple ts -> together (List.map named ts)
+  | A.BinOp (a, A.BitOr, b) -> together [ named a; named b ]
+  | _ -> Some [ "?" ]
+and together ts = if List.mem None ts then None else Some (List.sort_uniq compare (List.concat_map Option.get ts))
+
+let constant : A.constant -> types option = function
+  | A.Int _ -> Some [ "int" ] | Float _ -> Some [ "float" ] | Str _ -> Some [ "str" ] | Bytes _ -> Some [ "bytes" ]
+  | Bool _ -> Some [ "bool" ] | None_ -> Some [ "None" ] | Imag _ | Ellipsis -> None
+
+let numeric ts = ts <> [] && List.for_all (fun t -> List.mem t [ "int"; "float"; "bool" ]) ts
+
+(* The types of what an expression gives, where the tests before it say so *)
+let rec types_of (k : known) (e : A.expr) : types option =
+  match e.desc with
+  | A.Constant c -> constant c
+  | A.JoinedStr _ -> Some [ "str" ]
+  | A.NamedExpr (_, v) -> types_of k v
+  | A.IfExp (_, a, b) -> together [ types_of k a; types_of k b ]
+  | A.UnaryOp ((A.USub | A.UAdd), x) -> (match types_of k x with Some ts when numeric ts -> Some (List.map (fun t -> if t = "bool" then "int" else t) ts) | _ -> None)
+  | A.BinOp (a, op, b) -> (
+    match types_of k a, types_of k b with
+    | Some x, Some y when numeric x && numeric y ->
+      (match op with
+       | A.Add | Sub | Mult | FloorDiv | Mod ->
+         (* a float where one of the two is: always, or it may be *)
+         let always = x = [ "float" ] || y = [ "float" ] and may = List.mem "float" (x @ y) in
+         Some (if always then [ "float" ] else if may then [ "float"; "int" ] else [ "int" ])
+       | Div -> Some [ "float" ]
+       | Pow -> Some [ "float"; "int" ]
+       | _ -> if List.mem "float" (x @ y) then None else Some [ "int" ])
+    | _ -> None)
+  | A.Name _ | A.Attribute _ -> find e k
+  | A.UnaryOp (A.Not, _) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) | A.Compare (_, [ (A.Is | A.IsNot | A.In | A.NotIn) ], _) -> Some [ "bool" ]
+  | _ -> None
+
+(* The names bound by a target, x and self.x *)
+let rec bound (t : A.expr) : A.expr list = match t.desc with
   | A.Tuple ts | A.List ts -> List.concat_map bound ts
   | A.Starred t -> bound t
-  | _ -> Option.to_list (path t)
+  | A.Name _ | A.Attribute _ -> [ t ]
+  | _ -> []
+let unbind ts k = List.fold_left (fun k t -> give t None k) k (List.concat_map bound ts)
 
-(* Whether a loop over [e] goes over a tested container by what gives its items: x.items(), enumerate(x) *)
+(* What `:=` binds in an expression, a comprehension's too, but not a lambda's *)
+let rec walrus (e : A.expr) = match e.desc with
+  | A.Lambda _ -> []
+  | A.NamedExpr (t, v) -> t :: walrus v
+  | _ -> List.concat_map walrus (W.children e)
+
+(* A list as over x.items() and enumerate(x), of a tested container x: what gives its items, which are Anys *)
 let over_tested k (e : A.expr) =
-  let tested x = match Option.bind (path x) (fun p -> Names.find_opt p k) with Some c -> c <> "" | None -> false in
+  let tested x = match find x k with Some ts -> List.exists (fun t -> List.mem t [ "dict"; "list"; "tuple"; "set"; "frozenset" ]) ts | None -> false in
   match e.desc with
-  | A.Call ({ desc = A.Attribute (o, ("items" | "keys" | "values")); _ }, [], []) -> tested o
-  | A.Call ({ desc = A.Name ("enumerate" | "zip" | "reversed"); _ }, args, _) -> List.exists tested args
-  | _ -> false
+  | A.Call ({ desc = A.Attribute (o, "keys"); _ }, [], []) when tested o -> Some [ "?" ]   (* (a dict's keys are hashed and compared) *)
+  | A.Call ({ desc = A.Attribute (o, ("items" | "values")); _ }, [], []) when tested o -> Some [ "list" ]
+  | A.Call ({ desc = A.Name ("enumerate" | "zip" | "reversed"); _ }, args, _) when List.exists tested args -> Some [ "list" ]
+  | _ -> None
 
-(* The expressions, by their places, that read a tested name there *)
-let places (m : A.module_) : (A.loc, string) Hashtbl.t =
+(* What a pattern says of the value it matches, and the names it binds *)
+let rec pattern (k : known) (value : types option) (p : A.pattern) : types option * known =
+  let binding n ts k = match ts with Some ts -> set n ts (forget n k) | None -> forget n k in
+  let parts k ps = List.fold_left (fun k p -> snd (pattern k None p)) k ps in
+  match p.p with
+  | A.MatchValue ({ desc = A.UnaryOp (_, { desc = A.Constant c; _ }) | A.Constant c; _ }) -> (constant c, k)
+  | A.MatchValue _ -> (value, k)
+  | A.MatchSingleton c -> (constant c, k)
+  | A.MatchClass (c, [ sub ], [], _) when (match c.desc with A.Name ("int" | "str" | "float" | "bool" | "bytes" | "dict" | "list" | "tuple" | "set" | "frozenset" | "bytearray") -> true | _ -> false) ->
+    let ts = named c in (ts, snd (pattern k ts sub))   (* int(v): v is the value itself *)
+  | A.MatchClass (c, ps, _, kps) -> ((match named c with None -> value | ts -> ts), parts k (ps @ kps))
+  | A.MatchSequence ps -> (Some [ "list"; "tuple" ], parts k ps)
+  | A.MatchMapping (_, ps, rest) ->
+    let k = parts k ps in (Some [ "dict" ], match rest with Some n -> binding n (Some [ "dict" ]) k | None -> k)
+  | A.MatchStar n -> (None, match n with Some n -> binding n (Some [ "list" ]) k | None -> k)
+  | A.MatchAs (None, n) -> (value, match n with Some n -> binding n value k | None -> k)
+  | A.MatchAs (Some q, n) -> let ts, k = pattern k value q in (ts, match n with Some n -> binding n ts k | None -> k)
+  | A.MatchOr [] -> (value, k)
+  | A.MatchOr (q :: qs) ->
+    List.fold_left (fun (ts, k') q -> let t, k'' = pattern k value q in (together [ ts; t ], both k' k'')) (pattern k value q) qs
+
+(* The types all of whose values a pattern matches; [ "*" ]: every value *)
+let rec matches_all (p : A.pattern) : types = match p.p with
+  | A.MatchAs (None, _) -> [ "*" ]
+  | A.MatchAs (Some q, _) -> matches_all q
+  | A.MatchOr qs -> List.concat_map matches_all qs
+  | A.MatchClass (c, [], _, []) -> Option.value (named c) ~default:[ "*" ]
+  | A.MatchClass ({ desc = A.Name _; _ } as c, [ { p = A.MatchAs (None, _); _ } ], _, []) -> (match pattern Names.empty None p with Some ts, _ when Some ts = named c && List.mem (List.hd ts) [ "int"; "str"; "float"; "bool"; "bytes"; "dict"; "list"; "tuple"; "set" ] -> ts | _ -> [])
+  | A.MatchSingleton A.None_ -> [ "None" ]
+  | _ -> []
+
+(* The types left where the value is none of [ts]; None: none is left *)
+let rule_out ts (known : types option) = match known with
+  | Some known when not (List.mem "?" ts) ->
+    (match List.filter (fun t -> not (List.mem t ts || (t = "bool" && List.mem "int" ts))) known with [] -> None | left -> Some left)
+  | known -> known
+
+let places (m : A.module_) : (A.loc, types) Hashtbl.t =
   let out = Hashtbl.create 64 in
-  (* a loop's target takes what such a call gives: the pair is one, its parts are Anys *)
-  let loop k (t : A.expr) (it : A.expr) =
-    match t.desc with A.Tuple _ | A.List _ when over_tested k it -> Hashtbl.replace out t.loc "" | _ -> () in
-  let rec expr (k : known) (e : A.expr) =
-    (match path e with
-     | Some p when (match e.desc with A.NamedExpr _ -> false | _ -> true) ->
-       Option.iter (fun c -> Hashtbl.replace out e.loc c) (Names.find_opt p k)
-     (* (a dict's keys are hashed and compared, its values may be anything) *)
-     | _ when over_tested k e -> Hashtbl.replace out e.loc (match e.desc with A.Call ({ desc = A.Attribute (_, "keys"); _ }, _, _) -> "" | _ -> "list")
-     | _ -> ());
+  (* the names that the function around binds more than once: a lambda may run after the next *)
+  let changing : (string, int) Hashtbl.t ref = ref (Hashtbl.create 1) in
+  let bindings (f : A.funcdef) =
+    let n = Hashtbl.create 16 in
+    let add times p = Hashtbl.replace n p (times + Option.value (Hashtbl.find_opt n p) ~default:0) in
+    let targets times ts = List.iter (fun t -> Option.iter (add times) (path t)) (List.concat_map bound ts) in
+    let a = f.fargs in
+    List.iter (fun (x : A.arg) -> add 1 x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
+    let rec stmt times (s : A.stmt) =
+      let inner = match s.s with A.For _ | A.While _ -> 2 | _ -> times in
+      List.iter (fun e -> targets inner (walrus e)) (W.own_exprs s);
+      (match s.s with
+       | A.Assign (ts, _) -> targets times ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> targets inner [ t ]
+       | A.With (items, _) -> List.iter (fun (w : A.withitem) -> targets times (Option.to_list w.optional_vars)) items
+       | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter (add times) (W.pattern_names c.pattern)) cases
+       | A.Global ns | A.Nonlocal ns -> List.iter (add 2) ns
+       | _ -> ());
+      List.iter (List.iter (stmt inner)) (W.blocks s) in
+    List.iter (stmt 1) f.body; n in
+  let rec expr (k : known) (e : A.expr) : known =
+    let note k ts = match ts with Some ts -> Hashtbl.replace out e.loc ts | None -> ignore k in
     match e.desc with
-    | A.BoolOp (op, xs) ->
-      ignore (List.fold_left (fun k x -> expr k x; let yes, no = says x in either k (if op = A.And then yes else no)) k xs)
-    | A.IfExp (c, a, b) -> expr k c; let yes, no = says c in expr (either k yes) a; expr (either k no) b
-    | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> expr (comprehension k gs) x
-    | A.DictComp (a, b, gs) -> let k = comprehension k gs in expr k a; expr k b
+    | A.Name _ -> note k (find e k); k
+    | A.Attribute (o, _) -> note k (find e k); expr k o
+    | A.NamedExpr (t, v) ->
+      let k' = expr k v in
+      let ts = types_of k v in
+      note k ts; give t ts k'
+    | A.BoolOp _ | A.UnaryOp (A.Not, _) -> let yes, no = says k e in both yes no
+    | A.IfExp (c, a, b) ->
+      let yes, no = says k c in
+      let ts = together [ types_of yes a; types_of no b ] in
+      let k = both (expr yes a) (expr no b) in
+      note k ts; k
+    | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> let k = unbind (walrus e) k in ignore (expr (comprehension k gs) x); k
+    | A.DictComp (a, b, gs) -> let k = unbind (walrus e) k in let inner = comprehension k gs in ignore (expr (expr inner a) b); k
     | A.Lambda (a, b) ->
-      List.iter (expr k) (a.defaults @ List.filter_map Fun.id a.kw_defaults);
-      expr (List.fold_left (fun k (x : A.arg) -> forget x.name k) k (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)) b
-    | _ -> List.iter (expr k) (W.children e)
+      let k = List.fold_left expr k (a.defaults @ List.filter_map Fun.id a.kw_defaults) in
+      let own = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+      ignore (expr (Names.filter (fun n _ -> not (String.contains n '.' || List.mem n own) && Hashtbl.find_opt !changing n = Some 1) k) b); k
+    | _ ->
+      note k (match over_tested k e with None -> types_of k e | ts -> ts);
+      List.fold_left expr k (W.children e)
   and comprehension k gs =
     List.fold_left (fun k (g : A.comprehension) ->
-        expr k g.iter; loop k g.target g.iter;
-        let k = List.fold_left (fun k p -> forget p k) k (bound g.target) in
-        List.fold_left (fun k c -> expr k c; either k (fst (says c))) k g.ifs) k gs in
-  (* the names a pattern tests: its subject, and those it binds beside a class *)
-  let rec pattern subject (p : A.pattern) : known = match p.p with
-    | A.MatchClass (c, _, _, _) -> (match subject with Some s -> Names.singleton s (container c) | None -> Names.empty)
-    | A.MatchSequence _ -> (match subject with Some s -> Names.singleton s "list" | None -> Names.empty)
-    | A.MatchMapping _ -> (match subject with Some s -> Names.singleton s "dict" | None -> Names.empty)
-    | A.MatchOr (q :: qs) -> List.fold_left (fun k q -> both k (pattern subject q)) (pattern subject q) qs
-    | A.MatchAs (Some q, n) -> List.fold_left (fun k s -> either k (pattern (Some s) q)) (pattern subject q) (Option.to_list n)
-    | _ -> Names.empty in
-  (* the state after a statement; None: what follows it is not reached from it *)
-  let join a b = match a, b with Some a, Some b -> Some (both a b) | None, k | k, None -> k in
+        let k = expr k g.iter in
+        loop k g.target g.iter;
+        List.fold_left (fun k c -> fst (says k c)) (unbind [ g.target ] k) g.ifs) k gs
+  (* a loop's target takes what such a call gives: the pair is one, its parts are Anys *)
+  and loop k (t : A.expr) (it : A.expr) =
+    match t.desc with A.Tuple _ | A.List _ when over_tested k it <> None -> Hashtbl.replace out t.loc [ "tuple" ] | _ -> ()
+  (* a condition, evaluated: what is known where it holds, and where it does not *)
+  and says k (e : A.expr) : known * known =
+    (match types_of k e with Some [ "bool" ] -> Hashtbl.replace out e.loc [ "bool" ] | _ -> ());
+    match e.desc with
+    | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; t ], []) -> (
+      let k = expr k x in
+      match path x, named t with
+      | Some p, Some ts ->
+        let was = Names.find_opt p k in
+        (* (what is known already and is one of them is more) *)
+        let now = match was with
+          | Some was when List.exists (fun t -> List.mem t ts) was -> List.filter (fun t -> List.mem t ts || (t = "bool" && List.mem "int" ts)) was
+          | _ -> ts in
+        (set p now k, match rule_out ts was with Some left -> set p left k | None -> Names.remove p k)
+      | _ -> (k, k))
+    | A.Compare (x, [ (A.Is | A.IsNot) as op ], [ { desc = A.Constant A.None_; _ } ]) ->
+      let k = expr k x in
+      let no = match path x with
+        | Some p -> (match rule_out [ "None" ] (Names.find_opt p k) with Some left -> set p left k | None -> Names.remove p k)
+        | None -> k in
+      if op = A.Is then (k, no) else (no, k)
+    | A.UnaryOp (A.Not, x) -> let yes, no = says k x in (no, yes)
+    | A.BoolOp (op, x :: rest) ->
+      List.fold_left (fun (yes, no) x -> match op with
+          | A.And -> let y, n = says yes x in (y, both no n)
+          | A.Or -> let y, n = says no x in (both yes y, n)) (says k x) rest
+    | _ -> let k = expr k e in (k, k) in
   let assigned ss k = Hashtbl.fold (fun n () k -> forget n k) (W.assigned_names ss) k in
-  let rec attributes (s : A.stmt) = (* self.x = ... in the blocks of a loop *)
+  let rec attributes (s : A.stmt) =   (* self.x = ... in the blocks of a loop *)
     (match s.s with
      | A.Assign (ts, _) -> List.concat_map bound ts
      | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> bound t
-     | _ -> []) @ List.concat_map (List.concat_map attributes) (W.blocks s) in
-  let changed ss k = List.fold_left (fun k p -> forget p k) (assigned ss k) (List.concat_map attributes ss) in
+     | A.Delete ts -> List.concat_map bound ts
+     | _ -> []) @ List.concat_map walrus (W.own_exprs s) @ List.concat_map (List.concat_map attributes) (W.blocks s) in
+  let changed ss k = unbind (List.concat_map attributes ss) (assigned ss k) in
   let rec block k ss = List.fold_left (fun k s -> match k with
-      | None -> stmt Names.empty s |> ignore; None
+      | None -> ignore (stmt Names.empty s); None
       | Some k -> stmt k s) (Some k) ss
+  and scope ?(f : A.funcdef option) ss =
+    let was = !changing in
+    changing := (match f with Some f -> bindings f | None -> Hashtbl.create 1);
+    ignore (block Names.empty ss); changing := was
+  (* the state after a statement; None: what follows it is not reached from it *)
   and stmt k (s : A.stmt) : known option =
     match s.s with
     | A.FunctionDef f ->
-      List.iter (expr k) (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
-      ignore (block Names.empty f.body); Some (forget f.fname k)
-    | A.ClassDef c -> List.iter (expr k) (c.bases @ c.cdecorators); ignore (block Names.empty c.cbody); Some (forget c.cname k)
-    | A.If (c, a, b) -> expr k c; let yes, no = says c in join (block (either k yes) a) (block (either k no) b)
+      let k = List.fold_left expr k (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) in
+      scope ~f f.body; Some (forget f.fname k)
+    | A.ClassDef c -> let k = List.fold_left expr k (c.bases @ c.cdecorators) in scope c.cbody; Some (forget c.cname k)
+    | A.If (c, a, b) -> let yes, no = says k c in join (block yes a) (block no b)
     | A.While (c, a, b) ->
       let k = changed [ s ] k in
-      expr k c;
-      let yes, no = says c in
-      ignore (block (either k yes) a);
-      let left = block (either k no) b in
+      let yes, no = says k c in
+      ignore (block yes a);
+      let left = block no b in
       if List.exists breaks a then Some k else left
     | A.For (t, it, a, b) ->
-      expr k it; loop k t it;
+      let k = expr k it in
+      loop k t it;
       let k = changed [ s ] k in
-      expr k t; ignore (block k a); ignore (block k b); Some k
+      let k = expr k t in
+      ignore (block k a); ignore (block k b); Some k
     | A.Try (a, hs, b, f) ->
       let after = block k a in
       let any = changed [ s ] k in
-      let ends = List.fold_left (fun j (h : A.handler) -> Option.iter (expr any) h.htype; join j (block any h.hbody))
+      let ends = List.fold_left (fun j (h : A.handler) -> Option.iter (fun t -> ignore (expr any t)) h.htype; join j (block any h.hbody))
           (match after with Some k -> block k b | None -> None) hs in
       if f = [] then ends else (ignore (block any f); Option.map (changed f) ends)
     | A.With (items, b) ->
-      let k = List.fold_left (fun k (w : A.withitem) ->
-          expr k w.context_expr; List.fold_left (fun k p -> forget p k) k (List.concat_map bound (Option.to_list w.optional_vars))) k items in
+      let k = List.fold_left (fun k (w : A.withitem) -> unbind (Option.to_list w.optional_vars) (expr k w.context_expr)) k items in
       (* (its __exit__ may end an exception that the block raises) *)
       (match block k b with Some k -> Some k | None -> Some (changed b k))
     | A.Match (x, cases) ->
-      expr k x;
-      List.fold_left (fun j (c : A.match_case) ->
-          let k = either (assigned [ { s with s = A.Match (x, [ { c with mbody = [] } ]) } ] k) (pattern (path x) c.pattern) in
-          List.iter (expr k) (W.pattern_exprs c.pattern @ Option.to_list c.guard);
-          let k = match c.guard with Some g -> either k (fst (says g)) | None -> k in
-          join j (block k c.mbody)) (Some (changed [ s ] k)) cases
-    | A.Assert (c, m) -> expr k c; let yes, no = says c in Option.iter (expr (either k no)) m; Some (either k yes)
-    | A.Return _ | A.Raise _ -> List.iter (expr k) (W.own_exprs s); None
+      let subject = types_of k x in
+      let k = expr k x in
+      let name = path x in
+      let here ts k = match name with Some p -> (match ts with Some ts -> set p ts k | None -> k) | None -> k in
+      (* what is left of the subject's types after the cases before; None: no value comes this far *)
+      let ends, _ = List.fold_left (fun (ends, left) (c : A.match_case) ->
+          let before = match left with Some l -> l | None -> None in
+          let ts, k' = pattern k before c.pattern in
+          let ts = match before, ts with
+            | Some b, Some t when List.exists (fun x -> List.mem x t) b -> Some (List.filter (fun x -> List.mem x t) b)
+            | b, None -> b | _, ts -> ts in
+          let k' = here ts k' in
+          List.iter (fun e -> ignore (expr k' e)) (W.pattern_exprs c.pattern);
+          let k' = match c.guard with Some g -> fst (says k' g) | None -> k' in
+          let all = if c.guard = None then matches_all c.pattern else [] in
+          let left = if List.mem "*" all then None else match left with
+            | None -> None
+            | Some before -> (match before, rule_out all before with Some _, None -> None | _, l -> Some l) in
+          (join ends (block k' c.mbody), left)) (None, Some subject) cases in
+      let falls = not (List.exists (fun (c : A.match_case) -> c.guard = None && List.mem "*" (matches_all c.pattern)) cases) in
+      if falls then join ends (Some (match subject with
+          | Some _ ->
+            let left = List.fold_left (fun l (c : A.match_case) -> if c.guard = None then rule_out (matches_all c.pattern) l else l) subject cases in
+            here left (changed [ s ] k)
+          | None -> changed [ s ] k)) else ends
+    | A.Assert (c, m) -> let yes, no = says k c in Option.iter (fun m -> ignore (expr no m)) m; Some yes
+    | A.Return _ | A.Raise _ -> ignore (List.fold_left expr k (W.own_exprs s)); None
     | A.Break | A.Continue -> None
     | A.Assign (ts, v) ->
-      expr k v; List.iter (expr k) ts;
-      let was = Option.bind (path v) (fun p -> Names.find_opt p k) in
-      let k = List.fold_left (fun k p -> forget p k) k (List.concat_map bound ts) in
-      Some (match was, ts with
-          | Some c, _ -> List.fold_left (fun k t -> match path t with Some p -> Names.add p c k | None -> k) k ts
+      let given = types_of k v in
+      let k = List.fold_left expr (expr k v) ts in
+      let k = unbind ts k in
+      Some (match given, ts with
+          | Some _, _ -> List.fold_left (fun k (t : A.expr) -> match t.desc with A.Name _ | A.Attribute _ -> give t given k | _ -> k) k ts
           | None, _ -> k)
-    | _ ->
-      List.iter (expr k) (W.own_exprs s);
-      Some (List.fold_left (fun k p -> forget p k) k (attributes s))
+    | A.AugAssign (t, op, v) ->
+      let given = types_of k { t with desc = A.BinOp (t, op, v) } in
+      let k = expr (expr k t) v in
+      Some (match t.desc with A.Name _ | A.Attribute _ -> give t given k | _ -> k)
+    | _ -> let k = List.fold_left expr k (W.own_exprs s) in Some (unbind (attributes s) k)
   and breaks (s : A.stmt) = match s.s with
     | A.Break -> true
     | A.For _ | A.While _ | A.FunctionDef _ | A.ClassDef _ -> false
     | _ -> List.exists (List.exists breaks) (W.blocks s) in
-  ignore (block Names.empty m.body);
+  scope m.body;
   out
 
 (* Where the patterns of the match statements are *)

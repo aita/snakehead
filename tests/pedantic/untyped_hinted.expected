@@ -16,8 +16,6 @@ tests/pedantic/untyped_hinted.py:66:11: error: unchecked Any: an Any value must 
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:71:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/untyped_hinted.py:75:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:80:11: error: unchecked Any: the Any values in a list[Any] must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) of each of them first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:82:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
@@ -44,8 +42,6 @@ tests/pedantic/untyped_hinted.py:50:9: error: unchecked Any: an Any value must b
 tests/pedantic/untyped_hinted.py:66:11: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:71:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/untyped_hinted.py:75:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:80:11: error: unchecked Any: the Any values in a list[Any] must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) of each of them first, or read it as one: narrow(T, x) of snakehead.types

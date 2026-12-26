@@ -411,7 +411,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
   the line silences the warnings of those tags there. A tag that there is not is an error in a module of the
   program's own. The comments are the lexer's (`compiler/ocaml/src/syntax/ignores.ml`), so a str that holds
-  such a text is none.
+  such a text is none; nor is a comment that only speaks of one: it counts at the comment's start, or after another tool's
+  (`# type: ignore[x]  # snakehead: ignore[TAG]`, `# noqa`). One that names no tag, or is written otherwise
+  (`# snakehead:ignore[TAG]`), does nothing, and a plain warning says so.
 - `unused-ignore`: a tag of such a comment that silences nothing, at the tag's place (`Diag.unused_ignores`).
   Not judged are an ignore of a tag that is off, one in a function that nothing reaches (its body is not checked:
   `Front.judged_ignores`), and those of `stdlib/` and of installed packages. Where a warning is given for one
