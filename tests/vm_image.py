@@ -67,7 +67,7 @@ def descriptor(r: Reader) -> list[int]:
 
 def parameter(r: Reader) -> tuple[str, int, int, object]:
     name, kind, default = r.text(), r.u8(), r.u8()
-    return name, kind, default, r.raw(8) if default in (4, 5) else r.text() if default == 6 else None
+    return name, kind, default, r.raw(8) if default in (4, 5, 9) else r.text() if default == 6 else None
 
 
 def parts(data: bytes) -> Iterator[tuple[str, object]]:
