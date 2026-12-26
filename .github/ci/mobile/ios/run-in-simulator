@@ -1,7 +1,0 @@
-#!/bin/bash
-# (the simulator sees the Mac's files; the program reads the environment that has SIMCTL_CHILD_ before it)
-while IFS= read -r v; do export "SIMCTL_CHILD_$v"; done < <(env | grep '^SNAKEHEAD_')
-xcrun simctl spawn booted "$0.elf" "$@" </dev/null
-status=$?
-[ $status -gt 128 ] && [ $status -lt 160 ] && kill -$((status - 128)) $$
-exit $status
