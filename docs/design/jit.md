@@ -275,9 +275,14 @@ each byte read or written was a call of a native.
 | `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
 | `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
 | `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
-| `POWF`, `LAPPENDV`, an append that makes the list grow | a helper |
+| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
 The branch after a `CMPIF` is `JF`'s own stencil, which reads the answer from `t`. One stencil for both was not tried.
+
+What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
+this list (`NOT_COMPILED`) and runs 16 common loops without hints, compiled after 100 calls or rounds: it fails where one leaves
+compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.
 
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
 milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`

@@ -233,6 +233,8 @@ STENCIL(DIVI)
 // -- jumps --------------------------------------------------------------------------------------
 
 STENCIL(JMP) { JUMP; }
+// a test that ends in an error where R[A] is 0: the interpreter's then
+STENCIL(NOTZERO) { if (unlikely(REG(A).i == 0)) EXIT; NEXT; }
 STENCIL(LOOP) { if (unlikely(STOP)) EXIT; JUMP; }
 STENCIL(JT_M) { if (REG(A).i != 0) JUMP; NEXT; }
 STENCIL(JT_T) { if (t != 0) JUMP; NEXT; }

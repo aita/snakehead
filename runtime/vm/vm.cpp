@@ -7419,6 +7419,122 @@ void reflect_native(int op, Word* a, Word* r)
 }
 bool too_deep(const Func* f) { return nframes >= frame_limit && past_limit(f); }
 
+// The heavier instructions of typed containers, for the loop and for the JIT's helpers (at: the word after the
+// instruction). False: an exception is pending
+// x in a list of a typed element (LIN)
+bool op_lin(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    const std::uint32_t t = *at;
+    const Word x = R[opB(ins)];
+    // (an __eq__ it calls may change the list: its length read at each step)
+    bool found = false;
+    for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
+        found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        if (raised())
+            return false;
+    }
+    R[opA(ins)] = wi(found ? 1 : 0);
+    return true;
+}
+// del d[k] (DDEL)
+bool op_ddel(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    Object* d = R[opA(ins)].p;
+    if (has_strs(d))
+        with_strs(d, [&](auto o) { o.erase(as_str(R[opB(ins)])); });
+    else
+        dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
+    if (raised())
+        return false;
+    return true;
+}
+// a dict's keys, values or items as a list (DKEYS, DVALUES, DITEMS)
+bool op_dlist(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    Object* d = R[opB(ins)].p;
+    const Op op = static_cast<Op>(ins & 0xff);
+    const std::uint32_t tref = op == DITEMS ? tref_of(im, *at) : TREF_UNKNOWN;
+    Object* l = new_list(op == DITEMS ? K_R : opC(ins));
+    R[opA(ins)] = wp(l);   // (a root while the elements are made)
+    auto add = [&](Word k, Word v) {
+        if (op == DKEYS)
+            list_append(l, k);
+        else if (op == DVALUES)
+            list_append(l, v);
+        else {
+            Object* t = new_tuple(2, tref);
+            shade_word(fields_of(t)[0] = k);
+            shade_word(fields_of(t)[1] = v);
+            list_append(l, wp(t));
+        }
+    };
+    if (has_strs(d)) {
+        each_strs(d, [&](const str& k, Word v) { add(of_str(k), v); });
+    } else {
+        for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
+            add(wI(k), v);
+    }
+    return true;
+}
+// the order of two values of a type (ORD)
+bool op_ord(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
+    // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
+    const std::uint32_t w = *at;
+    const int c = compare3(R[opB(ins)], R[opC(ins)], im, w & 0x1fffffffu);
+    if (raised())
+        return false;
+    switch (w >> 29) {
+    case 1: R[opA(ins)] = wi(c == -1); break;
+    case 2: R[opA(ins)] = wi(c == -1 || c == 0); break;
+    case 3: R[opA(ins)] = wi(c == 1); break;
+    case 4: R[opA(ins)] = wi(c == 1 || c == 0); break;
+    default: R[opA(ins)] = wi(c == 2 ? 0 : c); break;
+    }
+    return true;
+}
+// index(), count() and remove() of a list (LFIND)
+bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    // W type | mode << 30: R[B] looked for in the list R[C] (each element compared by the
+    // type's ==, its own __eq__ an object's): mode 0 its index (ValueError where it is
+    // not there), 1 how many there are, 2 the first removed (ValueError where none is)
+    const std::uint32_t w = *at;
+    const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
+    const Word x = R[opB(ins)];
+    std::int64_t found = -1, count = 0;
+    for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
+        const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        if (raised())
+            return false;
+        if (eq) {
+            count++;
+            if (found < 0)
+                found = i;
+            if (mode != 1)
+                break;
+        }
+    }
+    if (mode == 1) {
+        R[opA(ins)] = wi(count);
+        return true;
+    }
+    if (found < 0) {
+        raise_kind(FaultKind::ValueError, mode == 0 ? "list.index(x): x not in list" : "list.remove(x): x not in list");
+        return false;
+    }
+    if (mode == 2) {
+        visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
+        if (raised())   // (a list that typed code holds a copy of)
+            return false;
+        R[opA(ins)].u = 0;
+    } else {
+        R[opA(ins)] = wi(found);
+    }
+    return true;
+}
+
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
 SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
@@ -7618,58 +7734,16 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wi(r ? 1 : 0);
             break;
         }
-        VM_CASE(LFIND) {
-            // W type | mode << 30: R[B] looked for in the list R[C] (each element compared by the
-            // type's ==, its own __eq__ an object's): mode 0 its index (ValueError where it is
-            // not there), 1 how many there are, 2 the first removed (ValueError where none is)
-            const std::uint32_t w = *ip++;
-            const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
-            const Word x = R[opB(ins)];
-            std::int64_t found = -1, count = 0;
-            for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
-                const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
-                if (raised())
-                    return {false, {}};
-                if (eq) {
-                    count++;
-                    if (found < 0)
-                        found = i;
-                    if (mode != 1)
-                        break;
-                }
-            }
-            if (mode == 1) {
-                R[a] = wi(count);
-                break;
-            }
-            if (found < 0) {
-                raise_kind(FaultKind::ValueError, mode == 0 ? "list.index(x): x not in list" : "list.remove(x): x not in list");
+        VM_CASE(LFIND)
+            if (!op_lfind(R, ins, ip, im)) [[unlikely]]
                 return {false, {}};
-            }
-            if (mode == 2) {
-                visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
-                VM_RAISED();   // (a list that typed code holds a copy of)
-                R[a].u = 0;
-            } else {
-                R[a] = wi(found);
-            }
+            ip++;
             break;
-        }
-        VM_CASE(ORD) {
-            // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
-            // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
-            const std::uint32_t w = *ip++;
-            const int c = compare3(R[opB(ins)], R[opC(ins)], im, w & 0x1fffffffu);
-            VM_RAISED();
-            switch (w >> 29) {
-            case 1: R[a] = wi(c == -1); break;
-            case 2: R[a] = wi(c == -1 || c == 0); break;
-            case 3: R[a] = wi(c == 1); break;
-            case 4: R[a] = wi(c == 1 || c == 0); break;
-            default: R[a] = wi(c == 2 ? 0 : c); break;
-            }
+        VM_CASE(ORD)
+            if (!op_ord(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            ip++;
             break;
-        }
         VM_CASE(IS) R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); VM_NEXT;
         VM_CASE(NOT) R[a] = wi(R[opB(ins)].i == 0); VM_NEXT;
         VM_CASE(JMP) ip += opsBx(ins); VM_NEXT;
@@ -8140,19 +8214,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); VM_NEXT;
         VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
-        VM_CASE(LIN) {
-            const std::uint32_t t = *ip++;
-            const Word x = R[opB(ins)];
-            // (an __eq__ it calls may change the list: its length read at each step)
-            bool found = false;
-            for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
-                found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
-                if (raised())
-                    return {false, {}};
-            }
-            R[a] = wi(found ? 1 : 0);
+        VM_CASE(LIN)
+            if (!op_lin(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            ip++;
             break;
-        }
         VM_CASE(LSLICE)
             R[a] = wp(visit_own_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
@@ -8196,41 +8262,16 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
             break;
         }
-        VM_CASE(DDEL) {
-            Object* d = R[a].p;
-            if (has_strs(d))
-                with_strs(d, [&](auto o) { o.erase(as_str(R[opB(ins)])); });
-            else
-                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
-            VM_RAISED();
+        VM_CASE(DDEL)
+            if (!op_ddel(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
             break;
-        }
-        VM_CASES(DKEYS, DVALUES, DITEMS) {
-            Object* d = R[opB(ins)].p;
-            const Op op = static_cast<Op>(ins & 0xff);
-            const std::uint32_t tref = op == DITEMS ? tref_of(im, *ip++) : TREF_UNKNOWN;
-            Object* l = new_list(op == DITEMS ? K_R : opC(ins));
-            R[a] = wp(l);   // (a root while the elements are made)
-            auto add = [&](Word k, Word v) {
-                if (op == DKEYS)
-                    list_append(l, k);
-                else if (op == DVALUES)
-                    list_append(l, v);
-                else {
-                    Object* t = new_tuple(2, tref);
-                    shade_word(fields_of(t)[0] = k);
-                    shade_word(fields_of(t)[1] = v);
-                    list_append(l, wp(t));
-                }
-            };
-            if (has_strs(d)) {
-                each_strs(d, [&](const str& k, Word v) { add(of_str(k), v); });
-            } else {
-                for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
-                    add(wI(k), v);
-            }
+        VM_CASES(DKEYS, DVALUES, DITEMS)
+            if (!op_dlist(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            if ((ins & 0xff) == DITEMS)
+                ip++;
             break;
-        }
         VM_CASE(NEWTUP) {
             const std::uint32_t b = opB(ins), n = opC(ins);
             Object* t = new_tuple(n, tref_of(im, *ip++));
