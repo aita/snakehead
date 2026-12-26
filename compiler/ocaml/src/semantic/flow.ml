@@ -693,16 +693,17 @@ and store v n x =
       Hashtbl.replace s.wild_stored n ();
       List.iter (fun m -> if (fn_of m).kind = Setter then open_fn ~self:true m) (Hashtbl.find_all s.methods_named n)
     end;
-    add (Wild n) x
+    (* (the object may be a library's, whose own code reads it: a defaultdict calls its default_factory) *)
+    add (Wild n) x; leave x
   end
   else List.iter (function
       | Obj (c, o) ->
         let k = cls_of c in
-        if k.opaque then add (Wild n) x
+        if k.opaque then (add (Wild n) x; leave x)
         else (match List.find_map (fun b -> match Hashtbl.find_all (cls_of b).setters n with [] -> None | ms -> Some ms) k.mro with
             | Some ms -> List.iter (fun m -> ignore (call_fn (inst m o) [ one (Obj (c, o)); x ] [] ~star:false)) ms
             | None -> add (Field (c, o, n)) x)
-      | Cls c -> if (cls_of c).opaque then add (Wild n) x else add (Cattr (c, n)) x
+      | Cls c -> if (cls_of c).opaque then (add (Wild n) x; leave x) else add (Cattr (c, n)) x
       | _ -> leave x) (atoms v)
 
 (* A call of the function [id]: its parameters take the arguments, by place and by name; one that is not
