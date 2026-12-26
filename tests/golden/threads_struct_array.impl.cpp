@@ -188,7 +188,7 @@ void snk_h_top()
     ::snk::struct_::snk_h_init();
 
     // L7: SHARED = array("I", [0] * 8)
-    py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>{0} * 8);
+    py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>::filled(8, 0));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     py::store_global(threads_struct_array::SHARED, py::stored_global<py::array<Int>>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(7);

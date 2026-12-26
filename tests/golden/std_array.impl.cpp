@@ -150,7 +150,7 @@ void items()
     py::array_frombytes(b, py::bytes_literal<"\377\377">());  SNK_CHECK_GC(50);
     py::array_extend(b, list<Int>{7});  SNK_CHECK_GC(51);
     py::print(py::array_tolist(b), py::array_itemsize(b));  SNK_CHECK_GC(52);
-    py::array<double> f = py::array_of_list<double, 'f'>(list<double>{0.1} * 3);
+    py::array<double> f = py::array_of_list<double, 'f'>(list<double>::filled(3, 0.1));
             SNK_KEEP(f); SNK_CHECK_GC(53);
     std_array::fill(f, 1.5);  SNK_CHECK(54);
     py::print(py::array_tolist(f), py::array_typecode(f));  SNK_CHECK_GC(55);

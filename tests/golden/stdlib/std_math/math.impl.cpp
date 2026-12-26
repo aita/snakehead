@@ -1418,7 +1418,7 @@ Int comb(Int n, Int k)
     }
     list<Int> factors = comp;
     // L759: composite = [False] * (k + 1)
-    list<bool> value_1 = list<bool>{false} * (k + 1);  SNK_CHECK(759);
+    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(759);
     list<bool> composite = value_1;
     Int first = py::own::add<1>(n - k, Int(1));
     Int e;

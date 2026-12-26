@@ -265,7 +265,7 @@ void main()
     Int tmp_28 = py::max_by(lambda_closure_11{}, 3, 1, 2);  SNK_KEEP(tmp_28); SNK_CHECK_GC(63);
     double tmp_29 = py::min_by(lambda_closure_12{}, 2.5, 1.5);  SNK_CHECK_GC(63);
     py::print(tmp_28, tmp_29);  SNK_CHECK_GC(63);
-    list<double> fs = list<double>{0.1} * 10;  SNK_KEEP(fs); SNK_GC();
+    list<double> fs = list<double>::filled(10, 0.1);  SNK_KEEP(fs); SNK_GC();
     py::print(py::list_fsum(fs, 0.0), py::list_fsum(list<double>{1e100, 1.0, -1e100}, 0.0),
             py::list_fsum(list<double>{0.1, 0.2, 0.3}, 0.0), py::list_fsum(fs, 1.0),
             py::list_fsum(list<double>{-0.0}, 0.0), py::list_fsum(list<double>{-0.0}, -0.0));

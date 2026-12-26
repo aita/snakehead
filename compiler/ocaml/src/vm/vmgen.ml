@@ -503,7 +503,7 @@ let union_ok (t : ty) = match Hir.base_ty t with TUnion ts -> List.for_all union
 let rec enum_of (t : ty) =
   match t with
   | TEnum e when (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false) -> Some e
-  | TVar n -> (match List.assoc_opt n !tsubst with Some u when u <> t -> enum_of u | _ -> None)
+  | TVar n -> (match List.assoc_opt n !tsubst with Some u when not (equal_ty u t) -> enum_of u | _ -> None)
   | TLiteral (b, _) -> enum_of b
   | _ -> None
 
@@ -511,7 +511,7 @@ let rec enum_of (t : ty) =
 let rec flag_of (t : ty) =
   match t with
   | TEnum e when Hir.is_flag e -> Some e
-  | TVar n -> (match List.assoc_opt n !tsubst with Some u when u <> t -> flag_of u | _ -> None)
+  | TVar n -> (match List.assoc_opt n !tsubst with Some u when not (equal_ty u t) -> flag_of u | _ -> None)
   | TLiteral (b, _) -> flag_of b
   | _ -> None
 
@@ -533,7 +533,7 @@ let enum_twin (e : enum_) =
    object's fields have their class's types. *)
 let rec typed_inside (t : ty) =
   match t with
-  | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> typed_inside (resolve t)
+  | TVar n when List.mem_assoc n !tsubst && not (equal_ty (resolve t) t) -> typed_inside (resolve t)
   | TDict (_, v) when is_adict t -> typed_inside v
   | TDict _ -> true
   | TList e -> typed_word e || typed_inside e
@@ -619,7 +619,7 @@ and any_of loc (ts : ty list) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
     | TOptional u -> flat u
-    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+    | TVar n when List.mem_assoc n !tsubst && not (equal_ty (resolve t) t) -> flat (resolve t)
     | t -> [ t ] in
   let ts = List.concat_map flat ts in
   if not (List.exists (fun t -> typed_inside t || (match t with TList e -> base_ty e <> TAny | _ -> false)) ts) then DAny
@@ -657,7 +657,7 @@ let rec param_type loc (t : ty) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
     | TOptional u -> flat u @ [ TNone ]
-    | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+    | TVar n when List.mem_assoc n !tsubst && not (equal_ty (resolve t) t) -> flat (resolve t)
     | t -> [ t ] in
   (* (a host's object, or any value: nothing to check) *)
   let opaque t = match base_ty t with

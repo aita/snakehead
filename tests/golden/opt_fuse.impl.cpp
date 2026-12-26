@@ -1430,7 +1430,7 @@ void main()
     opt_fuse::kept(7);  SNK_CHECK(164);
     auto held = std::pair<double, double>{::snk::math::nan, ::snk::math::inf};  SNK_KEEP(held);
     auto& [nan, inf] = held;
-    list<list<double>> fss{list<double>{0.1} * 10, list<double>{1e100, 1.0, -1e100, 1.0},
+    list<list<double>> fss{list<double>::filled(10, 0.1), list<double>{1e100, 1.0, -1e100, 1.0},
             list<double>{0.0, -0.0}, list<double>{-0.0, 0.0}, list<double>{-0.0}, list<double>(),
             list<double>{inf, 1.0}, list<double>{inf, -inf}, list<double>{1e308, 1e308, -1e308},
             list<double>{nan, 1.0, 2.0}, list<double>{1.0, nan, 0.5, 2.0},

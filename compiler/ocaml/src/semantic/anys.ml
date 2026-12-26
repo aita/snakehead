@@ -51,11 +51,14 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
+let new_ : reach list ref = ref []   (* (those of the questions under way) *)
+let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
 
 (* [f ()], a question about an expression that the program does not evaluate there: it reaches nothing *)
 let unreached f =
-  let before = Hashtbl.copy reached in
-  Fun.protect f ~finally:(fun () -> Hashtbl.reset reached; Hashtbl.iter (Hashtbl.replace reached) before)
+  let before = !new_ in
+  new_ := [];
+  Fun.protect f ~finally:(fun () -> List.iter (Hashtbl.remove reached) !new_; new_ := before)
 
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
@@ -78,14 +81,15 @@ let fail file loc msg =
 (* Whether an error in [file] can be dealt with there: a module with the marker *)
 let ours file = Hashtbl.mem marked file || Hashtbl.fold (fun _ (d, _) acc -> acc || d = file) trees false
 
-(* [f ()], a check whose error its caller catches, to check the same body in another way: no error in it adds names *)
+(* [f ()], a check whose error its caller catches, to check the same body in another way: no error in it adds names, and
+   the place of the next is not of the module that this one was in *)
 let trying = ref false
 let tried f =
-  let saved = !trying in
+  let saved = !trying and file = !Syntax.Diag.file in
   trying := true;
   match Fun.protect ~finally:(fun () -> trying := saved) f with
   | r -> r
-  | exception e -> suspect := None; raise e
+  | exception e -> suspect := None; Syntax.Diag.file := file; raise e
 
 (* What a statement that failed would have given a type, in this run: locals by their ids, names of a module's
    top, fields, results by their instances. A statement that reads one fails with [cascade], which blames
@@ -105,7 +109,7 @@ let finish_run () =
   if !forms_moved then raise Another_form;
   went_on := Hashtbl.length added > 0;
   if !failures <> [] || !went_on then raise Widened
-let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached
+let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
 
 
 (* Whether something but a def, a class or an import gives the name [n] of a module's top a value *)

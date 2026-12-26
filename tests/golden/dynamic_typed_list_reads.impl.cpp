@@ -220,7 +220,7 @@ void nums(Any l)
     Any x = std::get<0>(items53_4);  SNK_KEEP(x); SNK_GC();
     Any rest = std::get<1>(items53_4);  SNK_KEEP(rest); SNK_GC();
     py::print(x, rest);  SNK_CHECK_GC(54);
-    ys = py::dyn::box_copy(list<Int>{0} * 5);  SNK_KEEP(ys); SNK_CHECK_GC(55);
+    ys = py::dyn::box_copy(list<Int>::filled(5, 0));  SNK_KEEP(ys); SNK_CHECK_GC(55);
     py::dyn::setslice(ys, py::box(Int(1)), py::box(Int(3)), Any(), l);  SNK_CHECK_GC(56);
     // L57: print(ys, isinstance(l, list), type(l).__name__)
     bool snk_u = py::any_is_list(l);  SNK_GC();

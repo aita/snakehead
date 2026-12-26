@@ -349,7 +349,8 @@ SNK_SMALL list<Any> leaf(Int n)
     SNK_DEF("leaf", 51, list<Any>);  SNK_ROOTS(n, (list<Any>) value_1);
 
     // L51: return [None] * n
-    list<Any> value_1 = list<Any>{Any()} * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(51);
+    list<Any> value_1 = list<Any>::filled(n, Any());
+            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(51);
     return value_1;
 }
 

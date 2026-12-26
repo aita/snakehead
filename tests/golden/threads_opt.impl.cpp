@@ -266,7 +266,7 @@ void main()
             (Int) snk_u_3, (Int) snk_u_4);
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK_GC(58);
-    list<Int> out_ = list<Int>{0} * 4;  SNK_KEEP(out_); SNK_GC();
+    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu60_14 = 0; ZuZu60_14 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_14_end_1 = py::range_block_end(ZuZu60_14, 4, 1);

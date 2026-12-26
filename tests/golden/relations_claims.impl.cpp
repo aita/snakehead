@@ -33,7 +33,7 @@ SNK_SMALL void Ring::init_(Int size)
     SNK_DEF("__init__", 77, void);
 
     // L78: self.items = [0] * size
-    list<Int> value_1 = list<Int>{0} * size;  SNK_CHECK(78); SNK_GC_WITH(this, value_1);
+    list<Int> value_1 = list<Int>::filled(size, 0);  SNK_CHECK(78); SNK_GC_WITH(this, value_1);
     this->items = py::stored<list<Int>>(this, value_1);
     this->at = 0;
 }

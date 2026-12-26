@@ -139,7 +139,7 @@ void change(Any done)
     static constinit const py::dyn::Site site_clear_2{"clear"};
     static constinit const py::dyn::Site site_set_1{"set"};
     Any more = py::dyn::unbound();  SNK_ROOTS(done, more, (Any) snk_u);
-    more = py::dyn::box_copy(list<Int>{1} * 64);  SNK_KEEP(more); SNK_CHECK_GC(37);
+    more = py::dyn::box_copy(list<Int>::filled(64, 1));  SNK_KEEP(more); SNK_CHECK_GC(37);
     for (std::int64_t k = 0; k < 1500; ) {  SNK_GC_POLL(38);
         const std::int64_t k_end_1 = py::range_block_end(k, 1500, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
