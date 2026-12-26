@@ -1115,6 +1115,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/jobs_generic.py::Holder.get": PLACEHOLDER_USE,
     "tests/cases/jobs_generic.py::gather": ALIASED_IMPORT,
     "tests/cases/jobs_generic.py::one": ALIASED_IMPORT,
+    "tests/cases/jobs_result_kept.py::broken": BY_DESIGN_RAISE_ONLY,
     "tests/cases/super_calls.py::Entity.update": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.parts": SUPER_UNHINTED,
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
