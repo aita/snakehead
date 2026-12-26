@@ -899,7 +899,7 @@ class Effects:
                 return self.err("KeyError")
             case Builtin("store_fixed") | Builtin("round_digits", _, TFloat()):
                 return self.err("OverflowError")
-            case Builtin("generator_op" | "job_op"):
+            case Builtin("generator_op" | "job_op" | "hash" | "frozenset"):
                 return []
             case Builtin("job_submit"):
                 return self.err("RuntimeError")
