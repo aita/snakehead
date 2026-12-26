@@ -513,7 +513,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   one that was written: in messages, tracebacks, reprs, `fields()`, `vars()`, `__match_args__`, a dataclass's keyword
   arguments; and it is the text by which `getattr()` finds the member. In the C++ it is `_index_`. Every class of such a program has the marked name;
   a class whose member of that name comes from a class above it where the name is CPython's too, or a host's, finds that one (`Hir.member_of`).
-  A program without such a pair is loaded once, as ever.
+  A program without such a pair is loaded once, as ever. A module loaded at run time makes no pair (its classes derive only from its
+  own); it finds the program's members by the names as written (`tests/loading/own_names_app.py`).
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker
   (`Types.self_class`: an instance of the class, below it), so a Self is a `Shape` and a `Shape` is no

@@ -44,6 +44,7 @@ from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
 from vm.vm_expr import expr
 from vm.vm_layout import (
+    beside,
     chain,
     class_default_of,
     closed,
@@ -405,7 +406,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     fields = class_fields(g, c)
     u32(b, len(fields))
     for name, ty in fields:
-        ztext(b, name.encode("utf-8"))
+        ztext(b, (f"<{name}>" if beside(c, name) else name).encode("utf-8"))
         u32(b, ty)
     index: dict[str, int] = {}
     for i, (name, _) in enumerate(fields):
@@ -454,7 +455,7 @@ def emit_class(g: Gen, c: Cls) -> None:
         put_indices(b, 0, [index_of(name) for name in names])
     if facts_needed:
         put_facts(g, b, c, listing, facts, len(fields), index)
-    members = members_of(g, c)
+    members = [m for m in members_of(g, c) if not beside(c, m.name)]
     u32(b, len(members))
     for m in members:
         text(b, m.name.encode("utf-8"))

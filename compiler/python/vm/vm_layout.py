@@ -15,6 +15,7 @@ from hir.hir import (
     FieldRec,
     Leaf,
     Meth,
+    Program,
     SetField,
     Stmt,
     TClass,
@@ -24,6 +25,9 @@ from hir.hir import (
     generic_of,
     stmt_blocks,
 )
+from hir.private_names import NAMES
+from hir.type_ops import field_owner
+from syntax.own_member import MARK
 from vm.image import Unsupported
 from vm.vm_types import Gen, base_of, class_link, generic_class, inst
 
@@ -91,9 +95,42 @@ def refuse_hosts(c: Cls) -> None:
 # -- links ----------------------------------------------------------------------------------------------
 
 
+# The modules of the program that are stdlib/'s
+STD: dict[str, bool] = {}
+
+
+def note_std(p: Program) -> None:
+    STD.clear()
+    for m in p.modules:
+        if m.path.replace("\\", "/").endswith((f"/stdlib/{m.name.replace('.', '/')}.py", f"/stdlib/{m.name.replace('.', '/')}/__init__.py")):
+            STD[m.name] = True
+
+
+def is_ours(c: Cls, name: str) -> bool:
+    """Whether a member of the class is a private one of our own standard library's, which CPython's class has not."""
+    return name.startswith("_") and c.module in STD and name in NAMES.get(f"{c.module}.{generic_of(c).name}", "").split(" ")
+
+
+def beside(c: Cls, name: str) -> bool:
+    """Whether what the class has by this name is not found by it: such a member, or one that the program has one of its own beside."""
+    for own in (name + MARK, name):
+        k = field_owner(c, own)
+        if k is None:
+            m = find_method(c, own)
+            k = None if m is None else m.cls
+        if k is not None:
+            return own != name or is_ours(k, name)
+    return False
+
+
+def link_name(m: Meth) -> str:
+    """A method's name in its link: one of our own is found by no text that a program has."""
+    return f"<{m.name}>" if is_ours(m.cls, m.name) else m.name
+
+
 def meth_link(m: Meth) -> str:
     g = generic_of(m.cls)
-    return f"{m.cls.module}.{g.name}.{m.name}"
+    return f"{m.cls.module}.{g.name}.{link_name(m)}"
 
 
 def instance_above(g: Gen, c: Cls, generic: Cls) -> Cls:
@@ -111,7 +148,7 @@ def mlink(g: Gen, receiver: Cls, m: Meth) -> str:
     the receiver's chain."""
     if not generic_class(m.cls):
         return meth_link(m)
-    return f"{class_link(g, instance_above(g, receiver, generic_of(m.cls)))}.{m.name}"
+    return f"{class_link(g, instance_above(g, receiver, generic_of(m.cls)))}.{link_name(m)}"
 
 
 def link_on(g: Gen, x: Expr, m: Meth) -> str:

@@ -231,6 +231,7 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 | `compiler/python/syntax/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
 | `compiler/python/syntax/suspend.py` | a `yield` or `await` inside a larger expression into statements |
 | `compiler/python/syntax/mangle.py` | private names |
+| `compiler/python/syntax/own_member.py`, `compiler/python/hir/private_names.py` | a program's members by the names of private ones of our standard library; those names (written by `tools/private_names.py`) |
 | `compiler/python/syntax/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
 | `compiler/python/syntax/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
 | `compiler/python/syntax/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |

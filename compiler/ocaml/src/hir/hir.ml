@@ -1206,7 +1206,7 @@ let has_ours c n =
 (* Whether the program has a member of its own at or above [c] by the name [n] of a standard module's private one *)
 let own_beside c n =
   let n = n ^ Syntax.Own_member.mark in
-  Hashtbl.length Syntax.Own_member.names > 0 && (field_and_owner c n <> None || plain_method_ c n <> None)
+  field_and_owner c n <> None || plain_method_ c n <> None
 
 (* A ClassVar of [c] or of a class above it. *)
 let rec find_classvar c name =

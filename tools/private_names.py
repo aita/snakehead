@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Write compiler/ocaml/src/semantic/private_names.ml: the private methods and fields of stdlib/'s classes that CPython's
+"""Write compiler/ocaml/src/semantic/private_names.ml and its port compiler/python/hir/private_names.py: the private methods and fields of stdlib/'s classes that CPython's
 classes of the same names have not.
 
-    python tools/private_names.py           # rewrite the file
-    python tools/private_names.py --check   # exit 1 when it is not what this writes
+    python tools/private_names.py           # rewrite the files
+    python tools/private_names.py --check   # exit 1 when they are not what this writes
 
 Those are Snakehead's own: a member of such a name in a program's class is another one (syntax/own_member.ml). One that CPython's
 class has too (random.Random._randbelow) is replaced by the program's as there. A dynamic module of stdlib/ finds its members by
@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STDLIB = ROOT / "stdlib"
 OUT = ROOT / "compiler" / "ocaml" / "src" / "semantic" / "private_names.ml"
+PORT = ROOT / "compiler" / "python" / "hir" / "private_names.py"
 
 type Name = tuple[str, str]  # a module of stdlib/ and a name in it
 
@@ -160,17 +161,37 @@ def found_by_text(lib: Library) -> list[str]:
     return found
 
 
-def text(lib: Library) -> str:
+def listed(lib: Library) -> list[tuple[Name, list[str], list[str]]]:
+    got: list[tuple[Name, list[str], list[str]]] = []
+    for name in sorted(lib.classes):
+        methods, fields = lib.private(name)
+        theirs = set[str]().union(*map(names_of, lib.cpython(name))) | {n for n in methods | fields if n.startswith("_snk_")}
+        if (methods | fields) - theirs:
+            got.append((name, sorted(methods - theirs), sorted(fields - theirs)))
+    return got
+
+
+def port_text(names: list[tuple[Name, list[str], list[str]]]) -> str:
+    out = ["# SPDX-License-Identifier: MIT",
+           '"""The private names that our own standard library\'s classes have and CPython 3.14\'s have not, by the module and the class',
+           '(compiler/ocaml/src/semantic/private_names.ml): written by tools/private_names.py; do not edit."""', "", "from __future__ import annotations", "",
+           "NAMES: dict[str, str] = {"]
+    for name, methods, fields in names:
+        words = textwrap.wrap(" ".join(methods + fields), 110, break_long_words=False)
+        if len(words) == 1:
+            out.append(f'    "{name[0]}.{name[1]}": "{words[0]}",')
+        else:
+            out += [f'    "{name[0]}.{name[1]}": (', *(f'        "{w} "' for w in words[:-1]), f'        "{words[-1]}"', "    ),"]
+    return "\n".join([*out, "}", ""])
+
+
+def text(names: list[tuple[Name, list[str], list[str]]]) -> str:
     out = ["(* SPDX-License-Identifier: MIT *)",
            "(* The private methods and the private fields of the standard library's classes, their bases' among them, that CPython 3.14's\n"
            "   classes have not: written by tools/private_names.py; do not edit. *)", "", "let names = ["]
-    for name in sorted(lib.classes):
-        methods, fields = lib.private(name)
-        theirs = set[str]().union(*map(names_of, lib.cpython(name)))
-        theirs |= {n for n in methods | fields if n.startswith("_snk_")}
-        if (methods | fields) - theirs:
-            words = (" \\\n     ".join(textwrap.wrap(" ".join(sorted(s - theirs)), 120, break_long_words=False)) for s in (methods, fields))
-            out.append(f'  (("{name[0]}", "{name[1]}"),\n   ("{"\",\n    \"".join(words)}"));')
+    for name, methods, fields in names:
+        words = (" \\\n     ".join(textwrap.wrap(" ".join(s), 120, break_long_words=False)) for s in (methods, fields))
+        out.append(f'  (("{name[0]}", "{name[1]}"),\n   ("{"\",\n    \"".join(words)}"));')
     return "\n".join([*out, "]", ""])
 
 
@@ -181,13 +202,13 @@ def main() -> int:
     if wrong := found_by_text(lib):
         print("CPython's classes have no such names, and dynamic code finds them by their text: spell them _snk_x\n  " + "\n  ".join(wrong))
         return 1
-    new = text(lib)
-    if "--check" in sys.argv[1:]:
-        if OUT.read_text(encoding="utf-8") == new:
-            return 0
-        print(f"{OUT.relative_to(ROOT)} is not what stdlib/ and CPython have: run python tools/private_names.py")
-        return 1
-    OUT.write_text(new, encoding="utf-8", newline="\n")
+    names = listed(lib)
+    for out, new in ((OUT, text(names)), (PORT, port_text(names))):
+        if "--check" not in sys.argv[1:]:
+            out.write_text(new, encoding="utf-8", newline="\n")
+        elif out.read_text(encoding="utf-8") != new:
+            print(f"{out.relative_to(ROOT)} is not what stdlib/ and CPython have: run python tools/private_names.py")
+            return 1
     return 0
 
 
